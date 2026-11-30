@@ -1865,6 +1865,28 @@ html.hv .rxm.g5c{position:fixed;z-index:45;display:block;margin:0;transform-orig
   html.hv .wrap.hl>.pcq{max-width:calc((100% - 48px) / 3);margin-top:40px}
 }
 /* [P 끝] */
+/* [11] 단어 카드 «낱말 하나가 화면 가득»(12-01 · 영상 있는 반만 · 위젯 장면 11 · 영상 없는 반은 그대로)
+   카드가 화면 높이를 채움: 세트 판(.sw)을 세로 줄로 두고 카드만 늘림 → 단추가 늘 화면 아래 같은 자리(위 안내 글 .vnos 가 있어도) · 아래 여백 16 + 안전 영역
+   360x780 = 카드 626(780 - 머리 66 - 단추 칸 16+56 - 아래 16) · 지금보다 작아지지 않음(옛 높이가 아래 한도 · 낮은 화면은 지금처럼 스크롤) · 폭 768 이상은 720 까지(단추는 카드 바로 아래)
+   100svh 를 모르는 옛 브라우저(@supports 밖)는 카드 높이 · 단추 자리가 고치기 전 그대로 · 글 크기 맞춤만 됨(100vh 로 대신하면 주소창 높이만큼 단추가 화면 밖으로 밀림 · 12-01 독립 검수)
+   글 크기는 memFit 이 고름: 앞면 .vf 48/56 · .z40 · .z34 · 뒷면 .vb 뜻 34/44 · .z28 · .z22 · 맞는 것이 없으면 .zo = 지금 모양 그대로
+   글 덩어리는 카드 한가운데(위아래 여백 52 · 뒷면은 뜻이 한가운데 = 아래 32 를 비움) */
+@supports (height:100svh){
+html.hv .wrap.vfull{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+html.hv .vfull .sw{display:flex;flex-direction:column;min-height:calc(100svh - 16px - env(safe-area-inset-bottom))}
+html.hv .vfull .vcard{flex:1 0 auto;height:auto;min-height:clamp(280px,48svh,420px)}
+}
+@media (min-width:768px){html.hv .vfull .vcard{max-height:720px}}
+html.hv .vcard .vf:not(.zo){gap:12px;padding-bottom:52px}
+html.hv .vcard .vb:not(.zo){gap:8px;padding-bottom:52px}
+html.hv .vcard .vf:not(.zo) .vw{font-size:48px;line-height:56px;overflow-wrap:normal}
+html.hv .vcard .vf.z40 .vw{font-size:40px;line-height:48px}
+html.hv .vcard .vf.z34 .vw{font-size:34px;line-height:41px}
+html.hv .vcard .vb:not(.zo) .ve{font-size:17px;line-height:24px}
+html.hv .vcard .vb:not(.zo) .vm{margin-bottom:32px;font-size:34px;line-height:44px;overflow-wrap:normal}
+html.hv .vcard .vb.z28 .vm{font-size:28px;line-height:36px}
+html.hv .vcard .vb.z22 .vm{font-size:22px;line-height:31px}
+/* [11 끝] */
 </style>
 </head>
 <body>
@@ -4691,7 +4713,7 @@ window.__lecStart = function () {
     /* 따라 말하기 도중 = 그 문장 처음으로(«듣기»를 다시 누를 수 있게 · 쉼 타이머도 끊음) */
     if (g && W.mode === 'gu' && g.busy) { g.run += 1; g.busy = false; g.wait = false; g.hl = -1; g.cue = ''; guDraw(); }
   }
-  function setPage(h) { if (LN) h = LN.pg(h); app.innerHTML = '<div class="wrap"><div class="sw">' + h + '</div></div>'; barSlide(); }
+  function setPage(h, x) { if (LN) h = LN.pg(h); app.innerHTML = '<div class="wrap' + (x ? ' ' + x : '') + '"><div class="sw">' + h + '</div></div>'; barSlide(); }   /* x = .wrap 에 더할 이름(11 하이엔드 단어 카드 vfull) */
   /* S5(11-19) 진행 막대: 지난 폭으로 그린 뒤 두 프레임 뒤 새 폭(240ms var(--e-out)) · 같은 판 안에서만(W.barW) · 줄임 설정이면 바로 */
   function barSlide() {
     var b = app.querySelector('.sbar b'), w, o;
@@ -4911,7 +4933,8 @@ window.__lecStart = function () {
       memAutoHTML(no) +
       '<span class="vf' + fs + '" aria-hidden="true"><span class="vw">' + esc(w) + '</span>' + (W.nth < 3 ? '<span class="vhint">눌러서 뜻 보기</span>' : '') + '</span>' +
       '<span class="vb" aria-hidden="true"><span class="ve">' + esc(w) + '</span><span class="vm' + (m.length > 36 ? ' s18' : '') + '">' + esc(m) + '</span></span></div>' +
-      '<div class="vbtns"><button class="btn-line" type="button" data-act="s1no">다시</button><button class="btn-fill" type="button" data-act="s1yes">알아요</button></div>');
+      '<div class="vbtns"><button class="btn-line" type="button" data-act="s1no">다시</button><button class="btn-fill" type="button" data-act="s1yes">알아요</button></div>', hvOn() ? 'vfull' : '');
+    memFit();   /* 11 하이엔드: 그리자마자 글 크기를 고름(영상 있는 반만 · 깜빡임 없음) */
     W.at = Date.now();   /* ①b */
     memAutoSay(tap);
   }
@@ -4948,6 +4971,43 @@ window.__lecStart = function () {
       b.innerHTML = '<span>' + (on ? '자동 발음 켜짐' : '자동 발음 꺼짐') + '</span>';
     }
     if (on) memSay(); else sayStop();
+  }
+  /* 11 하이엔드(12-01 · 영상 있는 반만): 단어 카드 글 크기 고르기
+     앞면 = 48 → 40 → 34 가운데 카드 안쪽 폭에 한 줄로 들어가는 가장 큰 것 · 34 에서도 안 되면 띄어 쓴 구만 34 로 두고 띄어 쓴 곳에서 나눔(낱말 가운데는 안 끊음)
+     뒷면 = 뜻 34 → 28 → 22 가운데 카드 안에 넘치지 않는 가장 큰 것(여러 줄)
+     맞는 것이 없으면 그 면은 .zo = 지금 모양 그대로(긴 낱말 26 · 22 · 끊김) · 자리는 offset 으로 잼(뒤집는 중의 회전이 안 섞임)
+     부르는 곳 = memDraw(그린 바로 뒤) · 글꼴이 늦게 옴 · 화면 크기 · 돌림 · 안내 글(.vnos)이 바뀜 */
+  var MEM_FZ = ['', 'z40', 'z34'], MEM_BZ = ['', 'z28', 'z22'];
+  function memFit() {
+    var c = $('vCard'), f, b, w, m, i, ok;
+    if (!c || !W || W.mode !== 'mem' || !hvOn()) return;
+    f = c.querySelector('.vf'); b = c.querySelector('.vb');
+    w = f && f.querySelector('.vw'); m = b && b.querySelector('.vm');
+    if (w) {
+      ok = false;
+      for (i = 0; i < MEM_FZ.length && !ok; i += 1) {
+        memFz(f, MEM_FZ[i]);
+        ok = memFzIn(f, [w]) && w.offsetHeight < (parseFloat(getComputedStyle(w).fontSize) || 34) * 1.8;   /* 한 줄 */
+      }
+      if (!ok && /\s/.test(w.textContent)) ok = memFzIn(f, [w]);   /* 34 · 띄어 쓴 곳에서 나눔 */
+      if (!ok) memFz(f, 'zo');
+    }
+    if (m) {
+      ok = false;
+      for (i = 0; i < MEM_BZ.length && !ok; i += 1) { memFz(b, MEM_BZ[i]); ok = memFzIn(b, [b.querySelector('.ve'), m]); }
+      if (!ok) memFz(b, 'zo');
+    }
+  }
+  function memFz(el, z) { el.className = el.className.replace(/ z\w+/g, '') + (z ? ' ' + z : ''); }
+  /* 글이 면 안쪽에 들어감: 넘치는 낱말은 offsetWidth 가 안쪽 폭보다 큼(줄을 못 나눔) · 넘치는 높이는 첫 글이 위 여백 안으로 올라감(가운데 맞춤) */
+  function memFzIn(el, a) {
+    var s = getComputedStyle(el), pt = parseFloat(s.paddingTop) || 0, pb = parseFloat(s.paddingBottom) || 0,
+      iw = el.clientWidth - (parseFloat(s.paddingLeft) || 0) - (parseFloat(s.paddingRight) || 0),
+      k0 = el.firstElementChild, k1 = el.lastElementChild, i;
+    for (i = 0; i < a.length; i += 1) { if (a[i] && a[i].offsetWidth > iw + 0.5) return false; }
+    if (!k0 || !k1) return true;
+    if (k0.offsetTop < pt - 0.5) return false;
+    return k1.offsetTop + k1.offsetHeight + (parseFloat(getComputedStyle(k1).marginBottom) || 0) <= el.clientHeight - pb + 0.5;
   }
   function memFlip() {
     var c = $('vCard'), it;
@@ -5569,6 +5629,7 @@ window.__lecStart = function () {
         if (b) b.hidden = no;
         if (a) a.hidden = no;
         if (n2) { n2.hidden = !no; n2.textContent = sayNoTx(); }
+        memFit();   /* 11 하이엔드: 안내 글이 생기거나 없어지면 카드 높이가 바뀜 */
       };
       try { if (ss.addEventListener) ss.addEventListener('voiceschanged', f); else ss.onvoiceschanged = f; } catch (e3) { /* 없음 */ }
     }
@@ -8838,7 +8899,12 @@ window.__lecStart = function () {
     }
   });
   /* 결론안 K 8절: 전체 화면 · 화면 돌림 · 창 크기 */
-  function onView() { wideSync(); landTop(); if (T) { fsCheck(); bandPaint(); } }
+  function onView() { wideSync(); landTop(); if (T) { fsCheck(); bandPaint(); } memFit(); }   /* memFit = 11 하이엔드 단어 카드(영상 있는 반 · 카드 화면일 때만) */
+  /* 11 하이엔드: Pretendard 가 늦게 오면 단어 카드 글 크기를 다시 고름 */
+  try {
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { memFit(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { memFit(); });
+  } catch (eFt) { /* 없음 */ }
   document.addEventListener('fullscreenchange', onView);
   document.addEventListener('webkitfullscreenchange', onView);
   window.addEventListener('resize', onView);
