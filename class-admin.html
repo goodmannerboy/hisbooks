@@ -780,7 +780,7 @@ html.tvon,html.tvon body{overflow:hidden}
   --done:#1B6A43;--done-dot:#2E8B57;--warn:#98480A;--warn-dot:#C26A00;--new:#1B5499;--err:#B3302A;--mute-bg:#EFEDE5;--mute:#57534A;
   --art:#F7F2E4;--artT:#0B3D2E;--brass:#7A5410;--gold-line:#C9A227;--dd-ring:#D9546D;--stg-bg:#0D241A;--stg-ink:#F3F1EA;--stg-ink2:#B9C2BB;--stg-ink3:#9DA9A0;--stg-hi:#E7D3A0;
   --bg:#FDFAF2;--side:#F4ECD7;--side-sel:rgba(12,70,49,.11);--group:#F6EFDD;--group-hover:#F0E7D0;
-  --e-out:cubic-bezier(.2,.8,.2,1);--e-soft:cubic-bezier(.3,.7,.2,1);--t1:120ms;--t2:240ms;--t3:420ms;--t4:700ms;   /* C1 움직임(학생 앱과 같은 값) */
+  --e-out:cubic-bezier(.2,.8,.2,1);--e-soft:cubic-bezier(.3,.7,.2,1);--e-move:cubic-bezier(.4,0,.2,1);--t1:120ms;--t2:240ms;--t3:420ms;--t4:700ms;   /* C1 움직임(학생 앱과 같은 값) */
   --sep:rgba(60,45,10,.11);--line:rgba(70,52,12,.13);--fill:rgba(60,45,10,.04);--fill2:rgba(60,45,10,.07);
   --acc:#0C4631;--acc-hover:#093624;--acc-tint:rgba(12,70,49,.09);--acc-line:rgba(12,70,49,.32);--focus:#0C4631;
   --org:var(--warn);--org-dot:var(--warn-dot);--org-track:rgba(194,106,0,.24);--org-tint:rgba(194,106,0,.12);
@@ -1137,13 +1137,9 @@ body.ins-on .mainw{margin-right:var(--ins-w)}
 .k2 .todo .ti.hd .ts{grid-area:ts;margin-top:2px}
 .k2 .todo .ti.hd .go{grid-area:go;align-self:start}
 .k2 .todo .tsec{margin:28px 0 10px;font-weight:700;font-size:17px;line-height:22px;color:var(--ink)}
-.tchk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.k2 .todo .tchk .ti{border-radius:12px;background:var(--group)}
-.k2 .todo .tchk .ti:hover{background:var(--group-hover)}
 .k2 .todo .sub{margin:12px 0 0;padding:4px 14px;border:0;border-radius:12px;background:var(--group)}
 .k2 .todo .sub h3{margin:8px 0 2px;font-weight:600;font-size:13px;line-height:18px;color:var(--ink)}
 .k2 .todo .srow{border-bottom-color:var(--sep)}
-@media (max-width:760px){.tchk{grid-template-columns:minmax(0,1fr)}}
 /* ⑤ 시청 현황: 반 고르기 = 나뉜 단추 · 표 = 상자 없이 머리카락 선 · 오른쪽으로 넘치면 끝을 흐리게 + «N개 더 ›» */
 .stbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .k2 .mxm{display:inline-flex;align-items:center;gap:2px;margin-left:auto;color:var(--acc)}
@@ -1449,7 +1445,6 @@ body.ins-on .mainw{margin-right:var(--ins-w)}
   .k2 .todo .tw.two{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0 28px;align-items:start}
   .k2 .todo .tw.two>.tw-b{grid-column:2;grid-row:1}
   .k2 .todo .tw.two>.tw-a{grid-column:1;grid-row:1}
-  .k2 .todo .tw.two .tchk{grid-template-columns:minmax(0,1fr)}
 }
 /* A3 ⑤ 1800 넘으면 카드 셋과 아래 칸을 한 격자로(«확인할 것» = 셋째 카드 아래 같은 세로선) · 1600~1799 그대로 */
 @media (min-width:1800px){
@@ -1591,7 +1586,6 @@ body.ins-on .mainw{margin-right:var(--ins-w)}
 .k2 .todo .ti.hd .tx{color:var(--ink)}
 .k2 .todo .ti.hd .tn{color:var(--acc)}
 .k2 .todo .ti .tn{font-weight:700;color:var(--ink)}
-.k2 .todo .tchk .ti{background:var(--card);border:1px solid var(--line2)}
 .k2 .todo .tchk .ti:hover{background:var(--group)}
 .k2 .todo .twl{background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:2px 4px}
 .k2 .todo .twr+.twr::before{border-top-color:var(--line2)}
@@ -1641,6 +1635,99 @@ body.ins-on .mainw{margin-right:var(--ins-w)}
 /* 11. 오늘 «그만둔 학생 기록» · «로그인이 잠긴 학생»(넣을 때 찾음 · 접힌 줄을 펴야 보임) — 크림 --group 이 새 바닥 #F4ECD7 위에서 1.03 으로 묻혀
        9번 세트처럼 흰 카드 + 1px 선(크림 --group 을 쓰는 .grp · #sd .lp-part 는 #FDFAF2 판 안이라 1.10 그대로 둠) */
 .k2 .todo .sub{background:var(--card);border:1px solid var(--line2)}
+/* [A] 11-30 하이엔드 결론안 */
+/* 다. HIS CLASS 글자 그림의 아래(S 끝)가 칸에서 잘리지 않게 */
+.k2 .brand .wm{overflow:visible}
+/* 4. 고른 메뉴의 딥그린 바탕이 옛 자리에서 새 자리로 미끄러짐(240ms · JS niSlide)
+      움직이는 동안만: 실제 메뉴(.mv)는 고르지 않은 모양이고, 그 위에 «고른 모양» 한 벌(.nimv)을 바탕 자리만큼만 잘라 보임 → 바탕이 닿은 글자만 흰색
+      움직임이 끝나면 한 벌을 치우고 지금까지의 .ni.on 그대로(초점 · aria-current 는 내내 실제 메뉴에 있음) */
+.k2 .side .tabs{position:relative}
+.k2 .side .tabs.mv .ni,.k2 .side .tabs.mve .ni{transition:none}
+.k2 .side .tabs.mv .ni.on{background:transparent;color:var(--ink)}
+.k2 .side .tabs.mv .ni.on:hover{background:var(--fill2)}
+.k2 .side .tabs.mv .ni.on .i,.k2 .side .tabs.mv .ni.on .bdg{color:var(--ink2)}
+.k2 .side .tabs.mv .ni.on .bdg.warn{color:var(--org)}
+.nimv{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;gap:2px;border-radius:8px;background:var(--acc);pointer-events:none}
+.k2 .nimv .ni,.k2 .nimv .ni .i,.k2 .nimv .ni .bdg{background:transparent;color:var(--card)}
+/* 8. 오늘 — 기다리는 질문이 주인공
+      카드 높이는 줄마다 가장 긴 카드에 맞춤 · «확인할 것» = 흰 판 하나에 줄로(이름 바로 옆 개수가 한 세로선) · 좁은 자리(오른쪽 360 열 · 폰)는 설명이 이름 아래 */
+.tcards{align-items:stretch}
+.k2 .todo .tchk{container-type:inline-size;overflow:hidden;background:var(--card);border:1px solid var(--line2);border-radius:12px}
+.k2 .todo .tchk .ti{display:grid;grid-template-columns:28px 134px minmax(0,1fr) auto;grid-template-areas:"ic tx tn go" "ic ts ts go";gap:0 10px;align-items:center;min-height:56px}
+.k2 .todo .tchk .ti+.ti::before{content:"";position:absolute;left:52px;right:0;top:0;border-top:1px solid var(--line2)}
+.k2 .todo .tchk .ti .tic{grid-area:ic}
+.k2 .todo .tchk .ti .tcx{display:contents}
+.k2 .todo .tchk .ti .tx{grid-area:tx}
+.k2 .todo .tchk .ti .tn{grid-area:tn;white-space:nowrap}
+.k2 .todo .tchk .ti .ts{grid-area:ts;margin:0;min-width:0;white-space:normal;text-align:justify}
+.k2 .todo .tchk .ti .go{grid-area:go}
+@container (min-width:520px){
+  .k2 .todo .tchk .ti{grid-template-columns:28px 134px 25px minmax(0,1fr) auto;grid-template-areas:"ic tx tn ts go";min-height:48px}
+  .k2 .todo .tchk .ti .ts{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+}
+/* 질문 카드를 포함해 카드 셋이 다 있을 때(.q3)만 · 창 1440 이상: 질문 카드를 넓게(500 : 316 : 316) · 맨 위 질문 = 17/26 600 두 줄(54자)
+   그 밖에는 지금처럼 한 줄(40자) — 두 글 가운데 하나만 보임(.w54 · .w40) */
+.k2 .todo .tsq .w54{display:none}
+@media (min-width:1440px){
+  .tcards.q3{grid-template-columns:minmax(0,500fr) minmax(0,316fr) minmax(0,316fr)}
+  .k2 .todo .q3 .tsr.q1{padding-top:9px;padding-bottom:9px}
+  .k2 .todo .q3 .q1 .tsq{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;margin-top:4px;font-size:17px;line-height:26px;font-weight:600;color:var(--ink);white-space:normal;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
+  .k2 .todo .q3 .tsq .w54{display:inline}
+  .k2 .todo .q3 .tsq .w40{display:none}
+}
+/* 1440~1535 에서 오른쪽 창(학생)이 열리면 카드 셋을 같은 폭으로 — 좁은 칸에서 학생 이름이 잘리지 않게(맨 위 질문은 그대로 두 줄) */
+@media (min-width:1440px) and (max-width:1535.98px){body.ins-on .tcards.q3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* 1600 이상(나란히 놓일 때): 흰 판 둘의 위가 4px 어긋나지 않게 · 1800 이상: 아래 줄(이번 주 강의 · 확인할 것)도 같은 비율 = 세로선이 위 카드와 맞음 */
+@media (min-width:1600px){.k2 .todo .tw.two>.tw-b .tsec{margin-bottom:4px}}
+@media (min-width:1800px){
+  .k2 .todo .q3+.tw.two{grid-template-columns:minmax(0,500fr) minmax(0,316fr) minmax(0,316fr)}
+}
+/* 7. 질문 = 장면 옆에서 바로 답(두 칸 화면 1024 이상 · 고른 질문만 · 그 아래 창은 지금 그대로)
+      장면 크기는 qvFit 이 재서 article 에 .v64(640×360) · .v48(480×270)을 붙임 · 둘 다 없으면 지금처럼 «장면 보기» 링크(새 탭)
+      재생기는 #app 밖 #qv(문서 좌표로 장면 칸에 맞춤) · 덮개(썸네일 + 재생 원)는 재생기를 만들기 전에만 */
+.k2 .qn .qv,.k2 .qn .qpr,.k2 .qn .qv-d{display:none}
+#qv{position:absolute;z-index:5;border-radius:12px;overflow:hidden;background:var(--stg-bg)}
+#qv>*{display:block;width:100%;height:100%;border:0}
+#qv .qv-f{background:transparent;color:var(--stg-ink);font:inherit;font-size:14px}
+/* 재생기가 떠 있는 동안 알림은 왼쪽 목록(340) 가운데로 — 재생기를 덮지 않게 */
+@media (min-width:1024px){#qv:not([hidden])+.toast{left:calc(var(--side-w) + 199px);max-width:316px}}
+@media (min-width:1024px){
+  .k2 .qn article.th.on>.pb{margin-top:6px;font-size:20px;line-height:28px;font-weight:600;letter-spacing:0;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
+  .k2 .qn article.th.on .ans{margin-top:16px}
+  .k2 .qn article.th.on .qr{line-height:22px}
+  .k2 .qn article.th.on .ans textarea{min-height:96px;vertical-align:top}
+  .k2 .qn article.th.on .ans .row{min-height:44px;margin-top:10px}
+  .k2 .qn .v64 .qr,.k2 .qn .v48 .qr,.k2 .qn .vp .qr{column-gap:4px}
+  .k2 .qn .v64 .qv-d,.k2 .qn .v48 .qv-d,.k2 .qn .vp .qv-d{display:inline;color:var(--acc)}
+  .k2 .qn .v64 .qv,.k2 .qn .v48 .qv{display:flex;gap:16px;margin-top:14px}
+  .k2 .qn .qv-s{position:relative;flex:none;width:480px;height:270px;border-radius:12px;overflow:hidden;background:var(--th-bg)}
+  .k2 .qn .v64 .qv-s{width:640px;height:360px}
+  .k2 .qn .qv-s.on{background:var(--stg-bg)}
+  .k2 .qn .qv-s.on .qv-c{visibility:hidden}
+  .k2 .qn .qv-c{position:absolute;left:0;top:0;width:100%;height:100%;cursor:pointer}
+  .k2 .qn .qv-c .thm{width:100%;height:100%;border-radius:12px}
+  .k2 .qn .qv-c .thm-n{left:20px;top:40%;font-size:22px;line-height:28px;font-weight:700}
+  .k2 .qn .qv-c .thm-p{right:6%;top:9%;width:28%;height:80%;border-radius:2px;background-size:50% 2px,34% 2px;background-position:16% 14%,16% 22%}
+  .k2 .qn .qv-p{position:absolute;right:20px;top:50%;width:56px;height:56px;margin-top:-28px;padding:19px 0 0 20.5px;border-radius:50%;background:rgba(20,20,18,.55);color:#FFFFFF}
+  .k2 .qn .qv-p svg{display:block;width:18px;height:18px;fill:currentColor}
+  .k2 .qn .qv-b{display:flex;flex:1 1 96px;min-width:0;flex-direction:column;gap:8px}
+  .k2 .qn .qv-b .btn{min-height:44px;border-radius:10px;font-size:14px;line-height:22px}
+  .k2 .qn .qv-b .qv-1,.k2 .qn .qv-b .qv-1:hover{border:1.5px solid var(--acc);color:var(--acc)}
+  .k2 .qn .qv-n{margin:0;font-size:13px;line-height:22px;text-align:center;color:var(--ink2)}
+  /* 영상·진도 질문 = 장면 대신 그 학생이 본 구간(조각 길이 = 지문 길이 · 안 본 쪽 #DDD3B8 은 위젯 값) */
+  .k2 .qn .qpr{display:block;margin-top:16px;padding-bottom:4px}
+  .k2 .qn .qpr-b{display:flex;gap:3px}
+  .k2 .qn .qpr-s{display:block;min-width:0;overflow:hidden}
+  .k2 .qn .qpr-s>i{display:block;height:10px;border-radius:3px}
+  .k2 .qn .qpr-s>span{display:block;margin-top:4px;font-size:12px;line-height:22px;white-space:nowrap;color:var(--ink2)}
+  .k2 .qn .qpr-s u{text-decoration:none}
+  .k2 .qn .qpr-b.few u{display:none}
+  .k2 .qn .qpr-t{margin:0;font-size:15px;line-height:34px;color:var(--ink2)}
+  .k2 .qn .qpr-b+.qpr-t{margin-top:10px}
+  .k2 .qn .qpr-t b{font-weight:600;color:var(--ink)}
+  .k2 .qn .qpr-t .num{font-size:28px;font-weight:700;letter-spacing:-.02em}
+}
+/* [A 끝] */
 </style>
 </head>
 <body>
@@ -1651,6 +1738,7 @@ body.ins-on .mainw{margin-right:var(--ins-w)}
 <div id="ed" class="dw k2" role="dialog" aria-modal="true" aria-labelledby="ed-t" hidden></div>
 <div id="sdb" class="dwb" data-act="sdClose" hidden></div>
 <div id="sd" class="dw k2" role="dialog" aria-modal="true" aria-labelledby="sd-t" tabindex="-1" hidden></div>
+<div id="qv" role="region" aria-label="질문한 장면" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:24px">자바스크립트를 켜야 쓸 수 있어요.</p></noscript>
 <script>
@@ -1783,7 +1871,7 @@ window.__lecAdminStart = function () {
 
   var S = {
     me: null, as: '', tab: 'today', todo: null, todoErr: false, open: {}, statCls: '',
-    qf: 'all', qLec: '', qFocus: '', qSel: '', menu: '', drawer: null, stack: [], dSig: '', inputs: {}, busy: {},
+    qf: 'all', qLec: '', qFocus: '', qSaw: '', qSel: '', menu: '', drawer: null, stack: [], dSig: '', inputs: {}, busy: {},
     ask: {}, cf: null, pm: {}, link: {}, sess: null, ed: null, addrShow: false, loadedAt: 0, retry: null,
     att: null,
     /* C2 시험 범위: rng = {rows, ex, today}(못 받으면 null) · rngOld = 서버에 범위 함수가 없음(이 화면에서는 다시 묻지 않음) ·
@@ -1925,7 +2013,8 @@ window.__lecAdminStart = function () {
     }
     if (f) {
       el = byKey(root, f.k);
-      if (el) { try { el.focus(); if (f.s != null) el.setSelectionRange(f.s, f.e); } catch (e3) {} }
+      /* 두 칸 질문의 답 칸은 창 밖에 있을 수 있음(창보다 긴 질문) → 다시 그려도 화면이 튀지 않게 */
+      if (el) { try { if (f.k.indexOf('ans:') === 0 && window.innerWidth >= 1024) el.focus({ preventScroll: true }); else el.focus(); if (f.s != null) el.setSelectionRange(f.s, f.e); } catch (e3) {} }
     }
   }
 
@@ -2567,18 +2656,80 @@ window.__lecAdminStart = function () {
   function curTab() { return S.tab === 'set' && !sxOn() ? 'lec' : (S.tab || 'today'); }
   function render() {
     if (!S.me || !D) return;
-    var tb = curTab();
+    var tb = curTab(), ni = niFrom();
     paint(app, '<div class="wrap k2"><div class="frame">' + sideHtml() + '<div class="mainw">' + demoHtml() + '<main id="main">' + pageHead(tb) +
       (tb === 'stat' ? statHtml() : (tb === 'qna' ? qnaHtml() : (tb === 'set' ? setHtml() : (tb === 'today' ? todayHtml() : lecHtml())))) + '</main>' + whoHtml(1) + '</div></div></div>');
+    niSlide(ni);
     if (tb === 'stat') { stuFilter(); mxFit(); }
+    qvSync();
     if (S.qFocus && S.tab === 'qna') {
       var a = app.querySelectorAll('[data-th]'), i;
       for (i = 0; i < a.length; i += 1) {
-        if (a[i].getAttribute('data-th') === S.qFocus) { try { a[i].scrollIntoView({ block: 'center' }); } catch (e) {} break; }
+        if (a[i].getAttribute('data-th') === S.qFocus) {
+          if (window.innerWidth < 1024) { try { a[i].scrollIntoView({ block: 'center' }); } catch (e) {} }
+          else if (S.qSaw !== S.qFocus) { S.qSaw = S.qFocus; ansSee(a[i]); }   /* 두 칸 = 들어온 처음 한 번만(읽거나 쓰는 동안 다시 그려져도 자리가 그대로) */
+          break;
+        }
       }
     }
   }
   function renderAll() { render(); renderDrawer(); }
+
+  /* ---- 고른 메뉴 바탕 미끄러짐(11-30 · 240ms · CSS .nimv) ----
+     paint() 가 메뉴를 통째로 다시 그리므로: 그리기 전에 바탕이 «지금 보이는 자리»를 재고(niFrom) → 그린 뒤 새 자리로 움직임(niSlide)
+     움직이는 동안 또 그려도 이어짐 · 또 누르면 그 순간 자리에서 새로 출발 · 좁은 창(860 이하 · 위쪽 메뉴)과 움직임 줄이기는 지금처럼 바로 바뀜 */
+  var niMv = null;
+  function rmOn() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function niNav() { return app.querySelector('.side .tabs'); }
+  function niBox(nav) {
+    var b = nav && nav.querySelector('.ni.on');
+    return b ? { t: b.offsetTop, h: b.offsetHeight } : null;
+  }
+  function niFrom() {
+    var nav, p, m;
+    if (window.innerWidth <= 860 || rmOn()) return null;
+    nav = niNav();
+    p = niBox(nav);
+    if (!p || !niMv || !nav.contains(niMv.el)) return p;
+    m = window.getComputedStyle(niMv.el).clipPath.match(/inset\(([\d.]+)px/);   /* 움직이는 중 = 보이는 자리(위 잘림 = 바탕의 위) */
+    return { t: m ? +m[1] : p.t, h: p.h, at: niMv.an.currentTime, from: niMv.from, to: niMv.to };
+  }
+  function niEnd() {
+    var m = niMv, nav;
+    niMv = null;
+    if (!m) return;
+    clearTimeout(m.tm);
+    try { m.an.onfinish = null; m.an.cancel(); } catch (e) {}
+    nav = m.el.parentNode;
+    if (nav) {   /* .tab 의 색 바뀜(120ms)이 여기서 켜지면 바탕이 깜박임 → 바꾸는 순간만 끔(.mve) */
+      nav.classList.add('mve'); nav.classList.remove('mv'); nav.removeChild(m.el);
+      m = nav.offsetWidth;
+      nav.classList.remove('mve');
+    }
+  }
+  function niSlide(f) {
+    var nav = niNav(), to = niBox(nav), bs, el, h = '', i, all, at = 0, from;
+    niEnd();
+    if (!f || !to || typeof nav.animate !== 'function' || window.innerWidth <= 860) return;
+    from = { t: f.t, h: f.h };
+    if (f.to && f.to.t === to.t && f.to.h === to.h) { from = f.from; at = f.at || 0; }   /* 같은 자리로 가는 중에 다시 그려짐 = 그대로 이어 감 */
+    if (from.t === to.t && from.h === to.h) return;
+    bs = nav.querySelectorAll('.ni');
+    for (i = 0; i < bs.length; i += 1) h += '<span class="ni" style="font-weight:' + (bs[i].classList.contains('on') ? 600 : 400) + '">' + bs[i].innerHTML + '</span>';
+    el = document.createElement('div');
+    el.className = 'nimv';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = h;
+    all = nav.offsetHeight;
+    function cut(b) { return 'inset(' + b.t + 'px 0px ' + Math.max(0, all - b.t - b.h) + 'px 0px round 8px)'; }
+    el.style.clipPath = cut(to);
+    nav.appendChild(el);
+    nav.classList.add('mv');
+    niMv = { el: el, from: from, to: to, an: el.animate([{ clipPath: cut(from) }, { clipPath: cut(to) }], { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' }) };
+    if (at) niMv.an.currentTime = at;
+    niMv.an.onfinish = niEnd;
+    niMv.tm = setTimeout(niEnd, 1500);   /* 안전 점검(보통은 onfinish 가 먼저) */
+  }
 
   /* 물고기(11-27 · §8-243 · 원장님 «귀여운 HIS 없는 물고기 로고»): 학생 앱 class.html 의 FISH_D · fishSVG 와 같은 것(원본 물고기 화소 경계 · 글자 없음 · 색 = currentColor) */
   var FISH_D = 'M314 0 L370 0 L411 5 L448 14 L466 20 L468 22 L474 23 L481 27 L484 27 L497 34 L500 34 L546 58 L547 60 L554 63 L555 65 L557 65 L558 67 L572 75 L574 78 L579 80 L581 83 L583 83 L597 95 L599 95 L614 109 L616 109 L620 114 L622 114 L630 123 L632 123 L677 168 L679 168 L701 146 L701 144 L721 125 L721 123 L737 107 L737 105 L743 100 L743 98 L748 94 L748 92 L753 88 L753 86 L758 82 L758 80 L763 76 L763 74 L768 70 L768 68 L772 65 L775 59 L783 51 L783 49 L793 38 L793 36 L796 34 L796 32 L806 19 L848 17 L841 38 L832 57 L832 60 L805 113 L803 114 L796 128 L792 132 L791 136 L789 137 L789 139 L787 140 L787 142 L785 143 L785 145 L783 146 L782 150 L779 152 L773 163 L770 165 L770 167 L767 169 L767 171 L758 181 L755 187 L739 204 L741 209 L749 217 L749 219 L752 221 L752 223 L755 225 L755 227 L767 241 L769 246 L772 248 L772 250 L774 251 L774 253 L786 269 L787 273 L791 277 L792 281 L794 282 L795 286 L800 292 L802 298 L804 299 L808 309 L810 310 L823 336 L823 339 L827 345 L827 348 L831 354 L831 357 L843 382 L847 395 L802 394 L799 386 L793 379 L792 375 L789 373 L787 368 L784 366 L782 361 L772 350 L769 344 L764 340 L761 334 L756 330 L756 328 L751 324 L751 322 L746 318 L746 316 L741 312 L741 310 L735 305 L735 303 L728 297 L728 295 L721 289 L721 287 L714 281 L714 279 L706 272 L706 270 L679 242 L673 245 L636 283 L634 283 L611 305 L609 305 L606 309 L600 312 L589 322 L584 324 L582 327 L580 327 L579 329 L577 329 L576 331 L574 331 L573 333 L571 333 L570 335 L568 335 L567 337 L565 337 L549 349 L545 350 L544 352 L540 353 L534 358 L526 361 L525 363 L511 369 L510 371 L500 376 L497 376 L487 382 L479 384 L475 387 L472 387 L470 389 L447 397 L407 407 L372 412 L319 412 L294 409 L266 402 L261 402 L258 400 L250 399 L241 395 L231 393 L229 391 L217 388 L203 381 L200 381 L170 366 L169 364 L150 354 L149 352 L147 352 L146 350 L132 342 L130 339 L125 337 L122 333 L120 333 L117 329 L115 329 L112 325 L110 325 L102 317 L100 317 L94 310 L92 310 L52 271 L52 269 L43 261 L43 259 L36 253 L36 251 L31 247 L31 245 L26 241 L26 239 L13 225 L8 216 L0 207 L0 204 L11 192 L11 190 L15 187 L15 185 L19 182 L19 180 L23 177 L23 175 L27 172 L27 170 L32 166 L32 164 L44 152 L44 150 L61 133 L61 131 L98 95 L100 95 L105 89 L107 89 L122 75 L127 73 L129 70 L134 68 L136 65 L138 65 L145 59 L149 58 L150 56 L154 55 L160 50 L168 47 L169 45 L191 34 L194 34 L200 30 L203 30 L207 27 L210 27 L214 24 L220 23 L227 19 L267 7Z M336 31 L301 34 L265 42 L241 50 L227 57 L224 57 L191 74 L187 78 L183 79 L182 81 L180 81 L179 83 L165 91 L163 94 L161 94 L147 106 L145 106 L131 119 L129 119 L124 125 L122 125 L116 132 L114 132 L63 182 L63 184 L42 205 L57 221 L57 223 L66 231 L66 233 L114 281 L116 281 L116 283 L118 283 L130 295 L132 295 L135 299 L137 299 L140 303 L146 306 L149 310 L151 310 L161 319 L163 319 L173 327 L177 328 L181 332 L187 334 L188 336 L198 340 L199 342 L217 351 L220 351 L226 355 L229 355 L233 358 L236 358 L238 360 L261 368 L289 375 L313 379 L373 380 L408 375 L432 369 L459 360 L473 353 L476 353 L486 347 L489 347 L495 344 L496 342 L517 332 L518 330 L522 329 L523 327 L527 326 L528 324 L532 323 L533 321 L535 321 L536 319 L538 319 L539 317 L553 309 L555 306 L557 306 L559 303 L561 303 L563 300 L569 297 L572 293 L574 293 L577 289 L579 289 L598 271 L600 271 L611 259 L613 259 L663 207 L661 202 L650 191 L650 189 L634 174 L634 172 L622 160 L620 160 L605 144 L603 144 L596 136 L594 136 L588 129 L586 129 L576 119 L574 119 L571 115 L569 115 L555 103 L547 99 L545 96 L543 96 L536 90 L532 89 L528 85 L524 84 L523 82 L519 81 L518 79 L508 75 L507 73 L491 65 L488 65 L480 60 L462 54 L460 52 L416 39 L380 33Z M105 192 L114 192 L118 194 L122 199 L122 211 L118 216 L114 218 L104 218 L97 211 L97 200 L99 196Z';
@@ -2706,6 +2857,10 @@ window.__lecAdminStart = function () {
     var x = lk[0];
     return str(x.sname) + ' · ' + leftTime(x.secs) + ' 남음' + (lk.length > 1 ? ' 외 ' + (lk.length - 1) + '명' : '');
   }
+  /* n자 넘으면 자르고 «…»(글자 하나를 이루는 두 칸은 가르지 않음) */
+  function cutN(s, n) {
+    return s.length > n ? trim(s.slice(0, /[\uD800-\uDBFF]/.test(s.charAt(n - 1)) ? n - 1 : n)) + '…' : s;
+  }
   function todoHtml() {
     var t = S.todo, qi = '', bi = [], ri = [], ci = [], subs = '', cards = '', i, b, lim;
     var head = '<section class="card todo" aria-label="오늘 할 일"><h2 class="sr">오늘 할 일</h2>';
@@ -2721,11 +2876,10 @@ window.__lecAdminStart = function () {
       for (i = 0; i < wq3.length; i += 1) {
         b = wq3[i];
         /* 11-22 결론안 9: 셋째 줄 = 질문 글 앞머리(줄바꿈 · 겹친 빈칸은 한 칸 · 40자 넘으면 «…» · 글이 없으면 두 줄 그대로) */
-        var bq = trim(str(b.body).replace(/\s+/g, ' '));
-        if (bq.length > 40) bq = trim(bq.slice(0, /[\uD800-\uDBFF]/.test(bq.charAt(39)) ? 39 : 40)) + '…';
-        qi += '<button type="button" class="tsr" data-act="todoQGo" data-q="' + esc(b.id) + '" data-l="' + esc(b.lecture) + '"><span class="tsx"><span class="tsn"><b>' + esc(str(b.sname || '학생')) + '</b></span>' +
+        var bq = trim(str(b.body).replace(/\s+/g, ' ')), q40 = cutN(bq, 40), q54 = i ? q40 : cutN(bq, 54);   /* 11-30: 맨 위 질문만 54자(카드 셋 · 창 1440 이상에서 두 줄 · CSS .q3) */
+        qi += '<button type="button" class="tsr' + (i ? '' : ' q1') + '" data-act="todoQGo" data-q="' + esc(b.id) + '" data-l="' + esc(b.lecture) + '"><span class="tsx"><span class="tsn"><b>' + esc(str(b.sname || '학생')) + '</b></span>' +
           '<span class="tss">' + esc(str(b.title) + ((b.at || b.created_at) ? ' · ' + L.fmtWhen(b.at || b.created_at) : '')) + '</span>' +
-          (bq ? '<span class="sr"> · </span><span class="tsq">' + esc(bq) + '</span>' : '') + '</span><span class="go" aria-hidden="true">›</span></button>';
+          (bq ? '<span class="sr"> · </span><span class="tsq">' + (q54 === q40 ? esc(q40) : '<span class="w40">' + esc(q40) + '</span><span class="w54">' + esc(q54) + '</span>') + '</span>' : '') + '</span><span class="go" aria-hidden="true">›</span></button>';
       }
       if (w.count > wq3.length && wq3.length) qi += '<button type="button" class="tmore" data-act="todoQ">질문 ' + (w.count - wq3.length) + '개 더 보기</button>';
     }
@@ -2789,7 +2943,7 @@ window.__lecAdminStart = function () {
     if (ri.length) cards += '<div class="tcd">' + ti('rngHead', '', '', '', '', { t: '다가오는 시험', n: rb.length + sn3.length, u: '개', ic: 'gy', i: 'cal', hd: 1, cls: 'trh' }) + ri.join('') + '</div>';
     /* 2차(8 · 노트 ① 2): 카드 셋 아래 «확인할 것» · «이번 주 강의» 3줄(1600 넘으면 «확인할 것»이 오른쪽 360 열) */
     var wk = weekHtml(), chk = ci.length ? '<div class="tw-b"><h3 class="tsec">확인할 것</h3><div class="tchk">' + ci.join('') + '</div>' + subs + '</div>' : '';
-    return head + (cards ? '<div class="tcards">' + cards + '</div>' : '') + (chk || wk ? '<div class="tw' + (chk && wk ? ' two' : '') + '">' + chk + wk + '</div>' : '') + '</section>';
+    return head + (cards ? '<div class="tcards' + (qi && bi.length && ri.length ? ' q3' : '') + '">' + cards + '</div>' : '') + (chk || wk ? '<div class="tw' + (chk && wk ? ' two' : '') + '">' + chk + wk + '</div>' : '') + '</section>';
   }
   /* 덜 본 결석생 학생 줄: 강의별 띠 항목(반 · 이름)을 반 명단에서 찾아 학생마다 [강의 · 상태] · 차례 = 동의 전 → 낮은 % → 이름 */
   function behindStu(bh, band) {
@@ -3197,25 +3351,26 @@ window.__lecAdminStart = function () {
       '<span class="sp"></span>' + delCtl(p) + '</div><div class="pb">' + esc(p.body) + '</div></div>';
   }
   function thHtml(x, sel) {
-    var r = x.root, l = x.l, st = qState(x.k), h, i, rid = esc(r.id);
+    var r = x.root, l = x.l, st = qState(x.k), h, i, rid = esc(r.id), pr = sel === r.id && x.kind === 'tech' ? prHtml(x) : '';
     /* K 머리: «답변 대기» · «내용» · «김민준 · 고1 A반 · 오늘 21:53» … 오른쪽 «강의 · 05번 · 18:10 장면 보기» · 첫 글은 상자 없이 본문만 */
     var who = [r.sname || '학생'];
     if (stuCls(r.sid)) who.push(stuCls(r.sid));
     who.push(L.fmtWhen(r.created_at));
-    h = '<article class="th' + (S.qFocus === r.id ? ' focus' : '') + (sel === r.id ? ' on' : '') + '" data-th="' + rid + '">';
+    h = '<article class="th' + (S.qFocus === r.id ? ' focus' : '') + (sel === r.id ? ' on' + (pr.indexOf('class="qpr-b"') >= 0 ? ' vp' : '') + (qvV && qvK.indexOf(r.id + '|') === 0 ? ' ' + qvV : '') : '') + '" data-th="' + rid + '">';   /* 장면 크기는 앞에 잰 값으로 먼저 그림(장면 단추의 초점이 다시 그려도 남게) → qvFit 이 다시 잼 */
     h += '<div class="thh"><span class="tag" style="background:' + st.bg + ';color:' + st.fg + '">' + st.label + '</span>' + kindTag(x.kind) +
       (r['private'] ? '<span class="tag t-line">선생님만 보기</span>' : '') + '<span class="qw">' + esc(who.join(' · ')) + '</span><span class="sp"></span>' +
       '<span class="qr"><button type="button" class="lnk" data-act="qLec" data-l="' + esc(l.id) + '" title="' + esc(L.fmtDay(dayOf(l)) + ' 수업 · 이 강의 질문만 보기') + '">' + esc(l.title) + '</button>';
     if (r.at_s != null && isFinite(+r.at_s) && l.yt) {
-      h += '<a class="lnk" href="https://youtu.be/' + encodeURIComponent(l.yt) + '?t=' + Math.max(0, Math.floor(+r.at_s)) +
-        '" target="_blank" rel="noopener">' + esc(L.sceneLabel(+r.at_s, l.chapters)) + ' 장면 보기</a>';
+      h += '<span class="qv-d" aria-hidden="true">·</span><a class="lnk qv-a" href="https://youtu.be/' + encodeURIComponent(l.yt) + '?t=' + Math.max(0, Math.floor(+r.at_s)) +
+        '" target="_blank" rel="noopener" aria-label="' + esc(L.sceneLabel(+r.at_s, l.chapters)) + ' 장면 보기">' + esc(L.sceneLabel(+r.at_s, l.chapters)) + ' 장면 보기</a>';
     }
     h += '</span>' + delCtl(r) + '</div><div class="pb">' + esc(r.body) + '</div>';
     for (i = 0; i < x.posts.length; i += 1) h += postHtml(x.posts[i]);
+    if (sel === r.id) h += x.kind === 'tech' ? pr : (qvOk(x) ? qvHtml(x) : '');
     h += '<div class="ans"><label class="sr" for="ans-' + rid + '">' + esc((r.sname || '학생') + ' 학생 질문에 답 적기') + '</label>' +
-      '<textarea id="ans-' + rid + '" data-k="ans:' + rid + '" rows="2" maxlength="1000" placeholder="답을 적어 주세요" aria-keyshortcuts="Control+Enter Meta+Enter"></textarea><div class="row">' +
+      '<textarea id="ans-' + rid + '" data-k="ans:' + rid + '" rows="2" maxlength="1000"' + (S.busy['ans' + r.id] ? ' readonly' : '') + ' placeholder="답을 적어 주세요" aria-keyshortcuts="Control+Enter Meta+Enter"></textarea><div class="row">' +
       '<span class="mut sm">' + (r['private'] ? '이 답도 선생님만 보기로 남아요 · ' : '') + 'Ctrl+Enter로 바로 달려요</span><span class="sp"></span>' +
-      '<button type="button" class="btn sm strong" data-act="answer" data-q="' + rid + '" title="Ctrl+Enter 로도 달 수 있어요">답 달기</button></div></div>';
+      '<button type="button" class="btn sm strong" data-act="answer" data-q="' + rid + '"' + (S.busy['ans' + r.id] ? ' disabled' : '') + ' title="Ctrl+Enter 로도 달 수 있어요">답 달기</button></div></div>';
     return h + '</article>';
   }
   /* 2차(8): 질문 왼쪽 목록 한 줄(노트 0-8 · 목업 s-qna) = 기다림 점 · 이름 머리 동그라미 · 이름 + 때 · 강의 · 장면 · 질문 두 줄 · 고른 줄만 Tab(↑↓ Home End 로 옮김) */
@@ -3278,9 +3433,305 @@ window.__lecAdminStart = function () {
     return h + '</div></div></section>';
   }
 
+  /* ---- 질문: 장면 옆에서 바로 답(11-30 · 두 칸 화면 1024 이상) ----
+     재생기는 선생님이 «재생»을 누를 때 만들고 #app 밖 #qv 에 둠(paint() 가 #app 을 통째로 다시 그려도 이어짐) · 문서 좌표로 장면 칸에 맞춰 스크롤은 저절로 따라감
+     유튜브에만 붙고 우리 서버 함수는 부르지 않음(선생님이 봐도 학생 시청 기록은 그대로) · 질문이나 화면이 바뀌거나 서랍·창이 열리면 치움
+     QV = { id 질문, yt, t0 장면 처음(질문한 시각 15초 전), t 지금 시각, el 재생기 자리, p 재생기, ok 준비됨, run 재생 중, go 재생할 때 t 로 감, at 재생을 시킨 때, hold 이때까지 재생기 값을 읽지 않음 } */
+  var QV = null, qvBad = {}, qvRO = null, qvRT = 0, qvSb = -1, qvK = '', qvV = '', qvN = 0;
+  function qvOk(x) { return x.kind !== 'tech' && !!x.l.yt && x.root.at_s != null && isFinite(+x.root.at_s); }
+  function qvHtml(x) {
+    var id = esc(x.root.id), at = Math.max(0, Math.floor(+x.root.at_s)), t0 = Math.max(0, at - 15);
+    return '<div class="qv" data-qv="' + id + '" data-yt="' + esc(x.l.yt) + '" data-t="' + t0 + '"><div class="qv-s"><div class="qv-c" data-act="qvPlay" aria-hidden="true">' + thumbHtml(x.l, true) +
+      '<span class="qv-p"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.4-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></span></div></div>' +
+      '<div class="qv-b"><button type="button" class="btn qv-1" data-act="qvPlay" data-k="qv1:' + id + '">재생</button>' +
+      '<button type="button" class="btn" data-act="qvBack" data-k="qv2:' + id + '">10초 뒤로</button>' +
+      '<button type="button" class="btn" data-act="qvHead" data-k="qv3:' + id + '">장면 처음</button>' +
+      '<p class="qv-n num">영상 <span class="qv-now">' + L.fmtDur(t0) + '</span><br>질문한 곳 ' + L.fmtDur(at) + '</p></div></div>';
+  }
+  /* 지문 조각 · 본 비율 = 학생 앱(class.html segsOf · segSeen)과 같은 셈: 길이 2% 미만 칸은 다음 칸에 붙임 */
+  function segsOf(ch, dur) {
+    var r = L.chapterRanges(ch, dur), out = [], carry = null, i, x, s;
+    for (i = 0; i < r.length; i += 1) {
+      x = r[i];
+      if (!(x.to > x.from)) continue;
+      if (x.to - x.from < dur * 0.02 && i < r.length - 1) {
+        if (!carry) carry = { from: x.from, parts: [] };
+        carry.parts.push({ i: x.i, n: x.to - x.from });
+        continue;
+      }
+      s = { from: carry ? carry.from : x.from, to: x.to, title: x.title, parts: (carry ? carry.parts : []).concat([{ i: x.i, n: x.to - x.from }]) };
+      s.w = s.to - s.from;
+      out.push(s);
+      carry = null;
+    }
+    if (carry && out.length) { s = out[out.length - 1]; s.parts = s.parts.concat(carry.parts); }
+    return out;
+  }
+  function segSeen(s, seen) {
+    var a = 0, b = 0, i;
+    for (i = 0; i < s.parts.length; i += 1) { a += (seen[s.parts[i].i] || 0) * s.parts[i].n; b += s.parts[i].n; }
+    return b > 0 ? a / b : 0;
+  }
+  /* 영상·진도 질문: 이미 받아 둔 진도 줄(D.pmap)로 그 학생이 본 구간 · % · 마지막 날 · 동의 전이면 그 상태를 글로 */
+  function prHtml(x) {
+    var l = x.l, sk = x.root.sid, s = stat(l, sk), p = s.p, dur = +l.dur || 0, h = '<div class="qpr">', segs, seen, i, n, no, nm, al = [], b = '';
+    if (s.rec === 'pending') {
+      return h + '<p class="qpr-t">' + (wasNone(sk) ? '예전에 «기록 안 함»을 고른 학생이에요. ' : '') +
+        (s.pct > 0 ? '지금은 기록 동의 전이에요.' : (wasNone(sk) ? '동의하기 전이라' : '기록 동의 전이라') + ' 아직 본 기록이 없어요.') + '</p></div>';
+    }
+    if (!p) return D.rmapAll[sk] ? h + '<p class="qpr-t">아직 열지 않았어요.</p></div>' : '';
+    if (dur > 0) {
+      segs = segsOf(l.chapters, dur);
+      seen = segs.length ? L.chapterSeen(str(p.seen), l.chapters, dur) : null;
+      if (!seen) segs = [{ w: dur, title: '' }];
+      for (i = 0; i < segs.length; i += 1) {
+        n = seen ? Math.round(100 * segSeen(segs[i], seen)) : Math.max(0, Math.min(100, s.pct));
+        no = L.chapterTag(segs[i].title);
+        nm = no ? no + '번' : trim(segs[i].title);
+        al.push((nm ? nm + ' ' : '') + n + '%');
+        b += '<span class="qpr-s" style="flex:' + Math.round(segs[i].w) + ' 1 0px"><i style="background:' +
+          (n >= 100 ? 'var(--acc)' : (n <= 0 ? '#DDD3B8' : 'linear-gradient(90deg,var(--acc) ' + n + '%,#DDD3B8 ' + n + '%)')) + '"></i>' + (nm ? '<span>' + (no ? esc(no) + '<u>번</u>' : esc(nm)) + '</span>' : '') + '</span>';
+      }
+      h += '<div class="qpr-b" role="img" aria-label="' + esc('본 구간 · ' + al.join(' · ')) + '">' + b + '</div>';
+    }
+    return h + '<p class="qpr-t"><b>' + (s.k === 'conf' ? '선생님 확인 완료' : (s.k === 'done' ? '완료' : '학습 중')) + ' <span class="num">' + Math.round(s.pct) + '%</span></b>' +
+      (dayW(p.last_at) ? ' 마지막 ' + esc(dayW(p.last_at)) : '') + '</p></div>';
+  }
+  function qvArt() { return S.me && D && curTab() === 'qna' ? app.querySelector('.qdet article.th.on') : null; }
+  function qvShut() { return !!(S.ed || S.sd || (S.drawer && !ipOf(S.drawer))); }
+  /* 지금 보이는 장면 칸(없으면 null) */
+  function qvCell() {
+    var a = qvArt();
+    return a && /\bv(64|48)\b/.test(a.className) && !qvShut() ? a.querySelector('.qv') : null;
+  }
+  function qvMine(q) {
+    var c = qvCell();
+    return c && attr(c, 'data-qv') === q.id && attr(c, 'data-yt') === q.yt ? c : null;
+  }
+  /* 장면 크기 = 실제로 잰 안쪽 폭 · 창 높이 · 질문 줄 수 · 앞에 주고받은 글
+     폭은 늘 «스크롤바가 있을 때»로 셈(스크롤바가 생겼다 없어졌다 하며 크기가 오락가락하지 않게) · 752 = 640+16+96 · 592 = 480+16+96
+     480 높이 = (앞글이 없으면 질문) + 장면 270 + 답 칸 줄 150 + 사이 · 같은 조건에서 네 번 넘게 바뀌면 작은 쪽으로 멈춤 */
+  function qvFit(a) {
+    var q = a.querySelector('.qv'), d = a.parentNode, W = window.innerWidth, H = window.innerHeight, k = '', e, cs, w, n, pb, key, c;
+    if (q && W >= 1024 && !has(qvBad, attr(q, 'data-yt'))) {
+      if (qvSb < 0) {
+        e = document.createElement('div');
+        e.style.cssText = 'position:absolute;top:-99px;width:50px;height:50px;overflow:scroll';
+        document.body.appendChild(e); qvSb = e.offsetWidth - e.clientWidth; document.body.removeChild(e);
+      }
+      cs = window.getComputedStyle(d);
+      w = Math.min(760, d.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - (qvSb - (W - document.documentElement.clientWidth)));
+      pb = a.querySelector('.pb').offsetHeight;
+      n = a.querySelectorAll('.post').length;
+      if (w >= 752 && H >= 800 && pb < 70 && !n) k = 'v64';
+      else if (w >= 592 && H >= (n ? 0 : pb + 14) + 452) k = 'v48';
+      key = [attr(a, 'data-th'), W, H, n, d.clientWidth > 700].join('|');
+      if (key !== qvK) { qvK = key; qvN = 0; } else if (k !== qvV) qvN += 1;
+      if (qvN > 4 && k === 'v64') k = 'v48';
+      qvV = k;
+    }
+    c = a.className.replace(/ v(64|48)\b/g, '') + (k ? ' ' + k : '');
+    if (c !== a.className) a.className = c;
+    e = a.querySelector('.qv-a');   /* 장면이나 진도 막대(.vp)가 보이면 링크 글은 «03번 · 21:05»만(누르면 지금처럼 새 탭) */
+    if (e) qvTxt(e, k || W >= 1024 && / vp\b/.test(a.className) ? attr(e, 'aria-label').replace(/ 장면 보기$/, '') : attr(e, 'aria-label'));
+  }
+  /* 그린 뒤 · 창 크기나 글 높이가 바뀐 뒤: 크기를 다시 재고 재생기를 제자리에(맞지 않으면 치움) */
+  function qvSync() {
+    var a = qvArt();
+    if (a) { qvFit(a); prFit(a.querySelector('.qpr-b')); }
+    if (QV && !qvMine(QV)) qvOff();
+    qvPaint(); qvPlace();
+    if (window.ResizeObserver && (!qvRO || qvRO.a !== a)) {
+      if (qvRO) qvRO.o.disconnect();
+      qvRO = null;
+      if (a) {
+        qvRO = { a: a, o: new ResizeObserver(function () { clearTimeout(qvRT); qvRT = setTimeout(qvSync, 0); }) };
+        qvRO.o.observe(a);
+      }
+    }
+  }
+  /* 조각 이름: 지문 번호가 하나라도 잘리면 모두 «번»을 빼고 숫자만(조각이 많은 강의) · 그래도 잘리는 이름은 숨김 */
+  function prFit(b) {
+    var s = b ? b.querySelectorAll('.qpr-s>span') : [], i, k, cut = false;
+    if (!s.length) return;
+    for (k = 0; k < 2; k += 1) {
+      b.className = k && cut ? 'qpr-b few' : 'qpr-b';
+      for (i = 0; i < s.length; i += 1) {
+        if (s[i].scrollWidth > s[i].parentNode.clientWidth) { s[i].style.visibility = 'hidden'; if (!k && s[i].lastChild.tagName === 'U') cut = true; }
+        else s[i].style.visibility = '';
+      }
+      if (!cut) return;
+    }
+  }
+  function qvTxt(el, t) { if (el && el.textContent !== t) el.textContent = t; }
+  function qvPaint() {
+    var c = qvArt(), q = null, s, n;
+    c = c && c.querySelector('.qv');
+    if (!c) return;
+    if (QV && QV.id === attr(c, 'data-qv')) q = QV;
+    s = c.querySelector('.qv-s'); n = q && q.el ? 'qv-s on' : 'qv-s';
+    if (s.className !== n) s.className = n;
+    qvTxt(c.querySelector('.qv-1'), q && q.run ? '멈춤' : '재생');
+    qvTxt(c.querySelector('.qv-now'), L.fmtDur(Math.floor(q ? q.t : +attr(c, 'data-t'))));
+  }
+  function qvPlace() {
+    var c = QV && QV.el && qvMine(QV), b = $('qv').style, r, v;
+    if (!c) return;
+    r = c.querySelector('.qv-s').getBoundingClientRect();
+    v = [r.left + window.pageXOffset, r.top + window.pageYOffset, r.width, r.height];
+    if (QV.pos === v.join()) return;
+    QV.pos = v.join();
+    b.left = v[0] + 'px'; b.top = v[1] + 'px'; b.width = v[2] + 'px'; b.height = v[3] + 'px';
+  }
+  function qvGet() {
+    var c = qvCell();
+    if (!c) return null;
+    if (QV && qvMine(QV)) return QV;
+    qvOff();
+    QV = { id: attr(c, 'data-qv'), yt: attr(c, 'data-yt'), t0: +attr(c, 'data-t'), t: +attr(c, 'data-t'), el: null, p: null, ok: false, run: false, go: true, at: 0, hold: 0, to: 0, tk: 0, pos: '' };
+    S.qSel = QV.id;   /* 저절로 펴진 질문도 고른 것으로(아래 focusin 과 같은 까닭) */
+    return QV;
+  }
+  function qvMake(q) {
+    var b = $('qv'), ev;
+    q.el = document.createElement('div');
+    q.run = true; q.at = Date.now();
+    b.innerHTML = ''; b.appendChild(q.el); b.hidden = false;
+    q.to = setTimeout(function () { qvFail(q); }, 20000);
+    q.tk = setInterval(function () {
+      if (QV !== q) return;
+      if (!qvMine(q)) { qvOff(); return; }
+      qvPlace(); qvRead(q);
+    }, 250);
+    ev = {
+      onReady: function () { if (QV !== q) return; clearTimeout(q.to); q.ok = true; if (q.run) qvRun(q); },
+      onStateChange: function () { qvRead(q); },
+      onError: function () { qvFail(q); }
+    };
+    if (L.FAKE) { q.p = qvFake(q.el, ev); return; }
+    L.loadYT().then(function (YT) {
+      if (QV !== q) return;
+      try {
+        q.p = new YT.Player(q.el, {
+          host: 'https://www.youtube-nocookie.com', videoId: q.yt, width: '100%', height: '100%',
+          playerVars: { rel: 0, playsinline: 1, start: Math.floor(q.t) }, events: ev
+        });
+      } catch (e) { qvFail(q); }
+    }, function () { qvFail(q); });
+  }
+  function qvState(q) { try { return q.p.getPlayerState(); } catch (e) { return -1; } }
+  function qvSeek(q) { q.go = false; q.hold = Date.now() + 700; try { q.p.seekTo(q.t, true); } catch (e) {} }
+  function qvRun(q) {
+    q.run = true; q.at = Date.now(); q.hold = q.at + 700;
+    if (!q.go && qvState(q) === 0) { q.t = q.t0; q.go = true; }   /* 영상이 끝난 뒤 = 장면 처음부터(유튜브는 영상 맨 앞으로 감) */
+    if (q.go) qvSeek(q);
+    try { q.p.playVideo(); } catch (e) {}
+  }
+  /* 재생기에서 바로 누른 재생·멈춤 · 넘김도 단추와 시각 글에 옮김 · 5초가 지나도 시작하지 못하면(-1 · 5) «재생»으로 되돌림 */
+  function qvRead(q) {
+    var s, t;
+    if (QV !== q || !q.ok || Date.now() < q.hold) return;
+    s = qvState(q);
+    if (s === 1) { q.run = true; q.go = false; }
+    else if (s === 0 || s === 2 || (s !== 3 && Date.now() - q.at > 5000)) q.run = false;
+    if ((s === 1 || s === 2) && !q.go) { try { t = +q.p.getCurrentTime(); if (isFinite(t)) q.t = t; } catch (e) {} }
+    qvPaint();
+  }
+  function qvPlay() {
+    var q = qvGet();
+    if (!q) return;
+    if (!q.el) qvMake(q);
+    else if (!q.ok) { if (Date.now() - q.at > 500) q.run = !q.run; }   /* 준비되기 전에 버릇처럼 두 번 누름 = 한 번으로 */
+    else if (!q.run) qvRun(q);
+    else { q.run = false; q.hold = Date.now() + 400; try { q.p.pauseVideo(); } catch (e) {} }
+    qvPaint(); qvPlace();
+  }
+  function qvBack() {
+    var q = qvGet(), s = q && q.ok ? qvState(q) : -1;
+    if (!q) return;
+    q.t = Math.max(0, q.t - 10);
+    if (s === 1 || s === 2 || s === 3) qvSeek(q); else q.go = true;   /* 시작 전 · 끝난 뒤에는 시각만 바꾸고 «재생»을 누를 때 그곳부터 */
+    qvPaint();
+  }
+  function qvHead() {
+    var q = qvGet();
+    if (!q) return;
+    q.t = q.t0; q.go = true;
+    if (!q.el) qvMake(q); else if (q.ok) qvRun(q); else q.run = true;
+    qvPaint(); qvPlace();
+  }
+  function qvOff() {
+    var q = QV, b = $('qv');
+    if (!q) return;
+    QV = null;
+    clearTimeout(q.to); clearInterval(q.tk);
+    if (q.p) { try { q.p.destroy(); } catch (e) {} }
+    b.innerHTML = ''; b.hidden = true;
+    qvPaint();
+  }
+  /* 재생기를 못 만들거나 열 수 없는 영상: 장면 칸을 접고 지금의 새 탭 링크로(«다시 불러오기»를 누르면 다시 해 봄 · 유튜브 파일을 못 받은 때는 이 쪽을 새로 열어야 다시 됨) */
+  function qvFail(q) {
+    var c, f;
+    if (QV !== q) return;
+    c = qvMine(q); f = !!(c && c.contains(document.activeElement));
+    qvBad[q.yt] = 1;
+    qvOff(); qvSync();
+    c = f ? app.querySelector('.qdet article.th.on .qv-a') : null;
+    if (c) { try { c.focus({ preventScroll: true }); } catch (e) {} }
+    toast('여기서 재생하지 못했어요. «장면 보기»로 열어 주세요', true);
+  }
+  /* 연습 모드(fake=1)의 재생기: YT.Player 와 같은 이름의 함수만 흉내(소리 · 바깥 요청 없음) · 안을 누르면 재생기에서 바로 누른 것과 같음 */
+  function qvFake(box, ev) {
+    var st = -1, t = 0, at = 0, dead = false, b = document.createElement('button');
+    function now() { return st === 1 ? t + (Date.now() - at) / 1000 : t; }
+    function set(s) { t = now(); st = s; at = Date.now(); b.textContent = '연습 재생기 · ' + (s === 1 ? '재생 중' : '멈춤'); setTimeout(function () { if (!dead) ev.onStateChange({ data: s }); }, 0); }
+    b.type = 'button'; b.className = 'qv-f'; b.textContent = '연습 재생기';
+    b.addEventListener('click', function () { set(st === 1 ? 2 : 1); });
+    box.parentNode.replaceChild(b, box);
+    setTimeout(function () { if (!dead) ev.onReady({}); }, 60);
+    return {
+      getCurrentTime: now,
+      getPlayerState: function () { return st; },
+      seekTo: function (s) { t = s; at = Date.now(); },
+      playVideo: function () { set(1); },
+      pauseVideo: function () { set(2); },
+      destroy: function () { dead = true; }
+    };
+  }
+  /* 두 칸 화면: 답 칸과 «답 달기»가 창 안에 다 보이게 모자란 만큼만 움직임(질문 머리가 위로 가려졌으면 그만큼 되돌림) · 좁은 화면은 하지 않음(false)
+     창보다 길고 쓰던 글이 없으면 = 읽을 글(마지막 답 다음에 학생이 쓴 첫 글 · 없으면 질문 글)의 첫 줄이 가려지지 않는 데까지만 → 쓰기 시작하면 ansShow
+     lo = 이만큼 내려야 «답 달기»까지 보임 · hi = 이보다 더 내리면 그 글이 가려짐 */
+  function ansSee(el) {
+    var a = el && el.closest ? el.closest('article.th') : null, w = a && a.querySelector('.ans'), lo, hi, p, i;
+    if (!w || window.innerWidth < 1024) return false;
+    lo = w.getBoundingClientRect().bottom + 16 - window.innerHeight;
+    hi = a.getBoundingClientRect().top;
+    if (lo > hi && !trim(S.inputs['ans:' + a.getAttribute('data-th')])) {
+      p = a.querySelectorAll('.post'); i = p.length;
+      while (i > 0 && !p[i - 1].classList.contains('tch')) i -= 1;
+      p = i > 0 && i < p.length ? p[i] : a.querySelector('.pb');
+      if (p) hi = p.getBoundingClientRect().top - 8;
+      window.scrollBy(0, Math.min(Math.max(0, lo), hi));
+    } else window.scrollBy(0, Math.max(lo, Math.min(0, hi)));
+    return true;
+  }
+  /* 두 칸 화면: 쓰는데 «답 달기»가 창 아래로 넘쳐 있으면 «답 달기»까지 다 보이게 내림(단추가 다 보이면 그대로) */
+  function ansShow(t) {
+    var b = t.closest ? t.closest('.ans') : null, r = t.getBoundingClientRect();
+    if (b && window.innerWidth >= 1024 && (b.querySelector('[data-act=answer]') || b).getBoundingClientRect().bottom > window.innerHeight && r.height < window.innerHeight - 120) window.scrollBy(0, b.getBoundingClientRect().bottom + 16 - window.innerHeight);
+  }
+  /* 마우스나 Enter 로 질문을 고르면(마우스가 있는 두 칸 화면) 답 칸에 커서 · ↑↓ 로 옮길 때(qiKey)는 목록에 그대로 */
+  function ansGo(q) {
+    var t = $('ans-' + q);
+    if (!t || window.innerWidth < 1024 || !window.matchMedia || !window.matchMedia('(pointer: fine)').matches) return;
+    try { t.focus({ preventScroll: true }); } catch (e) { try { t.focus(); } catch (e2) {} }
+    ansSee(t);
+  }
+
   /* ------------------------------------------------------------------- 서랍 */
   function openDrawer(d, push) {
     closeEditor();
+    qvOff();
     if (push && S.drawer) S.stack.push(S.drawer);
     else S.stack = [];
     S.drawer = d;
@@ -3816,6 +4267,7 @@ window.__lecAdminStart = function () {
     if (id && !l) return;
     closeDrawer();
     ytDestroy();
+    qvOff();
     if (kp) { edKeepOpen(kp); return; }   /* P3: 바깥 판 · Esc 로 닫아 둔 새 강의 칸 그대로 */
     S.ed = {
       id: l ? l.id : '', can: !l || S.me.admin || str(l.created_by) === S.me.name, cls: {}, other: [],
@@ -5059,6 +5511,7 @@ window.__lecAdminStart = function () {
   }
   function insTv(btn) {
     if (ins.tv) return;
+    qvOff();   /* 덮인 장면의 소리가 남지 않게 */
     var o = document.createElement('div'), rq, pr;
     o.className = 'instv';
     o.id = 'instv';
@@ -7522,7 +7975,7 @@ window.__lecAdminStart = function () {
   /* 2차(⑥): 화면에서 이 질문 아래에 있는 첫 «답변 대기» 질문(없으면 '') */
   function ansNext(q) {
     var a = document.querySelectorAll('#main article.th[data-th]'), w = {}, i, past = false, id, first = '';
-    for (i = 0; i < D.th.length; i += 1) { if (D.th[i].k === 'wait') w[D.th[i].root.id] = 1; }
+    for (i = 0; i < D.th.length; i += 1) { if (D.th[i].k === 'wait' && !S.busy['ans' + D.th[i].root.id]) w[D.th[i].root.id] = 1; }   /* 보내는 중인 질문은 건너뜀 */
     for (i = 0; i < a.length; i += 1) {
       id = a[i].getAttribute('data-th');
       if (past && w[id] && id !== q) return id;
@@ -7544,21 +7997,53 @@ window.__lecAdminStart = function () {
     on = !l.hidden;
     act('hide' + id, btn, DA.saveLecture(id, { hidden: on }), on ? '학생에게 숨겼어요 · 다시 누르면 보여요' : '학생에게 다시 보여요');
   }
-  function act(key, btn, p, okMsg, after) {
+  function act(key, btn, p, okMsg, after, fail) {
     if (S.busy[key]) return;
     S.busy[key] = 1;
     if (btn) btn.disabled = true;
     p.then(function (r) {
       S.busy[key] = 0;
-      if (r && r.ok === false) { if (btn) btn.disabled = false; toast(rpcErr(r), true); return; }
+      if (r && r.ok === false) { if (btn) btn.disabled = false; if (fail) fail(); toast(rpcErr(r), true); return; }
       if (after) after(r);
       if (okMsg) toast(typeof okMsg === 'function' ? okMsg(r) : okMsg);
       refresh();
     }, function (e) {
       S.busy[key] = 0;
       if (btn) btn.disabled = false;
-      toast(e && e.hcText ? e.hcText : '하지 못했어요. ' + errText(e), true);
+      if (fail) fail();
+      toast(e && e.hcText ? e.hcText : '하지 못했어요. ' + errText(e), true, e && e.hcMs ? { ms: e.hcMs } : null);
     });
+  }
+  /* 답을 보내는 동안 그 답 칸(읽기만)과 단추를 잠금 · 그 사이 다시 그려지면 thHtml 이 잠근 채로 그림 = 두 번 저장되거나 고친 글이 지워지지 않게 */
+  function ansLock(q, on) {
+    var t = $('ans-' + q), b = t && t.closest ? t.closest('.ans') : null;
+    b = b ? b.querySelector('[data-act="answer"]') : null;
+    if (t) t.readOnly = on;
+    if (b) b.disabled = on;
+  }
+  /* 30초 동안 대답이 없으면 답 칸을 풀고 알림 — 저장됐는지는 알 수 없어 확인부터 하게 함(잠긴 채로 남지 않게) ·
+     그 뒤 늦게 «저장됨»이 오면 보낸 글 그대로인 칸만 비우고, 고쳐 쓴 글이 있거나 다시 보내는 중이면 화면을 그대로 둠 */
+  var ANS_WAIT = 30000, ANS_LATE = '답이 저장됐는지 알 수 없어요 · «다시 불러오기»로 확인해 주세요';
+  function ansWait(q, t, p) {
+    return new Promise(function (ok, no) {
+      var late = false, h = setTimeout(function () { late = true; no({ hcText: ANS_LATE, hcMs: 6000 }); }, ANS_WAIT);
+      p.then(function (r) {
+        var k = 'ans:' + q, ta;
+        clearTimeout(h);
+        if (!late) { ok(r); return; }
+        if (r && r.ok === false) return;
+        toast('아까 보낸 답이 저장됐어요');
+        if (S.busy['ans' + q]) return;
+        if (trim(S.inputs[k]) === t) { delete S.inputs[k]; dfDrop(k); ta = $('ans-' + q); if (ta) ta.value = ''; }
+        if (!trim(S.inputs[k])) refresh();
+      }, function (e) { clearTimeout(h); if (!late) no(e); });
+    });
+  }
+  /* 보내는 동안 다른 질문으로 옮겼나: 다른 답 칸에 커서 · 두 칸 화면이면 고른 질문이 바뀜 */
+  function ansAway(q) {
+    var k = document.activeElement, on = document.querySelector('.qdet article.th.on');
+    k = k && k.getAttribute ? str(k.getAttribute('data-k')) : '';
+    return (k.indexOf('ans:') === 0 && k !== 'ans:' + q) || (window.innerWidth >= 1024 && !!on && on.getAttribute('data-th') !== q);
   }
   /* Y3(11-21 · 검수): 답 넣기만 — 권한 오류(42501)면 «다시 로그인»이 아니라 이름 어긋남을 알림(R1 뒤 teacher = 서버가 아는 이름 · 다시 로그인해도 안 풀림) · 다른 곳의 errText 는 그대로 */
   var ANS_DENY = '답을 올리지 못했어요 · 이 계정 이름이 선생님 명단과 다를 수 있어요 · 원장님께 알려 주세요';
@@ -7732,6 +8217,7 @@ window.__lecAdminStart = function () {
     if (demo) { toast('미리 보기에서는 로그아웃이 없어요'); return; }
     if (S.busy.out) return;
     S.busy.out = 1;
+    qvOff();
     var done = function () {
       try { sessionStorage.removeItem('__cloud_booted'); sessionStorage.removeItem('__his_active'); } catch (e) {}
       location.reload();
@@ -7766,7 +8252,7 @@ window.__lecAdminStart = function () {
         if (S.ed && S.ed.can && $('ed-foot')) { S.ed.delAsk = true; $('ed-foot').innerHTML = edFootHtml(); r = $('ed-foot').querySelector('[data-act=edDelNo]'); if (r) try { r.focus(); } catch (e) {} }
         break;
       case 'tab': S.tab = v; S.qFocus = ''; if (v === 'set') sxFix(); render(); if (v === 'set') sxStaff(false); break;
-      case 'reload': refresh(true); break;
+      case 'reload': qvBad = {}; refresh(true); break;
       case 'retry': if (S.retry) S.retry(); break;
       case 'copyAddr':
         copyText(STU_URL, function () { S.addrShow = true; render(); return $('addr-in'); });
@@ -7778,7 +8264,7 @@ window.__lecAdminStart = function () {
         /* 마우스 쓰는 PC 에서는 첫 질문의 답 칸에 바로 커서(폰은 자판이 갑자기 뜨지 않게 그대로) */
         if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
           t = document.querySelector('#main textarea[data-k^="ans:"]');
-          if (t) { try { t.focus({ preventScroll: true }); } catch (e) { try { t.focus(); } catch (e2) {} } }
+          if (t) { try { t.focus({ preventScroll: true }); } catch (e) { try { t.focus(); } catch (e2) {} } ansSee(t); }
         }
         break;
       case 'todoBehind':
@@ -7877,13 +8363,16 @@ window.__lecAdminStart = function () {
       case 'qf': S.qf = v; S.qFocus = ''; render(); break;
       case 'qLec': closeDrawer(); S.tab = 'qna'; S.qLec = l; S.qf = 'all'; S.qFocus = ''; render(); scrollMain(); break;
       case 'qLecClear': S.qLec = ''; render(); break;
-      case 'qSel': S.qSel = q; S.qFocus = ''; render(); break;   /* 2차(8): 질문 목록 한 줄 → 오른쪽에 그 질문 */
-      case 'qGo': closeDrawer(); S.tab = 'qna'; S.qLec = l; S.qf = 'all'; S.qFocus = q; render(); break;
+      case 'qSel': S.qSel = q; S.qFocus = ''; render(); ansGo(q); break;   /* 2차(8): 질문 목록 한 줄 → 오른쪽에 그 질문 · 11-30 답 칸에 커서 */
+      case 'qvPlay': qvPlay(); break;
+      case 'qvBack': qvBack(); break;
+      case 'qvHead': qvHead(); break;
+      case 'qGo': closeDrawer(); S.tab = 'qna'; S.qLec = l; S.qf = 'all'; S.qFocus = q; S.qSaw = ''; render(); break;
       case 'todoQGo':   /* A1: «오늘» 질문 줄 = 대기 거름 · 강의 거름 없음 · 그 질문을 고른 채 · 마우스 PC 는 답 칸에 커서(폰은 자판이 갑자기 뜨지 않게 그대로) */
-        closeDrawer(); S.tab = 'qna'; S.qf = 'wait'; S.qLec = ''; S.qFocus = q; S.qSel = q; render();
+        closeDrawer(); S.tab = 'qna'; S.qf = 'wait'; S.qLec = ''; S.qFocus = q; S.qSaw = ''; S.qSel = q; render();
         if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
           t = $('ans-' + q);
-          if (t) { try { t.focus({ preventScroll: true }); } catch (e) { try { t.focus(); } catch (e2) {} } }
+          if (t) { try { t.focus({ preventScroll: true }); } catch (e) { try { t.focus(); } catch (e2) {} } ansSee(t); }
         }
         break;
       case 'todoRec':   /* A3 ①: 그 세트 고름 → 결과 표를 읽은 뒤 녹음 듣기 */
@@ -7894,6 +8383,7 @@ window.__lecAdminStart = function () {
       case 'rngSoonMore': S.open.rngSoon = true; render(); break;
       case 'toastGo': toastOff(); closeDrawer(); S.tab = v || 'today'; S.qFocus = ''; render(); scrollMain(); break;   /* A1 토스트 [‹ 오늘] */
       case 'answer':
+        if (S.busy['ans' + q]) break;   /* 보내는 중 */
         t = trim(S.inputs['ans:' + q]);
         if (!t) { toast('답을 적어 주세요', true); r = $('ans-' + q); if (r) r.focus(); break; }
         r = null;
@@ -7901,15 +8391,20 @@ window.__lecAdminStart = function () {
         if (!r) break;
         k = ansNext(q);   /* 2차(⑥): 답을 달면 아래 «답변 대기» 질문 답 칸으로(손을 떼지 않고 이어서) */
         i = waitLeft(q);   /* A1: 남은 대기가 없으면 «다 달았어요» 토스트 + [‹ 오늘] */
-        act('ans' + q, el, DA.answer(r, t).then(null, ansDeny), k ? '답을 달았어요 · 다음 질문으로' : (i ? '답을 달았어요' : ''), function () {
-          if (!k && !i) toast('답변 대기 질문을 다 달았어요', false, { ms: 1600, go: 'today', btn: '‹ 오늘' });
+        act('ans' + q, el, ansWait(q, t, DA.answer(r, t).then(null, ansDeny)), '', function () {
+          if (ansAway(q) || S.busy['ans' + k]) k = '';   /* 다른 질문을 보고 있으면 거기 그대로(이어 쓰던 글이 다른 학생 답 칸에 들어가지 않게) */
+          if (i) toast(k ? '답을 달았어요 · 다음 질문으로' : '답을 달았어요');
+          else toast('답변 대기 질문을 다 달았어요', false, { ms: 1600, go: 'today', btn: '‹ 오늘' });
+          ansLock(q, false);
           delete S.inputs['ans:' + q];
           dfDrop('ans:' + q);   /* 보낸 답은 남겨 둔 글에서도 지움(다시 읽혀도 안 뜸 · §8-220) · 칸도 비움(새로 불러오기 전에 떠나도) */
           var ta = $('ans-' + q); if (ta) ta.value = '';
+          if (QV && QV.id === q) qvOff();
           if (k) { S.qSel = k; S.qFocus = ''; render(); }   /* 2차(8): 두 칸이면 다음 질문을 오른쪽에 펴고 답 칸으로 */
           var e = k ? $('ans-' + k) : null;
-          if (e) { try { e.focus(); e.scrollIntoView({ block: 'center' }); } catch (e2) {} }
-        });
+          if (e) { try { e.focus({ preventScroll: true }); if (!ansSee(e)) e.scrollIntoView({ block: 'center' }); } catch (e2) {} }
+        }, function () { ansLock(q, false); });
+        ansLock(q, true);
         break;
       case 'qdelAsk': S.ask.qdel = q; render(); break;
       case 'qdelNo': S.ask.qdel = null; render(); break;
@@ -8066,6 +8561,7 @@ window.__lecAdminStart = function () {
   function onInput(ev) {
     var t = ev.target, k = t && t.getAttribute ? t.getAttribute('data-k') : null;
     if (k) S.inputs[k] = t.value;
+    if (k && k.indexOf('ans:') === 0) { ansShow(t); return; }
     if (lpIn(t, k)) return;
     if (k === 'stuq') { stuFilter(); return; }
     /* 시험 문항 수(11-18): 글은 S.sd.tn 에만(서랍을 열 때마다 새로 · S.inputs 에 안 남김) */
@@ -8286,6 +8782,12 @@ window.__lecAdminStart = function () {
   /* 2차: 창 너비가 860 · 1600 을 넘나들면 서랍 꼴(인스펙터 · 옛 서랍)과 1600 요약을 다시 그림 */
   var wqNow = wq();
   window.addEventListener('resize', function () { var q = wq(); if (q !== wqNow) { wqNow = q; if (S.me && D) renderAll(); } });
+  /* 11-30 질문 장면: 창 크기가 바뀌면 다시 재고 · 쪽을 떠나면 치우고 · 단추를 눌러도 답 칸의 커서가 빠지지 않게 */
+  window.addEventListener('resize', function () { qvSb = -1; qvSync(); });
+  window.addEventListener('pagehide', qvOff);
+  document.addEventListener('mousedown', function (ev) { var t = ev.target; if (!ev.button && t && t.closest && t.closest('.qv [data-act]')) ev.preventDefault(); });
+  /* 저절로 펴진 첫 질문에 답을 쓰는 동안 새 질문이 와서 다시 그려져도 다른 질문으로 바뀌지 않게 = 답 칸에 들어간 질문을 고른 것으로 */
+  document.addEventListener('focusin', function (ev) { var k = ev.target && ev.target.getAttribute ? ev.target.getAttribute('data-k') : null; if (k && k.indexOf('ans:') === 0) S.qSel = k.slice(4); });
   document.addEventListener('input', onInput);
   document.addEventListener('change', onChange);
   document.addEventListener('keydown', onKey);
