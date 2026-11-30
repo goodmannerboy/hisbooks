@@ -1425,6 +1425,8 @@ button.s1t:active{background:var(--press)}
 .smsg2{margin:2px 0 0;font-size:13px;line-height:1.55;color:var(--ink2)}
 .sbot{margin:14px 0 0}
 .sbot .snote{margin:0;text-align:center}
+.sbot .pvq{margin:0 0 10px;color:var(--ink3)}
+.sres .pvq,.sintro .pvq{color:var(--ink3)}
 /* 11-18 클래스카드 대조 고침: 말 빠르기 칩 · 목소리 없음 · 말하기 확인(폰 음성 인식) · 쓰기 오답 글자 표시 · «시작» 장 */
 .srate{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin:0 0 8px}
 .srate .schip{padding:0 12px;font-size:13px}
@@ -1960,6 +1962,10 @@ window.__lecStart = function () {
   /* 선생님 «학생 화면 미리 보기» 안쪽(class-preview.js 가 선생님 세션을 확인한 뒤에만 켬): 자료는 읽어 둔 강의 · 기록 0(진도 · 질문 안 보냄) ·
      «나가기» · «기록 안내» 줄 없음 · 학생 화면에서는 늘 false(그림 · 동작 그대로) */
   var PV = !!window.__lecPvIn;
+  /* 세트 미리 보기(11-23 · §8-249 · 관리 화면 세트 시트 «학생 화면으로 보기»): class-preview.js 의 이 창 메모리 서버로 세트를 학생과 같이 풀어 봄 ·
+     PVS = 세트 길은 열고(setPv 거짓) · 이 기기 저장 · 서버 쓰기는 그대로 막음(pvAny) · 학생 화면에서는 늘 false */
+  var PVS = PV && !!window.__lecPvSet;
+  function pvAny() { return PV || !!window.__lecPvIn; }
   function pvNo() { if (window.__lecPvToast) window.__lecPvToast('미리 보기라 올리지 않았어요'); }
   var esc = L.esc;
   var LS = L.LS;
@@ -2018,6 +2024,7 @@ window.__lecStart = function () {
     loginErr: '', nav: false, view: '', tab: 'toc', wantTab: '',
     q: null
   };
+  if (PVS) S.nextSet = String(window.__lecPvSet);   /* 세트 미리 보기: 첫 목록에서 그 세트를 바로 엶(nextSetGo · ‹ 목록 = 학생 목록 그대로) */
   var T = null; /* 지금 여는 강의의 재생·진도 */
 
   /* ------------------------------------------------------------ 작은 도움 */
@@ -2859,14 +2866,14 @@ window.__lecStart = function () {
   var HOME0_DD = 14;   /* 이 기기에 두는 날 수 */
   function home0(k) {
     var o = L.lsGet(HOME0, null), n = Date.now();
-    if (setPv()) return null;
+    if (pvAny()) return null;
     if (o && typeof o === 'object' && !(o.t > 0 && n - o.t < HOME0_DD * 86400000 && o.t - n < 86400000)) { L.lsDel(HOME0); SNAP_LAST = ''; o = null; }
     return k && o && typeof o === 'object' && o.a === 1 && o.h === keyH(k) && o.v === S.cver ? o : null;
   }
   /* 집 정보를 받을 때마다: 동의함이면 칸을 둠(이미 이 열쇠 · 판이면 그대로 · 지난 목록은 목록을 그릴 때 snapSave) · 아니면 지움 */
   function home0Mark(k) {
     var o;
-    if (setPv()) return;
+    if (pvAny()) return;
     if (recMode() !== 'agree') { L.lsDel(HOME0); SNAP_LAST = ''; return; }
     o = home0(k);
     if (!o) { L.lsSet(HOME0, { h: keyH(k), v: S.cver, a: 1, t: Date.now() }); SNAP_LAST = ''; }
@@ -2903,7 +2910,7 @@ window.__lecStart = function () {
   }
   function snapSave() {
     var o, d, s;
-    if (!HOME_SNAP || SNAPPING || setPv() || !S.key || !S.home || recMode() !== 'agree') return;
+    if (!HOME_SNAP || SNAPPING || pvAny() || !S.key || !S.home || recMode() !== 'agree') return;
     o = home0(S.key);
     if (!o) return;
     d = { z: SNAP_Z, n: S.name, l: snapLecs(S.lectures || []), a: S.att, r: S.rng, s: S.set,
@@ -3655,7 +3662,7 @@ window.__lecStart = function () {
     h += alCardHTML(); /* N1 새 영상 알림 카드(홈 화면 앱 · 폰 허락 전에만) */
     h += setGrpHTML(); /* S1 단어 · 구문 · 문법 묶음(없으면 '' = 픽셀 0) */
     if (!arr.length) {
-      h += '<div class="rows"><div class="empty">아직 올라온 강의가 없어요.<br>수업 영상이 올라오면 여기에 보여요.</div></div>';
+      if (!PVS) h += '<div class="rows"><div class="empty">아직 올라온 강의가 없어요.<br>수업 영상이 올라오면 여기에 보여요.</div></div>';   /* 세트 미리 보기 = 세트만 */
     } else {
       h += grpHTML(arr, rec, today, am);
     }
@@ -3676,7 +3683,7 @@ window.__lecStart = function () {
   var YTPRE = false;
   function ytPre(arr) {
     var i, any = false, f;
-    if (YTPRE || L.DEMO || L.FAKE || setPv() || typeof L.loadYT !== 'function') return;
+    if (YTPRE || L.DEMO || L.FAKE || pvAny() || typeof L.loadYT !== 'function') return;
     for (i = 0; i < arr.length && !any; i += 1) { if (!arr[i].ended) any = true; }
     if (!any) return;
     YTPRE = true;
@@ -4350,6 +4357,8 @@ window.__lecStart = function () {
      SPKSOFT 말하기가 한 문장 안 된 횟수(두 번째부터 끔 · 메모리만 · 들린 글을 한 번 받으면 · 나가기 · 학생 바뀜 때 0)
      SPKGO 이 페이지에서 인식이 한 번이라도 시작됨(그 전까지는 허락 창 몫으로 오래 기다림) */
   var SAYR = 0, SAYWT = false, SPKOFF = false, SQ = null, SQBUSY = false, SPKSOFT = 0, SPKGO = false;
+  /* 구문 따라 말하기 한 회(11-23 구문 한도 없음): 30문장 넘는 세트는 30문장마다 저장하고 쉼(30문장 이하 세트는 예전 그대로 한 번에) */
+  var GU_R = 30;
   /* 나가기 · 학생이 바뀜 = 앞 학생의 «말하기 안 됨» 셈을 비움(메모리 쪽만 · 탭 전체 끔은 그대로) */
   function spkFresh() { SPKSOFT = 0; SPKOFF = false; }
   var KIND_W = { voc: '단어', gu: '구문', gram: '문법' };
@@ -4401,7 +4410,8 @@ window.__lecStart = function () {
   var REC_WHY0 = ['', '끊어 읽기', '강세 · 억양', '빠진 말 · 틀린 말', '소리'];
   var KO_N = ['', '한', '두', '세', '네', '다섯'];
   function two(n) { n = String(n == null ? '' : n); return n.length === 1 ? '0' + n : n; }
-  function setPv() { return PV || !!window.__lecPvIn; }
+  /* 미리 보기 안쪽: 강의 미리 보기 = 세트 길 닫음 · 세트 미리 보기(PVS) = 세트 길은 열고 class-preview.js 메모리 서버로(이 기기 저장 · v2 · 다시 보내기는 pvAny 로 닫음) */
+  function setPv() { return (PV || !!window.__lecPvIn) && !PVS; }
   function setTx(e, ctx) {
     var t;
     if (ctx === 'rec' && e === 'limit') return (L.SET_ERR && L.SET_ERR.rec_limit) || REC_TX.limit;
@@ -4418,7 +4428,7 @@ window.__lecStart = function () {
   var V2 = { s: 0, cb: [] }, V2B, LN = null, LNP = null;
   function v2Get(cb) {
     var el;
-    if (V2.s === 2 || setPv() || +L.lsGet('lec-v2-old', 0) > Date.now() - 432e5) { cb(V2.s === 2); return; }
+    if (V2.s === 2 || pvAny() || +L.lsGet('lec-v2-old', 0) > Date.now() - 432e5) { cb(V2.s === 2); return; }
     V2.cb.push(cb);
     if (V2.s) return;
     V2.s = 1;
@@ -4433,7 +4443,47 @@ window.__lecStart = function () {
     };
     document.head.appendChild(el);
   }
-  function setHomeX(k) { return V2.s === 2 ? L.v2u.home(k).then(lnGet) : L.setHome(k); }
+  function setHomeX(k) { return (V2.s === 2 ? L.v2u.home(k).then(lnGet) : L.setHome(k)).then(function (r) { return setOldRe(r, k); }); }
+  /* 2판(11-23) 지난 세트: 서버 목록 40개보다 지난 세트가 있으면 답에 more(그 수 · 옛 서버 = 없음) · «지난 세트 n개»를 누르면 40개씩 받아 목록 뒤에 붙임
+     S.setOldN = 이 목록에 붙여 둔 수 · 목록을 새로 받으면(세트에서 돌아옴 · 통과 뒤) 그만큼 다시 받아 붙임(진도가 새 값 · 못 받으면 40개만) */
+  function setOldAdd(s, x) {
+    var have = {}, n = 0, i;
+    for (i = 0; i < s.sets.length; i += 1) { if (s.sets[i]) have['#' + s.sets[i].id] = 1; }
+    for (i = 0; i < x.sets.length; i += 1) {
+      if (x.sets[i] && !have['#' + x.sets[i].id]) { have['#' + x.sets[i].id] = 1; s.sets.push(x.sets[i]); n += 1; }
+    }
+    s.more = Math.max(0, +x.more || 0);
+    /* §8-251: v2 eval · guw 켬 = 지난 세트에도 써 보기 진도(gw · 목록 v2 와 같은 꼴) · 끄면 x.gw 없음 = 예전 그대로 */
+    if (x.gw && typeof x.gw === 'object' && !Array.isArray(x.gw)) {
+      if (!s.gw || typeof s.gw !== 'object') s.gw = {};
+      for (i in x.gw) { if (Object.prototype.hasOwnProperty.call(x.gw, i)) s.gw[i] = x.gw[i]; }
+    }
+    return n;
+  }
+  function setOldRe(r, k) {
+    var n = S.setOldN || 0;
+    if (!n || !r || !r.ok || !Array.isArray(r.sets) || !(+r.more > 0) || typeof L.setMore !== 'function') return r;
+    function step(left) {
+      if (left <= 0 || !(+r.more > 0)) return r;
+      return L.setMore(k, r.sets.length).then(function (x) {
+        if (!x || !x.ok || !Array.isArray(x.sets) || !x.sets.length) return r;
+        setOldAdd(r, x);
+        return step(left - x.sets.length);
+      }, function () { return r; });
+    }
+    return step(n);
+  }
+  function setOld() {
+    var s = S.set, k = S.key;
+    if (setPv() || !s || !s.ok || !Array.isArray(s.sets) || S.setOldBusy || typeof L.setMore !== 'function') return;
+    S.setOldBusy = true;
+    L.setMore(k, s.sets.length).then(function (x) {
+      S.setOldBusy = false;
+      if (k !== S.key || S.set !== s) return;
+      if (x && x.ok && Array.isArray(x.sets)) { S.setOldN = (S.setOldN || 0) + setOldAdd(s, x); S.setMore = true; }
+      if (S.view === 'list') quietList();
+    });
+  }
   /* ③b class-learn.js: 홈 _v2 의 ③ 스위치가 켜졌을 때만 · 한 번만 · 3초 넘거나 못 읽으면 지금 길 */
   function lnGet(r) {
     var v = r && r.ok && r.v2, el;
@@ -4462,7 +4512,7 @@ window.__lecStart = function () {
      P2 ③(11-21): pre = 집 정보보다 먼저(지난번 이 열쇠가 동의함 · home0) · 집 정보가 동의 전이라 하면 setVoid 가 이 답을 버림(tok) */
   function setLoad(sd, k, pre) {
     var fin = false, go = 0, tok;
-    S.set = null; S.setMore = false; S.setDirty = false;
+    S.set = null; S.setMore = false; S.setDirty = false; S.setOldN = 0;
     if (setPv() || typeof L.setHome !== 'function' || (!pre && recMode() !== 'agree')) return;
     tok = S.setTok = (S.setTok || 0) + 1;
     if (sd && sd.one) { sd.n += 1; if (pre) sd.pre = true; } else sd = null;
@@ -4528,6 +4578,8 @@ window.__lecStart = function () {
         '<div class="absln sdue off"><span class="k am">쌓인 오답 ' + (+due.n) + '개</span><span class="v">내일부터 나와요</span></div>';
     }
     if (rows.length > show) h += '<button class="absln smore" type="button" data-act="s1more"><span class="k">지난 ' + (rows.length - show) + '개 더</span></button>';
+    /* 2판(11-23): 받은 것을 다 펼친 뒤 · 서버에 더 지난 세트가 있을 때(more) 한 줄 · 글은 위 줄과 같은 «지난 n개 더»(«세트»는 선생님 탭 이름 · 학생 앱 0곳 · §8-228 S4) */
+    else if (+s.more > 0) h += '<button class="absln smore" type="button" data-act="s1old"><span class="k">지난 ' + (+s.more) + '개 더</span></button>';
     return h + '</section>';
   }
   /* P4(11-21): 세트 «새» = 3일 안 올라옴(on) · 안 끝남 · 안 열어 봄(서버 기록 없음 · 이 폰에서 연 적 없음 = 강의 «새 강의»와 같은 칸 lec-seen 에 «s:id») */
@@ -4738,6 +4790,7 @@ window.__lecStart = function () {
     if (a === 'open') { setOpen(attr(el, 'data-id')); return; }
     if (a === 'due') { setOpen(null); return; }
     if (a === 'more') { S.setMore = true; showList(); return; }
+    if (a === 'old') { setOld(); return; }   /* 2판(11-23) 지난 세트 40개씩 */
     if (a === 'nset') { var y0 = S.setY; setOpen(attr(el, 'data-id')); S.setY = y0; return; }   /* S4 통과 → 다음 판(목록 자리 그대로) */
     if (a === 'cont') { setRefresh(); S.nav = true; S.autoplay = Date.now(); goHash('#v=' + encodeURIComponent(attr(el, 'data-id'))); return; }   /* S4 통과 → 이어서 보기(바로 재생) · F2: 세트 기록을 영상으로 바꿔치기(영상에서 뒤로 = 목록) */
     if (!W) return;
@@ -4773,8 +4826,10 @@ window.__lecStart = function () {
       }
       else if (a === 'spknext') { if (W.mode === 'gu' && g.ph === 'b' && g.sp && g.sp.st === 'res' && g.sp.res && g.sp.res.pass) guNextItem(); }
       else if (a === 'spkhear') { it = g.items[g.i]; if (it && sayV()) { sayStop(); sayOne(L.sayText(String(it.e || '')), null); } }
-      else if (a === 'torec') { if (W.mode === 'gu') guToRec(); }
-      else if (a === 'gu0') { recKill(g.R); sayStop(); audStop(); spkKill(g); g.sp = null; g.run += 1; g.i = 0; g.ph = 'a'; g.done = false; g.busy = false; g.hl = -1; g.show = false; g.cue = ''; g.direct = false; W.mode = 'gu'; guDraw(); }
+      else if (a === 'torec') { if (W.mode === 'gu' || W.mode === 'guround') guToRec(); }
+      else if (a === 'gu0') { recKill(g.R); sayStop(); audStop(); spkKill(g); g.sp = null; g.run += 1; g.i = 0; g.r0 = 0; g.ph = 'a'; g.done = false; g.busy = false; g.hl = -1; g.show = false; g.cue = ''; g.direct = false; W.mode = 'gu'; guDraw(); }
+      else if (a === 'gu1') { if (W.mode === 'rec') { recKill(g.R); sayStop(); audStop(); spkKill(g); g.sp = null; g.run += 1; g.r0 = g.i; g.ph = 'a'; g.done = false; g.busy = false; g.hl = -1; g.show = false; g.cue = ''; g.direct = false; W.mode = 'gu'; guDraw(); } }   /* 30문장 넘는 세트: 녹음 칸 → 따라 말하기 이어서(11-23) */
+      else if (a === 'gumore') { if (W.mode === 'guround') { g.r0 = g.i; g.cue = ''; W.mode = 'gu'; guDraw(); } }   /* 30문장 넘는 세트: 다음 회(11-23) */
       else if (a === 'mic') { if (g.R) { g.R.intro = false; recDraw(); } }
       else if (a === 'rec') recStart(attr(el, 'data-k'));
       else if (a === 'stop') recStop();
@@ -4970,7 +5025,7 @@ window.__lecStart = function () {
   }
   function sqLoad() {
     var f = sqFp(S.key), d = L.isoDay(), o = SQ, raw, mv = false;
-    if (!o) {
+    if (!o && !pvAny()) {   /* 미리 보기 = 이 기기 저장을 읽지도 옮기지도 않음(메모리만) */
       try { raw = window.localStorage.getItem(SQ_K); o = raw ? JSON.parse(raw) : null; } catch (e) { o = null; }
       if (!o) {
         try { raw = window.sessionStorage.getItem(SQ_K); o = raw ? JSON.parse(raw) : null; if (raw) { window.sessionStorage.removeItem(SQ_K); mv = true; } } catch (e1) { o = null; }
@@ -4983,12 +5038,14 @@ window.__lecStart = function () {
   }
   function sqSave() {
     var o = SQ, n = o ? Object.keys(o.s).length : 0;
+    if (pvAny()) return;
     try {
       if (!n) window.localStorage.removeItem(SQ_K); else window.localStorage.setItem(SQ_K, JSON.stringify(o));
     } catch (e) { /* 없음 */ }
   }
   function sqDrop() {
     SQ = null;
+    if (pvAny()) return;
     try { window.localStorage.removeItem(SQ_K); } catch (e) { /* 없음 */ }
   }
   /* 같은 카드에 표시가 둘 → 큰 값(2 > 1 > 0 · 서버가 표시를 줄이지 않으므로 큰 값이 곧 서버에 남을 값) */
@@ -5047,7 +5104,7 @@ window.__lecStart = function () {
   /* 남은 묶음을 차례로 한 번씩(조용히) · 하나가 안 가면 거기서 멈춤(다음 기회에) */
   function sqFlush() {
     var o, ids, once = V2.s === 2 && L.v2u.on('eval');   /* ①b */
-    if (SQBUSY || setPv() || !S.key || typeof L.setCard !== 'function') return;
+    if (SQBUSY || pvAny() || !S.key || typeof L.setCard !== 'function') return;
     o = sqLoad(); ids = Object.keys(o.s);
     if (!ids.length) return;
     SQBUSY = true;
@@ -5689,6 +5746,8 @@ window.__lecStart = function () {
       for (j = 0; j < g.items.length && i0 < 0; j += 1) { if (!(g.items[j] && cd[g.items[j].k] && cd[g.items[j].k].g)) i0 = j; }
       g.allSaid = g.items.length > 0 && i0 < 0;
       g.i = i0 > 0 ? i0 : 0;
+      /* 30문장 넘는 세트(11-23 구문 한도 없음): 30문장씩 한 회(g.r0 = 이 회 첫 차례) · g.far = 따라 말하기로 간 가장 먼 차례(30 넘으면 ★ 녹음 열림) */
+      g.r0 = g.i; g.far = g.allSaid ? g.items.length : g.i;
       W.g = g;
       if (!g.items.length) { setInfo(W.s.title, setTx('none')); return; }
       if (again) { g.direct = true; recOpen(); return; } /* 선생님이 «다시»를 보냄 = 녹음 화면부터(따라 말하기는 아래 글자 단추로) */
@@ -5753,12 +5812,13 @@ window.__lecStart = function () {
   }
   function spkOffSet() {
     SPKOFF = true;
+    if (pvAny()) return;   /* 미리 보기 = 이 탭 저장도 안 씀 */
     try { window.sessionStorage.setItem('lec-spk-off', '1'); } catch (e) { /* 없음 */ }
   }
   function spkEnv() {
     var nv = window.navigator || {}, sa = nv.standalone === true;
     try { if (!sa && window.matchMedia) sa = !!window.matchMedia('(display-mode: standalone)').matches; } catch (e) { /* 없음 */ }
-    return { api: !!(window.SpeechRecognition || window.webkitSpeechRecognition), pv: setPv(), ua: String(nv.userAgent || ''), platform: String(nv.platform || ''),
+    return { api: !!(window.SpeechRecognition || window.webkitSpeechRecognition), pv: pvAny(), ua: String(nv.userAgent || ''), platform: String(nv.platform || ''),
              touch: +nv.maxTouchPoints || 0, standalone: sa, off: spkOffGet() };
   }
   function spkOk() { return typeof L.spkCan === 'function' && typeof L.spkScore === 'function' && L.spkCan(spkEnv()) === 'ok'; }
@@ -5919,13 +5979,33 @@ window.__lecStart = function () {
   function guNextItem() {
     var g = W.g;
     sayStop(); spkKill(g); g.sp = null; g.run += 1; g.i += 1; g.ph = 'a'; g.done = false; g.busy = false; g.hl = -1; g.show = false; g.cue = '';
-    if (g.i >= g.items.length) guFinish(); else guDraw();
+    g.far = Math.max(g.far || 0, g.i);
+    if (g.i >= g.items.length) guFinish();
+    else if (g.items.length > GU_R && g.i - g.r0 >= GU_R) guRound();
+    else guDraw();
   }
-  /* «★ 녹음으로»(검수 11-17): ★ 문장이 있고 · 따라 말하기를 다 했거나(said ≥ n) 녹음을 시작해 아직 낼 문장이 남았을 때 → 따라 말하기를 처음부터 다시 하지 않고 녹음 칸으로 */
+  /* 30문장 넘는 세트: 한 회(30문장) 끝 = 이 회 표시를 저장 → «따라 말하기 30 / 300» · «이어서» · ★ 녹음할 문장이 남았으면 «★ 녹음» */
+  function guRound() {
+    var my = WRUN, g = W.g;
+    sayStop();
+    W.mode = 'gusave';
+    setPage(setHead('목록') + '<div class="sload"></div>');
+    guSave(function () {
+      if (my !== WRUN || !W || W.g !== g) return;
+      W.mode = 'guround';
+      setPage(setHead('목록', g.i + ' / ' + g.items.length, Math.round(g.i * 100 / g.items.length)) +
+        '<div class="sres">' + icon('check', 36) + '<p class="sr1">따라 말하기 ' + g.i + ' / ' + g.items.length + '</p>' +
+        '<button class="btn-fill" type="button" data-act="s1gumore">이어서</button>' +
+        (guRecLink() ? '<button class="btn-line" type="button" data-act="s1torec">★ 녹음</button>' : '') + '</div>');   /* 다른 결과 화면처럼 넓은 단추를 위아래로 */
+    });
+  }
+  /* «★ 녹음으로»(검수 11-17): ★ 문장이 있고 · 따라 말하기를 다 했거나(said ≥ n) 녹음을 시작해 아직 낼 문장이 남았을 때 → 따라 말하기를 처음부터 다시 하지 않고 녹음 칸으로
+     30문장 넘는 세트(11-23): 따라 말하기로 30문장을 넘게 갔으면(g.far) 열림 · ★ 문장이 31번째 뒤에 있어도 녹음 칸은 ★ 모두를 보임 */
   function guRecLink() {
     var g = W.g, p = recPick(), any = false, i;
     if (!p.length) return false;
     if (g.allSaid) return true;
+    if (g.items.length > GU_R && (g.far || 0) >= GU_R) return true;
     for (i = 0; i < p.length; i += 1) { if (g.recs[p[i]] && g.recs[p[i]].st) any = true; }
     return any && recNeed().length > 0;
   }
@@ -6056,18 +6136,25 @@ window.__lecStart = function () {
     if (n === 1) return '녹음하면 낼 수 있어요';
     return (KO_N[n] ? KO_N[n] + ' 문장' : n + '문장') + '을 다 녹음하면 낼 수 있어요';
   }
-  function guZeroHTML() { return '<div class="stxtw"><button class="stxt" type="button" data-act="s1gu0">따라 말하기 처음부터</button></div>'; }
+  /* 30문장 넘는 세트(11-23)에서 따라 말하기 도중에 녹음 칸으로 왔으면 «이어서»(그 차례부터 새 회) · 그 밖은 예전 그대로 «처음부터» */
+  function guZeroHTML() {
+    var g = W.g;
+    if (g && g.items.length > GU_R && g.i > 0 && g.i < g.items.length) return '<div class="stxtw"><button class="stxt" type="button" data-act="s1gu1">따라 말하기 이어서</button></div>';
+    return '<div class="stxtw"><button class="stxt" type="button" data-act="s1gu0">따라 말하기 처음부터</button></div>';
+  }
   function recDraw() {
     var g = W.g, R = g.R, p = recPick(), need = recNeed(), can = recCan(), live = can === 'ok', os = pwaOs(),
         h = setHead('목록'), i, k, it, st, tag, ctl, all, wy;
     if (R.sent) {
       setPage(h + '<div class="sres">' + icon('check', 36) + '<p class="sr1">냈어요</p><p class="sr3">원장 선생님이 듣기 전</p><p class="sr3">원장 선생님이 «다시»를 보내면 그 문장만 다시 녹음해요.</p>' +
+        (PVS ? '<p class="sr3 pvq">미리 보기라 녹음은 올리지 않았어요</p>' : '') +   /* 세트 미리 보기(§8-249): 잔잔한 한 줄 */
         '<button class="btn-fill" type="button" data-act="s1back">목록으로</button></div>');
       return;
     }
     h += '<p class="sh2">★ 녹음 ' + p.length + '문장</p>';
     if (live && R.intro && need.length) {
-      setPage(h + '<div class="sintro">' + icon('mic', 30) + '<p>해석을 보고 외워서 말해요.</p><p class="sub">녹음은 원장 선생님만 들어요 · 30일 뒤 지워요</p></div>' +
+      setPage(h + '<div class="sintro">' + icon('mic', 30) + '<p>해석을 보고 외워서 말해요.</p><p class="sub">녹음은 원장 선생님만 들어요 · 30일 뒤 지워요</p>' +
+        (PVS ? '<p class="sub pvq">미리 보기라 녹음은 올리지 않아요</p>' : '') + '</div>' +
         '<button class="btn-fill" type="button" data-act="s1mic">마이크 켜고 녹음</button>' + (g.direct ? guZeroHTML() : ''));
       return;
     }
@@ -6098,6 +6185,7 @@ window.__lecStart = function () {
     }
     if (R.msg) h += '<p class="smsg" role="alert">' + esc(R.msg) + '</p>' + (R.msg2 ? '<p class="smsg2">' + esc(R.msg2) + '</p>' : '');
     h += '<div class="sbot">';
+    if (PVS && live && need.length) h += '<p class="snote pvq">미리 보기라 녹음은 올리지 않아요</p>';   /* 세트 미리 보기(§8-249) */
     if (can === 'kakao') {
       h += '<p class="smsg">' + esc(REC_TX.kakao) + '</p><button class="btn-fill" type="button" data-act="s1out">' + (os === 'ios' ? '사파리로 열기' : '다른 브라우저로 열기') + '</button>';
     } else if (can === 'none') {

@@ -3421,7 +3421,7 @@
   var NOSET = false;
   try { NOSET = /[?&]noset=1(&|$)/.test(w.location.search); } catch (e) { NOSET = false; }
   var RECFAIL = false;
-  var S_LIM = { voc: 300, gu: 30, gram: 50 };
+  var S_LIM = { voc: 300, gu: 0, gram: 50 };   /* 구문 0 = 문장 수 한도 없음(11-23 · SQL lec_set_put 과 같음 · 글은 1MB 까지) */
   var R_TYPES = ['audio/webm', 'audio/mp4', 'audio/ogg'];
   var S1ID = {
     SV: '5e710000-0000-4000-8000-000000000001',
@@ -3498,9 +3498,9 @@
     return o;
   }
   function sCard(p, k) { return p && isObj(p.cards) && has(p.cards, k) ? p.cards[k] : undefined; }
-  function sOrd(a, b) {   /* posted_on desc, created_at desc */
+  function sOrd(a, b) {   /* posted_on desc, created_at desc, id(2판 11-23 · 서버 목록 · 지난 세트 쪽이 안 겹치게) */
     if (a.posted_on !== b.posted_on) return a.posted_on < b.posted_on ? 1 : -1;
-    return tms(b.created_at) - tms(a.created_at);
+    return (tms(b.created_at) - tms(a.created_at)) || cmpC(a.id, b.id);
   }
   function sKnN(p, keys) {
     var n = 0, i, kn = p && isArr(p.kn) ? p.kn : [];
@@ -3642,11 +3642,19 @@
     return a;
   }
   /* lec__set_qs: 서버만 아는 한 판(정답 a · 해설 x · 포인트 pt · 열쇠 k)
-     시험 문항 수(test_n · setTq 가 null 아님): 전체에서 그 수만큼 새로 뽑음(다시 볼 때도 · 단어는 뽑은 차례로 고르기 · 쓰기 번갈아) */
-  function sQs(s, kn, retake) {
-    var X = L(), out = [], plan, i, j, it, f, o, idx, tq = X.setTq(s.n, s.test_n);
+     시험 문항 수(test_n · setTq 가 null 아님): 전체에서 그 수만큼 새로 뽑음(다시 볼 때도 · 단어는 뽑은 차례로 고르기 · 쓰기 번갈아)
+     2판(11-23 · lec__set_qs2): first = 지난 판 첫 답 틀린 열쇠 · test_n 이 있으면 그 문항 먼저(test_n 까지) · 나머지 무작위 · 판 차례 섞음 · 단어 꼴 = 판 차례대로 고르기 · 쓰기 번갈아(예전과 같음) */
+  function sQs(s, kn, retake, first) {
+    var X = L(), out = [], plan, i, j, it, f, o, idx, tq = X.setTq(s.n, s.test_n), fw;
+    first = tq !== null && isArr(first) ? first : [];
     if (s.kind === 'gram') {
       plan = shuf(s.items.slice());
+      if (first.length) {
+        /* 열쇠 없는 문항은 맨 뒤(서버 nulls last · §8-251) */
+        fw = plan.filter(function (x) { return x.k != null && first.indexOf(str(x.k)) >= 0; });
+        plan = shuf(fw.concat(plan.filter(function (x) { return x.k != null && first.indexOf(str(x.k)) < 0; }),
+                              plan.filter(function (x) { return x.k == null; })).slice(0, tq));
+      }
       if (tq !== null) plan = plan.slice(0, tq);
       for (i = 0; i < plan.length; i += 1) {
         it = plan[i];
@@ -3655,7 +3663,7 @@
       }
       return out;
     }
-    plan = tq !== null ? X.setDraw(s.items, tq) : (retake ? X.setRetake(s.items, kn) : X.setFirst(s.items));
+    plan = tq !== null ? X.setDrawFirst(s.items, tq, first) : (retake ? X.setRetake(s.items, kn) : X.setFirst(s.items));
     for (i = 0; i < plan.length; i += 1) {
       idx = -1;
       for (j = 0; j < s.items.length; j += 1) { if (str(s.items[j].k) === plan[i].k) { idx = j; break; } }
@@ -3699,20 +3707,39 @@
   /* agree · rec.ok 는 늘 true(옛 화면이 동의 단계 없이 바로 열게 · 새 화면은 안 읽음) */
   function lec_set_home(d, a) {
     sGone(); sTabs(d);
-    var st = sStart(d, a.p_key), k, day = today(), list, sets = [], i, s, tq, o;
+    var st = sStart(d, a.p_key), k, day = today(), all, r;
     if (st.e) return st.e;
     k = st.k;
-    list = d.set.filter(function (x) { return sOpen(x, k.cls); }).sort(sOrd).slice(0, 40);
+    all = d.set.filter(function (x) { return sOpen(x, k.cls); }).sort(sOrd);
+    r = { ok: true, today: day, agree: true, sets: sHomeRows(d, all.slice(0, 40), k.sid, day), due: sDueN(d, k.sid, k.cls, day), rec: { ok: true } };
+    if (all.length > 40) r.more = all.length - 40;   /* 2판(11-23): 40개보다 지난 세트가 있을 때만 */
+    return r;
+  }
+  function sHomeRows(d, list, sid, day) {
+    var sets = [], i, s, tq, o;
     for (i = 0; i < list.length; i += 1) {
       s = list[i];
-      /* 시험 문항 수(test_n · 11-18)를 정한 단어 · 문법 세트만 test_n(한 번에 낼 수) · 통과 수도 그 수로 */
+      /* 시험 문항 수(test_n · 11-18)를 정한 단어 · 문법 세트만 test_n(한 번에 낼 수) · 통과 수도 그 수로(구문 test_n 은 11-23 부터 종이 시험지 몫 · 학생 목록에 안 감) */
       tq = (s.kind === 'voc' || s.kind === 'gram') ? L().setTq(s.n, s.test_n) : null;
       o = { id: s.id, kind: s.kind, title: s.title, n: s.n, need: L().setNeed(tq !== null ? tq : s.n), on: s.posted_on, pick: s.pick.length,
-            me: sMe(d, s, k.sid, day) };
+            me: sMe(d, s, sid, day) };
       if (tq !== null) o.test_n = tq;
       sets.push(o);
     }
-    return { ok: true, today: day, agree: true, sets: sets, due: sDueN(d, k.sid, k.cls, day), rec: { ok: true } };
+    return sets;
+  }
+  /* 2판(11-23) lec_set_more: 목록과 같은 차례로 p_from 개 다음 40개 · more = 그 뒤에 남은 수 */
+  function lec_set_more(d, a) {
+    sGone(); sTabs(d);
+    var st = sStart(d, a.p_key), k, day = today(), all, f = a.p_from, r;
+    if (st.e) return st.e;
+    k = st.k;
+    if (f == null || typeof f !== 'number' || !(f >= 0 && f <= 100000) || Math.floor(f) !== f) return { ok: false, err: 'input' };
+    all = d.set.filter(function (x) { return sOpen(x, k.cls); }).sort(sOrd);
+    r = { ok: true, today: day, from: f, sets: sHomeRows(d, all.slice(f, f + 40), k.sid, day), more: Math.max(0, all.length - f - 40) };
+    /* §8-251: v2 eval · guw 를 켰을 때만 이 쪽 세트의 gw(목록 v2 와 같음 · 끄면 칸 없음) · 스위치 표가 없으면 안 만듦(읽기만) */
+    if (isObj(d.v2cfg) && v2Sw(d)['eval'] && v2Sw(d).guw) r.gw = v3Gw(d, k.sid, r.sets);
+    return r;
   }
 
   function lec_set_items(d, a) {
@@ -3775,7 +3802,7 @@
 
   function lec_set_test(d, a) {
     sGone(); sTabs(d);
-    var X = L(), st = sStart(d, a.p_key), k, s, p, t, day = today(), kn, cnt, qs, tq, head, tot;
+    var X = L(), st = sStart(d, a.p_key), k, s, p, t, day = today(), kn, cnt, qs, tq, head, tot, first, prev;
     if (st.e) return st.e;
     k = st.k;
     s = sFind(d, a.p_set);
@@ -3795,7 +3822,23 @@
       cnt = sTries(d, k.sid, s.id).filter(function (x) { return x.day === day && (x.kind === 'test' || x.kind === 'drill'); }).length;
       if (s.kind === 'voc' && cnt >= 5) return { ok: false, err: 'limit' };
       if (s.kind === 'gram' && cnt >= 1) return { ok: false, err: 'tomorrow' };
-      qs = sQs(s, p.kn, s.kind === 'voc' && p.tn > 0);
+      /* 2판(11-23): 시험 문항 수를 정한 세트 = 지난 판(끝난 시험 · 드릴 가운데 맨 나중)에서 첫 답이 틀린 열쇠 → 새 판에 먼저 */
+      first = [];
+      if (tq !== null) {
+        prev = null;
+        sTries(d, k.sid, s.id).forEach(function (x) {
+          if ((x.kind === 'test' || x.kind === 'drill') && x.done_at != null &&
+              (!prev || tms(x.created_at) > tms(prev.created_at) || (tms(x.created_at) === tms(prev.created_at) && tms(x.done_at) > tms(prev.done_at)))) prev = x;
+        });
+        if (prev) {
+          prev.qs.forEach(function (q, i) {
+            var an = prev.ans[i];
+            /* 서버 = 열쇠 null 뺌 · 맞음 = 마지막 고침 줄 · 없으면 처음 판정(§8-251) */
+            if (isObj(an) && sFixR(d, prev, i, an.r) === false && q.k != null && first.indexOf(str(q.k)) < 0) first.push(str(q.k));
+          });
+        }
+      }
+      qs = sQs(s, p.kn, s.kind === 'voc' && p.tn > 0, first);
       if (!qs.length) return { ok: false, err: 'none' };
       t = sNewTry(d, k.sid, s.id, s.kind === 'voc' ? 'test' : 'drill', qs, tq !== null);
       p.tn += 1;
@@ -4070,11 +4113,41 @@
     return { ok: true, items: out };
   }
 
+  /* lec__set_khi(§8-251): 문항(items) · 그 세트 학생 기록이 쓴 열쇠 가운데 가장 큰 번호(없으면 0) · d 가 null 이면 문항만
+     기록 = 카드(prog.cards 열쇠 · kn) · 시험 · 드릴 판(try.qs · 세트 없는 판은 문항 s) · ★ 녹음(rec.k) · v2 판(run.qs) · 답 줄(log.k) · 인정 답(ok2.k)
+     답 줄은 서버가 확인한 줄만(판에 묶이고 why 가 gone · log 아님 · 검수 고침 11-23 · SQL 과 같음) */
+  function sKhi(d, setId, items) {
+    var hi = 0;
+    function see(k) {
+      var m = /^k([0-9]{1,6})$/.exec(k == null ? '' : String(k));
+      if (m && +m[1] > hi) hi = +m[1];
+    }
+    function each(a, f) { var i; if (isArr(a)) { for (i = 0; i < a.length; i += 1) { if (isObj(a[i])) f(a[i]); } } }
+    function qsOf(r) {
+      each(r.qs, function (q) { if (r.set_id === setId || (r.set_id == null && str(q.s) === str(setId))) see(q.k); });
+    }
+    function ofSet(r) { if (r.set_id === setId) see(r.k); }
+    each(items, function (e) { see(e.k); });
+    if (!d) return hi;
+    each(d.sprog, function (p) {
+      var k;
+      if (p.set_id !== setId) return;
+      if (isObj(p.cards)) { for (k in p.cards) { if (has(p.cards, k)) see(k); } }
+      if (isArr(p.kn)) p.kn.forEach(see);
+    });
+    each(d.stry, qsOf);
+    each(d.srec, ofSet);
+    each(d.srun, qsOf);
+    each(d.slog, function (r) { if (r.bk !== 'log' && r.why !== 'gone' && r.why !== 'log') ofSet(r); });
+    each(d.sok2, ofSet);
+    return hi;
+  }
+
   function lec_set_put(d, a) {
     sGone(); sTabs(d);
     if (!sAdmin()) return { ok: false, err: 'forbidden' };
     var X = L(), s = null, title = sp(a.p_title == null ? '' : a.p_title), raw, cls = [], i, c, items = a.p_items, n, chk, keyed,
-        pick = [], pk, on, now = sNow(), id;
+        pick = [], pk, on, now = sNow(), id, hi;
     raw = c2ArrArg(a.p_cls, 'text', 'p_cls');
     on = c2DateArg(a.p_on, 'p_on');
     pk = c2ArrArg(a.p_pick, 'int', 'p_pick');
@@ -4092,13 +4165,16 @@
       cls.push(c);
     }
     if (raw.indexOf('*') >= 0 || cls.length < 1 || cls.length > 30) return { ok: false, err: 'cls' };
-    if (!isArr(items) || octets(pgText(items)) > 262144) return { ok: false, err: 'input' };
+    if (!isArr(items) || octets(pgText(items)) > 1048576) return { ok: false, err: 'input' };
     n = items.length;
     if (n === 0) return { ok: false, err: 'items' };
-    if (n > S_LIM[a.p_kind]) return { ok: false, err: 'limit' };
+    if (S_LIM[a.p_kind] && n > S_LIM[a.p_kind]) return { ok: false, err: 'limit' };
     chk = sCheck(a.p_kind, items);
     if (!chk.ok) return chk;
-    keyed = X.setKeys(s ? s.items : [], chk.items, a.p_kind);
+    /* 열쇠 상한(§8-251 · 서버 lec_set.k_hi): 한 번 쓴 열쇠는 다시 안 씀 · 빈 옛 세트는 처음 고칠 때 문항 · 학생 기록에서 채움 */
+    hi = s ? (s.k_hi != null ? +s.k_hi : sKhi(d, s.id, s.items)) : 0;
+    keyed = X.setKeys(s ? s.items : [], chk.items, a.p_kind, hi);
+    hi = Math.max(hi, sKhi(null, null, keyed));
     if (a.p_kind === 'gu') {
       if (pk == null || !pk.length) {
         for (i = 0; i < Math.min(n, 2); i += 1) pick.push(keyed[i].k);
@@ -4113,11 +4189,11 @@
     if (!s) {
       id = X.uuid();
       d.set.push({ id: id, kind: a.p_kind, title: title, class_ids: cls, posted_on: on == null ? today() : on, hidden: false,
-                   items: keyed, n: n, pick: pick, test_n: null, made_by: 'Benjamin', created_at: now, updated_at: now });
+                   items: keyed, n: n, pick: pick, test_n: null, made_by: 'Benjamin', created_at: now, updated_at: now, k_hi: hi });
     } else {
       id = s.id;
       s.title = title; s.class_ids = cls; s.posted_on = on == null ? s.posted_on : on; s.items = keyed; s.n = n; s.pick = pick;
-      s.updated_at = now;
+      s.updated_at = now; s.k_hi = hi;
     }
     return { ok: true, id: id, n: n, pick: pick, items: keyed };
   }
@@ -4132,15 +4208,16 @@
     return { ok: true, hidden: s.hidden };
   }
 
-  /* 시험 문항 수(test_n · 11-18 · 단어 · 문법만 · null = 전부 · 문항 수 이상도 받아 둠 = 전부와 같음 · 새로 여는 판부터) */
+  /* 시험 문항 수(test_n · 11-18 · null = 전부 · 문항 수 이상도 받아 둠 = 전부와 같음 · 새로 여는 판부터) ·
+     구문(11-23): 종이 시험지 문항 수 · 한도 = 어휘 · 문법 1 ~ 300 · 구문 1 ~ (300 과 문장 수 가운데 큰 수) · SQL lec_set_testn 과 같음 */
   function lec_set_testn(d, a) {
     sGone(); sTabs(d);
     if (!sAdmin()) return { ok: false, err: 'forbidden' };
     var s, n = a.p_n;
-    if (n != null && (n < 1 || n > 300)) return { ok: false, err: 'input' };
+    if (n != null && n < 1) return { ok: false, err: 'input' };
     s = sFind(d, a.p_set);
     if (!s) return { ok: false, err: 'none' };
-    if (s.kind === 'gu') return { ok: false, err: 'kind' };
+    if (n != null && n > (s.kind === 'gu' ? Math.max(300, s.n) : 300)) return { ok: false, err: 'input' };
     s.test_n = n == null ? null : n;
     s.updated_at = sNow();
     return { ok: true, test_n: s.test_n };
@@ -4216,6 +4293,48 @@
       for (i = 0; i < x.length; i += 1) { if (x[i].n > 0) often.push({ k: x[i].k, w: x[i].w, n: x[i].n }); }
     }
     return { ok: true, today: day, set: sSetOut(s, 'gu'), rows: rows, often: often };
+  }
+
+  /* 2판(11-23) lec_set_tries_staff: 한 학생 · 한 세트의 시험 · 드릴 판(새것부터 20 · 읽기만 · 서버와 같은 꼴) */
+  /* §8-251 판 칸 j 의 지금 맞음(서버 lec_set_test 2판 · lec_set_tries_staff 와 같음): 마지막 고침 줄(옛 판 칸 = try_id · i ·
+     v2 평가 칸 = 그 줄 id(b = 판 · ev · i = j+1 · why '' · late)) · 없으면 처음 판정 r0 · 고침 표가 없으면 r0 그대로(읽기만) */
+  function sFixR(d, t, j, r0) {
+    var best = null, ids = {}, i, x;
+    if (!isArr(d.sfix) || !d.sfix.length) return r0;
+    if (isArr(d.slog)) {
+      for (i = 0; i < d.slog.length; i += 1) {
+        x = d.slog[i];
+        if (x.b === t.id && x.bk === 'ev' && x.i === j + 1 && (x.why === '' || x.why === 'late')) ids['#' + x.id] = 1;
+      }
+    }
+    for (i = 0; i < d.sfix.length; i += 1) {
+      x = d.sfix[i];
+      if ((x.try_id === t.id && x.i === j) || (x.log_id != null && ids['#' + x.log_id])) { if (!best || x.id > best.id) best = x; }
+    }
+    return best ? best.ok : r0;
+  }
+  function lec_set_tries_staff(d, a) {
+    sGone(); sTabs(d);
+    if (!sAdmin()) return { ok: false, err: 'forbidden' };
+    var s = sFind(d, a.p_set), sid = a.p_sid, p, all, tries = [], i, j, t, q, an;
+    if (!s) return { ok: false, err: 'none' };
+    if (sid == null || str(sid).trim() === '' || str(sid).length > 200) return { ok: false, err: 'input' };
+    p = sProg(d, sid, s.id);
+    all = sTries(d, sid, s.id).filter(function (x) { return x.kind === 'test' || x.kind === 'drill'; })
+      .sort(function (u, v) { return (tms(v.created_at) - tms(u.created_at)) || cmpC(u.id, v.id); });
+    for (i = 0; i < all.length && i < 20; i += 1) {
+      t = all[i];
+      q = [];
+      for (j = 0; j < t.qs.length; j += 1) {
+        an = t.ans[j];
+        q.push({ p: str(t.qs[j].p), a: str(t.qs[j].a), f: str(t.qs[j].f), pt: str(t.qs[j].pt),
+                 v: isObj(an) ? an.v : null, r: sFixR(d, t, j, isObj(an) ? an.r : null) });   /* §8-251 r = 마지막 고침 줄 · 없으면 처음 판정 */
+      }
+      tries.push({ id: t.id, kind: t.kind, day: t.day, at: t.created_at, done_at: t.done_at, n: t.n, got: t.got, sc: t.sc, drawn: !!t.drawn, q: q });
+    }
+    return { ok: true, sid: sid, set: { id: s.id, kind: s.kind, title: s.title, n: s.n, test_n: s.test_n == null ? null : s.test_n },
+             prog: p ? { f1: p.f1 == null ? null : p.f1, best: p.best, last_sc: p.last_sc == null ? null : p.last_sc, tn: p.tn, pass_at: p.pass_at || null } : null,
+             tries: tries, total: all.length };
   }
 
   /* 선생님 종이 «쌓인 오답 시험»: 반 하나에 낸 단어 · 문법 세트(숨김 · 앞날 뺌)에서 학생마다 z 가 있는 카드 · 읽기만(서버와 같음) */
@@ -4494,6 +4613,10 @@
   IMPL.lec_rec_begin = lec_rec_begin;
   IMPL.lec_rec_done = lec_rec_done;
   IMPL.lec_rec_slot = lec_rec_slot;
+  IMPL.lec_set_more = lec_set_more;   /* 2판(11-23) */
+  SIG.lec_set_more = { p_key: 'text', p_from: 'int' };
+  SIG.lec_set_tries_staff = { p_set: 'uuid', p_sid: 'text' };
+  STAFF.lec_set_tries_staff = lec_set_tries_staff;
   SIG.lec_set_home = { p_key: 'text' };
   SIG.lec_set_items = { p_key: 'text', p_set: 'uuid' };
   SIG.lec_set_card = { p_key: 'text', p_set: 'uuid', p_marks: 'json' };
@@ -4848,7 +4971,7 @@
 
   function lec_set_home_v2(d, a) {
     v2Gone();
-    var r = lec_set_home(d, { p_key: a.p_key }), k, n, age, i;
+    var r = lec_set_home(d, { p_key: a.p_key }), k, n, age, i, o;
     if (!isObj(r) || r.ok !== true) return r;
     v2Tabs(d);
     k = findKey(d, a.p_key);
@@ -4859,7 +4982,9 @@
       if ((n || 0) > 0) d.sbox.push({ sid: k.sid, n: n, age: age || 0, at: sNow() });
     }
     i = isObj(r.due) && r.due.n != null ? r.due.n : 0;
-    return v2Merge(r, { v2: v2Sw(d), ts: nowMs(), todo: v2Sw(d)['eval'] && v2Sw(d).review ? v3Sum(d, k.sid, k.cls) : { n: i } });   /* V2-3 오늘 볼 것 */
+    o = { v2: v2Sw(d), ts: nowMs(), todo: v2Sw(d)['eval'] && v2Sw(d).review ? v3Sum(d, k.sid, k.cls) : { n: i } };   /* V2-3 오늘 볼 것 */
+    if (v2Sw(d)['eval'] && v2Sw(d).guw) o.gw = v3Gw(d, k.sid, r.sets);   /* 11-23 구문 써 보기 진도(켰을 때만 · 끄면 그대로) */
+    return v2Merge(r, o);
   }
 
   function lec_set_open_v2(d, a) {
@@ -4938,6 +5063,7 @@
     var X = L(), k, rows = a.p_rows, cl, lim, sp2, bs = [], i, j, b, rn, tr, rws, e, s, it, q, ta, why, sr, okr, src, v1, f, v,
         setId, nw = [], news, lday = null, lcnt = 0, sets = [], me = {}, mi, mn, bo, x;
     var o2 = null, pu;   /* V2-5 */
+    var lk, ls;   /* 11-23 검수 고침: 판 없는 줄의 세트 → 지금 문항 열쇠 */
     k = findKey(d, a.p_key);
     if (!k) return { ok: false, err: 'key' };
     if (!agreed(d, k.sid)) return { ok: false, err: 'consent' };
@@ -4963,8 +5089,24 @@
         }
         if (tr) v2Ev(d, k.sid, cl, b, rws);
         else {
+          /* 11-23 검수 고침(SQL 과 같음): 넣는 줄 = 둘 가운데 하나 · 아니면 넣지 않고 bad · 세트마다 문항을 한 번만 풂
+             ① k 를 댔으면 s 가 이 학생이 볼 수 있는 세트(sOpen) · k 가 그 세트 문항에 지금 있는 열쇠(운영 열쇠는 늘 k + 숫자 = 꼴을 따로 안 봄)
+             ② k 가 빈 칸(옛 시험 · 드릴 · 쌓인 오답 판 = 폰에 열쇠 없음 · log 기록)이고 s 가 비었거나 볼 수 있는 세트 */
+          lk = {};
           for (i = 0; i < rws.length; i += 1) {
             e = rws[i];
+            if (e.s == null || has(lk, e.s)) continue;
+            ls = sFind(d, e.s);
+            lk[e.s] = null;
+            if (ls && sOpen(ls, k.cls)) {
+              lk[e.s] = {};
+              (isArr(ls.items) ? ls.items : []).forEach(function (y) { if (isObj(y) && typeof y.k === 'string') lk[e.s][y.k] = true; });
+            }
+          }
+          for (i = 0; i < rws.length; i += 1) {
+            e = rws[i];
+            if (str(e.k) === '' ? (e.s != null && !lk[e.s])
+                                : (e.s == null || !lk[e.s] || !has(lk[e.s], e.k))) { sp2.bad.push(e.id); continue; }
             ta = v2Ta(e.ago, null);
             v2Put(d, { id: e.id, sid: k.sid, cl: cl, b: b, bk: 'log', i: e.i, n: e.n, set_id: e.s, k: e.k, f: e.f, v: e.v, h: e.h,
                        ms: e.ms, nx: e.nx, om: e.om, pr: e.pr, sr: null, ok: false, src: '', v1: false, ago: e.ago, ta: ta,
@@ -5350,6 +5492,7 @@
     var X = L(), F = md === 'spell' ? ['sp'] : ['ar', 'se'], a = [], p, its = [], pts = {}, hp = false, nw = null, blk = [], mx = [], out = [],
         i, j, it, k, l, x, c, lg, g, q, zd;
     if (md === 'spell' || md === 'guw') {
+      p = md === 'guw' ? sProg(d, sid, s.id) : null;   /* 11-23 구문: 안 쓴 문장은 따라 말한 문장(카드 g 1) 먼저 · spell 은 그대로 */
       for (i = 0; i < s.items.length; i += 1) {
         k = str(s.items[i].k);
         l = null;
@@ -5358,12 +5501,14 @@
           if (x.sid !== sid || x.set_id !== s.id || x.k !== k || x.why === 'gone' || x.why === 'log' || F.indexOf(x.f) < 0) continue;
           if (!l || tms(x.ta) > tms(l.ta) || (tms(x.ta) === tms(l.ta) && (x.i > l.i || (x.i === l.i && x.id > l.id)))) l = x;
         }
-        if (!l) a.push({ st: 1, lt: null, o: i, k: k });
-        else if (l.ok && (md === 'spell' || l.f === 'se')) a.push({ st: 2, lt: tms(l.ta), o: i, k: k });
-        else a.push({ st: 0, lt: null, o: i, k: k });
+        c = p ? sCard(p, k) : undefined;
+        if (!l) a.push({ st: 1, ns: md === 'guw' && !(isObj(c) && str(c.g) === '1') ? 1 : 0, lt: null, o: i, k: k });
+        else if (l.ok && (md === 'spell' || l.f === 'se')) a.push({ st: 2, ns: 0, lt: tms(l.ta), o: i, k: k });
+        else a.push({ st: 0, ns: 0, lt: null, o: i, k: k });
       }
       a.sort(function (m1, m2) {
         if (m1.st !== m2.st) return m1.st - m2.st;
+        if (m1.ns !== m2.ns) return m1.ns - m2.ns;
         if (m1.lt !== m2.lt) return m1.lt == null ? -1 : (m2.lt == null ? 1 : m1.lt - m2.lt);
         return m1.o - m2.o;
       });
@@ -5407,6 +5552,52 @@
       x = { s: s.id, k: blk[i].k, f: blk[i].f };
       if (blk[i].zd) x.z = true;
       out.push(x);
+    }
+    return out;
+  }
+  /* 11-23 lec__v2_open3 'gu'(구문 써 보기만): 이 판 밖에 남은 따라 말한 안 쓴 문장(sl) · 아직 안 따라 말한 문장(ul · 판 안도) · 따라 말한 문장(sd)
+     (써 보기 · 다시 보기 맞음은 따라 말하기가 아님 = 판 안 안 따라 말한 문장은 판 끝에도 남음) */
+  function v3Gu(d, sid, s, rn) {
+    var p = sProg(d, sid, s.id), wr = {}, pq = {}, sl = 0, ul = 0, sd = 0, i, x, k, c;
+    for (i = 0; i < d.slog.length; i += 1) {
+      x = d.slog[i];
+      if (x.sid === sid && x.set_id === s.id && x.why !== 'gone' && x.why !== 'log' && (x.f === 'ar' || x.f === 'se')) wr[str(x.k)] = true;
+    }
+    for (i = 0; i < rn.qs.length; i += 1) { if (rn.qs[i].s === s.id) pq[str(rn.qs[i].k)] = true; }
+    for (i = 0; i < s.items.length; i += 1) {
+      k = str(s.items[i].k);
+      c = sCard(p, k);
+      if (!(isObj(c) && str(c.g) === '1')) ul += 1;
+      else {
+        sd += 1;
+        if (!has(wr, k) && !has(pq, k)) sl += 1;
+      }
+    }
+    return { sl: sl, ul: ul, sd: sd };
+  }
+  /* 11-23 lec__v2_gw(lec_set_home_v2 'gw' · eval 과 guw 가 켜졌을 때만): 구문 세트마다 써 본 문장 수(w) · 첫 답(빈칸 아닌 첫 줄) 맞음 수(f1) */
+  function v3Gw(d, sid, sets) {
+    var out = {}, i, j, s, ks, wk, fa, x, key, w0, f1;
+    if (!isArr(sets)) return out;
+    for (i = 0; i < sets.length; i += 1) {
+      if (!isObj(sets[i]) || sets[i].kind !== 'gu') continue;
+      s = sFind(d, str(sets[i].id));
+      if (!s || s.kind !== 'gu' || has(out, s.id)) continue;
+      ks = {}; wk = {}; fa = {}; w0 = 0; f1 = 0;
+      for (j = 0; j < s.items.length; j += 1) ks[str(s.items[j].k)] = true;
+      for (j = 0; j < d.slog.length; j += 1) {
+        x = d.slog[j];
+        if (x.sid !== sid || x.set_id !== s.id || (x.f !== 'ar' && x.f !== 'se') || x.why === 'gone' || x.why === 'log') continue;
+        key = str(x.k);
+        wk[key] = true;
+        if (sp(x.v) !== '' && (!has(fa, key) || v5Before(x, fa[key]))) fa[key] = x;
+      }
+      for (key in wk) {
+        if (!has(wk, key) || !has(ks, key)) continue;
+        w0 += 1;
+        if (has(fa, key) && fa[key].ok === true) f1 += 1;
+      }
+      out[s.id] = { w: w0, f1: f1 };
     }
     return out;
   }
@@ -5466,6 +5657,7 @@
     }
     o = { ok: true, n: q.length, q: q, title: md === 'review' ? '오늘 볼 것' : s.title, kd: md === 'review' ? (q.length ? q[0].kd : null) : s.kind };
     if (left) o.left = left;
+    if (md === 'guw') o.gu = v3Gu(d, k.sid, s, rn);   /* 11-23 */
     return v2Merge(o, v2Head(rn));
   }
   /* lec__v2_judge: 새 판 한 줄 채점 → {why, s, f, sr, ok, src} */
@@ -5485,7 +5677,7 @@
     } else if (f === 'c') sr = X.setNorm(v) === X.setNorm(it.a);
     else sr = X.setMatch(v, it.a);
     sr = !!sr && !e.lg && sp(v) !== '';
-    return { why: '', s: s.id, f: f, sr: sr, ok: sr && !e.h, src: q.z ? 'due' : (s.kind === 'gu' ? 'say' : 'card') };
+    return { why: '', s: s.id, f: f, sr: sr, ok: sr && !e.h, src: q.z ? 'due' : 'card' };   /* 11-23 구문도 card(써 보기 · 다시 보기 맞음 ≠ 따라 말하기 · g 안 세움) */
   }
   /* 오늘 날짜 옮기기(폰 · 서버 함께 · window.__lecNow) */
   function v3DayOff(n) {
@@ -5514,6 +5706,8 @@
       return d.v2cfg.review_on == null ? null : d.v2cfg.review_on;
     },
     pan: function (db, sid, s, md, day) { return v3Pan(db, sid, s, md, day); },
+    gu: function (db, sid, s, rn) { return v3Gu(db, sid, s, rn); },   /* 11-23 */
+    gw: function (db, sid, sets) { return v3Gw(db, sid, sets); },   /* 11-23 */
     sum: function (sid, cls) { var d = load(); v2Tabs(d); return v3Sum(d, sid, cls); },
     ex: function (sid) { var d = load(); return v3Ex(d, sid); }
   };

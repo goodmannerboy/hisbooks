@@ -2540,7 +2540,7 @@
   var Lec = w.Lec;
   if (!Lec) return;
 
-  var SET_LIM = { voc: 300, gu: 30, gram: 50 };
+  var SET_LIM = { voc: 300, gu: 0, gram: 50 };   /* 한 세트 문항 수 · 구문 0 = 한도 없음(11-23 원장님 «구문 올리는 갯수는 제한없이» · 글 크기만 1MB · class-put.js SET_BYTES) */
   var REC_MAX_BYTES = 1048576, REC_MAX_MS = 45000;
   var REC_TYPES = ['audio/webm', 'audio/mp4', 'audio/ogg'];
   var REC_PATH = /^[0-9a-f-]{36}\/[0-9a-f]{32}\.(webm|m4a|ogg)$/;
@@ -2691,6 +2691,27 @@
     for (i = 0; i < ks.length; i += 1) o.push({ k: ks[i], f: setFm(i) });
     return o;
   }
+  /* 2판(11-23) 다시 볼 때 틀린 것 먼저(서버 lec__set_qs2 와 같은 셈): first = 지난 판에서 첫 답이 틀린 열쇠 ·
+     그 문항 전부 먼저(tn 까지 · 넘으면 그 가운데 무작위) + 나머지 무작위 · 판 차례는 섞음 ·
+     꼴 = setDraw 와 같이 판 차례 i 의 fm(i)(고르기 · 쓰기 번갈아 · 먼저 넣은 문항도 같은 규칙) · first 가 비면 setDraw 그대로 ·
+     열쇠 없는 문항은 맨 뒤(서버 nulls last · §8-251 · 저장된 세트는 모두 열쇠가 있어 보통은 없음) */
+  function setDrawFirst(items, tn, first, rnd) {
+    var fs = {}, fw = [], ot = [], nl = [], pick, o = [], i, k;
+    items = isArr(items) ? items : [];
+    first = isArr(first) ? first : [];
+    if (!first.length) return setDraw(items, tn, rnd);
+    for (i = 0; i < first.length; i += 1) fs['#' + str(first[i])] = 1;
+    for (i = 0; i < items.length; i += 1) {
+      k = str(items[i] && items[i].k);
+      if (!isObj(items[i]) || items[i].k == null) nl.push(k); else if (fs['#' + k]) fw.push(k); else ot.push(k);
+    }
+    shuffle(fw, rnd);
+    shuffle(ot, rnd);
+    shuffle(nl, rnd);
+    pick = shuffle(fw.concat(ot, nl).slice(0, Math.max(0, Math.min(items.length, Math.floor(+tn || 0)))), rnd);
+    for (i = 0; i < pick.length; i += 1) o.push({ k: pick[i], f: setFm(i) });
+    return o;
+  }
   /* 'c' 보기 넷: 맞는 뜻 + 맞춤 글이 서로 다르고 맞는 뜻과도 다른 뜻 셋(무작위) · 섞음 · 셋이 안 되면 null */
   function setChoices(items, idx, rnd) {
     var it, me, groups = {}, keys = [], i, g, out;
@@ -2782,9 +2803,10 @@
     return setNorm(itxt(e, 's'));
   }
   /* 문항 열쇠 매기기(서버 lec__set_keys 와 같은 셈): 새 문항마다 아직 안 쓴 옛 문항 가운데 맞춤 글이 같은 첫 것의 열쇠 ·
-     없으면 가장 큰 번호 + 1 · kind 를 안 주면 문항 칸으로 짐작 */
-  function setKeys(oldItems, newItems, kind) {
-    var ok = [], ot = [], used = [], max = 0, out = [], i, j, e, k, t, r;
+     없으면 가장 큰 번호 + 1 · kind 를 안 주면 문항 칸으로 짐작 ·
+     hi(11-23 §8-251) = 그 세트가 지금까지 쓴 가장 큰 번호(서버 lec_set.k_hi) · 새 열쇠는 옛 문항 · hi 둘 다보다 큼(지운 맨 끝 열쇠를 다시 안 씀) */
+  function setKeys(oldItems, newItems, kind, hi) {
+    var ok = [], ot = [], used = [], max = Math.max(0, Math.floor(+hi || 0)), out = [], i, j, e, k, t, r;
     oldItems = isArr(oldItems) ? oldItems : [];
     newItems = isArr(newItems) ? newItems : [];
     kind = kind === 'voc' || kind === 'gu' || kind === 'gram' ? kind : guessKind(newItems.length ? newItems : oldItems);
@@ -2809,6 +2831,27 @@
       out.push(r);
     }
     return out;
+  }
+  /* 2판(11-23) 고치기 전 한 줄 «기록 남음 · 새 문항 · 빠짐»: setKeys(서버 lec__set_keys)와 같은 맞춤(맞춤 글이 같은 옛 문항 하나씩) · 셈만(맞춤 글마다 남은 수 · O(n))
+     keep = 옛 열쇠를 그대로 받는 새 문항(학생 기록 남음) · add = 새 열쇠를 받는 문항 · drop = 짝이 없는 옛 문항 · 해석 · 뜻 · 해설만 고친 줄은 keep */
+  function setKeyDiff(oldItems, newItems, kind) {
+    var left = {}, keep = 0, nk = 0, i, e, t;
+    oldItems = isArr(oldItems) ? oldItems : [];
+    newItems = isArr(newItems) ? newItems : [];
+    kind = kind === 'voc' || kind === 'gu' || kind === 'gram' ? kind : guessKind(newItems.length ? newItems : oldItems);
+    for (i = 0; i < oldItems.length; i += 1) {
+      e = oldItems[i];
+      if (!isObj(e) || !/^k[0-9]{1,6}$/.test(str(e.k))) continue;
+      t = '#' + ktext(kind, e);
+      left[t] = (left[t] || 0) + 1;
+      nk += 1;
+    }
+    for (i = 0; i < newItems.length; i += 1) {
+      t = '#' + ktext(kind, newItems[i]);
+      if (left[t] > 0) { left[t] -= 1; keep += 1; }
+    }
+    /* drop = 열쇠 있는 옛 문항 가운데 짝이 없는 것(§8-251 · 열쇠 없는 줄은 서버도 짝 맞추기에 안 씀) */
+    return { keep: keep, add: newItems.length - keep, drop: nk - keep };
   }
 
   /* 붙여 넣기 읽기(SET_RS · setParse · setDetect · setWarn · setItemsFrom · setGramFix · setPt · setCut) = class-put.js(관리 화면만 읽음 · 11-20) */
@@ -3353,6 +3396,8 @@
     });
   }
   function setTest(key, id) { return stuCall('lec_set_test', { p_key: k0(key), p_set: id || null }); }
+  /* 2판(11-23) 지난 세트: 목록(40개) 다음부터 40개씩 · from = 이미 받은 수 · {ok, sets(목록과 같은 꼴), more(그 뒤 남은 수)} · 옛 서버 = 'old' */
+  function setMore(key, from) { return stuCall('lec_set_more', { p_key: k0(key), p_from: Math.max(0, Math.floor(+from || 0)) }); }
   function setDue(key) { return stuCall('lec_set_due', { p_key: k0(key) }); }
   function setAns(key, tryId, i, v) {
     return stuCall('lec_set_ans', { p_key: k0(key), p_try: tryId || null, p_i: Math.floor(+i || 0), p_v: str(v) });
@@ -3444,10 +3489,11 @@
     });
   }
   function setHide(call, id, on) { return staffCall(call, 'lec_set_hide', { p_set: id || null, p_hidden: !!on }); }
-  /* 시험 문항 수(단어 · 문법 · 11-18): n = 1 ~ 300 · null · '' = 전부 · 옛 서버(함수 없음) = 'old' */
+  /* 시험 문항 수(11-18 · 구문은 11-23 종이 시험지 문항 수): n = 1 ~ 99999 · null · '' = 전부 · 옛 서버(함수 없음) = 'old' ·
+     세트마다 한도(어휘 · 문법 300 · 구문 300 과 문장 수 가운데 큰 수)는 서버가 봄('input') */
   function setTestN(call, id, n) {
     var v = (n == null || n === '') ? null : Math.floor(+n);
-    if (v !== null && !(v >= 1 && v <= 300)) return Promise.resolve({ ok: false, err: 'input' });
+    if (v !== null && !(v >= 1 && v <= 99999)) return Promise.resolve({ ok: false, err: 'input' });
     return staffCall(call, 'lec_set_testn', { p_set: id || null, p_n: v });
   }
   function setDel(call, id) { return staffCall(call, 'lec_set_del', { p_set: id || null }); }
@@ -3456,6 +3502,13 @@
   function setWrongStaff(call, cls) {
     return staffCall(call, 'lec_set_wrong_staff', { p_cls: str(cls) }).then(function (r) {
       return r.ok && !isArr(r.rows) ? { ok: false, err: 'error' } : r;
+    });
+  }
+  /* 2판(11-23) 학생 시험지 보기(읽기만): 한 학생 · 한 세트의 시험 · 드릴 판 새것부터 20 · total = 판 수 전부 · prog = {f1, best, last_sc, tn, pass_at} | null
+     tries = [{id, kind, day, at, done_at, n, got, sc, drawn, q:[{p, a, f, pt, v(첫 답 · 안 냈으면 null), r}]}] · 옛 서버 = 'old' */
+  function setTriesStaff(call, id, sid) {
+    return staffCall(call, 'lec_set_tries_staff', { p_set: id || null, p_sid: str(sid) }).then(function (r) {
+      return r.ok && !isArr(r.tries) ? { ok: false, err: 'error' } : r;
     });
   }
   function recMark(call, id, mark, why) {
@@ -3513,7 +3566,8 @@
     SET_ERR: SET_ERR,
     setOpts: setOpts, gramParts: gramParts,
     setKeys: setKeys, setNeed: setNeed, setNorm: setNorm, setVars: setVars, setAlts: setAlts, setMatch: setMatch,
-    setFm: setFm, setFirst: setFirst, setRetake: setRetake, setChoices: setChoices, setTq: setTq, setDraw: setDraw,
+    setFm: setFm, setFirst: setFirst, setRetake: setRetake, setChoices: setChoices, setTq: setTq, setDraw: setDraw, setDrawFirst: setDrawFirst,
+    setKeyDiff: setKeyDiff, setKtext: ktext, setMore: setMore, setTriesStaff: setTriesStaff,
     setMark: setMark, setMemo: setMemo, setInDue: setInDue, setDueOn: setDueOn, setDeck: setDeck, setNextQ: setNextQ,
     setPrint: setPrint, sayParts: sayParts, sayText: sayText, sayVoice: sayVoice,
     recMime: recMime, recBase: recBase,

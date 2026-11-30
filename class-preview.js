@@ -5,7 +5,8 @@
    - 안쪽(class.html?preview=<id>&in=1): 학생 화면 코드 그대로 · 자료만 바깥이 읽어 둔 강의로 바꿈(읽기만).
      기록 0: 서버에 쓰지 않음(진도 · 질문 · 동의 · 알림) · 학생 localStorage 키는 건드리지 않음(메모리에만).
      학생 홈 시험 카드(D1 · 11-19)도 바깥이 읽어 둔 반 학생 · 학교 시험 일정 · 범위 줄로 만듦(rngOf · 못 읽으면 카드만 없음).
-   연습 화면(&demo=1)은 LecMock 자료로 같은 흐름. 학생용 «기록 없이 보기» 길은 없음(동의 판은 선생님 세션의 미리 보기에서만 건너뜀). */
+   연습 화면(&demo=1)은 LecMock 자료로 같은 흐름. 학생용 «기록 없이 보기» 길은 없음(동의 판은 선생님 세션의 미리 보기에서만 건너뜀).
+   세트 미리 보기(11-23 · §8-249): preview=set-<번호> = 관리 화면 세트 시트 «학생 화면으로 보기»(저장 전 초안 그대로 · 아래 «세트 미리 보기» 절). */
 (function (w) {
   'use strict';
   var d = w.document;
@@ -204,6 +205,464 @@
     };
   }
 
+  /* ================================================================ 세트 미리 보기(11-23 · §8-249)
+     관리 화면 세트 시트(새 세트 · 세트 고치기)의 «학생 화면으로 보기» = 저장 전 초안을 학생 세트 화면 그대로 · 쓰기 0
+     넘기는 길: 관리 화면이 localStorage 이름표(his-class-pv-set:<번호> · 가득 차면 IndexedDB his-class-pv · class-put.js pvLabPut)에 초안을 적고
+       class.html?preview=set-<번호> 를 엶 → 바깥이 선생님 세션을 확인한 뒤 이름표를 이 탭 sessionStorage 로 옮기고 원본은 바로 지움(setTakeA)
+       (새로 고침 = 이 탭 사본 · «닫기» = 사본 지움 · 탭을 닫으면 브라우저가 지움 · 남은 것은 관리 화면이 열 때 거둠)
+     안쪽 서버 = 이 창 메모리(setSrv): class-setup.sql 의 lec_set_home · items · card · test · due · ans 와 lec__set_qs · lec__set_end · lec__set_me 같은 셈
+       (class-mock.js 흉내 서버와 같은 줄 · 시험 판은 서버처럼 이 창에서 무작위로 짬 · 문항 수 test_n 규칙 같음) · ★ 녹음은 해 볼 수 있고 올리지 않음 */
+  var SET_ID = /^set-[a-z0-9]{6,40}$/;
+  var SET_LS = 'his-class-pv-set:';
+  var SET_AGE = 600000;   /* 관리 화면이 적은 뒤 10분 안에 안 가져간 이름표는 버림 */
+  var SET_KD = { voc: ['w', 'm'], gu: ['e', 't', 'p'], gram: ['s', 'a', 'x', 'p'] };
+  var SET_DB = 'his-class-pv', SET_DBS = 'set';   /* 큰 세트: localStorage 가 가득 차면 관리 화면이 여기에 둠(class-put.js pvLabPut 과 같은 이름 · 같은 열쇠) */
+  /* 이름표 열쇠 = his-class-pv-set:<번호>(주소 preview=set-<번호> 의 <번호> · 관리 화면 pvLabPut 과 같음) */
+  function setKey(id) { return SET_LS + str(id).replace(/^set-/, ''); }
+  function setFresh(o) { return isObj(o) && Math.abs(Date.now() - (+o.at || 0)) < SET_AGE; }
+  /* 이름표 가져오기: 이 탭 사본(새로 고침) → 없으면 localStorage 이름표를 이 탭으로 옮기고 지움 · 읽기 · 쓰기 모두 try */
+  function setTake(id) {
+    var k = setKey(id), raw = null, o = null, ss = true;
+    try { raw = w.sessionStorage.getItem(k); } catch (e) { raw = null; }
+    if (!raw) {
+      ss = false;
+      try { raw = w.localStorage.getItem(k); } catch (e1) { raw = null; }
+      try { w.localStorage.removeItem(k); } catch (e2) { /* 없음 */ }
+    }
+    try { o = raw ? JSON.parse(raw) : null; } catch (e3) { o = null; }
+    if (!isObj(o) || (!ss && !setFresh(o))) return null;
+    if (!ss) { try { w.sessionStorage.setItem(k, raw); } catch (e4) { /* 못 적으면 새로 고침 때 다시 열어야 함 */ } }
+    return o;
+  }
+  /* IndexedDB 이름표를 꺼내며 지움(한 묶음 · 꺼낸 글 또는 null) · 못 열면(사생활 창 따위) null · 5초 넘게 답이 없어도 null.
+     5초가 지나 포기한 뒤에는 지우지 않음(늦게 열리면 그냥 닫음 · 묶음이 아직이면 되돌림(abort) → 이름표는 그대로 · 10분 뒤 관리 화면이 거둠) */
+  function idbTake(k, cb) {
+    var done = false, rq, got = null, tx = null;
+    function end(v) { if (done) return; done = true; cb(v); }
+    try { if (!w.indexedDB) { end(null); return; } rq = w.indexedDB.open(SET_DB, 1); } catch (e) { end(null); return; }
+    rq.onupgradeneeded = function () {
+      try { var db = rq.result; if (!db.objectStoreNames.contains(SET_DBS)) db.createObjectStore(SET_DBS); } catch (e1) { /* 없음 */ }
+    };
+    rq.onerror = function () { end(null); };
+    rq.onblocked = function () { end(null); };
+    rq.onsuccess = function () {
+      var db = null, st, g;
+      try { db = rq.result; } catch (e0) { db = null; }
+      if (done || !db) { try { if (db) db.close(); } catch (e7) { /* 없음 */ } end(null); return; }
+      try {
+        tx = db.transaction(SET_DBS, 'readwrite');
+        st = tx.objectStore(SET_DBS);
+        g = st.get(k);
+        g.onsuccess = function () {
+          try { got = typeof g.result === 'string' ? g.result : null; } catch (e2) { got = null; }
+          if (got && !done) { try { st['delete'](k); } catch (e8) { /* 없음 */ } }
+        };
+      } catch (e3) {
+        try { db.close(); } catch (e4) { /* 없음 */ }
+        end(null);
+        return;
+      }
+      tx.oncomplete = function () { try { db.close(); } catch (e5) { /* 없음 */ } end(got); };
+      tx.onerror = tx.onabort = function () { try { db.close(); } catch (e6) { /* 없음 */ } end(null); };
+    };
+    setTimeout(function () {
+      if (done) return;
+      try { if (tx) tx.abort(); } catch (e9) { /* 이미 끝남 */ }
+      end(null);
+    }, 5000);
+  }
+  /* IndexedDB 이름표 지우기(닫기 · 선생님 세션 아님 · 꺼내기 전에 떠남) · 답을 기다리지 않음 */
+  function idbDel(k) {
+    var rq;
+    try { if (!w.indexedDB) return; rq = w.indexedDB.open(SET_DB, 1); } catch (e) { return; }
+    rq.onupgradeneeded = function () {
+      try { var db = rq.result; if (!db.objectStoreNames.contains(SET_DBS)) db.createObjectStore(SET_DBS); } catch (e1) { /* 없음 */ }
+    };
+    rq.onsuccess = function () {
+      var db = null, tx;
+      try {
+        db = rq.result;
+        tx = db.transaction(SET_DBS, 'readwrite');
+        tx.objectStore(SET_DBS)['delete'](k);
+        tx.oncomplete = tx.onerror = tx.onabort = function () { try { db.close(); } catch (e2) { /* 없음 */ } };
+      } catch (e3) { try { if (db) db.close(); } catch (e4) { /* 없음 */ } }
+    };
+  }
+  /* 이름표 가져오기(바깥 · 차례대로): 이 탭 사본 → localStorage → IndexedDB(큰 세트 · 꺼내며 지움 · 10분 · 이 탭 사본으로).
+     IndexedDB 에 없으면 0.4초 뒤 한 번 더(관리 화면 쓰기가 늦게 닿는 브라우저) */
+  function setTakeA(id, cb, again) {
+    var o, k = setKey(id);
+    if (!SET_ID.test(str(id))) { cb(null); return; }   /* 번호 없는 주소(오른쪽 클릭 «새 탭에서 열기» 따위) = «미리 볼 세트가 없어요» */
+    o = setTake(id);
+    if (o) { cb(o); return; }
+    idbTake(k, function (raw) {
+      var x = null;
+      if (!raw && !again) { setTimeout(function () { setTakeA(id, cb, true); }, 400); return; }
+      try { x = raw ? JSON.parse(raw) : null; } catch (e) { x = null; }
+      if (!setFresh(x)) { cb(null); return; }
+      try { w.sessionStorage.setItem(k, raw); } catch (e1) { /* 못 적으면 새로 고침 때 다시 열어야 함 */ }
+      cb(x);
+    });
+  }
+  function setDrop(id) {
+    try { w.sessionStorage.removeItem(setKey(id)); } catch (e) { /* 없음 */ }
+    try { w.localStorage.removeItem(setKey(id)); } catch (e1) { /* 없음 */ }
+    if (SET_ID.test(str(id))) idbDel(setKey(id));   /* 큰 세트 · 같은 창에서 IndexedDB 로 넘긴 것도 */
+  }
+  /* 이름표 → 미리 보기 자료(세트 40개까지 · 칸 글만 · 열쇠 겹침 뺌 · ★ = 고른 열쇠 2개까지 · 없으면 앞 두 문장(서버 lec_set_put 과 같음)) */
+  function setBuild(L, o, id) {
+    var sets = [], a = isObj(o) && isArr(o.sets) ? o.sets : [], t = L.isoDay(), i, j, q, s, it, its, x, f, pk, seen;
+    for (i = 0; i < a.length && sets.length < 40; i += 1) {
+      s = a[i];
+      if (!isObj(s) || !has(SET_KD, str(s.kind)) || !isArr(s.items)) continue;
+      f = SET_KD[s.kind]; its = []; seen = {};
+      for (j = 0; j < s.items.length; j += 1) {
+        it = s.items[j];
+        if (!isObj(it) || !str(it.k) || has(seen, '#' + str(it.k))) continue;
+        x = { k: str(it.k), n: str(it.n) };
+        for (q = 0; q < f.length; q += 1) x[f[q]] = str(it[f[q]]);
+        seen['#' + x.k] = 1;
+        its.push(x);
+      }
+      if (!its.length) continue;
+      pk = [];
+      if (s.kind === 'gu') {
+        for (j = 0; isArr(s.pick) && j < s.pick.length && pk.length < 2; j += 1) {
+          x = str(s.pick[j]);
+          if (has(seen, '#' + x) && pk.indexOf(x) < 0) pk.push(x);
+        }
+        if (!pk.length) { for (j = 0; j < its.length && j < 2; j += 1) pk.push(its[j].k); }
+      }
+      sets.push({ id: 'pv' + (sets.length + 1), kind: s.kind, title: str(s.title) || '제목 없음', n: its.length, items: its, pick: pk,
+                  test_n: typeof s.test_n === 'number' && isFinite(s.test_n) ? s.test_n : null,
+                  on: /^\d{4}-\d{2}-\d{2}$/.test(str(s.on)) ? str(s.on) : t });
+    }
+    if (!sets.length) return null;
+    return {
+      ok: true, id: id, set: true, title: sets[0].title, cname: str(o.cname), chip: o.hide ? '학생에게 아직 안 보여요' : '',
+      sets: sets, lectures: [], paper: { ok: true, items: [] }, pdf: { ok: true, items: [] }, rng: null
+    };
+  }
+  /* 메모리 서버(학생 한 명 · 이 창이 닫히면 사라짐) · 답은 늘 새 객체(화면이 고쳐도 서버 값은 그대로) */
+  function setSrv(L, sets) {
+    var PG = {}, T = [], RC = {}, RN = { day: '', n: 0 }, seq = 0;
+    function day() { return L.isoDay(); }
+    function nowIso() { return new Date(L.now()).toISOString(); }
+    function find(id) { var i; for (i = 0; i < sets.length; i += 1) { if (sets[i].id === str(id)) return sets[i]; } return null; }
+    function prog(s) { if (!has(PG, s.id)) PG[s.id] = { cards: {}, kn: [], tn: 0, f1: null, last_sc: null, best: 0, pass_at: null, sv_day: '', sv_n: 0 }; return PG[s.id]; }
+    function keys(s) { var o = [], i; for (i = 0; i < s.items.length; i += 1) o.push(s.items[i].k); return o; }
+    function card(p, k) { return p && isObj(p.cards) && has(p.cards, k) ? p.cards[k] : undefined; }
+    function knN(p, ks) { var n = 0, i; for (i = 0; p && i < p.kn.length; i += 1) { if (ks.indexOf(p.kn[i]) >= 0) n += 1; } return n; }
+    function tries(s) { return T.filter(function (t) { return t.set_id === s.id; }); }
+    function openTry(pred) { var b = null, i; for (i = 0; i < T.length; i += 1) { if (T[i].done_at == null && pred(T[i])) b = T[i]; } return b; }
+    function busy(s) { return !!s && !!openTry(function (t) { return t.set_id === s.id && (t.kind === 'test' || t.kind === 'drill'); }); }
+    function cps(v) { return str(v).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '_').length; }
+    function shuf(a) { var i, j, x; for (i = a.length - 1; i > 0; i -= 1) { j = Math.floor(Math.random() * (i + 1)); x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+    /* lec__set_me */
+    function me(s) {
+      var p = PG[s.id] || null, ks = keys(s), d = day(), seen = 0, known = 0, said = 0, spk = 0, due = 0, open = -1, vday = 0, i, c, t, tr, test, recs, r;
+      for (i = 0; i < ks.length; i += 1) {
+        c = card(p, ks[i]);
+        if (!isObj(c)) continue;
+        if (str(c.s) === '1') seen += 1;
+        if (L.setMemo(c)) known += 1;
+        if (str(c.g) === '1') said += 1;
+        if (str(c.v) === '1') spk += 1;
+        if (str(c.z) !== '') due += 1;
+      }
+      tr = tries(s);
+      for (i = 0; i < tr.length; i += 1) {
+        t = tr[i];
+        if (t.done_at == null) open = Math.max(open, t.got);
+        if (t.day === d && (t.kind === 'test' || t.kind === 'drill')) vday += 1;
+      }
+      test = p && p.pass_at != null ? 'pass' : (open >= 0 ? 'open' : (p && p.tn > 0 ? 'fail' : 'none'));
+      if (s.kind === 'voc') {
+        return { seen: seen, known: known, due: due, test: test, tn: p ? p.tn : 0, kn: knN(p, ks), best: p ? p.best : 0,
+                 f1: p ? p.f1 : null, left: Math.max(0, 5 - vday), got: Math.max(open, 0) };
+      }
+      if (s.kind === 'gram') {
+        return { due: due, test: test, tn: p ? p.tn : 0, best: p ? p.best : 0, f1: p ? p.f1 : null, last_sc: p ? p.last_sc : null,
+                 next: p && p.pass_at != null ? 'pass' : (open < 0 && vday > 0 ? 'tomorrow' : 'now'), got: Math.max(open, 0) };
+      }
+      recs = [];
+      for (i = 0; i < s.pick.length; i += 1) {
+        r = RC[s.id] && RC[s.id][s.pick[i]];
+        recs.push({ k: s.pick[i], st: r ? 'sent' : '', why: 0, at: r ? r.at : null });   /* 원장님이 듣지 않으니 «냈어요»까지 */
+      }
+      return { seen: seen, said: said, spk: spk, recs: recs };
+    }
+    /* 쌓인 오답 수(보이는 단어 · 문법 세트) */
+    function dueN() {
+      var n = 0, now = 0, d = day(), i, j, s, p, c;
+      for (i = 0; i < sets.length; i += 1) {
+        s = sets[i]; p = PG[s.id];
+        if ((s.kind !== 'voc' && s.kind !== 'gram') || !p) continue;
+        for (j = 0; j < s.items.length; j += 1) {
+          c = card(p, s.items[j].k);
+          if (!isObj(c) || str(c.z) === '') continue;
+          n += 1;
+          if (L.setDueOn(c, d) && !busy(s)) now += 1;
+        }
+      }
+      return { n: n, now: now };
+    }
+    /* 2판 T1(§8-251 · 서버 lec_set_test · 흉내 서버와 같은 셈): 시험 문항 수를 정한 세트 = 지난 판(끝난 시험 · 드릴 가운데 맨 나중)에서
+       첫 답이 틀린 열쇠(열쇠 없는 칸 뺌) · 미리 보기엔 고침 줄이 없음 · 처음 판은 빈 목록 = 예전과 같은 뽑기 */
+    function firstWrong(s, tq) {
+      var prev = null, out = [], i, an;
+      if (tq === null) return out;
+      for (i = 0; i < T.length; i += 1) {
+        if (T[i].set_id === s.id && (T[i].kind === 'test' || T[i].kind === 'drill') && T[i].done_at != null) prev = T[i];
+      }
+      for (i = 0; prev && i < prev.qs.length; i += 1) {
+        an = prev.ans[i];
+        if (isObj(an) && an.r === false && prev.qs[i].k != null && out.indexOf(str(prev.qs[i].k)) < 0) out.push(str(prev.qs[i].k));
+      }
+      return out;
+    }
+    /* lec__set_qs: 한 판(정답 a · 해설 x · 포인트 pt · 열쇠 k 는 이 메모리에만) · 시험 문항 수(test_n) = 전체에서 그 수만큼 새로 뽑음 ·
+       2판(lec__set_qs2): first 가 있으면 그 문항 먼저(열쇠 없는 문항은 맨 뒤) · 흉내 서버 sQs 와 같은 차례로 난수를 씀 */
+    function qs(s, kn, retake, first) {
+      var out = [], tq = L.setTq(s.n, s.test_n), plan, i, j, it, f, o, idx, fw;
+      first = tq !== null && first && first.length ? first : [];
+      if (s.kind === 'gram') {
+        plan = shuf(s.items.slice());
+        if (first.length) {
+          fw = plan.filter(function (x) { return x.k != null && first.indexOf(str(x.k)) >= 0; });
+          plan = shuf(fw.concat(plan.filter(function (x) { return x.k != null && first.indexOf(str(x.k)) < 0; }),
+                                plan.filter(function (x) { return x.k == null; })).slice(0, tq));
+        }
+        if (tq !== null) plan = plan.slice(0, tq);
+        for (i = 0; i < plan.length; i += 1) {
+          it = plan[i]; o = L.setOpts(it.s);
+          out.push({ k: it.k, f: o ? 'c' : 'r', p: str(it.s), o: o, a: str(it.a), x: str(it.x), pt: str(it.p) });
+        }
+        return out;
+      }
+      plan = tq !== null ? (L.setDrawFirst ? L.setDrawFirst(s.items, tq, first) : L.setDraw(s.items, tq)) : (retake ? L.setRetake(s.items, kn) : L.setFirst(s.items));
+      for (i = 0; i < plan.length; i += 1) {
+        idx = -1;
+        for (j = 0; j < s.items.length; j += 1) { if (s.items[j].k === plan[i].k) { idx = j; break; } }
+        if (idx < 0) continue;
+        it = s.items[idx]; f = plan[i].f; o = null;
+        if (f === 'c') { o = L.setChoices(s.items, idx); if (!o) f = 'w'; }
+        out.push({ k: plan[i].k, f: f, p: f === 'c' ? str(it.w) : str(it.m), o: o, a: f === 'c' ? str(it.m) : str(it.w), x: '', pt: '' });
+      }
+      return out;
+    }
+    function newTry(sid, kind, q, drawn) {
+      var t = { id: 'pvt' + (seq += 1), set_id: sid, kind: kind, day: day(), n: q.length, qs: q, ans: [], got: 0, sc: 0, done_at: null, drawn: !!drawn }, i;
+      for (i = 0; i < q.length; i += 1) t.ans.push(null);
+      T.push(t);
+      return t;
+    }
+    /* lec__set_view: 정답 · 해설 · 열쇠 뺀 판 + 이미 낸 답 */
+    function view(t, head) {
+      var o = { ok: true, 'try': t.id, kind: t.kind, n: t.n }, q = [], done = [], k, i, x;
+      for (k in head) { if (has(head, k)) o[k] = head[k]; }
+      for (i = 0; i < t.qs.length; i += 1) {
+        x = t.qs[i];
+        q.push(t.kind === 'due' ? { f: x.f, p: x.p, o: x.o == null ? null : x.o, kd: x.kd, t: x.t } : { f: x.f, p: x.p, o: x.o == null ? null : x.o });
+      }
+      for (i = 0; i < t.ans.length; i += 1) {
+        x = t.ans[i];
+        if (isObj(x)) done.push({ i: i, v: x.v, r: !!x.r, a: t.qs[i].a, x: str(t.qs[i].x), pt: str(t.qs[i].pt) });
+      }
+      o.q = q; o.done = done;
+      return o;
+    }
+    /* lec__set_end */
+    function end(t) {
+      var s, p, tot, need, kn = 0, pass, cnt, next, out = 0, res, i, q, c;
+      if (t.done_at == null) return null;
+      if (t.kind === 'due') {
+        for (i = 0; i < t.qs.length; i += 1) {
+          q = t.qs[i]; c = card(PG[q.s], q.k);
+          if (PG[q.s] && (!isObj(c) || str(c.z) === '')) out += 1;
+        }
+        return { sc: t.sc, n: t.n, total: t.n, need: 0, kn: 0, pass: false, ever: t.n - t.sc, f1: null, next: 'none', out: out, due: dueN().n };
+      }
+      s = find(t.set_id); p = s ? PG[s.id] : null;
+      tot = t.drawn ? t.n : (s ? s.n : t.n);
+      if (t.kind === 'test') {
+        need = L.setNeed(tot);
+        kn = s ? knN(p, keys(s)) : 0;
+        pass = !!p && p.pass_at != null;
+        cnt = T.filter(function (x) { return x.set_id === t.set_id && x.kind === 'test' && x.day === day(); }).length;
+        next = pass ? 'pass' : (cnt < 5 ? 'retake' : 'tomorrow');
+      } else {
+        need = L.setNeed(t.n);
+        pass = t.sc >= need;
+        next = pass ? 'pass' : 'tomorrow';
+      }
+      res = { sc: t.sc, n: t.n, total: tot, need: need, kn: kn, pass: pass, ever: t.n - t.sc, f1: p ? p.f1 : null, next: next };
+      if (t.drawn) { res.draw = true; res.all = s ? s.n : t.n; }
+      return res;
+    }
+    return {
+      /* lec_set_home */
+      home: function () {
+        var out = [], i, s, tq, o;
+        for (i = 0; i < sets.length; i += 1) {
+          s = sets[i];
+          tq = (s.kind === 'voc' || s.kind === 'gram') ? L.setTq(s.n, s.test_n) : null;
+          o = { id: s.id, kind: s.kind, title: s.title, n: s.n, need: L.setNeed(tq !== null ? tq : s.n), on: s.on, pick: s.pick.length, me: me(s) };
+          if (tq !== null) o.test_n = tq;
+          out.push(o);
+        }
+        return json({ ok: true, today: day(), agree: true, sets: out, due: dueN(), rec: { ok: true } });
+      },
+      /* lec_set_items */
+      items: function (id) {
+        var s = find(id), p, out = [], i, it, x;
+        if (!s) return { ok: false, err: 'none' };
+        if (s.kind === 'gram') return { ok: false, err: 'kind' };
+        if (s.kind === 'voc' && openTry(function (t) { return t.set_id === s.id && t.kind === 'test'; })) return { ok: false, err: 'testing' };
+        p = PG[s.id];
+        for (i = 0; i < s.items.length; i += 1) {
+          it = s.items[i];
+          out.push(s.kind === 'voc' ? { k: it.k, n: it.n, w: it.w, m: it.m } : { k: it.k, n: it.n, e: it.e, t: it.t, p: it.p });
+        }
+        if (s.kind === 'voc') return json({ ok: true, id: s.id, kind: s.kind, title: s.title, n: s.n, items: out, cards: p ? p.cards : {} });
+        x = me(s);
+        return json({ ok: true, id: s.id, kind: s.kind, title: s.title, n: s.n, items: out, pick: s.pick, cards: p ? p.cards : {}, recs: x.recs, rec: { ok: true } });
+      },
+      /* lec_set_card: 외우기(0 · 1) · 따라 말하기(0 · 1 · 2 = 말해서 확인) · 한 번에 40장 · 하루 200번 */
+      card: function (id, m) {
+        var s = find(id), d = day(), n = 0, bad = false, kk, p, c, ks, x;
+        if (!s) return { ok: false, err: 'none' };
+        if (s.kind === 'gram') return { ok: false, err: 'kind' };
+        try { if (!isObj(m) || JSON.stringify(m).length > 4096) return { ok: false, err: 'input' }; } catch (e) { return { ok: false, err: 'input' }; }
+        for (kk in m) {
+          if (!has(m, kk)) continue;
+          n += 1;
+          if (m[kk] !== 0 && m[kk] !== 1 && !(s.kind === 'gu' && m[kk] === 2)) bad = true;
+        }
+        if (n > 40 || bad) return { ok: false, err: 'input' };
+        p = prog(s);
+        if (p.sv_day === d && p.sv_n >= 200) return { ok: false, err: 'limit' };
+        ks = keys(s); c = json(p.cards);
+        for (kk in m) {
+          if (!has(m, kk) || ks.indexOf(kk) < 0) continue;
+          c[kk] = L.setMark(c[kk], m[kk] === 1 || m[kk] === 2, s.kind === 'voc' ? 'card' : 'say', d);
+          if (m[kk] === 2) c[kk].v = 1;
+        }
+        p.cards = c;
+        p.sv_n = p.sv_day === d ? p.sv_n + 1 : 1;
+        p.sv_day = d;
+        x = me(s);
+        return s.kind === 'voc' ? { ok: true, seen: x.seen, known: x.known } : { ok: true, seen: x.seen, said: x.said };
+      },
+      /* lec_set_test: 단어 = 하루 5판 · 문법 = 하루 1판 · 시험 문항 수(test_n)면 그 수만큼 새로 뽑은 판 */
+      test: function (id) {
+        var s = find(id), d = day(), p, kn, t, cnt, q, tq, tot, head;
+        if (!s) return { ok: false, err: 'none' };
+        if (s.kind === 'gu') return { ok: false, err: 'kind' };
+        tq = L.setTq(s.n, s.test_n);
+        p = prog(s);
+        kn = knN(p, keys(s));
+        t = openTry(function (x) { return x.set_id === s.id; });
+        if (!t) {
+          if (p.pass_at != null) return { ok: false, err: 'pass' };
+          if (s.kind === 'voc' && tq === null && p.tn > 0 && kn >= L.setNeed(s.n)) {
+            p.pass_at = nowIso();
+            p.best = Math.max(p.best, Math.floor((kn * 100) / s.n));
+            return { ok: false, err: 'pass' };
+          }
+          cnt = tries(s).filter(function (x) { return x.day === d && (x.kind === 'test' || x.kind === 'drill'); }).length;
+          if (s.kind === 'voc' && cnt >= 5) return { ok: false, err: 'limit' };
+          if (s.kind === 'gram' && cnt >= 1) return { ok: false, err: 'tomorrow' };
+          q = qs(s, p.kn, s.kind === 'voc' && p.tn > 0, firstWrong(s, tq));
+          if (!q.length) return { ok: false, err: 'none' };
+          t = newTry(s.id, s.kind === 'voc' ? 'test' : 'drill', q, tq !== null);
+          p.tn += 1;
+        }
+        tot = t.drawn ? t.n : s.n;
+        head = { set: s.id, title: s.title, total: tot, need: L.setNeed(tot), kn: s.kind === 'voc' ? kn : 0, round: p.tn };
+        if (t.drawn) { head.draw = true; head.all = s.n; }
+        return json(view(t, head));
+      },
+      /* lec_set_due: 오늘 쌓인 오답(20문항까지 · 하루 10판) */
+      due: function () {
+        var d = day(), t = openTry(function (x) { return x.kind === 'due'; }), rows = [], i, j, s, p, it, c, o, q;
+        if (!t) {
+          if (T.filter(function (x) { return x.kind === 'due' && x.day === d; }).length >= 10) return { ok: false, err: 'limit' };
+          for (i = 0; i < sets.length; i += 1) {
+            s = sets[i]; p = PG[s.id];
+            if ((s.kind !== 'voc' && s.kind !== 'gram') || !p || busy(s)) continue;
+            for (j = 0; j < s.items.length; j += 1) {
+              it = s.items[j]; c = card(p, it.k);
+              if (!L.setDueOn(c, d)) continue;
+              o = s.kind === 'voc' ? null : L.setOpts(it.s);
+              rows.push({ zz: str(c.z), on: s.on, si: i, o: j, q: { k: it.k, s: s.id, kd: s.kind, t: s.title, f: s.kind === 'voc' ? 'w' : (o ? 'c' : 'r'),
+                p: s.kind === 'voc' ? str(it.m) : str(it.s), o: o, a: s.kind === 'voc' ? str(it.w) : str(it.a), x: s.kind === 'voc' ? '' : str(it.x), pt: s.kind === 'voc' ? '' : str(it.p) } });
+            }
+          }
+          rows.sort(function (x, y) {
+            if (x.zz !== y.zz) return x.zz < y.zz ? -1 : 1;
+            if (x.on !== y.on) return x.on < y.on ? 1 : -1;
+            if (x.si !== y.si) return x.si - y.si;
+            return x.o - y.o;
+          });
+          q = rows.slice(0, 20).map(function (x) { return x.q; });
+          if (!q.length) return { ok: true, 'try': null, n: 0 };
+          t = newTry(null, 'due', q, false);
+        }
+        return json(view(t, { set: null, title: '쌓인 오답', total: t.n, need: 0, kn: 0, round: 0 }));
+      },
+      /* lec_set_ans: 첫 답만 점수 · 카드 표시 · 판 끝이면 첫 점수 · 최고 · 통과 */
+      ans: function (tid, i, v) {
+        var t = null, d = day(), now = nowIso(), q, an, r, s, p, kn, j;
+        for (j = 0; j < T.length; j += 1) { if (T[j].id === str(tid)) t = T[j]; }
+        if (!t) return { ok: false, err: 'try' };
+        if (typeof i !== 'number' || Math.floor(i) !== i || i < 0 || i >= t.n || v == null || str(v).replace(/^\s+|\s+$/g, '') === '' || cps(v) > 200) return { ok: false, err: 'input' };
+        q = t.qs[i]; an = t.ans[i];
+        if (isObj(an)) return json({ ok: true, i: i, r: !!an.r, a: q.a, x: str(q.x), pt: str(q.pt), again: true, left: t.n - t.got, end: end(t) });
+        if (t.done_at != null) return { ok: false, err: 'done' };
+        if (t.kind === 'due' && busy(find(q.s))) return { ok: false, err: 'testing' };
+        r = q.f === 'c' ? L.setNorm(v) === L.setNorm(q.a) : L.setMatch(v, q.a);
+        t.ans[i] = { v: str(v), r: r };
+        t.got += 1;
+        if (r) t.sc += 1;
+        t.done_at = t.got >= t.n ? now : null;
+        p = PG[t.kind === 'due' ? q.s : t.set_id] || null;
+        if (p) {
+          p.cards = json(p.cards);
+          p.cards[q.k] = L.setMark(p.cards[q.k], r, t.kind, d);
+          if (t.kind === 'test') {
+            if (r) { if (p.kn.indexOf(q.k) < 0) p.kn.push(q.k); }
+            else p.kn = p.kn.filter(function (x) { return x !== q.k; });
+          }
+        }
+        if (t.done_at != null && t.kind !== 'due') {
+          s = find(t.set_id); p = s ? PG[s.id] : null;
+          if (p && s) {
+            kn = knN(p, keys(s));
+            if (p.f1 == null) p.f1 = Math.floor((t.sc * 100) / t.n);
+            p.last_sc = t.sc;
+            p.best = Math.max(p.best, t.kind === 'test' && !t.drawn ? Math.floor((kn * 100) / Math.max(s.n, 1)) : Math.floor((t.sc * 100) / t.n));
+            if (p.pass_at == null && (t.kind === 'test' && !t.drawn ? kn >= L.setNeed(s.n) : t.sc >= L.setNeed(t.n))) p.pass_at = now;
+          }
+        }
+        return json({ ok: true, i: i, r: r, a: q.a, x: str(q.x), pt: str(q.pt), again: false, left: t.n - t.got, end: end(t) });
+      },
+      /* ★ 녹음 내기(lec_rec_begin 의 거름 · 내기마다 한 번 · 하루 10번) = 올리지 않고 이 메모리에 «냈어요»만 · 소리는 이 창의 화면이 들고 있다가 버림 */
+      rec: function (id, k, size, ms) {
+        var s = find(id), d = day();
+        if (!s || s.kind !== 'gu') return { ok: false, err: 'none' };
+        if (s.pick.indexOf(str(k)) < 0) return { ok: false, err: 'pick' };
+        if (!(size >= 1 && size <= 1048576) || !(ms >= 0 && ms <= 46000)) return { ok: false, err: 'size' };
+        if (RN.day !== d) { RN.day = d; RN.n = 0; }
+        if (RN.n >= 10) return { ok: false, err: 'limit' };
+        RN.n += 1;
+        if (!has(RC, s.id)) RC[s.id] = {};
+        RC[s.id][str(k)] = { at: nowIso(), day: d };
+        return { ok: true };
+      }
+    };
+  }
+
   /* ================================================================ 바깥: 띠 · 기기 틀 */
   var SHELL_CSS =
     'html.pvs,html.pvs body{height:100%;overflow:hidden;background:#E6E2D7}' +
@@ -241,8 +700,12 @@
     '[hidden]{display:none !important}';
 
   function shellStart(id) {
-    var demo = flag('demo'), L = w.Lec;
-    if (!L) { plain(); return; }
+    var demo = flag('demo'), L = w.Lec, isSet = /^set-/.test(id);   /* set- 로 시작 = 세트 미리 보기(번호가 틀리면 «미리 볼 세트가 없어요» · 강의 길로 가지 않음) */
+    /* 세트 미리 보기: 자료 = 관리 화면이 넘긴 이름표(서버 읽기 없음) · 선생님 세션이 아니면 이름표를 지우고 보통 학생 화면 */
+    function setLoad(cb) { setTakeA(id, function (o) { cb({ label: o }); }); }
+    function bye() { if (isSet) setDrop(id); plain(); }
+    if (!L) { bye(); return; }
+    if (demo && isSet) { shell(id, true, setLoad); return; }
     if (demo) {
       var M = w.LecMock, db = null;
       try { db = M && typeof M.db === 'function' ? M.db() : null; } catch (e0) { db = null; }
@@ -257,14 +720,14 @@
       });
       return;
     }
-    if (!w.supabase || !w.supabase.createClient) { plain(); return; }
+    if (!w.supabase || !w.supabase.createClient) { bye(); return; }
     var sb = null;
-    try { sb = w.supabase.createClient(L.SUPA_URL, L.SUPA_KEY); } catch (e1) { plain(); return; }
+    try { sb = w.supabase.createClient(L.SUPA_URL, L.SUPA_KEY); } catch (e1) { bye(); return; }
     sb.auth.getSession().then(function (r) {
       var ses = r && r.data ? r.data.session : null, em = ses && ses.user ? str(ses.user.email).toLowerCase() : '';
-      if (!/@his\.kr$/.test(em)) { plain(); return; }   /* 선생님 세션이 아님 = 미리 보기 흔적 없이 보통 학생 화면 */
-      shell(id, false, function (cb) { realLoad(sb, cb); });
-    }, plain);
+      if (!/@his\.kr$/.test(em)) { bye(); return; }   /* 선생님 세션이 아님 = 미리 보기 흔적 없이 보통 학생 화면 */
+      shell(id, false, isSet ? setLoad : function (cb) { realLoad(sb, cb); });
+    }, bye);
   }
   /* lec_lecture 전부(1000줄씩 · 선생님 화면과 같음) + 히즈북스 반 이름 · 읽기만(GET)
      D1(11-19) 학생 홈 시험 카드: 반 학생(명단 거름 · 학교 · 학년 칸만 남김) · 학교 시험 일정 두 줄(main · pt-etc) · 범위 줄(lec_range_staff) ·
@@ -321,7 +784,7 @@
   }
 
   function shell(id, demo, load) {
-    var L = w.Lec, cur = 'phone', fr = null, P = null;
+    var L = w.Lec, cur = 'phone', fr = null, P = null, isSet = /^set-/.test(id);
     /* 폰 · 홈 화면 앱(11-18 · §8-220): 선생님 화면이 새 창 대신 같은 창으로 엶(&same=1) → «닫기» = 뒤로 한 번(H0 = 들어올 때 기록 길이 · 앞 기록이 있나만 봄) */
     var same = flag('same'), H0 = 0;
     try { H0 = w.history.length || 0; } catch (e0) { H0 = 0; }
@@ -399,6 +862,7 @@
     }
     function close() {
       var rf = str(d.referrer);
+      if (isSet) setDrop(id);   /* 세트 미리 보기: 이 탭 사본도 지움(뒤로 · 새 탭 모두) */
       /* 같은 창(폰 · 홈 화면 앱): 선생님 화면에서 왔으면 뒤로 한 번(선생님 화면이 보던 쪽 · 강의 · 스크롤을 되살림) ·
          안에서 영상을 바꿔도(#v= · #rng · #rec) 기록 없이 바꿔치기라 늘 한 칸 → 기기 «뒤로» · 쓸기도 곧장 선생님 화면 ·
          «들어올 때 길이까지 go(-n)»은 안에서 쓸어 뒤로 간 뒤 누르면 선생님 화면을 지나침(뒤로 가도 길이는 안 줄어듦)이라 안 씀 ·
@@ -428,7 +892,8 @@
       msg('불러오는 중이에요.');
       load(function (r) {
         if (!r) { msg('강의를 열지 못했어요.', true); return; }   /* 못 읽음(권한 오류 포함) · 연결 상태를 말하지 않고 할 일(다시 시도)만 */
-        P = build(L, r.lectures || [], r.classes || [], id, r.ex || null);
+        P = isSet ? (r.label ? setBuild(L, r.label, id) : null) : build(L, r.lectures || [], r.classes || [], id, r.ex || null);
+        if (!P && isSet) { msg('미리 볼 세트가 없어요. 선생님 화면에서 «학생 화면으로 보기»를 다시 눌러 주세요.'); return; }
         if (!P) { msg('강의를 찾을 수 없어요. 지워졌거나 주소가 바뀌었어요.'); return; }
         msg('');
         var sub = $('pvSub'), chip = $('pvChip');
@@ -442,10 +907,11 @@
         fr = d.createElement('iframe');
         fr.className = 'pvf';
         fr.title = '학생 화면 미리 보기';
-        fr.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write');
+        /* 세트: 마이크 허용(★ 녹음을 해 보게 · 올리지 않음) · 첫 화면 = 목록(학생 화면이 그 세트를 바로 엶) */
+        fr.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write' + (isSet ? '; microphone' : ''));
         fr.setAttribute('allowfullscreen', '');
         fr.src = 'class.html?preview=' + encodeURIComponent(id) + '&in=1' + (demo ? '&demo=1' : '') +
-          (flag('fake') ? '&fake=1' : '') + (flag('t') ? '&t=1' : '') + '#v=' + encodeURIComponent(id);
+          (flag('fake') ? '&fake=1' : '') + (flag('t') ? '&t=1' : '') + (isSet ? '' : '#v=' + encodeURIComponent(id));
         st.appendChild(fr);
         lay();
       });
@@ -499,6 +965,21 @@
     A.setHome = function () { return ok(null); };
     A.setItems = no; A.setCard = no; A.setTest = no; A.setDue = no; A.setAns = no;
     A.recBegin = no; A.recDone = no; A.recPut = no; A.recSend = no;
+    /* 세트 미리 보기(§8-249): 세트 함수만 이 창 메모리 서버로(외우기 · 따라 말하기 · 시험 · 쌓인 오답 · ★ 녹음 «냈어요») · 서버 · Storage 로는 하나도 안 감 */
+    var SV = P.set && isArr(P.sets) ? setSrv(L0, P.sets) : null;
+    if (SV) {
+      A.setHome = function () { return ok(SV.home()); };
+      A.setItems = function (key, sid) { return ok(SV.items(sid)); };
+      A.setCard = function (key, sid, marks) { return ok(SV.card(sid, isObj(marks) ? json(marks) : null)); };
+      A.setTest = function (key, sid) { return ok(SV.test(sid)); };
+      A.setDue = function () { return ok(SV.due()); };
+      A.setAns = function (key, tid, i, v) { return ok(SV.ans(tid, Math.floor(+i || 0), str(v))); };
+      A.recSend = function (key, sid, k, blob, mime, ms) {
+        if (!L0.recBase(mime)) return ok({ ok: false, err: 'mime' });
+        return ok(SV.rec(sid, k, blob && typeof blob.size === 'number' ? blob.size : 0, Math.max(0, Math.round(+ms || 0))));
+      };
+      w.__lecPvSet = P.sets[0].id;   /* 학생 화면이 첫 목록에서 이 세트를 바로 엶 */
+    }
     A.logout = function () { return ok({ ok: true }); };
     w.Lec = A;
     w.__lecPvIn = true;
@@ -524,9 +1005,9 @@
       }
     } catch (e2) { /* 없음 */ }
     try { if (w.PushManager && w.PushManager.prototype) w.PushManager.prototype.subscribe = function () { return Promise.reject(new Error('preview')); }; } catch (e3) { /* 없음 */ }
-    /* 마이크도 켜지 않음(S1 녹음 · class.html 의 __lecPvIn 막음과 두 겹) */
+    /* 마이크도 켜지 않음(S1 녹음 · class.html 의 __lecPvIn 막음과 두 겹) · 세트 미리 보기는 ★ 녹음을 해 볼 수 있게 켬(소리는 이 창 메모리에만 · 올리지 않음) */
     try {
-      if (w.navigator && w.navigator.mediaDevices) {
+      if (!SV && w.navigator && w.navigator.mediaDevices) {
         w.navigator.mediaDevices.getUserMedia = function () {
           var er = new Error('preview');
           try { er.name = 'NotAllowedError'; } catch (e6) { /* 없음 */ }
@@ -576,5 +1057,9 @@
     if (!id) { plain(); return; }
     if (inner) innerStart(id); else shellStart(id);
   };
-  if (w.__lecPvTest) w.__lecPvTest.build = build;   /* 시험용(?t=1 시험 파일이 미리 걸어 둔 때만) */
+  if (w.__lecPvTest) {   /* 시험용(?t=1 시험 파일이 미리 걸어 둔 때만) */
+    w.__lecPvTest.build = build;
+    w.__lecPvTest.setBuild = setBuild; w.__lecPvTest.setSrv = setSrv; w.__lecPvTest.setTake = setTake; w.__lecPvTest.setDrop = setDrop;
+    w.__lecPvTest.setTakeA = setTakeA; w.__lecPvTest.setKey = setKey; w.__lecPvTest.idbTake = idbTake;
+  }
 })(window);

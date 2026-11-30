@@ -3,6 +3,9 @@
    (한 번만 · 못 읽으면 조용히 지금 길) · 스위치가 꺼진 화면은 지금 판 그대로(이 파일의 pg · row · open 이 손대지 않음)
    - 단어 «써 보기»(spell): 뜻 → 영어 쓰기 · 첫 시도(빈 답 포함) 뒤 «힌트»(첫 글자 · 글자 수) → «바른 답 보기» · 뜻 화면 소리 0(답 뒤 «발음 듣기»)
    - 구문 «써 보기»(guw): 문장마다 ① 낱말 배열(줄 f 'ar' · 첫 답 · 자판 닫힘) → ② 통째 쓰기(줄 f 'se' · 힌트 = 낱말 첫 글자)
+     11-23(guw 켬만): 따라 말하기 화면 «써 보기» 입구 = 다 따라 말하기 전에도(막지 않음) · 입구 위 · «다 했어요» 아래 진도 줄 Lec.setGwLineV2(목록 gw · 이 세트 써 보기 판을 연 뒤
+     목록을 다시 받기 전엔 숨김 = 옛 수 안 보임) · 판 끝 «따라 말하기 이어서»(판을 연 응답 gu · Lec.setGuMoreV2 · 한 문장도 안 따라 말했으면 «따라 말하기» ·
+     누르면 판 끝 줄을 보낸 뒤 이 세트 따라 말하기 = 안 한 첫 문장부터) · 써 보기 맞음은 따라 말하기가 아님(서버 카드 g 안 세움)
    - 문법 연습(gram): 서버 차례 · 한 번 답 · 틀리면 내 답 · 바른 답 · 규칙 한 줄(세트 해설 · 없으면 줄 없음)
    - 오늘 볼 것(review): 목록 줄(지금 «쌓인 오답» 자리 · 같은 data-act) · 누름 = 새로 받기 · 한 판 한 종류 · 구문은 통째 쓰기만(힌트 = 배열 조각)
    - 틀린 것 · 힌트 본 것 = 판 끝에 «힌트 없이 한 번 더»(저절로 · 틀리면 바로 바른 답 · 그날 한 번 맞힐 때까지 · «그만»으로 언제든 나감) · 판 끝 카드(점수 · 통과 0) «이어서 …» 하나
@@ -51,8 +54,10 @@
     '.lch.on{border-color:transparent;background:var(--tile);color:var(--tileT)}' +
     '.lch.gone{border:1.5px dashed var(--dash);background:none;color:transparent}.lch[disabled]{cursor:default}' +
     '.lsd .sdl{padding-left:56px;text-indent:-56px}.lsd .sdl b{min-width:56px;text-indent:0}.lsep{color:var(--ink3)}.lw .sx{font-weight:400;color:var(--ink)}.lw .sx p{display:inline;margin:0}.lw .sx .tag{margin-right:6px}' +
-    '#lFb:focus,.sres .sr1[tabindex]:focus{outline:0}';
-  var B = null, P = null, LS = null;
+    '#lFb:focus,.sres .sr1[tabindex]:focus{outline:0}' +
+    '.lgw{margin:14px 0 0;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums;word-break:keep-all}.lgw+.stxt{margin-top:0}';
+  /* GW[세트 id] = 그 세트 써 보기 판을 연 때의 목록 응답(B.S.set) · 같은 응답이면 진도 줄 숨김(목록을 다시 받으면 B.S.set 이 바뀌어 다시 보임) */
+  var B = null, P = null, LS = null, GW = {};
 
   function str(v) { return v == null ? '' : String(v); }
   function esc(s) { return Lec.esc(str(s)); }
@@ -67,6 +72,18 @@
   function fresh() { return !!(P && P.at && Date.now() - P.at < GAP); }
   function opsOf(q) { return q.o || (Lec.gramParts(str(q.p)) || {}).o || []; }
   function first(a) { return str(a).split('/')[0].replace(/[(][^()]*[)]/g, ' ').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, ''); }
+  /* 11-23 써 보기 진도 줄 글(guw 켬 · 목록 gw · 이 목록 응답으로 판을 열었으면 '') */
+  function gwT(id) {
+    var s = B.S.set, g;
+    if (!on('guw') || !id || typeof Lec.setGwLineV2 !== 'function' || (Object.prototype.hasOwnProperty.call(GW, id) && GW[id] === s)) return '';
+    g = Lec.setGwLineV2(s, id);
+    return g && g.t ? str(g.t) : '';
+  }
+  /* 11-23 판 끝 «따라 말하기 이어서» 글(guw 켬 · 구문 써 보기 판 · 판을 연 응답 gu 의 sl 0 · ul 1 이상) · 세트에서 한 문장도 안 따라 말했으면(sd 0) «따라 말하기» */
+  function moreT() {
+    var M = Lec.setGuMoreV2;
+    return P && P.md === 'guw' && on('guw') && typeof M === 'function' && M({ gu: P.gu }) ? str(P.gu.sd === 0 && M.t0 ? M.t0 : M.t) : '';
+  }
 
   /* ------------------------------------------------------------ 목록 줄 · 원안 화면에 고리 */
 
@@ -90,7 +107,7 @@
   }
   /* setPage 거름: 원안 화면에 들어가는 곳만 더함(스위치를 켠 때만) */
   function pg(h) {
-    var x = W(), m = x && x.mode;
+    var x = W(), m = x && x.mode, t;
     if (!m || m.charAt(0) === 'L') return h;
     if (m === 's2' && x.kind === 'voc' && on('spell')) {
       h = h.replace('<button class="row s2r" type="button" data-act="s1test"><span class="mn"><span class="tt">② 시험',
@@ -101,9 +118,13 @@
       h = h.replace('>눌러서 뜻 보기<', '>' + TX.first + '<').replace(/(id="vCard"[^>]*? aria-pressed="false" aria-label="[^"]*)"/, '$1' + TX.firstSr + '"');
     }
     else if (m === 'memend' && on('spell')) h = h.replace('data-act="s1test">시험 보기<', 'data-act="s1Lspell">' + TX.spell + '<');
-    else if (m === 'gu' && x.g && x.g.allSaid && on('guw')) h += '<div class="stxtw"><button class="stxt" type="button" data-act="s1Lguw">' + TX.spell + '</button></div>';
-    else if (m === 'gudone' && on('guw')) {
+    else if (m === 'gu' && x.g && on('guw')) {   /* 11-23 결론안 «막지 않는다»: 다 따라 말하기 전에도 입구 · 위에 진도 줄 */
+      t = gwT(x.id);
+      h += '<div class="stxtw">' + (t ? '<p class="lgw">' + esc(t) + '</p>' : '') + '<button class="stxt" type="button" data-act="s1Lguw">' + TX.spell + '</button></div>';
+    } else if (m === 'gudone' && on('guw')) {
+      t = gwT(x.id);
       h = h.replace('<button class="btn-fill" type="button" data-act="s1back">' + TX.list + '</button>',
+        (t ? '<p class="sr3">' + esc(t) + '</p>' : '') +
         '<button class="btn-fill" type="button" data-act="s1Lguw">' + TX.spell + '</button><button class="stxt" type="button" data-act="s1back">' + TX.list + '</button>');
     }
     return h;
@@ -205,7 +226,8 @@
     /* 2차 E1: no = 이 판 번호(서버) · sn = 세트 문항 수(판 끝 «이어서 써 보기»를 숨길지) */
     P = { md: md, b: str(r.b), q: q, seed: +r.seed || 0, kd: r.kd || (q[0] && q[0].kd) || '', left: r.left || null,
           list: list, i: 0, rnd: 1, rep: [], rows: 0, op: op, tap: 0, omd: 0, at: 0, dx: null, end: false,
-          no: +r.no || 0, sn: +((x.s && x.s.n) || 0) };
+          no: +r.no || 0, sn: +((x.s && x.s.n) || 0), gu: md === 'guw' ? r.gu || null : null };
+    if (md === 'guw' && on('guw') && x.id) GW[x.id] = B.S.set;   /* 11-23: 목록을 다시 받기 전엔 진도 줄 숨김 */
     x.L = P;
     B.S.setDirty = true;
     if (B.touch() && fld(list[0])) { gate(); return; }
@@ -524,11 +546,13 @@
   /* 2차 E1: 써 보기(spell · guw) 판을 틀림 · 힌트 없이 끝냈고(한 번 더 0) 지금까지 판이 세트 문항을 다 덮었으면(문항 수 ≤ 20 × 판 번호)
      «이어서 써 보기»를 숨김(서버는 다 맞혀도 늘 20개 = 같은 것만 끝없이) · 주 단추 = 단어 «시험 보기»(통과면 «목록으로») · 구문 «목록으로» */
   function enough() { return (P.md === 'spell' || P.md === 'guw') && P.rnd === 1 && P.no > 0 && P.sn > 0 && P.sn <= 20 * P.no; }
+  /* 11-23(guw 켬): 판을 연 응답 gu = 따라 말한 안 쓴 문장이 이 판으로 떨어졌고 안 따라 말한 문장이 남음 → «따라 말하기 이어서»(sd 0 = «따라 말하기»)
+     넉넉함(enough) = 주 단추 · «목록으로» 글자 단추 / 그 밖 = «이어서 써 보기» 아래 넓은 테두리 단추 */
   function end() {
-    var x = W(), kd = P.kd, n = P.q.length, nk = null, i, h, l = P.left, me = (x.s && x.s.me) || {}, el;
+    var x = W(), kd = P.kd, n = P.q.length, nk = null, i, h, l = P.left, me = (x.s && x.s.me) || {}, el, mo = moreT();
     P.end = true;
     x.mode = 'Lend';
-    if (P.rows) Lec.v2End(key(), P.b).then(null, function () { return null; });
+    if (P.rows) P.ep = Lec.v2End(key(), P.b).then(null, function () { return null; });   /* 11-23 ep = «따라 말하기 이어서»가 기다림 */
     B.S.setDirty = true;
     if (P.md === 'review') {
       for (i = 0; i < KO.length && l; i += 1) { if (+l[KO[i]] > 0) { nk = KO[i]; break; } }
@@ -541,16 +565,27 @@
     } else if (enough()) {
       h += P.md === 'spell' && me.test !== 'pass' ?
         '<button class="btn-fill" type="button" data-act="s1test">' + TX.test + '</button><button class="stxt" type="button" data-act="s1back">' + TX.list + '</button>' :
-        '<button class="btn-fill" type="button" data-act="s1back">' + TX.list + '</button>';
+        (mo ? '<button class="btn-fill" type="button" data-act="s1Lsaym">' + esc(mo) + '</button><button class="stxt" type="button" data-act="s1back">' + TX.list + '</button>' :
+        '<button class="btn-fill" type="button" data-act="s1back">' + TX.list + '</button>');
     } else {
       h += '<button class="btn-fill" type="button" data-act="s1Lgo">' + (P.md === 'gram' ? TX.goG : TX.goSet) + '</button>' +
         (P.md === 'spell' ? '<button class="btn-line" type="button" data-act="s1test">' + TX.test + '</button>' : '') +
         (P.md === 'gram' ? '<button class="btn-line" type="button" data-act="s1test">' + TX.drill + '</button>' : '') +
+        (mo ? '<button class="btn-line" type="button" data-act="s1Lsaym">' + esc(mo) + '</button>' : '') +
         '<button class="stxt" type="button" data-act="s1back">' + TX.list + '</button>';
     }
     B.page(B.head('목록') + h + '</div>');
     el = w.document.querySelector('.sres .sr1');   /* 2차 V2: 판 끝 글에 초점(읽어 줌) */
     fo(el);
+  }
+  /* 11-23 «따라 말하기 이어서»: 판 끝 줄을 보낸 약속(ep)이 끝난 뒤 이 세트를 엶(그새 다른 화면이면 안 엶 · 목록 자리 그대로) */
+  function saym(x, ep, my) {
+    loading(x);
+    ep.then(function () {
+      var y;
+      if (my !== B.my() || W() !== x || x.mode !== 'Lld') return;
+      y = B.S.setY; B.open(x.id); B.S.setY = y;
+    });
   }
   /* «그만»: 적은 줄이 있으면 판 끝을 보내고(기다리지 않음) 목록으로(목록 숫자 다시 받음 = 다음 열기) */
   function stop() {
@@ -561,9 +596,16 @@
   /* ------------------------------------------------------------ 누름 · 자판 */
 
   function click(a, el) {
-    var x = W(), X, i;
+    var x = W(), X, i, y;
     if (!x) return;
     if (a === 'spell' || a === 'guw' || a === 'gram') { start(a); return; }
+    if (a === 'saym') {   /* 11-23 판 끝 «따라 말하기 이어서» = 이 세트 따라 말하기(안 한 첫 문장부터 · 목록 자리 그대로) */
+      if (!(live(x) && P.end && moreT())) return;
+      if (!P.ep) { y = B.S.setY; B.open(x.id); B.S.setY = y; return; }
+      /* 판 끝 줄(v2End)이 서버에 닿은 뒤 엶(§8-239 줄기 · 따라 말하기 카드를 줄 반영 뒤에 읽음) · 기다리는 동안 불러오는 중 */
+      saym(x, P.ep, B.my());
+      return;
+    }
     if (a === 'go') {
       if (!live(x) || !P.end) return;
       if (P.md === 'review') today(); else start(P.md);

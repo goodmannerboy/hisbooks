@@ -669,7 +669,15 @@
        그대로면 앞 둘 바꿈)
    - Lec.setHintV2(a, f) = 힌트 {c 첫 글자, n 글자 수(빈칸 · 부호 뺌), m 가린 꼴}: 단어(sp) = 첫 답 꼴(«/» 앞 · 괄호 뺌) · 구문(gw · se) = 낱말마다 첫 글자
    - Lec.setCheckV2(q, v, qs) = 폰 미리 채점(서버 lec__v2_judge 의 sr 과 같은 셈 · 단어 «뜻 여럿»은 판 안 문항 qs 로만 봄 · 서버는 세트 전부)
-       V2-35: 규칙이 틀리면 문항의 인정 답 q.a2(V2-5 · Lec.setOk2V2)로 한 번 더 · 구문 배열 단계는 q 의 f 를 'ar' 로 넘김(인정 답 안 읽음) */
+       V2-35: 규칙이 틀리면 문항의 인정 답 q.a2(V2-5 · Lec.setOk2V2)로 한 번 더 · 구문 배열 단계는 q 의 f 를 'ar' 로 넘김(인정 답 안 읽음)
+   11-23 구문 써 보기(guw 스위치 뒤에서만 · 끄면 서버가 gw · gu 를 안 보냄 = 아래 둘 다 null · false = 지금 화면 그대로):
+   - 서버 판 차례 = 안 써 본 문장 가운데 따라 말한(카드 g 1) 문장 먼저 · 안 따라 말한 문장도 뒤에 냄(막지 않음)
+   - Lec.setGwLineV2(home, setId) = 세트 화면 진도 한 줄 {w, n, f1, t}(목록 응답 gw[setId] · n = 세트 문장 수) · t = «써 보기 40 / 300 · 첫 답 맞음 32»
+       (써 본 문장 0 이면 «써 보기 0 / 300») · gw 가 없으면(스위치 끔 · 옛 서버) null
+   - Lec.setGuMoreV2(r) = 써 보기 판을 연 응답 r.gu {sl 이 판 밖에 남은 따라 말한 안 쓴 문장, ul 아직 안 따라 말한 문장(판 안도), sd 따라 말한 문장} →
+       따라 말한 문장이 이 판으로 떨어졌고 안 따라 말한 문장이 남았으면 true(판 끝에 단추 하나 더 · 글 = Lec.setGuMoreV2.t «따라 말하기 이어서» ·
+       세트에서 한 문장도 안 따라 말했으면(sd 0) Lec.setGuMoreV2.t0 «따라 말하기»)
+       (써 보기 · 다시 보기 맞음은 따라 말하기가 아님 = 카드 g 안 세움 · 판 안 안 따라 말한 문장도 판 끝에 그대로 남음) */
 (function (w) {
   'use strict';
 
@@ -765,8 +773,30 @@
     }
     return !!sr;
   }
+  /* 11-23 구문 써 보기 진도 한 줄 · 판 끝 «따라 말하기 이어서» */
+  function cnt(v) { return typeof v === 'number' && isFinite(v) && v >= 0 ? Math.floor(v) : 0; }
+  function setGwLineV2(home, setId) {
+    var g, sets, n = null, i, w0, f1, t;
+    if (!isObj(home) || !isObj(home.gw) || setId == null || !Object.prototype.hasOwnProperty.call(home.gw, str(setId))) return null;
+    g = home.gw[str(setId)];
+    if (!isObj(g)) return null;
+    sets = isArr(home.sets) ? home.sets : [];
+    for (i = 0; i < sets.length; i += 1) { if (isObj(sets[i]) && str(sets[i].id) === str(setId)) { n = cnt(sets[i].n); break; } }
+    if (n === null) return null;
+    w0 = Math.min(cnt(g.w), n);
+    f1 = Math.min(cnt(g.f1), w0);
+    t = '써 보기 ' + w0 + ' / ' + n + (w0 > 0 ? ' · 첫 답 맞음 ' + f1 : '');
+    return { w: w0, n: n, f1: f1, t: t };
+  }
+  function setGuMoreV2(r) {
+    var g = isObj(r) && isObj(r.gu) ? r.gu : null;
+    return !!g && cnt(g.sl) === 0 && cnt(g.ul) > 0;
+  }
+  setGuMoreV2.t = '따라 말하기 이어서';
+  setGuMoreV2.t0 = '따라 말하기';   /* 세트에서 한 문장도 안 따라 말함(gu.sd 가 수 0) */
 
-  var api = { setTodayV2: setTodayV2, setTodoV2: setTodoV2, setArrV2: setArrV2, setHintV2: setHintV2, setCheckV2: setCheckV2 }, nm;
+  var api = { setTodayV2: setTodayV2, setTodoV2: setTodoV2, setArrV2: setArrV2, setHintV2: setHintV2, setCheckV2: setCheckV2,
+              setGwLineV2: setGwLineV2, setGuMoreV2: setGuMoreV2 }, nm;
   if (!w.Lec) return;
   for (nm in api) { if (Object.prototype.hasOwnProperty.call(api, nm)) w.Lec[nm] = api[nm]; }
 })(window);

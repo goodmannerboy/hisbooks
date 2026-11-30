@@ -1,6 +1,7 @@
 /* 히즈클래스 세트 붙여 넣기 읽기(선생님 화면 «세트» 붙여 넣기 · 미리 보기 · 저장할 문항 · 문법 줄 다듬기)
    class-admin.html 만 읽음(class-api.js 바로 다음 · 학생 화면 · 흉내 서버는 안 읽음) · 11-20 class-api.js 에서 글자 그대로 옮김(학생 첫 화면 파일 줄이기)
-   이름은 그대로 window.Lec 에 붙임: SET_RS · setParse · setDetect · setWarn · setItemsFrom · setGramFix · setPt · setCut
+   이름은 그대로 window.Lec 에 붙임: SET_RS · setParse · setDetect · setWarn · setItemsFrom · setGramFix · setPt · setCut ·
+   SET_BYTES · setBytes(11-23 · 한 번에 올리는 글 크기) · pvLabOpen · pvLabPrune · pvLabPut(11-23 · 세트 미리 보기 이름표 · §8-249)
    class-api.js 에 남는 것: 채점(setNorm · setAlts · setMatch) · setOpts · gramParts · 종이 낱말 나눔(words) · Lec.clen · Lec.left
    바깥 요청 없음 · ES5 */
 (function (w) {
@@ -71,11 +72,12 @@
     }
     return out;
   }
-  /* 번호 범위(11-20 붙여 넣기 ②): «41~42» «18-19» «41 ~ 42» · 한글 낱말 찾기(한글 음절 · 자모) */
-  var SET_RNG = '\\d{1,4}\\s*[~\\u301C\\uFF5E\\-\\u2013]\\s*\\d{1,4}';
+  /* 번호 범위(11-20 붙여 넣기 ②): «41~42» «18-19» «41 ~ 42» · 한글 낱말 찾기(한글 음절 · 자모) ·
+     번호는 다섯 자리까지(11-23 §8-251 · 구문 한도 없음 = 10000번 넘는 줄도 번호로 · 8자 넘는 번호는 예전처럼 빨간 줄 «김») */
+  var SET_RNG = '\\d{1,5}\\s*[~\\u301C\\uFF5E\\-\\u2013]\\s*\\d{1,5}';
   var SET_NUMR = new RegExp('^(' + SET_RNG + ')[.)]?$'),
-    SET_NUMW = new RegExp('^(\\d{1,4}|' + SET_RNG + ')[.)]\\s+(\\S.*)$'),
-    SET_NUMK = new RegExp('^(\\d{1,4}|' + SET_RNG + ')[.)]?\\s+(\\S.*)$'),
+    SET_NUMW = new RegExp('^(\\d{1,5}|' + SET_RNG + ')[.)]\\s+(\\S.*)$'),
+    SET_NUMK = new RegExp('^(\\d{1,5}|' + SET_RNG + ')[.)]?\\s+(\\S.*)$'),
     SET_KO = /[가-힣ㄱ-ㆎ]/,
     SET_KOW = /\s(?=\S*[가-힣ㄱ-ㆎ])/,
     SET_KOEN = /^[A-Za-z '’\-().\/~～]+$/;
@@ -95,7 +97,7 @@
     return { n: n, c: [a, b] };
   }
   /* 빈 줄 뺌 · 탭이 있으면 탭(엑셀 따옴표 칸은 tsvLines) · 없으면 빈칸 둘 이상이나 « | » · 칸 trim ·
-     칸이 둘 이상이고 첫 칸이 번호(1~4자리 · «1.» «1)» 꼴도)면 번호 · 칸이 셋 이상이고 첫 칸이 번호 범위(«41~42» «18-19»)여도 번호 ·
+     칸이 둘 이상이고 첫 칸이 번호(1~5자리 · «1.» «1)» 꼴도)면 번호 · 칸이 셋 이상이고 첫 칸이 번호 범위(«41~42» «18-19»)여도 번호 ·
      첫 칸이 «1. 낱말» 꼴이면 번호를 떼어 냄 · 칸 안 줄바꿈은 빈칸 하나로 잇고 그 줄은 nl: true ·
      탭도 두 칸 띄움도 없는 줄(PDF 단어장 복사)은 setKoSplit 꼴일 때만 두 칸으로 나눔(그 줄은 ko: true) ·
      다만 탭 없는 줄(빈 줄 뺌) 가운데 70% 이상이 그 꼴일 때만 · 아니면 탭 없는 줄은 모두 예전처럼 한 칸 ·
@@ -119,7 +121,7 @@
       ko = !!(useKo && !lines[i].c && c.length === 1 && (m = setKoSplit(c[0])));
       if (ko) { n = m.n; c = m.c; }
       else if (raw) n = '';
-      else if (c.length > 1 && (m = /^(\d{1,4})[.)]?$/.exec(c[0]))) { n = m[1]; c.shift(); }
+      else if (c.length > 1 && (m = /^(\d{1,5})[.)]?$/.exec(c[0]))) { n = m[1]; c.shift(); }
       else if (c.length > 2 && (m = SET_NUMR.exec(c[0]))) { n = m[1]; c.shift(); }
       else if (c.length > 1 && (m = SET_NUMW.exec(c[0]))) { n = m[1]; c[0] = m[2]; }
       r = { n: n, c: c };
@@ -327,10 +329,127 @@
     return out;
   }
 
+  /* 한 번에 올리는 글 크기(11-23 · 구문 문장 수 한도 없음): 서버 lec_set_put 이 octet_length(p_items::text) > 1MB 면 'input' ·
+     setBytes = 서버가 재는 꼴(jsonb 글: «, » · «: » 띄어 씀)의 UTF-8 바이트 · 저장 전에 미리 알리는 데만 씀(서버가 최종) */
+  var SET_BYTES = 1048576;
+  function pgLen(v) {
+    var n = 0, k, i, c;
+    if (v === null || v === undefined) return 4;
+    if (typeof v === 'number' || typeof v === 'boolean') return String(v).length;
+    if (typeof v === 'string') {
+      v = JSON.stringify(v);
+      for (i = 0; i < v.length; i += 1) {
+        c = v.charCodeAt(i);
+        if (c < 0x80) n += 1;
+        else if (c < 0x800) n += 2;
+        else if (c >= 0xD800 && c <= 0xDBFF && i + 1 < v.length) { n += 4; i += 1; }
+        else n += 3;
+      }
+      return n;
+    }
+    if (isArr(v)) {
+      for (i = 0; i < v.length; i += 1) n += (i ? 2 : 0) + pgLen(v[i]);
+      return n + 2;
+    }
+    i = 0;
+    for (k in v) { if (has(v, k) && v[k] !== undefined) { n += (i ? 2 : 0) + pgLen(k) + 2 + pgLen(v[k]); i += 1; } }
+    return n + 2;
+  }
+  function setBytes(items) { return isArr(items) ? pgLen(items) : 0; }
+
+  /* 세트 «학생 화면으로 보기» 이름표(11-23 · §8-249) — 관리 화면이 적고(pvLabPut) · 거둠(pvLabPrune).
+     읽고 지우는 쪽 = class-preview.js setTake · setTakeA(같은 이름 · 같은 10분 · 주소 preview=set-<번호> 의 <번호>가 열쇠 끝).
+     열쇠 'his-class-pv-set:<번호>' · 같은 창 = 이 탭 sessionStorage · 새 탭 = 작은 것은 localStorage · 크거나(PV_BIG) 가득 차면(같은 출처의 히즈북스가
+     localStorage 를 많이 씀) IndexedDB 'his-class-pv' 의 'set' 칸(같은 열쇠) — IndexedDB 에 적으면 관리 화면은 쓰기가 끝난 뒤(done)에 미리 보기로 감.
+     IndexedDB 는 세트 서랍을 열 때 미리 열어 둠(pvLabOpen · 3초 넘게 멈추면 못 엶) · 읽기 · 쓰기 모두 try/catch · 못 열면(사생활 창 따위) localStorage 만 */
+  var PV_LS = 'his-class-pv-set:', PV_AGE = 600000, PV_DB = 'his-class-pv', PV_ST = 'set', pvDb = null, pvOpening = false;
+  var PV_BIG = 204800;    /* 이보다 긴 이름표(글자 수)는 처음부터 IndexedDB(히즈북스와 같이 쓰는 localStorage 자리를 차지하지 않게) */
+  var PV_OPEN_MS = 3000;  /* IndexedDB 열기가 이만큼 답이 없으면(옛 사파리 사생활 창) 'wait' 를 풀고 못 엶으로 */
+  function pvFresh(raw) {
+    var o = null;
+    try { o = JSON.parse(raw || 'null'); } catch (e) { o = null; }
+    return !!o && typeof o === 'object' && Math.abs(new Date().getTime() - (+o.at || 0)) < PV_AGE;
+  }
+  function pvIdbPrune() {
+    var st, rq;
+    if (!pvDb) return;
+    try {
+      st = pvDb.transaction(PV_ST, 'readwrite').objectStore(PV_ST);
+      rq = st.openCursor();
+      rq.onsuccess = function () {
+        var c = null;
+        try { c = rq.result; } catch (e0) { c = null; }
+        if (!c) return;
+        try { if (!pvFresh(c.value)) st['delete'](c.key); c['continue'](); } catch (e1) { /* 없음 */ }
+      };
+    } catch (e) { /* 없음 */ }
+  }
+  function pvLabOpen() {
+    var rq, tm = 0;
+    if (pvDb || pvOpening) return;
+    try { if (!w.indexedDB) return; rq = w.indexedDB.open(PV_DB, 1); } catch (e) { return; }
+    pvOpening = true;
+    try { tm = setTimeout(function () { pvOpening = false; }, PV_OPEN_MS); } catch (e0) { tm = 0; }   /* 멈춘 열기 = 'wait' 를 풂(늦게 열리면 그때부터 씀) */
+    function off() { pvOpening = false; try { clearTimeout(tm); } catch (e4) { /* 없음 */ } }
+    rq.onupgradeneeded = function () {
+      try { var db = rq.result; if (!db.objectStoreNames.contains(PV_ST)) db.createObjectStore(PV_ST); } catch (e1) { /* 없음 */ }
+    };
+    rq.onsuccess = function () {
+      var db = null;
+      off();
+      try { db = rq.result; } catch (e2) { db = null; }
+      if (!db) return;
+      if (pvDb) { try { db.close(); } catch (e5) { /* 없음 */ } return; }
+      db.onversionchange = function () { try { db.close(); } catch (e3) { /* 없음 */ } if (pvDb === db) pvDb = null; };
+      pvDb = db;
+      pvIdbPrune();   /* 10분 넘게 남은 큰 이름표 거둠 */
+    };
+    rq.onerror = off;
+    rq.onblocked = off;
+  }
+  /* 10분 넘은 · 깨진 이름표(localStorage · IndexedDB)와 이 탭에 남은 사본(sessionStorage)을 거둠 */
+  function pvLabPrune() {
+    var ls = null, ss = null, ks = [], i, k;
+    try { ls = w.localStorage; for (i = 0; i < ls.length; i += 1) { k = ls.key(i) || ''; if (k.indexOf(PV_LS) === 0) ks.push(k); } } catch (e) { ks = []; }
+    for (i = 0; i < ks.length; i += 1) { try { if (!pvFresh(ls.getItem(ks[i]))) ls.removeItem(ks[i]); } catch (e1) { /* 없음 */ } }
+    ks = [];
+    try { ss = w.sessionStorage; for (i = 0; i < ss.length; i += 1) { k = ss.key(i) || ''; if (k.indexOf(PV_LS) === 0) ks.push(k); } } catch (e2) { ks = []; }
+    for (i = 0; i < ks.length; i += 1) { try { ss.removeItem(ks[i]); } catch (e3) { /* 없음 */ } }
+    pvIdbPrune();
+  }
+  /* 이름표 적기(same = 같은 창 · 폰 · 홈 화면 앱):
+       같은 창 = 이 탭 sessionStorage 먼저(같은 탭이라 그대로 넘어감) · 새 탭 = 작은 이름표는 localStorage · PV_BIG 넘으면 처음부터 IndexedDB ·
+       못 적으면 IndexedDB · IndexedDB 도 없으면(못 엶) 마지막으로 localStorage.
+     돌려줌 'ss' · 'ls' = 다 적음(바로 열어도 됨) · 'idb' = 적는 중(done(true) 뒤에 열 것 · 실패면 done(false)) · 'wait'(IndexedDB 를 아직 여는 중) · ''(못 적음) */
+  function pvLabPut(id, raw, same, done) {
+    var k = PV_LS + str(id), s = String(raw), big = s.length > PV_BIG, tx, fin = false, tried = false;
+    function put(nm) {
+      var st = null;
+      try { st = w[nm]; st.setItem(k, s); return true; } catch (e) { /* 가득 참 · 막힘 */ }
+      try { if (st) st.removeItem(k); } catch (e0) { /* 없음 */ }
+      return false;
+    }
+    function end(ok) { if (fin) return; fin = true; if (done) { try { done(ok); } catch (e1) { /* 없음 */ } } }
+    if (same) { if (put('sessionStorage')) return 'ss'; }
+    else if (!big) { tried = true; if (put('localStorage')) return 'ls'; }
+    if (pvDb) {
+      try {
+        tx = pvDb.transaction(PV_ST, 'readwrite');
+        tx.objectStore(PV_ST).put(s, k);
+        tx.oncomplete = function () { end(true); };
+        tx.onerror = tx.onabort = function () { end(false); };
+        return 'idb';
+      } catch (e2) { /* 아래로 */ }
+    } else if (pvOpening) return 'wait';
+    if (!tried && put('localStorage')) return 'ls';
+    return '';
+  }
+
   var api = {
-    SET_RS: SET_RS,
+    SET_RS: SET_RS, SET_BYTES: SET_BYTES,
     setParse: setParse, setDetect: setDetect, setWarn: setWarn, setItemsFrom: setItemsFrom,
-    setGramFix: setGramFix, setPt: setPt, setCut: setCut
+    setGramFix: setGramFix, setPt: setPt, setCut: setCut, setBytes: setBytes,
+    pvLabOpen: pvLabOpen, pvLabPrune: pvLabPrune, pvLabPut: pvLabPut
   };
   for (var name in api) { if (has(api, name)) Lec[name] = api[name]; }
 })(window);
