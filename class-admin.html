@@ -1763,6 +1763,50 @@ body.ins-on .mainw{margin-right:var(--ins-w)}
   .k2 .qn .qpr-t .num{font-size:28px;font-weight:700;letter-spacing:-.02em}
 }
 /* [A 끝] */
+/* [cdl] 12-01 고객감동 결론안 1판(관리) */
+/* cdl-18 색 덜기 — «확인할 것» 타일 아이콘 칸 = #EFEDE5 한 색(아이콘 #57534A · 잠김만 #B3302A · 머리 타일은 지금 그대로)
+   «공개 예정» 파랑 → #57534A(시계 그림만 남김) · 세트 «아직» 꼬리표 노랑 → #EFEDE5 + #98480A · 민트 → 딥그린(진도 막대 · 고른 칩 안 글쇠 테)
+   채운 딥그린 칩(.chip.on)은 위 8번 결정대로 그대로 */
+.tic.i-am,.tic.i-gy,.tic.i-co{background:var(--mute-bg);color:var(--ink2)}
+.tic.i-co{color:var(--err)}
+.stx.blu{color:var(--ink2)}
+#ed-postnote.msg.ok{color:var(--ink2)}
+.sx-p.am{background:var(--mute-bg);color:var(--warn)}
+.pbar i{background:var(--acc)}
+.chip.on .kb{border-color:var(--acc)}
+/* cdl-19 B4 칸 서랍 목차 시각 «1:02:52» 한 줄 — 첫 칸 52 → 62 · 좁은 자리(폰 · 오른쪽 창) 46 → 58 */
+.chl li{grid-template-columns:62px minmax(0,1fr) 76px 40px}
+.chl .ct{white-space:nowrap}
+@media (max-width:760px){.chl li{grid-template-columns:58px minmax(0,1fr) 54px 38px}}
+#dw.ip .chl li{grid-template-columns:58px minmax(0,1fr) 54px 38px}
+/* cdl-19 B5 사이드바 «로그아웃» / «히즈어학원 앱도 함께» 일부러 두 줄(12px · 600) */
+.who-out .wo{display:block;white-space:nowrap;font-weight:600}
+/* cdl-19 B7 학생 서랍 «강의별 진도» = 표 칸과 같은 글 · 칸처럼 두 줄(알약 = 상태 · 아래 = 날짜 · 사람 12px) · 넘치면 말줄임(전체 글은 title) */
+.llb .plc{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 1 auto;min-width:0;max-width:58%;text-align:right}
+.llb .plc .pl{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.llb .plc .pls{max-width:100%;font-size:12px;line-height:16px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* cdl-19 폰(손가락 화면)에는 «Ctrl+Enter로 바로 달려요» 안내를 숨김 */
+@media (hover:none) and (pointer:coarse){.kbh{display:none}}
+/* cdl-20 공부용 안내(수업일 줄 맨 위 한 줄 + «교실 수업이에요») */
+.stdy{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 8px;font-size:13px;line-height:18px;color:var(--ink2)}
+.stdy>span{flex:1 1 220px;min-width:0;text-wrap:pretty}
+/* cdl-21 시청 현황 — «덜 본 학생만 N» 칩은 학생 찾기 칸 바로 왼쪽 · 칸 = 열 폭(최소 132 · 최대 220)
+   칸 안 두 줄 = 1줄 상태(한 줄) · 2줄 날짜 · 사람(12/400 #6F6B62 · 넘치면 말줄임) */
+.k2 .stbar .stbh{margin-left:auto}
+.k2 .stbar .stbh+.stqw{margin-left:0}
+.k2 .stbar .stbh:disabled{cursor:default;color:var(--ink3)}
+@media (max-width:760px){.k2 .stbar .stbh{margin-left:0}}
+.k2 .mt .colh,.k2 .mt .cell{width:100%;min-width:132px;max-width:220px}
+@media (max-width:760px){.k2 .mt .colh,.k2 .mt .cell{min-width:112px}}
+.k2 button.cell{position:relative}   /* 칸 안 읽기용 « · »(.sr · absolute)가 옆으로 미는 표 밖으로 빠져 폰 화면을 넓히지 않게 */
+.k2 button.cell>.cw{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;line-height:18px}
+.k2 button.cell .c1{white-space:nowrap}
+.k2 button.cell .c2{font-size:12px;line-height:16px;font-weight:400;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* cdl-21 1366~1439 오른쪽 창(강의 열)에서 «반 공지 문구 복사»가 창 안에 들게 공지 칸 = 4줄 높이(고치거나 늘리는 것은 그대로) */
+@media (min-width:1366px) and (max-width:1439.98px){#dw.ip .sec.nt textarea{height:118px}}
+/* cdl-17 관리 쪽 외톨이 — 목차 이름(«…지원 / 요청») · 질문 본문(«…모르겠 / 어요.») · 인쇄 미리 보기 글(«… 문법 / 5~6»)
+   = text-wrap-style:pretty(줄 안 바꿈 · 말줄임 칸은 그대로 · 양쪽 정렬 그대로 · balance 아님 · 못 읽는 브라우저는 지금 그대로) · «교실 · 복습 62%»는 위 칸 1줄 */
+.chl .cn,.th>.pb,#sd .lp-cap{text-wrap-style:pretty}
 </style>
 </head>
 <body>
@@ -2489,10 +2533,18 @@ window.__lecAdminStart = function () {
   /* «덜 본 학생»: 출결이 있으면 «결석한 날 수업»만(서버 띠와 같은 셈: 수업일 0~13일 전 결석 · 90% 미만 ·
      확인 전 · 시작 전 아님 · 보강 아님 · 올린 강의) · 출결이 없으면 지금처럼
      F3: 옛 서버 띠(lec_att_staff)는 예전 «기록 안 함» 학생을 아직 뺌 → 서버 2단(R1)이 들어가면 같아짐 */
-  function behindOf(l, skey, s) {
+  function behindOf(l, skey, s, win) {
     var x, raw;
     if (!schIn(l, skey)) return false;   /* K1: 볼 학교가 아닌 학생은 «덜 본 학생»에서 뺌 */
     if (!D.att) return isBehind(s);
+    /* cdl-20: 공부용(수업일 없음)은 결석이 없으니 «90% 미만 = 덜 봄»(시작 전 학생은 뺌)
+       cdl 나-4: win(시청 현황 «덜 본 학생만 N») = «오늘» 공부용 몫(studyBehind)과 같은 창 거름 = 숨김 · 공개 끝 빼고 · 올린 날이 1~13일 전(올린 날 당일은 뺌)
+       · 한 강의를 들여다보는 자리(강의 서랍 칩 · 오른쪽 칸 · 학부모 글)는 창 거름 없이 */
+    if (isStudy(l)) {
+      if (D.ns[skey]) return false;
+      if (win && (l.hidden || isEnded(l) || !l.posted_on || !(str(l.posted_on) >= D.attLo && str(l.posted_on) < D.attT))) return false;
+      return isBehind(s);
+    }
     x = attOf(l.id, skey);
     if (!x || x.a !== 'abs' || x.mk || D.ns[skey]) return false;
     if (!(x.d >= D.attLo && x.d <= D.attT)) return false;
@@ -2512,11 +2564,12 @@ window.__lecAdminStart = function () {
   }
   /* 2차(8): 학생 찾기 = 이름에 든 글자로 줄만 감춤(다시 그린 뒤에도 · 표 머리 · 아래 줄은 그대로) */
   function stuFilter() {
-    var m = $('main'), q = trim(str(S.inputs.stuq)), rs, i, n = 0, z;
+    var m = $('main'), q = trim(str(S.inputs.stuq)), rs, i, n = 0, z, bh;
     if (!m) return;
+    bh = !!m.querySelector('.stbar .stbh.on');   /* cdl-21: «덜 본 학생만»이 눌려 있으면 덜 본 줄만(이름 찾기와 함께) */
     rs = m.querySelectorAll('table.mt tbody tr[data-nm]');
     for (i = 0; i < rs.length; i += 1) {
-      rs[i].hidden = !!q && rs[i].getAttribute('data-nm').indexOf(q) < 0;
+      rs[i].hidden = (!!q && rs[i].getAttribute('data-nm').indexOf(q) < 0) || (bh && !rs[i].hasAttribute('data-bh'));
       if (!rs[i].hidden) n += 1;
     }
     z = m.querySelector('.stc .stq0');
@@ -2545,9 +2598,11 @@ window.__lecAdminStart = function () {
     return cellMake(isDone(s) ? s.k : 'abs', head, sub);
   }
   /* K: 칸 글은 한 줄 «결석 · 23% · 11.15» (좁으면 줄 바꿈) */
+  /* cdl-21: 칸 안은 두 줄 = 1줄 상태(줄 안 바꿈) · 2줄 날짜 · 사람(작게 · 넘치면 말줄임) · 읽는 글(text)은 그대로 */
   function cellMake(cls, head, sub) {
     var t = sub.join(' · ');
-    return { cls: cls, inner: '<span>' + esc(head + (t ? ' · ' + t : '')) + '</span>', text: head + (t ? ' · ' + t : '') };
+    if (cls === 'in' && t) { head += ' · ' + t; t = ''; }   /* 교실은 «교실 · 복습 62%»가 상태 한 줄 */
+    return { cls: cls, inner: '<span class="cw"><span class="c1">' + esc(head) + '</span>' + (t ? '<span class="sr"> · </span><span class="c2">' + esc(t) + '</span>' : '') + '</span>', text: head + (t ? ' · ' + t : ''), head: head, sub: t };
   }
   function pillHtml(s) {
     if (s.k === 'conf') return '<span class="pl c-conf">확인 완료</span>';
@@ -2555,6 +2610,12 @@ window.__lecAdminStart = function () {
     if (s.k === 'done') return '<span class="pl c-done">완료 ' + s.pct + '%</span>';
     if (s.k === 'part') return '<span class="pl c-part">' + s.pct + '%</span>';
     return '<span class="pl c-zero">0%</span>';
+  }
+  /* cdl-19: 학생 서랍 «강의별 진도» = 시청 현황 칸과 같은 글 · 칸처럼 두 줄(알약 = «교실 · 복습 62%» · «결석 · 47%» / 아래 작은 글 = 날짜 · 사람) · 색은 지금 알약 그대로 */
+  function attPill(l, skey, s) {
+    var c = cellOf(l, skey, s), k = c.cls === 'in' ? 'c-in' : c.cls === 'abs' ? (s.k === 'pend' ? 'c-pend' : s.pct > 0 ? 'c-part' : 'c-zero') : 'c-' + c.cls;
+    return '<span class="plc" title="' + esc(c.text) + '"><span class="pl ' + k + '">' + esc(c.head) + '</span>' +
+      (c.sub ? '<span class="sr"> · </span><span class="pls">' + esc(c.sub) + '</span>' : '') + '</span>';
   }
   function barHtml(pct) { return '<span class="pbar" aria-hidden="true"><i style="width:' + Math.max(0, Math.min(100, pct)) + '%"></i></span>'; }
   function cellInner(s) {
@@ -2779,7 +2840,7 @@ window.__lecAdminStart = function () {
   function whoHtml(m) {
     var who = S.me.admin ? S.me.name + ' 원장님' : S.me.name + ' 선생님';
     return '<div class="who' + (m ? ' who-m' : '') + '"><span class="av" aria-hidden="true">' + esc(who.charAt(0)) + '</span><span class="who-b"><span class="who-n">' + esc(who) + '</span>' +
-      '<button type="button" class="who-out" data-act="logout">로그아웃 · 히즈어학원 앱도 함께</button></span></div>';
+      '<button type="button" class="who-out" data-act="logout"><span class="wo">로그아웃</span><span class="sr"> · </span><span class="wo">히즈어학원 앱도 함께</span></button></span></div>';   /* cdl-19: 일부러 두 줄 */
   }
   function sideHtml() {
     var wn = waitCount(), sn = S.set && S.set.unheard > 0 ? S.set.unheard : 0;
@@ -2922,6 +2983,9 @@ window.__lecAdminStart = function () {
     /* C1: 출결이 있으면 «결석한 날 수업 덜 본 학생»(서버 띠) · 없으면 지금처럼 lec_todo 의 덜 본 학생
        2차(8 · 노트 0-3): 강의별 띠 항목을 학생 줄로 다시 묶음(이름 먼저 · 반 · 강의 짧은 이름 N% · 강의별 작은 링 · 셋 + «N명 더») */
     var bh = band ? band.items : (isArr(t.behind) ? t.behind : []), bs = behindStu(bh, !!band);
+    /* cdl-20: 출결 띠를 쓰면 lec_todo 의 덜 본 학생 가운데 공부용(수업일 없음 · 공개 다음 날 ~ 13일) 몫을 띠 뒤에 붙임(차례 = 결석한 날 → 공부용) */
+    var sb = band ? studyBehind(t) : [], sbs = sb.length ? behindStu(sb, false, true) : [], sOnly = 0;
+    if (sbs.length) { sOnly = stuMerge(bs, sbs); bh = bh.concat(sb); }
     lim = S.open.behind ? bs.length : 3;
     for (i = 0; i < bs.length && i < lim; i += 1) bi.push(tsrHtml(bs[i]));
     if (bs.length > lim) bi.push('<button type="button" class="tmore" data-act="todoMore">덜 본 학생 ' + (bs.length - lim) + '명 더 보기</button>');
@@ -2929,14 +2993,15 @@ window.__lecAdminStart = function () {
       lim = S.open.behind ? bh.length : 4;
       for (i = 0; i < bh.length && i < lim; i += 1) {
         b = bh[i];
+        var bab = band && !isStudy(D.lmap[b.lecture]);   /* cdl 나-4: 공부용 강의 칸은 «결석한 날»이라 쓰지 않음 */
         bi.push(ti('todoBehind', ' data-l="' + esc(b.lecture) + '" data-c="' + esc(b.cls) + '" title="' + esc((b.names || []).join(', ')) + '"',
-          band ? 't-coral' : 't-sky', band ? '결석한 날' : '덜 본 학생', b.cname + ' · ' + b.title + ' · ' + b.n + '명',
-          { t: b.title, s: b.cname + (band ? ' · 결석한 날 수업 덜 봄' : ' · 덜 본 학생'), n: b.n, u: '명', ic: 'am', i: 'clock' }));
+          bab ? 't-coral' : 't-sky', bab ? '결석한 날' : '덜 본 학생', b.cname + ' · ' + b.title + ' · ' + b.n + '명',
+          { t: b.title, s: b.cname + (bab ? ' · 결석한 날 수업 덜 봄' : ' · 덜 본 학생'), n: b.n, u: '명', ic: 'am', i: 'clock' }));
       }
-      if (bh.length > lim) bi.push('<button type="button" class="tmore" data-act="todoMore">' + (band ? '결석한 날 수업 ' : '덜 본 강의 ') + (bh.length - lim) + '개 더 보기</button>');
+      if (bh.length > lim) bi.push('<button type="button" class="tmore" data-act="todoMore">' + (band && !bh.some(function (y) { return isStudy(D.lmap[y.lecture]); }) ? '결석한 날 수업 ' : '덜 본 강의 ') + (bh.length - lim) + '개 더 보기</button>');
     }
     if (bh.length) {   /* 카드 머리(누르면 시청 현황) · 화면 읽기 = «결석한 날 수업 덜 본 학생 N명 · 강의 M개»(검수 A L5) */
-      bandN = ti('todoStat', '', '', '', '', { t: band ? '결석한 날 수업 덜 본 학생' : '덜 본 학생', s: '강의 ' + bh.length + '개', n: band ? band.n : bs.length, u: '명', ic: 'am', i: 'clock', hd: 1, srs: bs.length > 0, cls: band ? 'bandn' : '' });
+      bandN = ti('todoStat', '', '', '', '', { t: band && !sbs.length ? '결석한 날 수업 덜 본 학생' : '덜 본 학생', s: sbs.length ? '결석한 날 ' + band.n + ' · 공부용 ' + sbs.length : '강의 ' + bh.length + '개', n: band ? band.n + sOnly : bs.length, u: '명', ic: 'am', i: 'clock', hd: 1, srs: bs.length > 0, cls: band ? 'bandn' : '' });   /* cdl-20 */
     }
     /* C2: 범위를 아직 저장하지 않은 학교 시험(시험 30일 전 ~ 시험 끝 날 · 내 반 학생이 든 시험)
        가까운 시험부터 셋 · 나머지는 «시험 범위 N개 더 고르기» 한 칸(누르면 다 펼침 · 결석한 날 «N개 더 보기»와 같음 · C2 검수 M3) */
@@ -2982,7 +3047,7 @@ window.__lecAdminStart = function () {
     return head + (cards ? '<div class="tcards' + (qi && bi.length && ri.length ? ' q3' : '') + '">' + cards + '</div>' : '') + (chk || wk ? '<div class="tw' + (chk && wk ? ' two' : '') + '">' + chk + wk + '</div>' : '') + '</section>';
   }
   /* 덜 본 결석생 학생 줄: 강의별 띠 항목(반 · 이름)을 반 명단에서 찾아 학생마다 [강의 · 상태] · 차례 = 동의 전 → 낮은 % → 이름 */
-  function behindStu(bh, band) {
+  function behindStu(bh, band, noNs) {
     var by = {}, out = [], i, j, k, b, l, rs, r, s, x, dup;
     for (i = 0; i < bh.length; i += 1) {
       b = bh[i]; l = D.lmap[b.lecture];
@@ -2992,6 +3057,7 @@ window.__lecAdminStart = function () {
         r = rs[j];
         if (b.names.indexOf(r.sname) < 0) continue;
         if (!schIn(l, r.skey)) continue;   /* K1: 같은 이름이 다른 학교면 볼 학교 학생만 */
+        if (noNs && D.ns && D.ns[r.skey]) continue;   /* cdl 나-4: 공부용 몫은 시작 전 학생을 뺌(서버 lec_todo 는 시작 전을 모름) */
         if (band && D.att && !absOn(l.id, r.skey)) continue;   /* 같은 이름이 둘이면 그날 결석한 학생만 */
         s = stat(l, r.skey);
         x = by[r.skey];
@@ -3004,6 +3070,25 @@ window.__lecAdminStart = function () {
     }
     out.sort(function (a, c) { return a.key - c.key || cmpKo(a.r.sname, c.r.sname); });
     return out;
+  }
+  /* cdl-20: lec_todo 덜 본 학생(서버 · 90% 미만 · 확인 전) 가운데 공부용 강의만 · 올린 날은 뺌(그날은 반 전원이 0%) */
+  function studyBehind(t) {
+    var a = isArr(t && t.behind) ? t.behind : [], td = D.attT || today();
+    return a.filter(function (b) {
+      var l = b && D.lmap[b.lecture];
+      return !!l && isStudy(l) && !l.hidden && !isEnded(l) && !!l.posted_on && str(l.posted_on) < td;
+    });
+  }
+  /* 공부용 학생 줄을 결석한 날 줄 뒤에 붙임(같은 학생이면 그 줄에 강의만 더함) → 새로 붙은 학생 수 */
+  function stuMerge(bs, add) {
+    var i, j, k, x, hit, n = 0;
+    for (i = 0; i < add.length; i += 1) {
+      x = add[i]; hit = null;
+      for (j = 0; j < bs.length && !hit; j += 1) { if (bs[j].r.skey === x.r.skey) hit = bs[j]; }
+      if (!hit) { bs.push(x); n += 1; continue; }
+      for (k = 0; k < x.ls.length; k += 1) hit.ls.push(x.ls[k]);
+    }
+    return n;
   }
   function tsrHtml(x) {
     var a = [], rg = '', i, y, lb, allP = true;
@@ -3173,7 +3258,7 @@ window.__lecAdminStart = function () {
   function canEditLec(l) { return !!(S.me.admin || str(l.created_by) === S.me.name); }
   function lecRow(l) {
     var c = compl(l, ''), q = lecQ(l.id), dc = defCls(l), lid = esc(l.id), n = lecDays(l).length, more = l.lesson_on && n > 1 ? '외 ' + (n - 1) + '일' : '';
-    var day = L.fmtDay(dayOf(l)) || '–', cn = clsNames(l.class_ids) || '–', title = l.title || '(제목 없음)';
+    var day = dayLab(l) || '–', cn = clsNames(l.class_ids) || '–', title = l.title || '(제목 없음)', sp = isStudy(l) ? studyPub(l) : '';   /* cdl-20 */
     var on = S.menu === l.id, sk = lecSch(l);
     return '<tr class="lr' + (selLec() === l.id ? ' sel' : '') + '" data-row="' + lid + '">' +
       '<td class="thc">' + thumbHtml(l) + '</td>' +
@@ -3183,7 +3268,7 @@ window.__lecAdminStart = function () {
         '<span class="subc" aria-hidden="true">' + esc(day + (more ? ' ' + more : '') + ' · ' + cn) + ' · ' + pubHtml(l, true) + '</span></td>' +
       '<td data-l="교재" class="bk">' + esc(l.book || '–') + '</td>' +
       '<td data-l="반" class="cl">' + esc(cn) + '</td>' +
-      '<td data-l="수업일" class="dt">' + esc(day) + (more ? '<span class="l2"> ' + esc(more) + '</span>' : '') + '</td>' +
+      '<td data-l="수업일" class="dt">' + (sp ? '공부용<span class="l2"><span class="sr"> · </span>' + esc(sp) + '</span>' : esc(day) + (more ? '<span class="l2"> ' + esc(more) + '</span>' : '')) + '</td>' +
       '<td data-l="길이" class="num len">' + (l.dur > 0 ? esc(L.fmtDur(l.dur)) : '–') + '</td>' +
       '<td data-l="공개 상태" class="pub">' + pubHtml(l) + '</td>' +
       '<td data-l="완료" class="cqc">' + (dc ? '<button type="button" class="rb' + (c.known ? ' cqb' : '') + '" data-act="colOpen" data-l="' + lid + '" data-c="' + esc(dc) + '">' + complRing(c) + complCell(c) + '</button>' :
@@ -3287,7 +3372,7 @@ window.__lecAdminStart = function () {
       if (b) n += 1;
       if ((b || op) && out.length < 6) out.push(crHtml(l, rows[i], s, true));
     }
-    h = '<p class="in-s">' + (D.att ? '결석·덜 봄' : '덜 본 학생') + '<span>' + (n ? n + '명' : '없음') + '</span></p>';
+    h = '<p class="in-s">' + (D.att && !isStudy(l) ? '결석·덜 봄' : '덜 본 학생') + '<span>' + (n ? n + '명' : '없음') + '</span></p>';   /* cdl-20 */
     if (out.length) h += '<div class="ia-cr">' + out.join('') + '</div>';
     if (n > 6) h += '<button type="button" class="lnk ia-all" data-act="iaCol" data-l="' + esc(l.id) + '" data-c="' + esc(dc) + '">모두 보기 ›</button>';
     return h;
@@ -3320,31 +3405,40 @@ window.__lecAdminStart = function () {
   /* ------------------------------------------------------------ 시청 현황 탭 */
   function statHtml() {
     if (!D.my.length) return '<section class="card"><p class="empty">맡은 반이 없어요. 히즈북스에서 반의 담당 선생님 이름을 확인해 주세요.</p></section>';
-    var cid = curCls(), h = '<section class="card stc"><div class="stbar"><div class="chips" role="group" aria-label="반 고르기">', i, j, c, rows, cols, r, l, s, n;
+    var cid = curCls(), h = '<section class="card stc"><div class="stbar"><div class="chips" role="group" aria-label="반 고르기">', i, j, c, rows, cols, r, l, s, n, bh = {}, nb = 0;
     for (i = 0; i < D.my.length; i += 1) {
       c = D.my[i];
       h += '<button type="button" class="chip' + (c.id === cid ? ' on' : '') + '" aria-pressed="' + (c.id === cid ? 'true' : 'false') + '" data-act="statCls" data-c="' + esc(c.id) + '">' +
         esc(c.name) + ' <span class="cnt">' + stuIn(c.id).length + '명</span></button>';
     }
-    /* 2차(⑤): 표가 오른쪽으로 넘치면 «N개 더 ›»(누르면 오른쪽으로 · 개수는 그린 뒤 mxFit 이 잼) */
-    h += '</div><span class="stqw"><svg class="stqi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>' +
-      '<input type="search" class="stq" data-k="stuq" placeholder="학생 찾기" aria-label="학생 찾기" autocomplete="off" spellcheck="false"></span>' +
-      '<button type="button" class="btn sm mxm" data-act="mxMore" hidden>더 보기</button></div>';   /* 2차(8): 학생 찾기 칸(목업 s-watch · 이 화면 안에서만 거름) */
+    h += '</div>';
     rows = stuIn(cid);
     cols = colsFor(cid);
+    /* cdl-21: «덜 본 학생만 N» = 강의 하나라도 덜 본 학생(출결이 있으면 결석한 날 · 강의 열 서랍 «결석·덜 봄»과 같은 셈) · 한 번 누르면 그 줄만 */
+    for (i = 0; i < rows.length; i += 1) {
+      for (j = 0; j < cols.length; j += 1) { if (behindOf(cols[j], rows[i].skey, stat(cols[j], rows[i].skey), true)) { bh[rows[i].skey] = 1; nb += 1; break; } }
+    }
+    if (!nb) S.stBehind = false;
+    if (rows.length && cols.length) {
+      h += '<button type="button" class="chip stbh' + (S.stBehind ? ' on' : '') + '" aria-pressed="' + (S.stBehind ? 'true' : 'false') + '" data-act="stBehind"' + (nb ? '' : ' disabled') + '>덜 본 학생만 <span class="cnt">' + nb + '</span></button>';
+    }
+    /* 2차(⑤): 표가 오른쪽으로 넘치면 «N개 더 ›»(누르면 오른쪽으로 · 개수는 그린 뒤 mxFit 이 잼) */
+    h += '<span class="stqw"><svg class="stqi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>' +
+      '<input type="search" class="stq" data-k="stuq" placeholder="학생 찾기" aria-label="학생 찾기" autocomplete="off" spellcheck="false"></span>' +
+      '<button type="button" class="btn sm mxm" data-act="mxMore" hidden>더 보기</button></div>';   /* 2차(8): 학생 찾기 칸(목업 s-watch · 이 화면 안에서만 거름) */
     if (!rows.length) return h + '<p class="empty">이 반에 학생이 없어요.</p></section>';
     if (!cols.length) return h + '<p class="empty">이 반에 공개된 강의가 아직 없어요.</p></section>';
     h += '<div class="mxw"><div class="mx" tabindex="0" role="region" aria-label="' + esc((D.cname[cid] || '') + ' 시청 현황 표') + '"><table class="mt"><thead><tr><th class="nm" scope="col">학생 ' + rows.length + '명</th>';
     for (j = 0; j < cols.length; j += 1) {
       l = cols[j];
       h += '<th scope="col"><button type="button" class="colh" data-act="colOpen" data-l="' + esc(l.id) + '" data-c="' + esc(cid) + '">' +
-        '<span class="d">' + esc(L.fmtDay(dayOf(l))) + '</span><span class="t">' + esc(l.title) + '</span>' +
+        '<span class="d">' + esc(dayLab(l)) + '</span><span class="t">' + esc(l.title) + '</span>' +   /* cdl-20 */
         (isEnded(l) ? '<span class="tag t-neutral">공개 끝</span>' : '') + '</button></th>';
     }
     h += '</tr></thead><tbody>';
     for (i = 0; i < rows.length; i += 1) {
       r = rows[i];
-      h += '<tr data-nm="' + esc(r.sname || '') + '"><th class="nm" scope="row"><span class="nmw"><span class="av" data-i="' + esc((r.sname || '학생').charAt(0)) + '" aria-hidden="true"></span>' +
+      h += '<tr data-nm="' + esc(r.sname || '') + '"' + (bh[r.skey] ? ' data-bh="1"' : '') + '><th class="nm" scope="row"><span class="nmw"><span class="av" data-i="' + esc((r.sname || '학생').charAt(0)) + '" aria-hidden="true"></span>' +
         '<span class="nmt"><button type="button" class="lnk" data-act="stuOpen" data-s="' + esc(r.skey) + '">' + esc(r.sname) + '</button>' + stuTags(r) + '</span></span></th>';
       for (j = 0; j < cols.length; j += 1) {
         l = cols[j];
@@ -3405,7 +3499,7 @@ window.__lecAdminStart = function () {
     if (sel === r.id) h += x.kind === 'tech' ? pr : (qvOk(x) ? qvHtml(x) : '');
     h += '<div class="ans"><label class="sr" for="ans-' + rid + '">' + esc((r.sname || '학생') + ' 학생 질문에 답 적기') + '</label>' +
       '<textarea id="ans-' + rid + '" data-k="ans:' + rid + '" rows="2" maxlength="1000"' + (S.busy['ans' + r.id] ? ' readonly' : '') + ' placeholder="답을 적어 주세요" aria-keyshortcuts="Control+Enter Meta+Enter"></textarea><div class="row">' +
-      '<span class="mut sm">' + (r['private'] ? '이 답도 선생님만 보기로 남아요 · ' : '') + 'Ctrl+Enter로 바로 달려요</span><span class="sp"></span>' +
+      '<span class="mut sm">' + (r['private'] ? '이 답도 선생님만 보기로 남아요<span class="kbh"> · </span>' : '') + '<span class="kbh">Ctrl+Enter로 바로 달려요</span></span><span class="sp"></span>' +   /* cdl-19: 폰(터치)에선 글쇠 안내 숨김 */
       '<button type="button" class="btn sm strong" data-act="answer" data-q="' + rid + '"' + (S.busy['ans' + r.id] ? ' disabled' : '') + ' title="Ctrl+Enter 로도 달 수 있어요">답 달기</button></div></div>';
     return h + '</article>';
   }
@@ -3929,7 +4023,8 @@ window.__lecAdminStart = function () {
     while (i < n) {
       c = cnt[i]; j = i + 1;
       while (j < n && cnt[j] === c) j += 1;
-      if (c > 0) h += '<rect x="' + i + '" y="0" width="' + (j - i) + '" height="10" fill="#8CC4A6" fill-opacity="' + (tot ? (0.35 + 0.65 * c / tot) : 1).toFixed(2) + '"></rect>';
+      /* cdl-18: 민트 → 딥그린 · 불투명도 .20(1명) ~ .85(전원) · 한 학생 띠는 .85 */
+      if (c > 0) h += '<rect x="' + i + '" y="0" width="' + (j - i) + '" height="10" fill="#0C4631" fill-opacity="' + (tot > 1 ? 0.2 + 0.65 * (Math.min(c, tot) - 1) / (tot - 1) : 0.85).toFixed(2) + '"></rect>';
       i = j;
     }
     rs = L.chapterRanges(l.chapters, dur);
@@ -4054,12 +4149,12 @@ window.__lecAdminStart = function () {
     }
     x = complRows(l, rows);
     /* A4 ②: 열 때 덜 본 학생이 있으면 «결석·덜 봄»(J 식 · 빈 거름으로 열지 않게 nB 도 봄) · 고른 거름은 그대로 */
-    if (f === 'auto') { f = (x.abs - x.absDone > 0 && nB > 0) ? 'behind' : 'all'; d.f = f; }
+    if (f === 'auto') { f = ((x.abs - x.absDone > 0 || (D.att && isStudy(l))) && nB > 0) ? 'behind' : 'all'; d.f = f; }   /* cdl-20 공부용도 */
     for (i = 0; i < st.length; i += 1) {
       s = st[i].s;
       if (f === 'all' || (f === 'done' && isDone(s)) || (f === 'behind' && (st[i].b || (S.cf && S.cf.s === st[i].r.skey && S.cf.l === l.id)))) list.push(st[i]);
     }
-    h = dHead(l.title, [L.fmtDay(dayOf(l)) ? L.fmtDay(dayOf(l)) + ' 수업' : '', cid ? D.cname[cid] : '', schNames(lecSch(l)), x.big, x.small], thumbHtml(l));
+    h = dHead(l.title, [isStudy(l) ? dayLab(l) : L.fmtDay(dayOf(l)) ? L.fmtDay(dayOf(l)) + ' 수업' : '', cid ? D.cname[cid] : '', schNames(lecSch(l)), x.big, x.small], thumbHtml(l));
     h += '<div class="db">';
     /* 2차 인스펙터 머리 단추: 학생 화면(새 탭) · 고치기(보기) — 반 공지 문구 복사는 아래 그 자리에 */
     h += '<div class="in-act two"><a class="btn" href="' + esc(stvHref(l)) + '" target="_blank" rel="noopener" aria-label="' + esc(stvAria(l)) + '">학생 화면' + nIcon('arrow') + '</a>' +
@@ -4091,9 +4186,9 @@ window.__lecAdminStart = function () {
     }
     /* 완료 목록 */
     h += '<div class="sec"><h3>학생별 진도</h3><div class="chips" role="group" aria-label="학생 거르기">' +
-      fchip('all', '전체', rows.length, f) + fchip('behind', D.att ? '결석·덜 봄' : '덜 본 학생', nB, f) + fchip('done', '완료', nD, f) + '</div>';
+      fchip('all', '전체', rows.length, f) + fchip('behind', D.att && !isStudy(l) ? '결석·덜 봄' : '덜 본 학생', nB, f) + fchip('done', '완료', nD, f) + '</div>';   /* cdl-20 */
     /* 검수 A L3: 출결이 있으면 «덜 본 학생» = 결석한 날 수업을 덜 본 학생(띠 · 범례와 같은 말) */
-    if (!list.length) h += '<p class="empty">' + (f === 'behind' ? (D.att ? '결석한 날 수업을 덜 본 학생이 없어요.' : '덜 본 학생이 없어요.') : (f === 'done' ? '아직 완료한 학생이 없어요.' : '이 반에 학생이 없어요.')) + '</p>';
+    if (!list.length) h += '<p class="empty">' + (f === 'behind' ? (D.att && isStudy(l) ? '이 영상을 덜 본 학생이 없어요.' : D.att ? '결석한 날 수업을 덜 본 학생이 없어요.' : '덜 본 학생이 없어요.') : (f === 'done' ? '아직 완료한 학생이 없어요.' : '이 반에 학생이 없어요.')) + '</p>';
     for (i = 0; i < list.length; i += 1) h += crHtml(l, list[i].r, list[i].s);
     h += '</div>';
     /* 반 공지 문구(이름 없음) */
@@ -4193,12 +4288,17 @@ window.__lecAdminStart = function () {
     return h + '</div>';
   }
   function pmHtml(r) {
-    var ls = stuLecs(r), st, l, i, s, p, h, opt, txt;
+    var ls = stuLecs(r), st, l, i, s, p, h, opt, txt, ax;
     h = '<div class="sec"><h3>학부모 안내 문구</h3>';
     if (!ls.length) return h + '<p class="mut">아직 이 학생에게 공개된 강의가 없어요.</p></div>';
     st = S.pm[r.skey];
     /* 결석한 수업이면 «결석한 수업이에요»가 저절로 켜짐(선생님이 끌 수 있음) */
-    if (!st) { st = { l: ls[0].id, ab: absOn(ls[0].id, r.skey) }; S.pm[r.skey] = st; }
+    if (!st) {
+      /* cdl-21: 강의가 안 실렸으면 결석한 날 덜 본 강의(출결이 없으면 덜 본 강의) → 맨 위 */
+      l = ls[0];
+      for (i = 0; i < ls.length; i += 1) { if ((!D.att || absOn(ls[i].id, r.skey)) && behindOf(ls[i], r.skey, stat(ls[i], r.skey))) { l = ls[i]; break; } }
+      st = { l: l.id, ab: absOn(l.id, r.skey) }; S.pm[r.skey] = st;
+    }
     l = null;
     for (i = 0; i < ls.length; i += 1) { if (ls[i].id === st.l) l = ls[i]; }
     if (!l) { l = ls[0]; st.l = l.id; st.ab = absOn(l.id, r.skey); }
@@ -4210,9 +4310,13 @@ window.__lecAdminStart = function () {
     }
     h += '</select>';
     s = stat(l, r.skey); p = s.p;   /* F3: 예전 «기록 안 함»도 문구를 만듦(그때 기록 없이 봤을 수 있어 진도 줄이 없으면 «본 기록이 없습니다») */
+    ax = attOf(l.id, r.skey);
     txt = L.parentMsg({
-      name: r.sname, day: dayOf(l), title: l.title, pct: s.pct,
-      nextNo: p ? L.nextNo(p.seen, l.chapters, l.dur) : '', done: s.k === 'conf', absent: !!st.ab, noRec: !p && wasNone(r.skey)
+      /* cdl-13: 결석이 켜져 있고 출결 날짜가 있으면 그 날짜 · 선생님 확인과 메모 · 출석 여부도 넘김
+         cdl 나-2 · 나-3: 공부용(수업일 없음) = 날짜 없음(올린 날을 수업 날짜처럼 쓰지 않음) · 결석인데 출결 날짜를 모르면 날짜 없음(강의 첫 수업일로 채우지 않음) */
+      name: r.sname, day: isStudy(l) ? '' : st.ab ? (ax && ax.a === 'abs' && ax.d ? ax.d : '') : dayOf(l), title: l.title, pct: s.pct,
+      nextNo: p ? L.nextNo(p.seen, l.chapters, l.dur) : '', done: s.k === 'conf', absent: !!st.ab, noRec: !p && wasNone(r.skey),
+      conf: s.k === 'conf', note: p ? str(p.done_note) : '', inClass: !!(ax && ax.a === 'in')
     });
     h += '<div class="row" style="margin:10px 0 8px"><button type="button" class="chip' + (st.ab ? ' on' : '') + '" aria-pressed="' + (st.ab ? 'true' : 'false') + '" data-act="pmAbsent" data-s="' + esc(r.skey) + '">결석한 수업이에요</button>' +
       (absOn(l.id, r.skey) ? '<span class="mut sm">출결 기록: ' + esc(L.fmtDay(attOf(l.id, r.skey).d)) + ' 결석</span>' : '') + '</div>' +
@@ -4274,7 +4378,7 @@ window.__lecAdminStart = function () {
       for (i = 0; i < ls.length; i += 1) {
         s = stat(ls[i], r.skey);
         h += '<li><button type="button" class="llb" data-act="cellOpen" data-s="' + esc(r.skey) + '" data-l="' + esc(ls[i].id) + '"><span class="d">' + esc(L.fmtDay(dayOf(ls[i]))) + '</span>' +
-          '<span class="t">' + esc(ls[i].title) + '</span>' + pillHtml(s) + '</button></li>';
+          '<span class="t">' + esc(ls[i].title) + '</span>' + (attOf(ls[i].id, r.skey) ? attPill(ls[i], r.skey, s) : pillHtml(s)) + '</button></li>';   /* cdl-19: 출결을 알면 표와 같은 글 */
       }
       h += '</ul>';
     }
@@ -4290,7 +4394,35 @@ window.__lecAdminStart = function () {
   var ytT = null, ytPoll = null, ytPlayer = null, ytGen = 0, txtT = null;
   function edVal(id) { var el = $(id); return el ? str(el.value) : ''; }
   function setEl(id, v) { var el = $(id); if (el) el.value = v; }
-  function setMsg(id, text, kind) { var el = $(id); if (!el) return; el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); }
+  function setMsg(id, text, kind) { var el = $(id); if (!el) return; el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); el.removeAttribute('data-gap'); }
+  /* cdl-19 남는 오류 글: 오류가 가리킨 칸의 값(볼 반 = 고른 반 · 목차 = 목차 칸 글) */
+  function msgVal(f) {
+    var el, a = [], i, k;
+    if (f === 'cls') {
+      if (!S.ed) return '';
+      for (k in S.ed.cls) { if (has(S.ed.cls, k) && S.ed.cls[k]) a.push(k); }
+      return a.concat(S.ed.other || []).join(',');
+    }
+    if (f === 'sdcls') return S.sd ? sxClsIds().join(',') : '';
+    if (f === 'ch') {
+      el = $('ed-chs');
+      if (el) { el = el.querySelectorAll('input, textarea'); for (i = 0; i < el.length; i += 1) a.push(el[i].value); }
+      return a.join('\n');
+    }
+    el = $(f);
+    return el ? str(el.value) : '';
+  }
+  /* 입력 · 붙여 넣기 · 끌어 놓기 · 누름 뒤(다시 그린 다음) 한 번 봄 → 가리킨 칸이 바뀌었으면 지움 · 볼 학교 물음은 경고가 바뀌면 지움 */
+  var msgT = 0;
+  function msgFixSoon() { clearTimeout(msgT); msgT = setTimeout(msgFix, 0); }
+  function msgFix() {
+    var el = $('ed-msg');
+    if (S.ed && el) {
+      if (el.getAttribute('data-gap')) { if (gapKey().k !== S.ed.gapK) setMsg('ed-msg', '', ''); }
+      else if (S.ed.msgFor && el.className === 'msg bad' && msgVal(S.ed.msgFor) !== S.ed.msgV) { S.ed.msgFor = ''; setMsg('ed-msg', '', ''); }
+    }
+    if (S.sd && S.sd.msg && S.sd.msgFor && msgVal(S.sd.msgFor) !== S.sd.msgV) sxMsg('', null);
+  }
   function ytDestroy() {
     ytGen += 1;
     clearTimeout(ytPoll);
@@ -4348,6 +4480,10 @@ window.__lecAdminStart = function () {
     for (i = 0; i < a.length; i += 1) { if (isDay(a[i]) && out.indexOf(str(a[i])) < 0) out.push(str(a[i])); }
     return out.sort();
   }
+  /* cdl-20: 수업일이 없는 강의 = 공부용 · 표 «수업일» 칸과 시청 현황 열 머리는 «공부용 · 12.1 공개» */
+  function isStudy(l) { return !!l && !lecDays(l).length; }
+  function studyPub(l) { var m = L.fmtMD(l && l.posted_on); return m ? m + ' 공개' : ''; }
+  function dayLab(l) { return isStudy(l) ? '공부용' + (studyPub(l) ? ' · ' + studyPub(l) : '') : L.fmtDay(dayOf(l)); }
   /* C1 고침(11-16) 수업일마다 반: 저장된 lesson_cls 를 베껴 둠({날짜: [반 id]} · 빈 줄은 뺌) */
   function lclsCopy(l) {
     var o = {}, m = l && l.lesson_cls && typeof l.lesson_cls === 'object' && !isArr(l.lesson_cls) ? l.lesson_cls : null, k, a, i;
@@ -4537,8 +4673,22 @@ window.__lecAdminStart = function () {
       (on ? '숨김 켜짐 · 학생에게 안 보여요' : '숨기지 않음') + '</button>';
   }
   /* 수업일 칸: 여러 날(이어 붙인 수업) · 날짜마다 요일 · × 로 빼기 · 첫 칸 id = ed-lesson */
+  /* cdl-20: 녹화 시각에 수업한 반이 하나도 없나(반 시간표를 하나라도 알 때만 · 시각을 못 읽으면 아님 · 모든 반으로 봄) */
+  function studyAt(pd, start) {
+    var raw = isArr(D.classes) ? D.classes : [], i, k, known = false;
+    if (!isDay(pd) || !/^\d{1,2}:\d{2}/.test(str(start))) return false;
+    for (k = 0; k < 7 && !known; k += 1) { if (L.pickClass(raw, addDays(pd, k), '12:00').cands.length) known = true; }
+    if (!known) return false;
+    for (i = 0; i < raw.length; i += 1) { if (L.pickClass([raw[i]], pd, start).pick) return false; }
+    return true;
+  }
   function edDaysHtml() {
     var h = '', i, dis = S.ed.can ? '' : ' disabled', ds = S.ed.days.length ? S.ed.days : [''];
+    /* cdl-20 공부용 안내(수업일 줄 맨 위) */
+    if (S.ed.study && S.ed.can) {
+      h += '<p class="stdy" id="ed-stdy"><span>녹화 ' + esc(S.ed.study.start) + ' · 이 시각에 수업한 반이 없어 공부용으로 올려요</span>' +
+        '<button type="button" class="btn sm" data-act="edStudyNo">교실 수업이에요</button></p>';
+    }
     for (i = 0; i < ds.length; i += 1) {
       h += '<div class="dyr"><input type="date"' + (i === 0 ? ' id="ed-lesson"' : '') + ' data-di="' + i + '" value="' + esc(ds[i]) + '" aria-label="' + (i + 1) + '번째 수업일"' + dis + '>' +
         '<span class="dyw">' + esc(isDay(ds[i]) ? L.fmtDay(ds[i]) : '') + '</span>' +
@@ -4930,7 +5080,7 @@ window.__lecAdminStart = function () {
       f = $('ed-dur');
       cur = f ? parseT(f.value) : NaN;
       if (f && S.ed.can && (!trim(f.value) || S.ed.durAuto)) { f.value = L.fmtDur(d); S.ed.durAuto = true; cur = d; got = true; chLive(); }
-      if (isFinite(cur) && Math.abs(cur - d) > 2) setMsg('ed-ytmsg', '영상 길이는 ' + L.fmtDur(d) + '예요. 적힌 길이와 달라요', 'bad');
+      if (isFinite(cur) && Math.abs(cur - d) > 2) setMsg('ed-ytmsg', '영상 길이(' + L.fmtDur(d) + ')가 적힌 길이와 달라요', 'bad');   /* cdl-19: 토씨 없는 꼴 */
       else setMsg('ed-ytmsg', '영상 길이(' + L.fmtDur(d) + ')를 ' + (got ? '가져왔어요' : '확인했어요'), 'ok');
       return;
     }
@@ -4950,6 +5100,16 @@ window.__lecAdminStart = function () {
     } else if (r.lessonOn) {
       if (S.ed.days.indexOf(r.lessonOn) < 0) { if (S.ed.days.length) S.ed.days[0] = r.lessonOn; else S.ed.days = [r.lessonOn]; }
       got.push('수업일');
+    }
+    /* cdl-20: 새 강의 · 녹화 시각에 수업한 반이 하나도 없으면 공부용 = 수업일을 채우지 않음(한 줄 안내 · [교실 수업이에요]로 되돌림) */
+    S.ed.study = null;
+    if (!S.ed.id && (o.days.length || r.lessonOn) && o.has && o.start) {
+      pd = r.lessonOn && o.days.indexOf(r.lessonOn) >= 0 ? r.lessonOn : (o.days[0] || r.lessonOn || '');
+      if (studyAt(pd, o.start)) {
+        S.ed.study = { start: str(o.start), days: S.ed.days.slice() };
+        S.ed.days = [];   /* cdl 다-10: 공부용 = 수업일 비움(앞 txt 가 남긴 날짜도 지움 · [교실 수업이에요]는 이 txt 의 날짜로 되돌림) */
+        got = got.filter(function (x) { return x.indexOf('수업일') !== 0; });
+      }
     }
     if (o.days.length || r.lessonOn) $('ed-days').innerHTML = edDaysHtml();
     if (r.chapters.length) {
@@ -5008,6 +5168,7 @@ window.__lecAdminStart = function () {
     txtFold(true, r.chapters.length ? '목차 ' + r.chapters.length + '줄' : got.join(' · '),
       r.chapters.length > 0 && !o.has && !/^\s*\[\s*(제\s*목|설\s*명)\s*\]/m.test(str(text)));
     chLive();
+    msgFixSoon();   /* cdl-19: txt 로 채운 칸의 남은 오류 글도 */
     if (mv) txtNext();
   }
   /* A2 ③: txt 를 읽은 뒤 다음 빈칸 = 링크가 비면 링크 칸 → 반을 안 골랐으면 첫 반 칩 → 다 찼으면 «강의 올리기» */
@@ -5294,6 +5455,27 @@ window.__lecAdminStart = function () {
       '<span class="dupb"><button type="button" class="btn sm" data-act="edDupDay" data-l="' + esc(l.id) + '">' + (can ? '그 강의에 수업일 더하기' : '그 강의 보기') + '</button>' +
       '<button type="button" class="btn sm" data-act="edDupGo">그래도 새로 올리기</button></span>';
   }
+  /* cdl-19: 주황 «아무도 못 봐요»가 보일 때만 저장 전에 한 번 묻기(같은 영상 경고와 같은 꼴) · 경고가 없으면 묻지 않음 */
+  function gapKey() {
+    var g = gapOf(edClsIds(), edSchEff());
+    return { g: g, k: g.length ? g.map(function (x) { return x.id; }).join(',') + '|' + edSchEff().join(',') : '' };
+  }
+  function gapShow(g, k) {
+    var el = $('ed-msg');
+    if (!el) return;
+    S.ed.gapK = k;
+    el.className = 'msg dup';
+    el.setAttribute('data-gap', '1');
+    el.innerHTML = esc(gapNames(g) + ' 학생은 아무도 못 봐요') +
+      '<span class="dupb"><button type="button" class="btn sm" data-act="edGapFix">볼 학교 고치기</button>' +
+      '<button type="button" class="btn sm" data-act="edGapGo">' + (S.ed.id ? '그래도 저장하기' : '그래도 올리기') + '</button></span>';
+  }
+  function edGapFix() {
+    var f = $('ed-sch'), b = f ? f.querySelector('.chip[aria-pressed="true"]:not([disabled])') || f.querySelector('.chip:not([disabled])') : null;
+    setMsg('ed-msg', '', '');
+    if (f) { try { f.scrollIntoView({ block: 'center' }); } catch (e0) {} }
+    if (b) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
+  }
   /* J06 [그 강의에 수업일 더하기] = 그 강의 고치기 칸을 열고 «수업일 더하기»(edDayAdd)와 같이 수업일 한 줄을 더함(새 칸에 적은 수업일을 넣어 둠) · 저장은 선생님이 */
   function edDupDay(id) {
     var l = D.lmap[id], nd = '', r;
@@ -5347,6 +5529,9 @@ window.__lecAdminStart = function () {
     } else if (S.ed.runner) run = S.ed.runner;
     if (bad) {
       setMsg('ed-msg', bad, 'bad');
+      /* cdl-19: 이 글이 가리킨 칸을 적어 둠 → 그 칸이 바뀌면 글을 지움(msgFix) */
+      S.ed.msgFor = focus ? (focus.charAt(0) === '[' ? 'ch' : focus) : (!ids.length ? 'cls' : 'ch');
+      S.ed.msgV = msgVal(S.ed.msgFor);
       /* 검수 A L11: 목차 줄 칸은 id 가 없어 data 표식으로 찾음 */
       var fe = focus ? (focus.charAt(0) === '[' ? ($('ed-chs') || document).querySelector(focus) : $(focus)) : null;
       /* 최종 확인 A12: 틀린 칸을 화면 가운데로 옮긴 뒤 커서(아래 «고친 내용 저장» 줄에 가려지지 않게) */
@@ -5361,6 +5546,8 @@ window.__lecAdminStart = function () {
       var dupL = dupLec(yt);
       if (dupL) { dupShow(dupL); return; }
     }
+    var gk = gapKey();   /* cdl-19 */
+    if (gk.k && S.ed.gapOk !== gk.k) { gapShow(gk.g, gk.k); return; }
     setMsg('ed-msg', '', '');
     var row = {
       title: title, book: book, yt: yt, dur: dur, chapters: chs, class_ids: ids,
@@ -5434,7 +5621,7 @@ window.__lecAdminStart = function () {
     el.innerHTML = '<div class="dh"><div class="dt"><h2 id="ed-t">' + esc(str(rw.title)) + '</h2><p class="mut">강의를 올렸어요</p></div>' +
       '<button type="button" class="x" data-act="edClose" aria-label="닫기">×</button></div>' +
       '<section class="ntc" aria-labelledby="ed-ntt"><div class="nth"><span class="tag t-sage">방금 올렸어요</span><b id="ed-ntt">' +
-      esc((ids.indexOf('*') >= 0 ? '전체' : clsNames(ids)) + ' 반 공지 문구') + '</b></div>' +
+      esc((ids.indexOf('*') >= 0 ? '전체 반' : clsNames(ids)) + ' 공지 문구') + '</b></div>' +   /* cdl-19: «반 반» 겹침 없이 */
       '<p class="ntal" id="ed-ntal" hidden></p>' +
       '<label class="sr" for="ed-nt">반 공지 문구</label><textarea id="ed-nt" rows="' + noticeRows(rw, sid) + '">' + esc(noticeText(rw, sid)) + '</textarea>' +
       '<div class="ntf"><button type="button" class="btn fill" data-act="ntCopy" data-t="ed-nt">' + kIcon('copy') + '반 공지 문구 복사</button>' +
@@ -7715,7 +7902,7 @@ window.__lecAdminStart = function () {
       esc(ch ? '세트 ' + m + '개를 이어서 올렸어요 · 공지 문구는 하나로 묶었어요' : (m > 1 ? '세트 ' + m + '개를 올렸어요' : '세트를 올렸어요')) + '</p></div>' +
       '<button type="button" class="x" data-act="sdClose" aria-label="닫기">×</button></div><div class="db">' +
       '<section class="ntc" aria-labelledby="sd-ntt"><div class="nth"><span class="tag t-sage">방금 올렸어요</span><b id="sd-ntt">' +
-      esc((cl.indexOf('*') >= 0 ? '전체' : clsNames(cl)) + ' 반 공지 문구') + '</b></div>' +
+      esc((cl.indexOf('*') >= 0 ? '전체 반' : clsNames(cl)) + ' 공지 문구') + '</b></div>' +   /* cdl-19 */
       '<label class="sr" for="sd-nt">반 공지 문구</label><textarea id="sd-nt" rows="' + Math.min(12, t.split('\n').length + 2) + '">' + esc(t) + '</textarea>' +
       '<div class="ntf"><button type="button" class="btn fill" data-act="ntCopy" data-t="sd-nt">' + kIcon('copy') + '반 공지 문구 복사</button>' +
       '<span class="mut">반 단톡방에 그대로 붙여 넣을 수 있어요. 학생 이름은 들어가지 않아요.</span>' +
@@ -7915,7 +8102,12 @@ window.__lecAdminStart = function () {
   }
   function sxMsg(t, fid) {
     var m = $('sd-msg'), el = fid ? $(fid) : null;
-    if (S.sd) S.sd.msg = t;
+    if (S.sd) {
+      S.sd.msg = t;
+      /* cdl-19: 붙여 넣기 · 이름 · 공개일 · 문항 수 · 볼 반 오류는 그 칸이 바뀌면 지움(서버 오류 글은 그대로) */
+      S.sd.msgFor = t ? (fid || (t === '볼 반을 골라 주세요' ? 'sdcls' : '')) : '';
+      S.sd.msgV = S.sd.msgFor ? msgVal(S.sd.msgFor) : '';
+    }
     if (m) m.textContent = t;
     if (el) { try { el.focus(); } catch (e) {} }
   }
@@ -8846,7 +9038,7 @@ window.__lecAdminStart = function () {
       sxFix();
       dfLoadOnce();   /* 쓰던 글(§8-220) = 첫 불러오기 때 한 번 · 그리기 전에(칸이 그려질 때 채워짐) */
       renderAll();
-      if (note) toast('새로 불러왔어요');
+      if (note) { if (S.todoErr) toast('할 일을 불러오지 못했어요', true); else toast('새로 불러왔어요'); }   /* cdl-19: 실패면 «새로 불러왔어요» 대신 */
       rngSyncNow(my);
       /* 미리 보기에서 돌아옴(같은 창 · §8-220) = 보던 곳이 주소 끝(#qna · #behind)보다 먼저 · 주소 끝은 한 번 쓰고 지움(다시 읽혀도 또 튀지 않게) */
       var back = pvBackOnce();
@@ -9027,6 +9219,7 @@ window.__lecAdminStart = function () {
         openDrawer({ t: 'stu', s: s }, inDw);
         break;
       case 'statCls': S.statCls = c; render(); break;
+      case 'stBehind': S.stBehind = !S.stBehind; el.classList.toggle('on', S.stBehind); el.setAttribute('aria-pressed', S.stBehind ? 'true' : 'false'); stuFilter(); break;   /* cdl-21: 다시 그리지 않음(초점 · 찾기 글 그대로) */
       case 'dClose': closeDrawer(); break;
       case 'dBack': S.drawer = S.stack.pop() || null; S.cf = null; renderDrawer(); break;
       case 'cfOpen':   /* 2차(11-18): 누르면 바로 저장 → 메모 칸은 그 아래(메모는 뒤에 붙임) */
@@ -9127,6 +9320,8 @@ window.__lecAdminStart = function () {
       case 'edSave': edSave(el); break;
       case 'edDupDay': edDupDay(l); break;
       case 'edDupGo': if (S.ed) { S.ed.dupOk = L.ytId(trim(edVal('ed-yt'))); edSave(($('ed') || document).querySelector('[data-act=edSave]')); } break;
+      case 'edGapGo': if (S.ed) { S.ed.gapOk = S.ed.gapK || ''; edSave(($('ed') || document).querySelector('[data-act=edSave]')); } break;   /* cdl-19 */
+      case 'edGapFix': edGapFix(); break;
       case 'edDelAsk': if (S.ed) { S.ed.delAsk = true; $('ed-foot').innerHTML = edFootHtml(); } break;
       case 'edDelNo': if (S.ed) { S.ed.delAsk = false; $('ed-foot').innerHTML = edFootHtml(); } break;
       case 'edDelYes': edDelete(el); break;
@@ -9184,6 +9379,15 @@ window.__lecAdminStart = function () {
         readDays();
         S.ed.days.splice(+attr(el, 'data-i'), 1);
         $('ed-days').innerHTML = edDaysHtml();
+        r = $('ed-days').querySelector('[data-di]');
+        if (r) r.focus();
+        break;
+      case 'edStudyNo':   /* cdl-20: 공부용으로 짚은 것을 되돌림 = txt 의 수업일을 다시 채움 */
+        if (!S.ed || !S.ed.study) break;
+        S.ed.days = S.ed.study.days.slice();
+        S.ed.study = null;
+        $('ed-days').innerHTML = edDaysHtml();
+        pdfWarnPaint();
         r = $('ed-days').querySelector('[data-di]');
         if (r) r.focus();
         break;
@@ -9315,8 +9519,9 @@ window.__lecAdminStart = function () {
   }
   /* 수업일 칸 옆 요일 다시 쓰기(칸은 그대로 둠 · 고르는 중 흐트러지지 않게) */
   function dayWeek(t) {
-    var w = t.parentNode ? t.parentNode.querySelector('.dyw') : null, v = trim(t.value), i = +t.getAttribute('data-di'), old = S.ed.days[i];
+    var w = t.parentNode ? t.parentNode.querySelector('.dyw') : null, v = trim(t.value), i = +t.getAttribute('data-di'), old = S.ed.days[i], sn;
     readDays();
+    if (S.ed.study && isDay(v)) { S.ed.study = null; sn = $('ed-stdy'); if (sn) sn.parentNode.removeChild(sn); }   /* cdl-20: 선생님이 수업일을 적으면 공부용 안내를 치움 */
     if (w) w.textContent = isDay(v) ? L.fmtDay(v) : '';
     /* 날짜를 바꾸면 그날 고른 반도 따라감(새 날에 고른 것이 없을 때 · 옛 날을 다른 줄이 안 쓸 때) */
     if (isDay(old) && old !== v && isArr(S.ed.dcls[old]) && isDay(v) && !S.ed.dcls[v] && S.ed.days.indexOf(old) < 0) {
@@ -9514,6 +9719,8 @@ window.__lecAdminStart = function () {
   document.addEventListener('focusin', function (ev) { var k = ev.target && ev.target.getAttribute ? ev.target.getAttribute('data-k') : null; if (k && k.indexOf('ans:') === 0) S.qSel = k.slice(4); });
   document.addEventListener('input', onInput);
   document.addEventListener('change', onChange);
+  /* cdl-19 남는 오류 글 */
+  ['click', 'input', 'change', 'paste', 'drop'].forEach(function (n) { document.addEventListener(n, msgFixSoon); });
   document.addEventListener('keydown', onKey);
   /* S1 녹음 듣기: 단추에 초점이 있어도 Space 를 떼며 한 번 더 누르지 않게 */
   document.addEventListener('keyup', function (ev) {
@@ -9744,7 +9951,7 @@ window.__lecAdminStart = function () {
     S.edDraft = edCap();
     /* 올리는 중 · 실패한 PDF 는 그 앞에 붙어 있던 것으로(올리던 답은 버림 · 파일은 지금처럼 저장소에 남음) */
     if (ed.pdf && (ed.pdf.st === 'up' || ed.pdf.st === 'bad')) { ed.pdf = ed.pdf.keep || { st: 'none' }; ed.pdfSeq = (ed.pdfSeq || 0) + 1; }
-    ed.shown = ''; ed.pushK = ''; ed.pushN = null; ed.delAsk = false; ed.dupOk = '';
+    ed.shown = ''; ed.pushK = ''; ed.pushN = null; ed.delAsk = false; ed.dupOk = ''; ed.gapOk = ''; ed.gapK = '';
     closeEditor();
     dfSave();
     return true;

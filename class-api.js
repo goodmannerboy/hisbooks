@@ -887,16 +887,32 @@
     return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0 ? '이는' : '는';
   }
 
-  /* 학부모 안내 한 문단. o = {name, day:'YYYY.MM.DD', title, pct, nextNo:'07' 또는 '', done, absent}
-     done(다 봄 · 선생님 확인) 또는 pct 90 이상 = 끝까지 봄 · pct 0 = 아직 안 엶 */
+  /* 학부모 안내 한 문단. o = {name, day:'YYYY-MM-DD' 또는 ''(날짜 빼고 씀), title, pct, nextNo:'07' 또는 '', done, absent, conf, note, inClass}
+     pct 90 이상 = 끝까지 봄 · 선생님 확인(conf) + 90% 미만 = «선생님이 (교실에서 워크북으로) 확인했습니다»(끝까지 봤다고 쓰지 않음) ·
+     conf 없이 done 만 = 예전 글(끝까지 봄) · pct 0 = 아직 안 엶(기록 안 함이면 «본 기록이 없습니다»)
+     cdl-13: conf(선생님 확인) · note(확인 메모) · inClass(그날 교실에 출석 · 결석 칩이 켜지면 안 봄) — 없으면 예전 글 그대로 */
   function parentMsg(o) {
     o = o || {};
     /* 날짜가 없으면 빼고 씀(fmtDay 는 빈 값이면 오늘을 주므로 오늘로 지어내지 않게) */
     var nm = callName(o.name), dd = o.day ? fmtDay(o.day) : '', pct = Math.round(+o.pct || 0);
     if (pct < 0) pct = 0;
     if (pct > 100) pct = 100;
-    var head = nm + josaNeun(nm) + ' ' + (dd ? dd + ' ' : '') + (o.absent ? '결석한 ' : '') +
-               '수업 영상(' + str(o.title) + ')을 ';
+    var who = nm + josaNeun(nm) + ' ' + (dd ? dd + ' ' : '');
+    var head = who + (o.absent ? '결석한 ' : '') + '수업 영상(' + str(o.title) + ')을 ';
+    /* cdl-13: 출석한 학생 = 출석 사실 먼저 · 복습 영상은 본 만큼만(부탁 문장은 선생님이 덧붙임) */
+    if (o.inClass && !o.absent) {
+      var att = who + '수업(' + str(o.title) + ')에 출석했';
+      if (pct >= 90) return att + '고, 복습 영상도 끝까지 봤습니다. 다음 수업에서 이어서 확인하겠습니다.';
+      /* cdl 나-1: 출석 + 선생님 확인 + 90% 미만 = 확인 사실을 씀(영상을 끝까지 봤다고는 쓰지 않음) */
+      if (o.conf) return att + '고, 선생님이 ' + (str(o.note) === MEMO_CHIPS[0] ? '교실에서 워크북으로 확인했습니다. 다음 수업에서 이어서 확인하겠습니다.' : '확인했습니다.');
+      if (pct === 0) return att + '습니다. 복습 영상은 ' + (o.noRec ? '본 기록이 없습니다.' : '아직 열지 않았습니다.');
+      return att + '고, 복습 영상은 ' + pct + '%까지 봤습니다.';
+    }
+    /* cdl-13: 선생님 확인 · 90% 미만 = 영상을 끝까지 봤다고 쓰지 않음 */
+    if (o.conf && pct < 90) {
+      return who + (o.absent ? '결석한 ' : '') + '수업(' + str(o.title) + ')을 선생님이 ' +
+        (str(o.note) === MEMO_CHIPS[0] ? '교실에서 워크북으로 확인했습니다. 다음 수업에서 이어서 확인하겠습니다.' : '확인했습니다.');
+    }
     if (o.done || pct >= 90) return head + '끝까지 봤습니다. 다음 수업에서 이어서 확인하겠습니다.';
     /* F3(11-21): 예전 «기록 안 함» 학생은 기록 없이 봤을 수도 있음 → «열지 않았다»고 지어내지 않고 «본 기록이 없다»(noRec) */
     if (pct === 0 && o.noRec) return head + '본 기록이 없습니다. 다음 등원 전까지 볼 수 있도록 말씀 부탁드립니다.';

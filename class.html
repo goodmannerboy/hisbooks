@@ -728,7 +728,7 @@ a.row:focus-visible{outline-offset:-2px}
 .empty{padding:28px 16px;text-align:center;color:var(--ink2);font-size:13px}
 /* 11-27 결론안 8 · 9 · 10(영상 있는 반만 = html.hv · 영상 없는 반 · «오늘» 덩어리는 그대로): 강의 목록 «한 줄 한 상태» + 시험 범위 «지문 지도 A»(위젯 w3 #ypr 값 그대로)
    색 = --g3-* 한 벌 · 상자 = 테 대신 옅은 그림자 한 겹 · 아이콘 = 체크 · 재생 · 찾기 · 글 12(길이 딱지) · 14 · 16 · 17(제목) · 19 · 지문 띠 4px(본 #0C4631 · 보는 중 = 본 만큼 · 안 본 rgba(190,176,140,.45) · 0.9 = 보기 화면 띠와 같은 경계) */
-html.hv .grp .rows{border:0;box-shadow:0 0 0 1px rgba(70,52,12,.06),0 8px 24px rgba(70,52,12,.06)}
+html.hv .grp .rows{border:0;box-shadow:0 0 0 1px rgba(70,52,12,.10)}   /* cdl-16 그림자 → 1px 테 하나 */
 html.hv .row.hvr{align-items:center}
 html.hv .hst{display:flex;align-items:center;gap:6px;min-width:0;margin-top:4px;font-size:14px;line-height:20px;font-weight:400;color:var(--g3-ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
 html.hv .hst>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -736,10 +736,42 @@ html.hv .hst b{font-weight:600;color:var(--g3-ink)}
 html.hv .hst>i{flex:0 0 auto;width:7px;height:7px;border-radius:50%}
 html.hv .hst.nv>i{background:var(--g3-navy)}
 html.hv .hst.am>i{background:var(--g3-amb)}
-html.hv .hst.du{color:var(--g3-amb)}
+html.hv .hst.du{color:#98480A}   /* cdl-17 «12.4까지 볼 수 있어요» #A8601C → #98480A(글 대비 4.5 넘게) */
 html.hv .hst.xo{color:var(--g3-ink3)}
 html.hv .row.hvr .hst.done,html.hv .rlb .hst.done{margin-top:4px;gap:5px;font-size:14px;line-height:20px;font-weight:400;color:var(--g3-done)}
 html.hv .hst.done b,html.hv .row .hst.done span{color:var(--g3-done)}
+/* cdl-L(12-01 · 고객감동 결론안 10 · 15 · 16 · 17 목록 쪽): 영상 있는 반만(html.hv) · 영상 없는 반 픽셀 0 */
+/* cdl-16 글 색은 잉크 하나(뜻 낱말 #1A1A18 600 · 나머지 #57534A 400) · 뜻은 7px 점(결석 · 오답 = 호박 · 새 소식 = 남색) */
+html.hv .eb.amb{color:var(--g3-ink2);font-weight:400}
+html.hv .eb.amb b{font-weight:600;color:var(--g3-ink)}
+html.hv .eb.amb .edot{background:var(--g3-amb)}
+html.hv .eb.new{color:var(--g3-ink);font-weight:600}
+html.hv .eb.new .edot,html.hv .nans .k .edot{background:var(--g3-navy)}
+html.hv .nans .k{color:var(--g3-ink)}
+html.hv .s1t .rs.sent,html.hv .s1t .rs.am,html.hv .sgrp .absln .k.am{color:var(--g3-ink)}
+html.hv .s1t .rs.sent:before,html.hv .s1t .rs.am:before,html.hv .sgrp .absln .k.am:before{content:"";display:inline-block;width:7px;height:7px;margin:0 6px 0 0;border-radius:50%;background:var(--g3-amb);vertical-align:1px}
+html.hv .s1t .rs.sent:before{background:var(--g3-navy)}
+/* cdl-17 세트 칸 상태 글 = 두 줄에서 자르지 않음(세로 18px 잘림) · 외톨이는 pretty(못 읽는 브라우저는 예전 줄바꿈) */
+html.hv .s1t .rs{display:block;overflow:visible}
+html.hv .s1t .tt,html.hv .s1t .rs{text-wrap:pretty}
+/* cdl-17 끝난 강의 썸네일 = 그림에만 흐림 · 단원 타일 글 · 길이 딱지는 100%(:has 를 모르는 브라우저는 예전 그대로) */
+@supports selector(:has(a)){
+  html.hv .row.off .sth{opacity:1;background:var(--g3-card)}
+  html.hv .row.off .sth>.sth-i,html.hv .row.off .sth>.hvb{opacity:.55}
+  html.hv .row.off .sth>.tile{background:rgba(233,240,236,.55)}
+  html.hv .row.off .sth:has(>.sth-i)>.tile{visibility:hidden}
+}
+/* cdl-17 PC(마우스) 시험 범위 지문 칩 = 가로 밀기 대신 줄바꿈 */
+@media (hover:hover) and (pointer:fine){html.hv .rlb .cps{flex-wrap:wrap;overflow-x:visible}}
+/* cdl-15 빈 순간 글(첫날 · 다 본 날) = 표지 · 단추 없는 글 두 줄 · 첫 줄 잉크 600 · 둘째 줄 #57534A */
+html.hv .cdl15{margin:4px 0 0;font-size:15px;line-height:22px;font-weight:400;color:var(--g3-ink2);text-align:justify;text-wrap:pretty}
+html.hv .cdl15 b{font-weight:600;color:var(--g3-ink)}
+html.hv .cdlad{margin-top:16px}
+/* cdl-10 못 받음 띠(지난 목록 위 · 실패했을 때만 · 받으면 사라짐) = 흰 칸 1px 테 · 글 15 잉크 · «다시 해 보기» 44 · 내려 봐도 머리 막대 아래에 남음 */
+html.hv .cdlnb{position:sticky;top:60px;z-index:30;display:flex;align-items:center;gap:12px;margin:8px 0 0;padding:6px 6px 6px 14px;border-radius:14px;background:var(--g3-card);box-shadow:inset 0 0 0 1px rgba(70,52,12,.10)}
+html.hv .cdlnb p{flex:1 1 auto;min-width:0;margin:0;font-size:15px;line-height:21px;font-weight:400;color:var(--g3-ink)}
+html.hv .cdlnb .btn-sm{flex:0 0 auto;min-height:44px;white-space:nowrap}
+@media (max-width:340px){html.hv .cdlnb{gap:8px;padding-left:12px}html.hv .cdlnb .btn-sm{padding:0 12px}}   /* cdl-10 320 폭에서도 문장마다 한 줄 */
 html.hv .hst svg{display:block;flex:0 0 auto;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 html.hv .hvb{position:absolute;left:0;right:0;bottom:0;z-index:2;height:4px;pointer-events:none}
 html.hv .hvb i{position:absolute;top:0;bottom:0;overflow:hidden;background:var(--g3-unseen)}
@@ -760,7 +792,7 @@ html.hv .rgo{display:flex;align-items:center;justify-content:center;gap:8px;widt
 html.hv .rgo span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.hv .rgo svg{flex:0 0 auto;width:12px;height:12px;fill:currentColor}
 html.hv .rgo:active{transform:scale(.97);transition:transform 90ms var(--e-out)}
-html.hv .rlc{margin:16px 0 0;border-radius:20px;background:var(--g3-card);box-shadow:0 0 0 1px rgba(70,52,12,.06),0 8px 24px rgba(70,52,12,.06);overflow:hidden}
+html.hv .rlc{margin:16px 0 0;border-radius:20px;background:var(--g3-card);box-shadow:0 0 0 1px rgba(70,52,12,.10);overflow:hidden}   /* cdl-16 그림자 → 1px 테 */
 html.hv .rtb{position:relative;display:block;color:inherit;text-decoration:none}
 html.hv .rtb .art{border-radius:20px 20px 0 0}
 html.hv .rtb .art-bar{display:none}
@@ -1401,6 +1433,7 @@ button.s1t:active{background:var(--press)}
 .ge .gc{border-radius:4px;padding:0 2px;transition:background-color .16s}
 .ge .gc.on{background:var(--aB)}
 .ge .gs{color:#B9AE8C}
+html.hv .ge .gs{color:#77705D}   /* cdl-17 구문 «/» 대비 4.93(영상 있는 반만) */
 .gbar{display:block;height:12px;margin:7px 0;border-radius:6px;background:var(--track)}
 .gt{margin:8px 0 0;font-size:14px;line-height:1.6;color:var(--ink2);text-align:justify;word-break:keep-all;overflow-wrap:break-word}
 .gt.b{font-size:15px;font-weight:700;color:var(--ink)}
@@ -1668,10 +1701,10 @@ html.hv.stg .tbody .toc button.cur .dot.half{box-shadow:inset 0 0 0 1.5px var(--
 html.hv.stg .tbody .toc button.cur .dot.full{box-shadow:none}
 html.hv.stg .fold .fchev{display:inline-block;height:24px;line-height:24px;vertical-align:top}
 @media (min-width:1100px){html.hv.stg .paper{font-size:13px}}
-/* 1 옅어짐: 재생 중 8초 동안 안 건드리면 «지금» 줄 밖의 목차 글만 55%(글자색 700ms) · 돌아올 때 120ms · 단추 · 점 · 지금 줄은 그대로 · 표시는 #tbody */
+/* 1 옅어짐: 재생 중 8초 동안 안 건드리면 «지금» 줄 밖의 목차 글만 60%(cdl1 · 옛 55%)(글자색 700ms) · 돌아올 때 120ms · 단추 · 점 · 지금 줄은 그대로 · 표시는 #tbody */
 html.hv.stg .paper,html.hv.stg .paper svg,html.hv.stg .fold,html.hv.stg .fold .fchev,html.hv.stg .toc button:not(.cur),html.hv.stg .toc button:not(.cur) .tm,html.hv.stg .toc button:not(.cur) .tag.wb{transition:color var(--t1)}
 html.hv.stg .fold .fchev{transition:color var(--t1),transform .2s}
-html.hv.stg .dm .paper,html.hv.stg .dm .paper svg,html.hv.stg .dm .fold,html.hv.stg .dm .fold .fchev,html.hv.stg .dm .toc button:not(.cur),html.hv.stg .dm .toc button:not(.cur) .tm,html.hv.stg .dm .toc button:not(.cur) .tag.wb{color:rgba(242,236,223,.55);transition:color var(--t4)}
+html.hv.stg .dm .paper,html.hv.stg .dm .paper svg,html.hv.stg .dm .fold,html.hv.stg .dm .fold .fchev,html.hv.stg .dm .toc button:not(.cur),html.hv.stg .dm .toc button:not(.cur) .tm,html.hv.stg .dm .toc button:not(.cur) .tag.wb{color:rgba(242,236,223,.6);transition:color var(--t4)}
 /* 2 PC 영상을 창만큼 크게(창 폭 1280 이상): 영상 폭 = 864 이상 · 창 폭과 창 높이 안에서 가장 크게 · 머리는 한 줄 56
    두 줄을 새 상자로 감싸지 않음(.pdfm 이 .ptop 바로 뒤에 끼워짐) — .pch 만 오른쪽 위로 떠 있고 .ptop 은 오른쪽 176 을 비움 */
 @media (min-width:1280px){
@@ -1722,6 +1755,42 @@ html.hv.stg .tabs button.on::after{transform-origin:0 50%}
 html.hv.stg .tabs.g3tl button.on::after{animation:g3ul var(--t2) var(--e-out)}
 @keyframes g3ul{from{transform:translateX(var(--ux)) scaleX(var(--us))}}
 @media (min-width:1100px){html.hv.stg .pgrid .pr{overflow-x:hidden}}
+/* cdl-S 고객감동 결론안(12-01) 무대 · 재생 · 질문 탭 · 워크북 판 — 모두 html.hv.stg 아래(영상 없는 반 · 목록은 그대로) */
+/* cdl-8 옅어짐을 영상 밖 모두로: 재생 8초 뒤 머리 · 10초 · 배속 · 탭 · «처음부터»(되돌리기 알약도) 글을 60%(cdl1 · 글 #F2ECDF · 지금 무대 5.81 · 실크 무대 #13402B 4.64) · 테는 투명
+   100% = 영상 · 지문 띠 · «지금» 줄 · 표시 = 무대 바깥 칸(.wrap)의 .dm(옛 목차 규칙도 그 아래라 그대로 먹음) · 옅어질 때 600ms · 돌아올 때 120ms · 누름은 그대로 한 번에 */
+html.hv.stg .ptop .backb,html.hv.stg .ptop .pt b,html.hv.stg .ptop .pt span,html.hv.stg .ptop .pdfb,html.hv.stg .ptop .pdfb svg,html.hv.stg .pch .av span,html.hv.stg .g3c1 .b10,html.hv.stg .g3st .g3re{transition:color var(--t1)}
+html.hv.stg .g3c1 .spd button,html.hv.stg .tabs button{transition:background-color .16s,color var(--t1)}
+html.hv.stg .g3st .g3re span{transition:box-shadow var(--t1)}
+html.hv.stg .dm .ptop .backb,html.hv.stg .dm .ptop .pt b,html.hv.stg .dm .ptop .pt span,html.hv.stg .dm .ptop .pdfb,html.hv.stg .dm .ptop .pdfb svg,html.hv.stg .dm .pch .av span,html.hv.stg .dm .g3c1 .b10,html.hv.stg .dm .g3st .g3re{color:rgba(242,236,223,.6);transition:color 600ms}
+html.hv.stg .dm .g3c1 .spd button,html.hv.stg .dm .g3c1 .spd button.on,html.hv.stg .dm .tabs button,html.hv.stg .dm .tabs button.on{color:rgba(242,236,223,.6);transition:background-color .16s,color 600ms}
+html.hv.stg .dm .g3st .g3re span{box-shadow:inset 0 0 0 1px transparent;transition:box-shadow 600ms}
+html.hv.stg .dm .pch .av span,html.hv.stg .dm .g3c1 .spd button.on{color:rgba(242,236,223,.75)}   /* 옅은 바탕(흰 .11 · 크림 .12) 위 글 #F2ECDF = .6 이면 4.71 · 4.72(실크 #13402B 3.71 · 3.73) → .75 = 6.40 · 6.41(실크 4.84 · 4.86 · .7 이면 실크 4.44 · 4.46 로 모자람) */
+html.hv.stg .dm .paper,html.hv.stg .dm .paper svg,html.hv.stg .dm .fold,html.hv.stg .dm .fold .fchev,html.hv.stg .dm .toc button:not(.cur),html.hv.stg .dm .toc button:not(.cur) .tm,html.hv.stg .dm .toc button:not(.cur) .tag.wb{transition:color 600ms}
+/* cdl-9 덜 본 채 끝: 주 단추 «03번부터 마저 보기»(크림 · 하나) 아래 글 단추 «다음 강의 ›» · 표지 그림 없이 */
+html.hv.stg .g3nl{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;height:44px;margin-top:4px;padding:0;border:0;background:none;color:var(--g3-nink2);font-size:15px;line-height:20px;font-weight:600;white-space:nowrap;animation:g3up .24s cubic-bezier(.2,.8,.2,1) .94s both}
+html.hv.stg .g3nl i{font-style:normal;font-size:18px;line-height:20px;font-weight:400}
+/* cdl-12 ① 재생 전 원 = 무대 색 기운(회검정 아님) ② PC 무대 «HIS CLASS» 뺌(이름 동그라미만) ③ 질문 탭 = 판 바탕 없음(위 1px 줄) · 글 칸만 한 겹 */
+html.hv.stg .vid .vpost + .g3pb,html.hv.stg .vid .vp0 + .g3pb,html.hv.stg .g3n>.g3pb{background:rgba(13,36,26,.72)}   /* 모든 브라우저 = 무대 #0D241A 72% */
+@supports (background:color-mix(in srgb,#000 72%,transparent)){html.hv.stg .vid .vpost + .g3pb,html.hv.stg .vid .vp0 + .g3pb,html.hv.stg .g3n>.g3pb{background:color-mix(in srgb,var(--g3-night) 72%,transparent)}}   /* color-mix 를 아는 브라우저만 = 무대 색(--g3-night)을 따라감 · var() 든 선언은 모르는 브라우저에서 앞 값으로 돌아가지 않고 투명이 되므로 @supports 안에만 */
+html.hv.stg .pch .wmt{display:none}
+@media (min-width:1280px){html.hv.stg .ptop{padding-right:74px}}   /* 오른쪽 20 + 이름 동그라미 40 + 사이 14(옛 176 = 여기에 HIS CLASS 104 더) */
+html.hv.stg .qf{padding:14px 0 0;border:0;border-top:1px solid rgba(242,236,223,.12);border-radius:0;background:none}
+html.hv.stg .qf textarea,html.hv.stg .rf textarea{border:1px solid rgba(242,236,223,.16);background:rgba(242,236,223,.06)}
+html.hv.stg .qf textarea:focus,html.hv.stg .rf textarea:focus{border-color:transparent}   /* 초점 = 지금처럼 금 테 하나 */
+/* cdl-14 답이 온 질문 = 쓰기 칸 위 · 답 머리 «Joey 선생님 · 어제 10:00» */
+html.hv.stg .qnew{margin:0 0 14px}
+html.hv.stg .qnew:empty{display:none}
+html.hv.stg .qnew .q:last-child{margin-bottom:0}
+html.hv.stg .rp.t .qh .who::after{content:"·";margin-left:6px}
+/* cdl-17 지문 띠 = 44 높이 누를 줄 하나(누른 x 에서 가장 가까운 지문 · 칸은 자판 · 화면 읽기로만 누름 · 보이는 모양 그대로) · 목차 · 질문 · 답 글 외톨이 덜기 */
+html.hv.stg .band{cursor:pointer}
+html.hv.stg .band button{pointer-events:none}
+html.hv.stg .toc .tt,html.hv.stg .q .bd,html.hv.stg .rp .bd{text-wrap:pretty}
+/* cdl-17 PC 무대(창 1280 이상) 세로 넘침 0: 영상 밖 높이 223 → 실제 250(머리 56 + 띠 · «지금» · 10초 줄 158 + 바닥 36) + 1 · 오른쪽 칸도 창 안에서 끝남(긴 목차 · 질문은 칸 안에서 굴림) */
+@media (min-width:1280px){
+  html.hv.stg{--g3v:max(864px,min(100vw - 440px,(100vh - 251px) * 16 / 9))}
+  html.hv.stg .pgrid .pr{max-height:calc(100vh - 92px)}
+}
 /* [S 끝] */
 /* [L] 넘어가기 4 · 시험 범위 5 · 로그인 10 · 가 */
 /* 4 어둠 한 칸: 열 때 = 밑판(.g3u) 맨 위(작은 막대 z 40 보다 위) · 닫을 때(.out) = 목록 위 · 닫힘 겹판(z 50) 아래 · 누름은 막지 않음 */
@@ -2143,6 +2212,11 @@ window.__lecStart = function () {
     return 'pending';
   }
   function isDone(l, pct) { return !!l.confirmed || pct >= L.DONE; }
+  /* cdl-9 이어 볼 자리(초) 하나로: 영상 있는 반에서 끝 60초 안에 멈춘 강의 = 0(처음부터) · 여는 쪽(startTrack)과 목록 글이 같은 규칙 */
+  function resumePos(l) {
+    var p = +l.pos || 0;
+    return hvOn() && +l.dur > 0 && p >= +l.dur - 60 ? 0 : p;
+  }
   function dayDiff(a, b) {
     var x = L.ts(a), y = L.ts(b);
     if (!isFinite(x) || !isFinite(y)) return 9999;
@@ -2943,7 +3017,7 @@ window.__lecStart = function () {
         spkFresh();
         S.alFresh = pwaStandalone(); /* N1: 홈 화면 앱 첫 로그인 = 목록 앞에 알림 한 단계(조건이 맞을 때만) */
         L.lsSet(LS.key, r.key);
-        loadHome();
+        loadHome(false, null, true);   /* cdl-22 로그인 직후 = 세트 목록도 집 정보와 나란히 부름 */
         return;
       }
       var e = r && r.err, m = netTx();   /* F6(11-21 · 합친 뒤) */
@@ -2969,18 +3043,39 @@ window.__lecStart = function () {
   }
 
   function showGone() {
+    var nv = netNv();   /* cdl-17 지우기 전에 봄 */
     L.lsDel(HOME0); /* P2 ③ · P5 */
     teardown();
     S.view = 'gone';
     app.innerHTML = '<div class="wrap"><div class="end1">' + fishSVG() +
-      '<p>' + esc(M.gone) + '</p><button class="btn-line" type="button" data-act="out">처음 화면으로</button></div></div>';
+      '<p>' + (nv ? esc(M.gone) : txBr(M.gone)) + '</p><button class="btn-line" type="button" data-act="out">처음 화면으로</button></div></div>';   /* cdl-17 두 문장 = 문장마다 줄(영상 없는 반인 줄 알면 예전 한 줄) */
   }
   function showNet() {
+    var nv = netNv();
     teardown();
     S.view = 'net';
-    app.innerHTML = '<div class="wrap"><div class="end1"><p>' + esc(netTx()) + '</p>' +   /* F6(11-21 · 합친 뒤) */
+    app.innerHTML = '<div class="wrap"><div class="end1"><p>' + (nv ? esc(netTx()) : txBr(netTx())) + '</p>' +   /* F6(11-21 · 합친 뒤) · cdl-17 문장마다 줄(영상 없는 반인 줄 알면 예전 한 줄) */
       '<button class="btn-fill" type="button" data-act="retry">다시 해 보기</button></div></div>';
   }
+  /* cdl-17(12-01): 두 문장 글은 첫 문장 뒤에서 줄을 나눔(«…않아요.» / «잠시 뒤 …») · 한 문장 글은 그대로 */
+  function txBr(s) { return esc(s).replace(/\. (?=\S)/, '.<br>'); }
+  /* cdl-10: 이 학생이 영상 없는 반인 줄 알 때(받은 집 정보 · 이 기기의 지난 목록) = 오류 화면도 예전 그대로(그 반 픽셀 0) · 모르면(첫 로그인) 새 줄 나눔 */
+  function netNv() {
+    var o;
+    if (S.home) return !(S.lectures && S.lectures.length);
+    o = S.key ? home0(S.key) : null;
+    return !!(o && o.d && isArr(o.d.l) && !o.d.l.length);
+  }
+  /* cdl-10(12-01): 지난 목록(snap · 영상 있는 반)이 떠 있는데 집 정보를 못 받음 = 목록은 그대로 두고 머리 아래 한 줄 띠 + «다시 해 보기» ·
+     다시 받으면 사라짐(실패했을 때만 뜨는 안내 · 늘 떠 있는 연결 표시 아님) · 띠가 뜬 뒤 누른 줄은 SNAP_TAP 에 남아 다음 시도가 성공하면 엶 */
+  function netBand() {
+    var b = $('netBand'), top = app.querySelector('.wrap > .top'),
+      h = '<p>' + txBr(netTx()) + '</p><button class="btn-sm" type="button" data-act="retry">다시 해 보기</button>';
+    if (b) { b.innerHTML = h; return; }
+    if (!top) { showNet(); return; }
+    top.insertAdjacentHTML('afterend', '<div class="cdlnb" id="netBand" role="status">' + h + '</div>');
+  }
+  function netBandOff() { var b = $('netBand'); if (b && b.parentNode) b.parentNode.removeChild(b); }
 
   /* ------------------------------------------------------------ 집 정보 */
   /* P2 ③ · P5(11-21): 이 기기에 «지난번 집 정보» 한 칸(lec-home0) = {h: 열쇠 지문(열쇠 글은 안 적음), v: 기록 안내 판, a: 1(동의함), d: 지난 목록(P5 · HOME_SNAP 켬일 때)}
@@ -3083,6 +3178,7 @@ window.__lecStart = function () {
   document.addEventListener('click', function (e) {
     var el;
     if (S.view !== 'snap' || !app.contains(e.target)) return;
+    if (e.target.closest && e.target.closest('#netBand')) return;   /* cdl-10 띠의 «다시 해 보기»는 그대로 받음 */
     e.preventDefault();
     e.stopPropagation();
     if (e.stopImmediatePropagation) e.stopImmediatePropagation();
@@ -3090,7 +3186,7 @@ window.__lecStart = function () {
     if (el && app.contains(el)) SNAP_TAP = { s: snapSel(el), i: snapAll(snapSel(el)).indexOf(el), a: el.getAttribute('data-act') || '', h: el.getAttribute('href') || '' };
     if (!SNAP_SLOW) SNAP_SLOW = setTimeout(function () {
       SNAP_SLOW = 0;
-      if (S.view !== 'snap' || S.home) return;   /* 답이 이미 옴 = 그대로 둠 */
+      if (S.view !== 'snap' || S.home || hvOn()) return;   /* 답이 이미 옴 = 그대로 둠 · cdl-10 영상 있는 반은 지운 꼴 없이 목록·누름을 그대로 두고 기다림(못 받으면 netBand) */
       SNAP_TAP = null;
       app.innerHTML = '<div class="wrap">' + wmTopHTML() + '</div>';
       S.view = '';
@@ -3153,12 +3249,12 @@ window.__lecStart = function () {
     if (an && app.contains(an)) { r = an.getBoundingClientRect(); if (Math.abs(r.top - top) >= 1) window.scrollBy(0, r.top - top); }
   }
   /* quiet = 목록만 조용히 다시 그림 · then(N1 알림으로 엶) = 다시 그리는 대신 부를 일(받기에 실패해도 부름) */
-  function loadHome(quiet, then) {
+  function loadHome(quiet, then, lg) {
     if (!S.key) { showLogin(''); return; }
     var k = S.key;
     var side = quiet ? null : sideStart(k);
     if (side) v2Get(function () {});   /* ①b 세트 칸과 나란히 */
-    if (side && home0(k)) setLoad(side, k, true); /* P2 ③(11-21): 지난번 이 열쇠 = 동의함 · 같은 판 → 세트 목록을 집 정보와 나란히(서버도 동의 전엔 안 줌 · 집 정보가 동의 전이면 버림) */
+    if (side && (lg || home0(k))) setLoad(side, k, true); /* P2 ③(11-21): 지난번 이 열쇠 = 동의함 · 같은 판 → 세트 목록을 집 정보와 나란히(서버도 동의 전엔 안 줌 · 집 정보가 동의 전이면 버림) · cdl-22 로그인 직후(lg)도 나란히(동의 전이면 같은 갈래로 버림) */
     L.home(k).then(function (r) {
       if (k !== S.key) return; /* 그새 나감(다른 학생) = 버림 */
       if (!r || !r.ok) {
@@ -3166,6 +3262,7 @@ window.__lecStart = function () {
         reLogin();
         return;
       }
+      netBandOff();   /* cdl-10 받음 = 띠 사라짐 */
       S.home = r;
       S.homeAt = Date.now();
       S.name = (r.me && r.me.name) || S.name;
@@ -3182,6 +3279,7 @@ window.__lecStart = function () {
     }, function () {
       if (k === S.key && then) { then(); return; }
       if (quiet || k !== S.key) return;
+      if (S.view === 'snap' && hvOn()) { SNAP_TAP = null; netBand(); return; }   /* cdl-10 영상 있는 반 지난 목록 = 목록 그대로 + 한 줄 띠 · 들고 있던 누름은 여기(12초)까지 */
       showNet();
     });
   }
@@ -3508,6 +3606,7 @@ window.__lecStart = function () {
   function choose(choice, btn) {
     /* #rec 주소로 와서 동의했으면 같은 안내를 또 띄우지 않고 목록으로(영상 주소 #v= 는 그대로 그 영상으로) */
     var again = S.view === 'rec' || String(location.hash || '') === '#rec';
+    var first = !(S.consent && S.consent.choice);   /* cdl-15 처음 고름(판이 바뀌어 다시 묻는 것 아님) */
     var bs = app.querySelectorAll('.cons button');
     var i;
     for (i = 0; i < bs.length; i += 1) bs[i].disabled = true;
@@ -3516,6 +3615,7 @@ window.__lecStart = function () {
       if (k !== S.key) return;
       if (r && r.ok) {
         S.consent = { choice: r.choice, ver: r.ver, at: r.at };
+        if (!again && first) S.hi = 1;   /* cdl-15 첫날 인사는 이 뒤 첫 목록에서 */
         if (again) clearHash();
         else if (pwaStandalone()) S.alFresh = true; /* N1: 동의 판에서 동의한 바로 뒤 = 알림 단계 자리(옛 «기록 없이» 학생 포함 · 기기당 한 번은 route 가 셈) */
         if (!again) setLoad(null, k); /* S1: 동의 전에는 안 불렀음 → 동의 바로 뒤 한 번(늦으면 묶음이 생길 때만 다시 그림) */
@@ -3674,7 +3774,7 @@ window.__lecStart = function () {
     return h ? h + '시간' + (m ? ' ' + m + '분' : '') : m + '분';
   }
   function leftOf(l, rec) {
-    var D = +l.dur || 0, p = rec ? (+l.pos || 0) : 0;
+    var D = +l.dur || 0, p = rec ? resumePos(l) : 0;
     if (!(D > 0)) return '';
     return p > 0 && p < D ? durKo(D - p) + ' 남음' : durKo(D);
   }
@@ -3691,18 +3791,23 @@ window.__lecStart = function () {
     '<line x1="10" x2="94" y1="126" y2="126"/></g><path d="M12 48c10-3 22-3 34 0" stroke="#0B3D2E" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
     '<path d="M40 87c12-2 26-2 40 1" stroke="#1D5BA6" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
   /* 11-18 원장님 «썸네일로 넣어»: 크림 그림 위에 영상 그림(maxres → sd → mq) · 안 뜨면 class-api.js 가 그림을 떼어 크림 그림 그대로 */
-  function artHTML(l, rec) {
+  function artHTML(l, rec, top) {
     var pct = rec ? Math.max(0, Math.min(100, +l.pct || 0)) : 0, lt = leftOf(l, rec), src = L.ytThumb(l.yt, 'maxresdefault');
     return '<span class="art' + (src ? ' has-i' : '') + '" aria-hidden="true"><span class="art-tx">' + (l.book ? '<span class="art-bk">' + esc(l.book) + '</span>' : '') +
       '<span class="art-rg">' + esc(l.title) + '</span></span><span class="art-paper">' + PAPER_SVG + '</span>' +
       '<svg class="art-sig" viewBox="0 0 848 412" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="' + FISH_D + '"/></svg>' +
-      (src ? '<img class="art-i" src="' + esc(src) + '" data-thq="sddefault mqdefault" alt="" loading="lazy" decoding="async">' : '') +
+      (src ? '<img class="art-i" src="' + esc(src) + '" data-thq="sddefault mqdefault" alt="" ' + (top ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"') + ' decoding="async">' : '') +   /* cdl-22 맨 위 큰 카드 그림 = 먼저 받기 */
       '<span class="art-pg"><span class="art-bar"><i style="width:' + pct + '%"></i></span>' + (lt ? '<span class="art-left">' + esc(lt) + '</span>' : '') + '</span></span>';
   }
   /* 맨 위 카드 몸(2차 · TV 이어 보기): 그림 · 상태 점 글 «결석한 날 수업 · 11.16(월)» · 제목 22 · «학습 중 23% · 마지막 11.15(일)» · 캡슐 단추 · 권하는 말 */
+  /* cdl-16(12-01): 영상 있는 반 큰 카드 머리 «결석한 날 수업 · 11.16(월)» = 뜻 낱말만 잉크 600(<b>) · 나머지 #57534A 400 · 뜻은 점이 맡음 */
+  function labHTML(lab) {
+    var i = hvOn() ? lab.indexOf(' · ') : -1;
+    return i > 0 ? '<span><b>' + esc(lab.slice(0, i)) + '</b>' + esc(lab.slice(i)) + '</span>' : esc(lab);   /* 한 덩어리(flex 칸 하나 = 예전과 같은 간격) */
+  }
   function cardBody(l, rec, lab, cls, tip, a) {
-    var pos = +l.pos || 0, mt = [], h, pc;
-    h = artHTML(l, rec) + '<span class="hx"><span class="lab eb' + (cls ? ' ' + cls : '') + '">' + (cls ? '<i class="edot" aria-hidden="true"></i>' : '') + esc(lab) + '</span>' +
+    var pos = resumePos(l), mt = [], h, pc;
+    h = artHTML(l, rec, 1) + '<span class="hx"><span class="lab eb' + (cls ? ' ' + cls : '') + '">' + (cls ? '<i class="edot" aria-hidden="true"></i>' : '') + labHTML(lab) + '</span>' +
       '<span class="tt">' + esc(l.title) + '</span>';
     if (rec && a && a.att === 'in' && !l.confirmed && ((+l.pct || 0) > 0 || l.first_at)) {
       /* J12(11-19): 교실에서 들은 강의 = 목록 줄(attLine)과 같은 말 «복습 62% · 마지막 11.18(수)» · 다 봄 = «복습 완료» */
@@ -3740,12 +3845,15 @@ window.__lecStart = function () {
   function showList() {
     if (S.view === 'snap' && !SNAPPING && snapBusy()) { snapLater(); return; }   /* Z1: 누르는 중 · 막 뗌 = 진짜 목록으로 바꾸기를 미룸 */
     var snapOn = S.view === 'snap' && !SNAPPING; /* P5: 지난 목록이 떠 있음 = 이번 그림은 바뀐 곳만 고침 */
+    if (S.hi === 2 && S.view !== 'list') S.hi = 0;   /* cdl-15 첫날 인사 = 동의 바로 뒤 목록에서만(목록을 떠났다 오면 없음) */
     S.view = 'list';
     var m = recMode(), rec = m === 'agree';
     var arr = listBase().reverse(); /* 서버는 오래된 차례 → 새것부터 · 미리 보기: 학생에게 아직 안 보이는 강의는 목록에 없음 */
     PYN = pyeonMap(listBase()); /* 단원 타일 «N / 편» 차례(서버 차례 = 오래된 것부터) */
     var today = L.isoDay();
-    var hv = hvOn(), h = cbarHTML() + '<div class="wrap' + (hv ? ' hl' : '') + '">' + topHTML() + alHowTopHTML(); /* 설치 흐름(11-18): 알림 막은 학생 = 맨 위 카드 */
+    var hv = hvOn(), hi = S.hi && hv && rec && !SNAPPING && !pvAny() ? hiHTML() : '';   /* cdl-15 첫날 인사(머리 바로 아래) */
+    if (hi) S.hi = 2;
+    var h = cbarHTML() + '<div class="wrap' + (hv ? ' hl' : '') + '">' + topHTML() + hi + alHowTopHTML(); /* 설치 흐름(11-18): 알림 막은 학생 = 맨 위 카드 */
     var am = attMap(), ab = absList(arr, am, today), i;
     /* 2차(11-18): 큰 카드 하나 = 결석한 날 수업 › (없으면) 이어서 보기 › (없으면) 없음 · 그 아래 «새 답변» 줄 · 그 아래 학교 시험 링 카드
        결석 카드가 있으면 «이어서 보기»와 «결석한 날 수업 N편 더»는 그 카드 안의 줄(카드 장수에 안 셈 · 검수 A M6) */
@@ -3786,6 +3894,7 @@ window.__lecStart = function () {
     h += abH;
     if (ex) h += examCardHTML(ex, rec, nextInRange(ex, rec, top));
     h += heroH;
+    if (hv && rec && !abH && !heroH) h += allDoneHTML(arr);   /* cdl-15 다 본 날 = 큰 카드 자리에 글 두 줄 */
     h += ans;
     if (hv) h += '</div>';
     h += alCardHTML(); /* N1 새 영상 알림 카드(홈 화면 앱 · 폰 허락 전에만) */
@@ -3806,6 +3915,26 @@ window.__lecStart = function () {
     ytPre(arr);
     snapSave();
     if (snapOn) setTimeout(snapTapGo, 0); /* P5 ③ 지난 목록에서 누른 것 */
+  }
+  /* cdl-15(12-01 · 고객감동 결론안 · 영상 있는 반 · 기록 동의만): 빈 순간 글 · 표지 · 축하 · 단추 없음 */
+  function cdlNm(tail) {   /* 부르는 이름(세 글자 = 뒤 두 글자) · 한글로 끝나지 않으면 이름 없이 */
+    var n = L.callName ? L.callName(S.name || '') : '', c = n ? n.charCodeAt(n.length - 1) : 0;
+    if (!n || c < 0xAC00 || c > 0xD7A3) return '';
+    return n + (tail === 'neun' ? L.josaNeun(n) + ' ' : ', ');
+  }
+  function hiHTML() {
+    var n = cdlNm('comma');
+    return '<p class="cdl15">' + (n ? '<b>' + esc(n) + '반가워요.</b><br>' : '') + '선생님이 올린 수업 영상이 여기에 모여요.</p>';
+  }
+  function allDoneHTML(arr) {
+    var i, any = 0;
+    for (i = 0; i < arr.length; i += 1) {
+      if (arr[i].ended) continue;
+      if (!isDone(arr[i], +arr[i].pct || 0)) return '';
+      any = 1;
+    }
+    if (!any) return '';
+    return '<p class="cdl15 cdlad"><b>' + esc(cdlNm('neun') + '지금 볼 수 있는 강의를 모두 봤어요.') + '</b><br>새 강의가 올라오면 여기에 먼저 보여요.</p>';
   }
   /* P2 ⑤(11-21): 첫 목록을 그린 뒤 한가할 때 영상 API 를 한 번 미리 받음(첫 영상 틀이 더 빨리 뜸) · 연습 · fake · 미리 보기 · 열 강의 없음 = 안 함 ·
      못 받으면 남은 script 를 거둠(영상을 누를 때 loadYT 가 새로 붙이게 = 예전과 같은 길) */
@@ -3955,7 +4084,7 @@ window.__lecStart = function () {
       cardBody(l, rec, M.absLab + ' · ' + L.fmtDay(a.day), 'amb', M.absTip, a) + '</a>';
     if (cont) {
       /* «이어서 보기 · 18~32번 · 12:40부터»(C2 검수 L3 · 어디부터인지는 본 자리가 있을 때만) */
-      var cpos = +cont.pos || 0;
+      var cpos = resumePos(cont);
       h += '<a class="absln abscont" href="#v=' + encodeURIComponent(cont.id) + '" data-act="go">' +
         '<span class="k">' + esc(M.contLab) + '</span><span class="v">· ' + esc(cont.title) +
         (rec && cpos > 0 ? ' · ' + esc(L.fmtDur(cpos)) + '부터' : '') + '</span></a>';
@@ -3969,7 +4098,7 @@ window.__lecStart = function () {
   /* Q2(가 · 11-21): 큰 카드(l · 새 강의면 isNew) + 그 안 아래 줄 하나(o) = 결석 카드와 같은 꼴(div · 위 absgo · 아래 .absln.abscont · 새 모양 없음) ·
      줄도 큰 카드처럼 바로 재생(예전 큰 카드였던 것이 줄로 내려와도 누르면 하는 일은 같게) · «이어서 보기» 줄은 본 자리가 있으면 «· 12:40부터» */
   function heroLnHTML(l, rec, isNew, o, am) {
-    var op = +o.pos || 0;
+    var op = resumePos(o);
     return '<div class="' + (isNew ? 'newc' : 'cont') + ' tc hero hasln" data-top="' + (isNew ? 'new' : 'cont') + '"><a class="absgo" href="#v=' + encodeURIComponent(l.id) + '" data-act="go" data-play="1">' +
       cardBody(l, rec, isNew ? M.newLab : M.contLab, isNew ? 'new' : '', '', am['i' + l.id]) + '</a>' +
       '<a class="absln abscont" href="#v=' + encodeURIComponent(o.id) + '" data-act="go" data-play="1"><span class="k">' + esc(isNew ? M.contLab : M.newLab) + '</span><span class="v">· ' + esc(o.title) +
@@ -4070,6 +4199,11 @@ window.__lecStart = function () {
     return { t: nm && nm !== '학교 시험' ? nm : M.examLab, d: d };
   }
   function examSub(c, rec) { return rec ? '범위 ' + c.total + '편 중 ' + c.done + '편 학습 완료' : '범위 ' + c.total + '편'; }
+  /* cdl-15(12-01): 목록 시험 카드 둘째 줄 · 영상 있는 반의 시험 전날(D-1)만 «내일 · …»(다 봤으면 «내일 · 범위 영상을 다 봤어요») · 고리 · 색 · 셋째 줄은 그대로 */
+  function examSub2(c, rec) {
+    if (!hvOn() || c.during || c.n !== 1) return examSub(c, rec);
+    return '내일 · ' + (rec && c.total > 0 && c.done >= c.total ? '범위 영상을 다 봤어요' : examSub(c, rec));
+  }
   /* 2차(11-18) 시험 카드 링 56: 범위 편 가운데 다 본 만큼 딥그린(기록 동의일 때만) · 가운데 «D-9» / «시험 중» */
   function examRing(c, rec) {
     var r = 24.5, cf = 2 * Math.PI * r, f = rec && c.total > 0 ? Math.max(0, Math.min(1, c.done / c.total)) : 0;
@@ -4085,12 +4219,12 @@ window.__lecStart = function () {
     var c = ex.c, a, np;
     /* D1 일정만 카드: 같은 링(진도 호 없음) + 첫 줄 하나 · 누를 곳 아님(범위 화면 없음) */
     if (ex.only) return '<div class="exam1 card only" data-top="exam">' + examRing(c, false) + '<span class="mn"><span class="l1">' + esc(examLine(ex)) + '</span></span></div>';
-    a = '<a class="exam1' + (nx ? '' : ' card') + '" href="#rng" data-act="go"' + (nx ? '' : ' data-top="exam"') + ' aria-label="' + esc(M.examLab + ' ' + c.title + ' · ' + examSub(c, rec)) + '">' +
+    a = '<a class="exam1' + (nx ? '' : ' card') + '" href="#rng" data-act="go"' + (nx ? '' : ' data-top="exam"') + ' aria-label="' + esc(M.examLab + ' ' + c.title + ' · ' + examSub2(c, rec)) + '">' +
       examRing(c, rec) + '<span class="mn"><span class="l1">' + esc(examLine(ex)) + '</span>' +
-      '<span class="l2">' + esc(examSub(c, rec)) + '</span></span></a>';
+      '<span class="l2">' + esc(examSub2(c, rec)) + '</span></span></a>';
     if (!nx) return a;
     /* P1: 흰 카드 한 장 안 = 위 시험 줄(범위 화면으로) + 아래 결석 카드와 같은 줄(.absln · «다음 · 제목 · 12:40부터» · 바로 재생) */
-    np = +nx.pos || 0;
+    np = resumePos(nx);
     return '<div class="exw card" data-top="exam">' + a +
       '<a class="absln abscont" href="#v=' + encodeURIComponent(nx.id) + '" data-act="go" data-play="1"><span class="k">' + esc(M.nextLab) + '</span><span class="v">· ' + esc(nx.title) +
       (rec && np > 0 ? ' · ' + esc(L.fmtDur(np)) + '부터' : '') + '</span></a></div>';
@@ -4266,7 +4400,7 @@ window.__lecStart = function () {
   }
   /* 다음 볼 지문: none = 목차 없음 · new = 안 봄(첫 지문) · mid = 지문 가운데서 멈춤 · turn = 지문 경계(다음 덜 본 지문) · all = 지문은 다 봄 */
   function hvNext(l, rec, s) {
-    var sg = s.sg, n = sg.length, p = rec ? (+l.pos || 0) : 0, k = -1, any = false, i, j;
+    var sg = s.sg, n = sg.length, p = rec ? resumePos(l) : 0, k = -1, any = false, i, j;   /* cdl 다-1: 여는 자리(resumePos)와 같게 = 끝 60초 안에서 멈춘 강의에 «…에서 멈췄어요»를 쓰지 않음 */
     if (!n) return { k: 'none', i: -1 };
     for (i = 0; i < n; i += 1) { if (s.v[i] > 0) any = true; }
     if (!rec || (!any && !(p > 0))) return { k: 'new', i: 0 };
@@ -4345,7 +4479,7 @@ window.__lecStart = function () {
   }
   /* 범위 카드(결론안 8): 바깥 data-mo(무대가 자랄 곳) · 썸네일 = 멈춘 곳부터 · 지문 단추 = 그 지문부터(data-at) */
   function hvCardHTML(l, rec, today, a) {
-    var s = hvSegs(l, rec), nx = hvNext(l, rec, s), pos = rec ? (+l.pos || 0) : 0, done = rec && isDone(l, +l.pct || 0),
+    var s = hvSegs(l, rec), nx = hvNext(l, rec, s), pos = rec ? resumePos(l) : 0, done = rec && isDone(l, +l.pct || 0),
       href = '#v=' + encodeURIComponent(l.id), h, i, d, n, lab;
     if (l.ended) { /* 공개 끝난 강의(범위에 남아 있을 때) = 누를 곳 없이 회색 한 줄 */
       return '<div class="rlc off" data-mo="" data-id="' + esc(l.id) + '" aria-disabled="true"><div class="rtb">' + artHTML(l, rec) + hvBand(s, l, rec) + '</div>' +
@@ -4376,7 +4510,7 @@ window.__lecStart = function () {
       s = hvSegs(l, rec);
       nx = hvNext(l, rec, s);
       if (nx.k === 'none' || nx.k === 'all') {
-        return { l: l, t: null, head: M.nextLab + ' · ' + l.title, btn: rec && (+l.pos || 0) > 0 ? L.fmtDur(+l.pos) + '부터 이어 보기' : '처음부터 보기' };
+        return { l: l, t: null, head: M.nextLab + ' · ' + l.title, btn: rec && resumePos(l) > 0 ? L.fmtDur(resumePos(l)) + '부터 이어 보기' : '처음부터 보기' };
       }
       nm = hvUnit(l) + hvLab(s.sg[nx.i].title);
       return { l: l, t: +s.sg[nx.i].t || 0, head: M.nextLab + ' · ' + nm + ' ' + M.hvPsg, btn: nm + M.hvFrom };
@@ -4648,6 +4782,8 @@ window.__lecStart = function () {
     if (setPv() || typeof L.setHome !== 'function' || (!pre && recMode() !== 'agree')) return;
     tok = S.setTok = (S.setTok || 0) + 1;
     if (sd && sd.one) { sd.n += 1; if (pre) sd.pre = true; } else sd = null;
+    function rel() { if (sd) { var s = sd; sd = null; s.one(); } }   /* 기다리는 묶음에서 한 번만 빠짐(답이 왔을 때 · setVoid 로 버렸을 때) */
+    S.setRel = rel;
     function run() { if (!go) { go = 1; setHomeX(k).then(got, function () { got(null); }); } }
     function got(r) {
       if (fin) return;
@@ -4655,14 +4791,14 @@ window.__lecStart = function () {
       var late = S.view === 'list', mine = k === S.key && tok === S.setTok;
       if (mine) S.set = r && r.ok ? r : null;
       if (mine && S.set) sqFlush(); /* 못 보낸 표시가 이 탭에 남아 있으면 조용히 다시(11-18) */
-      if (sd) sd.one();
+      rel();
       if (mine && late && S.view === 'list' && setGrpHTML()) quietList();
     }
     v2Get(run);
     setTimeout(run, 2500);
   }
-  /* 먼저 부른 세트 답을 버림(집 정보가 동의 전 · 늦게 와도 S.set 을 안 채움 · 기다리는 묶음 수는 got 이 그대로 줄임) */
-  function setVoid() { S.setTok = (S.setTok || 0) + 1; S.set = null; }
+  /* 먼저 부른 세트 답을 버림(집 정보가 동의 전 · 늦게 와도 S.set 을 안 채움) · cdl 다-3: 기다리는 묶음에서도 바로 빠짐(동의 화면이 버린 답을 0.6초 기다리지 않게) */
+  function setVoid() { S.setTok = (S.setTok || 0) + 1; S.set = null; var f = S.setRel; S.setRel = null; if (f) f(); }
   function setFind(id) {
     var a = (S.set && S.set.sets) || [], i;
     for (i = 0; i < a.length; i += 1) { if (a[i] && String(a[i].id) === String(id)) return a[i]; }
@@ -4784,7 +4920,14 @@ window.__lecStart = function () {
     /* P4: «새»는 강의 «새 강의»와 같은 꼬리표(.tag.new) · 종류 글 옆 */
     return '<button class="s1t srow" type="button" data-act="s1open" data-id="' + esc(s.id) + '" aria-label="' + esc(lab.join(' · ')) + '">' +
       '<span class="s1h"><span class="tile"><b>' + KIND_W[k] + '</b>' + (nw ? ' <span class="tag new">새</span>' : '') + '</span>' + (m ? ring(pct, ok) : '') + '</span>' +
-      '<span class="mn"><span class="tt">' + esc(s.title) + '</span>' + (vis ? '<span class="rs' + (rc2 ? ' ' + rc2 : '') + '">' + esc(vis) + '</span>' : '') + '</span></button>';
+      '<span class="mn"><span class="tt">' + esc(glue(s.title)) + '</span>' + (vis ? '<span class="rs' + (rc2 ? ' ' + rc2 : '') + '">' + esc(glue(vis)) + '</span>' : '') + '</span></button>';
+  }
+  /* cdl-17(12-01 · 영상 있는 반 세트 칸 외톨이): «·»는 앞 낱말에 붙이고(U+00A0) 끝의 짧은 수 + 단위(«1» · «6개» · «83%»)는 앞 낱말과 한 덩이 · 보이는 글만(읽어 주는 이름은 그대로)
+     «18~24번» 같은 범위는 붙이지 않음(360 폭 세 칸에서 앞 낱말과 한 덩이면 «~» 뒤에서 끊겨 «24번»이 홀로 내려감) */
+  function glue(t) {
+    t = String(t == null ? '' : t);
+    if (!hvOn()) return t;
+    return t.replace(/ \u00B7/g, '\u00A0\u00B7').replace(/ (\d{1,3}[\uAC00-\uD7A3%]?)$/, '\u00A0$1');
   }
 
   /* 공부 화면 틀 · 거두기 · 목록으로 */
@@ -6743,6 +6886,8 @@ window.__lecStart = function () {
   M.g3Wk = '풀어 보고 계속 봐요';
   M.g3Restart = '처음부터';
   M.g3Stop = '멈춘 곳 ';
+  M.g3GapTo = '부터 마저 보기';   /* cdl-9 덜 본 채 끝난 때의 주 단추(«03번부터 마저 보기») */
+  M.g3Gap = '덜 본 곳부터 마저 보기';
   function showPlayer(l) {
     var pv0 = S.view, hv = hvOn(), ug = null;
     g3Clean();
@@ -7267,7 +7412,7 @@ window.__lecStart = function () {
       '<div class="vid" id="vid"><div class="yt" id="ytbox"></div>' + vp + (vp ? '<span class="g3pb" aria-hidden="true">' + icon('play', 22) + '</span>' : '') +
       '<div class="g3end" id="g3End" role="status" hidden></div></div>' +
       '<div class="card verr" id="verr" hidden><p id="verrT"></p><button class="btn-line" type="button" data-act="list">목록으로</button></div>' +
-      '<div class="band" id="band" role="group" aria-label="지문" hidden></div>' +
+      '<div class="band" id="band" role="group" aria-label="지문" data-act="band" hidden></div>' +   /* cdl-17 띠 전체 = 누를 줄 하나(누르기 → bandPick) */
       '<div class="g3nw" id="g3Nw"><div class="g3nwi" id="g3Nwi"><b id="nowCh"></b><small id="g3Sm"></small></div>' +
       '<div class="g3st" id="g3St"><div class="resume" id="resume" hidden></div>' + (rec ? '<span class="ms" id="mySt"></span>' : '') + '</div>' +
       '<span class="sr" id="g3Sr" role="status"></span></div>' +
@@ -7288,7 +7433,7 @@ window.__lecStart = function () {
   function g3Now(t, ch, i) {
     if (!T || T.g3hold || !$('g3Nwi')) return;
     var b, s, k = '';
-    if (T.g3end) { b = T.lec.title + (g3Fin() ? M.g3All : ''); s = T.lec.book || ''; k = 'fin'; }
+    if (T.g3end) { b = g3Fin() ? '' : T.lec.title; s = T.lec.book || ''; k = 'fin'; }   /* cdl-12 ④ */
     else {
       b = i >= 0 ? M.g3Now + nowName(ch[i]) : T.lec.title;
       if (i >= 0) k = 'now';
@@ -7411,9 +7556,26 @@ window.__lecStart = function () {
     if (T.g3holdT) clearTimeout(T.g3holdT);
     T.g3holdT = setTimeout(function () { if (T !== me) return; T.g3holdT = 0; T.g3hold = false; T.g3nSig = ''; paint(); }, 1600);
   }
-  /* 끝 장면(영상 칸 안): 체크 원 + «끝까지 봤어요» → 940ms 뒤 단추 하나(다음 강의 · 범위 / 없으면 목록으로) · 홈 화면 권유는 영상 칸 밖(아래 칸 끝) */
+  /* cdl-9 덜 본 채 끝: 시각 차례로 본 비율 0.9 미만인 첫 지문의 덜 본 첫 칸(10초) · 목차가 없거나 지문은 다 넘었으면 강의 안 덜 본 첫 칸(«덜 본 곳부터») · 없으면 null */
+  function g3Gap() {
+    var D = T.durL > 0 ? T.durL : (+T.lec.dur || 0), ch = T.lec.chapters || [], b, r, sn, i, k, k1, nm;
+    if (!(D > 0)) return null;
+    b = bitsNow(); r = L.chapterRanges(ch, D); sn = L.chapterSeen(b, ch, D);
+    for (i = 0; i < r.length; i += 1) {
+      if (!(r[i].to > r[i].from) || sn[r[i].i] >= 0.9) continue;
+      k1 = Math.min(Math.ceil(r[i].to / 10), L.bmLen(D));
+      for (k = Math.floor(r[i].from / 10); k < k1; k += 1) {
+        if (b.charAt(k) !== '1') { nm = nowName(ch[r[i].i]); return { t: Math.max(r[i].from, k * 10), lab: nm ? nm + M.g3GapTo : M.g3Gap }; }
+      }
+    }
+    k1 = L.bmLen(D);
+    for (k = 0; k < k1; k += 1) { if (b.charAt(k) !== '1') return { t: k * 10, lab: M.g3Gap }; }
+    return null;
+  }
+  /* 끝 장면(영상 칸 안): 체크 원 + «끝까지 봤어요» → 940ms 뒤 단추 하나(다음 강의 · 범위 / 없으면 목록으로) · 홈 화면 권유는 영상 칸 밖(아래 칸 끝)
+     cdl-9 덜 본 채 끝 = 주 단추 «03번부터 마저 보기» 하나 + 아래 글 단추(다음 강의 › · 범위 · 목록으로) · 표지 그림 없이 */
   function g3EndShow() {
-    var e = $('g3End'), v = $('vid'), nx, btn, h, l2, rs, pw, fin, cv;
+    var e = $('g3End'), v = $('vid'), nx, btn, h, l2, rs, pw, fin, cv, gp;
     if (!e || !T) return;
     nx = endNext();
     T.endNx = nx;
@@ -7421,7 +7583,14 @@ window.__lecStart = function () {
     l2 = nx && !nx.set ? findLec(String(nx.id)) : null;
     g3CvLoad(l2);
     cv = g3CvOk(l2);
-    if (!nx) btn = '<button type="button" class="g3nx" data-act="list">' + esc(M.g3List) + '</button>';
+    gp = T.rec && !g3Fin() ? g3Gap() : null;
+    if (gp) {
+      cv = false;
+      btn = '<button type="button" class="g3nx" data-act="g3gap" data-t="' + esc(String(gp.t)) + '">' + esc(gp.lab) + '</button>' +
+        (!nx ? '<button type="button" class="g3nl" data-act="list">' + esc(M.g3List) + '</button>'
+          : nx.set ? '<button type="button" class="g3nl" data-act="endnext" data-id="' + esc(nx.id) + '">' + esc(nx.lab) + '</button>'
+          : '<button type="button" class="g3nl" data-act="endnext" data-id="' + esc(nx.id) + '" aria-label="' + esc(M.g3Nx + ' ' + ((l2 && l2.title) || nx.lab) + M.g3NxOpen) + '"><span>' + esc(M.g3Nx) + '</span><i aria-hidden="true">›</i></button>');
+    } else if (!nx) btn = '<button type="button" class="g3nx" data-act="list">' + esc(M.g3List) + '</button>';
     else if (nx.set) btn = '<button type="button" class="g3nx" data-act="endnext" data-id="' + esc(nx.id) + '">' + esc(nx.lab) + '</button>';
     else if (cv) btn = '<button type="button" class="g3nx g3nc" data-act="endnext" data-id="' + esc(nx.id) + '" aria-label="' + esc(M.g3Nx + ' ' + l2.title + M.g3NxOpen) + '">' +
       '<span class="g3cv"></span><span>' + esc(M.g3Nx) + '</span><i aria-hidden="true">\u203A</i></button>';
@@ -7450,13 +7619,13 @@ window.__lecStart = function () {
     if (T.g3holdT) { clearTimeout(T.g3holdT); T.g3holdT = 0; }
     T.stSig = '';
     g3StPaint();
-    g3NowSet(T.lec.title + (fin ? M.g3All : ''), T.lec.book || '', false, 'fin');
+    g3NowSet(fin ? '' : T.lec.title, T.lec.book || '', false, 'fin');   /* cdl-12 ④ 다 본 끝 = «… 다 봤어요» 줄 지움(«끝까지 봤어요»와 같은 말) · 교재 줄만 */
     g3PzSync();
     if (S.tab === 'toc') drawToc(false);   /* «보는 중»을 빼고 다 본 지문에 마지막 지문까지(실제로 다 본 강의만) */
   }
   /* 끝 장면이 떠 있는 동안 다시 그리면(표지가 막 도착 · 진도 답) 지난 시간만큼 앞당김 = 움직임이 되풀이되지 않음 */
   function g3EndLate(e, ms) {
-    var q = [['.g3e1', 0], ['.g3ck path', 300], ['.g3nx', 940]], i, x;
+    var q = [['.g3e1', 0], ['.g3ck path', 300], ['.g3nx', 940], ['.g3nl', 940]], i, x;
     for (i = 0; i < q.length; i += 1) { x = e.querySelector(q[i][0]); if (x) x.style.animationDelay = (q[i][1] - ms) + 'ms'; }
   }
   /* 본 조각이 차례로 켜짐: 다 같이 120ms 에 35% → 한 칸씩 240ms 에 100%(칸 사이 60ms · 칸이 많으면 모두 480ms 안) */
@@ -7645,7 +7814,7 @@ window.__lecStart = function () {
     }
     if (!last || hid) return;
     /* 결론안 K(2번 답): 가로 전체 화면이면 멈추지 않고 지나간 지문만 기억 → 세로로 돌아오거나 전체 화면을 나오면 그 판을 한 번(fsCheck) */
-    if (landFull()) { T.fsLast = last; return; }
+    if (landFull()) { T.fsLast = last; if (T.hv) (T.fsAll = T.fsAll || []).push(last); return; }   /* cdl-11 무대: 지나간 판을 모두 모음(세로로 오면 한 판에) */
     if (!atEnd) { try { T.P.pause(); } catch (e) { /* 없음 */ } }
     stopShow(last, atEnd);
   }
@@ -7660,18 +7829,65 @@ window.__lecStart = function () {
     if (!T || T.err) return;
     var lf = landFull();
     if (T.wasLF && !lf && T.fsLast) {
-      var x = T.fsLast, end = false;
-      T.fsLast = null;
+      var x = T.fsLast, end = false, xs = T.hv && T.fsAll ? T.fsAll.slice(-3) : null;   /* cdl-11 셋까지 · 넘으면 가장 최근 셋 */
+      T.fsLast = null; T.fsAll = null;
+      if (xs) xs.sort(function (p, q) { return p.stop - q.stop; });
       try { end = T.P.state() === 0; if (T.P.state() === 1) T.P.pause(); } catch (e) { /* 없음 */ }
-      stopShow(x, end);
+      stopShow(x, end, xs);
     }
     T.wasLF = lf;
   }
-  function stopShow(x, atEnd) {
-    var hv = !!(T && T.hv);
+  /* cdl-11 모은 판 둘 · 셋의 큰 글: 워크북 번호가 모두 지문과 같으면 «02 · 03번 워크북» · 다른 것이 있으면 «워크북 02, 5~6, 3·5번»(워크북 번호 · 숫자만이 아닌 번호가 하나라도 있으면 판 사이는 쉼표) */
+  function g3WbNames(xs) {
+    var a = [], df = false, i, w, k, sp = ' · ';
+    for (i = 0; i < xs.length; i += 1) { if (g3WbName(xs[i])) { a.push(xs[i]); if (L.wbDiff(xs[i].no, xs[i].wb)) df = true; } }
+    if (a.length < 2) return a.length ? g3WbName(a[0]) : '';
+    for (i = 0; i < a.length; i += 1) a[i] = L.noLabel(df ? a[i].wb : a[i].no);
+    for (i = 0, k = true; i < a.length; i += 1) { if (!/번$/.test(a[i])) k = false; }
+    if (k) { for (i = 0; i < a.length; i += 1) a[i] = a[i].replace(/\s*번$/, ''); }
+    for (i = 0; i < a.length; i += 1) { if (df || !/^\d+$/.test(a[i])) sp = ', '; }
+    w = a.join(sp) + (k ? '번' : '');
+    return df ? M.g3Wb + ' ' + w : w + ' ' + M.g3Wb;
+  }
+  /* cdl-11 워크북 판이 떠 있는 동안 화면 켜 둠(Wake Lock · 10분까지 · 없거나 거절되면 조용히 넘어감 · 판이 닫히면 바로 놓음) · 앱에 다른 화면 켜 둠은 없음 */
+  function g3WlOn() {
+    var me = T, k, rq = null;
+    g3WlOff(me);
+    if (!me) return;
+    try { rq = navigator.wakeLock && navigator.wakeLock.request ? navigator.wakeLock.request('screen') : null; } catch (e) { rq = null; }
+    if (!rq || !rq.then) return;
+    k = me.g3wlK;
+    rq.then(function (s) {
+      if (T === me && me.g3wlK === k && me.stopOn) { me.g3wl = s; return; }
+      try { var p = s.release(); if (p && p.then) p.then(null, function () { /* 없음 */ }); } catch (e) { /* 없음 */ }
+    }, function () { /* 없음 */ });
+    me.g3wlT = setTimeout(function () { g3WlOff(me); }, 600000);
+  }
+  /* cdl-11 화면을 숨겼다 돌아옴 = 브라우저가 놓은 화면 켜 둠을 다시 잡음(판이 떠 있고 10분이 안 지났을 때만 · 10분 시계는 그대로) */
+  function g3WlBack() {
+    var me = T, k, rq = null;
+    if (!me || !me.hv || !me.stopOn || me.stopEnd || !me.g3wlT) return;
+    if (me.g3wl && !me.g3wl.released) return;
+    try { rq = navigator.wakeLock && navigator.wakeLock.request ? navigator.wakeLock.request('screen') : null; } catch (e) { rq = null; }
+    if (!rq || !rq.then) return;
+    k = me.g3wlK;
+    rq.then(function (s) {
+      if (T === me && me.g3wlK === k && me.stopOn) { me.g3wl = s; return; }
+      try { var p = s.release(); if (p && p.then) p.then(null, function () { /* 없음 */ }); } catch (e) { /* 없음 */ }
+    }, function () { /* 없음 */ });
+  }
+  function g3WlOff(t) {
+    if (!t) return;
+    t.g3wlK = (t.g3wlK || 0) + 1;
+    if (t.g3wlT) { clearTimeout(t.g3wlT); t.g3wlT = 0; }
+    if (t.g3wl) { try { var p = t.g3wl.release(); if (p && p.then) p.then(null, function () { /* 없음 */ }); } catch (e) { /* 없음 */ } t.g3wl = null; }
+  }
+  function stopShow(x, atEnd, xs) {
+    var hv = !!(T && T.hv), wn;
     if (hv) {
-      T.g3stopTx = L.stopText(x);
-      T.g3stopB = atEnd ? '' : g3WbName(x);
+      wn = !atEnd && xs && xs.length > 1 ? g3WbNames(xs) : '';
+      T.g3stopTx = wn ? wn + ' ' + M.g3Wk : L.stopText(x);   /* 화면 읽기 글도 모은 판이면 «02 · 03번 워크북 풀어 보고 계속 봐요» */
+      T.g3stopB = atEnd ? '' : (wn || g3WbName(x));
       setHTML('g3Sr', atEnd ? '' : esc(T.g3stopTx));
       if (T.g3hold && T.g3nPend && !atEnd) g3NowSet(T.g3nPend.b, T.g3stopTx, T.g3nPend.ok, T.g3nPend.k);   /* 지문 판 깨기가 «지금» 줄을 붙잡는 동안(1.6초) = 굵은 줄 그대로 · 작은 글만 멈춤 글 */
     }   /* 11-27 무대: 판 없음 · 글은 «지금» 줄 · 단추는 «10초 · 속도» 줄 자리(g3PzSync) · 화면 읽기는 옛 판(role=status)처럼 읽어 줌 */
@@ -7685,6 +7901,7 @@ window.__lecStart = function () {
     T.stopOn = true;
     T.stopEnd = !!atEnd;
     T.stopT = Date.now();
+    if (hv && !atEnd) g3WlOn();   /* cdl-11 */
     if (hv) paint();
     showUnderVid(hv ? $('g3Ctl') : $('stopM'));
     /* 검수 B2 M-2: (세로) 전체 화면이면 판이 안 보이므로 전체 화면을 끔(안 되면 조용히 넘어감 · 아이폰 영상 전체 화면은 페이지에서 못 끔)
@@ -7698,7 +7915,7 @@ window.__lecStart = function () {
   function stopHide() {
     var ids = ['stopM', 'stopW'], i, e;
     for (i = 0; i < ids.length; i += 1) { e = $(ids[i]); if (e) { e.hidden = true; e.innerHTML = ''; } }
-    if (T) { T.stopOn = false; T.stopEnd = false; T.g3stopTx = ''; T.g3stopB = ''; }
+    if (T) { T.stopOn = false; T.stopEnd = false; T.g3stopTx = ''; T.g3stopB = ''; g3WlOff(T); }   /* cdl-11 판이 닫히면 화면 켜 둠을 바로 놓음 */
     if (T && T.hv) setHTML('g3Sr', '');
     if (T && T.hv && !T.err) paint();
   }
@@ -7800,7 +8017,7 @@ window.__lecStart = function () {
 
   function startTrack(l) {
     var rec = recMode() === 'agree';
-    var resumeL = rec ? Math.max(0, (+l.pos || 0) - 3) : 0;
+    var resumeL = rec ? Math.max(0, resumePos(l) - 3) : 0;   /* cdl-9 resumePos: 끝까지 봤거나 끝 60초 안에서 멈춘 강의 = 처음부터(다 본 강의를 다시 보다 중간에 멈춘 자리는 그대로 이어서 · 검수 B2 M-1) */
     var wa = S.wantAt, wat = false;   /* 약속 1(11-27): 목록에서 «N초부터»로 열면 그 자리부터(한 번 쓰고 지움) */
     S.wantAt = null;
     if (typeof wa === 'number' && isFinite(wa) && wa >= 0) { resumeL = wa; wat = true; }
@@ -8216,6 +8433,7 @@ window.__lecStart = function () {
       try { sample(); sendBeat(true); } catch (e) { /* 없음 */ }
       if (T.iv) clearInterval(T.iv);
       if (T.g3reT) clearTimeout(T.g3reT);
+      g3WlOff(T);   /* cdl-11 */
       try { T.P.destroy(); } catch (e2) { /* 없음 */ }
       T = null;
       window.__fake = null;
@@ -8397,14 +8615,15 @@ window.__lecStart = function () {
     var st = T && T.hv && !T.err && !T.g3end && !T.stopOn && T.played && S.tab === 'toc' ? g3St() : -1;
     return st === 1 || st === 3;   /* 3 = 재생 중 잠깐 받는 중 */
   }
+  function g3DmBox() { var g = $('pgrid'); return g ? g.parentNode : null; }   /* cdl-8 표시 = 무대 바깥 칸(.wrap · 머리 · 조작 줄 · 탭 · 목차를 다 품음) */
   function g3Wake() {
-    var b = $('tbody'), me = T;
+    var b = g3DmBox(), me = T;
     if (!T || !T.hv) return;
     if (b && b.classList.contains('dm')) b.classList.remove('dm');
     if (T.g3dmT) { clearTimeout(T.g3dmT); T.g3dmT = 0; }
     T.g3dmOn = g3DimCan();
     if (T.g3dmOn) T.g3dmT = setTimeout(function () {
-      var x = $('tbody');
+      var x = g3DmBox();
       if (T !== me) return;
       T.g3dmT = 0;
       if (x && g3DimCan()) x.classList.add('dm');
@@ -8435,6 +8654,17 @@ window.__lecStart = function () {
     box.hidden = false;
     bandPaint();
     if (T.hv) g3StPaint();   /* 상태 칸 % 는 띠가 보이는지에 따름 = 띠를 그린 뒤 다시(열 때 상태 칸이 먼저 그려짐) */
+  }
+  /* cdl-17 무대 지문 띠 = 누를 줄 하나(높이 44): 누른 x 가 든 칸 · 칸 사이(3px)면 가장 가까운 칸 · 칸 단추는 자판 · 화면 읽기로 그대로 누름 */
+  function bandPick(box, x) {
+    var bs = box ? box.children : [], best = null, bd = Infinity, i, r, d;
+    for (i = 0; i < bs.length; i += 1) {
+      if (bs[i].getAttribute('data-act') !== 'seek') continue;
+      r = bs[i].getBoundingClientRect();
+      d = x < r.left ? r.left - x : (x > r.right ? x - r.right : 0);
+      if (d < bd) { bd = d; best = bs[i]; }
+    }
+    return best;
   }
   function bandPaint() {
     var box = $('band');
@@ -8582,6 +8812,7 @@ window.__lecStart = function () {
     var rec = recMode() === 'agree';
     var h = '';
     if (rec) {
+      if (T.hv) h += '<div class="qlist qnew" id="qNew"></div>';   /* cdl-14 답이 막 온 내 질문 = 쓰기 칸 위(첫 화면) */
       /* 결론안 K 질문 칸: 장면 칩(저절로) · 종류 칩 · 글 칸(금 2px · 글자 수는 칸 안 오른쪽 아래) · «선생님만 보기» 스위치 · «올리기» */
       h += '<div class="qf" id="qf"><button type="button" class="scn" id="qScn" data-act="scene"></button>' +
         '<div class="kinds" role="group" aria-label="질문 종류">' +
@@ -8623,7 +8854,7 @@ window.__lecStart = function () {
   }
 
   function whoOf(it) {
-    if (it.teacher) return '선생님';
+    if (it.teacher) return T && T.hv && /\S/.test(String(it.who || '')) ? (/선생님$/.test(it.who) ? it.who : it.who + ' 선생님') : '선생님';   /* cdl-14 무대 = «Joey 선생님» · 이름이 없으면 «선생님» */
     if (it.mine) return '나';
     return it.who || '';
   }
@@ -8637,11 +8868,13 @@ window.__lecStart = function () {
       else { if (!kids[it.parent]) kids[it.parent] = []; kids[it.parent].push(it); }
     }
     tops.reverse(); /* 새 질문이 위 */
-    if (!tops.length) { box.innerHTML = '<div class="empty">아직 남긴 질문이 없어요.</div>'; return; }
+    var nb = $('qNew'), hn = '', h0;   /* cdl-14 답이 막 온(처음 읽는) 내 질문은 쓰기 칸 위 칸으로 */
+    if (!tops.length) { if (nb) nb.innerHTML = ''; box.innerHTML = '<div class="empty">아직 남긴 질문이 없어요.</div>'; return; }
     var rec = recMode() === 'agree';
     var h = '', j, k, ks, qs;
     for (i = 0; i < tops.length; i += 1) {
       it = tops[i];
+      h0 = h.length;
       qs = it.mine ? L.qState(it) : null;
       h += '<article class="q" data-qid="' + esc(it.id) + '"><div class="qh"><span class="who">' + esc(whoOf(it)) + '</span>' +
         '<span class="pill ' + (it.kind === 'tech' ? 'k-t">영상·진도 문제' : 'k-c">내용') + '</span>' +
@@ -8671,7 +8904,9 @@ window.__lecStart = function () {
         }
       }
       h += '</article>';
+      if (nb && it.mine && it.unread && it.answered) { hn += h.slice(h0); h = h.slice(0, h0); }
     }
+    if (nb) nb.innerHTML = hn;
     box.innerHTML = h;
     var rb = $('rBody');
     if (rb && S.q.replyText) rb.value = S.q.replyText;
@@ -8817,6 +9052,7 @@ window.__lecStart = function () {
     SEEN = null;
     S.key = ''; S.name = ''; S.home = null; S.lectures = []; S.consent = null; S.att = null; S.paper = null; S.pdf = null; S.rng = null; hvSync();
     S.al = null; S.alFresh = false; S.nIds = null; S.set = null; S.setDirty = false; S.setMore = false;
+    S.hi = 0;   /* cdl-15 첫날 인사 표시도(다음 학생이 이어받지 않게) */
     spkFresh();
     clearHash();
     showLogin('');
@@ -8853,6 +9089,7 @@ window.__lecStart = function () {
     var el = findAct(e.target);
     if (!el) return;
     var act = el.getAttribute('data-act');
+    if (act === 'band') { el = bandPick(el, e.clientX); if (!el) return; act = 'seek'; }   /* cdl-17 */
     if (act === 'go') S.wantAt = attr(el, 'data-at') != null && isFinite(parseFloat(attr(el, 'data-at'))) ? parseFloat(attr(el, 'data-at')) : null; /* 약속 1: 지문 단추 = 그 지문 시각부터(무대가 읽음) · 다른 링크 = null */
     if (act === 'go') { kpTap(el); mphGrab(el); S.nav = true; S.autoplay = attr(el, 'data-play') ? Date.now() : 0; S.wantTab = attr(el, 'data-tab') === 'qna' ? 'qna' : ''; return; } /* 주소(#v=) 그대로 따라감 · 맨 위 카드 = 열리면 바로 재생(결론안 K 3절) */
     if (act === 'pdf') { /* P1 필기 PDF: 주소(href · target)는 그릴 때 정함 · 여기서는 영상을 멈추고 한 줄만(받기 · 열기는 브라우저가) */
@@ -8881,11 +9118,12 @@ window.__lecStart = function () {
     else if (act === 'mepwa') { pwaSwap($('pwaBtn'), ''); }
     else if (act === 'meal') { pwaSwap($('alHow'), 'al'); }
     else if (act === 'merec') { pwaClose(false, true); goHash('#rec'); } /* <a> 기본 이동은 위에서 막힘 → 주소를 직접 #rec 로(hashchange → 기록 안내 판) · 미리 보기는 기록 없이 바꿔치기(바깥 «닫기» = 뒤로 한 번 · §8-220) · F2: 이름 판 «#me» 기록도 #rec 로 바꿔치기 */
-    else if (act === 'out') { QD = {}; L.lsDel(LS.key); L.lsDel(LS.sess); S.key = '';   /* X3(11-21): 이어 셈 표시도(다음 학생이 이어받지 않게) */ S.home = null; S.att = null; S.paper = null; S.pdf = null; S.rng = null; S.set = null; S.lectures = []; hvSync();   /* 12-01 silk: 로그인 = 그대로 */ spkFresh(); clearHash(); showLogin(''); }
+    else if (act === 'out') { QD = {}; L.lsDel(LS.key); L.lsDel(LS.sess); S.key = '';   /* X3(11-21): 이어 셈 표시도(다음 학생이 이어받지 않게) */ S.home = null; S.att = null; S.paper = null; S.pdf = null; S.rng = null; S.set = null; S.hi = 0; S.lectures = []; hvSync();   /* 12-01 silk: 로그인 = 그대로 */ spkFresh(); clearHash(); showLogin(''); }
     else if (act === 'retry') { loadHome(); }
     else if (act === 'list') { mphBack(); goList(); }
     else if (act === 'absmore') { jumpAbs(); }
     else if (act === 'endnext') { endGo(); }   /* S4 영상 끝 다음 한 걸음 */
+    else if (act === 'g3gap') { if (T && T.P && !T.err) { T.pendSeekL = null; seekL(+attr(el, 'data-t') || 0); } }   /* cdl-9 덜 본 곳으로 옮겨 재생(재생되면 끝 장면은 닫힘) */
     else if (act === 'restart') {
       if (T) { T.g3reOff = true; if (T.g3reT) { clearTimeout(T.g3reT); T.g3reT = 0; } }
       if (T && T.P) { T.pendSeekL = null; T.skipTo = 0; seekL(0); }   /* 처음부터 = 모든 멈춤을 다시 봄(검수 B2 M-1) */
@@ -9110,6 +9348,7 @@ window.__lecStart = function () {
     if (document.visibilityState === 'hidden' && T) { sample(); sendBeat(true); }
     if (document.visibilityState === 'hidden' && W) setHide(); /* S1: 다른 앱으로 가면 말소리 · 녹음을 멈춤(녹음한 것은 남음) */
     if (document.visibilityState === 'visible') alBack(); /* N1: 홈 화면 앱으로 돌아옴 */
+    if (document.visibilityState === 'visible') g3WlBack(); /* cdl-11 워크북 판이 떠 있으면 화면 켜 둠 다시 */
     if (document.visibilityState === 'visible') pendKick(); /* F5(11-21): 밀린 진도 다시(대기분이 있을 때만 · 이번 실행 lec_home 답 뒤) */
     if (document.visibilityState === 'visible') frBack(); /* §8-255: 새 배포(밀린 진도를 보내기 시작했으면 답을 기다렸다가) */
   });
