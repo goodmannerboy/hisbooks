@@ -211,7 +211,7 @@
        class.html?preview=set-<번호> 를 엶 → 바깥이 선생님 세션을 확인한 뒤 이름표를 이 탭 sessionStorage 로 옮기고 원본은 바로 지움(setTakeA)
        (새로 고침 = 이 탭 사본 · «닫기» = 사본 지움 · 탭을 닫으면 브라우저가 지움 · 남은 것은 관리 화면이 열 때 거둠)
      안쪽 서버 = 이 창 메모리(setSrv): class-setup.sql 의 lec_set_home · items · card · test · due · ans 와 lec__set_qs · lec__set_end · lec__set_me 같은 셈
-       (class-mock.js 흉내 서버와 같은 줄 · 시험 판은 서버처럼 이 창에서 무작위로 짬 · 문항 수 test_n 규칙 같음) · ★ 녹음은 해 볼 수 있고 올리지 않음 */
+       (class-mock.js 흉내 서버와 같은 줄 · 시험 판은 서버처럼 이 창에서 무작위로 짬 · 문항 수 test_n 규칙 같음) · 녹음은 해 볼 수 있고 올리지 않음 */
   var SET_ID = /^set-[a-z0-9]{6,40}$/;
   var SET_LS = 'his-class-pv-set:';
   var SET_AGE = 600000;   /* 관리 화면이 적은 뒤 10분 안에 안 가져간 이름표는 버림 */
@@ -309,9 +309,11 @@
     try { w.localStorage.removeItem(setKey(id)); } catch (e1) { /* 없음 */ }
     if (SET_ID.test(str(id))) idbDel(setKey(id));   /* 큰 세트 · 같은 창에서 IndexedDB 로 넘긴 것도 */
   }
-  /* 이름표 → 미리 보기 자료(세트 40개까지 · 칸 글만 · 열쇠 겹침 뺌 · ★ = 고른 열쇠 2개까지 · 없으면 앞 두 문장(서버 lec_set_put 과 같음)) */
+  /* 이름표 → 미리 보기 자료(세트 40개까지 · 칸 글만 · 열쇠 겹침 뺌) ·
+     구문 녹음 문장(pick · §8-252) = 올린 문장 전부 · 스피킹 문장 수(rec_n)를 정했으면 서버와 같은 셈(L.setRk · 진짜 세트 id 는 이름표 sid) ·
+     아직 저장하지 않은 세트는 id 가 없어 미리 보기 id 로 고름(고르는 문장은 저장한 뒤와 다를 수 있고 수는 같음) */
   function setBuild(L, o, id) {
-    var sets = [], a = isObj(o) && isArr(o.sets) ? o.sets : [], t = L.isoDay(), i, j, q, s, it, its, x, f, pk, seen;
+    var sets = [], a = isObj(o) && isArr(o.sets) ? o.sets : [], t = L.isoDay(), i, j, q, s, it, its, x, f, pk, seen, pid;
     for (i = 0; i < a.length && sets.length < 40; i += 1) {
       s = a[i];
       if (!isObj(s) || !has(SET_KD, str(s.kind)) || !isArr(s.items)) continue;
@@ -325,15 +327,9 @@
         its.push(x);
       }
       if (!its.length) continue;
-      pk = [];
-      if (s.kind === 'gu') {
-        for (j = 0; isArr(s.pick) && j < s.pick.length && pk.length < 2; j += 1) {
-          x = str(s.pick[j]);
-          if (has(seen, '#' + x) && pk.indexOf(x) < 0) pk.push(x);
-        }
-        if (!pk.length) { for (j = 0; j < its.length && j < 2; j += 1) pk.push(its[j].k); }
-      }
-      sets.push({ id: 'pv' + (sets.length + 1), kind: s.kind, title: str(s.title) || '제목 없음', n: its.length, items: its, pick: pk,
+      pid = 'pv' + (sets.length + 1);
+      pk = L.setRk(str(s.sid) || pid, s.kind, its, typeof s.rec_n === 'number' && isFinite(s.rec_n) ? s.rec_n : null);
+      sets.push({ id: pid, kind: s.kind, title: str(s.title) || '제목 없음', n: its.length, items: its, pick: pk,
                   test_n: typeof s.test_n === 'number' && isFinite(s.test_n) ? s.test_n : null,
                   on: /^\d{4}-\d{2}-\d{2}$/.test(str(s.on)) ? str(s.on) : t });
     }
@@ -647,14 +643,14 @@
         }
         return json({ ok: true, i: i, r: r, a: q.a, x: str(q.x), pt: str(q.pt), again: false, left: t.n - t.got, end: end(t) });
       },
-      /* ★ 녹음 내기(lec_rec_begin 의 거름 · 내기마다 한 번 · 하루 10번) = 올리지 않고 이 메모리에 «냈어요»만 · 소리는 이 창의 화면이 들고 있다가 버림 */
+      /* 녹음 내기(lec_rec_begin 의 거름 · 내기마다 한 번 · 하루 400번) = 올리지 않고 이 메모리에 «냈어요»만 · 소리는 이 창의 화면이 들고 있다가 버림 */
       rec: function (id, k, size, ms) {
         var s = find(id), d = day();
         if (!s || s.kind !== 'gu') return { ok: false, err: 'none' };
         if (s.pick.indexOf(str(k)) < 0) return { ok: false, err: 'pick' };
         if (!(size >= 1 && size <= 1048576) || !(ms >= 0 && ms <= 46000)) return { ok: false, err: 'size' };
         if (RN.day !== d) { RN.day = d; RN.n = 0; }
-        if (RN.n >= 10) return { ok: false, err: 'limit' };
+        if (RN.n >= 400) return { ok: false, err: 'limit' };
         RN.n += 1;
         if (!has(RC, s.id)) RC[s.id] = {};
         RC[s.id][str(k)] = { at: nowIso(), day: d };
@@ -907,7 +903,7 @@
         fr = d.createElement('iframe');
         fr.className = 'pvf';
         fr.title = '학생 화면 미리 보기';
-        /* 세트: 마이크 허용(★ 녹음을 해 보게 · 올리지 않음) · 첫 화면 = 목록(학생 화면이 그 세트를 바로 엶) */
+        /* 세트: 마이크 허용(녹음을 해 보게 · 올리지 않음) · 첫 화면 = 목록(학생 화면이 그 세트를 바로 엶) */
         fr.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write' + (isSet ? '; microphone' : ''));
         fr.setAttribute('allowfullscreen', '');
         fr.src = 'class.html?preview=' + encodeURIComponent(id) + '&in=1' + (demo ? '&demo=1' : '') +
@@ -965,7 +961,7 @@
     A.setHome = function () { return ok(null); };
     A.setItems = no; A.setCard = no; A.setTest = no; A.setDue = no; A.setAns = no;
     A.recBegin = no; A.recDone = no; A.recPut = no; A.recSend = no;
-    /* 세트 미리 보기(§8-249): 세트 함수만 이 창 메모리 서버로(외우기 · 따라 말하기 · 시험 · 쌓인 오답 · ★ 녹음 «냈어요») · 서버 · Storage 로는 하나도 안 감 */
+    /* 세트 미리 보기(§8-249): 세트 함수만 이 창 메모리 서버로(외우기 · 따라 말하기 · 시험 · 쌓인 오답 · 녹음 «냈어요») · 서버 · Storage 로는 하나도 안 감 */
     var SV = P.set && isArr(P.sets) ? setSrv(L0, P.sets) : null;
     if (SV) {
       A.setHome = function () { return ok(SV.home()); };
@@ -1005,7 +1001,7 @@
       }
     } catch (e2) { /* 없음 */ }
     try { if (w.PushManager && w.PushManager.prototype) w.PushManager.prototype.subscribe = function () { return Promise.reject(new Error('preview')); }; } catch (e3) { /* 없음 */ }
-    /* 마이크도 켜지 않음(S1 녹음 · class.html 의 __lecPvIn 막음과 두 겹) · 세트 미리 보기는 ★ 녹음을 해 볼 수 있게 켬(소리는 이 창 메모리에만 · 올리지 않음) */
+    /* 마이크도 켜지 않음(S1 녹음 · class.html 의 __lecPvIn 막음과 두 겹) · 세트 미리 보기는 녹음을 해 볼 수 있게 켬(소리는 이 창 메모리에만 · 올리지 않음) */
     try {
       if (!SV && w.navigator && w.navigator.mediaDevices) {
         w.navigator.mediaDevices.getUserMedia = function () {

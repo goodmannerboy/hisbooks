@@ -3406,14 +3406,18 @@
 
   /* ======================================================= S1 (11-17) 단어 · 구문 · 문법
      class-setup.sql S1 절(lec_set · lec_set_prog · lec_set_try · lec_set_rec)과 같은 규칙 · 둘이 다르면 SQL 이 기준.
-     S1-b(11-17 원장님 «동의서 필요없어»): 세트 동의 · 녹음 동의 · 학교급 없음 → 히즈클래스 기록 동의만 보고 세트가 바로 열리고 ★ 녹음도 바로 ·
+     S1-b(11-17 원장님 «동의서 필요없어»): 세트 동의 · 녹음 동의 · 학교급 없음 → 히즈클래스 기록 동의만 보고 세트가 바로 열리고 녹음도 바로 ·
        옛 화면이 읽던 lec_set_home 의 agree · rec.ok 와 lec_set_items 의 rec.ok 는 늘 true(서버와 같음) · lec_rec_ok · lec_consent.sv 흉내 없음
      판정(맞춤 글 · 채점 · 카드 · 열쇠 · 문항 짜기)은 class-api.js 순수 함수(L().setNorm …)를 그대로 씀.
      ?noset=1 또는 LecMock.noSet(true) = S1 함수가 없는 서버(?oldsql=1 도 같음 · 위 checkArgs 의 한 줄이 404 PGRST202 로)
      녹음 저장 곳(Storage 버킷 lec-rec) 흉내: LecMock.recPut(path, size, mime) · staff.recUrl(path) · staff.recDel(paths) ·
        LecMock.recFail(true) = 버킷이 없는 서버 · 파일은 d.recobj · 소리는 LecMock.tone(path)(8 kHz · 16비트 · 1.2초 WAV)
+     구문 녹음(§8-252): 녹음할 문장 = 올린 문장 전부 · 스피킹 문장 수(set.rec_n)를 정했으면 md5(세트 id|열쇠)가 작은 것부터 그 수(sRk = SQL lec__set_rk) ·
+       예전 ★(set.pick)은 안 읽음(새로 저장하면 []) · 하루 400개 · 녹음 줄은 문장마다(lec_set_recs_staff)
+       ?recn=N(처음 한 번) 또는 LecMock.recN(N | null, 세트 id) = 시연 구문 세트(id 를 주면 그 세트)의 스피킹 문장 수를 정하고 {id, rec_n, pick} 을 돌려줌
+       (시연 구문 세트는 하나뿐이라 처음은 비움 = 전부 · 새 세트 · 세트 수 · 차례 · 제목 · 날짜는 그대로)
      시연 자료(s1Ensure · 저장소에 한 번만 · d.s1 표시 · 반 c-g1a 고1 A반 · 지어낸 글):
-       단어 «고1 11월 모의 18~24번» 42개(그제) · 구문 «11월 주요 구문» 8문장 ★ k1 k2(어제) · 문법 «분사 · 수일치 드릴» 12문항(어제)
+       단어 «고1 11월 모의 18~24번» 42개(그제) · 구문 «11월 주요 구문» 8문장(어제 · 스피킹 문장 수 비움 = 전부) · 문법 «분사 · 수일치 드릴» 12문항(어제)
        이바다 = 단어 tn 2 f1 74 kn 35 · 어제 쌓인 오답 4 · 구문 말하기 5 · k1 낸 것(안 들음) · k2 다시(끊어 읽기) ·
                 문법 tn 1 f1 83 last_sc 10(쌓인 오답 2)
        최새봄 = 단어 통과(tn 1 f1 93 kn 40 · 쌓인 오답 2) · 구문 k1 좋아요 · k2 낸 것(안 들음)
@@ -3421,6 +3425,8 @@
   var NOSET = false;
   try { NOSET = /[?&]noset=1(&|$)/.test(w.location.search); } catch (e) { NOSET = false; }
   var RECFAIL = false;
+  var RECN = null;   /* ?recn=N(§8-252 · 시연 구문 세트의 스피킹 문장 수 · 처음 한 번) */
+  try { RECN = +((/[?&]recn=([0-9]{1,5})(&|$)/.exec(w.location.search) || [])[1]) || null; } catch (e) { RECN = null; }
   var S_LIM = { voc: 300, gu: 0, gram: 50 };   /* 구문 0 = 문장 수 한도 없음(11-23 · SQL lec_set_put 과 같음 · 글은 1MB 까지) */
   var R_TYPES = ['audio/webm', 'audio/mp4', 'audio/ogg'];
   var S1ID = {
@@ -3510,22 +3516,70 @@
   function sTries(d, sid, setId) {
     return d.stry.filter(function (t) { return t.sid === sid && t.set_id === setId; });
   }
-  /* 최신 낸 줄(done · gone · done_at 내림차순 · null 뒤) */
-  function rLatest(d, sid, setId, k) {
-    var best = null, i, r, a, b;
+  /* 한 학생 · 한 세트의 문장마다 최신 낸 줄(done · gone · done_at 내림차순 · null 뒤 · 녹음 줄을 한 번만 훑음 · §8-252) */
+  function rLatestMap(d, sid, setId) {
+    var o = {}, i, r, a, b;
     for (i = 0; i < d.srec.length; i += 1) {
       r = d.srec[i];
-      if (r.sid !== sid || r.set_id !== setId || r.k !== k || (r.st !== 'done' && r.st !== 'gone')) continue;
-      if (!best) { best = r; continue; }
+      if (r.sid !== sid || r.set_id !== setId || (r.st !== 'done' && r.st !== 'gone')) continue;
+      if (!has(o, r.k)) { o[r.k] = r; continue; }
       a = r.done_at == null ? -Infinity : tms(r.done_at);
-      b = best.done_at == null ? -Infinity : tms(best.done_at);
-      if (a > b) best = r;
+      b = o[r.k].done_at == null ? -Infinity : tms(o[r.k].done_at);
+      if (a > b) o[r.k] = r;
     }
-    return best;
+    return o;
+  }
+  /* SQL md5(글) · class-api.js md5 와 따로 씀(옛 화면 + 새 서버 시험에서도 돌고 · 두 셈이 같은지 견주게 · _check/class_rec_test.js) */
+  var RK_T = 'd76aa478e8c7b756242070dbc1bdceeef57c0faf4787c62aa8304613fd469501698098d88b44f7afffff5bb1895cd7be6b901122fd987193a679438e49b40821' +
+             'f61e2562c040b340265e5a51e9b6c7aad62f105d02441453d8a1e681e7d3fbc821e1cde6c33707d6f4d50d87455a14eda9e3e905fcefa3f8676f02d98d2a4c8a' +
+             'fffa39428771f6816d9d6122fde5380ca4beea444bdecfa9f6bb4b60bebfbc70289b7ec6eaa127fad4ef308504881d05d9d4d039e6db99e51fa27cf8c4ac5665' +
+             'f4292244432aff97ab9423a7fc93a039655b59c38f0ccc92ffeff47d85845dd16fa87e4ffe2ce6e0a30143144e0811a1f7537e82bd3af2352ad7d2bbeb86d391';
+  var RK_S = [[7, 12, 17, 22], [5, 9, 14, 20], [4, 11, 16, 23], [6, 10, 15, 21]];
+  function rkMd5(t) {
+    var s = unescape(encodeURIComponent(str(t))), b = [], h = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476], i, j, rd, q, w4, f, x, A, B, C, D, o = '';
+    for (i = 0; i < s.length; i += 1) b.push(s.charCodeAt(i));
+    b.push(128);
+    while (b.length % 64 !== 56) b.push(0);
+    for (i = 0; i < 8; i += 1) b.push(i < 4 ? ((s.length * 8) >>> (8 * i)) & 255 : 0);
+    for (j = 0; j < b.length; j += 64) {
+      A = h[0]; B = h[1]; C = h[2]; D = h[3];
+      for (i = 0; i < 64; i += 1) {
+        rd = Math.floor(i / 16);
+        if (rd === 0) { f = (B & C) | (~B & D); q = i; }
+        else if (rd === 1) { f = (B & D) | (C & ~D); q = (i * 5 + 1) % 16; }
+        else if (rd === 2) { f = B ^ C ^ D; q = (i * 3 + 5) % 16; }
+        else { f = C ^ (B | ~D); q = (i * 7) % 16; }
+        w4 = b[j + q * 4] + b[j + q * 4 + 1] * 256 + b[j + q * 4 + 2] * 65536 + b[j + q * 4 + 3] * 16777216;
+        x = (A + (f >>> 0) + w4 + parseInt(RK_T.substr(i * 8, 8), 16)) % 4294967296;
+        q = RK_S[rd][i % 4];
+        A = D; D = C; C = B;
+        B = (B + (((x << q) | (x >>> (32 - q))) >>> 0)) % 4294967296;
+      }
+      h = [(h[0] + A) % 4294967296, (h[1] + B) % 4294967296, (h[2] + C) % 4294967296, (h[3] + D) % 4294967296];
+    }
+    for (i = 0; i < 4; i += 1) { for (j = 0; j < 4; j += 1) { x = (h[i] >>> (8 * j)) & 255; o += (x < 16 ? '0' : '') + x.toString(16); } }
+    return o;
+  }
+  /* lec__set_rk(§8-252): 녹음할 문장 열쇠(문항 차례) · 구문이 아니면 [] · rec_n 이 비었거나 문장 수 이상이면 전부 ·
+     아니면 md5(세트 id|열쇠)(같으면 열쇠 글자 · 차례)가 작은 것부터 rec_n 개 */
+  function sRk(s) {
+    var a = [], i, k, n = s.rec_n == null ? 0 : s.rec_n;
+    if (s.kind !== 'gu' || !isArr(s.items)) return a;
+    for (i = 0; i < s.items.length; i += 1) {
+      k = isObj(s.items[i]) && s.items[i].k != null ? str(s.items[i].k) : '';
+      if (/^k[0-9]+$/.test(k)) a.push({ k: k, o: i });
+    }
+    if (n >= 1) {
+      for (i = 0; i < a.length; i += 1) a[i].h = rkMd5(s.id + '|' + a[i].k);
+      a.sort(function (x, y) { return cmpC(x.h, y.h) || cmpC(x.k, y.k) || x.o - y.o; });
+      a = a.slice(0, n);
+      a.sort(function (x, y) { return x.o - y.o; });
+    }
+    return a.map(function (x) { return x.k; });
   }
   /* lec__set_me */
   function sMe(d, s, sid, day) {
-    var X = L(), p = sProg(d, sid, s.id), keys = sKeys(s), seen = 0, known = 0, said = 0, spk = 0, due = 0, open = -1, vday = 0, i, c, t, tr, test, recs, r;
+    var X = L(), p = sProg(d, sid, s.id), keys = sKeys(s), seen = 0, known = 0, said = 0, spk = 0, due = 0, open = -1, vday = 0, i, c, t, tr, test, recs, r, rk, lm;
     for (i = 0; i < keys.length; i += 1) {
       c = sCard(p, keys[i]);
       if (!isObj(c)) continue;
@@ -3550,10 +3604,10 @@
       return { due: due, test: test, tn: p ? p.tn : 0, best: p ? p.best : 0, f1: p ? p.f1 : null, last_sc: p ? p.last_sc : null,
                next: p && p.pass_at != null ? 'pass' : (open < 0 && vday > 0 ? 'tomorrow' : 'now'), got: Math.max(open, 0) };
     }
-    recs = [];
-    for (i = 0; i < s.pick.length; i += 1) {
-      r = rLatest(d, sid, s.id, s.pick[i]);
-      recs.push({ k: s.pick[i], st: !r ? '' : (r.mark === 'again' ? 'again' : (r.mark === 'ok' ? 'ok' : 'sent')),
+    recs = []; rk = sRk(s); lm = rLatestMap(d, sid, s.id);
+    for (i = 0; i < rk.length; i += 1) {
+      r = has(lm, rk[i]) ? lm[rk[i]] : null;
+      recs.push({ k: rk[i], st: !r ? '' : (r.mark === 'again' ? 'again' : (r.mark === 'ok' ? 'ok' : 'sent')),
                   why: r ? r.why : 0, at: r ? r.done_at : null });
     }
     /* spk = 말해서 확인한 문장 수(카드 v 1 · 구문 ② 음성 인식 통과) */
@@ -3721,7 +3775,7 @@
       s = list[i];
       /* 시험 문항 수(test_n · 11-18)를 정한 단어 · 문법 세트만 test_n(한 번에 낼 수) · 통과 수도 그 수로(구문 test_n 은 11-23 부터 종이 시험지 몫 · 학생 목록에 안 감) */
       tq = (s.kind === 'voc' || s.kind === 'gram') ? L().setTq(s.n, s.test_n) : null;
-      o = { id: s.id, kind: s.kind, title: s.title, n: s.n, need: L().setNeed(tq !== null ? tq : s.n), on: s.posted_on, pick: s.pick.length,
+      o = { id: s.id, kind: s.kind, title: s.title, n: s.n, need: L().setNeed(tq !== null ? tq : s.n), on: s.posted_on, pick: sRk(s).length,
             me: sMe(d, s, sid, day) };
       if (tq !== null) o.test_n = tq;
       sets.push(o);
@@ -3762,7 +3816,7 @@
       return { ok: true, id: s.id, kind: s.kind, title: s.title, n: s.n, items: items, cards: p ? p.cards : {} };
     }
     me = sMe(d, s, k.sid, today());
-    return { ok: true, id: s.id, kind: s.kind, title: s.title, n: s.n, items: items, pick: s.pick, cards: p ? p.cards : {},
+    return { ok: true, id: s.id, kind: s.kind, title: s.title, n: s.n, items: items, pick: sRk(s), cards: p ? p.cards : {},
              recs: me.recs, rec: { ok: true } };
   }
 
@@ -3949,13 +4003,13 @@
     k = st.k;
     s = sFind(d, a.p_set);
     if (!s || s.kind !== 'gu' || !sOpen(s, k.cls)) return { ok: false, err: 'none' };
-    if (a.p_k == null || s.pick.indexOf(a.p_k) < 0) return { ok: false, err: 'pick' };
+    if (a.p_k == null || sRk(s).indexOf(a.p_k) < 0) return { ok: false, err: 'pick' };   /* 고른 문장이 아님(지운 문장 포함 · §8-252) */
     if (a.p_mime == null || R_TYPES.indexOf(a.p_mime) < 0) return { ok: false, err: 'mime' };
     if (a.p_bytes == null || a.p_bytes < 1 || a.p_bytes > 1048576 || a.p_ms == null || a.p_ms < 0 || a.p_ms > 46000) {
       return { ok: false, err: 'size' };
     }
     n = d.srec.filter(function (x) { return x.sid === k.sid && tms(x.at) >= mid; }).length;
-    if (n >= 10) return { ok: false, err: 'limit' };
+    if (n >= 400) return { ok: false, err: 'limit' };
     /* 같은 문장을 다시 보내면(올리기 실패 뒤 다시 보내기) 앞 올리기 표는 지울 것(old) · 다음 정리에서 파일까지 지움 */
     for (i = 0; i < d.srec.length; i += 1) {
       if (d.srec[i].sid === k.sid && d.srec[i].set_id === s.id && d.srec[i].k === a.p_k && d.srec[i].st === 'wait') d.srec[i].st = 'old';
@@ -3999,7 +4053,7 @@
 
   function sSetOut(s, withItems) {
     var o = { id: s.id, kind: s.kind, title: s.title, class_ids: s.class_ids, posted_on: s.posted_on, hidden: s.hidden, n: s.n,
-              need: L().setNeed(s.n), pick: s.pick, test_n: s.test_n == null ? null : s.test_n };
+              need: L().setNeed(s.n), pick: sRk(s), test_n: s.test_n == null ? null : s.test_n, rec_n: s.rec_n == null ? null : s.rec_n };
     if (withItems === 'all') o.items = s.items;
     else if (withItems === 'gu') o.items = s.kind === 'gu' ? s.items : null;
     return o;
@@ -4010,12 +4064,12 @@
   function lec_set_list_staff(d) {
     sGone(); sTabs(d);
     if (!sAdmin()) return { ok: false, err: 'forbidden' };
-    var items = [], list = d.set.slice().sort(sOrd), i, s, o, did, open, recs, pass = 0, fail = 0, j, p, t, r, un, all = 0, seen;
-    function unheard(set) {
+    var items = [], list = d.set.slice().sort(sOrd), i, s, o, did, open, recs, pass = 0, fail = 0, j, p, t, r, un, all = 0, seen, rk;
+    function unheard(set, ks) {
       var latest = {}, keys = [], n = 0, x, q, kk;
       for (q = 0; q < d.srec.length; q += 1) {
         x = d.srec[q];
-        if (x.set_id !== set.id || x.st !== 'done' || x.sid === '' || set.pick.indexOf(x.k) < 0) continue;
+        if (x.set_id !== set.id || x.st !== 'done' || x.sid === '' || !has(ks, x.k)) continue;
         kk = x.sid + '\u0000' + x.k;
         if (!has(latest, kk)) { latest[kk] = x; keys.push(kk); continue; }
         if ((x.done_at == null ? -Infinity : tms(x.done_at)) > (latest[kk].done_at == null ? -Infinity : tms(latest[kk].done_at))) latest[kk] = x;
@@ -4025,7 +4079,8 @@
     }
     for (i = 0; i < list.length; i += 1) {
       s = list[i];
-      did = {}; open = {}; recs = {}; pass = 0; fail = 0;
+      did = {}; open = {}; recs = {}; pass = 0; fail = 0; rk = {};
+      sRk(s).forEach(function (x) { rk[x] = 1; });
       for (j = 0; j < d.sprog.length; j += 1) {
         p = d.sprog[j];
         if (p.set_id !== s.id) continue;
@@ -4045,9 +4100,9 @@
         r = d.srec[j];
         if (r.set_id !== s.id || (r.st !== 'done' && r.st !== 'gone') || r.sid === '') continue;
         did[r.sid] = 1;
-        recs[r.sid] = 1;
+        if (has(rk, r.k)) recs[r.sid] = 1;   /* 낸 학생도 고른 문장만(§8-252) */
       }
-      un = unheard(s);
+      un = unheard(s, rk);
       all += un;
       o = sSetOut(s, null);
       o.made_by = s.made_by; o.created_at = s.created_at; o.updated_at = s.updated_at;
@@ -4147,10 +4202,10 @@
     sGone(); sTabs(d);
     if (!sAdmin()) return { ok: false, err: 'forbidden' };
     var X = L(), s = null, title = sp(a.p_title == null ? '' : a.p_title), raw, cls = [], i, c, items = a.p_items, n, chk, keyed,
-        pick = [], pk, on, now = sNow(), id, hi;
+        on, now = sNow(), id, hi;
     raw = c2ArrArg(a.p_cls, 'text', 'p_cls');
     on = c2DateArg(a.p_on, 'p_on');
-    pk = c2ArrArg(a.p_pick, 'int', 'p_pick');
+    c2ArrArg(a.p_pick, 'int', 'p_pick');   /* ★(옛 화면)은 받는 꼴만 보고 안 씀(§8-252 · pick 칸은 늘 []) */
     if (a.p_id != null) {
       s = sFind(d, a.p_id);
       if (!s) return { ok: false, err: 'none' };
@@ -4175,27 +4230,18 @@
     hi = s ? (s.k_hi != null ? +s.k_hi : sKhi(d, s.id, s.items)) : 0;
     keyed = X.setKeys(s ? s.items : [], chk.items, a.p_kind, hi);
     hi = Math.max(hi, sKhi(null, null, keyed));
-    if (a.p_kind === 'gu') {
-      if (pk == null || !pk.length) {
-        for (i = 0; i < Math.min(n, 2); i += 1) pick.push(keyed[i].k);
-      } else {
-        if (pk.length > 2 || pk.indexOf(null) >= 0) return { ok: false, err: 'pick' };
-        for (i = 0; i < pk.length; i += 1) {
-          if (pk[i] < 0 || pk[i] >= n || pk.indexOf(pk[i]) !== i) return { ok: false, err: 'pick' };
-        }
-        for (i = 0; i < pk.length; i += 1) pick.push(keyed[pk[i]].k);
-      }
-    }
+    /* 고칠 때 스피킹 문장 수(rec_n) · 시험 문항 수(test_n)는 그대로 · 새 세트는 둘 다 비움 */
     if (!s) {
       id = X.uuid();
-      d.set.push({ id: id, kind: a.p_kind, title: title, class_ids: cls, posted_on: on == null ? today() : on, hidden: false,
-                   items: keyed, n: n, pick: pick, test_n: null, made_by: 'Benjamin', created_at: now, updated_at: now, k_hi: hi });
+      s = { id: id, kind: a.p_kind, title: title, class_ids: cls, posted_on: on == null ? today() : on, hidden: false,
+            items: keyed, n: n, pick: [], test_n: null, rec_n: null, made_by: 'Benjamin', created_at: now, updated_at: now, k_hi: hi };
+      d.set.push(s);
     } else {
       id = s.id;
-      s.title = title; s.class_ids = cls; s.posted_on = on == null ? s.posted_on : on; s.items = keyed; s.n = n; s.pick = pick;
+      s.title = title; s.class_ids = cls; s.posted_on = on == null ? s.posted_on : on; s.items = keyed; s.n = n; s.pick = [];
       s.updated_at = now; s.k_hi = hi;
     }
-    return { ok: true, id: id, n: n, pick: pick, items: keyed };
+    return { ok: true, id: id, n: n, pick: sRk(s), items: keyed };
   }
 
   function lec_set_hide(d, a) {
@@ -4223,6 +4269,20 @@
     return { ok: true, test_n: s.test_n };
   }
 
+  /* 스피킹 문장 수(rec_n · §8-252 · 구문만 · null · 0 = 전부 · 문장 수 이상도 받아 둠 = 전부와 같음) · SQL lec_set_recn 과 같음 */
+  function lec_set_recn(d, a) {
+    sGone(); sTabs(d);
+    if (!sAdmin()) return { ok: false, err: 'forbidden' };
+    var s, n = a.p_n;
+    if (n != null && (n < 0 || n > 99999)) return { ok: false, err: 'input' };
+    s = sFind(d, a.p_set);
+    if (!s) return { ok: false, err: 'none' };
+    if (s.kind !== 'gu') return { ok: false, err: 'input' };
+    s.rec_n = n ? n : null;
+    s.updated_at = sNow();
+    return { ok: true, rec_n: s.rec_n };
+  }
+
   function lec_set_del(d, a) {
     sGone(); sTabs(d);
     if (!sAdmin()) return { ok: false, err: 'forbidden' };
@@ -4238,11 +4298,42 @@
     return { ok: true, recs: n };
   }
 
+  /* 학생 이름 = 가장 최근에 쓴 열쇠의 이름(없으면 sid 의 | 뒤) */
+  function sName(d, sid) {
+    var nm = null, best = -Infinity, j;
+    for (j = 0; j < d.key.length; j += 1) {
+      if (d.key[j].sid === sid && (nm === null || tms(d.key[j].last_at) > best)) { nm = d.key[j].sname; best = tms(d.key[j].last_at); }
+    }
+    return nm == null ? (sid.indexOf('|') >= 0 ? sid.slice(sid.indexOf('|') + 1) : sid) : nm;
+  }
+  /* 녹음이 있는 고른 문장(§8-252): [{k, no 세트 안 문장 번호(1부터), n 낸 학생 수, un 안 들은 수}] */
+  function sRkRows(d, s, rk) {
+    var by = {}, out = [], i, x, kk, no = {};
+    for (i = 0; i < s.items.length; i += 1) { if (!has(no, str(s.items[i].k))) no[str(s.items[i].k)] = i + 1; }
+    for (i = 0; i < rk.length; i += 1) by[rk[i]] = { sid: {}, last: {} };
+    for (i = 0; i < d.srec.length; i += 1) {
+      x = d.srec[i];
+      if (x.set_id !== s.id || x.sid === '' || (x.st !== 'done' && x.st !== 'gone') || !has(by, x.k)) continue;
+      by[x.k].sid[x.sid] = 1;
+      if (x.st !== 'done') continue;
+      kk = by[x.k].last;
+      if (!has(kk, x.sid) || (x.done_at == null ? -Infinity : tms(x.done_at)) > (kk[x.sid].done_at == null ? -Infinity : tms(kk[x.sid].done_at))) kk[x.sid] = x;
+    }
+    for (i = 0; i < rk.length; i += 1) {
+      x = by[rk[i]];
+      if (!Object.keys(x.sid).length) continue;
+      out.push({ k: rk[i], no: no[rk[i]], n: Object.keys(x.sid).length,
+                 un: Object.keys(x.last).filter(function (q) { return x.last[q].mark === ''; }).length });
+    }
+    return out;
+  }
+
   function lec_set_staff(d, a) {
     sGone(); sTabs(d);
     if (!sAdmin()) return { ok: false, err: 'forbidden' };
-    var s = sFind(d, a.p_set), day = today(), sids = [], rows = [], often = [], i, j, sid, me, last, nm, kk, best, x, rs, r, cnt, p;
+    var s = sFind(d, a.p_set), day = today(), sids = [], rows = [], often = [], i, j, sid, me, last, nm, kk, x, r, cnt, p, rk, lm, rc;
     if (!s) return { ok: false, err: 'none' };
+    rk = sRk(s);
     function add(v) { if (sids.indexOf(v) < 0) sids.push(v); }
     for (i = 0; i < d.sprog.length; i += 1) { if (d.sprog[i].set_id === s.id) add(d.sprog[i].sid); }
     for (i = 0; i < d.stry.length; i += 1) { if (d.stry[i].set_id === s.id) add(d.stry[i].sid); }
@@ -4250,11 +4341,7 @@
     sids.sort(cmpC);
     for (i = 0; i < sids.length; i += 1) {
       sid = sids[i];
-      nm = null; best = -Infinity;
-      for (j = 0; j < d.key.length; j += 1) {
-        if (d.key[j].sid === sid && (nm === null || tms(d.key[j].last_at) > best)) { nm = d.key[j].sname; best = tms(d.key[j].last_at); }
-      }
-      if (nm == null) nm = sid.indexOf('|') >= 0 ? sid.slice(sid.indexOf('|') + 1) : sid;
+      nm = sName(d, sid);
       last = -Infinity;
       p = sProg(d, sid, s.id);
       if (p) last = Math.max(last, tms(p.last_at));
@@ -4262,16 +4349,19 @@
       for (j = 0; j < d.srec.length; j += 1) { if (d.srec[j].set_id === s.id && d.srec[j].sid === sid) last = Math.max(last, tms(d.srec[j].at)); }
       me = sMe(d, s, sid, day);
       if (s.kind === 'gu') {
-        rs = [];
-        for (j = 0; j < s.pick.length; j += 1) {
-          r = rLatest(d, sid, s.id, s.pick[j]);
-          if (!r) continue;
-          /* 지운 녹음 · 30일 지난 녹음은 들을 길(path) 없음 */
-          rs.push({ id: r.id, k: r.k, path: r.st === 'gone' || (r.done_at != null && tms(r.done_at) < nowMs() - 30 * DAY) ? '' : r.path,
-                    mime: r.mime, ms: r.ms, at: r.done_at, st: r.st,
-                    mark: r.mark, why: r.why, heard_at: r.heard_at });
+        /* §8-252: 녹음 줄 대신 수만(x 낸 문장 · y 안 들음 · z 다시 · w 좋아요 · 고른 문장만) · 녹음 줄은 문장마다 lec_set_recs_staff */
+        rc = { x: 0, y: 0, z: 0, w: 0 };
+        lm = rLatestMap(d, sid, s.id);
+        for (j = 0; j < rk.length; j += 1) {
+          if (!has(lm, rk[j])) continue;
+          r = lm[rk[j]];
+          rc.x += 1;
+          if (r.st === 'done' && r.mark === '') rc.y += 1;
+          if (r.mark === 'again') rc.z += 1;
+          if (r.mark === 'ok') rc.w += 1;
         }
-        me.recs = rs;
+        delete me.recs;
+        me.rc = rc;
       }
       x = { sid: sid, sname: nm, last: isFinite(last) ? pgts(last) : null };
       x[s.kind] = me;
@@ -4292,7 +4382,33 @@
       x = x.slice(0, 5);
       for (i = 0; i < x.length; i += 1) { if (x[i].n > 0) often.push({ k: x[i].k, w: x[i].w, n: x[i].n }); }
     }
-    return { ok: true, today: day, set: sSetOut(s, 'gu'), rows: rows, often: often };
+    return { ok: true, today: day, set: sSetOut(s, 'gu'), rows: rows, often: often, rk: s.kind === 'gu' ? sRkRows(d, s, rk) : [] };
+  }
+
+  /* 구문 세트 한 문장의 녹음(§8-252 · 듣기 서랍이 문장마다 부름): 학생마다 가장 새 냄 하나(sid 차례) ·
+     지운 녹음 · 30일 지난 녹음은 들을 길(path) 없음 · 고른 문장이 아니면 'pick' · no = 세트 안 문장 번호 · SQL lec_set_recs_staff 와 같음 */
+  function lec_set_recs_staff(d, a) {
+    sGone(); sTabs(d);
+    if (!sAdmin()) return { ok: false, err: 'forbidden' };
+    var s = sFind(d, a.p_set), no = 0, by = {}, rows = [], i, r, x, y;
+    if (!s) return { ok: false, err: 'none' };
+    if (a.p_k == null || sRk(s).indexOf(a.p_k) < 0) return { ok: false, err: 'pick' };
+    for (i = 0; i < s.items.length && !no; i += 1) { if (str(s.items[i].k) === a.p_k) no = i + 1; }
+    for (i = 0; i < d.srec.length; i += 1) {
+      r = d.srec[i];
+      if (r.set_id !== s.id || r.k !== a.p_k || r.sid === '' || (r.st !== 'done' && r.st !== 'gone')) continue;
+      if (!has(by, r.sid)) { by[r.sid] = r; continue; }
+      x = r.done_at == null ? -Infinity : tms(r.done_at);
+      y = by[r.sid].done_at == null ? -Infinity : tms(by[r.sid].done_at);
+      if (x > y) by[r.sid] = r;
+    }
+    Object.keys(by).sort(cmpC).forEach(function (sid) {
+      r = by[sid];
+      rows.push({ sid: sid, sname: sName(d, sid), id: r.id, k: r.k,
+                  path: r.st === 'gone' || (r.done_at != null && tms(r.done_at) < nowMs() - 30 * DAY) ? '' : r.path,
+                  mime: r.mime, ms: r.ms, at: r.done_at, st: r.st, mark: r.mark, why: r.why, heard_at: r.heard_at });
+    });
+    return { ok: true, k: a.p_k, no: no, rows: rows };
   }
 
   /* 2판(11-23) lec_set_tries_staff: 한 학생 · 한 세트의 시험 · 드릴 판(새것부터 20 · 읽기만 · 서버와 같은 꼴) */
@@ -4547,7 +4663,7 @@
       var ks = X.setKeys([], items, kind), t = pgts(atMs(off, hh, 0));
       d.set = d.set.filter(function (x) { return x.id !== id; });
       d.set.push({ id: id, kind: kind, title: title, class_ids: ['c-g1a'], posted_on: dayStr(off), hidden: false, items: ks, n: ks.length,
-                   pick: pick, made_by: 'Benjamin', created_at: t, updated_at: t });
+                   pick: pick, rec_n: kind === 'gu' ? RECN : null, made_by: 'Benjamin', created_at: t, updated_at: t });
     }
     mk(S1ID.SV, 'voc', '고1 11월 모의 18~24번', voc, -2, 21, []);
     mk(S1ID.SG, 'gu', '11월 주요 구문', gu, -1, 21, ['k1', 'k2']);
@@ -4632,6 +4748,8 @@
   SIG.lec_set_put = { p_id: 'uuid', p_kind: 'text', p_title: 'text', p_cls: 'textarr', p_on: 'date', p_items: 'json', p_pick: 'intarr' };
   SIG.lec_set_hide = { p_set: 'uuid', p_hidden: 'bool' };
   SIG.lec_set_testn = { p_set: 'uuid', p_n: 'int' };
+  SIG.lec_set_recn = { p_set: 'uuid', p_n: 'int' };             /* §8-252 */
+  SIG.lec_set_recs_staff = { p_set: 'uuid', p_k: 'text' };
   SIG.lec_set_del = { p_set: 'uuid' };
   SIG.lec_set_staff = { p_set: 'uuid' };
   SIG.lec_set_wrong_staff = { p_cls: 'text' };
@@ -4644,6 +4762,8 @@
   STAFF.lec_set_put = lec_set_put;
   STAFF.lec_set_hide = lec_set_hide;
   STAFF.lec_set_testn = lec_set_testn;
+  STAFF.lec_set_recn = lec_set_recn;
+  STAFF.lec_set_recs_staff = lec_set_recs_staff;
   STAFF.lec_set_del = lec_set_del;
   STAFF.lec_set_staff = lec_set_staff;
   STAFF.lec_set_wrong_staff = lec_set_wrong_staff;
@@ -6314,6 +6434,14 @@
 
   w.LecMock.tone = tone;
   w.LecMock.s1ids = S1ID;
+  w.LecMock.recN = function (n, id) {   /* §8-252 시험용: 스피킹 문장 수(null · 0 = 전부) · 안 주면 지금 값만 */
+    var d = load(), s;
+    sTabs(d);
+    s = sFind(d, id || S1ID.SG);
+    if (!s || s.kind !== 'gu') return null;
+    if (n !== undefined) { s.rec_n = +n >= 1 ? Math.floor(+n) : null; save(d); }
+    return { id: s.id, rec_n: s.rec_n == null ? null : s.rec_n, pick: sRk(s) };
+  };
   w.LecMock.noSet = function (on) { if (on !== undefined) NOSET = !!on; return NOSET; };
   w.LecMock.recFail = function (on) { if (on !== undefined) RECFAIL = !!on; return RECFAIL; };
 })(window);

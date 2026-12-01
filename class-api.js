@@ -2529,7 +2529,7 @@
      함수가 없으면 이 화면에서 다시 안 부름) · setItems · setCard · setTest · setDue · setAns ·
      recBegin · recDone · recPut · recSend(실패 = {ok:false, err})
    - 선생님(관리자 · 첫 인자 call = 화면의 서버 부르기): setListStaff · setGet · setPut · setHide · setDel · setStaff ·
-     setWrongStaff(종이 «쌓인 오답 시험» · 11-18) · recMark · recClean
+     setWrongStaff(종이 «쌓인 오답 시험» · 11-18) · setRecN(스피킹 문장 수) · setRecsStaff(한 문장 녹음 · §8-252) · recMark · recClean
    - S1-b(11-17 원장님 «동의서 필요없어»): 세트 동의 · 녹음 동의 · 학교급 갈래 없음(setAgree · recAgree · recOff · recGuard · recLvl ·
      SET_NOTE · REC_NOTE · stuLevel · levelsFrom 뺌) · 히즈클래스 기록 동의(lec_consent)는 그대로
    - 판정(class-setup.sql S1 절과 같은 셈 · 같은 값 표 _check/class_set_vectors.json): setNorm · setMatch · setNeed · setMark …
@@ -2556,6 +2556,7 @@
     kind: '지금은 열 수 없어요.',
     'try': '지금은 열 수 없어요.',
     done: '지금은 열 수 없어요.',
+    pick: '이제 녹음하지 않아도 되는 문장이에요. 다시 열어 주세요.',
     size: '45초 안으로 다시 녹음해 주세요.',
     mime: '이 폰에서는 녹음을 보낼 수 없어요.',
     upload: '보내지 못했어요.',
@@ -2680,6 +2681,56 @@
     n = Math.floor(+n || 0);
     if (!(t >= 1 && t <= n - 1) || Math.floor(t) !== t) return null;
     return t;
+  }
+  /* md5(영문 · 숫자 · | · - 글만 · 소문자 16진 32자) = 서버 md5() 와 같은 값(§8-252 setRk 몫) */
+  var MD5_S = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21], MD5_T = null;
+  function md5(t) {
+    var s = str(t), n = s.length, m = [], len = (((n + 8) >> 6) + 1) * 16, a = 1732584193, b = -271733879, c = -1732584194, d = 271733878,
+        i, j, f, g, x, aa, bb, cc, dd, o = '';
+    if (!MD5_T) {
+      MD5_T = [];
+      for (i = 0; i < 64; i += 1) MD5_T.push(Math.floor(Math.abs(Math.sin(i + 1)) * 4294967296) | 0);
+    }
+    function add(p, q) { var l = (p & 65535) + (q & 65535); return (((p >> 16) + (q >> 16) + (l >> 16)) << 16) | (l & 65535); }
+    for (i = 0; i < len; i += 1) m.push(0);
+    for (i = 0; i < n; i += 1) m[i >> 2] |= (s.charCodeAt(i) & 255) << ((i % 4) * 8);
+    m[n >> 2] |= 128 << ((n % 4) * 8);
+    m[len - 2] = n * 8;
+    for (j = 0; j < len; j += 16) {
+      aa = a; bb = b; cc = c; dd = d;
+      for (i = 0; i < 64; i += 1) {
+        if (i < 16) { f = (b & c) | (~b & d); g = i; }
+        else if (i < 32) { f = (d & b) | (~d & c); g = (5 * i + 1) % 16; }
+        else if (i < 48) { f = b ^ c ^ d; g = (3 * i + 5) % 16; }
+        else { f = c ^ (b | ~d); g = (7 * i) % 16; }
+        x = add(add(a, f), add(MD5_T[i], m[j + g]));
+        g = MD5_S[(i >> 4) * 4 + (i % 4)];
+        a = d; d = c; c = b;
+        b = add(b, (x << g) | (x >>> (32 - g)));
+      }
+      a = add(a, aa); b = add(b, bb); c = add(c, cc); d = add(d, dd);
+    }
+    m = [a, b, c, d];
+    for (i = 0; i < 16; i += 1) { x = (m[i >> 2] >> ((i % 4) * 8)) & 255; o += (x < 16 ? '0' : '') + x.toString(16); }
+    return o;
+  }
+  /* 구문 세트에서 녹음할 문장(§8-252 · 원장님 «올린 문장 전부» + «스피킹 문장 수») = 열쇠 배열(문항 차례) · 서버 lec__set_rk 와 글자까지 같은 결과:
+     구문이 아니면 [] · 열쇠가 k 숫자 꼴인 문항만 · recN(스피킹 문장 수)이 비었거나(0 포함) 문장 수 이상이면 전부 ·
+     아니면 md5(세트 id|열쇠)가 작은 것부터 recN 개 = 반 학생 모두 같은 문장 · 수를 늘리면 먼저 고른 문장은 그대로 남음 */
+  function setRk(id, kind, items, recN) {
+    var a = [], o = [], i, k, n = (recN == null || recN === '') ? 0 : Math.floor(+recN), sid = str(id).toLowerCase();
+    if (str(kind) !== 'gu' || !isArr(items)) return o;
+    for (i = 0; i < items.length; i += 1) {
+      k = isObj(items[i]) ? str(items[i].k) : '';
+      if (/^k[0-9]+$/.test(k)) a.push({ k: k, o: i, h: '' });
+    }
+    if (n >= 1 && n < a.length) {
+      for (i = 0; i < a.length; i += 1) a[i].h = md5(sid + '|' + a[i].k);
+      a.sort(function (p, q) { return p.h !== q.h ? (p.h < q.h ? -1 : 1) : (p.k !== q.k ? (p.k < q.k ? -1 : 1) : p.o - q.o); });
+      a = a.slice(0, n).sort(function (p, q) { return p.o - q.o; });
+    }
+    for (i = 0; i < a.length; i += 1) o.push(a[i].k);
+    return o;
   }
   /* 시험 문항 수만큼 새로 뽑기: 전체에서 무작위 tn 개 · 뽑은 차례 i 의 꼴 fm(i)(고르기 · 쓰기 번갈아) · 다시 볼 때도 새로(다시 보기 규칙 안 씀) */
   function setDraw(items, tn, rnd) {
@@ -3478,14 +3529,15 @@
     });
   }
   function setGet(call, id) { return staffCall(call, 'lec_set_get', { p_set: id || null }); }
-  /* o = {id(null = 새로), kind, title, cls, on('YYYY-MM-DD' | null = 오늘 · 고칠 때 null = 그대로), items, pick(0부터 · 구문만)} */
+  /* o = {id(null = 새로), kind, title, cls, on('YYYY-MM-DD' | null = 오늘 · 고칠 때 null = 그대로), items} ·
+     p_pick 은 늘 null(§8-252 ★ 고르기 없앰 · 새 서버는 안 봄 · 옛 서버는 앞 두 문장) */
   function setPut(call, o) {
     var cls = [], i;
     o = isObj(o) ? o : {};
     if (isArr(o.cls)) { for (i = 0; i < o.cls.length; i += 1) cls.push(str(o.cls[i])); }
     return staffCall(call, 'lec_set_put', {
       p_id: o.id || null, p_kind: str(o.kind), p_title: str(o.title), p_cls: cls, p_on: o.on || null,
-      p_items: isArr(o.items) ? o.items : [], p_pick: isArr(o.pick) ? o.pick : null
+      p_items: isArr(o.items) ? o.items : [], p_pick: null
     });
   }
   function setHide(call, id, on) { return staffCall(call, 'lec_set_hide', { p_set: id || null, p_hidden: !!on }); }
@@ -3496,8 +3548,21 @@
     if (v !== null && !(v >= 1 && v <= 99999)) return Promise.resolve({ ok: false, err: 'input' });
     return staffCall(call, 'lec_set_testn', { p_set: id || null, p_n: v });
   }
+  /* 스피킹 문장 수(§8-252 · 구문만): n = 1 ~ 99999 · null · '' · 0 = 전부(null 을 보냄) · 돌려줌 {ok, rec_n(null = 전부)} · 옛 서버(함수 없음) = 'old' */
+  function setRecN(call, id, n) {
+    var v = (n == null || n === '' || +n === 0) ? null : Math.floor(+n);
+    if (v !== null && !(v >= 1 && v <= 99999)) return Promise.resolve({ ok: false, err: 'input' });
+    return staffCall(call, 'lec_set_recn', { p_set: id || null, p_n: v });
+  }
   function setDel(call, id) { return staffCall(call, 'lec_set_del', { p_set: id || null }); }
   function setStaff(call, id) { return staffCall(call, 'lec_set_staff', { p_set: id || null }); }
+  /* 구문 세트 한 문장의 녹음(§8-252 듣기 서랍): 학생마다 가장 새 냄 하나 · {ok, k, no(세트 안 문장 번호 1부터),
+     rows: [{sid, sname, id, k, path('' = 30일 지남 · 지움), mime, ms, at, st, mark, why, heard_at}]} · 고른 문장이 아니면 'pick' · 옛 서버 = 'old' */
+  function setRecsStaff(call, id, k) {
+    return staffCall(call, 'lec_set_recs_staff', { p_set: id || null, p_k: str(k) }).then(function (r) {
+      return r.ok && !isArr(r.rows) ? { ok: false, err: 'error' } : r;
+    });
+  }
   /* 종이 «쌓인 오답 시험»: 반 하나(id)의 학생마다 쌓인 단어 · 문법 오답 · rows = [{sid, sname, n, items:[{k, s, kd, t, f, q, a, pt, z}]}] */
   function setWrongStaff(call, cls) {
     return staffCall(call, 'lec_set_wrong_staff', { p_cls: str(cls) }).then(function (r) {
@@ -3516,13 +3581,42 @@
   }
   /* 지난 녹음 정리(원장님이 선생님 화면을 열 때 한 번): 지울 목록 → 파일 100개씩 del → del 이 돌려준 이름(지운 파일)의 줄만 gone ·
      이름이 없거나 f false(파일이 이미 없음) = 지울 파일 없이 줄만 · del 실패(reject) · 빈손([]) = 그 줄은 두고 다음에 ·
-     del(paths) = 지운 것 [{name}] 또는 [이름] 으로 풀림 · 오류면 reject(class-admin DA.recDel = rq) · 서버도 파일이 남은 줄은 둠(keep) */
+     del(paths) = 지운 것 [{name}] 또는 [이름] 으로 풀림 · 오류면 reject(class-admin DA.recDel = rq) · 서버도 파일이 남은 줄은 둠(keep)
+     이어서(11-30 · 학생에게 «30일 뒤 지워요»라고 알림 · 서버는 한 번에 REC_LIST 개까지만 줌): 목록이 꽉 찼고(꼭 REC_LIST 개)
+     이번에 실제로 줄었을 때만(서버가 센 n > 0) REC_REST 밀리초 쉬고 목록을 다시 · 한 번 부르면 REC_ROUNDS 번까지(1만 개) ·
+     꽉 안 참 · 줄인 수 0 · 실패 = 멈춤(남은 것은 다음에 열 때) · 돌려줌 {ok, n: 줄인 합} · 첫 번이 실패면 그 오류 그대로 · 뒤에서 실패면 그때까지의 합 ·
+     도는 중에 또 부르면(열 때 + 학생 기록을 지운 뒤) 나란히 돌지 않고 끝난 뒤 한 번 더(기다리는 동안 여러 번 불러도 하나 · 그 사이 지운 학생의 녹음도 새 목록에 듦) */
+  var REC_LIST = 500, REC_ROUNDS = 20, REC_REST = 300, recRun = null, recNext = null;
   function recClean(call, del) {
+    if (recNext) return recNext;
+    if (!recRun) return recStart(call, del);
+    recNext = recRun.then(function () { recNext = null; return recStart(call, del); });
+    return recNext;
+  }
+  function recStart(call, del) {
+    recRun = recRounds(call, del).then(function (r) { recRun = null; return r; });
+    return recRun;
+  }
+  function recRounds(call, del) {
+    var sum = 0;
+    function round(no) {
+      return recOnce(call, del).then(function (r) {
+        if (!r.ok) return no > 1 ? { ok: true, n: sum } : r;
+        sum += r.n;
+        if (!r.full || !(r.n > 0) || no >= REC_ROUNDS) return { ok: true, n: sum };
+        return new Promise(function (go) { setTimeout(go, REC_REST); }).then(function () { return round(no + 1); });
+      });
+    }
+    return round(1);
+  }
+  /* 목록 한 번 → {ok, n: 줄인 수, full: 목록이 꽉 찼나} · 실패는 {ok: false, err}(reject 안 함) */
+  function recOnce(call, del) {
     return staffCall(call, 'lec_rec_expired', {}).then(function (r) {
-      var items, groups = [], ids = [], i;
+      var items, groups = [], ids = [], i, full;
       if (!r.ok) return r;
       items = isArr(r.items) ? r.items : [];
-      if (!items.length) return { ok: true, n: 0 };
+      full = items.length === REC_LIST;
+      if (!items.length) return { ok: true, n: 0, full: full };
       if (typeof del !== 'function') return { ok: false, err: 'error' };
       for (i = 0; i < items.length; i += 100) groups.push(items.slice(i, i + 100));
       function step(j) {
@@ -3553,9 +3647,9 @@
           .then(function () { return step(j + 1); });
       }
       return step(0).then(function () {
-        if (!ids.length) return { ok: true, n: 0 };
+        if (!ids.length) return { ok: true, n: 0, full: full };
         return staffCall(call, 'lec_rec_gone', { p_ids: ids }).then(function (g) {
-          return g.ok ? { ok: true, n: +g.n || 0 } : g;
+          return g.ok ? { ok: true, n: +g.n || 0, full: full } : g;
         });
       });
     }).then(null, function () { return { ok: false, err: 'error' }; });
@@ -3566,7 +3660,7 @@
     SET_ERR: SET_ERR,
     setOpts: setOpts, gramParts: gramParts,
     setKeys: setKeys, setNeed: setNeed, setNorm: setNorm, setVars: setVars, setAlts: setAlts, setMatch: setMatch,
-    setFm: setFm, setFirst: setFirst, setRetake: setRetake, setChoices: setChoices, setTq: setTq, setDraw: setDraw, setDrawFirst: setDrawFirst,
+    setFm: setFm, setFirst: setFirst, setRetake: setRetake, setChoices: setChoices, setTq: setTq, setRk: setRk, setDraw: setDraw, setDrawFirst: setDrawFirst,
     setKeyDiff: setKeyDiff, setKtext: ktext, setMore: setMore, setTriesStaff: setTriesStaff,
     setMark: setMark, setMemo: setMemo, setInDue: setInDue, setDueOn: setDueOn, setDeck: setDeck, setNextQ: setNextQ,
     setPrint: setPrint, sayParts: sayParts, sayText: sayText, sayVoice: sayVoice,
@@ -3574,7 +3668,8 @@
     spkCan: spkCan, spkWords: spkWords, spkScore: spkScore, spkNeed: spkNeed, setDiff: setDiff, setOrder: setOrder,
     setHome: setHome, setItems: setItems, setCard: setCard, setTest: setTest, setDue: setDue, setAns: setAns,
     recBegin: recBegin, recDone: recDone, recPut: recPut, recSend: recSend,
-    setListStaff: setListStaff, setGet: setGet, setPut: setPut, setHide: setHide, setTestN: setTestN, setDel: setDel, setStaff: setStaff,
+    setListStaff: setListStaff, setGet: setGet, setPut: setPut, setHide: setHide, setTestN: setTestN, setRecN: setRecN, setDel: setDel,
+    setStaff: setStaff, setRecsStaff: setRecsStaff,
     setWrongStaff: setWrongStaff, recMark: recMark, recClean: recClean
   };
   for (var name in api) { if (has(api, name)) Lec[name] = api[name]; }
