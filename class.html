@@ -1887,6 +1887,53 @@ html.hv .vcard .vb:not(.zo) .vm{margin-bottom:32px;font-size:34px;line-height:44
 html.hv .vcard .vb.z28 .vm{font-size:28px;line-height:36px}
 html.hv .vcard .vb.z22 .vm{font-size:22px;line-height:31px}
 /* [11 끝] */
+/* ── silk: 유리 코팅 실크 · 밝은 화면(2026-12-01) ── 원장님 «결론안대로 넣기» → «보기화면 기존 으로 하고 유리칸만 제안» → 유리 칸 «결론안대로»: 영상 있는 반(html.hv)의 밝은 화면 + 보기 화면 «지금» 줄 한 칸 · 보기 화면의 바탕 · 글 색 · 영상 없는 반 · 로그인 = 그대로 · 배치 · 글 · 움직임 그대로(색 · 그러데이션 · 테 · 그림자만)
+   밝은 화면 = 아이보리 실크(화면에 붙은 층 html.hv::before 하나 · body 바탕은 비움) + 유리 카드 · 무대에서는 층을 끄고 body 의 먹빛이 그대로 깔림
+   전환 사본(.g3u.g3fx · 닫는 동안의 #app.g3u::before)은 같은 그림을 화면 기준 같은 자리(크기 100% × --silk-h · 0 0)에 그려 닫힌 뒤에 빛이 툭 바뀌지 않게 */
+:root{--silk-h:100vh}
+@supports (height:100lvh){:root{--silk-h:100lvh}}
+html.hv{--silk-l:radial-gradient(circle max(600px,60vw) at 50% 12%,#FFFEFA 0%,#FCF8EE 36%,#F7F1E3 100%) 0 0/100% var(--silk-h) no-repeat #F9F4E8}
+html.hv:not(.stg){background:#F9F4E8}
+html.hv::before{content:"";position:fixed;left:0;top:0;right:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:var(--silk-l)}
+html.hv:not(.stg) body{background:none}
+html.hv.stg::before{content:none}   /* 보기 화면 = 지금 그대로(층 끔 · body 먹빛) */
+html.hv.dr-open,html.hv.dr-open body{background:#FAF6EC}   /* 앱으로 가는 문(서랍)은 그대로 */
+html.hv.dr-open::before{content:none}
+/* 밝은 화면 · 유리 카드(큰 칸만 · 알약 · 칩 · 번호 단추 · 꼬리표는 판판한 그대로) */
+html.hv .exw.card,html.hv .exam1.card,html.hv .card.alc{border-color:rgba(70,52,12,.07);background:linear-gradient(180deg,#FFFFFF,#FBF7EE);box-shadow:inset 0 1px 0 #FFFFFF,0 10px 24px rgba(70,52,12,.08)}
+html.hv button.s1t,html.hv .sgrp .absln,html.hv .grp .rows,html.hv .rlc,html.hv .rsr{background:linear-gradient(180deg,#FFFFFF,#FBF7EE);box-shadow:inset 0 1px 0 #FFFFFF,0 0 0 1px rgba(70,52,12,.07),0 10px 24px rgba(70,52,12,.08)}
+html.hv button.s1t:active{background:var(--press)}
+@media (min-width:1200px){html.hv .wrap.hl .row.hvr{background-image:linear-gradient(180deg,#FFFFFF,#FBF7EE);box-shadow:inset 0 1px 0 #FFFFFF,0 0 0 1px rgba(70,52,12,.07),0 10px 24px rgba(70,52,12,.08)}}   /* PC 강의 카드도 같은 유리 · 눌림 · 깜빡임은 바탕색 곱하기 그대로 */
+html.hv .rsr:focus-within{box-shadow:inset 0 0 0 1.5px var(--g3-acc),0 10px 24px rgba(70,52,12,.08)}
+/* 딥그린 단추 = 실크 빛(바탕색은 그대로 두고 그림만 얹음) */
+html.hv:not(.stg) .btn-fill,html.hv .g3u .btn-fill,html.hv .rgo{background-image:linear-gradient(180deg,#15593D 0%,#0C4631 52%,#093B29 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 6px rgba(6,30,20,.16)}
+/* 썸네일 = 유리 테(옛 어두운 테 위에 흰 테 · 크림 썸네일도 테가 남음) · 그림자는 맨 위 «이어 보기» 큰 썸네일에만 */
+html.hv .sth::after,html.hv .art.has-i::after{box-shadow:inset 0 0 0 1px rgba(255,255,255,.15),inset 0 0 0 1px rgba(70,52,12,.10)}
+html.hv .tc .art{box-shadow:inset 0 0 0 1px var(--artL),0 12px 26px rgba(6,39,24,.18)}
+/* 본 곳 띠 · 진행 막대 · «N분 남음»(그림이 뜬 썸네일만 · 그림 없는 칸 = 지금 색 그대로): 본 = 샴페인 · 안 본 = 미색 30% · 띠 뒤에 얇은 어두운 홈(6px) = 딥그린 썸네일 · 옛 크림 썸네일 어디서나 읽힘 · 자리 · 크기 그대로 */
+html.hv .sth-i ~ .hvb::before,html.hv .rtb .art.has-i + .hvb::before{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(6,39,24,.7)}
+html.hv .sth-i ~ .hvb i,html.hv .rtb .art.has-i + .hvb i{background:rgba(243,240,220,.3)}
+html.hv .sth-i ~ .hvb i.d,html.hv .sth-i ~ .hvb em,html.hv .rtb .art.has-i + .hvb i.d,html.hv .rtb .art.has-i + .hvb em{background:#E7D3A0}
+html.hv .sth-i ~ .sth-d{z-index:3}   /* 길이 딱지는 홈 위(테 ::after 보다는 아래 그대로) */
+html.hv .rtb .art.has-i .art-pg{z-index:5}   /* «N분 남음»은 홈 위 */
+html.hv .art.has-i .art-bar{background:rgba(6,39,24,.66);box-shadow:0 0 0 1px rgba(243,240,220,.16)}
+html.hv .art.has-i .art-bar i{background:#E7D3A0}
+html.hv .art.has-i .art-left{background:rgba(6,39,24,.74);color:#F3F0DC;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+html.hv .cbar{background:rgba(253,250,242,.92)}   /* 흐림은 그대로 · 바탕만 실크 위쪽 색 */
+/* 전환 사본: 판판한 크림 대신 같은 실크를 화면 기준 같은 자리에(무대 쪽 사본 · 먹빛은 그대로) */
+html.hv .g3u.g3fx{background:var(--silk-l)}
+/* 닫는 동안(무대 갈래 stg 가 아직 붙은 채 #app.g3u 가 목록을 그림 · body 는 먹빛): 목록 뒤에 같은 층을 #app 의 것으로 깖 — isolation 은 겹 차례만 만들고 자리 기준은 안 바꿈(:has · background-attachment 를 안 써 옛 아이폰도 같은 길) */
+html.hv #app.g3u{isolation:isolate;background:none}
+html.hv #app.g3u::before{content:"";position:fixed;left:0;top:0;right:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:var(--silk-l)}
+/* 보기 화면 · «지금» 줄 유리 한 칸(2026-12-01 · 원장님 «결론안(목차의 지금 줄 한 칸 · 미색 유리 · 그림자 없음)대로 넣습니다»): 무대 바탕 · 글 색은 그대로이고 목차의 «지금» 줄 뒤에만 판 하나
+   줄 크기 · 자리는 그대로(뒤에 깔리는 ::before · 좌우 10px 밖 · 둥글기 14) · 그림자 없음 · 옅어질 때(.dm)는 판의 선도 글과 같은 빠르기로 한 단계 낮춤 · 끝 장면 · 질문 탭에는 «지금» 줄이 없어 판도 없음 · 누르는 넓이는 그대로 */
+html.hv.stg .toc button.cur{position:relative;isolation:isolate}
+html.hv.stg .toc button.cur::before{content:"";position:absolute;left:-10px;right:-10px;top:0;bottom:0;z-index:-1;border-radius:14px;pointer-events:none;background:linear-gradient(180deg,rgba(242,236,223,.07),rgba(242,236,223,.035));box-shadow:inset 0 1px 0 rgba(242,236,223,.12),inset 0 0 0 1px rgba(242,236,223,.06);transition:box-shadow var(--t1)}
+html.hv.stg .dm .toc button.cur::before{box-shadow:inset 0 1px 0 rgba(242,236,223,.07),inset 0 0 0 1px rgba(242,236,223,.04);transition:box-shadow var(--t4)}
+html.hv.stg .toc button.cur:focus-visible{outline:0}
+html.hv.stg .toc button.cur:focus-visible::before{outline:2px solid var(--focus);outline-offset:-2px}   /* 초점 테는 판 모양대로 · 판 안쪽 */
+@media (min-width:1100px){html.hv.stg .pgrid .pr{margin-left:-10px;margin-right:-10px;padding-left:11px;padding-right:14px}}   /* PC: 목차 칸은 가로로 넘치는 것을 자르므로 칸을 좌우 10px 넓혀 판이 안 잘리게 · 안의 내용 자리 · 폭은 그대로 */
+/* ── silk 끝 ── */
 </style>
 </head>
 <body>
@@ -2730,6 +2777,17 @@ window.__lecStart = function () {
   function hvSync() {
     var r = document.documentElement, on = !!(S.lectures && S.lectures.length);
     r.className = (' ' + r.className + ' ').replace(/ hv /g, ' ').replace(/^\s+|\s+$/g, '') + (on ? ' hv' : '');
+    silkTheme(on);
+  }
+  /* 12-01 silk: 영상 있는 반의 밝은 화면 맨 위 색 = 아이보리 실크 맨 위 줄(360 폭에서 잼) · 영상 없는 반 · 로그인 = #FAF6EC 그대로
+     무대를 연 동안이면 닫을 때 돌려 놓을 값(G3.th)만 바꿈 · 무대(stg)의 맨 위 색은 stage() 가 맡음(먹빛 그대로) */
+  function silkTheme(on) {
+    var m = document.querySelector('meta[name="theme-color"]:not([media])'), r = ' ' + document.documentElement.className + ' ';
+    var c = (on && r.indexOf(' dr-open ') < 0) ? '#FCF9F2' : '#FAF6EC';   /* 서랍(앱으로 가는 문)이 떠 있으면 그 바탕색 그대로 */
+    if (!m) return;
+    if (typeof G3 !== 'undefined' && G3 && G3.th != null) { G3.th = c; return; }
+    if (r.indexOf(' stg ') >= 0) return;
+    if (m.getAttribute('content') !== c) m.setAttribute('content', c);
   }
   /* 11-27 무대(묶음 1·2): 새 모양(html.hv)일 때만 쓰는 상태 · th = 무대 열기 전 맨 위 색(닫으면 그대로 돌려 놓음) · swap = 같은 무대에서 다음 강의로 바로 넘어가는 중 · cg = «목록» 누른 순간의 자리(닫힘 움직임용) */
   function hvOn() { return (' ' + document.documentElement.className + ' ').indexOf(' hv ') >= 0; }
@@ -2748,7 +2806,7 @@ window.__lecStart = function () {
     if (m) {
       if (on && hvOn()) { if (G3.th == null) G3.th = m.getAttribute('content') || '#FAF6EC'; m.setAttribute('content', '#0D241A'); }   /* 새 모양 무대 = 먹빛 · 닫으면 원래 값 */
       else if (G3.th != null) { m.setAttribute('content', G3.th); G3.th = null; }
-      else m.setAttribute('content', on ? '#123224' : '#FAF6EC'); /* 2차: 무대 맨 위 색 */
+      else m.setAttribute('content', on ? '#123224' : (hvOn() ? '#FCF9F2' : '#FAF6EC')); /* 2차: 무대 맨 위 색 · 12-01 silk: 영상 있는 반 밝은 화면 = 실크 맨 위 줄 */
     }
   }
   /* 11-22 폰 가로 19:9 이상 짜임(html.stg.w19)을 켜는 조건 = 화면 생김(긴 변 ÷ 짧은 변 2.1 이상 · 19:9 = 2.111 · 아이폰은 screen 이 늘 세로 값이라 긴 변 · 짧은 변으로 봄)
@@ -3329,7 +3387,7 @@ window.__lecStart = function () {
   function route() {
     var hs = String(location.hash || '').replace(/^#/, '');
     KP.st = null;
-    if (window.__hisDoor && window.__hisDoor.need()) { teardown(); pwaClose(false); S.view = 'door'; window.__hisDoor.show(app, { out: kakaoOut, wm: WM_SVG }); return; } /* 설치 흐름(11-18): 앱으로 가는 문 */
+    if (window.__hisDoor && window.__hisDoor.need()) { teardown(); pwaClose(false); S.view = 'door'; window.__hisDoor.show(app, { out: kakaoOut, wm: WM_SVG }); silkTheme(hvOn()); return; } /* 설치 흐름(11-18): 앱으로 가는 문 · 12-01 silk: 맨 위 색 = 서랍 바탕 */
     if (!S.key) { showLogin(S.loginErr); return; }
     if (!S.home) { loadHome(); return; }
     if (S.view === 'login' && kpY() > 0) Promise.resolve().then(function () { if (S.view !== 'login' && !app.querySelector('.row.flash')) kpGo(0); });   /* 10: 로그인을 내려 둔 채(자판 · 낮은 창) 들어와도 다음 화면은 맨 위부터(그린 뒤 · 칠하기 전) */
@@ -8758,6 +8816,7 @@ window.__lecStart = function () {
     else if (act === 'dreset') {
       if (window.LecMock) window.LecMock.reset();
       L.lsDel(LS.key); L.lsDel(LS.sess); L.lsDel(LS.pend);
+      S.lectures = []; hvSync();   /* 12-01 silk: 로그인 = 그대로 */
       showLogin('');
     } else if (act === 'agree') { choose('agree', el); }
     else if (act === 'recback') { goList(); }
@@ -8766,7 +8825,7 @@ window.__lecStart = function () {
     else if (act === 'mepwa') { pwaSwap($('pwaBtn'), ''); }
     else if (act === 'meal') { pwaSwap($('alHow'), 'al'); }
     else if (act === 'merec') { pwaClose(false, true); goHash('#rec'); } /* <a> 기본 이동은 위에서 막힘 → 주소를 직접 #rec 로(hashchange → 기록 안내 판) · 미리 보기는 기록 없이 바꿔치기(바깥 «닫기» = 뒤로 한 번 · §8-220) · F2: 이름 판 «#me» 기록도 #rec 로 바꿔치기 */
-    else if (act === 'out') { QD = {}; L.lsDel(LS.key); L.lsDel(LS.sess); S.key = '';   /* X3(11-21): 이어 셈 표시도(다음 학생이 이어받지 않게) */ S.home = null; S.att = null; S.paper = null; S.pdf = null; S.rng = null; S.set = null; spkFresh(); clearHash(); showLogin(''); }
+    else if (act === 'out') { QD = {}; L.lsDel(LS.key); L.lsDel(LS.sess); S.key = '';   /* X3(11-21): 이어 셈 표시도(다음 학생이 이어받지 않게) */ S.home = null; S.att = null; S.paper = null; S.pdf = null; S.rng = null; S.set = null; S.lectures = []; hvSync();   /* 12-01 silk: 로그인 = 그대로 */ spkFresh(); clearHash(); showLogin(''); }
     else if (act === 'retry') { loadHome(); }
     else if (act === 'list') { mphBack(); goList(); }
     else if (act === 'absmore') { jumpAbs(); }
