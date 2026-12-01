@@ -1130,10 +1130,26 @@
      F1 · Q5(11-21): o.late · o.wall · o.via 를 더 받음 — Lec.srv 가 2 이상일 때만 lec_beat2(같은 11개 + p_late · p_wall · p_via) ·
        late = 밀려 있다가 다시 보내는 줄(class.html pendFlush · 나가기 · 앞 기록이 못 간 보기) · wall = 그 보기에서 흐른 벽시계 초(late 일 때만 · 1 이상)
        via = 어디서 눌러 시작했나(VIA_RE 꼴만 · 아니면 null)
-     옛 서버(srv 0)는 오늘과 글자 그대로 같은 lec_beat(같은 인자) · lec_beat2 가 없다고 하면(404 · 권한) 이번 실행은 옛 길로 내리고(b2Gone · Lec.srv 는 그대로) 같은 줄을 lec_beat 로 한 번 */
+     옛 서버(srv 0)는 오늘과 글자 그대로 같은 lec_beat(같은 인자) · lec_beat2 가 없다고 하면(404 · 권한) 이번 실행은 옛 길로 내리고(b2Gone · Lec.srv 는 그대로) 같은 줄을 lec_beat 로 한 번
+     cdl-1(12-01) o.mine = 이 보기(session)에서 이 화면이 실제로 튼 10초 칸('0'/'1' · 2160자까지 · 누적이어도 됨) → lec_beat2 에만 p_mine ·
+       글자열이면('' 포함 · 늘 보냄 — 빼거나 null 이면 서버가 «옛 앱»으로 보고 진도에 새로 켜진 칸을 보기 칸에 넣음) 그대로 · undefined/null 일 때만 뺌 ·
+       답은 서버 것 그대로(새 서버 = laps 있음) · p_mine 을 붙인 부름이 «함수 없음»(noFn)이면 이 쪽이 열려 있는 동안 옛 서버(Lec.cdl = false ·
+       저장 안 함)로 보고 p_mine 만 빼서 한 번 다시 보냄(그것도 없으면 위 옛 길) · 옛 서버로 알아본 뒤에는 늘 뺌 */
   var VIA_RE = /^[a-z0-9_]{1,12}$/, b2Gone = false;
   function noFn(e) {
     return !!e && (e.status === 404 || e.status === 401 || e.status === 403 || e.code === 'PGRST202' || e.code === '42883');
+  }
+  /* cdl-1 성공 답으로 새/옛 서버를 앎(새 서버 lec_beat2 · lec_beat 답에는 늘 laps 가 있음) */
+  function beatSeen(r) {
+    if (r && r.ok === true && Lec) Lec.cdl = has(r, 'laps');
+    return r;
+  }
+  function beat2(a, b) {
+    return rpc('lec_beat2', b, { keepalive: true }).then(null, function (e) {
+      if (!noFn(e)) throw e;
+      b2Gone = true;
+      return rpc('lec_beat', a, { keepalive: true });
+    });
   }
   function beat(o) {
     o = o || {};
@@ -1160,11 +1176,15 @@
     b.p_late = !!o.late;
     b.p_wall = o.late && wl != null && wl > 0 ? wl : null;
     b.p_via = typeof o.via === 'string' && VIA_RE.test(o.via) ? o.via : null;
-    return rpc('lec_beat2', b, { keepalive: true }).then(null, function (e) {
+    if (Lec.cdl === false || typeof o.mine !== 'string') return beat2(a, b).then(beatSeen);
+    var c = {};
+    for (k in b) { if (has(b, k)) c[k] = b[k]; }
+    c.p_mine = o.mine;
+    return rpc('lec_beat2', c, { keepalive: true }).then(null, function (e) {
       if (!noFn(e)) throw e;
-      b2Gone = true;
-      return rpc('lec_beat', a, { keepalive: true });
-    });
+      Lec.cdl = false;   /* cdl-1 옛 서버(CDL 전 · 되돌린 뒤): 이 쪽에서는 p_mine 을 다시 안 붙임 */
+      return beat2(a, b);
+    }).then(beatSeen);
   }
   function qna(key, lecture) {
     return rpc('lec_qna_list', { p_key: key == null ? null : str(key), p_lecture: lecture || null });
@@ -1347,6 +1367,7 @@
     MEMO_CHIPS: MEMO_CHIPS,
     srv: 0,     /* F1(11-21) 서버 판(이번 실행 lec_home 답의 srv · 없으면 0) */
     homeN: 0,   /* 이번 실행에서 받은 lec_home 답 수 */
+    cdl: null,  /* cdl-1(12-01) 본 횟수 · 목표 서버: null = 아직 모름 · true = 새 서버 · false = 옛 서버(이 쪽이 열려 있는 동안만 · 저장 안 함) */
 
     rpc: rpc,
     netMsg: netMsg,   /* F6(11-21) 실패 글: 끊김 / 서버 */
@@ -3687,6 +3708,194 @@
     setListStaff: setListStaff, setGet: setGet, setPut: setPut, setHide: setHide, setTestN: setTestN, setRecN: setRecN, setDel: setDel,
     setStaff: setStaff, setRecsStaff: setRecsStaff,
     setWrongStaff: setWrongStaff, recMark: recMark, recClean: recClean
+  };
+  for (var name in api) { if (has(api, name)) Lec[name] = api[name]; }
+})(window);
+
+/* ======================================================= CDL (12-01) 본 횟수 · 목표 횟수(결론안 «고객감동» 1~7번 · 서버 = class-setup.sql CDL 절)
+   - 새/옛 서버 = Lec.cdl(null 모름 · true 새 · false 옛 · 이 쪽이 열려 있는 동안만 · 저장 안 함): beat(p_mine 404 · 답의 laps) · 아래 부름들이 정함
+   - 학생: viewsMe(key, lecture?) = lec_views_me · viewsMap(r) = {강의 id: {laps, goal, today(, cur)}}
+   - 선생님: goalSet(call, lecture, goals) = lec_goal_set · goalRows(읽기) = lec_goal 표 줄 · cdlProbe(call) = 새/옛 서버(아무것도 안 쓰는 부름 하나) ·
+     progRead(read, cols) = 진도 표를 «옛 칸 + laps» 로 읽고 laps 를 모르는 서버면 옛 칸만으로 다시(select('*') 는 pre_seen 이 실려 오므로 안 씀)
+     call = 선생님 화면의 서버 부르기(fn, args) → Promise(관리 화면 자료 길의 rpc)
+   - 모두 거절하지 않고 값으로 돌려줌: 실패 = {ok:false, err:'old'(서버에 없음) | 서버 err('key' · 'lecture' · 'forbidden' · 'input') | 'network' | 'error'}
+   - 도움: goalIndex(rows) · goalOf(ix, sid, lecture)(학생 줄 → 강의 기본값 줄 · 0 · 없음 = null · lec_views_me 와 같은 셈) · goalOwn · goalBase ·
+     lapsOf(진도 줄)(칸이 없으면 null = 옛 서버) · numKo(n)(1 → '한' … 9 → '아홉' · 문장 «세 번»용) */
+(function (w) {
+  'use strict';
+
+  var Lec = w.Lec;
+  if (!Lec) return;
+
+  function isArr(v) { return Object.prototype.toString.call(v) === '[object Array]'; }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function str(v) { return v == null ? '' : String(v); }
+  function isObj(v) { return !!v && typeof v === 'object' && !isArr(v); }
+  function int9(v) { return typeof v === 'number' && Math.floor(v) === v && v >= 0 && v <= 9 ? v : null; }
+
+  /* 서버에 함수(또는 표)가 없음(CDL 전 · 되돌린 뒤): 404 · 401 · 403 · PGRST202(함수) · PGRST205(표) · 42883 · 42P01 */
+  function goneErr(e) {
+    return !!e && (e.status === 404 || e.status === 401 || e.status === 403 ||
+      e.code === 'PGRST202' || e.code === 'PGRST205' || e.code === '42883' || e.code === '42P01');
+  }
+  function fail(e) {
+    if (goneErr(e)) { Lec.cdl = false; return { ok: false, err: 'old' }; }
+    return { ok: false, err: e && e.message === 'network' ? 'network' : 'error' };
+  }
+  function errOf(r) {
+    return r && r.ok === false && typeof r.err === 'string' && r.err ? { ok: false, err: r.err } : { ok: false, err: 'error' };
+  }
+  function safe(p) { return p.then(null, function () { return { ok: false, err: 'error' }; }); }
+
+  /* 학생: lec_views_me · lecture 없음 = 목록 꼴 {ok, day, items:[{id, laps, goal, today}]}(보이는 강의만 · id 차례) ·
+     있음 = 하나 꼴(items 한 칸 + cur = 이번 바퀴에서 이미 본 칸 · 진도 칸 꼴) · 서버 답 그대로 돌려줌 ·
+     옛 서버면 {ok:false, err:'old'} 이고 이 쪽에서는 다시 묻지 않음 */
+  function viewsMe(key, lecture) {
+    var a = { p_key: key == null ? null : str(key) }, p;
+    if (Lec.cdl === false) return Promise.resolve({ ok: false, err: 'old' });
+    if (lecture != null && lecture !== '') a.p_lecture = str(lecture);
+    try { p = Lec.rpc('lec_views_me', a); } catch (e0) { return Promise.resolve(fail(e0)); }
+    return safe(Promise.resolve(p).then(function (r) {
+      if (r && r.ok === true && isArr(r.items)) { Lec.cdl = true; return r; }
+      return errOf(r);
+    }, fail));
+  }
+  /* viewsMe 답 → {강의 id: {laps(0 이상 정수), goal(1~9 또는 null), today(참/거짓), cur(하나 꼴에만)}} · 실패 답이면 {} */
+  function viewsMap(r) {
+    var out = {}, i, it, o, n;
+    if (!r || r.ok !== true || !isArr(r.items)) return out;
+    for (i = 0; i < r.items.length; i += 1) {
+      it = r.items[i];
+      if (!isObj(it) || it.id == null) continue;
+      n = typeof it.laps === 'number' && isFinite(it.laps) && it.laps > 0 ? Math.floor(it.laps) : 0;
+      o = { laps: n, goal: int9(it.goal) || null, today: it.today === true };
+      if (has(it, 'cur')) o.cur = typeof it.cur === 'string' ? it.cur : '';
+      out[str(it.id)] = o;
+    }
+    return out;
+  }
+
+  /* 선생님: lec_goal_set · goals = {"학생 열쇠": 0~9 또는 null, "*": 0~9 또는 null}(null = 그 줄 지움 · 학생 줄 0 = 이 학생은 목표 없음)
+     → {ok:true, prev:{열쇠: 앞 값 또는 null}, n: 바뀐 줄 수}(prev 를 그대로 다시 보내면 되돌림) · 실패 {ok:false, err:'forbidden'|'lecture'|'input'|'old'|'network'|'error'} */
+  function goalSet(call, lecture, goals) {
+    var p;
+    if (typeof call !== 'function') return Promise.resolve({ ok: false, err: 'network' });
+    if (!isObj(goals)) return Promise.resolve({ ok: false, err: 'input' });
+    try {
+      p = call('lec_goal_set', { p_lecture: lecture == null || lecture === '' ? null : str(lecture), p_goals: goals });
+    } catch (e0) { return Promise.resolve(fail(e0)); }
+    return safe(Promise.resolve(p).then(function (r) {
+      if (r && r.ok === true) {
+        Lec.cdl = true;
+        return { ok: true, prev: isObj(r.prev) ? r.prev : {}, n: typeof r.n === 'number' && isFinite(r.n) ? r.n : 0 };
+      }
+      if (r && r.ok === false) Lec.cdl = true;   /* 함수가 있음 = 새 서버 */
+      return errOf(r);
+    }, fail));
+  }
+  /* 선생님: lec_goal 표 줄 · src = 표 읽기 Promise 또는 그것을 돌려주는 함수(관리 화면 자료 길 · select('*'))
+     → {ok:true, rows:[{sid, lecture_id, n, by, at}]} · 표 없음 = {ok:false, err:'old'}
+     되돌린 서버는 표가 남고 정책만 없어 빈 줄 [] 이 옴(오류 아님) → 표 읽기로는 새 서버라고 정하지 않음(Lec.cdl 은 그대로 · cdlProbe 와 함께 씀) */
+  function goalRows(src) {
+    var p;
+    try { p = typeof src === 'function' ? src() : src; } catch (e0) { return Promise.resolve(fail(e0)); }
+    return safe(Promise.resolve(p).then(function (rows) {
+      var out = [], i, x;
+      if (!isArr(rows)) return { ok: false, err: 'error' };
+      for (i = 0; i < rows.length; i += 1) {
+        x = rows[i];
+        if (!isObj(x) || x.sid == null || x.lecture_id == null || int9(x.n) === null) continue;
+        out.push({ sid: str(x.sid), lecture_id: str(x.lecture_id), n: x.n, by: str(x.by), at: x.at == null ? null : x.at });
+      }
+      return { ok: true, rows: out };
+    }, fail));
+  }
+  /* 선생님: 진도 표 읽기(관리 화면 자료 길) · read(cols) = 그 칸 목록으로 lec_progress 를 읽는 Promise · cols = 지금 읽는 옛 칸 목록(글자 · pre_seen 은 넣지 말 것)
+     먼저 cols + ',laps' · 서버가 laps 칸을 모르면(400 · 42703 «column … does not exist») cols 만으로 한 번 다시 + Lec.cdl = false(이 쪽 동안은 laps 를 안 붙임)
+     → 줄 그대로(laps 는 lapsOf 로) · 그 밖 오류는 read 처럼 거절 · 되돌린 서버는 laps 가 남아 멈춘 값으로 옴(cdlProbe 와 함께 씀) */
+  function colGone(e) {
+    var m = e ? str(e.message) + ' ' + str(e.details) : '';
+    return !!e && (e.code === '42703' || (e.status === 400 && /laps/.test(m) && /does not exist|Could not find/i.test(m)));
+  }
+  function progRead(read, cols) {
+    var base = str(cols);
+    if (Lec.cdl === false || /(^|,)\s*laps\s*(,|$)/.test(base)) return Promise.resolve().then(function () { return read(base); });
+    return Promise.resolve().then(function () { return read(base + ',laps'); }).then(null, function (e) {
+      if (!colGone(e)) throw e;
+      Lec.cdl = false;
+      return read(base);
+    });
+  }
+
+  /* 선생님: 새/옛 서버 알아보기 → 'new' | 'old' | ''(모름 · 끊김) · lec_goal_set 에 없는 강의 + 빈 목표를 보냄
+     (새 서버는 선생님 확인 → 강의 확인에서 'forbidden' · 'lecture' 로 끝남 = 아무것도 안 씀 · 옛 서버 · 되돌린 서버 = 함수 없음 404) */
+  var PROBE_ID = '00000000-0000-0000-0000-000000000000';
+  function cdlProbe(call) {
+    var p;
+    if (typeof call !== 'function') return Promise.resolve('');
+    try { p = call('lec_goal_set', { p_lecture: PROBE_ID, p_goals: {} }); } catch (e0) {
+      if (goneErr(e0)) { Lec.cdl = false; return Promise.resolve('old'); }
+      return Promise.resolve('');
+    }
+    return Promise.resolve(p).then(function (r) {
+      if (r && typeof r.ok === 'boolean') { Lec.cdl = true; return 'new'; }
+      return '';
+    }, function (e) {
+      if (goneErr(e)) { Lec.cdl = false; return 'old'; }
+      return '';
+    }).then(null, function () { return ''; });
+  }
+
+  /* 목표 줄 → {강의 id: {열쇠: n}}(rows = goalRows 의 rows 또는 표 줄 그대로) */
+  function goalIndex(rows) {
+    var ix = {}, i, x, n;
+    if (!isArr(rows)) return ix;
+    for (i = 0; i < rows.length; i += 1) {
+      x = rows[i];
+      n = x ? int9(x.n) : null;
+      if (!isObj(x) || x.sid == null || x.lecture_id == null || n === null) continue;
+      if (!has(ix, str(x.lecture_id))) ix[str(x.lecture_id)] = {};
+      ix[str(x.lecture_id)][str(x.sid)] = n;
+    }
+    return ix;
+  }
+  function ixOf(ix) { return isArr(ix) ? goalIndex(ix) : (isObj(ix) ? ix : {}); }
+  /* 그 학생의 목표(서버 lec_views_me 와 같은 셈): 학생 줄 → 강의 기본값 줄('*') · 0 이나 없음 = null */
+  function goalOf(ix, sid, lecture) {
+    var m = ixOf(ix)[str(lecture)], n;
+    if (!isObj(m)) return null;
+    n = has(m, str(sid)) ? m[str(sid)] : (has(m, '*') ? m['*'] : null);
+    return n >= 1 && n <= 9 ? n : null;
+  }
+  /* 학생 줄 값 그대로(0 = 이 학생은 목표 없음 · 줄 없음 = null) */
+  function goalOwn(ix, sid, lecture) {
+    var m = ixOf(ix)[str(lecture)];
+    return isObj(m) && str(sid) !== '*' && has(m, str(sid)) ? m[str(sid)] : null;
+  }
+  /* 강의 기본값(«이 반 모두» · 1~9 · 없음이나 0 = null) */
+  function goalBase(ix, lecture) {
+    var m = ixOf(ix)[str(lecture)];
+    return isObj(m) && m['*'] >= 1 && m['*'] <= 9 ? m['*'] : null;
+  }
+  /* 진도 줄의 본 횟수 · 칸이 없으면(옛 서버) null */
+  function lapsOf(row) {
+    return row && typeof row.laps === 'number' && isFinite(row.laps) ? row.laps : null;
+  }
+  /* 문장에 쓰는 한글 수(«세 번» · «두 번째»): 1~20 · 그 밖은 숫자 그대로 */
+  var KO1 = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉'];
+  function numKo(n) {
+    n = +n;
+    if (!(n >= 1 && n <= 20) || Math.floor(n) !== n) return String(n);
+    if (n < 10) return KO1[n];
+    if (n === 20) return '스무';
+    return '열' + KO1[n - 10];
+  }
+  /* 시험용: 새/옛 서버 표시를 처음(모름)으로 */
+  function cdlReset() { Lec.cdl = null; }
+
+  var api = {
+    viewsMe: viewsMe, viewsMap: viewsMap, goalSet: goalSet, goalRows: goalRows, cdlProbe: cdlProbe, progRead: progRead,
+    goalIndex: goalIndex, goalOf: goalOf, goalOwn: goalOwn, goalBase: goalBase, lapsOf: lapsOf, numKo: numKo, cdlReset: cdlReset
   };
   for (var name in api) { if (has(api, name)) Lec[name] = api[name]; }
 })(window);

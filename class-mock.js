@@ -202,6 +202,8 @@
     if (pdfEnsure(d)) save(d);  /* P1: files 칸 · 저장 곳 목록 */
     if (skEnsure(d)) save(d);   /* K1: school_keys 칸(서버 기본값 '{}' 과 같게) */
     if (s1Ensure(d)) save(d);   /* S1: 단어 · 구문 · 문법 시연 자료(아래 S1 절) */
+    if (cdlEnsure(d)) save(d);  /* CDL: 목표 표 · 본 횟수(아래 CDL 절) */
+    if (cdlGoal(d)) save(d);    /* CDL: ?goal=1 = 목표 · 여러 번 본 연습 자료 · 아니면 넣었던 것을 걷어 냄 */
     return d;
   }
   function skEnsure(d) {
@@ -647,6 +649,7 @@
       p.pct = pc;
       p.done_at = pc >= 90 ? (p.done_at || now) : null;
     }
+    if (cdlOn()) cdlDur(d, lid);   /* CDL: 본 횟수도 다시 셈(아래 CDL 절) */
   }
 
   /* lec__move: 이름이 바뀐 학생의 기록을 새 열쇠로 */
@@ -711,6 +714,7 @@
       if (d.fail[i].who === 'k:' + oldSid) d.fail[i].who = 'k:' + newSid;
     }
     s1After(d, oldSid, newSid, s1b);
+    if (cdlOn()) cdlMove(d, oldSid, newSid);   /* CDL 트리거 lec__goal_mv(아래 CDL 절) */
   }
 
   /* ---------------------------------------------------------- 학생 화면 함수(SQL 과 같은 차례) */
@@ -884,6 +888,10 @@
     var n = dur > 0 ? Math.ceil(dur / 10) : 0;
     var seenIn = str(a.p_seen);
     var vin = /^[01]{0,2160}$/.test(seenIn) ? seenIn : '';
+    /* CDL(12-01) 보기 칸: p_mine = 글자열('' 포함 · 0/1 · 2160자까지)이면 새 앱 길 · 없거나 틀린 꼴이면 옛 앱 길(아래) */
+    var CDL = cdlOn();
+    var vMine = CDL && typeof a.p_mine === 'string' && /^[01]*$/.test(a.p_mine) && a.p_mine.length <= 2160 ? a.p_mine : null;
+    var vSm = null, sSeen0;
 
     var s = null, i, isNew = false;
     for (i = 0; i < d.session.length; i += 1) { if (d.session[i].id === a.p_session) s = d.session[i]; }
@@ -926,6 +934,12 @@
       if (s.via == null) s.via = typeof pVia === 'string' && /^[a-z0-9_]{1,12}$/.test(pVia) ? pVia : null;
       s.late = !!s.late || late;
     }
+    sSeen0 = s.seen == null ? null : s.seen;
+    if (vMine !== null) {   /* CDL: 이 보기에서 본 칸을 진도 칸과 같은 새 칸 상한으로 합침 */
+      vSm = X.bmOr(s.seen, vMine, Math.ceil(Math.min(delta, capW) / 5) + 2);
+      if (n > 0) vSm = vSm.slice(0, n);
+      s.seen = vSm;
+    }
 
     var p = findProgress(d, k.sid, l.id);
     if (!p) {
@@ -933,11 +947,21 @@
         sid: k.sid, lecture_id: l.id, sname: k.sname, seen: '', watched: 0, pos: 0, pct: 0, sessions: 0,
         first_at: now, last_at: now, done_at: null, done_by: null, done_note: '', done_by_at: null
       };
+      if (cdlCols()) p.laps = 0;   /* CDL 칸 기본값 */
       d.progress.push(p);
     }
+    var vOld = p.seen == null ? '' : str(p.seen), vOpct = p.pct;
     var seen = X.bmOr(p.seen, vin, Math.ceil(Math.min(delta, capW) / 5) + 2);
     if (n > 0) seen = seen.slice(0, n);
     var pct = X.bmPct(seen, dur);
+    if (CDL && vMine === null && seen.indexOf('1') >= 0 && seen !== vOld) {   /* CDL 옛 앱: 이번에 진도에 새로 켜진 칸만 보기 칸에 */
+      var vAdd = '', j;
+      for (j = 0; j < seen.length; j += 1) vAdd += seen.charAt(j) === '1' && vOld.charAt(j) !== '1' ? '1' : '0';
+      if (vAdd.indexOf('1') >= 0) {
+        vSm = X.bmOr(s.seen, vAdd, 2160);
+        s.seen = vSm;
+      }
+    }
     var pos = Math.max(0, Math.min(a.p_pos == null ? 0 : a.p_pos, dur > 0 ? dur : MAX_DUR));
     p.sname = k.sname;
     p.seen = seen;
@@ -947,7 +971,12 @@
     p.sessions = p.sessions + (isNew ? 1 : 0);
     p.last_at = now;
     p.done_at = p.done_at || (pct >= 90 ? now : null);
-    return { ok: true, pct: pct, watched: p.watched, done: pct >= 90, dur: dur, seen: seen };
+    if (!CDL) return { ok: true, pct: pct, watched: p.watched, done: pct >= 90, dur: dur, seen: seen };
+    /* CDL 본 횟수: 보기 칸이나 진도(%)가 바뀐 때만 다시 셈 · 바닥 = 영상으로 90% 이상이면 1회
+       (셈 = 아래 CDL 절 cdlLaps · 앞 칸 pre_seen 은 beat 가 안 고침) */
+    if ((vSm !== null && vSm !== sSeen0) || pct !== vOpct) p.laps = cdlStored(d, p);
+    else if (typeof p.laps !== 'number') p.laps = 0;
+    return { ok: true, pct: pct, watched: p.watched, done: pct >= 90, dur: dur, seen: seen, laps: p.laps };
   }
 
   function lec_qna_list(d, a) {
@@ -1623,7 +1652,7 @@
     lec_beat2: {
       p_key: 'text', p_lecture: 'uuid', p_session: 'uuid', p_seen: 'text', p_total: 'int', p_pos: 'int',
       p_from: 'int', p_to: 'int', p_dur: 'int', p_dev: 'text', p_rate: 'num?', p_late: 'bool?', p_wall: 'int?', p_via: 'text?',
-      p_scale: 'num?'
+      p_scale: 'num?', p_mine: 'text?'   /* p_mine = CDL(12-01 · CDL 전 서버 = 이 인자가 붙으면 404 · 아래 checkArgs) */
     },
     lec_qna_list: { p_key: 'text', p_lecture: 'uuid' },
     lec_ask: {
@@ -1645,6 +1674,12 @@
     lec_link: { p_skey: 'text' },
     lec_logout_all: { p_skey: 'text' }
   };
+  /* CDL 전 서버의 lec_beat2 모양(p_mine 없음) */
+  var SIG_B2_OLD = (function () {
+    var o = {}, k;
+    for (k in SIG.lec_beat2) { if (has(SIG.lec_beat2, k) && k !== 'p_mine') o[k] = SIG.lec_beat2[k]; }
+    return o;
+  })();
 
   function httpErr(status, code, msg) {
     var e = new Error('http');
@@ -1716,6 +1751,8 @@
     if ((OLD || NOSK) && fn === 'lec_push_count') sig = null;   /* K1 을 아직 안 넣은 서버(위 NOSK) */
     if ((OLD || NOSET || NOV2) && (/_v2$/.test(fn) || fn === 'lec_v2_watch')) sig = null;   /* V2-1 을 아직 안 넣은 서버(아래 V2-1 절) */
     if (!r1On() && fn === 'lec_beat2') sig = null;   /* R1 을 아직 안 넣은 서버(아래 NOR1) */
+    if (!cdlOn() && (fn === 'lec_views_me' || fn === 'lec_goal_set')) sig = null;   /* CDL 이 없는 서버(아래 CDL 절) */
+    if (!cdlOn() && fn === 'lec_beat2' && sig) sig = SIG_B2_OLD;   /* CDL 전 lec_beat2 = p_mine 없음(붙이면 404) */
     if (!sig) throw httpErr(404, 'PGRST202', 'Could not find the function public.' + fn);
     args = args && typeof args === 'object' && !isArr(args) ? args : {};
     for (k in args) {
@@ -1791,6 +1828,18 @@
   var NOR1 = false;
   try { NOR1 = /[?&]nor1=1(&|$)/.test(w.location.search); } catch (e) { NOR1 = false; }
   function r1On() { return !(NOR1 || OLD); }
+  /* CDL(12-01) 본 횟수 · 목표 횟수 서버(아래 CDL 절):
+     ?oldsrv=1 또는 LecMock.oldSrv(1) = CDL 을 안 넣은 서버(지금 운영 · lec_views_me · lec_goal_set 404 · lec_beat2 에 p_mine 붙이면 404 ·
+       lec_goal 표 없음(PGRST205) · 진도 줄에 laps 칸 없음) · ?oldsrv=2 또는 LecMock.oldSrv(2) = 넣었다가 되돌린 서버
+       (함수는 404 그대로 · laps 칸은 남아 멈춘 값 · lec_goal 표는 남고 정책만 없어 빈 줄 []) · ?nor1=1 · ?oldsql=1 도 CDL 없음
+     ?goal=1 또는 LecMock.goalSeed(true) = 목표 · 여러 번 본 연습 자료(아래 cdlGoal) · 없으면 목표 줄 없음 = 화면이 예전과 같음 */
+  var OLDSRV = 0;
+  try { OLDSRV = /[?&]oldsrv=1(&|$)/.test(w.location.search) ? 1 : (/[?&]oldsrv=2(&|$)/.test(w.location.search) ? 2 : 0); } catch (e) { OLDSRV = 0; }
+  var GOAL = false;
+  try { GOAL = /[?&]goal=1(&|$)/.test(w.location.search); } catch (e) { GOAL = false; }
+  function cdlOn() { return r1On() && !OLDSRV; }
+  /* 표에 CDL 칸(laps)이 있나: 새 서버 · 되돌린 서버 */
+  function cdlCols() { return r1On() && OLDSRV !== 1; }
   function isNewCol(k) { return k === 'lesson_more' || k === 'runner' || k === 'lesson_cls' || k === 'files' || k === 'school_keys'; }
   function noCol(k) { return (OLD && isNewCol(k)) || (NOLCLS && k === 'lesson_cls') || (NOPDF && k === 'files') || (NOSK && k === 'school_keys'); }
   function stripNew(l) {
@@ -1864,6 +1913,7 @@
     d.progress = d.progress.filter(keep);
     d.session = d.session.filter(keep);
     d.qna = d.qna.filter(keep);
+    if (isArr(d.goal)) d.goal = d.goal.filter(keep);   /* CDL: lec_goal 도 on delete cascade */
   }
 
   /* ------------------------------------------- 선생님 함수(class-setup.sql 과 같은 규칙) */
@@ -1949,6 +1999,7 @@
     var s1c = !!findConsent(d, sk);
     d.consent = (d.consent || []).filter(function (x) { return x.sid !== sk; });
     if (s1c) s1Gone(d, sk);   /* 트리거 lec__set_gone(아래 S1 절) */
+    if (cdlOn()) cdlGone(d, sk);   /* CDL: 목표 줄도 지움(동의 줄이 없어도 · '*' 줄은 그대로 · 아래 CDL 절) */
     for (i = 0; i < d.qna.length; i += 1) {
       if (d.qna[i].sid === sk) {
         if (d.qna[i].parent == null) m += 1;
@@ -2228,7 +2279,7 @@
   /* lec_session 칸: R1 = asked · via · late 있음(R1 전 보기는 null · null · false) · R1 전 서버 = 세 칸 없음 */
   function sessRow(x) {
     var o = {}, k;
-    for (k in x) { if (has(x, k) && k !== 'asked' && k !== 'via' && k !== 'late') o[k] = x[k]; }
+    for (k in x) { if (has(x, k) && k !== 'asked' && k !== 'via' && k !== 'late' && k !== 'seen') o[k] = x[k]; }   /* CDL 보기 칸(seen)은 선생님 화면이 안 읽음 */
     if (r1On()) {
       o.asked = x.asked == null ? null : x.asked;
       o.via = x.via == null ? null : x.via;
@@ -2368,7 +2419,9 @@
     },
 
     /* R1: 원장님 = 모두 · 다른 선생님 = 내 반 학생 줄만(질문은 + 그 학생 질문에 달린 답) · 보기 표는 칸 셋(asked · via · late) */
-    progress: function () { return withDb(function (d) { return staffRows(d, d.progress, false); }); },
+    progress: function () {   /* CDL: 새 서버 · 되돌린 서버 = laps 칸(0 이상 정수) · CDL 전 서버 = laps 칸 없음 */
+      return withDb(function (d) { return staffRows(d, d.progress, false).map(function (x) { return cdlProg(d, x); }); });
+    },
     sessions: function () { return withDb(function (d) { return staffRows(d, d.session, false).map(sessRow); }); },
     qna: function () { return withDb(function (d) { return staffRows(d, d.qna, true); }); },
 
@@ -6444,4 +6497,337 @@
   };
   w.LecMock.noSet = function (on) { if (on !== undefined) NOSET = !!on; return NOSET; };
   w.LecMock.recFail = function (on) { if (on !== undefined) RECFAIL = !!on; return RECFAIL; };
+
+  /* ======================================================= CDL (12-01) 본 횟수 · 목표 횟수(class-setup.sql CDL 절 흉내)
+     - 보기 줄 seen = 그 보기에서 본 10초 칸(lec_beat2 p_mine · 옛 앱 = 진도에 새로 켜진 칸) · 진도 줄 laps = 본 횟수 저장값
+     - 셈(cdlLaps = lec__laps): 칸 수 c = ceil(길이/10) · 앞 칸(진도 줄 pre_seen = 넣을 때 진도 칸 가운데 어느 보기 칸에도 없던 칸 · 넣을 때만 채움)을
+       «모든 날보다 앞선 묶음»으로 먼저(90% 이상이면 1회 · 비움 · 이 1회는 날이 없음 = today 아님) → 날(한국 시각 새벽 5시 경계 · 보기 시작 때)마다
+       그날 보기 칸 OR 을 차례로 누적 → 90%(lec__pct) 이상이면 1회 · 그날 = last · 비움 · 남은 누적 = cur · 저장값 = max(셈, 진도 90% 이상이면 1)
+       (씨앗 없음 · 기본 연습 자료는 보기 칸이 없어 앞 칸 = 진도 칸 → 횟수 = 바닥 규칙과 같음)
+     - lec_goal 줄 {sid, lecture_id, n 0~9, by, at} · sid '*' = 강의 기본값 · 학생 줄 0 = 이 학생은 목표 없음
+     - ?goal=1(LecMock.goalSeed(true)) 연습 자료 = 아래 CDLG_GOALS · CDLG_PLAYS(넣은 날 기준 · 날을 바꿔 다시 넣으려면 goalSeed(false) → goalSeed(true)) */
+  function cdlDay(ms) { return L().isoDay(ms - 5 * HOUR); }
+  function cdlFrom(day) {   /* 그날(새벽 5시 경계 날짜)의 시작 = 서울 05:00 */
+    var p = str(day).split('-');
+    return Date.UTC(+p[0], +p[1] - 1, +p[2], 5, 0) - SEOUL;
+  }
+  function cdlAdd(day, k) {
+    var p = str(day).split('-'), t = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + k));
+    return t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1, 2) + '-' + pad(t.getUTCDate(), 2);
+  }
+  function cdlZero(c) { var s = '', i; for (i = 0; i < c; i += 1) s += '0'; return s; }
+  function cdlFit(s, c) { s = str(s).slice(0, c); return s + cdlZero(c - s.length); }   /* rpad(left(s, c), c, '0') */
+  function cdlOr(a, b) {
+    var o = '', i;
+    for (i = 0; i < a.length; i += 1) o += a.charAt(i) === '1' || b.charAt(i) === '1' ? '1' : '0';
+    return o;
+  }
+  /* lec__laps(학생, 강의) → {n, last('YYYY-MM-DD' 또는 null), cur} */
+  function cdlLaps(d, sid, lid) {
+    var X = L(), l = findLecture(d, lid), dur = l ? +l.dur || 0 : 0, out = { n: 0, last: null, cur: '' };
+    var c, by = {}, days = [], i, s, b, dy, p, acc;
+    if (!(dur > 0)) return out;
+    c = Math.ceil(dur / 10);
+    acc = cdlZero(c);
+    p = findProgress(d, sid, lid);
+    if (p && typeof p.pre_seen === 'string' && /^[01]*1[01]*$/.test(p.pre_seen)) {   /* 앞 칸 = 모든 날보다 앞선 묶음 */
+      acc = cdlFit(p.pre_seen, c);
+      if (X.bmPct(acc, dur) >= 90) { out.n = 1; acc = cdlZero(c); }
+    }
+    for (i = 0; i < d.session.length; i += 1) {
+      s = d.session[i];
+      if (s.sid !== sid || s.lecture_id !== lid || typeof s.seen !== 'string' || !/^[01]*1[01]*$/.test(s.seen)) continue;
+      b = cdlFit(s.seen, c);
+      dy = cdlDay(tms(s.started_at));
+      if (has(by, dy)) by[dy] = cdlOr(by[dy], b);
+      else { by[dy] = b; days.push(dy); }
+    }
+    days.sort();
+    for (i = 0; i < days.length; i += 1) {
+      acc = cdlOr(acc, by[days[i]]);
+      if (X.bmPct(acc, dur) >= 90) { out.n += 1; out.last = days[i]; acc = cdlZero(c); }
+    }
+    out.cur = acc;
+    return out;
+  }
+  /* 저장값 = max(셈, 진도 90% 이상이면 1) */
+  function cdlStored(d, p) { return Math.max(cdlLaps(d, p.sid, p.lecture_id).n, p.pct >= 90 ? 1 : 0); }
+  function cdlSet(d, p) { var v = cdlStored(d, p); if (p.laps !== v) p.laps = v; }
+  /* 선생님 진도 줄(관리 앱이 칸 이름으로 고른 «옛 칸 + laps» 와 같게): laps 는 CDL 칸이 있는 서버만 · pre_seen 은 안 줌 */
+  function cdlProg(d, x) {
+    var o = {}, k;
+    for (k in x) { if (has(x, k) && k !== 'laps' && k !== 'pre_seen') o[k] = x[k]; }
+    if (cdlCols()) o.laps = typeof x.laps === 'number' ? x.laps : cdlStored(d, x);
+    return o;
+  }
+  /* 앞 칸 채우기(SQL CDL 4번 · 넣을 때 · 다시 해도 같음): 진도 칸 가운데 그 학생 × 강의의 어느 보기 칸에도 없는 칸을 pre_seen 에 더함 */
+  function cdlPre(d, p) {
+    var X = L(), n, u = null, i, s, b, r, j, v;
+    if (typeof p.seen !== 'string' || !/^[01]*1[01]*$/.test(p.seen)) return;
+    n = p.seen.length;
+    for (i = 0; i < d.session.length; i += 1) {
+      s = d.session[i];
+      if (s.sid !== p.sid || s.lecture_id !== p.lecture_id || typeof s.seen !== 'string' || !/^[01]*1[01]*$/.test(s.seen)) continue;
+      b = cdlFit(s.seen, n);
+      u = u === null ? b : cdlOr(u, b);
+    }
+    if (u === null) r = p.seen;
+    else { r = ''; for (j = 0; j < n; j += 1) r += p.seen.charAt(j) === '1' && u.charAt(j) !== '1' ? '1' : '0'; }
+    v = X.bmOr(p.pre_seen, r, 2160);
+    if (v.indexOf('1') >= 0 && p.pre_seen !== v) p.pre_seen = v;
+  }
+  /* 넣을 때(한 번 · d.cdl 표시): 목표 표 · 앞 칸 · 모든 진도 줄의 본 횟수 */
+  function cdlEnsure(d) {
+    var ch = false, i;
+    if (!isArr(d.goal)) { d.goal = []; ch = true; }
+    if (d.cdl !== 2) {
+      for (i = 0; i < d.progress.length; i += 1) cdlPre(d, d.progress[i]);
+      for (i = 0; i < d.progress.length; i += 1) d.progress[i].laps = cdlStored(d, d.progress[i]);
+      d.cdl = 2;
+      ch = true;
+    }
+    return ch;
+  }
+  /* lec__dur_changed 의 본 횟수(진도 % 를 고친 뒤) */
+  function cdlDur(d, lid) {
+    var i, p;
+    for (i = 0; i < d.progress.length; i += 1) {
+      p = d.progress[i];
+      if (p.lecture_id === lid && (str(p.seen).indexOf('1') >= 0 || (p.laps || 0) !== 0)) cdlSet(d, p);
+    }
+  }
+  /* lec__goal_mv: 목표 줄 옮김(새 sid 에 같은 강의 줄이 있으면 새 것을 둠) + 새 sid 본 횟수 다시 셈 */
+  function cdlMove(d, oldSid, newSid) {
+    var i, g, keep = [];
+    if (oldSid == null || newSid == null || oldSid === newSid || oldSid === '' || oldSid === '*' || newSid === '' || newSid === '*') return;
+    if (!isArr(d.goal)) d.goal = [];
+    for (i = 0; i < d.goal.length; i += 1) {
+      g = d.goal[i];
+      if (g.sid !== oldSid) { keep.push(g); continue; }
+      if (!cdlGoalRow(d, newSid, g.lecture_id)) { g.sid = newSid; keep.push(g); }
+    }
+    d.goal = keep;
+    for (i = 0; i < d.progress.length; i += 1) { if (d.progress[i].sid === newSid) cdlSet(d, d.progress[i]); }
+  }
+  /* lec__goal_gone: 동의 줄이 지워지면 그 sid 의 목표 줄을 지움(강의 기본값 '*' 은 그대로) */
+  function cdlGone(d, sid) {
+    if (sid == null || sid === '' || sid === '*' || !isArr(d.goal)) return;
+    d.goal = d.goal.filter(function (g) { return g.sid !== sid; });
+  }
+  function cdlGoalRow(d, sid, lid) {
+    var i, g = isArr(d.goal) ? d.goal : [];
+    for (i = 0; i < g.length; i += 1) { if (g[i].sid === sid && g[i].lecture_id === lid) return g[i]; }
+    return null;
+  }
+  /* 학생 줄 → 강의 기본값 줄 · 0 이나 없음 = null */
+  function cdlGoalOf(d, sid, lid) {
+    var g = cdlGoalRow(d, sid, lid) || cdlGoalRow(d, '*', lid);
+    return g && g.n !== 0 ? g.n : null;
+  }
+
+  /* 학생: lec_views_me(p_key, p_lecture default null) */
+  function lec_views_me(d, a) {
+    var k = findKey(d, a.p_key), nowN = nowMs(), day = cdlDay(nowN), items = [], ls, i, j, l, z, p, from, hit;
+    if (!k) return { ok: false, err: 'key' };
+    if (a.p_lecture != null) {
+      l = findLecture(d, a.p_lecture);
+      if (!l || !isOpen(l, k.cls, k.sch)) return { ok: false, err: 'lecture' };
+      z = cdlLaps(d, k.sid, l.id);
+      p = findProgress(d, k.sid, l.id);
+      return { ok: true, day: day, items: [{
+        id: l.id, laps: p && typeof p.laps === 'number' ? p.laps : 0, goal: cdlGoalOf(d, k.sid, l.id), today: z.last === day, cur: z.cur
+      }] };
+    }
+    from = cdlFrom(day);
+    ls = d.lecture.filter(function (x) { return isOpen(x, k.cls, k.sch); }).sort(function (x, y) { return cmpC(x.id, y.id); });
+    for (i = 0; i < ls.length; i += 1) {
+      l = ls[i];
+      p = findProgress(d, k.sid, l.id);
+      hit = false;
+      for (j = 0; j < d.session.length; j += 1) {
+        var s = d.session[j];
+        if (s.sid === k.sid && s.lecture_id === l.id && tms(s.started_at) >= from && typeof s.seen === 'string' && s.seen.indexOf('1') >= 0) { hit = true; break; }
+      }
+      items.push({
+        id: l.id, laps: p && typeof p.laps === 'number' ? p.laps : 0, goal: cdlGoalOf(d, k.sid, l.id),
+        today: hit && cdlLaps(d, k.sid, l.id).last === day
+      });
+    }
+    return { ok: true, day: day, items: items };
+  }
+
+  /* jsonb 열쇠 차례(짧은 바이트 길이 먼저 · 같으면 바이트 차례) */
+  function cdlU8(s) { try { return unescape(encodeURIComponent(s)); } catch (e) { return s; } }
+  function cdlKeys(o) {
+    var ks = [], k;
+    for (k in o) { if (has(o, k)) ks.push(k); }
+    return ks.sort(function (a, b) {
+      var x = cdlU8(a), y = cdlU8(b);
+      if (x.length !== y.length) return x.length - y.length;
+      return x < y ? -1 : (x > y ? 1 : 0);
+    });
+  }
+  /* 선생님: lec_goal_set(p_lecture, p_goals) → {ok, prev, n} · 오류 forbidden · lecture · input · 통째로(하나라도 안 되면 아무것도 안 씀) */
+  function lec_goal_set(d, a) {
+    var l, g = a.p_goals, ks, i, k, v, mine, prev = {}, cnt = 0, row, nowS;
+    if (!ME) return { ok: false, err: 'forbidden' };
+    l = a.p_lecture == null ? null : findLecture(d, a.p_lecture);
+    if (!l) return { ok: false, err: 'lecture' };
+    if (!g || typeof g !== 'object' || isArr(g)) return { ok: false, err: 'input' };
+    ks = cdlKeys(g);
+    if (ks.length < 1 || ks.length > 500) return { ok: false, err: 'input' };
+    mine = myClassIds(d, ME.name);
+    for (i = 0; i < ks.length; i += 1) {
+      k = ks[i];
+      v = g[k];
+      if (!(v === null || (typeof v === 'number' && /^[0-9]$/.test(String(v)))) ||
+          !(k === '*' || (k.indexOf('|') >= 1 && L().clen(k) <= 200))) return { ok: false, err: 'input' };
+      if (k === '*') {
+        if (!(ME.admin || l.created_by === ME.name || (l.class_ids || []).indexOf('*') >= 0 ||
+              (l.class_ids || []).some(function (c) { return mine.indexOf(c) >= 0; }))) return { ok: false, err: 'forbidden' };
+      } else if (!can(d, l, k)) {
+        return { ok: false, err: 'forbidden' };
+      }
+    }
+    if (!isArr(d.goal)) d.goal = [];
+    nowS = pgts(nowMs());
+    for (i = 0; i < ks.length; i += 1) {
+      k = ks[i];
+      v = g[k];
+      row = cdlGoalRow(d, k, l.id);
+      prev[k] = row ? row.n : null;
+      if (v === null) {
+        if (row) { d.goal = d.goal.filter(function (x) { return x !== row; }); cnt += 1; }
+      } else if (!row) {
+        d.goal.push({ sid: k, lecture_id: l.id, n: v, by: ME.name, at: nowS });
+        cnt += 1;
+      } else if (row.n !== v) {
+        row.n = v; row.by = ME.name; row.at = nowS;
+        cnt += 1;
+      }
+    }
+    return { ok: true, prev: prev, n: cnt };
+  }
+
+  IMPL.lec_views_me = lec_views_me;
+  SIG.lec_views_me = { p_key: 'text', p_lecture: 'uuid?' };
+  SIG.lec_goal_set = { p_lecture: 'uuid', p_goals: 'json' };
+  STAFF.lec_goal_set = lec_goal_set;
+  /* 선생님 lec_goal 표 읽기(select('*') · 원장님 = 모두 · 다른 선생님 = 내 반 학생 줄 + 기본값 줄) · CDL 전 = 표 없음 404 PGRST205 · 되돌린 서버 = [] */
+  staff.goals = function () {
+    return later(function () {
+      var d = load(), sids;
+      if (!r1On() || OLDSRV === 1) throw httpErr(404, 'PGRST205', "Could not find the table 'public.lec_goal' in the schema cache");
+      if (OLDSRV === 2 || !ME) return [];
+      sids = mySids(d);
+      return (d.goal || []).filter(function (x) { return x.sid === '*' || seeRow(x, sids, null); });
+    });
+  };
+  staff.goalSet = function (lecture, goals) { return staffRpc('lec_goal_set', { p_lecture: lecture, p_goals: goals }); };
+
+  /* ?goal=1 연습 자료(연습 이름만) — 목표: L1 4과 · L2 13강 · L3 4회 · L5 14강 = 모두 3회 · 이바다 × L1 = 0(이 학생은 목표 없음) · L4 = 목표 없음
+     여러 번 봄(예전 보기 = 앞 칸의 1회 · 예전 보기와 다른 날에 다시 끝까지 본 보기 줄(보기 칸 = 진도 칸)을 더함 · 진도 % 는 그대로):
+       최새봄 × L1 = 앞 이틀 + 오늘 → 4회(오늘 셈) · 김하늘 × L1 = 앞 이틀 → 3회 · 이바다 × L1 = 앞 하루 → 2회 · 한겨울 × L3 = 오늘 → 2회(오늘 셈) */
+  var CDLG_GOALS = [['*', 'L1', 3], ['*', 'L2', 3], ['*', 'L3', 3], ['*', 'L5', 3], ['s1002|이바다', 'L1', 0]];
+  var CDLG_PLAYS = [['s1004|최새봄', 'L1', 2, true], ['s1001|김하늘', 'L1', 2, false], ['s1002|이바다', 'L1', 1, false], ['s2001|한겨울', 'L3', 0, true]];
+  function cdlGoal(d) {
+    if (GOAL && !d.cdlg) { cdlGoalOn(d); return true; }
+    if (!GOAL && d.cdlg) { cdlGoalOff(d); return true; }
+    return false;
+  }
+  function cdlGoalOn(d) {
+    var nowN = nowMs(), dT = cdlDay(nowN), g = { day: dT, at: pgts(nowN), sess: [], prog: [], goals: [] };
+    var i, j, q, lid, l, p, used, list, kk, dy, s, dev, cnt, wsec, t0, t1, sq = 0, wsum, last1, c, bits, toS;
+    if (!isArr(d.goal)) d.goal = [];
+    for (i = 0; i < CDLG_GOALS.length; i += 1) {
+      q = CDLG_GOALS[i];
+      lid = ID[q[1]];
+      if (!findLecture(d, lid) || cdlGoalRow(d, q[0], lid)) continue;
+      d.goal.push({ sid: q[0], lecture_id: lid, n: q[2], by: 'Benjamin', at: g.at });
+      g.goals.push([q[0], lid, q[2]]);
+    }
+    for (i = 0; i < CDLG_PLAYS.length; i += 1) {
+      q = CDLG_PLAYS[i];
+      lid = ID[q[1]];
+      l = findLecture(d, lid);
+      p = findProgress(d, q[0], lid);
+      if (!l || !p || !(l.dur > 0)) continue;
+      c = Math.ceil(l.dur / 10);
+      bits = cdlFit(p.seen, c);
+      used = {};
+      dev = '윈도우 PC';
+      for (j = 0; j < d.session.length; j += 1) {
+        s = d.session[j];
+        if (s.sid !== q[0] || s.lecture_id !== lid) continue;
+        used[cdlDay(tms(s.started_at))] = true;   /* 예전 보기 줄과 다른 날에만(예전 보기 = 앞 칸의 1회) */
+        if (s.dev) dev = s.dev;
+      }
+      list = q[3] ? [dT] : [];
+      for (kk = -1; list.length < q[2] + (q[3] ? 1 : 0) && kk > -60; kk -= 1) {
+        dy = cdlAdd(dT, kk);
+        if (!used[dy]) list.push(dy);
+      }
+      cnt = bits.replace(/0/g, '').length;
+      wsec = Math.max(60, Math.round(cnt * 10 / 1.5));
+      toS = Math.min(l.dur, (bits.lastIndexOf('1') + 1) * 10);
+      wsum = 0;
+      last1 = null;
+      for (j = 0; j < list.length; j += 1) {
+        if (list[j] === dT) {
+          t0 = Math.max(cdlFrom(dT), nowN - wsec * 1000 - 60000);
+          t1 = Math.min(nowN, t0 + wsec * 1000);
+        } else {
+          t0 = cdlFrom(list[j]) + 17 * HOUR;   /* 서울 22:00 */
+          t1 = t0 + wsec * 1000;
+        }
+        sq += 1;
+        s = {
+          id: '5eed5e55-0000-4000-8000-c0a1' + pad(sq, 8), sid: q[0], sname: p.sname, lecture_id: lid,
+          started_at: pgts(t0), ended_at: pgts(t1), watched: wsec, from_s: 0, to_s: toS, dev: dev, rate: 1.5,
+          asked: null, via: null, late: false, seen: bits
+        };
+        d.session.push(s);
+        g.sess.push(s.id);
+        wsum += wsec;
+        if (last1 === null || t1 > last1) last1 = t1;
+      }
+      var pr = { sid: q[0], lid: lid, n: list.length, w: wsum, last0: p.last_at, last1: null };
+      p.sessions += list.length;
+      p.watched += wsum;
+      if (last1 !== null && (p.last_at == null || last1 > tms(p.last_at))) { p.last_at = pgts(last1); pr.last1 = p.last_at; }
+      g.prog.push(pr);
+      cdlSet(d, p);
+    }
+    d.cdlg = g;
+  }
+  function cdlGoalOff(d) {
+    var g = d.cdlg, i, p, x;
+    if (!g || typeof g !== 'object') { delete d.cdlg; return; }
+    d.session = d.session.filter(function (y) { return (g.sess || []).indexOf(y.id) < 0; });
+    if (isArr(d.goal)) {
+      d.goal = d.goal.filter(function (y) {
+        for (var k = 0; k < (g.goals || []).length; k += 1) {
+          x = g.goals[k];
+          if (y.sid === x[0] && y.lecture_id === x[1] && y.n === x[2] && y.at === g.at) return false;
+        }
+        return true;
+      });
+    }
+    for (i = 0; i < (g.prog || []).length; i += 1) {
+      x = g.prog[i];
+      p = findProgress(d, x.sid, x.lid);
+      if (!p) continue;
+      p.sessions = Math.max(0, p.sessions - x.n);
+      p.watched = Math.max(0, p.watched - x.w);
+      if (x.last1 != null && p.last_at === x.last1) p.last_at = x.last0;
+      cdlSet(d, p);
+    }
+    delete d.cdlg;
+  }
+
+  /* 시험용 손잡이 */
+  w.LecMock.oldSrv = function (v) { if (v !== undefined) OLDSRV = v === 2 ? 2 : (v ? 1 : 0); return OLDSRV; };
+  w.LecMock.goalSeed = function (on) { if (on !== undefined) { GOAL = !!on; load(); } return GOAL; };
+  w.LecMock.cdlLaps = function (sid, lid) { return clone(cdlLaps(load(), sid, lid)); };
+  w.LecMock.cdlDay = function () { return cdlDay(nowMs()); };
 })(window);

@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 16/16 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 17/17 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -29,6 +29,8 @@
 --        표로는 아무도 못 읽음 · 함수로만 · 처음은 꺼짐)
 --   (S1) lec_set · lec_set_prog · lec_set_try · lec_set_rec · lec_rec_ok = 단어 · 구문 · 문법 묶음(관리자만 만듦 ·
 --        표로는 아무도 못 읽음 · 함수로만 · 구문 녹음은 Storage 버킷 lec-rec 비공개)
+--   (CDL) lec_goal = 목표 횟수(학생 줄 · 강의 기본값 줄 sid '*' · 선생님은 표로 읽기만 · 쓰기는 lec_goal_set 함수로만) ·
+--        lec_session.seen = 그 보기에서 본 칸 · lec_progress.laps = 본 횟수 · lec_progress.pre_seen = 앞 칸(보기 칸이 생기기 전에 본 칸)
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -199,6 +201,10 @@ drop function if exists public.lec__roster();
 drop function if exists public.lec_login(text, text);
 drop function if exists public.lec_beat(text, uuid, uuid, text, integer, integer, integer, integer, integer, text);
 drop function if exists public.lec_ask(text, uuid, text, integer, boolean, uuid);
+-- CDL(12-01): 다시 돌릴 때 맨 끝 CDL 절의 lec_beat2(15 인자)가 R1 절의 14 인자와 겹치지 않게(같은 이름 둘 = 부름이 모호) ·
+--   목표 표 정책이 R1 절의 lec__my_sids 다시 만들기(drop)를 막지 않게 먼저 지움(CDL 절이 다시 만듦)
+drop function if exists public.lec_beat2(text, uuid, uuid, text, integer, integer, integer, integer, integer, text, numeric, boolean, integer, text, text);
+drop policy if exists lec_goal_staff on public.lec_goal;
 
 -- 히즈북스 앱(자바스크립트)의 «참» 판단과 같게: true · 0 아닌 수 · 빈칸 아닌 글자 · 객체 · 배열
 create or replace function public.lec__truthy(v jsonb) returns boolean
@@ -15868,10 +15874,1129 @@ begin
 end
 $$;
 
+-- ---------------------------------------------------------------- CDL (12-01) 본 횟수 · 목표 횟수 · 열일곱째 스스로 점검
+-- 결론안 12-01 1번(원장님 «권고안대로 모두») · 앞 절은 그대로 두고 맨 끝에 더함
+--   (lec_home · lec__move 몸통 · 세트 · 녹음 함수와 표는 안 건드림 · lec_forget 은 목표 줄 지움 한 줄만 더함 · 새 lec_beat3 없음)
+--   셈법(원장님): 강의 장면의 90% 이상을 볼 때마다 1회 · 같은 날은 1회만(한국 시각 새벽 5시가 하루의 경계) ·
+--     교실에서 들은 것(선생님 확인만)은 안 셈 · 넣은 날부터 쌓임(넣는 날 이미 영상으로 90% 넘게 본 강의 = 1회)
+--   1) 칸 셋: lec_session.seen(그 보기에서 본 10초 칸 · 진도 칸과 같은 꼴 · null = 이 절 전 보기) · lec_progress.laps(본 횟수 저장값) ·
+--      lec_progress.pre_seen(앞 칸 = 넣을 때 진도 칸 가운데 어느 보기 칸에도 없는 칸 · 보기 칸이 생기기 전에 본 것 · 넣을 때만 채움)
+--   2) lec_beat2 = R1 정의 그대로 + 15번째 인자 p_mine(이 보기에서 본 칸) · 보기 칸에도 진도 칸과 같은 «새 칸 상한» ·
+--      p_mine 없음(옛 앱) = 이번에 진도에 새로 켜진 칸만 보기 칸에 · p_mine '' = 새 앱 · 이번에 본 칸 없음 ·
+--      보기 칸이나 진도(%)가 바뀐 때만 본 횟수를 다시 셈 · 답에 laps ·
+--      14 인자 drop → 15 인자 create(같은 거래) · 옛 lec_beat(11) 껍데기는 그대로(부름이 15 인자로 풀림)
+--   3) lec__laps(학생, 강의) = 셈법 한 곳(앞 칸 = 모든 날보다 앞선 묶음 하나) · 4) 앞 칸 채우기 · 본 횟수 채우기 · 5) lec__dur_changed 에 본 횟수 ·
+--   6) 표 lec_goal(목표 횟수 · 강의 기본값 = sid '*' 줄) + lec_goal_set(선생님) · 7) lec_views_me(학생) ·
+--   8) 이름 바뀜 · 학생 지움 트리거 + lec_forget 에 목표 줄 지움 한 줄 ·
+--   9) 보기 줄을 지우는 길 = lec_forget · 강의 지움(진도 줄도 함께 지움)뿐 → 본 횟수가 뒤로 가는 길은 강의 길이 바뀜뿐
+
+-- 1) 칸 셋
+alter table public.lec_session  add column if not exists seen text;
+alter table public.lec_progress add column if not exists laps integer not null default 0;
+alter table public.lec_progress add column if not exists pre_seen text;
+
+-- 3) 본 횟수 셈(셈법은 이 함수 한 곳 · 학생 × 강의의 앞 칸 · 보기 칸으로만 · 선생님 확인 · 교실은 안 셈)
+--   앞 칸(lec_progress.pre_seen = 보기 칸이 생기기 전에 본 칸)을 모든 날보다 앞선 묶음 하나로 먼저 누적(90% 이상이면 1회 · 그 1회의 날 = 없음) ·
+--   그다음 보기 줄을 날(한국 시각 새벽 5시 경계 · 보기 시작 때)마다 묶어 그날 본 칸을 모두 합치고, 날 차례로 누적 ·
+--   누적이 lec__pct 와 같은 반올림으로 90% 이상이면 1회 올리고 누적을 비움(그날 남은 칸은 다음 바퀴로 안 넘김) ·
+--   하루에 한 번만 판정 = «같은 날은 1회만» · 한 바퀴를 이틀에 나눠 봐도 셈 · 같은 절반만 되풀이하면 안 셈 ·
+--   앞 칸은 넣을 때 정해지고 그 뒤 안 줄어듦(새로 본 보기 칸이 앞 칸을 «먹지» 않음 → 다시 다 보면 1회가 더 셈) ·
+--   «같은 날은 1회만»을 끄려면 이 함수만 다시 정의(날 대신 보기 줄마다 판정)
+--   돌려줌 n = 셈한 횟수 · last_day = 마지막으로 1회가 세어진 날(앞 칸의 1회뿐이면 null) · cur = 지금 하는 바퀴에서 이미 본 칸(진도 칸과 같은 꼴)
+drop function if exists public.lec__laps(text, uuid);
+create or replace function public.lec__laps(p_sid text, p_lecture uuid, out n integer, out last_day date, out cur text)
+returns record
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_dur integer;
+  v_c   integer;
+  v_acc varbit;
+  v_pre text;
+  r     record;
+begin
+  n := 0;
+  cur := '';
+  select l.dur into v_dur from public.lec_lecture l where l.id = p_lecture;
+  if coalesce(v_dur, 0) <= 0 then
+    return;
+  end if;
+  v_c   := ceil(v_dur / 10.0)::integer;
+  v_acc := repeat('0', v_c)::varbit;
+  select p.pre_seen into v_pre from public.lec_progress p where p.sid = p_sid and p.lecture_id = p_lecture;
+  if v_pre ~ '^[01]*1[01]*$' then
+    v_acc := rpad(left(v_pre, v_c), v_c, '0')::varbit;
+    if public.lec__pct(v_acc::text, v_dur) >= 90 then
+      n     := 1;
+      v_acc := repeat('0', v_c)::varbit;
+    end if;
+  end if;
+  for r in
+    select ((s.started_at at time zone 'Asia/Seoul') - interval '5 hours')::date as d,
+           bit_or(rpad(left(s.seen, v_c), v_c, '0')::varbit) as b
+      from public.lec_session s
+     where s.sid = p_sid and s.lecture_id = p_lecture and s.seen ~ '^[01]*1[01]*$'
+     group by 1
+     order by 1
+  loop
+    v_acc := v_acc | r.b;
+    if public.lec__pct(v_acc::text, v_dur) >= 90 then
+      n        := n + 1;
+      last_day := r.d;
+      v_acc    := repeat('0', v_c)::varbit;
+    end if;
+  end loop;
+  cur := v_acc::text;
+end
+$$;
+
+-- 2) 진도 기록 v2(R1 정의 그대로 + p_mine · 보기 칸 · 본 횟수)
+--   p_mine = 이 보기(p_session)에서 본 10초 칸(진도 칸과 같은 꼴 · 0/1 · 2160자까지) · '' = 새 앱 · 이번에 본 칸 없음(보기 칸에 아무것도 안 더함) ·
+--   null · 틀린 꼴(다른 글자 · 2161자 이상) = 옛 앱 길(이번에 진도에 새로 켜진 칸을 보기 칸에) → 새 앱은 늘 글자열로 보냄
+drop function if exists public.lec_beat2(text, uuid, uuid, text, integer, integer, integer, integer, integer, text, numeric, boolean, integer, text);
+drop function if exists public.lec_beat2(text, uuid, uuid, text, integer, integer, integer, integer, integer, text, numeric, boolean, integer, text, text);
+create or replace function public.lec_beat2(
+  p_key text, p_lecture uuid, p_session uuid, p_seen text,
+  p_total integer, p_pos integer, p_from integer, p_to integer, p_dur integer, p_dev text,
+  p_rate numeric default 1, p_late boolean default false, p_wall integer default null, p_via text default null,
+  p_mine text default null)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k         public.lec_key;
+  l         public.lec_lecture;
+  s         public.lec_session;
+  v_rate    numeric := least(2, greatest(0.25, coalesce(p_rate, 1)));
+  v_dur     integer;
+  v_n       integer;
+  v_in      text;
+  v_old     text;
+  v_seen    text;
+  v_rows    integer;
+  v_new     boolean;
+  v_cap     integer;
+  v_capw    integer;
+  v_r       numeric;
+  v_delta   integer;
+  v_pct     integer;
+  v_pos     integer;
+  v_watched integer;
+  v_late    boolean;
+  v_w       integer;
+  v_via     text := case when p_via ~ '^[a-z0-9_]{1,12}$' then p_via end;
+  v_mine    text := case when p_mine ~ '^[01]*$' and char_length(p_mine) <= 2160 then p_mine end;
+  v_sm      text;
+  v_add     text;
+  v_opct    integer;
+  v_laps    integer;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  select * into l from public.lec_lecture x
+   where x.id = p_lecture and public.lec__open_s(x, k.cls, k.sch);
+  if not found then return jsonb_build_object('ok', false, 'err', 'lecture'); end if;
+  if public.lec__ended_k(l, k) then return jsonb_build_object('ok', false, 'err', 'ended'); end if;
+  if not public.lec__agreed(k.sid) then return jsonb_build_object('ok', false, 'err', 'no_consent'); end if;
+  if p_session is null then return jsonb_build_object('ok', false, 'err', 'input'); end if;
+
+  v_dur := coalesce(l.dur, 0);
+  if v_dur <= 0 and coalesce(p_dur, 0) between 30 and 21600 then
+    update public.lec_lecture set dur = p_dur where id = l.id and dur <= 0;
+    v_dur := p_dur;
+  end if;
+  v_n  := case when v_dur > 0 then ceil(v_dur / 10.0)::integer else 0 end;
+  v_in := case when coalesce(p_seen, '') ~ '^[01]*$' and char_length(coalesce(p_seen, '')) <= 2160 then coalesce(p_seen, '') else '' end;
+
+  -- 한 번 보기(세션)
+  insert into public.lec_session (id, sid, sname, lecture_id, from_s, to_s, dev, rate)
+  values (p_session, k.sid, k.sname, l.id,
+          greatest(coalesce(p_from, 0), 0), greatest(coalesce(p_from, 0), 0), left(coalesce(p_dev, ''), 40), v_rate)
+  on conflict (id) do nothing;
+  get diagnostics v_rows = row_count;
+  v_new := v_rows > 0;
+  select * into s from public.lec_session where id = p_session for update;
+  if s.sid <> k.sid or s.lecture_id <> l.id then
+    return jsonb_build_object('ok', false, 'err', 'session');
+  end if;
+  v_r     := greatest(1, coalesce(s.rate, 1), v_rate);
+  -- R1 늦은 줄(밀려 있다가 다시 보낸 새 보기 · 폰이 잰 벽시계 초가 있을 때만): W = least(벽시계, 길이×4+600, 21600)
+  v_late  := v_new and coalesce(p_late, false) and coalesce(p_wall, 0) > 0;
+  v_w     := least(greatest(coalesce(p_wall, 0), 0), greatest(v_dur, 0) * 4 + 600, 21600);
+  v_capw  := case when v_late then v_w + 30
+                  when v_new then 150 else greatest(90, (extract(epoch from (now() - s.ended_at)))::integer + 30) end;
+  v_cap   := case when v_late then (v_w * v_r)::integer + 30
+                  when v_new then (120 * v_r)::integer + 30
+                  else greatest(90, (extract(epoch from (now() - s.ended_at)) * v_r)::integer + 30) end;
+  v_delta := least(greatest(coalesce(p_total, 0) - s.watched, 0), v_cap);
+  -- CDL 보기 칸: 이 보기에서 본 칸(p_mine)을 진도 칸과 같은 새 칸 상한(벽시계 기준)으로 합침(1바퀴 뒤엔 진도 칸이 다 켜져 있어 진도 상한으로는 못 막음)
+  if v_mine is not null then
+    v_sm := public.lec__or(s.seen, v_mine, ceil(least(v_delta, v_capw) / 5.0)::integer + 2);
+    if v_n > 0 then v_sm := left(v_sm, v_n); end if;
+  end if;
+  update public.lec_session set
+    started_at = case when v_new then now() - make_interval(secs => v_delta) else started_at end,
+    ended_at   = now(),
+    watched    = s.watched + v_delta,
+    from_s     = least(s.from_s, greatest(coalesce(p_from, s.from_s), 0)),
+    to_s       = greatest(s.to_s, least(coalesce(p_to, 0), 21600)),
+    rate       = greatest(s.rate, v_rate),
+    asked      = greatest(coalesce(s.asked, 0), coalesce(p_total, 0), 0),
+    via        = coalesce(s.via, v_via),
+    late       = s.late or v_late,
+    seen       = coalesce(v_sm, s.seen)
+  where id = p_session;
+
+  -- 진도: 이번에 새로 켜지는 칸은 벽시계로 실제로 튼 시간만큼만(2배속 기준 + 가장자리 2칸)
+  insert into public.lec_progress (sid, lecture_id, sname, first_at, last_at)
+  values (k.sid, l.id, k.sname, now(), now())
+  on conflict (sid, lecture_id) do nothing;
+  select seen, pct into v_old, v_opct from public.lec_progress where sid = k.sid and lecture_id = l.id for update;
+  v_seen := public.lec__or(v_old, v_in, ceil(least(v_delta, v_capw) / 5.0)::integer + 2);
+  if v_n > 0 then v_seen := left(v_seen, v_n); end if;
+  v_pct := public.lec__pct(v_seen, v_dur);
+  -- CDL 옛 앱(p_mine 없음): 이번에 진도에 새로 켜진 칸(= 이 보기에서 처음 본 칸)만 보기 칸에 더함(1바퀴째를 옛 앱으로 봐도 날이 맞게)
+  if v_mine is null and position('1' in v_seen) > 0 and v_seen is distinct from coalesce(v_old, '') then
+    select string_agg(case when substr(v_seen, g.i, 1) = '1' and substr(coalesce(v_old, ''), g.i, 1) <> '1' then '1' else '0' end,
+                      '' order by g.i)
+      into v_add
+      from generate_series(1, char_length(v_seen)) as g(i);
+    if position('1' in v_add) > 0 then
+      v_sm := public.lec__or(s.seen, v_add, 2160);
+      update public.lec_session set seen = v_sm where id = p_session;
+    end if;
+  end if;
+  -- CDL 본 횟수: 보기 칸이나 진도(%)가 바뀐 때만 다시 셈(셈법 = lec__laps) · 바닥 = 영상으로 90% 이상 본 진도면 1회
+  if (v_sm is not null and v_sm is distinct from s.seen) or v_pct is distinct from v_opct then
+    v_laps := greatest(coalesce((public.lec__laps(k.sid, l.id)).n, 0), case when v_pct >= 90 then 1 else 0 end);
+  end if;
+  v_pos := greatest(0, least(coalesce(p_pos, 0), case when v_dur > 0 then v_dur else 21600 end));
+  update public.lec_progress set
+    sname    = k.sname,
+    seen     = v_seen,
+    watched  = watched + v_delta,
+    pos      = v_pos,
+    pct      = v_pct,
+    sessions = sessions + (case when v_new then 1 else 0 end),
+    last_at  = now(),
+    done_at  = coalesce(done_at, case when v_pct >= 90 then now() end),
+    laps     = coalesce(v_laps, laps)
+  where sid = k.sid and lecture_id = l.id
+  returning watched, laps into v_watched, v_laps;
+
+  return jsonb_build_object('ok', true, 'pct', v_pct, 'watched', v_watched, 'done', v_pct >= 90, 'dur', v_dur, 'seen', v_seen,
+                            'laps', v_laps);
+end
+$$;
+
+revoke all on function public.lec_beat2(text, uuid, uuid, text, integer, integer, integer, integer, integer, text, numeric, boolean, integer, text, text)
+  from public;
+grant execute on function public.lec_beat2(text, uuid, uuid, text, integer, integer, integer, integer, integer, text, numeric, boolean, integer, text, text)
+  to anon, authenticated;
+
+-- 5) 강의 길이를 고치면 그 강의의 진도(%) · 본 횟수를 다시 계산(앞 정의 그대로 + 본 횟수 · 진도 칸처럼 줄 수도 있음 ·
+--    보기 칸은 진도 칸처럼 그대로 두고 셀 때만 새 길이로 자름)
+create or replace function public.lec__dur_changed() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.dur is distinct from old.dur then
+    update public.lec_progress p set
+      pct     = public.lec__pct(p.seen, new.dur),
+      done_at = case when public.lec__pct(p.seen, new.dur) >= 90 then coalesce(p.done_at, now()) else null end
+     where p.lecture_id = new.id;
+    update public.lec_progress p set
+      laps = x.v
+      from (select q.sid, greatest(coalesce((public.lec__laps(q.sid, q.lecture_id)).n, 0),
+                                   case when q.pct >= 90 then 1 else 0 end) as v
+              from public.lec_progress q
+             where q.lecture_id = new.id and (position('1' in q.seen) > 0 or q.laps <> 0)) x
+     where p.lecture_id = new.id and p.sid = x.sid and p.laps is distinct from x.v;
+  end if;
+  return new;
+end
+$$;
+
+-- 4) 앞 칸 채우기(넣을 때 · 다시 돌려도 같음 · 보기 줄은 안 고침): 진도 칸에 켜진 칸이 있는 학생 × 강의마다
+--    진도 칸 가운데 그 학생 × 강의의 어느 보기 칸에도 없는 칸을 앞 칸에 더함(처음 넣을 때 = 진도 칸 전부 ·
+--    되돌렸다 다시 넣을 때 = 되돌린 사이에 본 칸 · 보기 줄이 없는 진도 줄도 같음) · 선생님 확인은 진도 칸을 안 바꾸므로 0 ·
+--    materialized = 줄마다 lec__or 를 한 번만 셈(그냥 from 묶음이면 set · where 에 풀려 세 번)
+with x as materialized (
+  select q.sid, q.lecture_id,
+         public.lec__or(q.pre_seen, case when u.b is null then q.seen else (q.seen::varbit & ~u.b)::text end, 2160) as r
+    from public.lec_progress q
+    left join lateral (select bit_or(rpad(left(s.seen, char_length(q.seen)), char_length(q.seen), '0')::varbit) as b
+                         from public.lec_session s
+                        where s.sid = q.sid and s.lecture_id = q.lecture_id and s.seen ~ '^[01]*1[01]*$') u on true
+   where q.seen ~ '^[01]*1[01]*$')
+update public.lec_progress p set pre_seen = x.r
+  from x
+ where p.sid = x.sid and p.lecture_id = x.lecture_id
+   and position('1' in x.r) > 0 and p.pre_seen is distinct from x.r;
+-- 본 횟수 저장값 = 셈(lec__laps)과 바닥(영상으로 90% 이상 = 1회) 중 큰 값
+update public.lec_progress p set laps = x.v
+  from (select q.sid, q.lecture_id,
+               greatest(coalesce((public.lec__laps(q.sid, q.lecture_id)).n, 0), case when q.pct >= 90 then 1 else 0 end) as v
+          from public.lec_progress q
+         where position('1' in q.seen) > 0 or q.laps <> 0) x
+ where p.sid = x.sid and p.lecture_id = x.lecture_id and p.laps is distinct from x.v;
+
+-- 6) 목표 횟수: 학생별 · 강의별 줄 하나(n = 0~9) · 강의 기본값(«이 반 모두 N회») = sid '*' 줄 ·
+--    학생 줄이 없으면 기본값 · 학생 줄 n = 0 = «이 학생은 목표 없음» · 기본값 줄이 없으면 목표 없음 · by = 쓴 선생님 이름
+--    강의를 지우면 함께 지움 · 표로는 선생님이 읽기만(내 반 학생 줄 + 기본값 줄 · 원장님 = 모두) · 쓰기는 lec_goal_set 으로만
+create table if not exists public.lec_goal (
+  sid        text        not null,
+  lecture_id uuid        not null references public.lec_lecture (id) on delete cascade,
+  n          integer     not null check (n between 0 and 9),
+  by         text        not null default '',
+  at         timestamptz not null default now(),
+  primary key (sid, lecture_id)
+);
+create index if not exists lec_goal_lecture on public.lec_goal (lecture_id);
+revoke all on public.lec_goal from public, anon, authenticated;
+grant select on public.lec_goal to authenticated;
+alter table public.lec_goal enable row level security;
+drop policy if exists lec_goal_staff on public.lec_goal;
+create policy lec_goal_staff on public.lec_goal for select to authenticated
+  using ((select public.lec__my_sids()) && array['*', sid] or (sid = '*' and (select public.lec__is_staff())));
+
+-- 선생님: 목표 횟수 쓰기(여러 줄을 한 번에 · null = 그 줄 지움 · 돌려주는 prev 를 그대로 다시 보내면 되돌림)
+--   p_goals = {"학생 열쇠": 0~9 또는 null, "*": 0~9 또는 null}(1~500줄) · 학생 줄 0 = 이 학생은 목표 없음
+--   권한: 학생 줄 = lec__can(원장님 = 모두 · 선생님 = 내 반 학생이 그 강의를 보는 반일 때) · 기본값 줄 = 원장님 · 강의를 올린 선생님 ·
+--         «전체» 강의 · 내 반이 보는 강의 · 하나라도 안 되면 아무것도 안 씀 ·
+--         학생 줄 판정은 lec__can 과 같은 식을 명단(main)을 한 번만 읽어 미리 셈(원장님은 안 읽음 · 줄 수만큼 다시 읽지 않음)
+--   돌려줌 {ok, prev: {열쇠: 앞 값(없던 줄 = null)}, n: 바뀐 줄 수} · 오류 err = forbidden · lecture · input
+drop function if exists public.lec_goal_set(uuid, jsonb);
+create or replace function public.lec_goal_set(p_lecture uuid, p_goals jsonb)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_name  text;
+  v_admin boolean;
+  l       public.lec_lecture;
+  e       record;
+  v_mine  text[];
+  v_ok    text[] := '{}';
+  v_old   integer;
+  v_prev  jsonb := '{}'::jsonb;
+  v_rows  integer;
+  v_cnt   integer := 0;
+begin
+  select s.name, s.admin into v_name, v_admin from public.lec__staff() s;
+  if v_name is null then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  select * into l from public.lec_lecture where id = p_lecture;
+  if not found then return jsonb_build_object('ok', false, 'err', 'lecture'); end if;
+  if jsonb_typeof(p_goals) is distinct from 'object' then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  if (select count(*) from jsonb_object_keys(p_goals)) not between 1 and 500 then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  select coalesce(array_agg(c.id), '{}') into v_mine from public.lec__classes() c where c.owner = v_name;
+  if not coalesce(v_admin, false) then
+    select coalesce(array_agg(distinct rr.skey), '{}') into v_ok
+      from public.lec__roster() rr
+     cross join lateral unnest(rr.cls) as uu(cid)
+      join public.lec__classes() kk on kk.id = uu.cid
+     where kk.owner = v_name and rr.skey is not null
+       and (uu.cid = any (l.class_ids) or '*' = any (l.class_ids));
+  end if;
+  for e in select t.key as k, t.value as v from jsonb_each(p_goals) as t loop
+    if not (jsonb_typeof(e.v) = 'null' or (jsonb_typeof(e.v) = 'number' and (e.v #>> '{}') ~ '^[0-9]$'))
+       or not (e.k = '*' or (position('|' in e.k) > 1 and char_length(e.k) <= 200)) then
+      return jsonb_build_object('ok', false, 'err', 'input');
+    end if;
+    if e.k = '*' then
+      if not (v_admin or l.created_by = v_name or '*' = any (l.class_ids) or l.class_ids && v_mine) then
+        return jsonb_build_object('ok', false, 'err', 'forbidden');
+      end if;
+    elsif not (coalesce(v_admin, false) or e.k = any (v_ok)) then
+      return jsonb_build_object('ok', false, 'err', 'forbidden');
+    end if;
+  end loop;
+  for e in select t.key as k, t.value as v from jsonb_each(p_goals) as t order by t.key loop
+    select g.n into v_old from public.lec_goal g where g.sid = e.k and g.lecture_id = l.id for update;
+    v_prev := v_prev || jsonb_build_object(e.k, v_old);
+    if jsonb_typeof(e.v) = 'null' then
+      delete from public.lec_goal g where g.sid = e.k and g.lecture_id = l.id;
+    else
+      insert into public.lec_goal as g (sid, lecture_id, n, by, at)
+      values (e.k, l.id, (e.v #>> '{}')::integer, v_name, now())
+      on conflict (sid, lecture_id) do update set n = excluded.n, by = excluded.by, at = excluded.at
+       where g.n is distinct from excluded.n;
+    end if;
+    get diagnostics v_rows = row_count;
+    v_cnt := v_cnt + v_rows;
+  end loop;
+  return jsonb_build_object('ok', true, 'prev', v_prev, 'n', v_cnt);
+end
+$$;
+
+-- 7) 학생: 본 횟수 · 목표 · 오늘 이미 1회가 세어졌나(열쇠 확인은 lec_paper 와 같음 · 보이는 강의만 · 동의 안 봄 = 내 기록 읽기)
+--   p_lecture 없음 = 보이는 강의마다 {id, laps, goal, today} · 있음 = 그 강의 하나 + cur(이번 바퀴에서 이미 본 칸 · 진도 칸과 같은 꼴)
+--   laps = 저장값(관리 표와 같음) · goal = 학생 줄 → 강의 기본값 줄 순(0 · 없음 = null) · today = 오늘(한국 시각 새벽 5시 경계) 1회가 세어짐 ·
+--   day = 오늘(새벽 5시 경계 날짜) · 오류 err = key · lecture(안 보이는 강의)
+drop function if exists public.lec_views_me(text, uuid);
+create or replace function public.lec_views_me(p_key text, p_lecture uuid default null)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  k       public.lec_key;
+  l       public.lec_lecture;
+  v_day   date := ((now() at time zone 'Asia/Seoul') - interval '5 hours')::date;
+  v_from  timestamptz;
+  v_last  date;
+  v_cur   text;
+  v_items jsonb;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  if p_lecture is not null then
+    select * into l from public.lec_lecture x where x.id = p_lecture and public.lec__open_s(x, k.cls, k.sch);
+    if not found then
+      return jsonb_build_object('ok', false, 'err', 'lecture');
+    end if;
+    select z.last_day, z.cur into v_last, v_cur from public.lec__laps(k.sid, l.id) z;
+    return jsonb_build_object('ok', true, 'day', v_day, 'items', jsonb_build_array(jsonb_build_object(
+      'id', l.id,
+      'laps', coalesce((select p.laps from public.lec_progress p where p.sid = k.sid and p.lecture_id = l.id), 0),
+      'goal', nullif(coalesce((select g.n from public.lec_goal g where g.sid = k.sid and g.lecture_id = l.id),
+                              (select g.n from public.lec_goal g where g.sid = '*' and g.lecture_id = l.id)), 0),
+      'today', coalesce(v_last = v_day, false),
+      'cur', v_cur)));
+  end if;
+  v_from := (v_day::timestamp + interval '5 hours') at time zone 'Asia/Seoul';
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'id', l2.id,
+           'laps', coalesce(p.laps, 0),
+           'goal', nullif(coalesce((select g.n from public.lec_goal g where g.sid = k.sid and g.lecture_id = l2.id),
+                                   (select g.n from public.lec_goal g where g.sid = '*' and g.lecture_id = l2.id)), 0),
+           'today', coalesce((select z.last_day = v_day from public.lec__laps(k.sid, l2.id) z
+                               where exists (select 1 from public.lec_session s
+                                              where s.sid = k.sid and s.lecture_id = l2.id and s.started_at >= v_from
+                                                and s.seen ~ '1')), false))
+           order by l2.id), '[]'::jsonb)
+    into v_items
+    from public.lec_lecture l2
+    left join public.lec_progress p on p.lecture_id = l2.id and p.sid = k.sid
+   where public.lec__open_s(l2, k.cls, k.sch);
+  return jsonb_build_object('ok', true, 'day', v_day, 'items', v_items);
+end
+$$;
+
+-- 8) 트리거: 학생 열쇠 · 동의 줄의 sid 가 바뀌면(lec__move 안 · 보기 줄을 옮긴 뒤) 목표 줄을 옮기고 새 sid 의 본 횟수를 다시 셈 ·
+--    동의 줄이 지워지면(lec_forget · 이름 바뀜 때 옛 줄 = 이미 옮긴 뒤) 그 sid 의 목표 줄을 지움(lec__set_mv · lec__v2_mv 와 같은 때)
+--    새 sid 에 같은 강의 목표 줄이 이미 있으면 새 것을 두고 옛 줄 지움 · 강의 기본값 줄(sid '*')은 옮기거나 지우지 않음
+create or replace function public.lec__goal_mv() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if old.sid is distinct from new.sid and coalesce(old.sid, '') not in ('', '*') and coalesce(new.sid, '') not in ('', '*') then
+    insert into public.lec_goal (sid, lecture_id, n, by, at)
+    select new.sid, g.lecture_id, g.n, g.by, g.at from public.lec_goal g where g.sid = old.sid
+    on conflict (sid, lecture_id) do nothing;
+    delete from public.lec_goal g where g.sid = old.sid;
+    update public.lec_progress p set laps = x.v
+      from (select q.lecture_id, greatest(coalesce((public.lec__laps(q.sid, q.lecture_id)).n, 0),
+                                          case when q.pct >= 90 then 1 else 0 end) as v
+              from public.lec_progress q
+             where q.sid = new.sid) x
+     where p.sid = new.sid and p.lecture_id = x.lecture_id and p.laps is distinct from x.v;
+  end if;
+  return null;
+end
+$$;
+
+create or replace function public.lec__goal_gone() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(old.sid, '') not in ('', '*') then
+    delete from public.lec_goal g where g.sid = old.sid;
+  end if;
+  return null;
+end
+$$;
+
+create or replace trigger lec_key_goal_mv after update of sid on public.lec_key
+  for each row execute function public.lec__goal_mv();
+create or replace trigger lec_consent_goal_mv after update of sid on public.lec_consent
+  for each row execute function public.lec__goal_mv();
+create or replace trigger lec_consent_goal_gone after delete on public.lec_consent
+  for each row execute function public.lec__goal_gone();
+
+-- 8-1) 학생 지움(lec_forget) = 앞 정의 그대로 + 목표 줄 지움 한 줄(동의 줄이 없는 학생 · 앱을 안 연 학생의 목표 줄도 ·
+--      강의 기본값 줄 sid '*' 는 안 지움) · 열쇠 줄 지움(로그아웃 등)에는 목표를 안 지움(트리거 없음)
+create or replace function public.lec_forget(p_skey text)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_name  text;
+  v_admin boolean;
+  v_n     integer;
+  v_m     integer;
+begin
+  select s.name, s.admin into v_name, v_admin from public.lec__staff() s;
+  if v_name is null or not v_admin then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if coalesce(btrim(p_skey), '') = '' then return jsonb_build_object('ok', false, 'err', 'input'); end if;
+  perform pg_advisory_xact_lock(hashtext('lec_move|' || p_skey));
+  with d as (delete from public.lec_progress where sid = p_skey returning 1)
+  select count(*) into v_n from d;
+  delete from public.lec_session where sid = p_skey;
+  delete from public.lec_consent where sid = p_skey;
+  delete from public.lec_goal where sid = p_skey and p_skey <> '*';
+  select count(*) into v_m from public.lec_qna where sid = p_skey and parent is null;
+  delete from public.lec_qna where sid = p_skey;
+  delete from public.lec_fail where who = 'k:' || p_skey;
+  if not exists (select 1 from public.lec__roster() r where r.skey = p_skey) then
+    delete from public.lec_key where sid = p_skey;
+  end if;
+  return jsonb_build_object('ok', true, 'progress', v_n, 'questions', v_m);
+end
+$$;
+
+-- 권한: 속 함수 · 트리거 함수 = 아무도 · 학생 읽기 = 누구나(열쇠로만) · 목표 쓰기 = 로그인한 선생님만(함수 안에서 다시 확인)
+revoke all on function public.lec__laps(text, uuid), public.lec__goal_mv(), public.lec__goal_gone()
+  from public, anon, authenticated;
+revoke all on function public.lec_views_me(text, uuid) from public;
+grant execute on function public.lec_views_me(text, uuid) to anon, authenticated;
+revoke all on function public.lec_goal_set(uuid, jsonb) from public, anon;
+grant execute on function public.lec_goal_set(uuid, jsonb) to authenticated;
+
+-- 열일곱째 스스로 점검(CDL): lec_beat2 하나 · 권한 · 칸 · 옛 부름 둘(14 이름 인자 · 11 인자 껍데기) ·
+--   본 횟수(1회 → 같은 날 그대로 → 다른 날 2회 · 이틀에 나눠 1회 · 같은 절반 되풀이 0회 · 보기 칸 상한 · 옛 앱 첫 바퀴 · 선생님 확인만 0회 · 길이 바뀜) ·
+--   앞 칸(보기 줄 없는 100% → 1회 → 다시 다 봄 2회 · 보기 줄 없는 60% + 나머지 1회 · 되돌린 사이 칸) · p_mine 꼴('' · 틀린 글자 · 2161자) ·
+--   셈 경계(반올림 89.5% · 새벽 5시 · 칸 수보다 짧은 · 긴 글 · 틀린 글자 · 길이 0 · 칸 1) ·
+--   학생 읽기 · 목표 쓰기 권한(남의 학생 · 남의 강의 거절) · 표 정책 · 이름 바뀜 · 학생 지움(동의 없는 학생 포함) · 끝에 모두 되돌림
+do $$
+declare
+  r      jsonb;
+  v_n    integer;
+  v_m    integer;
+  v_t    text;
+  v_role boolean;
+  v_anon boolean;
+  v_mk   text := 'selftest' || replace(gen_random_uuid()::text, '-', '');
+  v_cls  text := 'c-selftest-cdl' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 8);
+  v_sid  text := 'selftest-cdl|점검';
+  v_sid2 text := 'selftest-cdl2|점검';
+  v_sid3 text := 'selftest-cdl3|점검';
+  v_out  text := 'selftest-cdl-out|밖';
+  v_today date := (now() at time zone 'Asia/Seoul')::date;
+  v_la   uuid;
+  v_lb   uuid;
+  v_lc   uuid;
+  v_ld   uuid;
+  v_le   uuid;
+  v_lf   uuid;
+  v_lg   uuid;
+  v_lt   uuid;
+  v_lh   uuid;
+  v_li   uuid;
+  v_lj   uuid;
+  v_lk   uuid;
+  v_lm   uuid;
+  v_ln   uuid;
+  v_lp   uuid;
+  v_lq   uuid;
+  v_lr   uuid;
+  v_l0   uuid;
+  v_l1   uuid;
+  v_lu   uuid;
+  v_lv   uuid;
+  v_lw   uuid;
+  z      record;
+  v_s1   uuid := gen_random_uuid();
+  v_s2   uuid := gen_random_uuid();
+  v_s3   uuid := gen_random_uuid();
+  v_s4   uuid := gen_random_uuid();
+  v_s5   uuid := gen_random_uuid();
+  v_s6   uuid := gen_random_uuid();
+  v_tn   text;
+  v_te   text;
+  v_js   text;
+  v_jc   text;
+begin
+  begin
+    -- 0) lec_beat2 = 15 인자 하나 · 함수 권한 · 칸 · 목표 표 권한 · 정책(&& 꼴)
+    select count(*) into v_n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'lec_beat2';
+    if v_n <> 1 or to_regprocedure('public.lec_beat2(text, uuid, uuid, text, integer, integer, integer, integer, integer, text, numeric, boolean, integer, text, text)') is null then
+      raise exception '점검 실패(CDL · lec_beat2 정의 %개 · 15 인자여야 함)', v_n;
+    end if;
+    if not has_function_privilege('anon', 'public.lec_beat2(text, uuid, uuid, text, integer, integer, integer, integer, integer, text, numeric, boolean, integer, text, text)', 'execute')
+       or not has_function_privilege('authenticated', 'public.lec_beat2(text, uuid, uuid, text, integer, integer, integer, integer, integer, text, numeric, boolean, integer, text, text)', 'execute')
+       or not has_function_privilege('anon', 'public.lec_beat(text, uuid, uuid, text, integer, integer, integer, integer, integer, text, numeric)', 'execute')
+       or not has_function_privilege('anon', 'public.lec_views_me(text, uuid)', 'execute')
+       or not has_function_privilege('authenticated', 'public.lec_views_me(text, uuid)', 'execute')
+       or has_function_privilege('anon', 'public.lec_goal_set(uuid, jsonb)', 'execute')
+       or not has_function_privilege('authenticated', 'public.lec_goal_set(uuid, jsonb)', 'execute')
+       or has_function_privilege('anon', 'public.lec__laps(text, uuid)', 'execute')
+       or has_function_privilege('authenticated', 'public.lec__laps(text, uuid)', 'execute') then
+      raise exception '점검 실패(CDL · 함수 권한)';
+    end if;
+    select count(*) into v_n from pg_attribute a
+     where (a.attrelid = 'public.lec_session'::regclass and a.attname = 'seen' and a.atttypid = 'text'::regtype
+            and not a.attnotnull and not a.atthasdef and not a.attisdropped)
+        or (a.attrelid = 'public.lec_progress'::regclass and a.attname = 'laps' and a.atttypid = 'integer'::regtype
+            and a.attnotnull and not a.attisdropped
+            and (select pg_get_expr(d.adbin, d.adrelid) from pg_attrdef d where d.adrelid = a.attrelid and d.adnum = a.attnum) = '0')
+        or (a.attrelid = 'public.lec_progress'::regclass and a.attname = 'pre_seen' and a.atttypid = 'text'::regtype
+            and not a.attnotnull and not a.atthasdef and not a.attisdropped);
+    if v_n <> 3 then
+      raise exception '점검 실패(CDL · 칸 셋): %', v_n;
+    end if;
+    if has_table_privilege('anon', 'public.lec_goal', 'select') or has_table_privilege('anon', 'public.lec_goal', 'insert')
+       or has_table_privilege('anon', 'public.lec_goal', 'update') or has_table_privilege('anon', 'public.lec_goal', 'delete')
+       or not has_table_privilege('authenticated', 'public.lec_goal', 'select')
+       or has_table_privilege('authenticated', 'public.lec_goal', 'insert') or has_table_privilege('authenticated', 'public.lec_goal', 'update')
+       or has_table_privilege('authenticated', 'public.lec_goal', 'delete') or has_table_privilege('authenticated', 'public.lec_goal', 'truncate')
+       or not (select c.relrowsecurity from pg_class c where c.oid = 'public.lec_goal'::regclass) then
+      raise exception '점검 실패(CDL · 목표 표 권한)';
+    end if;
+    select string_agg(p.polname || ':' || p.polcmd::text || ':' || array_to_string(p.polroles::regrole[]::text[], ','), ',' order by p.polname)
+      into v_t
+      from pg_policy p where p.polrelid = 'public.lec_goal'::regclass;
+    if v_t is distinct from 'lec_goal_staff:r:authenticated'
+       or (select strpos(pg_get_expr(p.polqual, p.polrelid), '&&') from pg_policy p
+            where p.polrelid = 'public.lec_goal'::regclass and p.polname = 'lec_goal_staff') = 0 then
+      raise exception '점검 실패(CDL · 목표 표 정책): %', v_t;
+    end if;
+
+    -- 가짜 학생 열쇠(반 하나) + 기록 동의 · 가짜 강의(100초 = 10칸 여섯 · 30분 하나)
+    insert into public.lec_key (kh, sid, rid, pin, sname, cls)
+    values (public.lec__kh(v_mk), v_sid, 'selftest-cdl', '1234', '점검', array[v_cls]);
+    r := public.lec_consent(v_mk, 'agree', public.lec__consent_ver());
+    if (r ->> 'ok') is distinct from 'true' then
+      raise exception '점검 실패(CDL · 동의): %', r;
+    end if;
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-cdl-a', 'selftest000', 100, array[v_cls], v_today, v_today) returning id into v_la;
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-cdl-b', 'selftest000', 100, array[v_cls], v_today, v_today) returning id into v_lb;
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-cdl-c', 'selftest000', 100, array[v_cls], v_today, v_today) returning id into v_lc;
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-cdl-d', 'selftest000', 100, array[v_cls], v_today, v_today) returning id into v_ld;
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-cdl-e', 'selftest000', 1800, array[v_cls], v_today, v_today) returning id into v_le;
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-cdl-f', 'selftest000', 100, array[v_cls], v_today, v_today) returning id into v_lf;
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-cdl-g', 'selftest000', 100, array[v_cls], v_today, v_today) returning id into v_lg;
+    -- 앞 칸 셋 · p_mine 꼴 셋(100초) · 경계(200칸 · 100초 둘 · 길이 0 · 7초 = 칸 1)
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-cdl-h', 'selftest000', 100, array[v_cls], v_today, v_today) returning id into v_lh;
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-cdl-i', 'selftest000', 100, array[v_cls], v_today, v_today) returning id into v_li;
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-cdl-j', 'selftest000', 100, array[v_cls], v_today, v_today) returning id into v_lj;
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-cdl-k', 'selftest000', 100, array[v_cls], v_today, v_today) returning id into v_lk;
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-cdl-m', 'selftest000', 100, array[v_cls], v_today, v_today) returning id into v_lm;
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-cdl-n', 'selftest000', 100, array[v_cls], v_today, v_today) returning id into v_ln;
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-cdl-p', 'selftest000', 2000, array[v_cls], v_today, v_today) returning id into v_lp;
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-cdl-q', 'selftest000', 100, array[v_cls], v_today, v_today) returning id into v_lq;
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-cdl-r', 'selftest000', 100, array[v_cls], v_today, v_today) returning id into v_lr;
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-cdl-0', 'selftest000', 0, array[v_cls], v_today, v_today) returning id into v_l0;
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-cdl-1', 'selftest000', 7, array[v_cls], v_today, v_today) returning id into v_l1;
+
+    -- 1) 1회: 새 보기로 10칸을 다 봄 → 보기 칸 10칸 · 본 횟수 1
+    r := public.lec_beat2(v_mk, v_la, v_s1, repeat('1', 10), 100, 100, 0, 100, 100, 'selftest', 1, false, null, 'cdl', repeat('1', 10));
+    if (r ->> 'ok') is distinct from 'true' or (r ->> 'laps') is distinct from '1'
+       or (select s.seen from public.lec_session s where s.id = v_s1) is distinct from repeat('1', 10)
+       or (select p.laps from public.lec_progress p where p.sid = v_sid and p.lecture_id = v_la) is distinct from 1 then
+      raise exception '점검 실패(CDL · 1회): %', left(r::text, 300);
+    end if;
+    -- 같은 날 다른 보기로 다시 다 봄 → 그대로 1회
+    r := public.lec_beat2(v_mk, v_la, v_s2, repeat('1', 10), 100, 100, 0, 100, 100, 'selftest', 1, false, null, null, repeat('1', 10));
+    if (r ->> 'ok') is distinct from 'true' or (r ->> 'laps') is distinct from '1' then
+      raise exception '점검 실패(CDL · 같은 날 다시 = 1회여야 함): %', left(r::text, 300);
+    end if;
+    -- 다른 날: 앞 두 보기를 이틀 앞으로 옮기고(새벽 5시 경계 근처에서도 날이 갈리게) 오늘 새 보기로 다 봄 → 2회
+    update public.lec_session set started_at = now() - interval '2 days' where id in (v_s1, v_s2);
+    r := public.lec_beat2(v_mk, v_la, v_s3, repeat('1', 10), 100, 100, 0, 100, 100, 'selftest', 1, false, null, null, repeat('1', 10));
+    update public.lec_session set started_at = now() where id = v_s3;
+    if (r ->> 'ok') is distinct from 'true' or (r ->> 'laps') is distinct from '2' or (public.lec__laps(v_sid, v_la)).n is distinct from 2 then
+      raise exception '점검 실패(CDL · 다른 날 = 2회여야 함): %', left(r::text, 300);
+    end if;
+    -- 옛 부름 둘: 14 이름 인자(R1 앱) · 11 인자 껍데기 lec_beat(옛 앱) = 그대로 돎 · 이미 다 본 강의라 보기 칸 null · 본 횟수 그대로
+    r := public.lec_beat2(p_key => v_mk, p_lecture => v_la, p_session => v_s4, p_seen => repeat('1', 10), p_total => 100,
+                          p_pos => 100, p_from => 0, p_to => 100, p_dur => 100, p_dev => 'selftest',
+                          p_rate => 1, p_late => false, p_wall => null, p_via => null);
+    if (r ->> 'ok') is distinct from 'true' or (r ->> 'laps') is distinct from '2'
+       or (select s.seen from public.lec_session s where s.id = v_s4) is not null then
+      raise exception '점검 실패(CDL · 14 인자 부름): %', left(r::text, 300);
+    end if;
+    r := public.lec_beat(v_mk, v_la, gen_random_uuid(), repeat('1', 10), 100, 100, 0, 100, 100, 'selftest');
+    if (r ->> 'ok') is distinct from 'true' or (r ->> 'laps') is distinct from '2' then
+      raise exception '점검 실패(CDL · 11 인자 껍데기 lec_beat): %', left(r::text, 300);
+    end if;
+
+    -- 2) 이틀에 나눠 1회: 이틀 전 앞 절반 · 오늘 뒤 절반(셈이 1 · 바닥 규칙만이 아님)
+    r := public.lec_beat2(v_mk, v_lb, v_s5, '1111100000', 50, 50, 0, 50, 100, 'selftest', 1, false, null, null, '1111100000');
+    if (r ->> 'laps') is distinct from '0' or (r ->> 'pct') is distinct from '50' then
+      raise exception '점검 실패(CDL · 절반 = 0회): %', left(r::text, 300);
+    end if;
+    update public.lec_session set started_at = now() - interval '2 days' where id = v_s5;
+    r := public.lec_beat2(v_mk, v_lb, v_s6, '1111111111', 50, 100, 50, 100, 100, 'selftest', 1, false, null, null, '0000011111');
+    update public.lec_session set started_at = now() where id = v_s6;
+    if (r ->> 'laps') is distinct from '1' or (public.lec__laps(v_sid, v_lb)).n is distinct from 1 then
+      raise exception '점검 실패(CDL · 이틀에 나눠 = 1회여야 함): %', left(r::text, 300);
+    end if;
+
+    -- 3) 같은 절반 되풀이 = 0회(이틀 전 · 어제 · 오늘 모두 앞 절반)
+    v_s1 := gen_random_uuid();
+    r := public.lec_beat2(v_mk, v_lc, v_s1, '1111100000', 50, 50, 0, 50, 100, 'selftest', 1, false, null, null, '1111100000');
+    update public.lec_session set started_at = now() - interval '2 days' where id = v_s1;
+    v_s1 := gen_random_uuid();
+    r := public.lec_beat2(v_mk, v_lc, v_s1, '1111100000', 50, 50, 0, 50, 100, 'selftest', 1, false, null, null, '1111100000');
+    update public.lec_session set started_at = now() - interval '1 day' where id = v_s1;
+    v_s1 := gen_random_uuid();
+    r := public.lec_beat2(v_mk, v_lc, v_s1, '1111100000', 50, 50, 0, 50, 100, 'selftest', 1, false, null, null, '1111100000');
+    if (r ->> 'laps') is distinct from '0' or (public.lec__laps(v_sid, v_lc)).n is distinct from 0
+       or (public.lec__laps(v_sid, v_lc)).cur is distinct from '1111100000' then
+      raise exception '점검 실패(CDL · 같은 절반 되풀이 = 0회여야 함): %', left(r::text, 300);
+    end if;
+
+    -- 4) 보기 칸 상한: 30분 강의 · 새 보기에 180칸을 보냈지만 30초만 틈 → 보기 칸 30/5+2 = 8칸까지
+    v_s1 := gen_random_uuid();
+    r := public.lec_beat2(v_mk, v_le, v_s1, repeat('1', 180), 30, 30, 0, 1800, 1800, 'selftest', 1, false, null, null, repeat('1', 180));
+    select char_length(replace(s.seen, '0', '')) into v_n from public.lec_session s where s.id = v_s1;
+    if (r ->> 'ok') is distinct from 'true' or v_n is null or v_n > 8 then
+      raise exception '점검 실패(CDL · 보기 칸 상한): % · %', v_n, left(r::text, 200);
+    end if;
+    --    1바퀴 뒤(진도 칸이 다 켜짐): 이틀 전 1회 · 오늘 새 보기에 10칸을 보냈지만 20초만 틈 → 보기 칸 6칸 = 60% → 그대로 1회
+    v_s1 := gen_random_uuid();
+    r := public.lec_beat2(v_mk, v_lf, v_s1, repeat('1', 10), 100, 100, 0, 100, 100, 'selftest', 1, false, null, null, repeat('1', 10));
+    update public.lec_session set started_at = now() - interval '2 days' where id = v_s1;
+    v_s1 := gen_random_uuid();
+    r := public.lec_beat2(v_mk, v_lf, v_s1, repeat('1', 10), 20, 100, 0, 100, 100, 'selftest', 1, false, null, null, repeat('1', 10));
+    select char_length(replace(s.seen, '0', '')) into v_n from public.lec_session s where s.id = v_s1;
+    if (r ->> 'laps') is distinct from '1' or v_n is distinct from 6 then
+      raise exception '점검 실패(CDL · 1바퀴 뒤 보기 칸 상한): % · %', v_n, left(r::text, 200);
+    end if;
+    -- 5) 옛 앱(p_mine 없음)으로 첫 바퀴: 진도에 새로 켜진 칸이 보기 칸이 됨 → 이틀 뒤 새 앱으로 다 보면 2회
+    v_s1 := gen_random_uuid();
+    r := public.lec_beat(v_mk, v_lg, v_s1, repeat('1', 10), 100, 100, 0, 100, 100, 'selftest');
+    if (r ->> 'laps') is distinct from '1' or (select s.seen from public.lec_session s where s.id = v_s1) is distinct from repeat('1', 10) then
+      raise exception '점검 실패(CDL · 옛 앱 첫 바퀴 보기 칸): %', left(r::text, 200);
+    end if;
+    update public.lec_session set started_at = now() - interval '2 days' where id = v_s1;
+    r := public.lec_beat2(v_mk, v_lg, gen_random_uuid(), repeat('1', 10), 100, 100, 0, 100, 100, 'selftest', 1, false, null, null, repeat('1', 10));
+    if (r ->> 'laps') is distinct from '2' then
+      raise exception '점검 실패(CDL · 옛 앱 첫 바퀴 뒤 새 앱 = 2회여야 함): %', left(r::text, 200);
+    end if;
+
+    -- 6) 선생님 확인만 = 0회(원장님 흉내 · 진도 줄 0% + 확인 표시)
+    perform set_config('request.jwt.claims', '{"role":"authenticated","email":"benjamin@his.kr"}', true);
+    r := public.lec_confirm(v_ld, v_sid, '점검');
+    if (r ->> 'ok') is distinct from 'true'
+       or (select p.laps from public.lec_progress p where p.sid = v_sid and p.lecture_id = v_ld and p.done_by is not null) is distinct from 0 then
+      raise exception '점검 실패(CDL · 선생님 확인만 = 0회여야 함): %', r;
+    end if;
+    perform set_config('request.jwt.claims', '', true);
+
+    -- 6-1) 앞 칸(넣을 때 채우기 = 위 4) 글 그대로 + 점검 학생만): 보기 줄 없는 100% · 보기 줄 없는 60% · 보기 칸 50% + 진도에만 있는 50%(되돌린 사이)
+    insert into public.lec_progress (sid, lecture_id, sname, seen, watched, pct, sessions)
+    values (v_sid, v_lh, '점검', repeat('1', 10), 100, 100, 0),
+           (v_sid, v_li, '점검', '1111110000', 60, 60, 0),
+           (v_sid, v_lj, '점검', repeat('1', 10), 100, 100, 1);
+    insert into public.lec_session (id, sid, lecture_id, started_at, seen)
+    values (gen_random_uuid(), v_sid, v_lj, now() - interval '3 days', '1111100000');
+    with x as materialized (
+      select q.sid, q.lecture_id,
+             public.lec__or(q.pre_seen, case when u.b is null then q.seen else (q.seen::varbit & ~u.b)::text end, 2160) as r
+        from public.lec_progress q
+        left join lateral (select bit_or(rpad(left(s.seen, char_length(q.seen)), char_length(q.seen), '0')::varbit) as b
+                             from public.lec_session s
+                            where s.sid = q.sid and s.lecture_id = q.lecture_id and s.seen ~ '^[01]*1[01]*$') u on true
+       where q.seen ~ '^[01]*1[01]*$' and q.sid like 'selftest-cdl%')
+    update public.lec_progress p set pre_seen = x.r
+      from x
+     where p.sid = x.sid and p.lecture_id = x.lecture_id
+       and position('1' in x.r) > 0 and p.pre_seen is distinct from x.r;
+    if (select p.pre_seen from public.lec_progress p where p.sid = v_sid and p.lecture_id = v_lh) is distinct from repeat('1', 10)
+       or (select p.pre_seen from public.lec_progress p where p.sid = v_sid and p.lecture_id = v_li) is distinct from '1111110000'
+       or (select p.pre_seen from public.lec_progress p where p.sid = v_sid and p.lecture_id = v_lj) is distinct from '0000011111'
+       or exists (select 1 from public.lec_progress p
+                   where p.sid = v_sid and p.lecture_id in (v_la, v_lb, v_lc, v_ld, v_le, v_lf, v_lg) and p.pre_seen is not null)
+       or (public.lec__laps(v_sid, v_ld)).n is distinct from 0 then
+      raise exception '점검 실패(CDL · 앞 칸 채우기)';
+    end if;
+    --   보기 줄 없는 100% = 1회(날 없음 · 오늘 아님) → 새 앱으로 다 봄 → 2회
+    select * into z from public.lec__laps(v_sid, v_lh);
+    if z.n is distinct from 1 or z.last_day is not null
+       or (public.lec_views_me(v_mk, v_lh) #>> '{items,0,today}') is distinct from 'false' then
+      raise exception '점검 실패(CDL · 앞 칸 다 봄 = 1회 · 오늘 아님): % · %', z.n, z.last_day;
+    end if;
+    r := public.lec_beat2(v_mk, v_lh, gen_random_uuid(), repeat('1', 10), 100, 100, 0, 100, 100, 'selftest', 1, false, null, null, repeat('1', 10));
+    if (r ->> 'laps') is distinct from '2' or (public.lec__laps(v_sid, v_lh)).n is distinct from 2 then
+      raise exception '점검 실패(CDL · 앞 칸 다 봄 뒤 다시 다 봄 = 2회여야 함): %', left(r::text, 200);
+    end if;
+    --   보기 줄 없는 60% + 새 앱으로 나머지 → 1회(오늘)
+    r := public.lec_beat2(v_mk, v_li, gen_random_uuid(), repeat('1', 10), 40, 100, 60, 100, 100, 'selftest', 1, false, null, null, '0000001111');
+    select * into z from public.lec__laps(v_sid, v_li);
+    if (r ->> 'laps') is distinct from '1' or z.n is distinct from 1 or z.last_day is null then
+      raise exception '점검 실패(CDL · 앞 칸 6할 + 나머지 = 1회여야 함): % · %', left(r::text, 200), z.last_day;
+    end if;
+    --   보기 칸 50%(사흘 전) + 앞 칸 50% = 1회 → 새 앱으로 다 봄 → 2회
+    if (public.lec__laps(v_sid, v_lj)).n is distinct from 1 then
+      raise exception '점검 실패(CDL · 되돌린 사이 칸 = 1회여야 함): %', (public.lec__laps(v_sid, v_lj)).n;
+    end if;
+    r := public.lec_beat2(v_mk, v_lj, gen_random_uuid(), repeat('1', 10), 100, 100, 0, 100, 100, 'selftest', 1, false, null, null, repeat('1', 10));
+    if (r ->> 'laps') is distinct from '2' then
+      raise exception '점검 실패(CDL · 되돌린 사이 칸 뒤 다 봄 = 2회여야 함): %', left(r::text, 200);
+    end if;
+
+    -- 6-2) p_mine 꼴: 이틀 전 앞 절반(새 앱) → 오늘 새 보기에서 진도 나머지를 채움 ·
+    --   '' = 새 앱 · 본 칸 없음(보기 칸 '' · 셈 0 · 저장값 = 바닥 1) · 틀린 글자 · 2161자 = 옛 앱 길(새로 켜진 칸이 보기 칸 · 셈 1)
+    v_s1 := gen_random_uuid();
+    r := public.lec_beat2(v_mk, v_lk, v_s1, '1111100000', 50, 50, 0, 50, 100, 'selftest', 1, false, null, null, '1111100000');
+    update public.lec_session set started_at = now() - interval '2 days' where id = v_s1;
+    v_s1 := gen_random_uuid();
+    r := public.lec_beat2(v_mk, v_lk, v_s1, repeat('1', 10), 50, 100, 50, 100, 100, 'selftest', 1, false, null, null, '');
+    if (r ->> 'laps') is distinct from '1' or (r ->> 'pct') is distinct from '100'
+       or (select s.seen from public.lec_session s where s.id = v_s1) is distinct from ''
+       or (public.lec__laps(v_sid, v_lk)).n is distinct from 0 or (public.lec__laps(v_sid, v_lk)).cur is distinct from '1111100000' then
+      raise exception '점검 실패(CDL · p_mine 빈 글 = 새 앱 · 본 칸 없음): %', left(r::text, 200);
+    end if;
+    v_s1 := gen_random_uuid();
+    r := public.lec_beat2(v_mk, v_lm, v_s1, '1111100000', 50, 50, 0, 50, 100, 'selftest', 1, false, null, null, '1111100000');
+    update public.lec_session set started_at = now() - interval '2 days' where id = v_s1;
+    v_s1 := gen_random_uuid();
+    r := public.lec_beat2(v_mk, v_lm, v_s1, repeat('1', 10), 50, 100, 50, 100, 100, 'selftest', 1, false, null, null, '00000x1111');
+    if (r ->> 'laps') is distinct from '1' or (select s.seen from public.lec_session s where s.id = v_s1) is distinct from '0000011111'
+       or (public.lec__laps(v_sid, v_lm)).n is distinct from 1 then
+      raise exception '점검 실패(CDL · p_mine 틀린 글자 = 옛 앱 길): %', left(r::text, 200);
+    end if;
+    v_s1 := gen_random_uuid();
+    r := public.lec_beat2(v_mk, v_ln, v_s1, '1111100000', 50, 50, 0, 50, 100, 'selftest', 1, false, null, null, '1111100000');
+    update public.lec_session set started_at = now() - interval '2 days' where id = v_s1;
+    v_s1 := gen_random_uuid();
+    r := public.lec_beat2(v_mk, v_ln, v_s1, repeat('1', 10), 50, 100, 50, 100, 100, 'selftest', 1, false, null, null, repeat('1', 2161));
+    if (r ->> 'laps') is distinct from '1' or (select s.seen from public.lec_session s where s.id = v_s1) is distinct from '0000011111'
+       or (public.lec__laps(v_sid, v_ln)).n is distinct from 1 then
+      raise exception '점검 실패(CDL · p_mine 2161자 = 옛 앱 길): %', left(r::text, 200);
+    end if;
+
+    -- 6-3) 셈 경계(보기 줄을 바로 넣고 lec__laps 만 · 가짜 학생 셋째 · 날은 한국 시각 고정 날짜)
+    --   반올림: 200칸 중 178칸 = 89.0% → 0회 · 179칸 = 89.5% → 90 → 1회(lec__pct 와 같은 반올림)
+    insert into public.lec_session (id, sid, lecture_id, started_at, seen)
+    values (gen_random_uuid(), v_sid3, v_lp, '2026-11-20 12:00+09', repeat('1', 178) || repeat('0', 22));
+    if (public.lec__laps(v_sid3, v_lp)).n is distinct from 0 then
+      raise exception '점검 실패(CDL · 반올림 178/200 = 0회여야 함)';
+    end if;
+    update public.lec_session set seen = repeat('1', 179) || repeat('0', 21) where sid = v_sid3 and lecture_id = v_lp;
+    if (public.lec__laps(v_sid3, v_lp)).n is distinct from 1 then
+      raise exception '점검 실패(CDL · 반올림 179/200 = 1회여야 함)';
+    end if;
+    --   새벽 5시: 04:59:59 = 앞 날 · 05:00:00 = 그 날 → 날 셋(11-19 · 11-20 · 11-21) = 3회 · 마지막 11-21
+    insert into public.lec_session (id, sid, lecture_id, started_at, seen) values
+      (gen_random_uuid(), v_sid3, v_lq, '2026-11-20 04:59:59+09', repeat('1', 10)),
+      (gen_random_uuid(), v_sid3, v_lq, '2026-11-20 05:00:00+09', repeat('1', 10)),
+      (gen_random_uuid(), v_sid3, v_lq, '2026-11-21 04:59:59+09', repeat('1', 10)),
+      (gen_random_uuid(), v_sid3, v_lq, '2026-11-21 05:00:00+09', repeat('1', 10));
+    select * into z from public.lec__laps(v_sid3, v_lq);
+    if z.n is distinct from 3 or z.last_day is distinct from date '2026-11-21' then
+      raise exception '점검 실패(CDL · 새벽 5시 경계): % · %', z.n, z.last_day;
+    end if;
+    --   보기 칸 꼴: null · 빈 글 · 틀린 글자 · 0 뿐 · 짧은 글(8칸) → 0회 · 누적 8칸 → 다음 날 짧은 글 9번째 칸 → 1회 ·
+    --   긴 글(15자) → 2회 · 길이 밖 칸만 → 그대로
+    insert into public.lec_session (id, sid, lecture_id, started_at, seen) values
+      (gen_random_uuid(), v_sid3, v_lr, '2026-11-10 12:00+09', null),
+      (gen_random_uuid(), v_sid3, v_lr, '2026-11-10 13:00+09', ''),
+      (gen_random_uuid(), v_sid3, v_lr, '2026-11-10 14:00+09', '11x1111111'),
+      (gen_random_uuid(), v_sid3, v_lr, '2026-11-10 15:00+09', '0000000000'),
+      (gen_random_uuid(), v_sid3, v_lr, '2026-11-10 16:00+09', '11111111');
+    select * into z from public.lec__laps(v_sid3, v_lr);
+    if z.n is distinct from 0 or z.cur is distinct from '1111111100' then
+      raise exception '점검 실패(CDL · 보기 칸 틀린 글자 · 짧은 글): % · %', z.n, z.cur;
+    end if;
+    insert into public.lec_session (id, sid, lecture_id, started_at, seen) values
+      (gen_random_uuid(), v_sid3, v_lr, '2026-11-11 12:00+09', '000000001'),
+      (gen_random_uuid(), v_sid3, v_lr, '2026-11-12 12:00+09', repeat('1', 15)),
+      (gen_random_uuid(), v_sid3, v_lr, '2026-11-13 12:00+09', repeat('0', 10) || repeat('1', 5));
+    select * into z from public.lec__laps(v_sid3, v_lr);
+    if z.n is distinct from 2 or z.last_day is distinct from date '2026-11-12' or z.cur is distinct from '0000000000' then
+      raise exception '점검 실패(CDL · 보기 칸 긴 글 · 길이 밖 칸): % · % · %', z.n, z.last_day, z.cur;
+    end if;
+    --   길이 0 = 0회 · 칸 없음 · 7초 = 칸 1: 다 봄 · 0 · 긴 글 → 2회
+    insert into public.lec_session (id, sid, lecture_id, started_at, seen) values
+      (gen_random_uuid(), v_sid3, v_l0, '2026-11-10 12:00+09', repeat('1', 10)),
+      (gen_random_uuid(), v_sid3, v_l1, '2026-11-10 12:00+09', '1'),
+      (gen_random_uuid(), v_sid3, v_l1, '2026-11-11 12:00+09', '0'),
+      (gen_random_uuid(), v_sid3, v_l1, '2026-11-12 12:00+09', '11');
+    select * into z from public.lec__laps(v_sid3, v_l0);
+    if z.n is distinct from 0 or z.cur is distinct from '' then
+      raise exception '점검 실패(CDL · 길이 0 = 0회): % · %', z.n, z.cur;
+    end if;
+    select * into z from public.lec__laps(v_sid3, v_l1);
+    if z.n is distinct from 2 or z.last_day is distinct from date '2026-11-12' or z.cur is distinct from '0' then
+      raise exception '점검 실패(CDL · 칸 1 = 2회여야 함): % · % · %', z.n, z.last_day, z.cur;
+    end if;
+    --   앞 칸 길이 ≠ 칸 수: 5자(모자란 칸 = 0) + 다른 날 보기 칸 뒤 반 → 1회 · 14자(길이 밖 칸만 1 = 버림) + 보기 칸 앞 반 → 0회
+    insert into public.lec_lecture (title, yt, dur, class_ids) values ('selftest', 'selftest000', 100, '{*}') returning id into v_lu;
+    insert into public.lec_lecture (title, yt, dur, class_ids) values ('selftest', 'selftest000', 100, '{*}') returning id into v_lv;
+    insert into public.lec_progress (sid, lecture_id, sname, seen, watched, pct, sessions, pre_seen)
+    values (v_sid3, v_lu, '점검', repeat('1', 10), 100, 100, 1, '11111'),
+           (v_sid3, v_lv, '점검', '1111100000', 50, 50, 1, repeat('0', 10) || '1111');
+    insert into public.lec_session (id, sid, lecture_id, started_at, seen) values
+      (gen_random_uuid(), v_sid3, v_lu, '2026-11-12 12:00+09', '0000011111'),
+      (gen_random_uuid(), v_sid3, v_lv, '2026-11-12 12:00+09', '1111100000');
+    select * into z from public.lec__laps(v_sid3, v_lu);
+    if z.n is distinct from 1 or z.last_day is distinct from date '2026-11-12' or z.cur is distinct from '0000000000' then
+      raise exception '점검 실패(CDL · 앞 칸 짧은 글 = 1회여야 함): % · % · %', z.n, z.last_day, z.cur;
+    end if;
+    select * into z from public.lec__laps(v_sid3, v_lv);
+    if z.n is distinct from 0 or z.cur is distinct from '1111100000' then
+      raise exception '점검 실패(CDL · 앞 칸 긴 글 = 0회여야 함): % · %', z.n, z.cur;
+    end if;
+
+    -- 7) 학생 읽기: 강의마다 laps · goal · today · 하나 = cur · 없는 열쇠 · 안 보이는 강의
+    r := public.lec_views_me(v_mk);
+    select count(*) into v_n from jsonb_array_elements(r -> 'items') e
+     where (e ->> 'id' = v_la::text and e ->> 'laps' = '2' and e ->> 'today' = 'true' and e -> 'goal' = 'null'::jsonb)
+        or (e ->> 'id' = v_lb::text and e ->> 'laps' = '1' and e ->> 'today' = 'true')
+        or (e ->> 'id' = v_lc::text and e ->> 'laps' = '0' and e ->> 'today' = 'false')
+        or (e ->> 'id' = v_ld::text and e ->> 'laps' = '0' and e ->> 'today' = 'false');
+    if (r ->> 'ok') is distinct from 'true' or v_n <> 4 or (r ->> 'day') is null then
+      raise exception '점검 실패(CDL · 학생 읽기): % · %', v_n, left(r::text, 300);
+    end if;
+    r := public.lec_views_me(v_mk, v_lc);
+    if (r ->> 'ok') is distinct from 'true' or jsonb_array_length(r -> 'items') <> 1
+       or (r #>> '{items,0,cur}') is distinct from '1111100000' or (r #>> '{items,0,laps}') is distinct from '0' then
+      raise exception '점검 실패(CDL · 학생 읽기 한 강의): %', left(r::text, 300);
+    end if;
+    r := public.lec_views_me('selftest-nokey-' || v_mk);
+    if (r ->> 'err') is distinct from 'key' then
+      raise exception '점검 실패(CDL · 없는 열쇠): %', r;
+    end if;
+    r := public.lec_views_me(v_mk, gen_random_uuid());
+    if (r ->> 'err') is distinct from 'lecture' then
+      raise exception '점검 실패(CDL · 안 보이는 강의): %', r;
+    end if;
+
+    -- 8) 목표 쓰기 · 원장님: 기본값 3 + 이 학생 0(목표 없음) → 앞 값 둘 다 null · 학생 줄 지움 → 기본값 3 · 학생 5 → 5
+    perform set_config('request.jwt.claims', '{"role":"authenticated","email":"benjamin@his.kr"}', true);
+    r := public.lec_goal_set(v_la, jsonb_build_object('*', 3, v_sid, 0));
+    if (r ->> 'ok') is distinct from 'true' or (r ->> 'n') is distinct from '2'
+       or r -> 'prev' is distinct from jsonb_build_object('*', null, v_sid, null)
+       or (public.lec_views_me(v_mk, v_la) #> '{items,0,goal}') is distinct from 'null'::jsonb then
+      raise exception '점검 실패(CDL · 목표 쓰기 원장님): %', r;
+    end if;
+    r := public.lec_goal_set(v_la, jsonb_build_object(v_sid, null));
+    if r -> 'prev' is distinct from jsonb_build_object(v_sid, 0)
+       or (public.lec_views_me(v_mk, v_la) #>> '{items,0,goal}') is distinct from '3' then
+      raise exception '점검 실패(CDL · 목표 지움 → 기본값): %', r;
+    end if;
+    r := public.lec_goal_set(v_la, jsonb_build_object(v_sid, 5));
+    if (r ->> 'n') is distinct from '1' or (public.lec_views_me(v_mk, v_la) #>> '{items,0,goal}') is distinct from '5' then
+      raise exception '점검 실패(CDL · 목표 5): %', r;
+    end if;
+    -- 틀린 값(10 · 3.5 · 글자 · 배열 · 빈 묶음 · 꼴 틀린 열쇠) = input · 아무것도 안 씀
+    foreach v_t in array array['{"*": 10}', '{"*": 3.5}', '{"*": "3"}', '[1]', '{}', '{"selftest": 1}'] loop
+      r := public.lec_goal_set(v_la, v_t::jsonb);
+      if (r ->> 'err') is distinct from 'input' then
+        raise exception '점검 실패(CDL · 틀린 목표 값 %): %', v_t, r;
+      end if;
+    end loop;
+    r := public.lec_goal_set(gen_random_uuid(), '{"*": 1}');
+    if (r ->> 'err') is distinct from 'lecture' then
+      raise exception '점검 실패(CDL · 없는 강의 목표): %', r;
+    end if;
+    -- 선생님 아닌 계정 · 로그인 없음 = forbidden
+    perform set_config('request.jwt.claims', '{"role":"authenticated","email":"selftest-outsider@gmail.com"}', true);
+    r := public.lec_goal_set(v_la, '{"*": 1}');
+    if (r ->> 'err') is distinct from 'forbidden' then
+      raise exception '점검 실패(CDL · 선생님 아닌 계정 목표): %', r;
+    end if;
+    perform set_config('request.jwt.claims', '', true);
+    r := public.lec_goal_set(v_la, '{"*": 1}');
+    if (r ->> 'err') is distinct from 'forbidden' then
+      raise exception '점검 실패(CDL · 로그인 없는 목표): %', r;
+    end if;
+    -- 다른 선생님(Joey · 반에 학생이 없으면 Dana): 남의 학생 · 남의 강의 기본값 = forbidden · 섞어 보내면 아무것도 안 씀 · 내 반 학생 = 됨
+    v_tn := null;
+    foreach v_te in array array['Joey', 'Dana'] loop
+      select rr.skey, cc.id into v_js, v_jc
+        from public.lec__roster() rr
+       cross join lateral unnest(rr.cls) as u(cid)
+        join public.lec__classes() cc on cc.id = u.cid
+       where cc.owner = v_te
+       order by rr.skey, cc.id
+       limit 1;
+      if v_js is not null then
+        v_tn := v_te;
+        exit;
+      end if;
+    end loop;
+    v_tn := coalesce(v_tn, 'Joey');
+    v_te := lower(v_tn) || '@his.kr';
+    perform set_config('request.jwt.claims', jsonb_build_object('role', 'authenticated', 'email', v_te)::text, true);
+    r := public.lec_goal_set(v_la, jsonb_build_object(v_out, 2));
+    if (r ->> 'err') is distinct from 'forbidden' then
+      raise exception '점검 실패(CDL · 남의 학생 목표가 들어감): %', r;
+    end if;
+    r := public.lec_goal_set(v_la, '{"*": 2}');
+    if (r ->> 'err') is distinct from 'forbidden' or (select g.n from public.lec_goal g where g.sid = '*' and g.lecture_id = v_la) is distinct from 3 then
+      raise exception '점검 실패(CDL · 남의 강의 기본값이 들어감): %', r;
+    end if;
+    if v_js is not null then
+      insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+      values ('selftest-cdl-t', 'selftest000', 100, array[v_jc], v_today, v_today) returning id into v_lt;
+      r := public.lec_goal_set(v_lt, jsonb_build_object(v_js, 2, '*', 1));
+      if (r ->> 'ok') is distinct from 'true' or (r ->> 'n') is distinct from '2' then
+        raise exception '점검 실패(CDL · 내 반 학생 목표): %', r;
+      end if;
+      r := public.lec_goal_set(v_lt, jsonb_build_object(v_js, 4, v_out, 4));
+      if (r ->> 'err') is distinct from 'forbidden'
+         or (select g.n from public.lec_goal g where g.sid = v_js and g.lecture_id = v_lt) is distinct from 2 then
+        raise exception '점검 실패(CDL · 섞어 보내면 아무것도 안 써야 함): %', r;
+      end if;
+      --   내 반 학생이라도 그 반이 안 보는 강의(다른 반만 보는 강의) = forbidden · 아무것도 안 씀
+      insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+      values ('selftest-cdl-w', 'selftest000', 100, array['selftest-cdl-x'], v_today, v_today) returning id into v_lw;
+      r := public.lec_goal_set(v_lw, jsonb_build_object(v_js, 2));
+      if (r ->> 'err') is distinct from 'forbidden' or exists (select 1 from public.lec_goal g where g.lecture_id = v_lw) then
+        raise exception '점검 실패(CDL · 내 반 학생 × 안 보는 강의 = forbidden): %', r;
+      end if;
+    end if;
+    perform set_config('request.jwt.claims', '', true);
+
+    -- 9) 표 정책(실제 로그인 역할로 · 바꿀 수 없는 곳이면 건너뜀): 다른 선생님 = 내 반 학생 줄 + 기본값 줄 · 남의 학생 줄 0 · 표 쓰기 막힘 ·
+    --    원장님 = 모두 · 선생님 아닌 계정 = 0 · 학생(anon) = 표 못 읽음
+    insert into public.lec_goal (sid, lecture_id, n, by) values (v_out, v_la, 1, '점검');
+    v_role := false;
+    begin
+      set local role authenticated;
+      v_role := true;
+    exception when others then
+      v_role := false;
+    end;
+    if v_role then
+      perform set_config('request.jwt.claims', jsonb_build_object('role', 'authenticated', 'email', v_te)::text, true);
+      select count(*) filter (where g.sid = v_out), count(*) filter (where g.sid = '*' and g.lecture_id = v_la)
+        into v_n, v_m
+        from public.lec_goal g where g.lecture_id in (v_la, v_lt);
+      if v_n <> 0 or v_m <> 1 then
+        raise exception '점검 실패(CDL · 다른 선생님 목표 표 읽기): % · %', v_n, v_m;
+      end if;
+      if v_js is not null and (select count(*) from public.lec_goal g where g.sid = v_js and g.lecture_id = v_lt) <> 1 then
+        raise exception '점검 실패(CDL · 다른 선생님이 내 반 학생 목표를 못 읽음)';
+      end if;
+      begin
+        insert into public.lec_goal (sid, lecture_id, n) values (v_out, v_lb, 1);
+        raise exception '점검 실패(CDL · 선생님 계정이 목표 표에 씀)';
+      exception when insufficient_privilege then null;
+      end;
+      r := public.lec_goal_set(v_la, jsonb_build_object(v_out, 2));
+      if (r ->> 'err') is distinct from 'forbidden' then
+        raise exception '점검 실패(CDL · 로그인 역할로 남의 학생 목표): %', r;
+      end if;
+      perform set_config('request.jwt.claims', '{"role":"authenticated","email":"benjamin@his.kr"}', true);
+      select count(*) into v_n from public.lec_goal g where g.lecture_id = v_la;
+      if v_n <> 3 then
+        raise exception '점검 실패(CDL · 원장님 목표 표 읽기): %', v_n;
+      end if;
+      perform set_config('request.jwt.claims', '{"role":"authenticated","email":"selftest-outsider@gmail.com"}', true);
+      select count(*) into v_n from public.lec_goal g where g.lecture_id in (v_la, v_lt);
+      if v_n <> 0 then
+        raise exception '점검 실패(CDL · 선생님 아닌 계정이 목표 표를 읽음): %', v_n;
+      end if;
+      reset role;
+      v_anon := false;
+      begin
+        set local role anon;
+        v_anon := true;
+      exception when others then
+        v_anon := false;
+      end;
+      if v_anon then
+        perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+        begin
+          perform count(*) from public.lec_goal;
+          raise exception '점검 실패(CDL · 학생(anon)이 목표 표를 읽음)';
+        exception when insufficient_privilege then null;
+        end;
+        r := public.lec_views_me(v_mk, v_la);
+        if (r #>> '{items,0,goal}') is distinct from '5' then
+          raise exception '점검 실패(CDL · 학생(anon) 읽기): %', left(r::text, 200);
+        end if;
+        reset role;
+      end if;
+      perform set_config('request.jwt.claims', '', true);
+    end if;
+
+    -- 10) 길이 바뀜: 100초 → 200초(20칸) = 보기 칸 50% · 진도 50% → 0회 · 다시 100초 → 2회
+    update public.lec_lecture set dur = 200 where id = v_la;
+    if (select p.laps from public.lec_progress p where p.sid = v_sid and p.lecture_id = v_la) is distinct from 0 then
+      raise exception '점검 실패(CDL · 길이 늘림 = 0회여야 함)';
+    end if;
+    update public.lec_lecture set dur = 100 where id = v_la;
+    if (select p.laps from public.lec_progress p where p.sid = v_sid and p.lecture_id = v_la) is distinct from 2 then
+      raise exception '점검 실패(CDL · 길이 되돌림 = 2회여야 함)';
+    end if;
+
+    -- 11) 이름 바뀜(lec__move): 목표 줄이 새 sid 로 · 기본값 줄 그대로 · 새 sid 본 횟수 그대로 · 12) 학생 지움(lec_forget): 목표 줄 지움
+    perform public.lec__move(v_sid, v_sid2, '점검');
+    if (select g.n from public.lec_goal g where g.sid = v_sid2 and g.lecture_id = v_la) is distinct from 5
+       or exists (select 1 from public.lec_goal g where g.sid = v_sid)
+       or (select g.n from public.lec_goal g where g.sid = '*' and g.lecture_id = v_la) is distinct from 3
+       or (select p.laps from public.lec_progress p where p.sid = v_sid2 and p.lecture_id = v_la) is distinct from 2
+       or (select p.pre_seen from public.lec_progress p where p.sid = v_sid2 and p.lecture_id = v_lh) is distinct from repeat('1', 10)
+       or (select p.laps from public.lec_progress p where p.sid = v_sid2 and p.lecture_id = v_lh) is distinct from 2 then
+      raise exception '점검 실패(CDL · 이름 바뀜 목표 · 본 횟수)';
+    end if;
+    perform set_config('request.jwt.claims', '{"role":"authenticated","email":"benjamin@his.kr"}', true);
+    r := public.lec_forget(v_sid2);
+    if (r ->> 'ok') is distinct from 'true' or exists (select 1 from public.lec_goal g where g.sid = v_sid2)
+       or (select g.n from public.lec_goal g where g.sid = '*' and g.lecture_id = v_la) is distinct from 3 then
+      raise exception '점검 실패(CDL · 학생 지움 목표): %', r;
+    end if;
+    --   동의 줄이 없는 학생(앱을 안 연 학생)의 목표 줄도 lec_forget 이 지움 · 강의 기본값 줄은 그대로
+    if not exists (select 1 from public.lec_goal g where g.sid = v_out)
+       or exists (select 1 from public.lec_consent c where c.sid = v_out) then
+      raise exception '점검 실패(CDL · 동의 없는 학생 목표 준비)';
+    end if;
+    r := public.lec_forget(v_out);
+    if (r ->> 'ok') is distinct from 'true' or exists (select 1 from public.lec_goal g where g.sid = v_out)
+       or (select g.n from public.lec_goal g where g.sid = '*' and g.lecture_id = v_la) is distinct from 3 then
+      raise exception '점검 실패(CDL · 동의 없는 학생 지움 = 목표 0): %', r;
+    end if;
+    --   lec_forget('*') 는 강의 기본값 줄(sid '*')을 안 지움
+    r := public.lec_forget('*');
+    if (select g.n from public.lec_goal g where g.sid = '*' and g.lecture_id = v_la) is distinct from 3 then
+      raise exception '점검 실패(CDL · lec_forget 별표 = 기본값 남음): %', r;
+    end if;
+    perform set_config('request.jwt.claims', '', true);
+
+    -- 13) 속 함수 전부 = 밖에서 못 부름(R1 정책 도움 셋 빼고)
+    select string_agg(p.oid::regprocedure::text, ', ' order by p.oid::regprocedure::text) into v_t
+      from pg_proc p
+     where p.pronamespace = 'public'::regnamespace
+       and left(p.proname, 5) = 'lec__'
+       and p.proname not in ('lec__is_staff', 'lec__my_sids', 'lec__my_qids', 'lec__my_name')
+       and p.prorettype <> 'trigger'::regtype
+       and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'));
+    if v_t is not null then
+      raise exception '점검 실패(CDL · 속 함수를 밖에서 부를 수 있음): %', v_t;
+    end if;
+
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 16/16 통과' as "점검",
+       '점검 17/17 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",
