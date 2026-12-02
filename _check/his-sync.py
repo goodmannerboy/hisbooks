@@ -363,6 +363,24 @@ const T=(name, ok)=>R.push([name, !!ok]);
   T('성적 성장일지 한마디 — 한쪽에만 있는 것도 남음 · 지운 것(빈 글)도 그대로', [m1,m2].every(m=>m.examNotes.x2.v==='A만' && m.examNotes.x1b && m.examNotes.x1b.v===''));
 }
 
+// ㉖ 학생 이름 고침(§8-258) — 고친 쪽(nameT 가 늦고 nameWas = 다른 쪽 이름)이 이김 · 도장 없는 «같은 번호 다른 이름»은 그대로 다른 학생
+{ const J9=(o)=>JSON.parse(JSON.stringify(o));
+  const one=(m)=>m.classes[0].students[0];
+  const cloud={classes:[{id:'C1',name:'A반',students:[{id:'r1',name:'가나다',school:'옛학교',intake:{date:'2026.12.01',motive:'클라우드 글'},intakeT:500}]}]};
+  const mine ={classes:[{id:'C1',name:'A반',students:[{id:'r1',name:'가나라',nameWas:'가나다',nameT:9000,school:'옛학교',intake:{date:'2026.12.01',motive:'이 기기 새 글'},intakeT:800}]}]};
+  const m1=mergeAppData(J9(cloud),J9(mine)), m2=mergeAppData(J9(mine),J9(cloud));
+  T('이름 고침 — 올릴 때(클라우드가 바탕)도 고친 이름', one(m1).name==='가나라' && one(m1).nameT===9000 && one(m1).nameWas==='가나다');
+  T('이름 고침 — 옛 이름 기기가 올려도(고친 쪽이 바탕) 고친 이름', one(m2).name==='가나라' && one(m2).nameT===9000);
+  T('이름 고침 — 같은 학생으로 합쳐져 다른 칸도 그대로 합침', [m1,m2].every(m=>m.classes[0].students.length===1 && one(m).intake.motive==='이 기기 새 글'));
+  const twice={classes:[{id:'C1',name:'A반',students:[{id:'r1',name:'가나마',nameWas:'가나라',nameT:9900}]}]};
+  T('이름 고침 — 두 번 고친 것도 마지막 이름', one(mergeAppData(J9(m1),J9(twice))).name==='가나마' && one(mergeAppData(J9(twice),J9(m1))).name==='가나마');
+  const other={classes:[{id:'C1',name:'A반',students:[{id:'r1',name:'다른사람',registeredAt:'2026.03.02'}]}]};
+  const m3=mergeAppData(J9(cloud),J9(other));
+  T('이름 고침 — 도장 없는 같은 번호 다른 이름은 바탕 그대로(다른 학생 보호)', one(m3).name==='가나다' && !one(m3).registeredAt);
+  const fake={classes:[{id:'C1',name:'A반',students:[{id:'r1',name:'다른사람',nameWas:'엉뚱이름',nameT:9999}]}]};
+  T('이름 고침 — 옛 이름이 안 맞는 도장은 이름을 못 바꿈', one(mergeAppData(J9(cloud),J9(fake))).name==='가나다');
+}
+
 return R;
 """
 
