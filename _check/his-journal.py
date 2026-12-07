@@ -576,6 +576,24 @@ def run():
         qx = next((x for x in q if x.get('kind') == 'x' and x.get('rid') == 's1'), {})
         ck('pagehide → 0.3초·2.5초 기다리지 않고 일간 · 성적 줄이 저장소 밀린 줄에', (qd.get('body') or {}).get('comment') == '닫기 직전 한마디' and ((qx.get('body') or {}).get('exNote') or {}).get('cardText') == '닫기 직전 성적 한마디',
            ((qd.get('body') or {}).get('comment'), ((qx.get('body') or {}).get('exNote') or {}).get('cardText'), len(q)))
+        # 채점 창이 열린 채 pagehide → 덜 채점한 성적은 밀린 줄에 넣지 않음(리더 12-08)
+        pg.evaluate("()=>window.__L.setState({view:'exams', activeClassId:'C1', examStudentId:'s4', capPreviewType:null})")
+        pg.wait_for_timeout(600)
+        pg.evaluate("()=>window.__L.newExamSetAction(null, true)")
+        pg.wait_for_timeout(800)
+        pg.evaluate("()=>window.__L.setState({examGradeStudentId:'s4'})")
+        pg.wait_for_timeout(500)
+        pg.evaluate("()=>{ window.__L.setExamAnswer(1, 3); }")
+        pg.wait_for_timeout(300)
+        pg.evaluate("()=>window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted:false}))")
+        pg.wait_for_timeout(300)
+        q = pg.evaluate(QROWS)
+        ck('채점 창이 열린 채 pagehide → 그 학생 성적 줄은 밀린 줄에 없음(덜 채점한 점수 안 올림)', pg.evaluate("()=>!!window.__L.state.examGradeOpen")
+           and not any(x.get('kind') == 'x' and x.get('rid') == 's4' for x in q) and pg.evaluate("()=>!!(window.__L._jrWant||{})['x|||g']"),
+           [(x.get('kind'), x.get('rid')) for x in q])
+        pg.evaluate("()=>window.__L.closeExamGrade()")
+        pg.wait_for_timeout(600)
+        go_bulk(pg, 'C1', td)   # 뒤 시험은 일간 화면에서
         M4.mode = 'ok'
         pg2 = ctx.new_page()
         pg2.goto('http://127.0.0.1:%d/index.html' % port, wait_until='networkidle')
