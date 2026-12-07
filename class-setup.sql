@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 17/17 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 18/18 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -31,6 +31,9 @@
 --        표로는 아무도 못 읽음 · 함수로만 · 구문 녹음은 Storage 버킷 lec-rec 비공개)
 --   (CDL) lec_goal = 목표 횟수(학생 줄 · 강의 기본값 줄 sid '*' · 선생님은 표로 읽기만 · 쓰기는 lec_goal_set 함수로만) ·
 --        lec_session.seen = 그 보기에서 본 칸 · lec_progress.laps = 본 횟수 · lec_progress.pre_seen = 앞 칸(보기 칸이 생기기 전에 본 칸)
+--   (JN1) lec_journal = 성장일지 카드 값(선생님 앱이 lec_journal_put 으로 올림 · 학생은 lec_feed_me 로 자기 줄만 · 표로는 아무도 못 읽음) ·
+--        lec_msg_queue · lec_msg_log = 일지 알림 대기열 · 보낸 기록(강의 알림 lec_push_queue 와 따로 ·
+--        lec_push_cfg.news 가 끄개 · 처음은 꺼짐)
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -16993,10 +16996,1437 @@ begin
 end
 $$;
 
+-- ---------------------------------------------------------------- JN1 (12-08) 성장일지 · 달력 띠 · 알림 넓히기 · 열여덟째 스스로 점검
+-- 결론안 12-07 «내 성장일지» · 원장님 결정(jn_결정.md) · 앞 절은 그대로 두고 맨 끝에 더함(§8-JN1)
+--   (lec_home · 강의 알림 대기열 lec_push_queue · lec_push_log · lec__push_take · lec_push_save · lec_push_off · lec_push_state ·
+--    lec_push_count 는 안 건드림 · 고치는 다섯은 바탕 글을 그대로 옮기고 더한 줄 끝에 «-- JN1»)
+--   가) 표 셋(lec_journal · lec_msg_queue · lec_msg_log) + lec_push_cfg.news(알림 넓히기 끄개 · 처음은 꺼짐 · 이 절은 켜지 않음)
+--   나) 선생님: lec_journal_put(올림 · 예외를 던지지 않음) · lec_journal_state(«히즈클래스 N/N» 분자) · 속 lec__jr_put(가짜 main 으로 점검)
+--   다) 학생: lec_feed_me(일지 + 달력 띠 한 번에 · 읽기만) · 속 lec__jr_k · lec__jr_one · lec__cal · lec__feed(가짜 main 으로 점검)
+--   라) 알림: lec__msg_id · lec__msg_take(새 대기열 · 강의 대기열과 따로) · 고침 lec__push_claim · lec__push_done · lec_push_tick ·
+--       lec_push_on · lec_forget
+--   마) 권한: 표 셋 = 아무도(함수로만) · lec_feed_me = 누구나(열쇠로만) · 선생님 둘 = 로그인한 사람(안에서 선생님만) · 속 함수 = 아무도
+--   바) 열여덟째 스스로 점검(가짜 명단 · 가짜 열쇠 · 가짜 폰 · 끝에 모두 되돌림)
+--   결석 학생도 그날 일지 줄이 올라가고 알림도 감(원장님 12-08 · 출결로 거르는 조건 없음 · body 의 출결 칸 값이 결석일 뿐)
+
+-- 가) 표
+-- 성장일지 카드 값(선생님 앱이 올림 · 학생은 lec_feed_me 로만 읽음)
+create table if not exists public.lec_journal (
+  rid      text        not null,
+  nn       text        not null,
+  kind     text        not null check (kind in ('d','m','x')),
+  k        text        not null,
+  cls      text        not null default '',
+  cn       text        not null default '',
+  dk       text        not null default '',
+  v        smallint    not null default 1,
+  body     jsonb       not null default '{}'::jsonb,
+  off      boolean     not null default false,
+  sent_at  timestamptz not null default now(),
+  upd_at   timestamptz not null default now(),
+  by_name  text        not null default '',
+  primary key (rid, nn, kind, k),
+  constraint lec_journal_body_sz check (octet_length(body::text) <= 32768)
+);
+create index if not exists lec_journal_rid on public.lec_journal (rid, kind, dk desc);
+
+-- 일지 · (2차) 공지 알림 대기열. 강의 대기열 lec_push_queue 는 건드리지 않는다.
+create table if not exists public.lec_msg_queue (
+  id       uuid        primary key,
+  kind     text        not null check (kind in ('j','n')),
+  ref      text        not null,
+  rid      text        not null default '',
+  nn       text        not null default '',
+  cls      text[]      not null default '{}',
+  sch      text[]      not null default '{}',
+  t        text        not null,
+  b        text        not null default '',
+  status   text        not null default 'wait' check (status in ('wait','sent','skip')),
+  due_at   timestamptz not null,
+  made_at  timestamptz not null default now(),
+  sent_at  timestamptz,
+  unique (kind, ref)
+);
+create index if not exists lec_msg_queue_due on public.lec_msg_queue (status, due_at);
+
+-- 일지 알림 보낸 기록(메시지 × 폰 · 폰 줄이 지워져도 기록은 남김 = sub_id 에 FK 없음)
+create table if not exists public.lec_msg_log (
+  mid     uuid not null references public.lec_msg_queue(id) on delete cascade,
+  sub_id  bigint not null,
+  code    int  not null,
+  at      timestamptz not null default now(),
+  primary key (mid, sub_id)
+);
+
+-- 알림 넓히기 끄개(켜는 것은 앱 배포 뒤 원장님 «켜» · 넣은 뒤 확인 파일의 한 줄)
+alter table public.lec_push_cfg add column if not exists news boolean not null default false;
+
+revoke all on public.lec_journal from public, anon, authenticated;
+revoke all on public.lec_msg_queue from public, anon, authenticated;
+revoke all on public.lec_msg_log from public, anon, authenticated;
+alter table public.lec_journal   enable row level security;
+alter table public.lec_msg_queue enable row level security;
+alter table public.lec_msg_log   enable row level security;
+
+-- 나) 선생님 함수
+-- 줄 열쇠 k: d · m = 반 | 날(달) · x = '*'(학생마다 한 줄)
+drop function if exists public.lec__jr_k(text, text, text);
+create or replace function public.lec__jr_k(p_kind text, p_cls text, p_dk text) returns text
+language sql immutable set search_path = public as $$
+  select case when p_kind = 'x' then '*' else coalesce(p_cls, '') || '|' || coalesce(p_dk, '') end
+$$;
+
+-- 알림 메시지 id: '00000000-0001-…' = 일지 · '00000000-0002-…' = 공지(2차) · Edge Function 의 uuid 꼴 검사를 그대로 지남
+drop function if exists public.lec__msg_id(int);
+create or replace function public.lec__msg_id(p_k int) returns uuid
+language sql volatile set search_path = public as $$
+  select ('00000000-000' || p_k::text || '-' || substr(gen_random_uuid()::text, 15))::uuid
+$$;
+
+-- 올림 속(받은 main · 스스로 점검이 가짜 main 으로 돌림): 줄마다 꼴 · 크기 · 명단을 보고 upsert · 알림 줄
+--   명단(lec__ros)은 한 번만 풀어 «학생 열쇠 + 반» 묶음으로 · 줄 하나의 실패는 bad 에 적고 넘어감(앞 10개)
+--   n = 올라간 줄 · off = 내린 줄(줄이 없으면 아무 일도 안 함) · skip = 건너뛴 줄 · n + off + skip = 보낸 줄 수
+--   알림: off 가 아니고 lec_push_cfg.news 가 참이고 mode 가 off 가 아니면 대기열에 ref = rid|nn|kind|k|nk 로 한 번(다시 올림 = 알림 없음)
+--   알림 글에는 이름 · 날짜만(점수 · 출결 · 과제는 잠금 화면에 안 씀) · 때 = lec_push_due(밤 규칙 그대로)
+drop function if exists public.lec__jr_put(jsonb, jsonb, int, text);
+create or replace function public.lec__jr_put(p_main jsonb, p_rows jsonb, p_v int, p_name text)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  cf      public.lec_push_cfg;
+  r       jsonb;
+  i       bigint;
+  v_news  boolean := false;
+  v_ok    jsonb;
+  v_today date := (now() at time zone 'Asia/Seoul')::date;
+  v_kind  text;
+  v_cls   text;
+  v_dk    text;
+  v_rid   text;
+  v_nm    text;
+  v_nn    text;
+  v_k     text;
+  v_off   boolean;
+  v_why   text;
+  v_t     text;
+  v_b     text;
+  v_n     integer := 0;
+  v_offn  integer := 0;
+  v_skip  integer := 0;
+  v_bad   jsonb := '[]'::jsonb;
+begin
+  select * into cf from public.lec_push_cfg where id = 1;
+  if found then
+    v_news := coalesce(cf.news, false) and cf.mode <> 'off';
+  end if;
+  select coalesce(jsonb_object_agg(x.key, true), '{}'::jsonb) into v_ok
+    from (select distinct ro.skey || chr(31) || u.c as key
+            from public.lec__ros(p_main) ro
+           cross join lateral unnest(ro.cls) as u(c)) x;
+  for r, i in select e.value, e.n from jsonb_array_elements(p_rows) with ordinality as e(value, n) loop
+    v_why := null;
+    v_off := false;
+    if jsonb_typeof(r) is distinct from 'object' then
+      v_why := 'row';
+    else
+      v_kind := r ->> 'kind';
+      v_off := coalesce((r -> 'off') = 'true'::jsonb, false);
+      if coalesce(coalesce(v_kind, '') not in ('d', 'm', 'x')
+           or jsonb_typeof(r -> 'cls') is distinct from 'string' or char_length(r ->> 'cls') not between 1 and 80
+           or (r ? 'cn' and jsonb_typeof(r -> 'cn') is distinct from 'string') or char_length(coalesce(r ->> 'cn', '')) > 40
+           or jsonb_typeof(r -> 'rid') is distinct from 'string' or char_length(r ->> 'rid') not between 1 and 80
+           or jsonb_typeof(r -> 'nm') is distinct from 'string' or char_length(r ->> 'nm') not between 1 and 40
+           or public.lec__norm(r ->> 'nm') = ''
+           or (r ? 'nk' and jsonb_typeof(r -> 'nk') is distinct from 'string') or char_length(coalesce(r ->> 'nk', '')) > 80
+           or (r ? 'dk' and jsonb_typeof(r -> 'dk') is distinct from 'string')
+           or (r ? 'off' and jsonb_typeof(r -> 'off') not in ('boolean', 'null'))
+           or not (case v_kind
+                     when 'd' then coalesce(r ->> 'dk', '') ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+                                   and substr(r ->> 'dk', 6, 2) between '01' and '12'
+                                   and substr(r ->> 'dk', 9, 2) between '01' and '31'
+                     when 'm' then coalesce(r ->> 'dk', '') ~ '^[0-9]{4}-[0-9]{2}$'
+                                   and substr(r ->> 'dk', 6, 2) between '01' and '12'
+                     else coalesce(r ->> 'dk', '') = '' end)
+           or (not v_off and jsonb_typeof(r -> 'body') is distinct from 'object'), true) then
+        v_why := 'row';
+      elsif not v_off and octet_length((r -> 'body')::text) > 32768 then
+        v_why := 'big';
+      elsif not (v_ok ? ((r ->> 'rid') || '|' || public.lec__norm(r ->> 'nm') || chr(31) || (r ->> 'cls'))) then
+        v_why := 'who';
+      end if;
+    end if;
+    if v_why is not null then
+      v_skip := v_skip + 1;
+      if jsonb_array_length(v_bad) < 10 then
+        v_bad := v_bad || jsonb_build_array(jsonb_build_object('i', i - 1, 'why', v_why));
+      end if;
+      continue;
+    end if;
+    v_rid := r ->> 'rid';
+    v_nm  := btrim(r ->> 'nm');
+    v_nn  := public.lec__norm(v_nm);
+    v_cls := r ->> 'cls';
+    v_dk  := coalesce(r ->> 'dk', '');
+    v_k   := public.lec__jr_k(v_kind, v_cls, v_dk);
+    if v_off then
+      update public.lec_journal j set off = true, upd_at = now(), by_name = coalesce(p_name, '')
+       where j.rid = v_rid and j.nn = v_nn and j.kind = v_kind and j.k = v_k and not j.off;
+      v_offn := v_offn + 1;
+      continue;
+    end if;
+    insert into public.lec_journal as j (rid, nn, kind, k, cls, cn, dk, v, body, off, by_name)
+    values (v_rid, v_nn, v_kind, v_k, v_cls, coalesce(r ->> 'cn', ''), v_dk, p_v, r -> 'body', false, coalesce(p_name, ''))
+    on conflict (rid, nn, kind, k) do update set body = excluded.body, v = excluded.v, cls = excluded.cls, cn = excluded.cn,
+           dk = excluded.dk, off = false, upd_at = now(), by_name = excluded.by_name;
+    v_n := v_n + 1;
+    if v_news then
+      v_t := left(coalesce(nullif(btrim(r -> 'body' ->> 'studentTitle'), ''), v_nm || '의 성장일지'), 80);
+      v_b := case v_kind
+               when 'd' then case when v_dk = to_char(v_today, 'YYYY-MM-DD') then '오늘 일지가 도착했어요'
+                                  else substr(v_dk, 6, 2)::int::text || '월 ' || substr(v_dk, 9, 2)::int::text || '일 일지가 도착했어요' end
+               when 'm' then substr(v_dk, 6, 2)::int::text || '월 월간 리포트가 도착했어요'
+               else '성적 리포트가 도착했어요' end;
+      insert into public.lec_msg_queue (id, kind, ref, rid, nn, t, b, due_at)
+      values (public.lec__msg_id(1), 'j', v_rid || '|' || v_nn || '|' || v_kind || '|' || v_k || '|' || coalesce(r ->> 'nk', ''),
+              v_rid, v_nn, v_t, v_b, public.lec_push_due(now(), null, cf.night_from, cf.morning_at))
+      on conflict (kind, ref) do nothing;
+    end if;
+  end loop;
+  return jsonb_build_object('ok', true, 'n', v_n, 'off', v_offn, 'skip', v_skip, 'bad', v_bad, 'at', now());
+end
+$$;
+
+-- 선생님: 성장일지 올림(p_rows = 1~60줄 · p_v = 1) · 선생님이면 어느 반이든 · main 은 한 번만 읽음
+--   예외를 던지지 않음(올리기 실패가 선생님 저장을 막지 않음): 선생님 아님 = forbidden · 꼴 = input · 그 밖 = fail
+drop function if exists public.lec_journal_put(jsonb, int);
+create or replace function public.lec_journal_put(p_rows jsonb, p_v int default 1)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_name  text;
+  v_main  jsonb;
+begin
+  select s.name into v_name from public.lec__staff() s;
+  if v_name is null then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if jsonb_typeof(p_rows) is distinct from 'array' or p_v is distinct from 1 then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  if jsonb_array_length(p_rows) not between 1 and 60 then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  begin
+    select a.data into v_main from public.app_state a where a.id = 'main';
+    return public.lec__jr_put(coalesce(v_main, '{}'::jsonb), p_rows, p_v, v_name);
+  exception when others then
+    return jsonb_build_object('ok', false, 'err', 'fail');
+  end;
+end
+$$;
+
+-- 선생님: 그 반 · 그 날(달)에 올라간(내림 아닌) 학생 id · x 는 반만(p_dk = '') · rids 는 400개까지 · at = 가장 늦은 고침
+drop function if exists public.lec_journal_state(text, text, text);
+create or replace function public.lec_journal_state(p_kind text, p_cls text, p_dk text)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_name  text;
+  v_r     jsonb;
+begin
+  select s.name into v_name from public.lec__staff() s;
+  if v_name is null then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if coalesce(p_kind, '') not in ('d', 'm', 'x') or char_length(coalesce(p_cls, '')) not between 1 and 80
+     or not coalesce(case p_kind
+                       when 'd' then coalesce(p_dk, '') ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+                       when 'm' then coalesce(p_dk, '') ~ '^[0-9]{4}-[0-9]{2}$'
+                       else true end, false) then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  select jsonb_build_object('ok', true, 'n', count(distinct j.rid),
+                            'rids', coalesce(to_jsonb((array_agg(distinct j.rid))[1:400]), '[]'::jsonb),
+                            'at', max(j.upd_at))
+    into v_r
+    from public.lec_journal j
+   where j.kind = p_kind and j.cls = p_cls and not j.off and (p_kind = 'x' or j.dk = p_dk);
+  return v_r;
+end
+$$;
+
+-- 다) 학생 함수
+-- 명단(받은 main)에서 그 학생 id 를 쓰는 맞춘 이름이 하나뿐인가(하나뿐이면 이름이 바뀌어도 옛 줄이 보임)
+drop function if exists public.lec__jr_one(jsonb, text);
+create or replace function public.lec__jr_one(p_main jsonb, p_rid text) returns boolean
+language sql immutable set search_path = public as $$
+  select count(*) = 1 from public.lec__ros(p_main) r where r.rid = p_rid
+$$;
+
+-- 달력 띠(순수 함수 · 가짜 main 으로 점검): p_from 부터 p_days 일 · 내 반(p_cls)만
+--   날짜 글 'YYYY.MM.DD' · 요일 번호 · sessions 열쇠 '반|날' = lec__closed · lec__held · lec__ctime · lec__att_data 와 같은 꼴
+--   closed = 휴원일 · 그날 원래 수업이 있는 내 반이 하나라도 있고 그 반이 안 함(날마다 한 줄 · cls 없음 · why = 휴원 이름) ·
+--   held = 휴원일인데 그 반은 수업함 · off = 휴강(to 없음 · 휴원일이면 closed 만) · time = 시간 바뀜(chg) ·
+--   move = 옮김(to 있음 · dk = 원래 날 · to = 옮긴 날 · 원래 날이 지났어도 to 가 범위 안이면 · sessions 를 내 반 열쇠로 한 번 훑음) ·
+--   {del:1} · 남의 반 · 범위 밖은 없음 · 답의 날짜는 'YYYY-MM-DD' · 차례 = dk → closed · off · move · time · held → 반
+drop function if exists public.lec__cal(jsonb, text[], date, int);
+create or replace function public.lec__cal(p_main jsonb, p_cls text[], p_from date, p_days int)
+returns jsonb
+language plpgsql immutable set search_path = public as $$
+declare
+  c       jsonb;
+  g       integer;
+  x       record;
+  v_n     integer := greatest(0, least(coalesce(p_days, 0), 62));
+  v_cd    jsonb;
+  v_ses   jsonb;
+  v_cls   jsonb;
+  v_cn    jsonb;
+  v_lo    text;
+  v_hi    text;
+  v_ev    jsonb := '[]'::jsonb;
+  v_dk    text;
+  v_iso   text;
+  v_w     integer;
+  v_id    text;
+  v_e     jsonb;
+  v_t     jsonb;
+  v_od    text;
+  v_td    text;
+  v_shut  boolean;
+  v_hit   boolean;
+  v_nm    text;
+begin
+  if p_from is null or v_n = 0 or jsonb_typeof(p_main) is distinct from 'object' then
+    return '[]'::jsonb;
+  end if;
+  v_cd  := p_main -> 'closedDays';
+  v_ses := case when jsonb_typeof(p_main -> 'sessions') = 'object' then p_main -> 'sessions' else '{}'::jsonb end;
+  v_lo  := to_char(p_from, 'YYYY.MM.DD');
+  v_hi  := to_char(p_from + v_n - 1, 'YYYY.MM.DD');
+  select coalesce(jsonb_agg(y.c order by y.n), '[]'::jsonb), coalesce(jsonb_object_agg(y.c ->> 'id', coalesce(y.c ->> 'name', '')), '{}'::jsonb)
+    into v_cls, v_cn
+    from (select distinct on (z.c ->> 'id') z.c, z.n
+            from jsonb_array_elements(case when jsonb_typeof(p_main -> 'classes') = 'array' then p_main -> 'classes' else '[]'::jsonb end)
+                 with ordinality as z(c, n)
+           where jsonb_typeof(z.c) = 'object' and coalesce(z.c ->> 'id', '') <> ''
+             and (z.c ->> 'id') = any (coalesce(p_cls, '{}'::text[]))
+           order by z.c ->> 'id', z.n desc) y;
+  for g in 0 .. v_n - 1 loop
+    v_dk   := to_char(p_from + g, 'YYYY.MM.DD');
+    v_iso  := to_char(p_from + g, 'YYYY-MM-DD');
+    v_w    := extract(dow from p_from + g)::int;
+    v_shut := public.lec__closed(v_cd, v_dk);
+    v_nm   := case when v_shut and jsonb_typeof(v_cd -> v_dk) = 'object' then coalesce(v_cd -> v_dk ->> 'nm', '') else '' end;
+    v_hit  := false;
+    for c in select y.value from jsonb_array_elements(v_cls) as y loop
+      v_id := c ->> 'id';
+      if v_shut then
+        if public.lec__held(v_ses, v_id, v_dk) then
+          v_ev := v_ev || jsonb_build_array(jsonb_build_object(
+                    'o', 4, 'k', 'held', 'dk', v_iso, 'cls', v_id, 'cn', coalesce(c ->> 'name', ''), 'why', v_nm,
+                    'st', public.lec__ctime(c, v_w, v_dk, v_ses, false), 'en', public.lec__ctime(c, v_w, v_dk, v_ses, true)));
+        elsif public.lec__ctime(c, v_w, '', null, false) <> '' then
+          v_hit := true;
+        end if;
+      else
+        v_e := v_ses -> (v_id || '|' || v_dk);
+        if jsonb_typeof(v_e) = 'object' and not public.lec__truthy(v_e -> 'del') then
+          if public.lec__truthy(v_e -> 'off') then
+            if public.lec__dnum(v_e ->> 'to') = '' then
+              v_ev := v_ev || jsonb_build_array(jsonb_build_object(
+                        'o', 1, 'k', 'off', 'dk', v_iso, 'cls', v_id, 'cn', coalesce(c ->> 'name', ''),
+                        'why', coalesce(v_e ->> 'reason', '')));
+            end if;
+          elsif public.lec__truthy(v_e -> 'chg') then
+            v_ev := v_ev || jsonb_build_array(jsonb_build_object(
+                      'o', 3, 'k', 'time', 'dk', v_iso, 'cls', v_id, 'cn', coalesce(c ->> 'name', ''),
+                      'st', coalesce(v_e ->> 'start', ''), 'en', coalesce(v_e ->> 'end', ''),
+                      'ost', public.lec__ctime(c, v_w, '', null, false), 'oen', public.lec__ctime(c, v_w, '', null, true),
+                      'why', coalesce(v_e ->> 'reason', '')));
+          end if;
+        end if;
+      end if;
+    end loop;
+    if v_hit then
+      v_ev := v_ev || jsonb_build_array(jsonb_build_object('o', 0, 'k', 'closed', 'dk', v_iso, 'why', v_nm));
+    end if;
+  end loop;
+  for x in
+    select e.key as k, e.value as v, substring(e.key from '[^|]*$') as od
+      from jsonb_each(v_ses) as e
+     where jsonb_typeof(e.value) = 'object'
+  loop
+    v_id := left(x.k, length(x.k) - length(x.od) - 1);
+    continue when not (v_cn ? v_id) or public.lec__truthy(x.v -> 'del') or not public.lec__truthy(x.v -> 'off');
+    v_od := public.lec__dnum(x.od);
+    v_td := public.lec__dnum(x.v ->> 'to');
+    continue when v_od = '' or v_td = '';
+    continue when not ((v_od collate "C") between v_lo and v_hi or (v_td collate "C") between v_lo and v_hi);
+    v_t := v_ses -> (v_id || '|' || (x.v ->> 'to'));
+    if jsonb_typeof(v_t) is distinct from 'object' then
+      v_t := v_ses -> (v_id || '|' || v_td);
+    end if;
+    v_ev := v_ev || jsonb_build_array(jsonb_build_object(
+              'o', 2, 'k', 'move', 'dk', replace(v_od, '.', '-'), 'to', replace(v_td, '.', '-'), 'cls', v_id, 'cn', v_cn ->> v_id,
+              'st', coalesce(v_t ->> 'start', ''), 'en', coalesce(v_t ->> 'end', ''), 'why', coalesce(x.v ->> 'reason', '')));
+  end loop;
+  return coalesce((select jsonb_agg(z.v - 'o' order by (z.v ->> 'dk') collate "C", (z.v ->> 'o')::int, (coalesce(z.v ->> 'cls', '')) collate "C")
+                     from jsonb_array_elements(v_ev) as z(v)), '[]'::jsonb);
+end
+$$;
+
+-- 학생 읽기 속(받은 main · 스스로 점검이 가짜 main 으로 돌림): 명단에 없으면 err key · 내 줄 = rid 같음 and (nn 같음 or 이름 하나뿐)에서
+--   (kind, k) 마다 가장 늦게 고친 한 줄(내림이면 없는 줄) · dd 60 · mm 12 · x 0/1 · j = dd 앞 p_n(1~12) + 가장 최근 달 + 성적
+--   (p_after 가 있으면 그 뒤 고친 것만) · gone = p_after 뒤 내린 줄 · c = 오늘 ~ 오늘+7 달력 · p_pick = 그 한 줄만 · n · b · un = 2 · 3차 자리
+drop function if exists public.lec__feed(jsonb, text, text, text[], timestamptz, int, jsonb, date);
+create or replace function public.lec__feed(p_main jsonb, p_rid text, p_nn text, p_kcls text[], p_after timestamptz,
+                                           p_n int, p_pick jsonb, p_today date)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_sk    text := coalesce(p_rid, '') || '|' || coalesce(p_nn, '');
+  v_cnt   integer;
+  v_in    boolean;
+  v_one   boolean;
+  v_ce    jsonb;
+  v_ca    jsonb;
+  v_cls   text[];
+  v_n     integer := greatest(1, least(coalesce(p_n, 6), 12));
+  v_k     text;
+  v_j     jsonb;
+  v_dd    jsonb;
+  v_mm    jsonb;
+  v_x     integer;
+  v_gone  jsonb;
+begin
+  select count(*)::int, coalesce(bool_or(r.skey = v_sk), false),
+         jsonb_agg(to_jsonb(r.cls)) filter (where r.skey = v_sk), jsonb_agg(to_jsonb(r.cls))
+    into v_cnt, v_in, v_ce, v_ca
+    from public.lec__ros(p_main) r
+   where r.rid = p_rid;
+  v_one := v_cnt = 1;
+  if coalesce(p_rid, '') = '' or not (v_in or v_one) then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  if p_pick is not null then
+    if jsonb_typeof(p_pick) = 'object' and coalesce(p_pick ->> 'kind', '') in ('d', 'm', 'x') then
+      v_k := public.lec__jr_k(p_pick ->> 'kind', coalesce(p_pick ->> 'cls', ''), coalesce(p_pick ->> 'dk', ''));
+    end if;
+    select coalesce(jsonb_agg(jsonb_build_object('kind', m.kind, 'cls', m.cls, 'cn', m.cn, 'dk', m.dk, 'v', m.v,
+                                                 'at', m.sent_at, 'up', m.upd_at, 'body', m.body)), '[]'::jsonb)
+      into v_j
+      from (select distinct on (j.kind, j.k) j.*
+              from public.lec_journal j
+             where j.rid = p_rid and (j.nn = p_nn or v_one) and j.kind = (p_pick ->> 'kind') and j.k = v_k
+             order by j.kind, j.k, j.upd_at desc) m
+     where not m.off;
+    return jsonb_build_object('ok', true, 'v', 1, 'now', now(), 'j', v_j);
+  end if;
+  v_cls := array(select distinct t.c
+                   from jsonb_array_elements(coalesce(case when v_in then v_ce else v_ca end, '[]'::jsonb)) as a(e)
+                  cross join lateral jsonb_array_elements_text(a.e) as t(c));
+  if cardinality(v_cls) = 0 then
+    v_cls := coalesce(p_kcls, '{}'::text[]);
+  end if;
+  with mine as materialized (
+    select distinct on (j.kind, j.k) j.*
+      from public.lec_journal j
+     where j.rid = p_rid and (j.nn = p_nn or v_one)
+     order by j.kind, j.k, j.upd_at desc
+  ), dd as materialized (
+    select m.*, row_number() over (order by m.dk collate "C" desc, m.cls collate "C") as rn
+      from mine m
+     where m.kind = 'd' and not m.off
+  ), mo as (
+    select max(m.dk collate "C") as dk from mine m where m.kind = 'm' and not m.off
+  ), pick as (
+    select 0 as g, d.rn, d.kind, d.cls, d.cn, d.dk, d.v, d.sent_at, d.upd_at, d.body from dd d where d.rn <= v_n
+    union all
+    select 1, 0, m.kind, m.cls, m.cn, m.dk, m.v, m.sent_at, m.upd_at, m.body
+      from mine m cross join mo
+     where m.kind = 'm' and not m.off and (m.dk collate "C") = mo.dk
+    union all
+    select 2, 0, m.kind, m.cls, m.cn, m.dk, m.v, m.sent_at, m.upd_at, m.body from mine m where m.kind = 'x' and not m.off
+  )
+  select (select coalesce(jsonb_agg(jsonb_build_object('kind', p.kind, 'cls', p.cls, 'cn', p.cn, 'dk', p.dk, 'v', p.v,
+                                                       'at', p.sent_at, 'up', p.upd_at, 'body', p.body)
+                                    order by p.g, p.rn, p.cls collate "C"), '[]'::jsonb)
+            from pick p where p_after is null or p.upd_at > p_after),
+         (select coalesce(jsonb_agg(jsonb_build_array(d.dk, d.cls) order by d.rn), '[]'::jsonb) from dd d where d.rn <= 60),
+         (select coalesce(jsonb_agg(jsonb_build_array(q.dk, q.cls) order by q.dk collate "C" desc, q.cls collate "C"), '[]'::jsonb)
+            from (select m.dk, m.cls from mine m where m.kind = 'm' and not m.off
+                   order by m.dk collate "C" desc, m.cls collate "C" limit 12) q),
+         (select least(count(*), 1)::int from mine m where m.kind = 'x' and not m.off),
+         (select coalesce(jsonb_agg(jsonb_build_object('kind', m.kind, 'cls', m.cls, 'dk', m.dk) order by m.kind, m.dk collate "C" desc), '[]'::jsonb)
+            from mine m where p_after is not null and m.off and m.upd_at > p_after)
+    into v_j, v_dd, v_mm, v_x, v_gone;
+  return jsonb_build_object('ok', true, 'v', 1, 'now', now(), 'j', v_j, 'gone', v_gone, 'dd', v_dd, 'mm', v_mm, 'x', v_x,
+                            'c', public.lec__cal(p_main, v_cls, p_today, 8), 'n', null, 'b', null, 'un', 0);
+end
+$$;
+
+-- 학생: 일지 + 달력 띠 한 번에(열쇠로만 · 읽기만 · lec_key · lec_journal 을 고치지 않음 · main 을 한 번 읽음)
+--   열쇠 없음 · 명단에 없음 = err key · 그 밖의 예외 = 빈 답(now = 받은 p_after 그대로 · 처음이면 null — 보관 시각을 앞으로 당기지 않게)
+drop function if exists public.lec_feed_me(text, timestamptz, int, jsonb);
+create or replace function public.lec_feed_me(p_key text, p_after timestamptz default null,
+                                             p_n int default 6, p_pick jsonb default null)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k       public.lec_key;
+  v_rid   text;
+  v_main  jsonb;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  v_rid := coalesce(nullif(k.rid, ''), split_part(k.sid, '|', 1));
+  begin
+    select a.data into v_main from public.app_state a where a.id = 'main';
+    return public.lec__feed(coalesce(v_main, '{}'::jsonb), v_rid, substr(k.sid, length(v_rid) + 2), k.cls, p_after, p_n, p_pick,
+                            (now() at time zone 'Asia/Seoul')::date);
+  exception when others then
+    if p_pick is not null then
+      return jsonb_build_object('ok', true, 'v', 1, 'now', p_after, 'j', '[]'::jsonb);
+    end if;
+    return jsonb_build_object('ok', true, 'v', 1, 'now', p_after, 'j', '[]'::jsonb, 'gone', '[]'::jsonb, 'dd', '[]'::jsonb,
+                              'mm', '[]'::jsonb, 'x', 0, 'c', '[]'::jsonb, 'n', null, 'b', null, 'un', 0);
+  end;
+end
+$$;
+
+-- 라) 알림
+-- 때 된 일지 알림 → 폰 줄(받은 main · null 이면 기다리는 줄이 있을 때만 main 을 읽음 · 스스로 점검은 가짜 main)
+--   꺼짐 · 열쇠 없음 · news 꺼짐 = 빈 답 · 만든 지 24시간 넘은 wait = skip · 새벽 규칙 = lec__push_take 와 같음 · 100줄까지 잠가 가져옴
+--   받는 폰 = 열쇠의 rid 가 같고 (열쇠 이름 = 줄 이름 or 이름 하나뿐) · 열쇠가 명단에 있음(lec_feed_me 와 같은 규칙) · 시험 중이면 시험 학생만
+--   items 한 줄 = {sub, endpoint, p256dh, auth, ids: [메시지 id], t, b}(lec__push_take 의 items 와 같은 칸) · 폰이 없으면 skip
+drop function if exists public.lec__msg_take(jsonb, timestamptz);
+create or replace function public.lec__msg_take(p_main jsonb, p_now timestamptz)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  cf       public.lec_push_cfg;
+  q        public.lec_msg_queue;
+  v_names  text[];
+  v_t      time := (p_now at time zone 'Asia/Seoul')::time;
+  v_main   jsonb := p_main;
+  v_ros    jsonb;
+  v_one    jsonb;
+  v_items  jsonb := '[]'::jsonb;
+  v_rows   integer := 0;
+begin
+  select * into cf from public.lec_push_cfg where id = 1;
+  if not found or cf.mode = 'off' or cf.vapid_pub is null or not coalesce(cf.news, false) then
+    return jsonb_build_object('items', '[]'::jsonb, 'rows', 0);
+  end if;
+  update public.lec_msg_queue set status = 'skip' where status = 'wait' and made_at < p_now - interval '24 hours';
+  if not exists (select 1 from public.lec_msg_queue x where x.status = 'wait' and x.kind = 'j' and x.due_at <= p_now) then
+    return jsonb_build_object('items', '[]'::jsonb, 'rows', 0);
+  end if;
+  if v_main is null then
+    select a.data into v_main from public.app_state a where a.id = 'main';
+  end if;
+  v_names := case when cf.mode = 'test' then public.lec__push_names(cf.test_names) end;
+  select coalesce(jsonb_object_agg(z.rid, z.o), '{}'::jsonb) into v_ros
+    from (select ro.rid, jsonb_build_object('n', count(*), 'k', jsonb_agg(ro.skey)) as o
+            from public.lec__ros(coalesce(v_main, '{}'::jsonb)) ro
+           group by ro.rid) z;
+  for q in
+    select x.* from public.lec_msg_queue x
+     where x.status = 'wait' and x.kind = 'j' and x.due_at <= p_now
+       and (v_t < cf.night_from or v_t >= cf.morning_at or x.due_at >= p_now - interval '5 minutes')
+     order by x.due_at, x.id
+     limit 100
+     for update skip locked
+  loop
+    select coalesce(jsonb_agg(jsonb_build_object('sub', s.id, 'endpoint', s.endpoint, 'p256dh', s.p256dh, 'auth', s.auth,
+                                                 'ids', jsonb_build_array(q.id), 't', q.t, 'b', q.b) order by s.id), '[]'::jsonb)
+      into v_one
+      from public.lec_push_sub s
+      join public.lec_key k on k.kh = s.kh
+     cross join lateral (select coalesce(nullif(k.rid, ''), split_part(k.sid, '|', 1)) as rid) kr
+     where kr.rid = q.rid
+       and ((v_ros -> q.rid ->> 'n') = '1'
+            or (substr(k.sid, length(kr.rid) + 2) = q.nn and coalesce((v_ros -> q.rid -> 'k') ? k.sid, false)))
+       and (v_names is null or public.lec__norm(k.sname) = any (v_names));
+    update public.lec_msg_queue set status = case when jsonb_array_length(v_one) > 0 then 'sent' else 'skip' end, sent_at = p_now
+     where id = q.id;
+    v_items := v_items || v_one;
+    v_rows := v_rows + 1;
+  end loop;
+  return jsonb_build_object('items', v_items, 'rows', v_rows);
+end
+$$;
+
+-- 고치는 다섯(바탕 글 그대로 + «-- JN1» 줄만)
+-- 함수 lec-push 가 부름: 지금 보낼 것 = 강의 답(그대로) + 강의 답이 ok 이고 꺼짐이 아니면 일지 알림 items · rows 를 이어 붙임
+create or replace function public.lec__push_claim()
+returns jsonb
+language sql volatile security definer set search_path = public as $$
+  select case when (v.r ->> 'ok') = 'true' and coalesce(v.r ->> 'mode', 'off') <> 'off'   -- JN1
+              then v.r || (select jsonb_build_object('items', (v.r -> 'items') || coalesce(m.x -> 'items', '[]'::jsonb),   -- JN1
+                                                     'rows', coalesce((v.r ->> 'rows')::int, 0) + coalesce((m.x ->> 'rows')::int, 0))   -- JN1
+                             from (select public.lec__msg_take(null, now()) as x) m)   -- JN1
+              else v.r end   -- JN1
+    from (   -- JN1
+  select public.lec__push_take(coalesce((select a.data from public.app_state a where a.id = 'main'), '{}'::jsonb), now())
+           as r) v   -- JN1
+$$;
+
+-- 보낸 결과: '00000000-' 로 시작하는 id(일지 알림)는 lec_push_log 가 아니라 lec_msg_log 에 · 나머지는 지금 길 그대로
+create or replace function public.lec__push_done(p_res jsonb, p_jwt jsonb default null)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  x       record;
+  v_ok    integer := 0;
+  v_gone  integer := 0;
+begin
+  for x in
+    select g.sub, g.code, g.ids
+      from jsonb_to_recordset(case when jsonb_typeof(p_res) = 'array' then p_res else '[]'::jsonb end)
+           as g(sub bigint, code integer, ids jsonb)
+  loop
+    update public.lec_push_log set code = x.code
+     where sub_id = x.sub
+       and lecture_id in (select e::uuid
+                            from jsonb_array_elements_text(case when jsonb_typeof(x.ids) = 'array' then x.ids else '[]'::jsonb end) as t(e)
+                           where e ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
+    if x.sub is not null then   -- JN1
+      insert into public.lec_msg_log (mid, sub_id, code)   -- JN1
+      select m.id, x.sub, coalesce(x.code, 0)   -- JN1
+        from jsonb_array_elements_text(case when jsonb_typeof(x.ids) = 'array' then x.ids else '[]'::jsonb end) as t(e)   -- JN1
+        join public.lec_msg_queue m on m.id::text = lower(t.e)   -- JN1
+       where left(t.e, 9) = '00000000-'   -- JN1
+      on conflict (mid, sub_id) do nothing;   -- JN1
+    end if;   -- JN1
+    if x.code in (404, 410) then
+      delete from public.lec_push_sub where id = x.sub;
+      v_gone := v_gone + 1;
+    elsif x.code between 200 and 299 then
+      update public.lec_push_sub set last_ok_at = now() where id = x.sub;
+      v_ok := v_ok + 1;
+    end if;
+  end loop;
+  if p_jwt is not null and jsonb_typeof(p_jwt) = 'object' then
+    update public.lec_push_cfg set jwt = p_jwt where id = 1;
+  end if;
+  return jsonb_build_object('ok', true, 'sent', v_ok, 'gone', v_gone);
+end
+$$;
+
+-- 매분 점검: 깨울 조건에 «때 된 일지 알림(news 켬)» · 17분 정리에 30일 지난 일지 알림 줄
+create or replace function public.lec_push_tick()
+returns void
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  cf   public.lec_push_cfg;
+  v_t  time := (now() at time zone 'Asia/Seoul')::time;
+begin
+  select * into cf from public.lec_push_cfg where id = 1;
+  if found and cf.mode <> 'off' then
+    update public.lec_push_queue set status = 'late', due_at = null, updated_at = now()
+     where status = 'wait' and due_at < now() - interval '12 hours';
+    if (cf.vapid_pub is null and (cf.mode_at > now() - interval '30 minutes' or extract(minute from now())::int % 10 = 0))
+       or (cf.vapid_pub is not null
+           and exists (select 1 from public.lec_push_queue x
+                        where x.status = 'wait' and x.due_at <= now()
+                          and (v_t < cf.night_from or v_t >= cf.morning_at or x.due_at >= now() - interval '5 minutes')))   -- JN1
+       or (cf.vapid_pub is not null and coalesce(cf.news, false)   -- JN1
+           and exists (select 1 from public.lec_msg_queue m   -- JN1
+                        where m.status = 'wait' and m.due_at <= now() and m.made_at >= now() - interval '24 hours'   -- JN1
+                          and (v_t < cf.night_from or v_t >= cf.morning_at or m.due_at >= now() - interval '5 minutes'))) then   -- JN1
+      begin
+        execute 'select net.http_post(url := $1, body := $2, headers := $3, timeout_milliseconds := $4)'
+          using 'https://vcfhttzbzgtszpuahibe.supabase.co/functions/v1/lec-push', '{}'::jsonb,
+                '{"Content-Type": "application/json"}'::jsonb, 30000;
+      exception when others then
+        raise warning 'lec_push_tick: % %', sqlstate, sqlerrm;
+      end;
+    end if;
+  end if;
+  if extract(minute from now())::int = 17 then
+    begin
+      execute 'delete from cron.job_run_details where jobid in (select jobid from cron.job where jobname = $1) '
+           || 'and end_time < now() - interval ''1 day''' using 'his-lec-push';
+    exception when others then
+      null;
+    end;
+    delete from public.lec_push_log where at < now() - interval '90 days';
+    delete from public.lec_msg_queue where made_at < now() - interval '30 days';   -- JN1
+  end if;
+end
+$$;
+
+-- 학생 알림 카드: news 가 켜지면 영상 없는 반 학생에게도 show · 답에 news 칸
+create or replace function public.lec_push_on(p_key text)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  k     public.lec_key;
+  cf    public.lec_push_cfg;
+  v_ep  text;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  select * into cf from public.lec_push_cfg where id = 1;
+  if not found
+     or not (cf.mode = 'on' or (cf.mode = 'test' and public.lec__norm(k.sname) = any (public.lec__push_names(cf.test_names)))) then
+    return jsonb_build_object('ok', true, 'on', false, 'show', false, 'news', false);   -- JN1
+  end if;
+  select s.endpoint into v_ep from public.lec_push_sub s where s.kh = k.kh order by s.id desc limit 1;
+  return jsonb_build_object(
+    'ok', true, 'on', true,
+    'show', cf.vapid_pub is not null
+            and exists (select 1 from public.lec_lecture l where public.lec__open_s(l, k.cls, k.sch) and l.class_ids && k.cls)   -- JN1
+            or (coalesce(cf.news, false) and cf.vapid_pub is not null),   -- JN1
+    'news', coalesce(cf.news, false),   -- JN1
+    'key', cf.vapid_pub, 'ep', v_ep, 'at', public.lec__push_hm(cf.morning_at));
+end
+$$;
+
+-- 학생 지움: 앞 정의 그대로 + 그 학생의 일지 줄 · 일지 알림 줄 지움(열쇠 rid|nn 그대로 · 명단에 그 rid 를 쓰는 다른 이름이 없으면 같은 rid 의 옛 이름 줄도)
+create or replace function public.lec_forget(p_skey text)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_name  text;
+  v_admin boolean;
+  v_n     integer;
+  v_m     integer;
+begin
+  select s.name, s.admin into v_name, v_admin from public.lec__staff() s;
+  if v_name is null or not v_admin then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if coalesce(btrim(p_skey), '') = '' then return jsonb_build_object('ok', false, 'err', 'input'); end if;
+  perform pg_advisory_xact_lock(hashtext('lec_move|' || p_skey));
+  with d as (delete from public.lec_progress where sid = p_skey returning 1)
+  select count(*) into v_n from d;
+  delete from public.lec_session where sid = p_skey;
+  delete from public.lec_consent where sid = p_skey;
+  delete from public.lec_goal where sid = p_skey and p_skey <> '*';
+  select count(*) into v_m from public.lec_qna where sid = p_skey and parent is null;
+  delete from public.lec_qna where sid = p_skey;
+  delete from public.lec_fail where who = 'k:' || p_skey;
+  delete from public.lec_journal j   -- JN1
+   where j.rid = split_part(p_skey, '|', 1)   -- JN1
+     and (j.nn = substr(p_skey, length(split_part(p_skey, '|', 1)) + 2)   -- JN1
+          or not exists (select 1 from public.lec__roster() r where r.rid = j.rid and r.skey <> p_skey));   -- JN1
+  delete from public.lec_msg_queue m   -- JN1
+   where m.kind = 'j' and m.rid = split_part(p_skey, '|', 1)   -- JN1
+     and (m.nn = substr(p_skey, length(split_part(p_skey, '|', 1)) + 2)   -- JN1
+          or not exists (select 1 from public.lec__roster() r where r.rid = m.rid and r.skey <> p_skey));   -- JN1
+  if not exists (select 1 from public.lec__roster() r where r.skey = p_skey) then
+    delete from public.lec_key where sid = p_skey;
+  end if;
+  return jsonb_build_object('ok', true, 'progress', v_n, 'questions', v_m);
+end
+$$;
+
+-- 마) 권한: 속 함수 = 아무도 · 학생 읽기 = 누구나(열쇠로만) · 선생님 둘 = 로그인한 사람(안에서 선생님만)
+revoke all on function public.lec__jr_k(text, text, text), public.lec__msg_id(int), public.lec__jr_put(jsonb, jsonb, int, text),
+                       public.lec__jr_one(jsonb, text), public.lec__cal(jsonb, text[], date, int),
+                       public.lec__feed(jsonb, text, text, text[], timestamptz, int, jsonb, date),
+                       public.lec__msg_take(jsonb, timestamptz)
+  from public, anon, authenticated;
+revoke all on function public.lec_feed_me(text, timestamptz, int, jsonb) from public;
+grant execute on function public.lec_feed_me(text, timestamptz, int, jsonb) to anon, authenticated;
+revoke all on function public.lec_journal_put(jsonb, int), public.lec_journal_state(text, text, text) from public, anon;
+grant execute on function public.lec_journal_put(jsonb, int), public.lec_journal_state(text, text, text) to authenticated;
+
+-- 바) 열여덟째 스스로 점검(JN1): 표 셋 권한 · 함수 권한 · 줄 열쇠 · 달력 띠(가짜 main) · 올림/읽음(가짜 명단) · 다시 올림 · 내림 ·
+--   p_after · p_n · p_pick · 꼴 거르기 · 선생님 상태 · 선생님 앱 보기 줄(결석 · off · 되살림) · 알림 넣기(news 끔 · 켬 · 다시 올림 · 새 시험) · 알림 가져가기(내 폰만 · 칸 · skip · wait) ·
+--   보낸 결과(일지 = lec_msg_log · 강의 = lec_push_log) · 알림 카드(news) · 강의 알림 답 그대로(news 끔 · 켬) · 학생 지움 · 속 함수 권한 ·
+--   끝에 모두 되돌림(알림 설정 · 대기열 · 가짜 줄 모두)
+do $$
+declare
+  r       jsonb;
+  v_n     integer;
+  v_m     integer;
+  v_t     text;
+  v_today date := (now() at time zone 'Asia/Seoul')::date;
+  v_sfx   text := substr(replace(gen_random_uuid()::text, '-', ''), 1, 10);
+  v_ca    text;
+  v_cb    text;
+  v_cc    text;
+  v_ra    text;
+  v_rb    text;
+  v_rc    text;
+  v_d     text[];
+  v_iso   text[];
+  v_sch   jsonb;
+  v_main  jsonb;
+  v_rows  jsonb;
+  v_ka    text;
+  v_kb    text;
+  v_sa    bigint;
+  v_sb    bigint;
+  v_mid   uuid;
+  v_lec   uuid;
+  v_at    timestamptz;
+  v_r1    jsonb;
+  v_r2    jsonb;
+  v_smp   jsonb;
+begin
+  begin
+    v_ca := 'c-selftest-jn1a' || v_sfx;
+    v_cb := 'c-selftest-jn1b' || v_sfx;
+    v_cc := 'c-selftest-jn1c' || v_sfx;
+    v_ra := 'selftest-jn1a-' || v_sfx;
+    v_rb := 'selftest-jn1b-' || v_sfx;
+    v_rc := 'selftest-jn1c-' || v_sfx;
+    v_ka := 'selftest-jn1-ka' || v_sfx;
+    v_kb := 'selftest-jn1-kb' || v_sfx;
+    -- v_d[k + 4] = 오늘 + k 일('YYYY.MM.DD') · v_iso = 같은 날 'YYYY-MM-DD' (k = -3 … 8)
+    v_d   := array(select to_char(v_today + g, 'YYYY.MM.DD') from generate_series(-3, 8) as g order by g);
+    v_iso := array(select to_char(v_today + g, 'YYYY-MM-DD') from generate_series(-3, 8) as g order by g);
+
+    -- 1) 표 셋: anon · authenticated 권한 없음 · 행 보안 켬 · 정책 0
+    select count(*) into v_n
+      from unnest(array['public.lec_journal', 'public.lec_msg_queue', 'public.lec_msg_log']) as t(tb)
+     cross join unnest(array['anon', 'authenticated']) as u(ro)
+     cross join unnest(array['select', 'insert', 'update', 'delete']) as p(pv)
+     where has_table_privilege(u.ro, t.tb, p.pv);
+    if v_n <> 0
+       or (select count(*) from pg_class c where c.oid in ('public.lec_journal'::regclass, 'public.lec_msg_queue'::regclass, 'public.lec_msg_log'::regclass)
+            and c.relrowsecurity) <> 3
+       or (select count(*) from pg_policy p where p.polrelid in ('public.lec_journal'::regclass, 'public.lec_msg_queue'::regclass, 'public.lec_msg_log'::regclass)) <> 0
+       or (select count(*) from pg_attribute a where a.attrelid = 'public.lec_push_cfg'::regclass and a.attname = 'news'
+            and a.atttypid = 'boolean'::regtype and a.attnotnull and not a.attisdropped) <> 1 then
+      raise exception '점검 실패(JN1 · 표 권한): %', v_n;
+    end if;
+
+    -- 2) 함수 권한
+    if not has_function_privilege('anon', 'public.lec_feed_me(text, timestamptz, int, jsonb)', 'execute')
+       or not has_function_privilege('authenticated', 'public.lec_feed_me(text, timestamptz, int, jsonb)', 'execute')
+       or has_function_privilege('anon', 'public.lec_journal_put(jsonb, int)', 'execute')
+       or not has_function_privilege('authenticated', 'public.lec_journal_put(jsonb, int)', 'execute')
+       or has_function_privilege('anon', 'public.lec_journal_state(text, text, text)', 'execute')
+       or not has_function_privilege('authenticated', 'public.lec_journal_state(text, text, text)', 'execute') then
+      raise exception '점검 실패(JN1 · 함수 권한)';
+    end if;
+    select count(*) into v_n
+      from unnest(array['public.lec__jr_k(text, text, text)', 'public.lec__jr_one(jsonb, text)', 'public.lec__cal(jsonb, text[], date, int)',
+                        'public.lec__msg_take(jsonb, timestamptz)', 'public.lec__msg_id(int)', 'public.lec__jr_put(jsonb, jsonb, int, text)',
+                        'public.lec__feed(jsonb, text, text, text[], timestamptz, int, jsonb, date)']) as f(fn)
+     cross join unnest(array['anon', 'authenticated']) as u(ro)
+     where has_function_privilege(u.ro, f.fn, 'execute');
+    if v_n <> 0 then
+      raise exception '점검 실패(JN1 · 속 함수 권한): %', v_n;
+    end if;
+
+    -- 3) 줄 열쇠
+    if public.lec__jr_k('d', 'c-a', '2026-12-07') is distinct from 'c-a|2026-12-07'
+       or public.lec__jr_k('m', 'c-a', '2026-11') is distinct from 'c-a|2026-11'
+       or public.lec__jr_k('x', 'c-a', '') is distinct from '*' then
+      raise exception '점검 실패(JN1 · 줄 열쇠)';
+    end if;
+
+    -- 가짜 main: A반(오늘 · 내일 · +4 · +5 요일에 수업 18:00~20:00) · B반(시간표 없음) · C반(남의 반 · 매일)
+    --   학생 가(A · B) · 나(A · C) · id 하나에 이름 둘(다 · 라)
+    v_sch := jsonb_build_object(extract(dow from v_today)::int::text, '18:00', extract(dow from v_today + 1)::int::text, '18:00',
+                                extract(dow from v_today + 4)::int::text, '18:00', extract(dow from v_today + 5)::int::text, '18:00');
+    v_main := jsonb_build_object(
+      'classes', jsonb_build_array(
+        jsonb_build_object('id', v_ca, 'name', '점검A반', 'schedule', v_sch, 'endTime', '20:00',
+          'students', jsonb_build_array(jsonb_build_object('id', v_ra, 'name', '점검 가'), jsonb_build_object('id', v_rb, 'name', '점검나'),
+                                        jsonb_build_object('id', v_rc, 'name', '점검다'), jsonb_build_object('id', v_rc, 'name', '점검라'))),
+        jsonb_build_object('id', v_cb, 'name', '점검B반',
+          'students', jsonb_build_array(jsonb_build_object('id', v_ra, 'name', '점검 가'))),
+        jsonb_build_object('id', v_cc, 'name', '점검C반',
+          'schedule', jsonb_build_object('days', jsonb_build_array('일', '월', '화', '수', '목', '금', '토'), 'times', '{}'::jsonb), 'startTime', '17:00',
+          'students', jsonb_build_array(jsonb_build_object('id', v_rb, 'name', '점검나')))),
+      'closedDays', jsonb_build_object(
+        v_d[5], jsonb_build_object('v', 1, 'nm', '점검휴원'), v_d[6], jsonb_build_object('v', 1),
+        v_d[7], jsonb_build_object('v', 1, 'nm', '점검휴원2'), v_d[12], jsonb_build_object('v', 1)),
+      'sessions', jsonb_build_object(
+        v_ca || '|' || v_d[4],  jsonb_build_object('start', '19:00', 'end', '21:00', 'chg', 1, 'reason', '', 't', 1),
+        v_cb || '|' || v_d[7],  jsonb_build_object('start', '10:00', 'end', '12:00', 'from', '', 'reason', '', 't', 1),
+        v_ca || '|' || v_d[8],  jsonb_build_object('off', 1, 'to', '', 'reason', '학교 시험', 't', 1),
+        v_cb || '|' || v_d[8],  jsonb_build_object('del', 1, 'off', 1, 'to', '', 't', 2),
+        v_cc || '|' || v_d[8],  jsonb_build_object('off', 1, 'to', '', 't', 1),
+        v_ca || '|' || v_d[9],  jsonb_build_object('off', 1, 'to', v_d[10], 'reason', '', 't', 1),
+        v_ca || '|' || v_d[10], jsonb_build_object('start', '19:00', 'end', '21:00', 'from', v_d[9], 'reason', '', 't', 1),
+        v_cb || '|' || v_d[9],  jsonb_build_object('start', '09:00', 'end', '10:00', 'chg', 1, 'reason', '보충', 't', 1),
+        v_ca || '|' || v_d[1],  jsonb_build_object('off', 1, 'to', v_d[11], 'reason', '지난 옮김', 't', 1),
+        v_ca || '|' || v_d[11], jsonb_build_object('start', '15:00', 'end', '17:00', 'from', v_d[1], 'reason', '', 't', 1),
+        v_ca || '|' || v_d[12], jsonb_build_object('off', 1, 'to', '', 't', 1)));
+
+    -- 4) 달력 띠: 지난 옮김(-3 → +7) · 시간 바뀜(오늘) · 휴원 수업 있는 날(+1) · 휴원 수업 없는 날(+2 = 없음) · 휴원인데 수업(+3 B) ·
+    --    휴강(+4 A · B {del} · C 남의 반 = 없음) · 옮김(+5 → +6) · 같은 날 move → time 차례(+5 B) · 범위 밖(+8 = 없음)
+    r := public.lec__cal(v_main, array[v_ca, v_cb], v_today, 8);
+    select string_agg((e.v ->> 'k') || '@' || (e.v ->> 'dk') || '@' || coalesce(e.v ->> 'cls', ''), ',' order by e.n) into v_t
+      from jsonb_array_elements(r) with ordinality as e(v, n);
+    if v_t is distinct from concat_ws(',', 'move@' || v_iso[1] || '@' || v_ca, 'time@' || v_iso[4] || '@' || v_ca, 'closed@' || v_iso[5] || '@',
+                                      'held@' || v_iso[7] || '@' || v_cb, 'off@' || v_iso[8] || '@' || v_ca,
+                                      'move@' || v_iso[9] || '@' || v_ca, 'time@' || v_iso[9] || '@' || v_cb) then
+      raise exception '점검 실패(JN1 · 달력 띠 차례): %', v_t;
+    end if;
+    if (r -> 0 ->> 'to') is distinct from v_iso[11] or (r -> 0 ->> 'st') is distinct from '15:00' or (r -> 0 ->> 'en') is distinct from '17:00'
+       or (r -> 0 ->> 'why') is distinct from '지난 옮김' or (r -> 0 ->> 'cn') is distinct from '점검A반'
+       or (r -> 1 ->> 'st') is distinct from '19:00' or (r -> 1 ->> 'en') is distinct from '21:00'
+       or (r -> 1 ->> 'ost') is distinct from '18:00' or (r -> 1 ->> 'oen') is distinct from '20:00'
+       or (r -> 2 ->> 'why') is distinct from '점검휴원' or (r -> 2) ? 'cls'
+       or (r -> 3 ->> 'why') is distinct from '점검휴원2' or (r -> 3 ->> 'st') is distinct from '10:00' or (r -> 3 ->> 'en') is distinct from '12:00'
+       or (r -> 4 ->> 'why') is distinct from '학교 시험' or (r -> 4) ? 'to'
+       or (r -> 5 ->> 'to') is distinct from v_iso[10] or (r -> 5 ->> 'st') is distinct from '19:00' or (r -> 5 ->> 'en') is distinct from '21:00' then
+      raise exception '점검 실패(JN1 · 달력 띠 칸): %', left(r::text, 600);
+    end if;
+    -- C반만(매일 수업) = 휴원 셋 + 휴강 하나 · 빈 반 = 없음 · 하루 = 오늘 것만
+    r := public.lec__cal(v_main, array[v_cc], v_today, 8);
+    if jsonb_array_length(r) <> 4
+       or not (r @> jsonb_build_array(jsonb_build_object('k', 'off', 'dk', v_iso[8], 'cls', v_cc, 'cn', '점검C반', 'why', '')))
+       or (select count(*) from jsonb_array_elements(r) as e(v) where e.v ->> 'k' = 'closed') <> 3
+       or public.lec__cal(v_main, '{}', v_today, 8) <> '[]'::jsonb
+       or public.lec__cal(v_main, array[v_ca, v_cb], v_today, 1)
+          <> jsonb_build_array(jsonb_build_object('k', 'time', 'dk', v_iso[4], 'cls', v_ca, 'cn', '점검A반', 'st', '19:00', 'en', '21:00',
+                                                  'ost', '18:00', 'oen', '20:00', 'why', '')) then
+      raise exception '점검 실패(JN1 · 달력 띠 남의 반 · 빈 반 · 범위)';
+    end if;
+
+    -- 알림 설정을 시험 값으로(끝에 되돌림) · 진짜 대기 줄은 미래로 밀어 둠(가져가기 점검에 안 섞이게)
+    update public.lec_push_cfg set mode = 'on', news = false, vapid_pub = coalesce(vapid_pub, 'selftest-jn1') where id = 1;
+    update public.lec_msg_queue set due_at = now() + interval '3 days', made_at = now() where status = 'wait';
+
+    -- 5) 올림(news 끔): 가 일간 14 + 월간 + 성적 · 나 일간 둘 · 다 일간 하나
+    select jsonb_agg(jsonb_build_object('kind', 'd', 'cls', v_ca, 'cn', '점검A반', 'dk', to_char(v_today - g, 'YYYY-MM-DD'), 'rid', v_ra,
+                                        'nm', '점검 가', 'nk', '',
+                                        'body', jsonb_build_object('studentTitle', '점검이의 성장일지', 'mileageTotal', '987')) order by g)
+      into v_rows
+      from generate_series(0, 13) as g;
+    v_rows := v_rows || jsonb_build_array(
+      jsonb_build_object('kind', 'm', 'cls', v_ca, 'cn', '점검A반', 'dk', to_char(v_today, 'YYYY-MM'), 'rid', v_ra, 'nm', '점검 가', 'nk', '',
+                         'body', jsonb_build_object('studentTitle', '점검이의 성장일지')),
+      jsonb_build_object('kind', 'x', 'cls', v_cb, 'cn', '점검B반', 'dk', '', 'rid', v_ra, 'nm', '점검 가', 'nk', 'ex-1',
+                         'body', jsonb_build_object('studentTitle', '점검이의 성장일지')),
+      jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', v_iso[4], 'rid', v_rb, 'nm', '점검나', 'body', jsonb_build_object('studentTitle', '나의 일지')),
+      jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', to_char(v_today - 30, 'YYYY-MM-DD'), 'rid', v_rb, 'nm', '점검나',
+                         'body', jsonb_build_object('studentTitle', '나의 일지')),
+      jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', v_iso[4], 'rid', v_rc, 'nm', '점검다', 'body', jsonb_build_object('studentTitle', '다의 일지')));
+    r := public.lec__jr_put(v_main, v_rows, 1, '점검');
+    if (r ->> 'ok') is distinct from 'true' or (r ->> 'n') is distinct from '19' or (r ->> 'off') is distinct from '0'
+       or (r ->> 'skip') is distinct from '0' or (r -> 'bad') <> '[]'::jsonb or not (r ? 'at') then
+      raise exception '점검 실패(JN1 · 올림): %', r;
+    end if;
+    if (select count(*) from public.lec_msg_queue m where m.rid in (v_ra, v_rb, v_rc)) <> 0 then
+      raise exception '점검 실패(JN1 · news 끔 = 알림 0줄이어야 함)';
+    end if;
+    if (select count(*) from public.lec_journal j where j.rid = v_ra and j.nn = '점검가' and j.by_name = '점검') <> 16 then
+      raise exception '점검 실패(JN1 · 올린 줄 · 맞춘 이름)';
+    end if;
+
+    -- 읽음: 가 = 내 줄(dd 14 · j = 일간 6 + 월간 + 성적) · 달력 = 내 반 둘(A · B) · 나 = 나만 · 라(같은 id 다른 이름) = 없음 · 다 = 하나
+    r := public.lec__feed(v_main, v_ra, '점검가', '{}', null, 6, null, v_today);
+    if (r ->> 'ok') is distinct from 'true' or jsonb_array_length(r -> 'dd') <> 14 or jsonb_array_length(r -> 'j') <> 8
+       or (r ->> 'x') is distinct from '1' or (r -> 'mm') <> jsonb_build_array(jsonb_build_array(to_char(v_today, 'YYYY-MM'), v_ca))
+       or (r -> 'dd' -> 0) <> jsonb_build_array(v_iso[4], v_ca)
+       or (r -> 'c') <> public.lec__cal(v_main, array[v_ca, v_cb], v_today, 8)
+       or (r -> 'gone') <> '[]'::jsonb or (r -> 'n') <> 'null'::jsonb or (r -> 'b') <> 'null'::jsonb or (r ->> 'un') is distinct from '0'
+       or (r ->> 'v') is distinct from '1' or not (r ? 'now')
+       or (select string_agg(t.k, ',' order by t.k) from jsonb_object_keys(r -> 'j' -> 0) as t(k)) is distinct from 'at,body,cls,cn,dk,kind,up,v'
+       or (select count(*) from jsonb_array_elements(r -> 'j') as e(v) where e.v -> 'body' ->> 'studentTitle' <> '점검이의 성장일지') <> 0
+       or (select string_agg(e.v ->> 'kind', '' order by e.n) from jsonb_array_elements(r -> 'j') with ordinality as e(v, n)) is distinct from 'ddddddmx' then
+      raise exception '점검 실패(JN1 · 올린 학생 읽음): %', left(r::text, 400);
+    end if;
+    r := public.lec__feed(v_main, v_rb, '점검나', '{}', null, 6, null, v_today);
+    if jsonb_array_length(r -> 'j') <> 2 or jsonb_array_length(r -> 'dd') <> 2 or (r ->> 'x') is distinct from '0'
+       or (select count(*) from jsonb_array_elements(r -> 'j') as e(v) where e.v -> 'body' ->> 'studentTitle' <> '나의 일지') <> 0
+       or (r -> 'c') <> public.lec__cal(v_main, array[v_ca, v_cc], v_today, 8) then
+      raise exception '점검 실패(JN1 · 다른 학생 줄이 섞임): %', left(r::text, 400);
+    end if;
+    r := public.lec__feed(v_main, v_rc, '점검라', '{}', null, 6, null, v_today);
+    if (r ->> 'ok') is distinct from 'true' or (r -> 'j') <> '[]'::jsonb or (r -> 'dd') <> '[]'::jsonb then
+      raise exception '점검 실패(JN1 · 같은 id 다른 이름이 보임): %', left(r::text, 300);
+    end if;
+    r := public.lec__feed(v_main, v_rc, '점검다', '{}', null, 6, null, v_today);
+    if jsonb_array_length(r -> 'j') <> 1 or public.lec__jr_one(v_main, v_rc) or not public.lec__jr_one(v_main, v_ra) then
+      raise exception '점검 실패(JN1 · 같은 id 다른 이름 · 제 이름): %', left(r::text, 300);
+    end if;
+    -- 이름 하나뿐인 id = 옛 이름 줄도 보임
+    insert into public.lec_journal (rid, nn, kind, k, cls, cn, dk, body)
+    values (v_ra, '옛이름', 'd', v_ca || '|' || to_char(v_today - 40, 'YYYY-MM-DD'), v_ca, '점검A반', to_char(v_today - 40, 'YYYY-MM-DD'), '{}');
+    r := public.lec__feed(v_main, v_ra, '점검가', '{}', null, 6, null, v_today);
+    if jsonb_array_length(r -> 'dd') <> 15 then
+      raise exception '점검 실패(JN1 · 이름 하나뿐인 id 의 옛 이름 줄): %', jsonb_array_length(r -> 'dd');
+    end if;
+    -- 명단에 없음 · 없는 열쇠 = err key
+    if (public.lec__feed(v_main, 'selftest-jn1-none', 'x', '{}', null, 6, null, v_today) ->> 'err') is distinct from 'key'
+       or (public.lec__feed(v_main, v_ra, '남의이름', '{}', null, 6, null, v_today) ->> 'err') is not null
+       or (public.lec_feed_me('selftest-jn1-none-' || v_sfx) ->> 'err') is distinct from 'key' then
+      raise exception '점검 실패(JN1 · 열쇠 없음 · 명단에 없음)';
+    end if;
+
+    -- 7) p_n 0 · 99 = 1 · 12 · p_pick 한 줄(남의 줄 · 없는 줄 = 빈 배열 · dd 없음)
+    r := public.lec__feed(v_main, v_ra, '점검가', '{}', null, 0, null, v_today);
+    v_n := (select count(*) from jsonb_array_elements(r -> 'j') as e(v) where e.v ->> 'kind' = 'd');
+    r := public.lec__feed(v_main, v_ra, '점검가', '{}', null, 99, null, v_today);
+    v_m := (select count(*) from jsonb_array_elements(r -> 'j') as e(v) where e.v ->> 'kind' = 'd');
+    if v_n <> 1 or v_m <> 12 then
+      raise exception '점검 실패(JN1 · p_n 자름): % · %', v_n, v_m;
+    end if;
+    r := public.lec__feed(v_main, v_ra, '점검가', '{}', null, 6, jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', v_iso[3]), v_today);
+    if jsonb_array_length(r -> 'j') <> 1 or (r -> 'j' -> 0 ->> 'dk') is distinct from v_iso[3] or r ? 'dd' or r ? 'c'
+       or (select string_agg(t.k, ',' order by t.k) from jsonb_object_keys(r) as t(k)) is distinct from 'j,now,ok,v'
+       or (public.lec__feed(v_main, v_ra, '점검가', '{}', null, 6,
+                            jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', to_char(v_today - 30, 'YYYY-MM-DD')), v_today) -> 'j') <> '[]'::jsonb
+       or (public.lec__feed(v_main, v_ra, '점검가', '{}', null, 6,
+                            jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', to_char(v_today - 100, 'YYYY-MM-DD')), v_today) -> 'j') <> '[]'::jsonb
+       or (public.lec__feed(v_main, v_ra, '점검가', '{}', null, 6, '"x"'::jsonb, v_today) -> 'j') <> '[]'::jsonb then
+      raise exception '점검 실패(JN1 · p_pick): %', left(r::text, 300);
+    end if;
+
+    -- 6) 다시 올림 = sent_at 그대로 · upd_at 늘어남 · 줄 수 그대로 / 내림 = j 에서 빠지고 p_after 부름의 gone 에 / p_after = 그 뒤 바뀐 줄만 · dd 는 전부
+    update public.lec_journal set sent_at = now() - interval '2 hours', upd_at = now() - interval '2 hours' where rid = v_ra;
+    v_at := now() - interval '2 hours';
+    select count(*) into v_n from public.lec_journal where rid = v_ra;
+    r := public.lec__jr_put(v_main, jsonb_build_array(
+           jsonb_build_object('kind', 'd', 'cls', v_ca, 'cn', '점검A반', 'dk', v_iso[4], 'rid', v_ra, 'nm', '점검 가',
+                              'body', jsonb_build_object('studentTitle', '점검이의 성장일지', 'mileageTotal', '988')),
+           jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', v_iso[3], 'rid', v_ra, 'nm', '점검 가', 'off', true),
+           jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', to_char(v_today - 200, 'YYYY-MM-DD'), 'rid', v_ra, 'nm', '점검 가', 'off', true)),
+         1, '점검2');
+    if (r ->> 'n') is distinct from '1' or (r ->> 'off') is distinct from '2' or (r ->> 'skip') is distinct from '0'
+       or (select count(*) from public.lec_journal where rid = v_ra) <> v_n
+       or (select j.sent_at from public.lec_journal j where j.rid = v_ra and j.kind = 'd' and j.dk = v_iso[4]) is distinct from v_at
+       or (select j.upd_at from public.lec_journal j where j.rid = v_ra and j.kind = 'd' and j.dk = v_iso[4]) <= v_at
+       or (select j.body ->> 'mileageTotal' from public.lec_journal j where j.rid = v_ra and j.kind = 'd' and j.dk = v_iso[4]) is distinct from '988'
+       or (select count(*) from public.lec_journal j where j.rid = v_ra and j.off) <> 1 then
+      raise exception '점검 실패(JN1 · 다시 올림 · 내림): %', r;
+    end if;
+    r := public.lec__feed(v_main, v_ra, '점검가', '{}', now() - interval '1 hour', 6, null, v_today);
+    if jsonb_array_length(r -> 'j') <> 1 or (r -> 'j' -> 0 ->> 'dk') is distinct from v_iso[4]
+       or (r -> 'gone') <> jsonb_build_array(jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', v_iso[3]))
+       or jsonb_array_length(r -> 'dd') <> 14 or jsonb_array_length(r -> 'c') <> 7 then
+      raise exception '점검 실패(JN1 · p_after · gone): %', left(r::text, 400);
+    end if;
+    r := public.lec__feed(v_main, v_ra, '점검가', '{}', null, 6, null, v_today);
+    if (select count(*) from jsonb_array_elements(r -> 'j') as e(v) where e.v ->> 'dk' = v_iso[3]) <> 0 then
+      raise exception '점검 실패(JN1 · 내린 줄이 j 에 남음)';
+    end if;
+
+    -- 8) 꼴 거르기: kind · dk 꼴 = row · body 40KB = big · 명단에 없는 rid · 반 아님 = who · 61줄 · p_v 2 = input · 선생님 아님 = forbidden
+    r := public.lec__jr_put(v_main, jsonb_build_array(
+           jsonb_build_object('kind', 'z', 'cls', v_ca, 'dk', v_iso[4], 'rid', v_ra, 'nm', '점검 가', 'body', '{}'::jsonb),
+           jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', replace(v_d[4], '.', '/'), 'rid', v_ra, 'nm', '점검 가', 'body', '{}'::jsonb),
+           jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', v_iso[4], 'rid', v_ra, 'nm', '점검 가',
+                              'body', jsonb_build_object('t', repeat('가', 14000))),
+           jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', v_iso[4], 'rid', 'selftest-jn1-none', 'nm', '점검 가', 'body', '{}'::jsonb),
+           jsonb_build_object('kind', 'd', 'cls', v_cc, 'dk', v_iso[4], 'rid', v_ra, 'nm', '점검 가', 'body', '{}'::jsonb),
+           jsonb_build_object('kind', 'm', 'cls', v_ca, 'dk', v_iso[4], 'rid', v_ra, 'nm', '점검 가', 'body', '{}'::jsonb),
+           jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', v_iso[4], 'rid', v_ra, 'nm', '점검 가'),
+           '"줄"'::jsonb,
+           jsonb_build_object('kind', 'x', 'cls', v_ca, 'dk', '2026-12', 'rid', v_ra, 'nm', '점검 가', 'body', '{}'::jsonb),
+           jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', '2026-13-01', 'rid', v_ra, 'nm', '점검 가', 'body', '{}'::jsonb),
+           jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', v_iso[4], 'rid', v_ra, 'nm', '   ', 'body', '{}'::jsonb),
+           jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', v_iso[5], 'rid', v_rb, 'nm', '점검나', 'body', '{}'::jsonb)),
+         1, '점검');
+    if (r ->> 'n') is distinct from '1' or (r ->> 'skip') is distinct from '11' or jsonb_array_length(r -> 'bad') <> 10
+       or (select string_agg((e.v ->> 'i') || (e.v ->> 'why'), ',' order by e.n) from jsonb_array_elements(r -> 'bad') with ordinality as e(v, n))
+          is distinct from '0row,1row,2big,3who,4who,5row,6row,7row,8row,9row' then
+      raise exception '점검 실패(JN1 · 꼴 거르기): %', r;
+    end if;
+    perform set_config('request.jwt.claims', '', true);
+    if (public.lec_journal_put(v_rows) ->> 'err') is distinct from 'forbidden'
+       or (public.lec_journal_state('d', v_ca, v_iso[4]) ->> 'err') is distinct from 'forbidden' then
+      raise exception '점검 실패(JN1 · 선생님 아님 = forbidden)';
+    end if;
+    perform set_config('request.jwt.claims', '{"role":"authenticated","email":"benjamin@his.kr"}', true);
+    if (public.lec_journal_put((select jsonb_agg('{}'::jsonb) from generate_series(1, 61))) ->> 'err') is distinct from 'input'
+       or (public.lec_journal_put(v_rows, 2) ->> 'err') is distinct from 'input'
+       or (public.lec_journal_put('[]'::jsonb) ->> 'err') is distinct from 'input'
+       or (public.lec_journal_put('{}'::jsonb) ->> 'err') is distinct from 'input'
+       or (public.lec_journal_state('d', v_ca, v_d[4]) ->> 'err') is distinct from 'input'
+       or (public.lec_journal_state('q', v_ca, '') ->> 'err') is distinct from 'input' then
+      raise exception '점검 실패(JN1 · 61줄 · p_v 2 = input)';
+    end if;
+    -- 선생님 상태(«히즈클래스 N/N» 분자): 오늘 A반 = 가 · 나 · 다 · 성적 B반 = 가 · 내린 줄 빠짐
+    r := public.lec_journal_state('d', v_ca, v_iso[4]);
+    if (r ->> 'ok') is distinct from 'true' or (r ->> 'n') is distinct from '3'
+       or (r -> 'rids') <> (select jsonb_agg(t.x order by t.x) from unnest(array[v_ra, v_rb, v_rc]) as t(x)) or (r -> 'at') = 'null'::jsonb
+       or (public.lec_journal_state('x', v_cb, '') ->> 'n') is distinct from '1'
+       or (public.lec_journal_state('d', v_ca, v_iso[3]) ->> 'n') is distinct from '0'
+       or (public.lec_journal_state('d', v_ca, v_iso[3]) -> 'rids') <> '[]'::jsonb then
+      raise exception '점검 실패(JN1 · 선생님 상태): %', r;
+    end if;
+    perform set_config('request.jwt.claims', '', true);
+
+    -- 15) 선생님 앱 보기 줄 그대로(jn1_samples 의 일간 · 일간 결석 · 월간 · 성적 · 문자열 sessionNum · dday 따위): body 는 통째로 저장 ·
+    --     결석 학생도 올라가 선생님 상태 rids 에 · {off:true}(선생님 앱 꼴 = body · cn 없음) = 학생 읽기 · 상태에서 빠짐 ·
+    --     다시 body = 되살아남(같은 거래 · 끝에 되돌림)
+    v_smp := '[
+{"kind": "d", "cls": "C1", "cn": "가상 A반", "dk": "2026-12-08", "rid": "s1", "nm": "김하늘", "nk": "", "body": {
+  "date": "2026.12.08",
+  "sessionNum": "265",
+  "sessionLabel": "함께한 265번째 수업",
+  "className": "가상중",
+  "studentTitle": "하늘이의 성장일지",
+  "sinceDate": "2025.03.02",
+  "attendance": "출석",
+  "attTone": "success",
+  "homework": "완료",
+  "hwTone": "success",
+  "mileageTotal": "+5",
+  "mileageDelta": "+1",
+  "deltaColor": "#0C4631",
+  "nextMilestone": "루키까지 5점 남았습니다.",
+  "mileageReason": "출결 0.2 · 과제 0.4 · 시험 0.4",
+  "dday": "",
+  "ddayLb": "",
+  "ddaySub": "",
+  "ddayVal": "",
+  "teacherCommentLabel": "A Note for You",
+  "comment": "오늘 집중이 좋았어요.",
+  "cmtQuote": "",
+  "teacherSign": "— from 관리자",
+  "hasSessionN": true,
+  "noSessionN": false,
+  "hasHwCheckList": false,
+  "hasNextMilestone": true,
+  "hasCmtQuote": false,
+  "ck": {"in": "17:52", "out": "20:03", "msg": "", "msgFg": "#6b6350", "has": true, "tl": true, "hasOut": true, "hasMsg": false},
+  "hwCheckList": [],
+  "hwLateList": [],
+  "mileagePct": 50,
+  "tier": {"name": "스프라우트", "label": "스프라우트", "labelColor": "#1A8030"},
+  "exPass": {"crit": 90, "n": 3, "m": 3, "has": true},
+  "cells": [{"name": "문법", "score": "18", "total": "20", "borderColor": "#E7E0CC", "pjLb": "통과", "pjBg": "#DDF0E5", "pjFg": "#1E5A3E", "pjBd": "#8CC4A6", "off": false, "taken": true, "pjHas": true}, {"name": "주요구문", "score": "9", "total": "10", "borderColor": "#E7E0CC", "pjLb": "통과", "pjBg": "#DDF0E5", "pjFg": "#1E5A3E", "pjBd": "#8CC4A6", "off": false, "taken": true, "pjHas": true}, {"name": "독해어휘", "score": "–", "total": "–", "borderColor": "#E7E0CC", "pjLb": "", "pjBg": "transparent", "pjFg": "transparent", "pjBd": "transparent", "off": true, "taken": false, "pjHas": false}, {"name": "히즈어휘", "score": "45", "total": "50", "borderColor": "transparent", "pjLb": "통과", "pjBg": "#DDF0E5", "pjFg": "#1E5A3E", "pjBd": "#8CC4A6", "off": false, "taken": true, "pjHas": true}],
+  "dday2": {"lb": "", "val": "", "has": false},
+  "wk": {"n": 5, "streak": 5, "nD": "12.10(목)", "nT": "18:00", "nNote": "", "has": true, "hasNext": true, "nHasT": true, "nMk": false, "dots": [{"lb": "11/29", "a": "출석", "td": false}, {"lb": "12/1", "a": "출석", "td": false}, {"lb": "12/3", "a": "출석", "td": false}, {"lb": "12/6", "a": "출석", "td": false}, {"lb": "12/8", "a": "출석", "td": true}]},
+  "wa": {"n": 0, "wk": 0, "has": false, "wkHas": false},
+  "sesMile": {"n": 0, "line": "", "has": false},
+  "lessonLines": [{"t": "1. 현재완료 계속 용법"}, {"t": "2. 관계대명사 what"}],
+  "prepLines": [{"t": "1. 문법 4단원 1~20번"}, {"t": "2. 단어 13일차 외우기"}]
+}},
+{"kind": "d", "cls": "C1", "cn": "가상 A반", "dk": "2026-12-08", "rid": "s4", "nm": "최별", "nk": "", "body": {
+  "date": "2026.12.08",
+  "sessionNum": "264",
+  "sessionLabel": "함께한 264번째 수업",
+  "className": "가상중",
+  "studentTitle": "별이의 성장일지",
+  "sinceDate": "2025.03.02",
+  "attendance": "결석",
+  "attTone": "danger",
+  "homework": "미완료",
+  "hwTone": "danger",
+  "mileageTotal": "+4",
+  "mileageDelta": "0",
+  "deltaColor": "#0C4631",
+  "nextMilestone": "루키까지 6점 남았습니다.",
+  "mileageReason": "출결 0 · 과제 0 · 시험 0",
+  "dday": "",
+  "ddayLb": "",
+  "ddaySub": "",
+  "ddayVal": "",
+  "teacherCommentLabel": "A Note for You",
+  "comment": "오늘 집중이 좋았어요.",
+  "cmtQuote": "",
+  "teacherSign": "— from 관리자",
+  "hasSessionN": true,
+  "noSessionN": false,
+  "hasHwCheckList": false,
+  "hasNextMilestone": true,
+  "hasCmtQuote": false,
+  "ck": {"in": "", "out": "", "msg": "등원 기록이 없는 날이에요", "msgFg": "#B23A2C", "has": true, "tl": false, "hasOut": false, "hasMsg": true},
+  "hwCheckList": [],
+  "hwLateList": [],
+  "mileagePct": 40,
+  "tier": {"name": "스프라우트", "label": "스프라우트", "labelColor": "#1A8030"},
+  "exPass": {"crit": 90, "n": 0, "m": 0, "has": false},
+  "cells": [{"name": "문법", "score": "–", "total": "20", "borderColor": "#E7E0CC", "pjLb": "", "pjBg": "transparent", "pjFg": "transparent", "pjBd": "transparent", "off": true, "taken": false, "pjHas": false}, {"name": "주요구문", "score": "–", "total": "10", "borderColor": "#E7E0CC", "pjLb": "", "pjBg": "transparent", "pjFg": "transparent", "pjBd": "transparent", "off": true, "taken": false, "pjHas": false}, {"name": "독해어휘", "score": "–", "total": "–", "borderColor": "#E7E0CC", "pjLb": "", "pjBg": "transparent", "pjFg": "transparent", "pjBd": "transparent", "off": true, "taken": false, "pjHas": false}, {"name": "히즈어휘", "score": "–", "total": "50", "borderColor": "transparent", "pjLb": "", "pjBg": "transparent", "pjFg": "transparent", "pjBd": "transparent", "off": true, "taken": false, "pjHas": false}],
+  "dday2": {"lb": "", "val": "", "has": false},
+  "wk": {"n": 5, "streak": 0, "nD": "12.10(목)", "nT": "18:00", "nNote": "", "has": true, "hasNext": true, "nHasT": true, "nMk": false, "dots": [{"lb": "11/29", "a": "출석", "td": false}, {"lb": "12/1", "a": "출석", "td": false}, {"lb": "12/3", "a": "출석", "td": false}, {"lb": "12/6", "a": "출석", "td": false}, {"lb": "12/8", "a": "결석", "td": true}]},
+  "wa": {"n": 0, "wk": 0, "has": false, "wkHas": false},
+  "sesMile": {"n": 0, "line": "", "has": false},
+  "lessonLines": [{"t": "1. 현재완료 계속 용법"}, {"t": "2. 관계대명사 what"}],
+  "prepLines": [{"t": "1. 문법 4단원 1~20번"}, {"t": "2. 단어 13일차 외우기"}]
+}},
+{"kind": "m", "cls": "C1", "cn": "가상 A반", "dk": "2026-12", "rid": "s1", "nm": "김하늘", "nk": "", "body": {
+  "monthLabel": "2026년 12월",
+  "totalSessions": 4,
+  "className": "가상중",
+  "sinceDate": "2025.03.02",
+  "studentTitle": "하늘이의 성장일지",
+  "attMain": "출석 4",
+  "attDetail": "지각 0 · 결석 0 · 보강 0",
+  "hwRate": 100,
+  "overallAvg": 90,
+  "praise": "이번 달 개근 · 숙제 100%",
+  "mileageTotal": "+5",
+  "mileageMonth": "+4",
+  "mileageMonthColor": "#003322",
+  "nextMilestone": "루키까지 5점 남았습니다.",
+  "teacherCommentLabel": "A Note for You",
+  "teacherSign": "— from 관리자",
+  "trendPath": "M 34.0 60.5 L 219.3 60.5 L 404.7 60.5 L 590.0 60.5",
+  "trendArea": "M 34.0 155.0 L 34.0 60.5 L 219.3 60.5 L 404.7 60.5 L 590.0 60.5 L 590.0 155.0 Z",
+  "moPrevLabel": "11월 대비",
+  "moCurPct": "90점",
+  "moDeltaBg": "#F2F1EA",
+  "moDeltaCol": "#8A8676",
+  "moDeltaTxt": "0",
+  "compZoom": "세로축 70~100 확대",
+  "compGridPath": "M 36 136.0 L 550 136.0 M 36 76.0 L 550 76.0 M 36 16.0 L 550 16.0",
+  "ovPath": "M 36.0 56.0 L 550.0 56.0",
+  "ovArea": "M 36.0 136.0 L 36.0 56.0 L 550.0 56.0 L 550.0 136.0 Z",
+  "ovDotPath": "M 31.8 56.0 a 4.2 4.2 0 1 0 8.4 0 a 4.2 4.2 0 1 0 -8.4 0 M 545.8 56.0 a 4.2 4.2 0 1 0 8.4 0 a 4.2 4.2 0 1 0 -8.4 0",
+  "hasNextMilestone": true,
+  "hasHwSummary": true,
+  "hasTrend": true,
+  "hasMoDelta": true,
+  "hasComp": true,
+  "mileagePct": 50,
+  "tier": {"name": "스프라우트", "label": "스프라우트", "labelColor": "#1A8030"},
+  "comment": "이번 달 꾸준했어요.",
+  "mExam": {"line": "시험 1회 · 평균 88점 (100점 환산)", "delta": "지난달보다 +3점", "deltaFg": "#1F7A4D", "show": true, "hasDelta": true},
+  "mAcad": {"title": "", "show": false, "chips": []},
+  "hwSummary": [{"icon": "○", "text": "기타", "doneLabel": "완료 1회", "partialLabel": "", "noneLabel": ""}],
+  "bars": [{"name": "문법", "pct": 90, "label": "90%"}, {"name": "주요구문", "pct": 90, "label": "90%"}, {"name": "독해어휘", "pct": 0, "label": "–"}, {"name": "히즈어휘", "pct": 90, "label": "90%"}],
+  "gridY": [{"y": "155.0", "gy": "83.78", "label": "0"}, {"y": "102.5", "gy": "55.41", "label": "50"}, {"y": "50.0", "gy": "27.03", "label": "100"}],
+  "trendDots": [{"cx": "34.0", "cy": "60.5", "pct": 90, "label": "12.01", "lx": "5.67", "lt": "32.70"}, {"cx": "219.3", "cy": "60.5", "pct": 90, "label": "12.03", "lx": "36.55", "lt": "32.70"}, {"cx": "404.7", "cy": "60.5", "pct": 90, "label": "12.06", "lx": "67.45", "lt": "32.70"}, {"cx": "590.0", "cy": "60.5", "pct": 90, "label": "12.08", "lx": "98.33", "lt": "32.70"}],
+  "moChips": [{"name": "문법", "txt": "0", "bg": "#F2F1EA", "col": "#8A8676"}, {"name": "주요구문", "txt": "0", "bg": "#F2F1EA", "col": "#8A8676"}, {"name": "독해어휘", "txt": "–", "bg": "#F2F1EA", "col": "#8A8676"}, {"name": "히즈어휘", "txt": "0", "bg": "#F2F1EA", "col": "#8A8676"}],
+  "compGridY": [{"label": "70", "top": "81.93%"}, {"label": "85", "top": "45.78%"}, {"label": "100", "top": "9.64%"}],
+  "compSeries": [{"name": "문법", "color": "#B3A3EA", "path": "M 36.0 56.0 L 550.0 56.0", "dotPath": "M 33.0 56.0 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 M 547.0 56.0 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0"}, {"name": "주요구문", "color": "#8FB8E3", "path": "M 36.0 56.0 L 550.0 56.0", "dotPath": "M 33.0 56.0 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 M 547.0 56.0 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0"}, {"name": "독해어휘", "color": "#E9C46A", "path": "", "dotPath": ""}, {"name": "히즈어휘", "color": "#F4B08A", "path": "M 36.0 56.0 L 550.0 56.0", "dotPath": "M 33.0 56.0 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0 M 547.0 56.0 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0"}],
+  "compXLabels": [{"label": "11월", "left": "6.43%"}, {"label": "12월", "left": "98.21%"}],
+  "ovEnd": {"top": "24.70%", "label": "종합 90", "on": true},
+  "sessions": [{"d": "12.1", "val": "90", "tag": "", "bg": "#EEF6F1", "fg": "#1E5A3E", "bd": "#CFE5D8", "vsz": "15px", "tip": "2026.12.01 · 회차 · 출석"}, {"d": "12.3", "val": "90", "tag": "", "bg": "#EEF6F1", "fg": "#1E5A3E", "bd": "#CFE5D8", "vsz": "15px", "tip": "2026.12.03 · 회차 · 출석"}, {"d": "12.6", "val": "90", "tag": "", "bg": "#EEF6F1", "fg": "#1E5A3E", "bd": "#CFE5D8", "vsz": "15px", "tip": "2026.12.06 · 회차 · 출석"}, {"d": "12.8", "val": "90", "tag": "", "bg": "#EEF6F1", "fg": "#1E5A3E", "bd": "#CFE5D8", "vsz": "15px", "tip": "2026.12.08 · 5회차 · 출석"}]
+}},
+{"kind": "x", "cls": "C1", "cn": "가상 A반", "dk": "", "rid": "s1", "nm": "김하늘", "nk": "ex-a3", "body": {
+  "className": "가상중",
+  "examCount": 3,
+  "latestDate": "2026.12.06",
+  "sinceDate": "2025.03.02",
+  "studentTitle": "하늘이의 성장일지",
+  "trendTotalLabel": "총 3회",
+  "trendZoom": "세로축 70~100 확대",
+  "weakSummary": "시험 3회 · 오답 유형 4종 · 총 6문항",
+  "weakTop": "빈칸 · 어법 · 순서",
+  "hasTrendCats": true,
+  "hasTrendDelta": true,
+  "hasWeak": true,
+  "trendCats": [{"color": "#8CC4A6", "fg": "#1E5A3E", "name": "모의고사", "countLabel": "1회", "trendPath": "M 608.0 88.2"}, {"color": "#8FB8E3", "fg": "#1F4C7E", "name": "학원시험", "countLabel": "2회", "trendPath": "M 34.0 107.6 L 321.0 86.4"}],
+  "trendDeltas": [{"name": "학원시험", "from": "82점", "to": "88점", "diff": "▲6", "bg": "#DDF0E5", "fg": "#1E5A3E", "bd": "#BFDCCB"}],
+  "gridY": [{"y": "150.0", "gy": "83.33", "label": "70"}, {"y": "97.0", "gy": "53.89", "label": "85"}, {"y": "44.0", "gy": "24.44", "label": "100"}],
+  "trendPts": [{"cx": "34.0", "cy": "107.6", "r": "5", "color": "#8FB8E3", "fill": "#fff", "label": "26.11.18", "pct": "82", "lx": "8.39", "lt": "59.78", "pbg": "#DFEAF8", "pfg": "#1F4C7E", "showLbl": true, "showVal": true, "isL": false}, {"cx": "321.0", "cy": "86.4", "r": "5", "color": "#8FB8E3", "fill": "#fff", "label": "26.11.29", "pct": "88", "lx": "51.77", "lt": "48.00", "pbg": "#DFEAF8", "pfg": "#1F4C7E", "showLbl": true, "showVal": true, "isL": false}, {"cx": "608.0", "cy": "88.2", "r": "6.5", "color": "#8CC4A6", "fill": "#8CC4A6", "label": "26.12.06", "pct": "2등급", "lx": "95.16", "lt": "48.98", "pbg": "#DDF0E5", "pfg": "#1E5A3E", "showLbl": true, "showVal": true, "isL": true}],
+  "trendLast": {"color": "#8CC4A6", "cx": "608.0", "cy": "88.2"},
+  "weakTypes": [{"name": "빈칸", "label": "2회 · 33%", "hitLabel": "3회 중 2회 출제", "pct": 33, "recent": true, "color": "#E9A192"}, {"name": "어법", "label": "2회 · 33%", "hitLabel": "3회 중 2회 출제", "pct": 33, "recent": false, "color": "#E9A192"}, {"name": "순서", "label": "1회 · 17%", "hitLabel": "3회 중 1회 출제", "pct": 17, "recent": true, "color": "#E9C46A"}, {"name": "어휘", "label": "1회 · 17%", "hitLabel": "3회 중 1회 출제", "pct": 17, "recent": false, "color": "#E9C46A"}],
+  "examRows": [{"catTone": "info", "category": "모의고사", "title": "11월 모의고사", "date": "2026.12.06", "scoreLabel": "—", "gradeLabel": "2등급", "hasGrade": true, "hasWrong": true, "wrongTypes": [{"label": "빈칸 ×2"}, {"label": "순서"}]}, {"catTone": "accent", "category": "학원시험", "title": "단원평가 2", "date": "2026.11.29", "scoreLabel": "88 / 100", "gradeLabel": "", "hasGrade": false, "hasWrong": true, "wrongTypes": [{"label": "어법"}]}, {"catTone": "accent", "category": "학원시험", "title": "단원평가 1", "date": "2026.11.18", "scoreLabel": "82 / 100", "gradeLabel": "", "hasGrade": false, "hasWrong": true, "wrongTypes": [{"label": "어법"}, {"label": "어휘"}]}],
+  "exNote": {"show": true, "cardText": "모의고사에서 빈칸이 좋아졌어요.", "cap": "최근 시험 · 11월 모의고사 · 12.6", "sign": "— from 관리자", "hasSign": true}
+}}
+]'::jsonb;
+    v_smp := jsonb_build_array(
+               (v_smp -> 0) || jsonb_build_object('rid', v_ra, 'nm', '점검 가', 'cls', v_ca, 'dk', v_iso[4]),
+               (v_smp -> 1) || jsonb_build_object('rid', v_rb, 'nm', '점검나', 'cls', v_ca, 'dk', v_iso[4]),
+               (v_smp -> 2) || jsonb_build_object('rid', v_ra, 'nm', '점검 가', 'cls', v_ca, 'dk', to_char(v_today, 'YYYY-MM')),
+               (v_smp -> 3) || jsonb_build_object('rid', v_ra, 'nm', '점검 가', 'cls', v_cb));
+    begin
+      r := public.lec__jr_put(v_main, v_smp, 1, '점검');
+      if (r ->> 'n') is distinct from '4' or (r ->> 'skip') is distinct from '0'
+         or (select count(*) from jsonb_array_elements(v_smp) as e(v)
+               join public.lec_journal j on j.rid = e.v ->> 'rid' and j.nn = public.lec__norm(e.v ->> 'nm') and j.kind = e.v ->> 'kind'
+                                        and j.k = public.lec__jr_k(e.v ->> 'kind', e.v ->> 'cls', coalesce(e.v ->> 'dk', ''))
+              where j.body = e.v -> 'body' and not j.off) <> 4
+         or (select j.body -> 'sessionNum' from public.lec_journal j where j.rid = v_rb and j.kind = 'd' and j.dk = v_iso[4])
+            is distinct from (v_smp -> 1 -> 'body' -> 'sessionNum')
+         or jsonb_typeof(v_smp -> 1 -> 'body' -> 'sessionNum') is distinct from 'string' then
+        raise exception '점검 실패(JN1 · 선생님 앱 보기 줄): %', r;
+      end if;
+      perform set_config('request.jwt.claims', '{"role":"authenticated","email":"benjamin@his.kr"}', true);
+      r := public.lec__feed(v_main, v_rb, '점검나', '{}', null, 6, null, v_today);
+      if not coalesce((public.lec_journal_state('d', v_ca, v_iso[4]) -> 'rids') ? v_rb, false)
+         or (select count(*) from jsonb_array_elements(r -> 'j') as e(v)
+              where e.v ->> 'dk' = v_iso[4] and e.v -> 'body' = v_smp -> 1 -> 'body'
+                and e.v -> 'body' ->> 'attendance' = v_smp -> 1 -> 'body' ->> 'attendance') <> 1
+         or (public.lec_journal_state('x', v_cb, '') ->> 'n') is distinct from '1' then
+        raise exception '점검 실패(JN1 · 결석 학생 줄): %', left(r::text, 300);
+      end if;
+      r := public.lec__jr_put(v_main, jsonb_build_array(
+             jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', v_iso[4], 'rid', v_rb, 'nm', '점검나', 'off', true),
+             jsonb_build_object('kind', 'x', 'cls', v_cb, 'rid', v_ra, 'nm', '점검 가', 'off', true)), 1, '점검');
+      if (r ->> 'off') is distinct from '2' or (r ->> 'skip') is distinct from '0'
+         or coalesce((public.lec_journal_state('d', v_ca, v_iso[4]) -> 'rids') ? v_rb, true)
+         or (public.lec_journal_state('x', v_cb, '') ->> 'n') is distinct from '0'
+         or (select count(*) from jsonb_array_elements(public.lec__feed(v_main, v_rb, '점검나', '{}', null, 6, null, v_today) -> 'j') as e(v)
+              where e.v ->> 'dk' = v_iso[4] and e.v ->> 'kind' = 'd') <> 0
+         or (public.lec__feed(v_main, v_ra, '점검가', '{}', null, 6, null, v_today) ->> 'x') is distinct from '0' then
+        raise exception '점검 실패(JN1 · off 줄 내림): %', r;
+      end if;
+      r := public.lec__jr_put(v_main, jsonb_build_array(v_smp -> 1, v_smp -> 3), 1, '점검');
+      if (r ->> 'n') is distinct from '2'
+         or not coalesce((public.lec_journal_state('d', v_ca, v_iso[4]) -> 'rids') ? v_rb, false)
+         or (public.lec_journal_state('x', v_cb, '') ->> 'n') is distinct from '1'
+         or (select count(*) from jsonb_array_elements(public.lec__feed(v_main, v_rb, '점검나', '{}', null, 6, null, v_today) -> 'j') as e(v)
+              where e.v ->> 'dk' = v_iso[4] and e.v -> 'body' = v_smp -> 1 -> 'body') <> 1
+         or (public.lec__feed(v_main, v_ra, '점검가', '{}', null, 6, null, v_today) ->> 'x') is distinct from '1' then
+        raise exception '점검 실패(JN1 · 다시 body = 되살아남): %', r;
+      end if;
+      raise exception 'JN1_ROLLBACK';
+    exception when others then
+      if sqlerrm <> 'JN1_ROLLBACK' then raise; end if;
+    end;
+    perform set_config('request.jwt.claims', '', true);
+
+    -- 9) 알림 넣기: news 켬 → 첫 올림 1줄 · 다시 올림 0줄 · 지난 날 글 · 성적은 nk 가 바뀌면 1줄 더 · id 표식 · 글에 점수 없음
+    update public.lec_push_cfg set news = true where id = 1;
+    v_rows := jsonb_build_array(jsonb_build_object('kind', 'd', 'cls', v_ca, 'cn', '점검A반', 'dk', v_iso[4], 'rid', v_ra, 'nm', '점검 가',
+                                                   'body', jsonb_build_object('studentTitle', '점검이의 성장일지', 'mileageTotal', '987')));
+    r := public.lec__jr_put(v_main, v_rows, 1, '점검');
+    r := public.lec__jr_put(v_main, v_rows, 1, '점검');
+    if (select count(*) from public.lec_msg_queue m where m.rid = v_ra) <> 1
+       or (select m.t || '/' || m.b from public.lec_msg_queue m where m.rid = v_ra) is distinct from '점검이의 성장일지/오늘 일지가 도착했어요'
+       or (select m.ref from public.lec_msg_queue m where m.rid = v_ra) is distinct from v_ra || '|점검가|d|' || v_ca || '|' || v_iso[4] || '|' then
+      raise exception '점검 실패(JN1 · 첫 올림 1줄 · 다시 올림 0줄)';
+    end if;
+    r := public.lec__jr_put(v_main, jsonb_build_array(
+           jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', v_iso[2], 'rid', v_ra, 'nm', '점검 가', 'body', '{}'::jsonb),
+           jsonb_build_object('kind', 'x', 'cls', v_cb, 'dk', '', 'rid', v_ra, 'nm', '점검 가', 'nk', 'ex-1', 'body', '{}'::jsonb),
+           jsonb_build_object('kind', 'x', 'cls', v_cb, 'dk', '', 'rid', v_ra, 'nm', '점검 가', 'nk', 'ex-2', 'body', '{}'::jsonb),
+           jsonb_build_object('kind', 'x', 'cls', v_cb, 'dk', '', 'rid', v_ra, 'nm', '점검 가', 'nk', 'ex-2', 'body', '{}'::jsonb),
+           jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', v_iso[4], 'rid', v_rc, 'nm', '점검다', 'body', '{}'::jsonb)),
+         1, '점검');
+    if (r ->> 'n') is distinct from '5'
+       or (select count(*) from public.lec_msg_queue m where m.rid = v_ra) <> 4
+       or (select count(*) from public.lec_msg_queue m where m.rid = v_ra and m.kind = 'j' and m.status = 'wait'
+             and m.id::text like '00000000-0001-%' and m.nn = '점검가') <> 4
+       or (select count(*) from public.lec_msg_queue m where m.rid = v_ra and m.b = '성적 리포트가 도착했어요' and m.t = '점검 가의 성장일지') <> 2
+       or (select m.b from public.lec_msg_queue m where m.rid = v_ra and m.ref like '%|d|%|' || v_iso[2] || '|')
+          is distinct from extract(month from v_today - 2)::int::text || '월 ' || extract(day from v_today - 2)::int::text || '일 일지가 도착했어요'
+       or (select count(*) from public.lec_msg_queue m where m.rid = v_ra and strpos(m.t || m.b, '987') > 0) <> 0
+       or (select count(*) from public.lec_msg_queue m where m.rid = v_rc) <> 1 then
+      raise exception '점검 실패(JN1 · 알림 넣기)';
+    end if;
+
+    -- 10) 알림 가져가기: 가 = 폰 하나(4줄 → items 4 · sent) · 나 = 폰 있지만 줄 없음(0) · 다 = 폰 없음(skip) · 때 안 됨 = wait · 24시간 넘음 = skip
+    insert into public.lec_key (kh, sid, rid, pin, sname, cls) values (public.lec__kh(v_ka), v_ra || '|점검가', v_ra, '1234', '점검 가', array[v_ca]);
+    insert into public.lec_key (kh, sid, rid, pin, sname, cls) values (public.lec__kh(v_kb), v_rb || '|점검나', v_rb, '1234', '점검나', array[v_ca]);
+    insert into public.lec_push_sub (kh, endpoint, p256dh, auth)
+    values (public.lec__kh(v_ka), 'https://selftest.invalid/jn1a-' || v_sfx, repeat('A', 87), repeat('B', 22)) returning id into v_sa;
+    insert into public.lec_push_sub (kh, endpoint, p256dh, auth)
+    values (public.lec__kh(v_kb), 'https://selftest.invalid/jn1b-' || v_sfx, repeat('A', 87), repeat('B', 22)) returning id into v_sb;
+    update public.lec_msg_queue set due_at = now() - interval '1 minute' where rid in (v_ra, v_rc);
+    insert into public.lec_msg_queue (id, kind, ref, rid, nn, t, b, due_at)
+    values (public.lec__msg_id(1), 'j', 'selftest-jn1-later|' || v_sfx, v_ra, '점검가', '점검', '점검', now() + interval '1 hour');
+    insert into public.lec_msg_queue (id, kind, ref, rid, nn, t, b, due_at, made_at)
+    values (public.lec__msg_id(1), 'j', 'selftest-jn1-old|' || v_sfx, v_ra, '점검가', '점검', '점검', now() - interval '25 hours',
+            now() - interval '25 hours');
+    r := public.lec__msg_take(v_main, now());
+    if (select count(*) from jsonb_array_elements(r -> 'items') as e(v) where (e.v ->> 'sub')::bigint = v_sa) <> 4
+       or (select count(*) from jsonb_array_elements(r -> 'items') as e(v) where (e.v ->> 'sub')::bigint = v_sb) <> 0
+       or (select count(*) from jsonb_array_elements(r -> 'items') as e(v)
+            where (select string_agg(t.k, ',' order by t.k) from jsonb_object_keys(e.v) as t(k)) is distinct from 'auth,b,endpoint,ids,p256dh,sub,t') <> 0
+       or (select count(*) from jsonb_array_elements(r -> 'items') as e(v)
+            where (e.v ->> 'sub')::bigint = v_sa and (e.v ->> 'endpoint') = 'https://selftest.invalid/jn1a-' || v_sfx
+              and jsonb_array_length(e.v -> 'ids') = 1 and (e.v -> 'ids' ->> 0) like '00000000-0001-%') <> 4
+       or (r ->> 'rows')::int < 5
+       or (select count(*) from public.lec_msg_queue m where m.rid = v_ra and m.status = 'sent' and m.sent_at = now()) <> 4
+       or (select m.status from public.lec_msg_queue m where m.rid = v_rc) is distinct from 'skip'
+       or (select m.status from public.lec_msg_queue m where m.ref = 'selftest-jn1-later|' || v_sfx) is distinct from 'wait'
+       or (select m.status from public.lec_msg_queue m where m.ref = 'selftest-jn1-old|' || v_sfx) is distinct from 'skip' then
+      raise exception '점검 실패(JN1 · 알림 가져가기): %', left(r::text, 500);
+    end if;
+    -- 시험 중(mode test) = 시험 학생만
+    update public.lec_msg_queue set status = 'wait' where rid = v_ra and status = 'sent';
+    update public.lec_push_cfg set mode = 'test', test_names = array['점검나'] where id = 1;
+    r := public.lec__msg_take(v_main, now());
+    if (select count(*) from jsonb_array_elements(r -> 'items') as e(v) where (e.v ->> 'sub')::bigint = v_sa) <> 0 then
+      raise exception '점검 실패(JN1 · 시험 중 = 시험 학생만): %', left(r::text, 300);
+    end if;
+    update public.lec_push_cfg set mode = 'on', test_names = '{}' where id = 1;
+
+    -- 11) 보낸 결과: 일지 id = lec_msg_log 한 줄 · lec_push_log 0 · 강의 id = 지금처럼 lec_push_log
+    select m.id into v_mid from public.lec_msg_queue m where m.rid = v_ra and m.ref like '%|x|%ex-1' limit 1;
+    r := public.lec__push_done(jsonb_build_array(jsonb_build_object('sub', v_sa, 'code', 201, 'ids', jsonb_build_array(v_mid::text))));
+    if (r ->> 'ok') is distinct from 'true' or (r ->> 'sent') is distinct from '1'
+       or (select count(*) from public.lec_msg_log l where l.mid = v_mid and l.sub_id = v_sa and l.code = 201) <> 1
+       or (select count(*) from public.lec_push_log l where l.sub_id = v_sa) <> 0
+       or (select s.last_ok_at from public.lec_push_sub s where s.id = v_sa) is null then
+      raise exception '점검 실패(JN1 · 보낸 결과 일지): %', r;
+    end if;
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-jn1', 'selftest000', 100, array['c-selftest-jn1-lec' || v_sfx], v_today, v_today) returning id into v_lec;
+    insert into public.lec_push_log (lecture_id, sub_id) values (v_lec, v_sa);
+    r := public.lec__push_done(jsonb_build_array(jsonb_build_object('sub', v_sa, 'code', 201, 'ids', jsonb_build_array(v_lec::text, v_mid::text))));
+    if (select l.code from public.lec_push_log l where l.lecture_id = v_lec and l.sub_id = v_sa) is distinct from 201
+       or (select count(*) from public.lec_msg_log l where l.sub_id = v_sa) <> 1 then
+      raise exception '점검 실패(JN1 · 보낸 결과 강의)';
+    end if;
+
+    -- 12) 알림 카드: news 켬 = 영상 없는 반 열쇠도 show · 끔 = 고치기 전 셈(열쇠 + 내 반 강의) · 답에 news
+    r := public.lec_push_on(v_ka);
+    if (r ->> 'show') is distinct from 'true' or (r ->> 'news') is distinct from 'true' or (r ->> 'on') is distinct from 'true'
+       or (select string_agg(t.k, ',' order by t.k) from jsonb_object_keys(r) as t(k)) is distinct from 'at,ep,key,news,ok,on,show'
+       or (r ->> 'ep') is distinct from 'https://selftest.invalid/jn1a-' || v_sfx then
+      raise exception '점검 실패(JN1 · 알림 카드 news 켬): %', r;
+    end if;
+    update public.lec_push_cfg set news = false where id = 1;
+    r := public.lec_push_on(v_ka);
+    if (r ->> 'show')::boolean is distinct from ((select cf.vapid_pub is not null from public.lec_push_cfg cf where cf.id = 1)
+                                                 and exists (select 1 from public.lec_lecture l, public.lec_key k
+                                                              where k.kh = public.lec__kh(v_ka)
+                                                                and public.lec__open_s(l, k.cls, k.sch) and l.class_ids && k.cls))
+       or (r ->> 'news') is distinct from 'false' then
+      raise exception '점검 실패(JN1 · 알림 카드 news 끔 = 고치기 전과 같음): %', r;
+    end if;
+    update public.lec_push_cfg set mode = 'off' where id = 1;
+    if public.lec_push_on(v_ka) <> jsonb_build_object('ok', true, 'on', false, 'show', false, 'news', false) then
+      raise exception '점검 실패(JN1 · 알림 카드 꺼짐)';
+    end if;
+    update public.lec_push_cfg set mode = 'on' where id = 1;
+
+    -- 14) 강의 알림 답 그대로: news 끔 · 켬(때 된 일지 알림 없음)에서 lec__push_claim = lec__push_take(main, now())(같은 거래 · 각각 되돌림)
+    update public.lec_msg_queue set status = 'sent' where status = 'wait' and due_at <= now();
+    foreach v_t in array array['false', 'true'] loop
+      update public.lec_push_cfg set news = v_t::boolean where id = 1;
+      begin
+        v_r1 := public.lec__push_claim();
+        raise exception 'JN1_ROLLBACK';
+      exception when others then
+        if sqlerrm <> 'JN1_ROLLBACK' then raise; end if;
+      end;
+      begin
+        v_r2 := public.lec__push_take(coalesce((select a.data from public.app_state a where a.id = 'main'), '{}'::jsonb), now());
+        raise exception 'JN1_ROLLBACK';
+      exception when others then
+        if sqlerrm <> 'JN1_ROLLBACK' then raise; end if;
+      end;
+      if v_r1 is distinct from v_r2 then
+        raise exception '점검 실패(JN1 · 강의 알림 답이 바뀜 news %): % / %', v_t, left(v_r1::text, 200), left(v_r2::text, 200);
+      end if;
+    end loop;
+
+    -- 13) 학생 지움: 그 학생의 일지 줄(옛 이름 줄 포함) · 일지 알림 줄 0 · 다른 학생 줄은 그대로
+    perform set_config('request.jwt.claims', '{"role":"authenticated","email":"benjamin@his.kr"}', true);
+    r := public.lec_forget(v_ra || '|점검가');
+    if (r ->> 'ok') is distinct from 'true'
+       or (select count(*) from public.lec_journal j where j.rid = v_ra) <> 0
+       or (select count(*) from public.lec_msg_queue m where m.rid = v_ra and m.kind = 'j') <> 0
+       or (select count(*) from public.lec_journal j where j.rid = v_rb) <> 3
+       or (select count(*) from public.lec_msg_queue m where m.rid = v_rc) <> 1 then
+      raise exception '점검 실패(JN1 · 학생 지움): %', r;
+    end if;
+    perform set_config('request.jwt.claims', '', true);
+
+    -- 속 함수 전부 = 밖에서 못 부름(R1 정책 도움 셋 빼고)
+    select string_agg(p.oid::regprocedure::text, ', ' order by p.oid::regprocedure::text) into v_t
+      from pg_proc p
+     where p.pronamespace = 'public'::regnamespace
+       and left(p.proname, 5) = 'lec__'
+       and p.proname not in ('lec__is_staff', 'lec__my_sids', 'lec__my_qids', 'lec__my_name')
+       and p.prorettype <> 'trigger'::regtype
+       and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'));
+    if v_t is not null then
+      raise exception '점검 실패(JN1 · 속 함수를 밖에서 부를 수 있음): %', v_t;
+    end if;
+
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 17/17 통과' as "점검",
+       '점검 18/18 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",
