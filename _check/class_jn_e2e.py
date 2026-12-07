@@ -4,9 +4,10 @@ Usage:
   py -3 _check/class_jn_e2e.py [--shots <폴더>]
 
 ?jn=1 일지(일간 7일 · 3일 전 두 반 · 9일 전 결석 · 월간 · 성적) / ?jn=2 띠 / ?jn=3 둘 다 + 알림 넓힘
+7절 = 2판(검수 S1~S5 · R2 · R3) — 1판 그림 견줌은 git 의 feb69ef:class-jr.js(없으면 그 항목만 건너뜀)
 --shots 를 주면 리포트 그림(360 · 1280 · 일간 · 월간 · 성적 · 결석)을 그 폴더에 찍음
 """
-import argparse, io, os, subprocess, sys, time
+import argparse, copy, datetime, io, json, os, subprocess, sys, time
 
 sys.dont_write_bytecode = True
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
@@ -41,6 +42,42 @@ SMALL = '''() => { const out = []; const app = document.querySelector('#app') ||
 TAPS = '''(sel) => [...document.querySelectorAll(sel)].filter(e => e.getBoundingClientRect().width).map(e => {
   const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), e.innerText.slice(0, 12)]; })
   .filter(x => x[0] < 44 || x[1] < 44)'''
+
+
+FAKE_PWA = r'''(() => {
+  const mm = window.matchMedia.bind(window);
+  window.matchMedia = (q) => (/display-mode:\s*standalone/.test(String(q)) ? {matches: true, media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return false; }} : mm(q));
+  const N = function () {}; N.permission = '__PERM__'; N.requestPermission = () => Promise.resolve('__PERM__');
+  try { Object.defineProperty(window, 'Notification', {value: N, configurable: true, writable: true}); } catch (e) {}
+})();'''   # 홈 화면 앱 + 알림 되는 폰 흉내(2판 S4 · 검수 t5 와 같은 꼴)
+
+MARK = '#v=00000000-0001-0000-0000-0000000000b1'
+LEC_OPEN = "navigator.serviceWorker.dispatchEvent(new MessageEvent('message', {data: {type: 'lec-open', ids: ['00000000-0001-0000-0000-0000000000b2']}}))"
+PRESSED = '''() => ({h: location.hash, seg: [...document.querySelectorAll('.jr-seg button[aria-pressed="true"]')].map(b => b.innerText.trim()),
+  day: [...document.querySelectorAll('.jr-days button[aria-pressed="true"]')].map(b => b.getAttribute('data-dk')),
+  txt: [...document.querySelectorAll('.jr-card')].map(e => e.innerText).join(' / ')})'''
+# 리포트 카드 안 요소가 가장 가까운 테두리 상자(좌우 테두리 있는 것) 밖으로 나가는가 · 취약유형 막대 폭 · 쪽 넘침(그래프 상자 안 가로 밀기 · 넘침 숨긴 장식은 뺌)
+BOX = '''() => { const card = document.querySelector('.jr-card'); if (!card) return null; const out = [];
+  for (const e of card.querySelectorAll('*')) { if (e.closest('.jr-gx')) continue; const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue;
+    let a = e.parentElement, clip = false;
+    while (a && a !== card) { const cs = getComputedStyle(a); if (cs.overflowX !== 'visible') clip = true; if (parseFloat(cs.borderLeftWidth) > 0 && parseFloat(cs.borderRightWidth) > 0) break; a = a.parentElement; }
+    if (clip) continue; const ar = (a || card).getBoundingClientRect();
+    if (r.right > ar.right + 0.5 || r.left < ar.left - 0.5) out.push((e.innerText || e.tagName).slice(0, 14) + ' ' + Math.round(Math.max(r.right - ar.right, ar.left - r.left))); }
+  return {n: out.length, out: out.slice(0, 6), bars: [...card.querySelectorAll('.jr-wr > div')].map(e => Math.round(e.getBoundingClientRect().width)),
+    sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth}; }'''
+
+
+def seg(pg, lab):
+    for b in pg.query_selector_all('.jr-seg button'):
+        if b.inner_text().strip() == lab:
+            b.click()
+            pg.wait_for_timeout(1000)
+            return True
+    return False
+
+
+def fulfill(src):
+    return lambda r: r.fulfill(status=200, body=src, headers={'content-type': 'application/javascript; charset=utf-8', 'cache-control': 'no-store'})
 
 
 def pick_day(pg, label):
@@ -242,6 +279,210 @@ def main():
                         pg.wait_for_timeout(3500)
                         seen = pg.evaluate("window.__seen")
                 ok('나가고 다른 학생 = 앞 학생 일지 한 번도 안 보임', seen == 0, '로그아웃 단추 없음' if seen == -1 else seen)
+                c.close()
+
+                # ══ 7. 2판(검수 jn1_review-s.md) ══
+                F0 = D.FIXED
+
+                def clk(c_, mins):
+                    c_.clock.set_fixed_time(F0 + datetime.timedelta(minutes=mins))
+
+                def pv(p):
+                    return {k2: p[k2] for k2 in ('h', 'seg', 'day')}
+                # ── S1 알림을 누르면 새로 온 일지(앱이 열려 있음)
+                c, pg, _, pr, errs, reqs = login(br, base, 360, 'novid', 'demo=1&fake=1&jn=1&t=1', mock)
+                rows = pg.evaluate("LecMock.jnRows()")
+                clk(c, 2)
+                pg.evaluate("LecMock.jnAdd({kind:'d', dk:'2026-12-08', fix:{comment:'새로 온 한마디 1'}})")
+                pg.evaluate(LEC_OPEN)
+                pg.wait_for_timeout(1800)
+                p = pg.evaluate(PRESSED)
+                ok('S1 목록에서 알림 → #j · 새로 온 날 12.8 · 그 한마디', p['h'] == '#j' and p['day'] == ['2026-12-08'] and '새로 온 한마디 1' in p['txt'], pv(p))
+                pick_day(pg, '11.29')
+                clk(c, 4)
+                pg.evaluate("LecMock.jnAdd({kind:'m', dk:'2026-12'})")
+                pg.evaluate(LEC_OPEN)
+                pg.wait_for_timeout(1800)
+                p = pg.evaluate(PRESSED)
+                ok('S1 #j 지난 날(11.29) 보던 중 새 월간 알림 → 월간 · 12월(알림이 가리킨 종류)', p['seg'] == ['월간'] and p['day'] == ['2026-12'], pv(p))
+                # 늦은 답(1.5초) 사이에 학생이 날을 고름 = 답이 와도 고른 날 그대로
+                pg.evaluate("window.__lecSlow = {lec_feed_me: 1500}")
+                clk(c, 6)
+                pg.evaluate("LecMock.jnAdd({kind:'d', dk:'2026-12-07', fix:{comment:'늦은 답 한마디'}})")
+                pg.evaluate(LEC_OPEN)
+                pg.wait_for_timeout(250)
+                seg(pg, '일간')
+                pick_day(pg, '11.29')
+                pg.wait_for_timeout(3600)
+                p = pg.evaluate(PRESSED)
+                ok('S1 늦은 답 사이에 학생이 일간 · 11.29 를 누름 → 답 뒤에도 그대로', p['seg'] == ['일간'] and p['day'] == ['2026-11-29'], pv(p))
+                pg.evaluate("window.__lecSlow = null")
+                # R3 내용이 그대로인 답 = 다시 안 그림(받은 때 now 만 바뀜) / 내용이 바뀐 답 = 다시 그림(서버가 body 를 보내는 앞 6날 가운데 12.6)
+                pick_day(pg, '12.6')
+                pg.evaluate("document.querySelector('.jr-card').__mk = 7")
+                clk(c, 20)
+                pg.evaluate("__jnFeed()")
+                pg.wait_for_timeout(1200)
+                k = calls(pg)
+                ok('R3 내용 그대로인 답(now 만 다름) = 카드를 다시 만들지 않음', pg.evaluate("document.querySelector('.jr-card').__mk") == 7 and k[-1]['after'], k[-1:])
+                clk(c, 22)
+                pg.evaluate("LecMock.jnTouch({kind:'d', dk:'2026-12-06'}, {body:{comment:'고친 한마디'}})")
+                pg.evaluate("__jnFeed()")
+                pg.wait_for_timeout(1500)
+                ok('R3 내용이 바뀐 답 = 다시 그림 · 고른 날 그대로', pg.evaluate("document.querySelector('.jr-card').__mk") is None and pg.evaluate(PRESSED)['day'] == ['2026-12-06']
+                   and '고친 한마디' in pg.evaluate(PRESSED)['txt'], pv(pg.evaluate(PRESSED)))
+                ok('S1 · R3 콘솔 오류 0', not errs, errs[:3])
+                c.close()
+                # 식은 시작(앱이 꺼져 있던 폰 · 보관에 옛 것) + 표식 주소 + 답이 1.5초 늦음(곁 기다림 0.6초보다 늦음)
+                rows_a = [r for r in rows if not (r['kind'] == 'd' and r['dk'] == '2026-12-08')]
+                mock_a = mock + '\n;window.LecMock.jn(' + json.dumps({'j': rows_a}, ensure_ascii=False) + ');\n'
+                nd = copy.deepcopy(max((r for r in rows_a if r['kind'] == 'd'), key=lambda r: r['dk']))
+                nd['dk'] = '2026-12-08'
+                nd['body']['comment'] = '새로 온 한마디 2'
+                nd['up'] = nd['at'] = '2026-12-08T10:24:00.000000+00:00'
+                mock_b = mock + '\n;window.LecMock.jn(' + json.dumps({'j': rows_a + [nd]}, ensure_ascii=False) + ');\n'
+                c, pg, _, pr, errs, reqs = login(br, base, 360, 'novid', 'demo=1&fake=1&t=1', mock_a)
+                c.route('**/class-mock.js*', fulfill(mock_b))
+                c.add_init_script("window.__lecSlow = {lec_feed_me: 1500}")
+                clk(c, 5)
+                pg.goto('about:blank')
+                pg.goto(base + 'class.html?demo=1&fake=1&t=1' + MARK, wait_until='load')
+                pg.wait_for_timeout(1100)
+                p1 = pg.evaluate(PRESSED)
+                pg.wait_for_timeout(3200)
+                p2 = pg.evaluate(PRESSED)
+                ok('S1 식은 시작 · 답 늦음 → 먼저 보관(%s) → 답 뒤 새 날 12.8 · 그 한마디' % (p1['day'],),
+                   p2['h'] == '#j' and p2['day'] == ['2026-12-08'] and '새로 온 한마디 2' in p2['txt'], {'앞': pv(p1), '뒤': pv(p2)})
+                ok('S1 식은 시작 콘솔 오류 0', not errs, errs[:3])
+                c.close()
+
+                # ── S2 · R2 성적 일지 폰 쌓기 · 긴 낱말
+                c, pg, _, pr, errs, reqs = login(br, base, 360, 'novid', 'demo=1&fake=1&jn=1&t=1', mock)
+                pg.click('.jrc')
+                pg.wait_for_timeout(1500)
+                seg(pg, '성적')
+                for w in (360, 390, 412):
+                    pg.set_viewport_size({'width': w, 'height': 780})
+                    pg.wait_for_timeout(400)
+                    m = pg.evaluate(BOX)
+                    ok('S2 성적 %d · 취약유형 막대 %s px(≥ %d) · 상자 밖 0 · 쪽 넘침 0' % (w, m['bars'], w - 160),
+                       m['bars'] and min(m['bars']) >= w - 160 and m['n'] == 0 and m['sw'] <= m['cw'], m)
+                    if w == 360:
+                        shot(pg, 'jr2_360_exam')
+                pg.set_viewport_size({'width': 360, 'height': 780})
+                seg(pg, '일간')
+                clk(c, 3)
+                pg.evaluate("LecMock.jnTouch({kind:'d', dk:'2026-12-06'}, {body:{prepLines:[{t:'%s'}], lessonLines:['%s']}})" % ('A' * 87, 'https://example.com/' + 'b' * 70))
+                pg.evaluate("__jnFeed()")
+                pg.wait_for_timeout(1500)
+                m = pg.evaluate(BOX)
+                ok('R2 끊을 곳 없는 긴 낱말(87자 · 주소 90자) 360 쪽 넘침 0 · 상자 밖 0', m['sw'] <= m['cw'] and m['n'] == 0 and 'A' * 20 in pg.evaluate("document.querySelector('.jr-card').innerText"), m)
+                shot(pg, 'jr2_360_longword')
+                ok('S2 · R2 콘솔 오류 0', not errs, errs[:3])
+                c.close()
+                # 1판(feb69ef) class-jr.js 와 그림 견줌: 1280 = 일간 · 월간 · 성적 모두 같음 / 360 = 일간 · 월간 같음 · 성적만 다름(쌓음)
+                try:
+                    old_jr = subprocess.check_output(['git', '-C', D.REPO, 'show', 'feb69ef:class-jr.js']).decode('utf-8')
+                except Exception as e_:
+                    old_jr = None
+                    print('   (건너뜀) 1판 class-jr.js 를 못 읽음:', e_)
+                if old_jr:
+                    for w in (1280, 360):
+                        pics = {}
+                        for side in ('old', 'new'):
+                            c, pg, _, pr, errs, reqs = login(br, base, w, 'novid', 'demo=1&fake=1&jn=1', mock)
+                            if side == 'old':
+                                c.route('**/class-jr.js*', fulfill(old_jr))
+                            pg.click('.jrc')
+                            pg.wait_for_timeout(1500)
+                            for lab in ('일간', '월간', '성적'):
+                                seg(pg, lab)
+                                pg.wait_for_timeout(300)
+                                pics[(side, lab)] = pg.query_selector('.jr-card').screenshot(animations='disabled')
+                            c.close()
+                        for lab in ('일간', '월간', '성적'):
+                            same, why = D.same_png(pics[('old', lab)], pics[('new', lab)])
+                            want = not (w == 360 and lab == '성적')
+                            ok('1판과 견줌 %d %s = %s' % (w, lab, '같음' if want else '다름(폰에서만 쌓음)'), same == want, why)
+
+                # ── S3 앞당긴 옮김도 띠
+                for nm, ev, want in (('앞당김 +5→+1 · +7→+3', [{'k': 'move', 'dk': '2026-12-13', 'to': '2026-12-09', 'cls': 'c-none', 'cn': '중1 C반', 'st': '19:00', 'en': '21:00', 'why': ''},
+                                                              {'k': 'move', 'dk': '2026-12-15', 'to': '2026-12-11', 'cls': 'c-none', 'cn': '중1 C반', 'st': '', 'en': '', 'why': ''}], '외 1건'),
+                                     ('앞당김 +9→+5(창 밖)', [{'k': 'move', 'dk': '2026-12-17', 'to': '2026-12-13', 'cls': 'c-none', 'cn': '중1 C반', 'st': '', 'en': '', 'why': ''}], None),
+                                     ('뒤로 +1→+6(1판과 같음)', [{'k': 'move', 'dk': '2026-12-09', 'to': '2026-12-14', 'cls': 'c-none', 'cn': '중1 C반', 'st': '', 'en': '', 'why': ''}], '12.9')):
+                    c, pg, _, pr, errs, reqs = login(br, base, 360, 'novid', 'demo=1&fake=1', mock + '\n;window.LecMock.jn(' + json.dumps({'c': ev}, ensure_ascii=False) + ');\n')
+                    nt = pg.evaluate("[...document.querySelectorAll('.nts')].map(e => e.innerText.replace(/\\n/g, ' / '))")
+                    ok('S3 띠 · %s → %s' % (nm, '보임' if want else '안 보임'), (len(nt) == 1 and want in nt[0]) if want else not nt, nt)
+                    c.close()
+
+                # ── S4 알림 단계 · 켜는 법 글(news 참) — news 거짓은 바탕과 그림 같음(class_jn_delta_check.py 의 알림 흉내 칸)
+                for who, q, perm, want in (('novid', 'jn=3', 'default', ('새 성장일지가 올라오면 바로 알려 드려요', '오늘 일지가 도착했어요')),
+                                           ('main', 'jn=3', 'default', ('새 영상 · 일지가 올라오면 바로 알려 드려요', '새 수업 영상이 올라왔어요')),
+                                           ('novid', 'jn=1', 'default', None),
+                                           ('novid', 'jn=3', 'denied', ('새 일지 알림 켜는 법',))):
+                    c, pg, _, pr, errs, reqs = D.shoot(br, base, 360, who, 'demo=1&fake=1&push=on&' + q, mock if who == 'novid' else None, init=FAKE_PWA.replace('__PERM__', perm))
+                    tx = pg.evaluate("(document.querySelector('#app') || document.body).innerText")
+                    tag = '%s · %s · 알림 %s' % ('영상 없는 반' if who == 'novid' else '영상 있는 반', q, perm)
+                    if want is None:
+                        ok('S4 %s(news 거짓) = 알림 단계 없음 · «새 영상» 글 없음' % tag, not pg.query_selector('.alT') and '새 영상' not in tx, tx[:80].replace('\n', ' / '))
+                    elif perm == 'denied':
+                        ok('S4 %s = «%s»' % (tag, want[0]), want[0] in tx and '새 영상 알림 켜는 법' not in tx, tx[:120].replace('\n', ' / '))
+                    else:
+                        st = pg.evaluate("[(document.querySelector('.alT') || {}).innerText || '', (document.querySelector('.nt-b') || {}).innerText || '', (document.querySelector('.nt-t') || {}).innerText || '']")
+                        ok('S4 %s = 단계 «%s» · 그림 «%s»' % (tag, want[0], want[1]), st[0] == want[0] and st[1] == want[1], st)
+                        if who == 'novid':
+                            shot(pg, 'al2_360_novid_news')
+                    ok('S4 %s 콘솔 오류 0' % tag, not errs, errs[:3])
+                    c.close()
+
+                # ── S5 · R1 · R5 오래 쓴 폰(보관에 옛 껍데기 · 지운 성적 · 옛 반)
+                rows_c = [r for r in rows if r['cls'] == rows[0]['cls'] and not (r['kind'] == 'd' and r['dk'] in ('2026-12-07', '2026-12-08')) and not (r['kind'] == 'm' and r['dk'] == '2026-12')]
+                mock_c = mock + '\n;window.LecMock.jn(' + json.dumps({'j': rows_c}, ensure_ascii=False) + ');\n'
+                c, pg, _, pr, errs, reqs = login(br, base, 360, 'novid', 'demo=1&fake=1&t=1', mock_c)
+                h0 = pg.evaluate("(document.querySelector('.jrc-d') || {}).innerText || ''")
+                cn0 = pg.evaluate("document.querySelectorAll('.jrc-c').length")
+                # 보관에 껍데기 400개(옛 반 c-old · 60날 밖) + 서버에서 지운 성적(x) 를 남겨 둠 → 서버에서 성적을 지움 → 다시 엶
+                st = pg.evaluate('''() => { const o = JSON.parse(localStorage.getItem('lec-feed0')); const j = o.f.j; const d0 = Date.UTC(2025, 0, 1);
+                  for (let i = 0; i < 400; i++) { const dk = new Date(d0 + i * 86400000).toISOString().slice(0, 10);
+                    j['d|c-old-class-id-0000|' + dk] = {kind: 'd', cls: 'c-old-class-id-0000', cn: '옛 반 이름', dk: dk, v: 1, at: '2025-01-01T09:00:00.000000+00:00', up: '2025-01-01T09:00:00.000000+00:00'}; }
+                  localStorage.setItem('lec-feed0', JSON.stringify(o)); return [JSON.stringify(o).length, Object.keys(j).length]; }''')
+                mock_d = mock + '\n;window.LecMock.jn(' + json.dumps({'j': [r for r in rows_c if r['kind'] != 'x']}, ensure_ascii=False) + ');\n'
+                c.route('**/class-mock.js*', fulfill(mock_d))
+                clk(c, 5)
+                pg.goto('about:blank')
+                pg.goto(base + 'class.html?demo=1&fake=1&t=1', wait_until='load')
+                pg.wait_for_timeout(3200)
+                h1 = pg.evaluate("(document.querySelector('.jrc-d') || {}).innerText || ''")
+                cn1 = pg.evaluate("document.querySelectorAll('.jrc-c').length")
+                sv = pg.evaluate("(() => { const s = localStorage.getItem('lec-feed0') || ''; const o = JSON.parse(s || 'null'); return o ? [s.length, Object.keys(o.f.j).length, Object.keys(o.f.j).filter(k => k.indexOf('c-old') >= 0).length, 'x' in o.f.j] : null; })()")
+                ok('S5 보관 %d자 · 열쇠 %d → 다시 연 뒤 %s(옛 껍데기 0 · 60KB 아래)' % (st[0], st[1], sv), sv and sv[2] == 0 and sv[0] < 60000, sv)
+                ok('S5 목록 한 장 = 그대로 가장 최근 일간(«%s» → «%s»)' % (h0, h1), h1 == h0 and '성적' not in h1, (h0, h1))
+                ok('R5 옛 반 껍데기가 있어도 반 이름 안 붙음(%d → %d)' % (cn0, cn1), cn1 == 0, cn1)
+                if pg.query_selector('.jrc'):   # 1판처럼 목록 한 장이 비면 R1 은 실패로만 적고 이어 감
+                    pg.click('.jrc')
+                pg.wait_for_timeout(1500)
+                ti = pg.evaluate(T_INFO)
+                ok('R1 서버에서 지운 성적 = 보관 · 가름에서 빠짐(%d 가름)' % ti['seg'], ti['seg'] == 2 and '성적' not in [b.inner_text().strip() for b in pg.query_selector_all('.jr-seg button')] and not sv[3], ti['seg'])
+                # 보관이 60KB 를 넘는 큰 일지(한마디 1.2만 자 × 6날) = 보관 사본에서만 body 를 뺌 · 메모리의 최근 날은 그대로(p_pick 없이 그림)
+                big = '가' * 12000
+                for dk in [r['dk'] for r in rows_c if r['kind'] == 'd'][:6]:
+                    pg.evaluate("LecMock.jnTouch({kind:'d', dk:'%s'}, {body:{comment:'%s'}})" % (dk, big))
+                clk(c, 9)
+                n0 = len(calls(pg))
+                pg.evaluate("__jnFeed()")
+                pg.wait_for_timeout(1500)
+                sv = pg.evaluate("(() => { const s = localStorage.getItem('lec-feed0') || ''; const o = JSON.parse(s || 'null'); return o ? [s.length, Object.values(o.f.j).filter(x => x.body).length] : null; })()")
+                d6 = [r['dk'] for r in rows_c if r['kind'] == 'd'][:6]
+                for dk in d6[1:]:
+                    pick_day(pg, '%d.%d' % (int(dk[5:7]), int(dk[8:10])))
+                k = calls(pg)[n0:]
+                ok('S5 큰 일지: 보관 %s자(60KB 아래 · body %s개) · 메모리 6날은 p_pick 없이 그림(%d번)' % (sv[0] if sv else '?', sv[1] if sv else '?', len([x for x in k if x['pick']])),
+                   sv and sv[0] <= 60000 and not any(x['pick'] for x in k) and pg.evaluate(T_INFO)['cards'] >= 1, k)
+                pg.evaluate("history.back()")
+                pg.wait_for_timeout(1200)
+                h2 = pg.evaluate("(document.querySelector('.jrc-d') || {}).innerText || ''")
+                ok('S5 큰 일지 뒤에도 목록 한 장 = 가장 최근 일간(«%s»)' % h2, h2 == h0, h2)
+                ok('S5 · R1 · R5 콘솔 오류 0', not errs, errs[:3])
                 c.close()
 
             finally:

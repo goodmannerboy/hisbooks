@@ -7039,6 +7039,22 @@
     return n;
   };
   w.LecMock.jnCalls = function (clear) { var o = clone(JNCALLS); if (clear) JNCALLS = []; return o; };
+  /* 2판 시험용: 지금 줄 목록 사본(LecMock.jn 이 준 것 · 없으면 처음 받은 학생의 ?jn 씨앗) · 새 줄 하나 더함(up = 지금 · body · 반을 안 주면 같은 종류 첫 줄에서) */
+  function jnList() { var s; if (JNO && JNO.j) return JNO.j; for (s in JNSTORE) { if (has(JNSTORE, s)) return JNSTORE[s]; } return null; }
+  w.LecMock.jnRows = function () { var L0 = jnList(); return L0 ? clone(L0) : null; };
+  w.LecMock.jnAdd = function (r) {
+    var L0 = jnList(), t = null, i, q;
+    if (!L0 || !r || typeof r !== 'object') return 0;
+    for (i = 0; i < L0.length && !t; i += 1) { if (L0[i].kind === r.kind) t = L0[i]; }
+    r = clone(r);
+    if (r.cls == null) r.cls = t ? t.cls : 'c-none';
+    if (r.cn == null) r.cn = t ? t.cn : '';
+    if (!r.body) r.body = t ? clone(t.body) : {};
+    if (r.fix) { for (q in r.fix) { if (has(r.fix, q)) r.body[q] = r.fix[q]; } delete r.fix; }
+    r.v = 1; r.off = false; r.up = r.at = pgts(nowMs() + 1000);
+    L0.push(r);
+    return L0.length;
+  };
 
   /* 시험용 손잡이 */
   w.LecMock.oldSrv = function (v) { if (v !== undefined) OLDSRV = v === 2 ? 2 : (v ? 1 : 0); return OLDSRV; };

@@ -772,7 +772,7 @@
     if(tr(g(R,'hasWeak'))){
     o+=' <div style="display:flex;flex-direction:column;gap:10px;"> ';
     var A8=ar(g(R,'weakTypes'),10);for(var i8=0;i8<A8.length;i8++){var L_w8=A8[i8];
-    o+=' <div style="display:flex;align-items:center;gap:12px;"> <span style="width:92px;flex:none;font-size:13px;font-weight:600;color:#2C342E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="';
+    o+=' <div class="jr-wr" style="display:flex;align-items:center;gap:12px;"> <span style="width:92px;flex:none;font-size:13px;font-weight:600;color:#2C342E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="';
     o+=tx(g(L_w8,'hitLabel'));
     o+='">';
     o+=tx(g(L_w8,'name'));
@@ -792,7 +792,7 @@
     }
     o+=' </div>  <div style="background:#FAFAF5;border:1px solid #E0C97A;border-radius:16px;padding:18px 20px;"> <div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0C4631;margin-bottom:6px;">시험 기록</div> ';
     var A9=ar(g(R,'examRows'),30);for(var i9=0;i9<A9.length;i9++){var L_r9=A9[i9];
-    o+=' <div style="padding:12px 0;border-top:1px solid #E7E0CC;"> <div style="display:flex;align-items:center;gap:10px;"> ';
+    o+=' <div style="padding:12px 0;border-top:1px solid #E7E0CC;"> <div class="jr-er" style="display:flex;align-items:center;gap:10px;"> ';
     o+=bd(g(L_r9,'catTone'),false,tx(g(L_r9,'category')));
     o+=' <span style="font-size:14px;font-weight:700;color:#001F15;">';
     o+=tx(g(L_r9,'title'));
@@ -832,7 +832,7 @@
     }
     o+='<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #E7E0CC;padding-top:16px;margin-top:18px;"> <span style="font:italic 500 16px/1.3 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:#003322;">Excellence in English, HIS</span> <span style="font-size:12px;color:#545951;">히즈어학원</span> </div> </div>';
     return o;}
-  var CSS = '.jr-card{box-sizing:border-box;width:auto;margin:0;padding:22px 16px 28px;font-family:\'Pretendard Variable\', Pretendard, -apple-system, BlinkMacSystemFont, \'Apple SD Gothic Neo\', \'Noto Sans KR\', \'Malgun Gothic\', system-ui, sans-serif;color:#2C342E;text-align:left;line-height:normal;-webkit-text-size-adjust:100%;text-size-adjust:100%}.jr-card .jr-g2{display:grid;grid-template-columns:1fr}.jr-card .jr-g3{display:grid;grid-template-columns:1fr}.jr-card .jr-g4{display:grid;grid-template-columns:repeat(2,1fr)}.jr-card .jr-gx{overflow-x:auto;-webkit-overflow-scrolling:touch}.jr-card .jr-gi{min-width:560px}.jr-card .jr-wk{flex-wrap:wrap;row-gap:8px}@media (min-width:720px){.jr-card{width:680px;margin:0 auto}.jr-card.jr-d{padding:26px 28px 36px}.jr-card.jr-m,.jr-card.jr-x{padding:38px 40px 30px}.jr-card .jr-g2{grid-template-columns:1fr 1fr}.jr-card .jr-g3{grid-template-columns:repeat(3,1fr)}.jr-card .jr-g4{grid-template-columns:repeat(4,1fr)}.jr-card .jr-gi{min-width:0}.jr-card .jr-wk{flex-wrap:nowrap}}';
+  var CSS = '.jr-card{box-sizing:border-box;width:auto;margin:0;padding:22px 16px 28px;font-family:\'Pretendard Variable\', Pretendard, -apple-system, BlinkMacSystemFont, \'Apple SD Gothic Neo\', \'Noto Sans KR\', \'Malgun Gothic\', system-ui, sans-serif;color:#2C342E;text-align:left;line-height:normal;-webkit-text-size-adjust:100%;text-size-adjust:100%}.jr-card .jr-g2{display:grid;grid-template-columns:minmax(0,1fr)}.jr-card .jr-g3{display:grid;grid-template-columns:minmax(0,1fr)}.jr-card .jr-g4{display:grid;grid-template-columns:repeat(2,1fr)}.jr-card .jr-gx{overflow-x:auto;-webkit-overflow-scrolling:touch}.jr-card .jr-gi{min-width:560px}.jr-card .jr-wk{flex-wrap:wrap;row-gap:8px}@media (max-width:719px){.jr-card .jr-g2,.jr-card .jr-g3{overflow-wrap:anywhere}.jr-card .jr-wr{flex-wrap:wrap;row-gap:6px}.jr-card .jr-wr>span:first-child{width:auto!important;flex:1 1 auto!important;min-width:0}.jr-card .jr-wr>div{order:9;flex:1 0 100%!important}.jr-card .jr-wr>span:last-child{width:auto!important}.jr-card .jr-er{flex-wrap:wrap;justify-content:flex-end}}@media (min-width:720px){.jr-card{width:680px;margin:0 auto}.jr-card.jr-d{padding:26px 28px 36px}.jr-card.jr-m,.jr-card.jr-x{padding:38px 40px 30px}.jr-card .jr-g2{grid-template-columns:1fr 1fr}.jr-card .jr-g3{grid-template-columns:repeat(3,1fr)}.jr-card .jr-g4{grid-template-columns:repeat(4,1fr)}.jr-card .jr-gi{min-width:0}.jr-card .jr-wk{flex-wrap:nowrap}}';
   function html(kind, row, opt) {
     var b, k;
     if (!row || typeof row !== 'object' || row.v !== 1) return '';

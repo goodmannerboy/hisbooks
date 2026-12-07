@@ -60,6 +60,14 @@ def novid_src(root):
     return s
 
 
+FAKE_PWA = r'''(() => {
+  const mm = window.matchMedia.bind(window);
+  window.matchMedia = (q) => (/display-mode:\s*standalone/.test(String(q)) ? {matches: true, media: q, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent() { return false; }} : mm(q));
+  const N = function () {}; N.permission = '__PERM__'; N.requestPermission = () => Promise.resolve('__PERM__');
+  try { Object.defineProperty(window, 'Notification', {value: N, configurable: true, writable: true}); } catch (e) {}
+})();'''   # 2판: 홈 화면 앱 + 알림 되는 폰 흉내(검수 t5 와 같은 꼴)
+
+
 def same_png(a, b):
     from PIL import Image, ImageChops
     ia, ib = Image.open(io.BytesIO(a)).convert('RGB'), Image.open(io.BytesIO(b)).convert('RGB')
@@ -77,7 +85,7 @@ PROBE = '''() => ({
 })'''
 
 
-def shoot(br, base_url, w, who, q, mock_src):
+def shoot(br, base_url, w, who, q, mock_src, init=None):
     mob = w < 700
     kw = dict(viewport={'width': w, 'height': 780}, device_scale_factor=2 if mob else 1, has_touch=mob,
               locale='ko-KR', timezone_id='Asia/Seoul')
@@ -99,6 +107,8 @@ def shoot(br, base_url, w, who, q, mock_src):
     if mock_src is not None:
         c.route('**/class-mock.js*', lambda r: r.fulfill(status=200, body=mock_src, headers={
             'content-type': 'application/javascript; charset=utf-8', 'cache-control': 'no-store'}))
+    if init:
+        c.add_init_script(init)
     pg = c.new_page()
     pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)[:200]))
     pg.on('console', lambda m: errs.append('console: ' + m.text[:200])
@@ -195,13 +205,42 @@ def main():
                                                         '' if c2 is None else ' → 그 뒤 %d' % c2,
                                                         '' if not fails else ' · ' + ' / '.join(fails)))
                             bad += 1 if fails else 0
+                # 2판: 홈 화면 앱 + 알림 되는 폰 흉내(push=on · news 거짓 = 연습 서버 기본) — 알림 단계 · 카드 · «켜는 법» 줄이 뜬 화면과 다시 연 화면도 바탕과 같은가
+                for who in ('main', 'novid'):
+                    for perm in ('default', 'denied'):
+                        tag = '360 · %s · 알림 흉내 %s' % ('영상 있음' if who == 'main' else '영상 없음', perm)
+                        fails = []
+                        same = (False, '')
+                        for tries in range(2):
+                            pics = {}
+                            for side, url in (('before', 'http://127.0.0.1:%d/' % pb), ('after', 'http://127.0.0.1:%d/' % pa)):
+                                c, pg, png, pr, errs, reqs = shoot(br, url, 360, who, 'demo=1&fake=1&push=on',
+                                                                   mocks[side] if who == 'novid' else None, init=FAKE_PWA.replace('__PERM__', perm))
+                                pg.reload(wait_until='load')
+                                pg.wait_for_timeout(3200)
+                                pics[side] = (png, pg.screenshot(full_page=True, animations='disabled'), errs[:3],
+                                              pg.evaluate("(document.querySelector('.alT') || {}).innerText || (document.querySelector('#alHow') || {}).innerText || ''"))
+                                c.close()
+                            s1, s2 = same_png(pics['before'][0], pics['after'][0]), same_png(pics['before'][1], pics['after'][1])
+                            same = (s1[0] and s2[0], s1[1] + ' ' + s2[1])
+                            if same[0]:
+                                break
+                        if not same[0]:
+                            fails.append('그림 다름(' + same[1] + ')')
+                        for side in ('before', 'after'):
+                            if pics[side][2]:
+                                fails.append('%s 콘솔 %s' % (side, pics[side][2]))
+                        print('%s %s · 로그인 직후 · 다시 연 화면%s%s' % ('통과' if not fails else '실패', tag,
+                                                                 (' · «%s»' % pics['after'][3].replace('\n', ' ')[:30]) if pics['after'][3] else '',
+                                                                 '' if not fails else ' · ' + ' / '.join(fails)))
+                        bad += 1 if fails else 0
             finally:
                 br.close()
     finally:
         for p in ps:
             p.terminate()
         shutil.rmtree(tmp, ignore_errors=True)
-    print('합계 8 장 · 실패 %d' % bad)
+    print('합계 8 장 + 알림 흉내 4 쌍(각 2장) · 실패 %d' % bad)
     sys.exit(1 if bad else 0)
 
 
