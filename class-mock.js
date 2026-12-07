@@ -7059,7 +7059,7 @@
   /* ======================================================= JN2 (12-08 · §8-JN2) 학원 공지 · 소식함(흉내)
      답 꼴 = repo-jn2-sql class-setup.sql 의 lec__ntc_feed · lec_feed_seen 그대로:
        lec_feed_me(한 장 받기 p_pick 아님 · ok 답) 에 n(바뀐 것만 · p_after 뒤 up) · nid([[id, 읽음]] · 최근 30 · 읽음은 꼭 확인만 뜻 있음) · un(안 읽은 꼭 확인 14일 안) · np 를 덧붙임
-       꺼짐 = n:null · nid:null · un:0 · np:0 / lec_feed_seen(p_key, p_ids uuid[]) → {ok:true, n:새로 적은 수} · 열쇠 없음 {ok:false, err:'key'} · 꺼짐 {ok:true, n:0}
+       꺼짐 = n:null · nid:null · un:0 · np:0 · 속 오류 = n:null · un:0 · nid · np 열쇠 없음 / lec_feed_seen(p_key, p_ids uuid[]) → {ok:true, n:새로 적은 수} · 열쇠 없음 {ok:false, err:'key'} · 꺼짐 {ok:true, n:0}
      기본 = 켜짐 · 0건 · ?nont=1 / LecMock.noNt(true) 꺼짐 · ?nt=1 안 읽은 꼭 확인 + 안내(표 · 고침) + 소식 · np 1 · ?nt=2 읽은 꼭 확인 + 안내 ·
      ?nt=3 30건(제목 60자 · 본문 1000자 · 긴 낱말) · ?nt=4 = ?nt=1 + 본문이 늘 안 오는 id 하나(빠진 본문 메우기 시험) ·
      ?nojn=1 · ?oldsql=1 = lec_feed_seen 도 없음(404) · 이름 · 글은 모두 가짜 · id 는 00000000- 으로 시작하지 않음 */
@@ -7120,9 +7120,11 @@
   function ntAdd(r, d, a) {
     var k, v, after, lim14 = nowMs() - 14 * 86400000, nid = [], n = [], un = 0, i, x;
     if (!r || r.ok !== true || a.p_pick) return r;
+    if (JNERR) return r;   /* 2판(검수 R9 ②): 바깥 속 오류 빈 답 = n:null · nid 열쇠 없음(SQL 그대로) */
+    r.now = pgts(nowMs() - 10000);   /* 2판(검수 R9 ③): SQL = now() − 10초 */
     ntInit();
     if (NONT) { r.n = null; r.nid = null; r.un = 0; r.np = 0; return r; }
-    if (NTERR) { if (NTERR > 0) NTERR -= 1; r.n = null; r.nid = null; r.un = 0; r.np = 0; return r; }   /* 공지 쪽 속 오류(SQL: 안쪽 예외 = 1차 답 그대로 · 꺼짐과 같은 꼴) */
+    if (NTERR) { if (NTERR > 0) NTERR -= 1; r.n = null; r.un = 0; delete r.nid; delete r.np; return r; }   /* 공지 쪽 속 오류(SQL: 안쪽 예외 = 1차 답 그대로 = n:null · un:0 · nid · np 열쇠 없음 — 검수 R9 ①) */
     k = findKey(d, a.p_key);
     if (!k) return r;
     v = ntVis(k);
