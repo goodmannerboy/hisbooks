@@ -18618,7 +18618,8 @@ begin
 end
 $$;
 
--- 올림 몸통(받은 이름 · 원장님 여부 · main · 스스로 점검이 가짜 main 으로 돌림): 꼴 → 권한 → 고침 / 새로(하루 20건 · 알림 줄 · 청소) → 보이는 학생 수
+-- 올림 몸통(받은 이름 · 원장님 여부 · main · 스스로 점검이 가짜 main 으로 돌림): 꼴 → 권한 → 고침 / 새로(되풀이 · 하루 20건 · 알림 줄 · 청소) → 보이는 학생 수
+--   되풀이(4판) = 같은 사람이 10분 안에 같은 종류 · 제목 · 본문 · 표 줄 · 대상으로 또 올리면 넣지 않고 앞의 공지를 dup: true 로 돌려줌(알림 줄도 새로 안 만듦)
 --   err: auth(이름 없음) · off(notice_on 꺼짐) · bad(꼴 · 지금 없는 반) · perm(전체 · 학교급은 원장님만 · 반은 담당 선생님 또는 원장님 · 고침은 올린 사람 또는 원장님) ·
 --        gone(고칠 공지 없음 · 내림) · many(24시간 20건) · fail(그 밖 · 예외를 던지지 않음)
 --   고침 = 제목 · 본문 · 표 줄 · 대상만(종류 · 올린 사람 · 올린 때 그대로 · 알림 다시 안 감 · 아직 안 나간 알림 줄의 글만 새 제목) · 알림 줄 = 새로 올린 must · info 만 · ref = 공지 id 로 한 번
@@ -18646,6 +18647,8 @@ declare
   v_cls    text[] := '{}'::text[];
   v_n      integer;
   v_push   integer := 0;
+  v_at     timestamptz;
+  v_dupw   constant interval := interval '10 minutes';   -- 같은 공지 되풀이를 앞의 것으로 돌려주는 창(이 한 곳)
 begin
   if coalesce(p_name, '') = '' then
     return jsonb_build_object('ok', false, 'err', 'auth');
@@ -18762,6 +18765,24 @@ begin
     v_kind := p ->> 'kind';
     if coalesce(v_kind, '') not in ('must', 'info', 'news') then
       return jsonb_build_object('ok', false, 'err', 'bad');
+    end if;
+    -- 같은 공지 되풀이(답을 못 받고 다시 누름): 올린 사람 단위 잠금(다른 선생님끼리는 안 막음 · 트랜잭션 끝에 풀림) 뒤
+    --   같은 사람 · 종류 · 제목 · 본문 · 표 줄 · 대상(lv · cls 는 중복 뗀 정렬 목록 = 순서 무관)이고 안 내린 공지가 v_dupw 안에 있으면
+    --   넣지 않고 그 공지를 돌려줌(알림 줄도 새로 안 만듦 · 하루 20건 셈보다 먼저) · 다듬은 뒤 글자 하나라도 다르면 새 공지
+    perform pg_advisory_xact_lock(hashtext('jn2-ntc'), hashtext(p_name));
+    select n.id, n.made_at into v_id, v_at
+      from public.lec_notice n
+     where n.by_name = p_name and n.del_at is null and n.made_at > now() - v_dupw
+       and n.kind = v_kind and n.title = v_title and n.body = v_body and n.rows = v_rows
+       and n.scope = v_scope and n.lv = v_lv and n.cls = v_cls
+     order by n.made_at desc
+     limit 1;
+    if v_id is not null then
+      select count(*)::int into v_n
+        from public.lec__ntc_ro(coalesce(p_main, '{}'::jsonb)) ro
+       where public.lec__ntc_hit(v_scope, v_lv, v_cls, ro.lv, ro.cls);
+      v_push := case when exists (select 1 from public.lec_msg_queue q where q.kind = 'n' and q.ref = v_id::text) then 1 else 0 end;
+      return jsonb_build_object('ok', true, 'id', v_id, 'n', v_n, 'at', v_at, 'push', v_push, 'dup', true);
     end if;
     if (select count(*) from public.lec_notice n where n.by_name = p_name and n.made_at > now() - interval '24 hours') >= 20 then
       return jsonb_build_object('ok', false, 'err', 'many');
@@ -19293,6 +19314,14 @@ declare
   v_qj    uuid;
   v_id    uuid;
   v_id2   uuid;
+  v_p1    text;
+  v_p2    text;
+  v_j3    jsonb;
+  v_j4    jsonb;
+  v_j5    jsonb;
+  v_j6    jsonb;
+  v_j7    jsonb;
+  v_j8    jsonb;
 begin
   begin
     v_ca := 'c-selftest-jn2a' || v_sfx;
@@ -19307,6 +19336,8 @@ begin
     v_tj := 'selftest-joey-' || v_sfx;
     v_td := 'selftest-dana-' || v_sfx;
     v_ad := 'selftest-admin-' || v_sfx;
+    v_p1 := 'selftest-pia-' || v_sfx;
+    v_p2 := 'selftest-quin-' || v_sfx;
     v_sa := v_ra || '|점검가';
     v_sd := v_rd || '|점검다';
     v_ka := 'selftest-jn2-ka' || v_sfx;
@@ -20012,6 +20043,78 @@ begin
       raise exception '점검 실패(JN2 · 학생 지움): 답 % · 지운 학생 읽음 % · 남은 학생 읽음 %', coalesce(r ->> 'ok', '없음') || '/' || coalesce(r ->> 'err', ''),
         (select count(*) from public.lec_notice_read rd where rd.sid = v_sa),
         (select count(*) from public.lec_notice_read rd where rd.sid = v_sd);
+    end if;
+
+    -- 28) (4판) 같은 공지 되풀이(답을 못 받고 다시 누름) = 앞의 것을 돌려줌(dup · 같은 id · 알림 줄 하나) ·
+    --     글자 하나 다름 · 다른 사람 · 내린 뒤 · 10분 넘음 = 새 공지 · 반 목록 순서 · 중복만 다름 = 되풀이 · 쓰기와 읽기는 다른 문장
+    --     (올린 사람은 새 가짜 이름 둘 = 26번의 하루 20건과 안 겹침)
+    v_j3 := jsonb_build_object('kind', 'must', 'title', '점검 되풀이', 'body', '같은 글', 'scope', 'all');
+    r := public.lec__ntc_put(v_j3, v_p1, true, v_main);
+    v_r2 := public.lec__ntc_put(v_j3, v_p1, true, v_main);
+    v_j4 := public.lec__ntc_put(jsonb_build_object('kind', 'must', 'title', '점검 되풀이', 'body', '같은 글.', 'scope', 'all'), v_p1, true, v_main);
+    v_j5 := public.lec__ntc_put(v_j3, v_p2, true, v_main);
+    v_j6 := public.lec__ntc_put(jsonb_build_object('kind', 'info', 'title', '점검 되풀이 반', 'scope', 'cls', 'cls', jsonb_build_array(v_ca, v_cb)), v_p1, true, v_main);
+    v_j7 := public.lec__ntc_put(jsonb_build_object('kind', 'info', 'title', '점검 되풀이 반', 'scope', 'cls', 'cls', jsonb_build_array(v_cb, v_ca, v_cb)), v_p1, true, v_main);
+    v_w := '';
+    if (r ->> 'ok') is distinct from 'true' or (r ->> 'push') is distinct from '1'
+       or (select string_agg(t.k, ',' order by t.k) from jsonb_object_keys(r) as t(k)) is distinct from 'at,id,n,ok,push' then
+      v_w := '첫 올림 답=' || r::text;
+    elsif (select string_agg(t.k, ',' order by t.k) from jsonb_object_keys(v_r2) as t(k)) is distinct from 'at,dup,id,n,ok,push'
+       or (v_r2 ->> 'dup') is distinct from 'true' or (v_r2 ->> 'id') is distinct from (r ->> 'id') or (v_r2 ->> 'n') is distinct from (r ->> 'n')
+       or (v_r2 ->> 'push') is distinct from '1' or (v_r2 ->> 'at') is distinct from (r ->> 'at') then
+      v_w := '되풀이 답=' || v_r2::text;
+    elsif (select count(*) from public.lec_notice n where n.by_name = v_p1 and n.title = '점검 되풀이' and n.body = '같은 글') <> 1 then
+      v_w := '되풀이 뒤 공지 수 1 아님=' || (select count(*) from public.lec_notice n where n.by_name = v_p1 and n.title = '점검 되풀이' and n.body = '같은 글');
+    elsif (select count(*) from public.lec_msg_queue m where m.kind = 'n' and m.ref = (r ->> 'id')) <> 1 then
+      v_w := '되풀이 뒤 알림 줄 수 1 아님=' || (select count(*) from public.lec_msg_queue m where m.kind = 'n' and m.ref = (r ->> 'id'));
+    elsif (v_j4 ->> 'ok') is distinct from 'true' or (v_j4 ->> 'dup') is not null or (v_j4 ->> 'id') is not distinct from (r ->> 'id') then
+      v_w := '본문 한 글자 다름 = 새 공지 아님=' || v_j4::text;
+    elsif (v_j5 ->> 'ok') is distinct from 'true' or (v_j5 ->> 'dup') is not null or (v_j5 ->> 'id') is not distinct from (r ->> 'id') then
+      v_w := '다른 사람 같은 글 = 새 공지 아님=' || v_j5::text;
+    elsif (select count(*) from public.lec_notice n where n.by_name in (v_p1, v_p2) and n.title = '점검 되풀이') <> 3 then
+      v_w := '공지 수 3 아님=' || (select count(*) from public.lec_notice n where n.by_name in (v_p1, v_p2) and n.title = '점검 되풀이');
+    elsif (v_j6 ->> 'ok') is distinct from 'true' or (v_j6 ->> 'dup') is not null
+       or (v_j7 ->> 'dup') is distinct from 'true' or (v_j7 ->> 'id') is distinct from (v_j6 ->> 'id') or (v_j7 ->> 'push') is distinct from '0' then
+      v_w := '반 순서 · 중복만 다름 = 되풀이 아님=' || v_j6::text || ' / ' || v_j7::text;
+    end if;
+    -- 내린 뒤 같은 글 = 새 공지(알림 줄도 새로 하나)
+    if v_w = '' then
+      update public.lec_notice set del_at = now() where id = (r ->> 'id')::uuid;
+      v_j8 := public.lec__ntc_put(v_j3, v_p1, true, v_main);
+      if (v_j8 ->> 'ok') is distinct from 'true' or (v_j8 ->> 'dup') is not null or (v_j8 ->> 'id') is not distinct from (r ->> 'id')
+         or (v_j8 ->> 'push') is distinct from '1' then
+        v_w := '내린 뒤 같은 글 = 새 공지 아님=' || v_j8::text;
+      end if;
+    end if;
+    if v_w = '' then
+      if (select count(*) from public.lec_msg_queue m where m.kind = 'n' and m.ref = (v_j8 ->> 'id')) <> 1 then
+        v_w := '내린 뒤 새 공지 알림 줄 수 1 아님=' || (select count(*) from public.lec_msg_queue m where m.kind = 'n' and m.ref = (v_j8 ->> 'id'));
+      end if;
+    end if;
+    -- 9분 전 = 아직 되풀이 · 11분 전 = 새 공지(올린 때를 뒤로 미룸)
+    if v_w = '' then
+      update public.lec_notice set made_at = now() - interval '9 minutes' where id = (v_j8 ->> 'id')::uuid;
+      r := public.lec__ntc_put(v_j3, v_p1, true, v_main);
+      if (r ->> 'dup') is distinct from 'true' or (r ->> 'id') is distinct from (v_j8 ->> 'id') then
+        v_w := '9분 전 = 되풀이 아님=' || r::text;
+      end if;
+    end if;
+    if v_w = '' then
+      update public.lec_notice set made_at = now() - interval '11 minutes' where id = (v_j8 ->> 'id')::uuid;
+      v_r2 := public.lec__ntc_put(v_j3, v_p1, true, v_main);
+      if (v_r2 ->> 'ok') is distinct from 'true' or (v_r2 ->> 'dup') is not null or (v_r2 ->> 'id') is not distinct from (v_j8 ->> 'id') then
+        v_w := '11분 전 = 새 공지 아님=' || v_r2::text;
+      end if;
+    end if;
+    if v_w = '' then
+      if (select count(*) from public.lec_notice n where n.by_name = v_p1 and n.title = '점검 되풀이' and n.body = '같은 글') <> 3
+         or (select count(*) from public.lec_msg_queue m where m.kind = 'n' and m.ref = (v_r2 ->> 'id')) <> 1 then
+        v_w := '11분 뒤 공지 수 · 알림 줄=' || (select count(*) from public.lec_notice n where n.by_name = v_p1 and n.title = '점검 되풀이' and n.body = '같은 글')
+               || ' · ' || (select count(*) from public.lec_msg_queue m where m.kind = 'n' and m.ref = (v_r2 ->> 'id'));
+      end if;
+    end if;
+    if v_w <> '' then
+      raise exception '점검 실패(JN2 · 되풀이 올림): %', v_w;
     end if;
 
     -- 속 함수 전부 = 밖에서 못 부름(R1 정책 도움 셋 빼고)
