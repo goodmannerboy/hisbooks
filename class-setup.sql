@@ -18621,7 +18621,7 @@ $$;
 -- 올림 몸통(받은 이름 · 원장님 여부 · main · 스스로 점검이 가짜 main 으로 돌림): 꼴 → 권한 → 고침 / 새로(하루 20건 · 알림 줄 · 청소) → 보이는 학생 수
 --   err: auth(이름 없음) · off(notice_on 꺼짐) · bad(꼴 · 지금 없는 반) · perm(전체 · 학교급은 원장님만 · 반은 담당 선생님 또는 원장님 · 고침은 올린 사람 또는 원장님) ·
 --        gone(고칠 공지 없음 · 내림) · many(24시간 20건) · fail(그 밖 · 예외를 던지지 않음)
---   고침 = 제목 · 본문 · 표 줄 · 대상만(종류 · 올린 사람 · 올린 때 그대로 · 알림 다시 안 감) · 알림 줄 = 새로 올린 must · info 만 · ref = 공지 id 로 한 번
+--   고침 = 제목 · 본문 · 표 줄 · 대상만(종류 · 올린 사람 · 올린 때 그대로 · 알림 다시 안 감 · 아직 안 나간 알림 줄의 글만 새 제목) · 알림 줄 = 새로 올린 must · info 만 · ref = 공지 id 로 한 번
 drop function if exists public.lec__ntc_put(jsonb, text, boolean, jsonb);
 create or replace function public.lec__ntc_put(p jsonb, p_name text, p_admin boolean, p_main jsonb)
 returns jsonb
@@ -18755,6 +18755,8 @@ begin
     update public.lec_notice
        set title = v_title, body = v_body, rows = v_rows, scope = v_scope, lv = v_lv, cls = v_cls, upd_at = now(), edited = true
      where id = v_old.id;
+    -- 아직 안 나간 알림 줄의 글(b = 제목)만 새 제목으로 · 나간 줄 · 줄 수는 그대로(고침은 알림을 다시 세우지 않음)
+    update public.lec_msg_queue set b = v_title where kind = 'n' and ref = v_old.id::text and status = 'wait';
   else
     -- 새로
     v_kind := p ->> 'kind';
@@ -19056,7 +19058,7 @@ begin
     if p_pick is null and coalesce((v_r ->> 'ok')::boolean, false) then   -- JN2
       begin   -- JN2
         v_x := public.lec__ntc_feed(coalesce(v_main, '{}'::jsonb), k.sid, p_after, now());   -- JN2
-        v_r := v_r || v_x;   -- JN2
+        v_r := v_r || coalesce(v_x, '{}'::jsonb);   -- JN2
       exception when others then   -- JN2
         v_x := null;   -- JN2
       end;   -- JN2
@@ -19553,7 +19555,7 @@ begin
         end if;
       end if;
       if v_w = '' then
-        select count(*)::int into v_n from public.lec_notice_read rd where rd.sid = v_sr;
+        select count(*)::int into v_n from public.lec_notice_read rd where rd.sid = v_sr and rd.nid = v_n1;
         if v_n <> 1 then
           v_w := '읽음 줄(열쇠 sid) 1 아님=' || v_n || ' · 꼭 확인 공지 읽음 줄 전체=' || (select count(*) from public.lec_notice_read rd where rd.nid = v_n1);
         end if;
@@ -19567,7 +19569,7 @@ begin
       if v_w <> '' then
         raise exception '점검 실패(JN2 · 학생 받기 · 읽음 적기 길): %', v_w;
       end if;
-      delete from public.lec_notice_read where sid = v_sr;
+      delete from public.lec_notice_read where sid = v_sr and nid = v_n1;
       delete from public.lec_key where kh = public.lec__kh(v_kr);
     end if;
 
@@ -19894,7 +19896,7 @@ begin
       raise exception '점검 실패(JN2 · 새 must 알림 줄): %', v_w;
     end if;
 
-    -- 23) 고침(종류를 다르게 보내도 그대로 · 알림 줄 그대로 하나 · 처음 제목 그대로 · edited) · 대상 넓힘 · 남의 공지 = perm · 원장님 = ok · 없는 공지 = gone
+    -- 23) 고침(종류를 다르게 보내도 그대로 · 알림 줄 그대로 하나 · 안 나간 알림 줄의 글 = 고친 제목 · 나간 줄은 그대로 · edited) · 대상 넓힘 · 남의 공지 = perm · 원장님 = ok · 없는 공지 = gone
     --     (2판) 원장님 고침(쓰기)과 그 뒤 공지 줄 읽기를 다른 문장으로(1판은 한 문장이라 고치기 전 모습을 읽어 운영에서 걸렸을 것)
     v_r2 := public.lec__ntc_put(jsonb_build_object('id', v_id, 'kind', 'news', 'title', '점검 휴원 안내 고침', 'scope', 'cls',
                                                    'cls', jsonb_build_array(v_ca, v_cb)), v_tj, false, v_main);
@@ -19908,7 +19910,7 @@ begin
                                                   || (n.by_name = v_tj)::text || '/' || jsonb_array_length(n.rows)::text
                                              from public.lec_notice n where n.id = v_id), '없음');
     elsif (select count(*) from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text) <> 1
-       or (select m.t || '/' || m.b from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text) is distinct from '히즈어학원 공지/점검 휴원 안내' then
+       or (select m.t || '/' || m.b from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text) is distinct from '히즈어학원 공지/점검 휴원 안내 고침' then
       v_w := '알림 줄 수 · 글=' || (select count(*) from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text) || ' · '
              || coalesce((select string_agg(m.t || '/' || m.b, ',') from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text), '없음');
     elsif (public.lec__ntc_put(jsonb_build_object('id', v_id, 'title', '점검', 'scope', 'cls', 'cls', jsonb_build_array(v_cc)), v_td, false, v_main) ->> 'err')
@@ -19929,6 +19931,22 @@ begin
         v_w := '원장님 고친 줄=' || coalesce((select (n.by_name = v_tj)::text || '/' || n.by_admin::text || '/' || n.scope || '/' || cardinality(n.cls)::text
                                                from public.lec_notice n where n.id = v_id), '없음');
       end if;
+    end if;
+    -- (3판) 원장님 고침 뒤 기다리는 알림 줄의 글 = 새 제목 · 나간 줄(sent)은 다시 고쳐도 그대로 · 쓰기와 읽기는 다른 문장
+    if v_w = '' then
+      if (select m.status || '/' || m.b from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text) is distinct from 'wait/점검 원장님 고침' then
+        v_w := '원장님 고침 뒤 알림 줄=' || coalesce((select m.status || '/' || m.b from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text), '없음');
+      end if;
+    end if;
+    if v_w = '' then
+      update public.lec_msg_queue set status = 'sent' where kind = 'n' and ref = v_id::text;
+      r := public.lec__ntc_put(jsonb_build_object('id', v_id, 'title', '점검 보낸 뒤 고침', 'scope', 'all'), v_ad, true, v_main);
+      if (r ->> 'ok') is distinct from 'true' then
+        v_w := '보낸 뒤 고침 답=' || r::text;
+      elsif (select m.status || '/' || m.b from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text) is distinct from 'sent/점검 원장님 고침' then
+        v_w := '보낸 줄이 바뀜=' || coalesce((select m.status || '/' || m.b from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text), '없음');
+      end if;
+      update public.lec_msg_queue set status = 'wait' where kind = 'n' and ref = v_id::text;
     end if;
     if v_w <> '' then
       raise exception '점검 실패(JN2 · 고침): %', v_w;
