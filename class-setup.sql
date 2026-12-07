@@ -17029,6 +17029,7 @@ create table if not exists public.lec_journal (
   constraint lec_journal_body_sz check (octet_length(body::text) <= 32768)
 );
 create index if not exists lec_journal_rid on public.lec_journal (rid, kind, dk desc);
+create index if not exists lec_journal_cls on public.lec_journal (kind, cls, dk);
 
 -- 일지 · (2차) 공지 알림 대기열. 강의 대기열 lec_push_queue 는 건드리지 않는다.
 create table if not exists public.lec_msg_queue (
@@ -17170,7 +17171,8 @@ begin
     v_k   := public.lec__jr_k(v_kind, v_cls, v_dk);
     if v_off then
       update public.lec_journal j set off = true, upd_at = now(), by_name = coalesce(p_name, '')
-       where j.rid = v_rid and j.nn = v_nn and j.kind = v_kind and j.k = v_k and not j.off;
+       where j.rid = v_rid and j.kind = v_kind and j.k = v_k and not j.off
+         and (j.nn = v_nn or (select count(*) = 1 from public.lec__ros(p_main) q where q.rid = v_rid));
       v_offn := v_offn + 1;
       continue;
     end if;
@@ -17179,7 +17181,8 @@ begin
     on conflict (rid, nn, kind, k) do update set body = excluded.body, v = excluded.v, cls = excluded.cls, cn = excluded.cn,
            dk = excluded.dk, off = false, upd_at = now(), by_name = excluded.by_name;
     v_n := v_n + 1;
-    if v_news then
+    -- 2판(12-08): 일간은 그제 것까지만 알림(news 를 처음 켠 날 옛 일간을 고쳐 저장해도 지난 날 알림이 안 감)
+    if v_news and (v_kind <> 'd' or v_dk >= to_char(v_today - 2, 'YYYY-MM-DD')) then
       v_t := left(coalesce(nullif(btrim(r -> 'body' ->> 'studentTitle'), ''), v_nm || '의 성장일지'), 80);
       v_b := case v_kind
                when 'd' then case when v_dk = to_char(v_today, 'YYYY-MM-DD') then '오늘 일지가 도착했어요'
@@ -17263,7 +17266,8 @@ $$;
 --   날짜 글 'YYYY.MM.DD' · 요일 번호 · sessions 열쇠 '반|날' = lec__closed · lec__held · lec__ctime · lec__att_data 와 같은 꼴
 --   closed = 휴원일 · 그날 원래 수업이 있는 내 반이 하나라도 있고 그 반이 안 함(날마다 한 줄 · cls 없음 · why = 휴원 이름) ·
 --   held = 휴원일인데 그 반은 수업함 · off = 휴강(to 없음 · 휴원일이면 closed 만) · time = 시간 바뀜(chg) ·
---   move = 옮김(to 있음 · dk = 원래 날 · to = 옮긴 날 · 원래 날이 지났어도 to 가 범위 안이면 · sessions 를 내 반 열쇠로 한 번 훑음) ·
+--   move = 옮김(to 있음 · dk = 원래 날 · to = 옮긴 날 · 원래 날이 지났어도 to 가 범위 안이면 · sessions 를 내 반 열쇠로 훑음 ·
+--          원래 날 줄이 main 에 없으면(pt-old) 옮긴 날 줄의 from 으로 · 2판) ·
 --   {del:1} · 남의 반 · 범위 밖은 없음 · 답의 날짜는 'YYYY-MM-DD' · 차례 = dk → closed · off · move · time · held → 반
 drop function if exists public.lec__cal(jsonb, text[], date, int);
 create or replace function public.lec__cal(p_main jsonb, p_cls text[], p_from date, p_days int)
@@ -17292,6 +17296,7 @@ declare
   v_shut  boolean;
   v_hit   boolean;
   v_nm    text;
+  v_mk    jsonb := '{}'::jsonb;
 begin
   if p_from is null or v_n = 0 or jsonb_typeof(p_main) is distinct from 'object' then
     return '[]'::jsonb;
@@ -17366,6 +17371,28 @@ begin
     v_ev := v_ev || jsonb_build_array(jsonb_build_object(
               'o', 2, 'k', 'move', 'dk', replace(v_od, '.', '-'), 'to', replace(v_td, '.', '-'), 'cls', v_id, 'cn', v_cn ->> v_id,
               'st', coalesce(v_t ->> 'start', ''), 'en', coalesce(v_t ->> 'end', ''), 'why', coalesce(x.v ->> 'reason', '')));
+    v_mk := v_mk || jsonb_build_object(v_id || '|' || v_od || '|' || v_td, true);
+  end loop;
+  -- 2판(12-08): 옮긴 날 줄 {start, end, from, reason} 에서도 move(선생님 앱이 7일 지난 sessions 줄을 pt-old 로 옮겨
+  --   원래 날 줄이 main 에 없을 때) · 원래 날 줄이 main 에 있으면 위 고리가 맡음 · (반, 원래 날, 옮긴 날) 같은 것은 하나만
+  for x in
+    select e.key as k, e.value as v, substring(e.key from '[^|]*$') as od
+      from jsonb_each(v_ses) as e
+     where jsonb_typeof(e.value) = 'object'
+  loop
+    v_id := left(x.k, length(x.k) - length(x.od) - 1);
+    continue when not (v_cn ? v_id) or public.lec__truthy(x.v -> 'del') or public.lec__truthy(x.v -> 'off');
+    v_td := public.lec__dnum(x.od);
+    v_od := public.lec__dnum(x.v ->> 'from');
+    continue when v_od = '' or v_td = '';
+    continue when jsonb_typeof(v_ses -> (v_id || '|' || (x.v ->> 'from'))) = 'object'
+               or jsonb_typeof(v_ses -> (v_id || '|' || v_od)) = 'object'
+               or v_mk ? (v_id || '|' || v_od || '|' || v_td);
+    continue when not ((v_od collate "C") between v_lo and v_hi or (v_td collate "C") between v_lo and v_hi);
+    v_ev := v_ev || jsonb_build_array(jsonb_build_object(
+              'o', 2, 'k', 'move', 'dk', replace(v_od, '.', '-'), 'to', replace(v_td, '.', '-'), 'cls', v_id, 'cn', v_cn ->> v_id,
+              'st', coalesce(x.v ->> 'start', ''), 'en', coalesce(x.v ->> 'end', ''), 'why', coalesce(x.v ->> 'reason', '')));
+    v_mk := v_mk || jsonb_build_object(v_id || '|' || v_od || '|' || v_td, true);
   end loop;
   return coalesce((select jsonb_agg(z.v - 'o' order by (z.v ->> 'dk') collate "C", (z.v ->> 'o')::int, (coalesce(z.v ->> 'cls', '')) collate "C")
                      from jsonb_array_elements(v_ev) as z(v)), '[]'::jsonb);
@@ -17417,7 +17444,7 @@ begin
              where j.rid = p_rid and (j.nn = p_nn or v_one) and j.kind = (p_pick ->> 'kind') and j.k = v_k
              order by j.kind, j.k, j.upd_at desc) m
      where not m.off;
-    return jsonb_build_object('ok', true, 'v', 1, 'now', now(), 'j', v_j);
+    return jsonb_build_object('ok', true, 'v', 1, 'now', now() - interval '10 seconds', 'j', v_j);
   end if;
   v_cls := array(select distinct t.c
                    from jsonb_array_elements(coalesce(case when v_in then v_ce else v_ca end, '[]'::jsonb)) as a(e)
@@ -17457,7 +17484,7 @@ begin
          (select coalesce(jsonb_agg(jsonb_build_object('kind', m.kind, 'cls', m.cls, 'dk', m.dk) order by m.kind, m.dk collate "C" desc), '[]'::jsonb)
             from mine m where p_after is not null and m.off and m.upd_at > p_after)
     into v_j, v_dd, v_mm, v_x, v_gone;
-  return jsonb_build_object('ok', true, 'v', 1, 'now', now(), 'j', v_j, 'gone', v_gone, 'dd', v_dd, 'mm', v_mm, 'x', v_x,
+  return jsonb_build_object('ok', true, 'v', 1, 'now', now() - interval '10 seconds', 'j', v_j, 'gone', v_gone, 'dd', v_dd, 'mm', v_mm, 'x', v_x,
                             'c', public.lec__cal(p_main, v_cls, p_today, 8), 'n', null, 'b', null, 'un', 0);
 end
 $$;
@@ -17517,42 +17544,48 @@ begin
   if not found or cf.mode = 'off' or cf.vapid_pub is null or not coalesce(cf.news, false) then
     return jsonb_build_object('items', '[]'::jsonb, 'rows', 0);
   end if;
-  update public.lec_msg_queue set status = 'skip' where status = 'wait' and made_at < p_now - interval '24 hours';
-  if not exists (select 1 from public.lec_msg_queue x where x.status = 'wait' and x.kind = 'j' and x.due_at <= p_now) then
+  -- 2판(12-08): 여기부터 오류가 나도 강의 알림(claim)은 그대로 — 일지 알림만 빈 답 · 경고 한 줄
+  begin
+    update public.lec_msg_queue set status = 'skip' where status = 'wait' and made_at < p_now - interval '24 hours';
+    if not exists (select 1 from public.lec_msg_queue x where x.status = 'wait' and x.kind = 'j' and x.due_at <= p_now) then
+      return jsonb_build_object('items', '[]'::jsonb, 'rows', 0);
+    end if;
+    if v_main is null then
+      select a.data into v_main from public.app_state a where a.id = 'main';
+    end if;
+    v_names := case when cf.mode = 'test' then public.lec__push_names(cf.test_names) end;
+    select coalesce(jsonb_object_agg(z.rid, z.o), '{}'::jsonb) into v_ros
+      from (select ro.rid, jsonb_build_object('n', count(*), 'k', jsonb_agg(ro.skey)) as o
+              from public.lec__ros(coalesce(v_main, '{}'::jsonb)) ro
+             group by ro.rid) z;
+    for q in
+      select x.* from public.lec_msg_queue x
+       where x.status = 'wait' and x.kind = 'j' and x.due_at <= p_now
+         and (v_t < cf.night_from or v_t >= cf.morning_at or x.due_at >= p_now - interval '5 minutes')
+       order by x.due_at, x.id
+       limit 100
+       for update skip locked
+    loop
+      select coalesce(jsonb_agg(jsonb_build_object('sub', s.id, 'endpoint', s.endpoint, 'p256dh', s.p256dh, 'auth', s.auth,
+                                                   'ids', jsonb_build_array(q.id), 't', q.t, 'b', q.b) order by s.id), '[]'::jsonb)
+        into v_one
+        from public.lec_push_sub s
+        join public.lec_key k on k.kh = s.kh
+       cross join lateral (select coalesce(nullif(k.rid, ''), split_part(k.sid, '|', 1)) as rid) kr
+       where kr.rid = q.rid
+         and ((v_ros -> q.rid ->> 'n') = '1'
+              or (substr(k.sid, length(kr.rid) + 2) = q.nn and coalesce((v_ros -> q.rid -> 'k') ? k.sid, false)))
+         and (v_names is null or public.lec__norm(k.sname) = any (v_names));
+      update public.lec_msg_queue set status = case when jsonb_array_length(v_one) > 0 then 'sent' else 'skip' end, sent_at = p_now
+       where id = q.id;
+      v_items := v_items || v_one;
+      v_rows := v_rows + 1;
+    end loop;
+    return jsonb_build_object('items', v_items, 'rows', v_rows);
+  exception when others then
+    raise warning 'lec__msg_take: % %', sqlstate, sqlerrm;
     return jsonb_build_object('items', '[]'::jsonb, 'rows', 0);
-  end if;
-  if v_main is null then
-    select a.data into v_main from public.app_state a where a.id = 'main';
-  end if;
-  v_names := case when cf.mode = 'test' then public.lec__push_names(cf.test_names) end;
-  select coalesce(jsonb_object_agg(z.rid, z.o), '{}'::jsonb) into v_ros
-    from (select ro.rid, jsonb_build_object('n', count(*), 'k', jsonb_agg(ro.skey)) as o
-            from public.lec__ros(coalesce(v_main, '{}'::jsonb)) ro
-           group by ro.rid) z;
-  for q in
-    select x.* from public.lec_msg_queue x
-     where x.status = 'wait' and x.kind = 'j' and x.due_at <= p_now
-       and (v_t < cf.night_from or v_t >= cf.morning_at or x.due_at >= p_now - interval '5 minutes')
-     order by x.due_at, x.id
-     limit 100
-     for update skip locked
-  loop
-    select coalesce(jsonb_agg(jsonb_build_object('sub', s.id, 'endpoint', s.endpoint, 'p256dh', s.p256dh, 'auth', s.auth,
-                                                 'ids', jsonb_build_array(q.id), 't', q.t, 'b', q.b) order by s.id), '[]'::jsonb)
-      into v_one
-      from public.lec_push_sub s
-      join public.lec_key k on k.kh = s.kh
-     cross join lateral (select coalesce(nullif(k.rid, ''), split_part(k.sid, '|', 1)) as rid) kr
-     where kr.rid = q.rid
-       and ((v_ros -> q.rid ->> 'n') = '1'
-            or (substr(k.sid, length(kr.rid) + 2) = q.nn and coalesce((v_ros -> q.rid -> 'k') ? k.sid, false)))
-       and (v_names is null or public.lec__norm(k.sname) = any (v_names));
-    update public.lec_msg_queue set status = case when jsonb_array_length(v_one) > 0 then 'sent' else 'skip' end, sent_at = p_now
-     where id = q.id;
-    v_items := v_items || v_one;
-    v_rows := v_rows + 1;
-  end loop;
-  return jsonb_build_object('items', v_items, 'rows', v_rows);
+  end;
 end
 $$;
 
@@ -17613,7 +17646,7 @@ begin
 end
 $$;
 
--- 매분 점검: 깨울 조건에 «때 된 일지 알림(news 켬)» · 17분 정리에 30일 지난 일지 알림 줄
+-- 매분 점검: 깨울 조건에 «때 된 일지 알림(news 켬)» · 17분 정리에 400일 지난 일지 알림 줄(2판 · 30일이면 지운 뒤 고쳐 저장한 옛 일지가 다시 알림)
 create or replace function public.lec_push_tick()
 returns void
 language plpgsql volatile security definer set search_path = public as $$
@@ -17651,7 +17684,7 @@ begin
       null;
     end;
     delete from public.lec_push_log where at < now() - interval '90 days';
-    delete from public.lec_msg_queue where made_at < now() - interval '30 days';   -- JN1
+    delete from public.lec_msg_queue where made_at < now() - interval '400 days';   -- JN1
   end if;
 end
 $$;
@@ -17734,7 +17767,7 @@ revoke all on function public.lec_journal_put(jsonb, int), public.lec_journal_st
 grant execute on function public.lec_journal_put(jsonb, int), public.lec_journal_state(text, text, text) to authenticated;
 
 -- 바) 열여덟째 스스로 점검(JN1): 표 셋 권한 · 함수 권한 · 줄 열쇠 · 달력 띠(가짜 main) · 올림/읽음(가짜 명단) · 다시 올림 · 내림 ·
---   p_after · p_n · p_pick · 꼴 거르기 · 선생님 상태 · 선생님 앱 보기 줄(결석 · off · 되살림) · 알림 넣기(news 끔 · 켬 · 다시 올림 · 새 시험) · 알림 가져가기(내 폰만 · 칸 · skip · wait) ·
+--   원래 날 줄이 없는 옮김 · p_after · p_n · p_pick · 꼴 거르기 · 선생님 상태 · 선생님 앱 보기 줄(결석 · off · 되살림) · 알림 넣기(news 끔 · 켬 · 다시 올림 · 새 시험) · 알림 가져가기(내 폰만 · 칸 · skip · wait) ·
 --   보낸 결과(일지 = lec_msg_log · 강의 = lec_push_log) · 알림 카드(news) · 강의 알림 답 그대로(news 끔 · 켬) · 학생 지움 · 속 함수 권한 ·
 --   끝에 모두 되돌림(알림 설정 · 대기열 · 가짜 줄 모두)
 do $$
@@ -17886,6 +17919,20 @@ begin
     -- 알림 설정을 시험 값으로(끝에 되돌림) · 진짜 대기 줄은 미래로 밀어 둠(가져가기 점검에 안 섞이게)
     update public.lec_push_cfg set mode = 'on', news = false, vapid_pub = coalesce(vapid_pub, 'selftest-jn1') where id = 1;
     update public.lec_msg_queue set due_at = now() + interval '3 days', made_at = now() where status = 'wait';
+
+    -- 4b) 원래 날 줄이 없는 옮김(선생님 앱이 7일 지난 sessions 줄을 pt-old 로 옮긴 뒤 · −10일 → +6일 B반): 옮긴 날 줄의 from 에서 move ·
+    --     원래 날 줄이 있는 옮김(−3 → +7 · +5 → +6)은 하나씩 그대로(2판)
+    r := public.lec__cal(v_main || jsonb_build_object('sessions', (v_main -> 'sessions') || jsonb_build_object(
+           v_cb || '|' || v_d[10], jsonb_build_object('start', '11:00', 'end', '12:00', 'from', to_char(v_today - 10, 'YYYY.MM.DD'),
+                                                     'reason', '옛 보강', 't', 1))),
+         array[v_ca, v_cb], v_today, 8);
+    if (select count(*) from jsonb_array_elements(r) as e(v) where e.v ->> 'k' = 'move') <> 3
+       or (r -> 0) is distinct from jsonb_build_object('k', 'move', 'dk', to_char(v_today - 10, 'YYYY-MM-DD'), 'to', v_iso[10], 'cls', v_cb,
+                                                     'cn', '점검B반', 'st', '11:00', 'en', '12:00', 'why', '옛 보강')
+       or (select count(*) from jsonb_array_elements(r) as e(v)
+            where e.v ->> 'k' = 'move' and e.v ->> 'cls' = v_ca and e.v ->> 'dk' in (v_iso[1], v_iso[9])) <> 2 then
+      raise exception '점검 실패(JN1 · 원래 날 줄이 없는 옮김): %', left(r::text, 400);
+    end if;
 
     -- 5) 올림(news 끔): 가 일간 14 + 월간 + 성적 · 나 일간 둘 · 다 일간 하나
     select jsonb_agg(jsonb_build_object('kind', 'd', 'cls', v_ca, 'cn', '점검A반', 'dk', to_char(v_today - g, 'YYYY-MM-DD'), 'rid', v_ra,
@@ -18292,6 +18339,13 @@ begin
        or (select count(*) from public.lec_msg_queue m where m.rid = v_ra and strpos(m.t || m.b, '987') > 0) <> 0
        or (select count(*) from public.lec_msg_queue m where m.rid = v_rc) <> 1 then
       raise exception '점검 실패(JN1 · 알림 넣기)';
+    end if;
+    -- 9b) 사흘 전 일간을 고쳐 다시 올림 = 알림 없음(일간은 그제 것까지만 · 2판) · 같은 body 라 줄 값은 그대로
+    r := public.lec__jr_put(v_main, jsonb_build_array(
+           jsonb_build_object('kind', 'd', 'cls', v_ca, 'dk', v_iso[1], 'rid', v_ra, 'nm', '점검 가',
+                              'body', jsonb_build_object('studentTitle', '점검이의 성장일지', 'mileageTotal', '987'))), 1, '점검');
+    if (r ->> 'n') is distinct from '1' or (select count(*) from public.lec_msg_queue m where m.rid = v_ra) <> 4 then
+      raise exception '점검 실패(JN1 · 사흘 전 일간 = 알림 없음)';
     end if;
 
     -- 10) 알림 가져가기: 가 = 폰 하나(4줄 → items 4 · sent) · 나 = 폰 있지만 줄 없음(0) · 다 = 폰 없음(skip) · 때 안 됨 = wait · 24시간 넘음 = skip
