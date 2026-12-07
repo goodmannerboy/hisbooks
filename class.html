@@ -4609,7 +4609,7 @@ window.__lecStart = function () {
     else {
       lim = NW.more ? a.length : Math.min(5, a.length);   /* 처음 다섯 장 · 2판(검수 문제 2): 여섯째 뒤는 안 읽은 꼭 확인만 더 그림(가운데 글은 건너뜀 · «더 보기»는 그대로) */
       h += '<div class="nw">';
-      for (i = 0; i < a.length; i += 1) { x = a[i]; if (i < lim || nwUnread(x)) { h += nwiHTML(x); NW.ids['i' + x.id] = 1; } else c += 1; }
+      for (i = 0; i < a.length; i += 1) { x = a[i]; if (i < lim || nwUnread(x) || NW.ids['i' + x.id]) { h += nwiHTML(x); NW.ids['i' + x.id] = 1; } else c += 1; }   /* 3판(검수 2-고쳐야 함 1): 이번에 들어와 한 번 그린 카드는 다시 그릴 때도 남김(읽던 꼭 확인이 새 글에 밀려 사라지지 않게 · NW.ids 는 들어올 때 비움) */
       if (c) h += '<button class="nwm" type="button" data-act="nwmore">지난 공지 더 보기</button>';
       h += '</div>';
     }
