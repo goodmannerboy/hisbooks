@@ -122,3 +122,21 @@ py _check/his-storm.py
 **동기화(로그인 관문의 보내기·받기 · `persist` 를 주기적으로 부르는 코드)를 고쳤으면 반드시 돌리세요.**
 기록과 규칙은 CLAUDE.md 맨 끝 «§8-S1 · §8-S2 · §8-S3 · §8-S4», 더 깊은 시나리오(서버 장애·로그인 풀림·옛 버전 혼재·아이폰 엔진)는
 `C:\Users\User\Desktop\C\_tools\hisbooks-sync\t_sync.py`, 줄 나누기는 `C:\Users\User\Desktop\C\_tools\hisbooks-split\`(t_split · t_core — STATE.md) · v33.372 줄 규칙과 실제 데이터 재기는 `C:\Users\User\Desktop\C\_tools\hisbooks-ck\`(STATE.md)에 있습니다.
+
+---
+
+# 히즈클래스 성장일지 올리기 검사 (his-journal)
+
+선생님 앱이 일간 «2 적립 확정» · 확정 뒤 «1 저장» · 월간 카톡 보내기 · 성적 저장 때 카드 값을 서버 `lec_journal_put` 으로 올리는지,
+서버가 없거나 실패해도 저장 · 확정이 그대로인지 봅니다(JN1 · 2026-12-08).
+
+```bash
+py _check/his-journal.py                         # 검사
+py _check/his-journal.py --base <바탕 index.html>  # 404 일 때 일간 막대 DOM 이 바탕과 같은지까지
+py _check/his-journal.py --samples <폴더>          # 보기 자료(JSON · 카드 그림)도 그 폴더에
+```
+
+클라우드는 흉내만 냅니다 — supabase.co 로 가는 요청은 이 파일이 가로채 `lec_journal_put` · `lec_journal_state` 만 가짜로 답하고 나머지는 401.
+가짜 학생 이름만 씁니다. 6분쯤 걸립니다(다시 보내기 20초 · 멈춘 요청 30초를 실제로 기다림).
+
+**올리기(`_jr…` · `window.__hisJr`)나 일간 확정 · 저장, 월간 보내기, 성적 저장 자리를 고쳤으면 돌리세요.**

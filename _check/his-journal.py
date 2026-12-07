@@ -115,6 +115,7 @@ class Mock:
         self.states = []
         self.other = 0
         self.rids = {}
+        self.poison = set()
 
     def route(self, r):
         u = r.request.url
@@ -143,6 +144,12 @@ class Mock:
         if m == '404':
             return r.fulfill(status=404, content_type='application/json',
                              body=json.dumps({'code': 'PGRST202', 'message': 'Could not find the function public.lec_journal_put(p_rows, p_v) in the schema cache', 'details': None, 'hint': None}))
+        if m == 'hang':
+            return None   # 답 없음(멈춘 요청)
+        if m in ('p400', 'pfail') and kind == 'put' and any((x or {}).get('rid') in self.poison for x in (body.get('p_rows') or [])):
+            if m == 'p400':
+                return r.fulfill(status=400, content_type='application/json', body='{"code":"22P05","message":"bad row (mock)"}')
+            return r.fulfill(status=200, content_type='application/json', body='{"ok":false,"err":"fail"}')
         if m == 'okfalse':
             return r.fulfill(status=200, content_type='application/json', body='{"ok":false,"err":"busy"}')
         if kind == 'put':
@@ -437,6 +444,8 @@ def run():
         n0 = len(M.puts)
         pg.evaluate("(m)=>{ window.__L._saveMonthlyCommentDebounced('s1', '코멘트를 고쳤어요'); }", mon)
         pg.wait_for_timeout(1800)
+        ck('월간 코멘트 다시 올림은 4초 묶음(치는 도중엔 안 나감)', len(M.puts) == n0, len(M.puts) - n0)
+        pg.wait_for_timeout(3400)
         rows = M.puts[-1]['body'].get('p_rows', []) if len(M.puts) > n0 else []
         ck('이미 올라간 학생의 월간 코멘트를 고쳐 저장 → 그 학생만 다시', len(rows) == 1 and rows[0]['rid'] == 's1' and rows[0]['body']['comment'] == '코멘트를 고쳤어요', [(x['rid'], (x.get('body') or {}).get('comment')) for x in rows])
 
@@ -485,6 +494,154 @@ def run():
         ck('app_state 등 다른 클라우드 요청은 가짜 서버가 막음(실제 서버로 0)', True, 'other=%d' % M.other)
         ctx.close()
 
+        # ── 2판(검수 고침) — 새 창 ──
+        M4 = Mock()
+        ctx, pg, info = open_app(br, port, M4)
+        QROWS = "()=>{ try { return JSON.parse(localStorage.getItem('his-jr1-q')||'[]'); } catch(e){ return []; } }"
+        # (가) 7일 넘은 밀린 줄은 버림
+        pg.evaluate("""()=>{ const old=(Date.now()-8*86400000).toString(36)+'.0.aaaaa', now=Date.now().toString(36)+'.0.bbbbb';
+          localStorage.setItem('his-jr1-q', JSON.stringify([{kind:'d',cls:'C1',cn:'가상 A반',dk:'2026-01-05',rid:'s1',nm:'김하늘',nk:'',body:{date:'2026.01.05'},_q:old},
+                                                            {kind:'d',cls:'C1',cn:'가상 A반',dk:'2026-01-06',rid:'s1',nm:'김하늘',nk:'',body:{date:'2026.01.06'},_q:now}])); }""")
+        n0 = len(M4.puts)
+        pg.evaluate("()=>window.__hisJr.put([])")
+        pg.wait_for_timeout(900)
+        sent = [x.get('dk') for pp in M4.puts[n0:] for x in pp['body'].get('p_rows', [])]
+        ck('밀린 줄: 7일 넘은 줄은 버리고 새 줄만 보냄 · 보낸 줄에 _q · _n 없음', sent == ['2026-01-06'] and qlen(pg) == 0
+           and all('_q' not in x and '_n' not in x for pp in M4.puts[n0:] for x in pp['body'].get('p_rows', [])), (sent, qlen(pg)))
+
+        # (나) 전원 결석으로 저장 → 올라감 → 출결을 고쳐 저장 → 서버에 있던 줄을 내림
+        go_bulk(pg, 'C1', td)
+        pg.evaluate("()=>{ ['s1','s2','s3'].forEach((s)=>window.__L.setBulk(s,'attendance','결석')); }")
+        pg.wait_for_timeout(400)
+        n0 = len(M4.puts)
+        save_btn(pg)
+        pg.wait_for_timeout(1800)
+        rows = [x for pp in M4.puts[n0:] for x in pp['body'].get('p_rows', [])]
+        ck('전원 결석으로 «1 저장» → 5명 «결석» 일지 올라감(그대로 둠)', sorted(x['rid'] for x in rows if not x.get('off')) == ['s1', 's2', 's3', 's4', 's5']
+           and (bar(pg) or {}).get('t') == '히즈클래스 5/5 ✓', (len(rows), bar(pg)))
+        pg.evaluate("()=>{ window.__L.setBulk('s1','attendance','출석'); window.__L.setBulk('s2','attendance','출석'); }")
+        pg.wait_for_timeout(400)
+        n0 = len(M4.puts)
+        save_btn(pg)
+        pg.wait_for_timeout(1800)
+        rows = [x for pp in M4.puts[n0:] for x in pp['body'].get('p_rows', [])]
+        ck('출석으로 고쳐 저장(확정 전) → 올라가 있던 5줄 모두 off 로 내림 · 막대 숨음', sorted(x['rid'] for x in rows if x.get('off')) == ['s1', 's2', 's3', 's4', 's5']
+           and not [x for x in rows if not x.get('off')] and not M4.rids.get('d|C1|' + dk) and bar(pg) is None, ([(x['rid'], x.get('off')) for x in rows], M4.rids.get('d|C1|' + dk), bar(pg)))
+        n0 = len(M4.puts)
+        confirm_btn(pg)
+        pg.wait_for_timeout(1800)
+        rows = [x for pp in M4.puts[n0:] for x in pp['body'].get('p_rows', [])]
+        ck('그 뒤 «2 적립 확정» → 5명 다시 올라감 · «5/5 ✓»', len([x for x in rows if not x.get('off')]) == 5 and (bar(pg) or {}).get('t') == '히즈클래스 5/5 ✓', (len(rows), bar(pg)))
+        # 다른 PC(서버만 앎)에서 올린 날을 이 PC 가 «올릴 날 아님»으로 저장 → 물어 본 뒤 내림
+        M4.rids['d|C2|' + dk] = ['s21', 's22', 's23', 's24']
+        pg.evaluate("(t)=>{ const L=window.__L; const d=JSON.parse(JSON.stringify(L.state.data)); d.records.forEach((r)=>{ if(r.classId==='C2'&&r.date===t) r.mileageConfirmed=false; }); L.setState({data:d}); }", td)
+        pg.wait_for_timeout(300)
+        go_bulk(pg, 'C2', td)
+        s0, n0 = len(M4.states), len(M4.puts)
+        save_btn(pg)
+        pg.wait_for_timeout(2200)
+        rows = [x for pp in M4.puts[n0:] for x in pp['body'].get('p_rows', [])]
+        ck('모르는 반 · 날이 «올릴 날 아님»이 되면 서버에 물어 본 뒤 내림(off 4)', len(M4.states) > s0 and sorted(x['rid'] for x in rows if x.get('off')) == ['s21', 's22', 's23', 's24'] and not M4.rids.get('d|C2|' + dk),
+           (len(M4.states) - s0, [(x['rid'], x.get('off')) for x in rows]))
+
+        # (다) 채점 창: 1문항만 넣고 멈춰도 안 올라감 → 창을 닫으면 올라감
+        pg.evaluate("()=>window.__L.setState({view:'exams', activeClassId:'C1', examStudentId:'s3', capPreviewType:null})")
+        pg.wait_for_timeout(800)
+        pg.evaluate("()=>window.__L.newExamSetAction(null, true)")
+        pg.wait_for_timeout(800)
+        pg.evaluate("()=>window.__L.setState({examGradeStudentId:'s3'})")
+        pg.wait_for_timeout(500)
+        n0 = len(M4.puts)
+        pg.evaluate("()=>window.__L.setExamAnswer(1, 3)")
+        pg.wait_for_timeout(3800)
+        made = pg.evaluate("()=>(window.__L.state.data.exams||[]).filter((e)=>e.studentId==='s3').length")
+        ck('채점 창에서 45문항 중 1문항만 넣고 3.8초 → 시험 기록은 생겼지만 올리기 0', made >= 1 and len(M4.puts) == n0 and pg.evaluate("()=>!!window.__L.state.examGradeOpen"), (made, len(M4.puts) - n0))
+        pg.evaluate("()=>window.__L.setExamAnswer(2, 4)")
+        pg.wait_for_timeout(400)
+        pg.evaluate("()=>window.__L.closeExamGrade()")
+        pg.wait_for_timeout(1500)
+        rows = [x for pp in M4.puts[n0:] for x in pp['body'].get('p_rows', [])]
+        ck('채점 창을 닫으면 한 번에 올라감(그 학생 x 한 줄)', len(M4.puts) == n0 + 1 and [x['rid'] for x in rows] == ['s3'] and rows[0].get('kind') == 'x', [(x['rid'], x.get('kind')) for x in rows])
+
+        # (라) 창을 닫을 때(pagehide): 표시된 일간 · 성적을 바로 밀린 줄에 — 다음 세션이 보냄
+        M4.mode = 'hang'
+        go_bulk(pg, 'C1', td)
+        pg.evaluate("()=>{ window.__L.setBulk('s1','comment','닫기 직전 한마디'); }")
+        pg.wait_for_timeout(300)
+        save_btn(pg)
+        pg.evaluate("()=>{ window.__L._setExNote('ex-a3', '닫기 직전 성적 한마디'); window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted:false})); }")
+        pg.wait_for_timeout(300)
+        q = pg.evaluate(QROWS)
+        qd = next((x for x in q if x.get('kind') == 'd' and x.get('rid') == 's1'), {})
+        qx = next((x for x in q if x.get('kind') == 'x' and x.get('rid') == 's1'), {})
+        ck('pagehide → 0.3초·2.5초 기다리지 않고 일간 · 성적 줄이 저장소 밀린 줄에', (qd.get('body') or {}).get('comment') == '닫기 직전 한마디' and ((qx.get('body') or {}).get('exNote') or {}).get('cardText') == '닫기 직전 성적 한마디',
+           ((qd.get('body') or {}).get('comment'), ((qx.get('body') or {}).get('exNote') or {}).get('cardText'), len(q)))
+        M4.mode = 'ok'
+        pg2 = ctx.new_page()
+        pg2.goto('http://127.0.0.1:%d/index.html' % port, wait_until='networkidle')
+        pg2.wait_for_timeout(2000)
+        n0 = len(M4.puts)
+        pg2.evaluate("()=>window.__hisJr.put([])")   # 로그인 5초 뒤 _jrBoot 와 같은 길(_jrSend(null))
+        pg2.wait_for_timeout(1500)
+        rows = [x for pp in M4.puts[n0:] for x in pp['body'].get('p_rows', [])]
+        ck('다음 세션(새 창)이 저장소의 밀린 줄을 읽어 보냄 · 비움', any(x.get('kind') == 'd' and x.get('rid') == 's1' for x in rows) and any(x.get('kind') == 'x' for x in rows)
+           and pg2.evaluate("()=>JSON.parse(localStorage.getItem('his-jr1-q')||'[]').length") == 0, [(x['kind'], x['rid']) for x in rows])
+        pg2.close()
+
+        # (마) 저장소 쓰기 실패해도 이 세션 보내기는 그대로
+        pg.evaluate("()=>{ window.__jrSet=Storage.prototype.setItem; Storage.prototype.setItem=function(k,v){ if(k==='his-jr1-q') throw new Error('QuotaExceededError (mock)'); return window.__jrSet.apply(this, arguments); }; }")
+        pg.wait_for_timeout(32000)   # (라)의 멈춘 요청이 30초 시간 제한으로 풀릴 때까지
+        n0 = len(M4.puts)
+        pg.evaluate("()=>{ window.__L.setBulk('s2','comment','저장소가 가득'); }")
+        pg.wait_for_timeout(300)
+        save_btn(pg)
+        pg.wait_for_timeout(1800)
+        rows = [x for pp in M4.puts[n0:] for x in pp['body'].get('p_rows', [])]
+        st = pg.evaluate("()=>window.__L.state.status")
+        pg.evaluate("()=>{ Storage.prototype.setItem=window.__jrSet; }")
+        ck('밀린 줄 저장소 쓰기가 실패해도 바로 올라감 · 저장 토스트 그대로 (+ 멈춘 요청은 30초 뒤 풀려 뒤를 막지 않음)', any(x['rid'] == 's2' and (x.get('body') or {}).get('comment') == '저장소가 가득' for x in rows) and st.startswith('✓ 저장 완료'), (len(rows), st))
+
+        # (바) 400 · {ok:false,err:'fail'} 줄은 한 줄씩 나눠 그 줄만 버림
+        for mode, lab in [('p400', 'HTTP 400'), ('pfail', "{ok:false, err:'fail'}")]:
+            M4.mode = mode
+            M4.poison = {'s2'}
+            n0 = len(M4.puts)
+            pg.evaluate("(m)=>{ window.__L.setBulk('s2','comment','독 줄 '+m); window.__L.setBulk('s3','comment','멀쩡한 줄 '+m); }", mode)
+            pg.wait_for_timeout(300)
+            save_btn(pg)
+            pg.wait_for_timeout(2500)
+            okrows = [x for pp in M4.puts[n0:] if not any(y.get('rid') == 's2' for y in pp['body'].get('p_rows', [])) for x in pp['body'].get('p_rows', [])]
+            ck('%s 줄: 한 줄씩 다시 보내 나머지 4줄은 올라감 · 그 줄만 버림 · 밀린 줄 0' % lab, sorted(x['rid'] for x in okrows) == ['s1', 's3', 's4', 's5'] and qlen(pg) == 0,
+               (sorted(x['rid'] for x in okrows), qlen(pg), len(M4.puts) - n0))
+        M4.mode = 'ok'
+        M4.poison = set()
+
+        # (사) 줄마다 6번 넘게 실패하면 버림 · 저장소 사본은 40줄 · 48,000자 안
+        M4.mode = '500'
+        pg.evaluate("()=>window.__hisJr.put([{kind:'d',cls:'C1',cn:'가상 A반',dk:'2026-01-07',rid:'s1',nm:'김하늘',nk:'',body:{date:'2026.01.07'}}])")
+        pg.wait_for_timeout(500)
+        tries = []
+        for _ in range(6):
+            pg.evaluate("()=>window.__hisJr.put([])")
+            pg.wait_for_timeout(500)
+            tries.append(qlen(pg))
+        ck('5xx 가 줄마다 6번 → 그 줄 버림(끝없이 남지 않음)', tries[-1] == 0 and tries[0] == 1, tries)
+        M4.mode = 'abort'
+        pg.evaluate("""()=>{ const rows=[]; for(let i=0;i<60;i++) rows.push({kind:'d',cls:'C1',cn:'가상 A반',dk:'2026-02-'+String(1+(i%28)).padStart(2,'0'),rid:'s'+(100+i),nm:'가짜'+i,nk:'',body:{date:'2026.02.01',comment:'가'.repeat(1800)}}); return window.__hisJr.put(rows); }""")
+        pg.wait_for_timeout(800)
+        sz = pg.evaluate("()=>{ const s=localStorage.getItem('his-jr1-q')||''; return [JSON.parse(s||'[]').length, s.length]; }")
+        ck('밀린 줄 저장소 사본 ≤ 40줄 · ≤ 48,000자(저장 공간 계기 1%p 안)', sz[0] <= 40 and sz[1] <= 48000 and sz[0] > 0, sz)
+        M4.mode = 'ok'
+        n0 = len(M4.puts)
+        pg.evaluate("()=>window.__hisJr.put([])")
+        pg.wait_for_timeout(1500)
+        nrow = sum(len(pp['body'].get('p_rows', [])) for pp in M4.puts[n0:])
+        ck('사본에 못 들어간 줄도 이 세션에서는 메모리로 다 나감(60줄)', nrow == 60 and qlen(pg) == 0, (nrow, qlen(pg)))
+        errs = [e for e in pg._errs]
+        cons = [c for c in pg._cons if 'Failed to load resource' not in c and 'net::ERR' not in c]
+        ck('2판 시험 동안 자바스크립트 오류 0 · 콘솔 오류 0', not errs and not cons, (errs[:2], cons[:2]))
+        ctx.close()
+
         # ── 9. 서버에 함수가 없음(404) ──
         M2 = Mock()
         M2.mode = '404'
@@ -502,6 +659,10 @@ def run():
         ck('404(PGRST202): 첫 부름 한 번 뒤로 부름 0 · 서버에 묻지도 않음', n1 == 1 and len(M2.puts) == 1 and len(M2.states) == 0, (n1, len(M2.puts), len(M2.states)))
         go_bulk(pg, 'C1', td)
         ck('404: 상태 글 없음 · 밀린 줄은 남김(다음 세션에)', bar(pg) is None and qlen(pg) >= 5, (bar(pg), qlen(pg)))
+        q0 = qlen(pg)
+        pg.evaluate("()=>window.__hisJr.put([{kind:'d',cls:'C1',cn:'가상 A반',dk:'2026-01-03',rid:'s1',nm:'김하늘',nk:'',body:{date:'2026.01.03'}}])")
+        pg.wait_for_timeout(400)
+        ck('404(gone) 동안은 새 줄을 쌓지 않음', qlen(pg) == q0 and len(M2.puts) == 1, (q0, qlen(pg), len(M2.puts)))
         cons = [c for c in pg._cons if 'Failed to load resource' not in c and 'net::ERR' not in c]
         ck('404: 자바스크립트 오류 0 · 콘솔 오류 0(망 404 한 줄 빼고)', not pg._errs and not cons, (pg._errs[:2], cons[:2]))
         mine = bar_html(pg)
