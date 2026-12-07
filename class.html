@@ -2072,6 +2072,38 @@ html.hv.stg .toc button.cur:focus-visible::before{outline:2px solid var(--focus)
 .jr-vs{margin:16px 0 0;border-bottom:1px solid var(--line)}
 .jr-vt{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (min-width:720px){.jr-vs,.jr-ttl,.jr-seg,.jr-days{max-width:680px;margin-left:auto;margin-right:auto}.jr-days{padding:0 0 2px}}
+/* JN2(12-08 · §8-JN2) 머리 «소식» 단추 · 소식함(#news) · 목록 위 «꼭 확인» 한 줄 — 새 선택자는 .nw · .ntr 로만 시작(+ .cbar .nwb 자리 하나)
+   공지가 꺼졌거나(서버 n 이 배열 아님) 미리 보기면 그리지 않음 = 지금 화면 그대로 · 색 = 크림 · 종이 · 딥그린 · 금은 1px 선만 */
+.nwb{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 8px;border:0;background:none;font-size:14px;line-height:20px;font-weight:600;color:var(--acc);white-space:nowrap}
+.nwd{position:absolute;top:9px;right:3px;width:7px;height:7px;border-radius:50%;background:currentColor}
+.cbar .nwb{position:absolute;right:calc(max(16px,env(safe-area-inset-right)) + 40px);top:4px}
+.ntr{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:16px 0 0;padding:0;border:0;border-top:1px solid var(--line);background:none;border-radius:0;color:var(--ink);text-align:left}
+.jrl + .ntr{margin:0}
+.ntr + .nans{margin-top:0}
+.ntr.solo{margin:8px 0 0;padding:0 16px;min-height:56px;background:#fff;border:1px solid var(--edge);border-radius:16px}
+.ntr-p{flex:none;font-size:13px;line-height:18px;font-weight:600;color:#0C4631;white-space:nowrap}
+.ntr-m{flex:1 1 auto;min-width:0;font-size:14px;line-height:20px;font-weight:400;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ntr-a{flex:none;margin-left:auto;padding-left:4px;font-size:20px;line-height:1;color:var(--ink2)}
+.nw{max-width:680px;margin:0 auto;padding:6px 0 0}
+.nwi{margin:10px 0 0;padding:14px 16px;background:#fff;border:1px solid var(--edge);border-radius:16px}
+.nwh{display:block;width:100%;min-height:64px;margin:0;padding:0;border:0;background:none;border-radius:0;color:var(--ink);text-align:left;font:inherit}
+.nwhr{display:flex;align-items:center;min-height:24px}
+.nwk{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;line-height:22px;font-weight:600;white-space:nowrap}
+.nwk.must{background:#0C4631;color:#FAF6EC;border:1px solid #0C4631}
+.nwk.info{background:none;color:#0C4631;border:1px solid #0C4631}
+.nwk.news{height:auto;padding:0;border-radius:0;color:var(--ink2);line-height:16px}
+.nwn{flex:none;width:7px;height:7px;margin:0 0 0 6px;border-radius:50%;background:#0C4631}
+.nwd2{flex:none;margin-left:auto;padding-left:8px;font-size:12px;line-height:16px;font-weight:600;color:var(--ink2);white-space:nowrap}
+.nwt{display:-webkit-box;margin:6px 0 0;font-size:16px;line-height:24px;font-weight:700;color:var(--ink);-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.nwp{display:block;margin:2px 0 0;font-size:14px;line-height:20px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nwx{overflow:hidden}
+.nwb2{margin:8px 0 0;font-size:15px;line-height:24px;color:var(--ink);white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.nwr{margin:12px 0 0;border-top:1px solid #C9A227}
+.nwrr{display:flex;align-items:baseline;gap:8px;padding:8px 0 0}
+.nwrk{flex:0 0 72px;min-width:0;font-size:13px;line-height:18px;font-weight:600;color:var(--ink2);overflow-wrap:anywhere}
+.nwrv{flex:1 1 auto;min-width:0;font-size:14px;line-height:20px;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.nws{margin:12px 0 0;font-size:13px;line-height:18px;font-weight:600;color:var(--ink2);overflow-wrap:anywhere}
+.nwm{display:flex;align-items:center;justify-content:center;width:100%;height:44px;margin:12px 0 0;padding:0;border:0;background:none;font-size:14px;line-height:20px;font-weight:600;color:#0C4631}
 </style>
 </head>
 <body>
@@ -2622,6 +2654,7 @@ window.__lecStart = function () {
   function alNews() { return !!(S.al && (S.al.news === true || S.al.nw === 1)); }
   function alTx(w) {
     var n = alNews(), v = n && S.lectures && S.lectures.length > 0, t;
+    if (n && nwNp() && (w === 't' || w === 'c' || w === 'o')) { t = w === 't' ? (v ? L.PUSH_TITLE_VJN : L.PUSH_TITLE_JN) : w === 'c' ? (v && L.pushCardTextVJN ? L.pushCardTextVJN(S.al.at) : L.pushCardTextJN ? L.pushCardTextJN(S.al.at) : '') : (v ? L.PUSH_ON_TOAST_VJN : L.PUSH_ON_TOAST_JN); if (t) return t; }   /* JN2: 공지 알림이 켜짐(np) = 카드 제목 · 글 · 토스트만 «… · 공지» 글(1차 2판 'st' · 'how' 단계 글은 그대로) */
     if (w === 't') t = n ? (v ? L.PUSH_TITLE_VJ : L.PUSH_TITLE_J) : L.PUSH_TITLE;
     else if (w === 'c') t = n ? (v ? L.pushCardTextVJ(S.al.at) : L.pushCardTextJ(S.al.at)) : L.pushCardText(S.al.at);
     else if (w === 'st') return n ? (v ? '새 영상 · 일지가 올라오면 바로 알려 드려요' : '새 성장일지가 올라오면 바로 알려 드려요') : '새 영상이 올라오면 바로 알려 드려요';   /* 2판: 첫 화면 알림 단계 제목 */
@@ -2845,6 +2878,7 @@ window.__lecStart = function () {
     /* JN1(12-08 · §8-JN1): 표식 id 00000000-0001-… = 일지 → 바로 받고 리포트 화면 · 00000000-… 그 밖(2차 자리) = 강의로 찾지 않음(목록) */
     for (ji = 0; ji < ids.length; ji += 1) { if (/^00000000-0001-/i.test(ids[ji])) jn = true; else if (!/^00000000-/i.test(ids[ji])) lc.push(ids[ji]); }
     if (jn) { VIA = null; FR.no = 0; feedTop(k); if (String(location.hash || '') !== '#j') goHash('#j'); return; }
+    for (ji = 0; ji < ids.length; ji += 1) { if (/^00000000-0002-/i.test(ids[ji])) { VIA = null; FR.no = 0; feedStart(k, true); if (String(location.hash || '') !== '#news') goHash('#news'); return; } }   /* JN2: 0002 = 공지 → 바로 받고 소식함(일지 표식이 같이 오면 위 줄이 이김) */
     ids = lc;
     function go() {
       if (k !== S.key) return;
@@ -3189,7 +3223,7 @@ window.__lecStart = function () {
   function home0Mark(k) {
     var o;
     if (pvAny()) return;
-    if (recMode() !== 'agree') { L.lsDel(HOME0); L.lsDel(FEED0); SNAP_LAST = ''; return; }   /* JN1: 일지 보관도 */
+    if (recMode() !== 'agree') { L.lsDel(HOME0); L.lsDel(FEED0); L.lsDel(NEWS0); SNAP_LAST = ''; return; }   /* JN2: 공지 보관도 */   /* JN1: 일지 보관도 */
     o = home0(k);
     if (!o) { L.lsSet(HOME0, { h: keyH(k), v: S.cver, a: 1, t: Date.now() }); SNAP_LAST = ''; }
     else if (!HOME_SNAP && o.d) { L.lsSet(HOME0, { h: o.h, v: o.v, a: 1, t: Date.now() }); SNAP_LAST = ''; } /* P5 끔 = 적어 둔 지난 목록 지움 */
@@ -3452,17 +3486,20 @@ window.__lecStart = function () {
   function feedOkF(f) { return !!(f && typeof f === 'object' && f.j && typeof f.j === 'object' && !isArr(f.j) && isArr(f.dd) && isArr(f.mm) && isArr(f.c)); }
   function feedLoad(k) {
     var o, n = Date.now();
+    nwReset();   /* JN2: 공지 메모리도 이 열쇠로 새로(보관이 맞으면 아래 nwLoad 가 채움) */
     if (pvAny() || !k) return null;
     o = L.lsGet(FEED0, null);
     if (!o) return null;
     if (typeof o !== 'object' || o.z !== 1 || o.h !== keyH(k) || !(o.t > 0 && n - o.t < HOME0_DD * 86400000 && o.t - n < 86400000) || !feedOkF(o.f)) { L.lsDel(FEED0); return null; }
+    nwLoad(k);   /* JN2: 공지 보관(lec-news0 · 따로 둠) */
     return o.f;
   }
-  function feedDrop() { S.feed = null; S.jr = null; FD.k = ''; FD.at = 0; FD.fly = ''; FD.dirty = false; FD.ask = false; FD.pk = {}; FD.pw = ''; FD.bad = {}; FD.top = 0; L.lsDel(FEED0); }
+  function feedDrop() { S.feed = null; S.jr = null; FD.k = ''; FD.at = 0; FD.fly = ''; FD.dirty = false; FD.ask = false; FD.pk = {}; FD.pw = ''; FD.bad = {}; FD.top = 0; L.lsDel(FEED0); nwDrop(); }   /* JN2: 공지 보관 · 메모리도 */
   /* 보관: 동의함 · 집 정보를 받은 뒤만(먼저 오면 집 정보 뒤에) · 60KB 넘으면 늦은 날 body 부터 뺌
      2판: 빼는 것은 보관할 사본에서만(메모리 S.feed 의 body 는 그대로 · 같은 실행의 목록 · 리포트가 지난 일지로 넘어가지 않게) */
   function feedSave(k) {
     var f = S.feed, o, s, i, x, ks;
+    nwSave(k);   /* JN2: 공지 보관(lec-news0 · 같은 조건 · lec-feed0 은 그대로) */
     if (pvAny() || !k || k !== S.key || !f) return;
     if (!S.home) { FD.dirty = true; return; }
     FD.dirty = false;
@@ -3501,6 +3538,7 @@ window.__lecStart = function () {
     for (i = 0; i < f.mm.length; i += 1) { if (isArr(f.mm[i]) && String(f.mm[i][0]) > m0) m0 = String(f.mm[i][0]); }
     for (i = 0; i < f.mm.length; i += 1) { if (isArr(f.mm[i]) && String(f.mm[i][0]) === m0) keep['m|' + f.mm[i][1] + '|' + f.mm[i][0]] = 1; }
     keep.x = 1;
+    nwMerge(r);   /* JN2: 공지 칸(n · nid · un · np) = NW 에 따로(lec-feed0 · 리포트 지문은 그대로) */
     ks = Object.keys(o);
     for (i = 0; i < ks.length; i += 1) { if (!keep[ks[i]] && o[ks[i]].body) { x = {}; for (ky in o[ks[i]]) { if (ky !== 'body' && Object.prototype.hasOwnProperty.call(o[ks[i]], ky)) x[ky] = o[ks[i]][ky]; } o[ks[i]] = x; } }
     S.feed = f;
@@ -3515,7 +3553,7 @@ window.__lecStart = function () {
       if (!isFinite(tn) || (aft && tn === L.ts(aft))) return false;
     }
     if (r.ok === true) { feedMerge(r); feedSave(k); return true; }
-    if (r.err === 'key') { var had = !!S.feed; S.feed = null; L.lsDel(FEED0); return had; }
+    if (r.err === 'key') { var had = !!S.feed; S.feed = null; L.lsDel(FEED0); nwDrop(); return had; }   /* JN2: 공지 보관도 */
     return false;   /* old · net = 지난 보관 그대로 */
   }
   function feedUp(x) { var t = x ? L.ts(x.up) : NaN; return isFinite(t) ? t : 0; }
@@ -3562,7 +3600,7 @@ window.__lecStart = function () {
   /* 목록 지문(이것이 바뀔 때만 늦은 답이 목록을 다시 그림) = 가장 최근 일지의 열쇠 + up · 띠 첫 사건 · 사건 수 · 반 이름 붙임 */
   function feedSig() {
     var x = jrLatest(), v = ntsVis();
-    return (x ? feedKey(x) + '@' + String(x.up || '') : '') + '|' + (v.length ? v[0].k + '|' + v[0].dk + '|' + (v[0].to || '') : '') + '|' + v.length + '|' + (jrMany() ? 1 : 0);
+    return (x ? feedKey(x) + '@' + String(x.up || '') : '') + '|' + (v.length ? v[0].k + '|' + v[0].dk + '|' + (v[0].to || '') : '') + '|' + v.length + '|' + (jrMany() ? 1 : 0) + nwSig();   /* JN2: 머리 점 · 한 줄 */
   }
   /* 리포트 화면 지문 = 보관 통째(2판: 받은 때 now 는 뺌 — 내용이 그대로인 답에 다시 그리지 않게) */
   function jrSig() { var f = S.feed; try { return f ? JSON.stringify([f.j, f.dd, f.mm, f.x, f.c]) : 'null'; } catch (e) { return String(Math.random()); } }
@@ -3578,17 +3616,19 @@ window.__lecStart = function () {
     if (sd) sd.n += 1;
     aft = S.feed && S.feed.now ? S.feed.now : undefined;
     L.feedMe(k, aft).then(function (r) {
-      var late = sd ? !!sd.home && !sd.cb : true;   /* 목록을 이미 그림(0.6초 넘김 · 조용한 다시 받기 · 알림) */
+      var late = sd ? !!sd.home && !sd.cb : true, nwr;   /* 목록을 이미 그림(0.6초 넘김 · 조용한 다시 받기 · 알림) */
       if (FD.fly === k) FD.fly = '';
       if (k === S.key) feedTake(r, k, aft);
       if (sd) sd.one();
       if (k !== S.key) return;
+      nwr = nwAfter(k);   /* JN2: 빠진 공지 본문 메우기(세션 한 번) · 소식함이 열려 있으면 다시 그림 → 참(1차 알림 표시는 아래에서 그대로 정리) */
       if (S.view === 'jr') {
         if (FD.top) { FD.top = 0; S.jr = jrTop() || S.jr; showJr(); return; }   /* 2판: 알림으로 들어옴 = 답이 오면 가장 새 일지로 다시 그림 */
         if (jrSig() !== r0) showJr();
         return;
       }
       if (FD.top) FD.top = 1;   /* 리포트 화면이 아직 안 열림 = 열릴 때 맨 위를 고름 */
+      if (nwr) return;   /* JN2 */
       if (late && feedSig() !== s0) quietList();
     }, function () {
       if (FD.fly === k) FD.fly = '';
@@ -3853,7 +3893,17 @@ window.__lecStart = function () {
     if (/^v=00000000-/i.test(hs)) {
       VIA = null;
       if (/^v=00000000-0001-/i.test(hs)) { feedTop(S.key); FD.nx = Date.now(); location.replace('#j'); return; }   /* 바꿔치기(기록이 늘지 않음 · 뒤로 = 목록) → hashchange 가 리포트 화면을 그림(S.nav 는 그대로) */
+      if (/^v=00000000-0002-/i.test(hs)) { feedStart(S.key, true); FD.nx = Date.now(); location.replace('#news'); return; }   /* JN2: 0002 = 공지 → 바로 받고 소식함(0001 과 같은 꼴) */
       clearHash(); teardown(); showList(); return;
+    }
+    if (hs === 'news') {   /* JN2 소식함(탭 아님 · «‹ 목록») · 공지가 꺼졌으면(서버 n 이 배열 아님) 목록 · 받는 중이면 머리만 그리고 답을 기다림 */
+      if (!nwOn()) {
+        if (FD.fly === S.key && !pvAny()) { if (S.view !== 'news') teardown(); nwWait(); return; }
+        clearHash(); teardown(); showList(); return;
+      }
+      if (S.view !== 'news') teardown();
+      showNews();
+      return;
     }
     if (hs === 'j') {   /* JN1 리포트 화면 */
       if (S.view !== 'jr') { FD.ask = false; teardown(); }
@@ -4384,6 +4434,227 @@ window.__lecStart = function () {
     for (i = 0; i < a.length; i += 1) a[i].setAttribute('aria-pressed', a[i].getAttribute(sg ? 'data-k' : 'data-dk') === (sg ? kind : dk) ? 'true' : 'false');
     jrFetch(kind, dk, rs.miss);
   }
+  /* ------------------------------------------------------------ JN2(12-08 · §8-JN2) 학원 공지 · 소식함(#news · S.view 'news' · 탭 아님 · «‹ 목록»)
+     받기 = 1차 lec_feed_me 한 번에 같이(부름 +0) · 서버 n 이 배열일 때만 켜짐(null · 칸 없음 = 꺼짐 · 옛 서버 = 지금 화면 그대로)
+     NW = {non 켜짐, n 본문(nid 차례), nid id 차례, rd 가정이 열어 봤나(must 만 뜻 있음), un 안 읽은 꼭 확인(14일 안), np 공지 알림 켜짐, seen 이 폰이 마지막으로 소식함을 그린 때}
+     보관 lec-news0 = {h 열쇠 지문(lec-feed0 과 같은 식), z 1, n, nid, un, np, non, seen} · lec-feed0 은 0 바뀜 · 동의함일 때만 · 40,000자 넘으면 오래된 것부터 뺌(안 읽은 꼭 확인은 남김)
+     «열어 봄» = 꼭 확인 본문이 그려진 때 lec_feed_seen 한 번(서버는 되풀이 안전) · 선생님 글은 모두 esc · 주소를 링크로 바꾸지 않음 */
+  var NEWS0 = 'lec-news0', NEWS_MAX = 40000, NW_14 = 14 * 86400000, NW_KL = { must: '꼭 확인', info: '안내', news: '소식' };
+  var NW = { non: 0, n: [], nid: [], rd: {}, un: 0, np: 0, seen: 0, seen0: 0, nre: false, miss: false, open: {}, more: false, wait: false, sent: {}, ids: {}, scr: '', nn: 0, n0t: 0 }, NW_OFF = 5 * 60000;
+  function nwReset() { NW.nn = 0; NW.n0t = 0; NW.non = 0; NW.n = []; NW.nid = []; NW.rd = {}; NW.un = 0; NW.np = 0; NW.seen = 0; NW.seen0 = 0; NW.nre = false; NW.miss = false; NW.open = {}; NW.more = false; NW.wait = false; NW.sent = {}; NW.ids = {}; NW.scr = ''; }
+  function nwDrop() { nwReset(); L.lsDel(NEWS0); }
+  function nwOn() { return !!S.feed && NW.non === 1 && !pvAny(); }
+  function nwNp() { return nwOn() && NW.np === 1; }
+  function nwMs(v) { var t = L.ts(v); return isFinite(t) ? t : NaN; }
+  /* 서버 한 줄 → 쓸 꼴(틀리면 null) */
+  function nwOk(x) {
+    var r = [], i, q;
+    if (!x || typeof x !== 'object' || typeof x.id !== 'string' || !x.id || x.id.length > 64 || !NW_KL[x.k] || typeof x.t !== 'string' || !x.t || !isFinite(nwMs(x.at))) return null;
+    if (isArr(x.r)) { for (i = 0; i < x.r.length && r.length < 3; i += 1) { q = x.r[i]; if (isArr(q) && q.length === 2 && (typeof q[0] === 'string' || typeof q[0] === 'number') && (typeof q[1] === 'string' || typeof q[1] === 'number') && String(q[1])) r.push([String(q[0]).slice(0, 24), String(q[1]).slice(0, 120)]); } }
+    return { id: x.id, k: x.k, t: x.t.slice(0, 120), b: typeof x.b === 'string' ? x.b.slice(0, 2000) : '', r: r, by: typeof x.by === 'string' ? x.by.slice(0, 60) : '',
+      at: String(x.at), up: isFinite(nwMs(x.up)) ? String(x.up) : String(x.at), ed: x.ed === 1 || x.ed === true ? 1 : 0 };
+  }
+  /* nid 를 차례 · 읽음 표로 · 본문을 그 차례로 줄 세움(nid 에 없는 것은 버림 · 본문이 없는 id 가 있으면 miss) */
+  function nwSet(n, nid) {
+    var m = {}, ids = [], rd = {}, o = [], i, x;
+    for (i = 0; i < n.length; i += 1) { if (n[i]) m['i' + n[i].id] = n[i]; }
+    for (i = 0; isArr(nid) && i < nid.length && ids.length < 30; i += 1) {
+      x = nid[i];
+      if (!isArr(x) || typeof x[0] !== 'string' || !x[0] || x[0].length > 64 || rd.hasOwnProperty('i' + x[0])) continue;
+      ids.push(x[0]); rd['i' + x[0]] = x[1] === 1 || x[1] === true ? 1 : 0;
+    }
+    NW.miss = false;
+    for (i = 0; i < ids.length; i += 1) { if (m['i' + ids[i]]) o.push(m['i' + ids[i]]); else NW.miss = true; }
+    NW.n = o; NW.nid = ids; NW.rd = rd;
+  }
+  /* feedMerge 가 부름(ok 답만) · n 이 배열이 아니면 꺼짐 = 메모리도 비움 */
+  /* n:null 은 «꺼짐»과 «서버 공지 쪽 속 오류»가 같은 꼴(SQL 이 가를 칸을 안 줌) → 켜져 있던 폰은 null 한 번엔 그대로 두고(가진 공지 · 단추 · 점 0 바뀜)
+     null 이 두 번 잇달아 오고 첫 null 뒤 5분이 지났을 때만 꺼짐으로 봄(가운데 배열 답이 오면 셈을 처음으로) */
+  function nwMerge(r) {
+    var a = [], i, x;
+    if (!isArr(r.n)) {
+      if (NW.non === 1 && !(NW.nn >= 1 && Date.now() - NW.n0t >= NW_OFF)) { if (!NW.nn) NW.n0t = Date.now(); NW.nn = 1; return; }
+      NW.non = 0; NW.n = []; NW.nid = []; NW.rd = {}; NW.un = 0; NW.miss = false; NW.np = 0; NW.nn = 0; NW.n0t = 0; return;
+    }
+    NW.nn = 0; NW.n0t = 0;
+    NW.np = r.np ? 1 : 0;
+    for (i = 0; i < NW.n.length; i += 1) a.push(NW.n[i]);
+    for (i = 0; i < r.n.length; i += 1) { x = nwOk(r.n[i]); if (x) a.push(x); }   /* 같은 id = 뒤(새 것)가 이김 */
+    nwSet(a, r.nid);
+    NW.non = 1;
+    NW.un = r.un > 0 ? r.un | 0 : 0;
+  }
+  function nwUnread(x) { return x.k === 'must' && !NW.rd['i' + x.id] && nwMs(x.at) > L.now() - NW_14; }
+  function nwNew(x, seen) { return x.k === 'must' ? nwUnread(x) : nwMs(x.at) > Math.max(seen || 0, L.now() - NW_14); }
+  function nwUnCount() { var c = 0, i; for (i = 0; i < NW.n.length; i += 1) { if (nwUnread(NW.n[i])) c += 1; } return c; }
+  function nwHasNew() {
+    var i;
+    if (!nwOn()) return false;
+    if (NW.un > 0) return true;
+    for (i = 0; i < NW.n.length; i += 1) { if (NW.n[i].k !== 'must' && nwNew(NW.n[i], NW.seen)) return true; }
+    return false;
+  }
+  function nwUnList() { var o = [], i; for (i = 0; i < NW.n.length; i += 1) { if (nwUnread(NW.n[i])) o.push(NW.n[i]); } return o; }
+  /* 목록 지문에 덧붙임(늦은 답이 머리 점 · 한 줄을 다시 그리게) */
+  function nwSig() { var u = nwOn() ? nwUnList() : []; return '|' + (nwOn() ? 1 : 0) + '.' + NW.un + '.' + (nwHasNew() ? 1 : 0) + '.' + (u.length ? u[0].id + '@' + u[0].up + '.' + u.length : ''); }
+  function nwLoad(k) {
+    var o = L.lsGet(NEWS0, null), a = [], i, x;
+    if (!o) return;
+    if (typeof o !== 'object' || o.z !== 1 || o.h !== keyH(k)) { L.lsDel(NEWS0); return; }
+    NW.seen = o.seen > 0 ? +o.seen : 0;
+    if (o.non !== 1 || !isArr(o.n)) return;
+    for (i = 0; i < o.n.length; i += 1) { x = nwOk(o.n[i]); if (x) a.push(x); }
+    nwSet(a, o.nid);
+    NW.non = 1; NW.un = o.un > 0 ? o.un | 0 : 0; NW.np = o.np ? 1 : 0;
+    NW.nn = o.nn === 1 ? 1 : 0; NW.n0t = NW.nn && o.n0t > 0 ? +o.n0t : 0;
+  }
+  /* 보관: feedSave 와 같은 조건(동의함 · 집 정보를 받은 뒤 · 먼저 오면 feedSave 가 집 정보 뒤에 다시 부름) */
+  function nwSave(k) {
+    var o, s, i, nid = [], cut;
+    if (pvAny() || !k || k !== S.key || !S.feed || !S.home) return;
+    if (recMode() !== 'agree' || NW.non !== 1) { L.lsDel(NEWS0); return; }   /* 꺼짐 = 보관도 비움 */
+    for (i = 0; i < NW.nid.length; i += 1) nid.push([NW.nid[i], NW.rd['i' + NW.nid[i]] ? 1 : 0]);
+    o = { h: keyH(k), z: 1, n: NW.n.slice(0), nid: nid, un: NW.un, np: NW.np, non: NW.non, seen: NW.seen, nn: NW.nn, n0t: NW.n0t };
+    try { s = JSON.stringify(o); } catch (e) { return; }
+    while (s.length > NEWS_MAX) {
+      cut = -1;
+      for (i = o.n.length - 1; i >= 0 && cut < 0; i -= 1) { if (!nwUnread(o.n[i])) cut = i; }
+      if (cut < 0) break;
+      o.n.splice(cut, 1);
+      try { s = JSON.stringify(o); } catch (e2) { return; }
+    }
+    L.lsSet(NEWS0, o);
+  }
+  /* 머리 «소식» 단추(목록 머리 · 목록 위 작은 막대) · 공지가 꺼졌으면 '' */
+  function nwbHTML() {
+    if (!nwOn()) return '';
+    return nwHasNew() ? '<button class="nwb" type="button" data-act="news" aria-label="소식 · 새 글 있음">소식<i class="nwd" aria-hidden="true"></i></button>'
+      : '<button class="nwb" type="button" data-act="news" aria-label="소식">소식</button>';
+  }
+  /* 목록 위 «꼭 확인» 한 줄(안 읽은 꼭 확인이 있을 때만) · solo = 영상 없는 반(혼자 선 한 줄) */
+  function ntrHTML(solo) {
+    var u, c;
+    if (!nwOn() || NW.un <= 0) return '';
+    u = nwUnList();
+    if (!u.length) return '';
+    c = Math.max(u.length, NW.un);
+    return '<button class="ntr' + (solo ? ' solo' : '') + '" type="button" data-act="news" data-top="ntr"><span class="ntr-p">꼭 확인</span><span class="ntr-m">' +
+      esc(u[0].t + (c > 1 ? ' 외 ' + (c - 1) : '')) + '</span><span class="ntr-a" aria-hidden="true">›</span></button>';
+  }
+  /* 날짜 «12.8(화)» · 올해가 아니면 «2025.12.8» */
+  function nwDate(at) {
+    var d = L.isoDay(at), p;
+    if (!d) return '';
+    if (d.slice(0, 4) === L.isoDay().slice(0, 4)) return L.fmtDay(d);
+    p = d.split('-');
+    return p[0] + '.' + (+p[1]) + '.' + (+p[2]);
+  }
+  function nwFind(id) { var i; for (i = 0; i < NW.n.length; i += 1) { if (NW.n[i].id === id) return NW.n[i]; } return null; }
+  function nwBodyHTML(x) {
+    var h = x.b ? '<p class="nwb2">' + esc(x.b) + '</p>' : '', i;
+    if (x.r.length) {
+      h += '<div class="nwr">';
+      for (i = 0; i < x.r.length; i += 1) h += '<div class="nwrr"><span class="nwrk">' + esc(x.r[i][0]) + '</span><span class="nwrv">' + esc(x.r[i][1]) + '</span></div>';
+      h += '</div>';
+    }
+    return h + '<p class="nws">— ' + esc(x.by || '히즈어학원') + (x.ed ? ' · 고침' : '') + '</p>';
+  }
+  function nwiHTML(x) {
+    var op = !!NW.open['i' + x.id], b1 = '', ls, i, h;
+    h = '<div class="nwi" data-nid="' + esc(x.id) + '"><button class="nwh" type="button" data-act="nwx" data-nid="' + esc(x.id) + '" aria-expanded="' + (op ? 'true' : 'false') + '">' +
+      '<span class="nwhr"><span class="nwk ' + x.k + '">' + NW_KL[x.k] + '</span>' + (nwNew(x, NW.seen0) ? '<i class="nwn" aria-hidden="true"></i><span class="sr"> · 새 글</span>' : '') +
+      '<span class="nwd2">' + esc(nwDate(x.at)) + '</span></span><span class="nwt">' + esc(x.t) + '</span>';
+    if (!op && x.b) {
+      ls = x.b.split(/\r?\n/);
+      for (i = 0; i < ls.length && !b1; i += 1) b1 = ls[i].replace(/^\s+|\s+$/g, '');
+      if (b1) h += '<span class="nwp">' + esc(b1) + '</span>';
+    }
+    h += '</button>';
+    if (op) h += '<div class="nwx">' + nwBodyHTML(x) + '</div>';
+    return h + '</div>';
+  }
+  /* 3차(블로그 카드) 자리 · 2차는 빈 글 */
+  function blogHTML() { return ''; }
+  /* 소식함 지문(열려 있는 동안 새 답이 오면 이것이 바뀔 때만 다시 그림) */
+  function nwScr() { var o = [], i; for (i = 0; i < NW.n.length; i += 1) o.push(NW.n[i].id + '@' + NW.n[i].up + '.' + (NW.rd['i' + NW.n[i].id] ? 1 : 0)); return NW.nid.join(',') + '|' + o.join(','); }
+  function nwHead() { return '<div class="wrap"><div class="top"><button class="backb" type="button" data-act="list"><span class="ar" aria-hidden="true">‹</span>목록</button><span class="sp"></span></div><h1 class="jr-ttl">소식</h1>'; }
+  /* 알림 · 주소로 들어왔는데 아직 받는 중(보관 없음) = 머리만 · 답이 오면 nwAfter 가 그림 */
+  function nwWait() { hvSync(); if (S.view !== 'news') kpGo(0); S.view = 'news'; NW.wait = true; app.innerHTML = nwHead() + '</div>'; }
+  function showNews() {
+    var first = S.view !== 'news' || NW.wait, a = NW.n, h = nwHead(), lim, i, x;
+    hvSync();
+    if (S.view !== 'news') kpGo(0);
+    S.view = 'news';
+    NW.wait = false;
+    if (first) {   /* 들어온 때: 옛 seen 으로 «새 글»을 정하고 · 안 읽은 꼭 확인은 모두 펼침(없으면 새 글 가운데 맨 위 하나) */
+      NW.seen0 = NW.seen || 0; NW.open = {}; NW.more = false; NW.ids = {};
+      for (i = 0; i < a.length; i += 1) { if (nwUnread(a[i])) NW.open['i' + a[i].id] = 1; }
+      for (i = 0; i < a.length && !nwUnCount(); i += 1) { if (nwNew(a[i], NW.seen0)) { NW.open['i' + a[i].id] = 1; break; } }
+    } else {   /* 보는 중 새로 온 안 읽은 꼭 확인 = 펼침 */
+      for (i = 0; i < a.length; i += 1) { if (!NW.ids['i' + a[i].id] && nwUnread(a[i])) NW.open['i' + a[i].id] = 1; }
+    }
+    if (!a.length) h += '<p class="jr-msg">아직 도착한 소식이 없어요.</p>';
+    else {
+      lim = NW.more ? a.length : Math.min(5, a.length);   /* 처음 다섯 장(여섯째 뒤의 안 읽은 꼭 확인은 «더 보기»로 그려질 때 열어 봄) */
+      h += '<div class="nw">';
+      for (i = 0; i < lim; i += 1) { x = a[i]; h += nwiHTML(x); NW.ids['i' + x.id] = 1; }
+      if (lim < a.length) h += '<button class="nwm" type="button" data-act="nwmore">지난 공지 더 보기</button>';
+      h += '</div>';
+    }
+    app.innerHTML = h + blogHTML() + '</div>';
+    NW.scr = nwScr();
+    NW.seen = L.now();
+    nwSave(S.key);
+    nwSeenSend();
+  }
+  /* 한 장 펼침 · 접음(그 장만 다시 그림 · 펼침 240ms · 움직임 줄임이면 0) · 손으로 펼친 안 읽은 꼭 확인 = 그때 열어 봄 */
+  function nwToggle(id) {
+    var x = nwFind(id), op, a, i, c = null, t, nc, bx, f;
+    if (!x || S.view !== 'news') return;
+    op = !NW.open['i' + id];
+    if (op) NW.open['i' + id] = 1; else delete NW.open['i' + id];
+    a = app.querySelectorAll('.nwi');
+    for (i = 0; i < a.length && !c; i += 1) { if (a[i].getAttribute('data-nid') === id) c = a[i]; }
+    if (!c) { showNews(); return; }
+    f = document.activeElement && c.contains(document.activeElement);
+    t = document.createElement('div'); t.innerHTML = nwiHTML(x); nc = t.firstChild;
+    c.parentNode.replaceChild(nc, c);
+    if (f) { try { nc.querySelector('.nwh').focus(); } catch (e) { /* 없음 */ } }
+    bx = op ? nc.querySelector('.nwx') : null;
+    if (bx) anim(bx, [{ height: '0px', opacity: 0 }, { height: bx.scrollHeight + 'px', opacity: 1 }], { duration: 240, easing: E_OUT });
+    NW.scr = nwScr();
+    if (op) nwSeenSend();
+  }
+  /* 펼쳐 그려진 안 읽은 꼭 확인 = lec_feed_seen 한 번 · ok = 읽음 1 · un 다시 셈 · 보관(화면은 그대로) · 실패 = 그대로(다음에 열 때 다시) */
+  function nwSeenSend() {
+    var k = S.key, ids = [], i, x, s0;
+    if (pvAny() || !k || !nwOn() || typeof L.feedSeen !== 'function') return;
+    for (i = 0; i < NW.n.length && ids.length < 30; i += 1) {
+      x = NW.n[i];
+      if (x.k === 'must' && NW.open['i' + x.id] && NW.ids['i' + x.id] && !NW.rd['i' + x.id] && !NW.sent['i' + x.id]) ids.push(x.id);
+    }
+    if (!ids.length) return;
+    for (i = 0; i < ids.length; i += 1) NW.sent['i' + ids[i]] = 1;
+    L.feedSeen(k, ids).then(function (r) {
+      var j;
+      if (k !== S.key) return;
+      if (!(r && r.ok === true)) { for (j = 0; j < ids.length; j += 1) delete NW.sent['i' + ids[j]]; return; }
+      s0 = nwSig();
+      for (j = 0; j < ids.length; j += 1) { if (NW.rd.hasOwnProperty('i' + ids[j])) NW.rd['i' + ids[j]] = 1; }
+      NW.un = nwUnCount();
+      nwSave(k);
+      if (S.view === 'news') NW.scr = nwScr();
+      else if (S.view === 'list' && nwSig() !== s0) quietList();   /* 목록으로 먼저 돌아왔으면 점 · 한 줄을 거둠 */
+    }, function () { var j; for (j = 0; j < ids.length; j += 1) delete NW.sent['i' + ids[j]]; });
+  }
+  /* 답을 받은 뒤(feedStart): 본문이 빠진 id = 이 세션에 한 번만 p_after 없이 다시 받음 · 소식함이 열려 있으면 다시 그림 → 참(목록 다시 그리기는 건너뜀) */
+  function nwAfter(k) {
+    if (NW.miss && !NW.nre && nwOn()) { NW.nre = true; if (S.feed) S.feed.now = ''; feedStart(k, true); }
+    if (S.view !== 'news') return false;
+    if (!nwOn()) { if (!(NW.wait && FD.fly === k)) goList(); return true; }
+    if (NW.wait || nwScr() !== NW.scr) showNews();
+    return true;
+  }
   function showList() {
     if (S.view === 'snap' && !SNAPPING && snapBusy()) { snapLater(); return; }   /* Z1: 누르는 중 · 막 뗌 = 진짜 목록으로 바꾸기를 미룸 */
     var snapOn = S.view === 'snap' && !SNAPPING; /* P5: 지난 목록이 떠 있음 = 이번 그림은 바뀐 곳만 고침 */
@@ -4396,6 +4667,7 @@ window.__lecStart = function () {
     var hv = hvOn(), hi = S.hi && hv && rec && !SNAPPING && !pvAny() ? hiHTML() : '';   /* cdl-15 첫날 인사(머리 바로 아래) */
     if (hi) S.hi = 2;
     var h = cbarHTML() + '<div class="wrap' + (hv ? ' hl' : '') + '">' + topHTML() + ntsHTML() + hi + alHowTopHTML(); /* 설치 흐름(11-18): 알림 막은 학생 = 맨 위 카드 · JN1 띠(머리 바로 아래 · 없으면 '') */
+    if (!hv) h += ntrHTML(true);   /* JN2: 영상 없는 반 = 띠 아래 · 일지 위 «꼭 확인» 한 줄(없으면 '') */
     if (!hv) h += jrcHTML();   /* JN1: 영상 없는 반 = 가장 최근 일지 한 장(없으면 '') */
     var am = attMap(), ab = absList(arr, am, today), i;
     /* 2차(11-18): 큰 카드 하나 = 결석한 날 수업 › (없으면) 이어서 보기 › (없으면) 없음 · 그 아래 «새 답변» 줄 · 그 아래 학교 시험 링 카드
@@ -4438,6 +4710,7 @@ window.__lecStart = function () {
     if (ex) h += examCardHTML(ex, rec, nextInRange(ex, rec, top));
     h += heroH;
     if (hv) h += jrlHTML();   /* JN1: 영상 있는 반 = «오늘» 카드 바로 아래 일지 한 줄(없으면 '') */
+    if (hv) h += ntrHTML(false);   /* JN2: 그 바로 아래(일지 한 줄이 없으면 그 자리) «꼭 확인» 한 줄(없으면 '') */
     if (hv && rec && !abH && !heroH) h += allDoneHTML(arr);   /* cdl-15 다 본 날 = 큰 카드 자리에 글 두 줄 */
     h += ans;
     if (hv) h += '</div>';
@@ -4557,12 +4830,12 @@ window.__lecStart = function () {
   }
   function topHTML(cls) {
     if (cls === 'pch') return '<div class="top pch"><span class="wmt" role="img" aria-label="히즈클래스">' + WM_SVG + '</span><span class="sp"></span>' + avHTML(true) + '</div>';
-    return '<div class="top lth"><h1 class="lt wmt"><span class="sr">히즈클래스</span>' + WM_SVG + '</h1><span class="sp"></span>' + avHTML(false) + '</div>';
+    return '<div class="top lth"><h1 class="lt wmt"><span class="sr">히즈클래스</span>' + WM_SVG + '</h1><span class="sp"></span>' + nwbHTML() + avHTML(false) + '</div>';   /* JN2: «소식» 단추(공지가 꺼졌으면 '') */
   }
   /* 이름 단추 없는 머리(불러오는 동안 · 첫 로그인 알림 단계) = 홈과 같은 자리 · 같은 «HIS CLASS» */
   function wmTopHTML() { return '<div class="top lth"><span class="lt wmt" role="img" aria-label="히즈클래스">' + WM_SVG + '</span></div>'; }
   /* 큰 이름이 위로 지나가면 작은 막대(목록만 · .wrap 밖) */
-  function cbarHTML() { return '<div class="cbar" id="cbar">' + WM_SVG + avHTML(true) + '</div>'; }
+  function cbarHTML() { return '<div class="cbar" id="cbar">' + WM_SVG + nwbHTML() + avHTML(true) + '</div>'; }   /* JN2: «소식» 단추(공지가 꺼졌으면 '') */
   function cbarSync() {
     var c = $('cbar'), t = c ? app.querySelector('.lth') : null, on;
     if (!c) return;
@@ -9878,6 +10151,9 @@ window.__lecStart = function () {
     else if (act === 'jr') { var jx = jrLatest(); FD.top = 0; S.jr = jx ? { kind: jx.kind, dk: jx.kind === 'x' ? '' : jx.dk } : null; goHash('#j'); }   /* JN1 일지 한 장 · 한 줄 = 리포트 화면(그 일지) */
     else if (act === 'jrk') { jrGo(attr(el, 'data-k'), null); }   /* JN1 가름 */
     else if (act === 'jrd') { jrGo(S.jr ? S.jr.kind : 'd', attr(el, 'data-dk')); }   /* JN1 날 알약 */
+    else if (act === 'news') { if (nwOn()) goHash('#news'); }   /* JN2 머리 «소식» 단추 · 목록 위 «꼭 확인» 한 줄 */
+    else if (act === 'nwx') { nwToggle(attr(el, 'data-nid')); }   /* JN2 공지 한 장 펼침 · 접음 */
+    else if (act === 'nwmore') { NW.more = true; showNews(); }   /* JN2 지난 공지 더 보기 */
     else if (act === 'absmore') { jumpAbs(); }
     else if (act === 'endnext') { endGo(); }   /* S4 영상 끝 다음 한 걸음 */
     else if (act === 'g3gap') { if (T && T.P && !T.err) { T.pendSeekL = null; seekL(+attr(el, 'data-t') || 0); } }   /* cdl-9 덜 본 곳으로 옮겨 재생(재생되면 끝 장면은 닫힘) */
@@ -10094,7 +10370,7 @@ window.__lecStart = function () {
   /* F2(11-21): 이름 판 «#me» · 세트 «#s=» 기록을 먼저 가름(나머지는 예전 그대로 = 판 닫고 길 찾기) */
   window.addEventListener('hashchange', function () {
     var h = String(location.hash || ''), t;
-    if (FD.nx) { t = FD.nx; FD.nx = 0; if (h === '#j' && Date.now() - t < 3000) { pwaClose(false); route(); return; } }   /* JN1: 알림 표식(#v=00000000-0001-…)을 #j 로 바꿔치기 한 것 = 기록이 늘지 않았으므로 «뒤로» 갈래(S.nav)를 켜지 않음 */
+    if (FD.nx) { t = FD.nx; FD.nx = 0; if ((h === '#j' || h === '#news') && Date.now() - t < 3000) { pwaClose(false); route(); return; } }   /* JN2: #news 도 같은 길   /* JN1: 알림 표식(#v=00000000-0001-…)을 #j 로 바꿔치기 한 것 = 기록이 늘지 않았으므로 «뒤로» 갈래(S.nav)를 켜지 않음 */
     if (pwa.pop) { t = pwa.pop; pwa.pop = 0; if (h !== '#me' && Date.now() - t < 3000) return; }   /* 판을 닫으며 걷은 «#me» = 보던 화면 그대로 */
     if (h === '#me' && pwa.el && pwa.hm) return;   /* 이름 판을 열며 쌓음 */
     if (pwa.el && pwa.hm) { t = pwa.hb; pwaClose(false, true); if (h === t) return; }   /* 기기 «뒤로» = 이름 판만 닫음 */

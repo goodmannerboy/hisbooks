@@ -3956,3 +3956,59 @@
   Lec.feedMe = feedMe;
   Lec.feedReset = feedReset;
 })(window);
+
+/* ======================================================= JN2 (12-08 · §8-JN2) 학원 공지 · 소식함 — 학생 앱이 더 부르는 단 하나 lec_feed_seen
+   - feedSeen(key, ids) → 서버 답 그대로({ok:true, n} · {ok:false, err:'key'}) · 거절하지 않음 · 서버에 함수 없음 = {ok:false, err:'old'}(이 쪽이 열려 있는 동안 다시 안 부름) · 그 밖 = {ok:false, err:'net'}
+   - ids 는 앞 30개 · uuid 꼴만 보냄 · 공지 본문 · 목록은 lec_feed_me 답(n · nid · un · np)이 실어 옴(Lec.feedMe 0 바뀜)
+   - 알림 카드 글: 공지 알림이 켜짐(np)일 때만 쓰는 여섯(영상 없는 반 JN · 영상 있는 반 VJN) · at 다루기는 pushCardText 와 같음 */
+(function (w) {
+  'use strict';
+
+  var Lec = w.Lec;
+  if (!Lec) return;
+
+  var gone = false, UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  function isObj(v) { return !!v && typeof v === 'object' && Object.prototype.toString.call(v) !== '[object Array]'; }
+  function goneErr(e) {
+    return !!e && (e.status === 404 || e.status === 401 || e.status === 403 ||
+      e.code === 'PGRST202' || e.code === '42883');
+  }
+  function feedSeen(key, ids) {
+    var a = [], i, p;
+    if (gone) return Promise.resolve({ ok: false, err: 'old' });
+    for (i = 0; Object.prototype.toString.call(ids) === '[object Array]' && i < ids.length && a.length < 30; i += 1) { if (typeof ids[i] === 'string' && UUID.test(ids[i]) && a.indexOf(ids[i]) < 0) a.push(ids[i]); }
+    if (!a.length) return Promise.resolve({ ok: true, n: 0 });
+    try { p = Lec.rpc('lec_feed_seen', { p_key: key == null ? null : String(key), p_ids: a }); } catch (e0) {
+      if (goneErr(e0)) { gone = true; return Promise.resolve({ ok: false, err: 'old' }); }
+      return Promise.resolve({ ok: false, err: 'net' });
+    }
+    return Promise.resolve(p).then(function (r) {
+      if (isObj(r) && r.ok === true) return r;
+      if (isObj(r) && r.ok === false && typeof r.err === 'string' && r.err) return { ok: false, err: r.err };
+      return { ok: false, err: 'net' };
+    }, function (e) {
+      if (goneErr(e)) { gone = true; return { ok: false, err: 'old' }; }
+      return { ok: false, err: 'net' };
+    }).then(null, function () { return { ok: false, err: 'net' }; });
+  }
+  function seenReset() { gone = false; }
+  function at8(at) {
+    var a = at == null ? '' : String(at);
+    return /^\d{1,2}시( \d{1,2}분)?$/.test(a) ? a : '8시';
+  }
+  function pushCardTextJN(at) {
+    return '성장일지와 학원 공지가 도착하면 이 폰으로 바로 알려 드려요. 새벽에 도착하면 아침 ' + at8(at) + '에 알려 드려요.';
+  }
+  function pushCardTextVJN(at) {
+    return '수업 영상과 성장일지, 학원 공지가 도착하면 이 폰으로 바로 알려 드려요. 새벽에 도착하면 아침 ' + at8(at) + '에 알려 드려요.';
+  }
+
+  Lec.feedSeen = feedSeen;
+  Lec.feedSeenReset = seenReset;
+  Lec.pushCardTextJN = pushCardTextJN;
+  Lec.pushCardTextVJN = pushCardTextVJN;
+  Lec.PUSH_TITLE_JN = '새 일지 · 공지 알림';
+  Lec.PUSH_TITLE_VJN = '새 영상 · 일지 · 공지 알림';
+  Lec.PUSH_ON_TOAST_JN = '새 일지나 공지가 도착하면 알려 드릴게요.';
+  Lec.PUSH_ON_TOAST_VJN = '새 영상과 일지, 공지가 도착하면 알려 드릴게요.';
+})(window);

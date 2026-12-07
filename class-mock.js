@@ -7056,6 +7056,143 @@
     return L0.length;
   };
 
+  /* ======================================================= JN2 (12-08 · §8-JN2) 학원 공지 · 소식함(흉내)
+     답 꼴 = repo-jn2-sql class-setup.sql 의 lec__ntc_feed · lec_feed_seen 그대로:
+       lec_feed_me(한 장 받기 p_pick 아님 · ok 답) 에 n(바뀐 것만 · p_after 뒤 up) · nid([[id, 읽음]] · 최근 30 · 읽음은 꼭 확인만 뜻 있음) · un(안 읽은 꼭 확인 14일 안) · np 를 덧붙임
+       꺼짐 = n:null · nid:null · un:0 · np:0 / lec_feed_seen(p_key, p_ids uuid[]) → {ok:true, n:새로 적은 수} · 열쇠 없음 {ok:false, err:'key'} · 꺼짐 {ok:true, n:0}
+     기본 = 켜짐 · 0건 · ?nont=1 / LecMock.noNt(true) 꺼짐 · ?nt=1 안 읽은 꼭 확인 + 안내(표 · 고침) + 소식 · np 1 · ?nt=2 읽은 꼭 확인 + 안내 ·
+     ?nt=3 30건(제목 60자 · 본문 1000자 · 긴 낱말) · ?nt=4 = ?nt=1 + 본문이 늘 안 오는 id 하나(빠진 본문 메우기 시험) ·
+     ?nojn=1 · ?oldsql=1 = lec_feed_seen 도 없음(404) · 이름 · 글은 모두 가짜 · id 는 00000000- 으로 시작하지 않음 */
+  var NT = 0, NONT = false, NTL = [], NTREAD = {}, NTMISS = {}, NTNP = -1, NTCALLS = [], NTFAIL = '', NTSEQ = 0, NTERR = 0;
+  try { NT = +((/[?&]nt=([1234])(&|$)/.exec(w.location.search) || [])[1]) || 0; } catch (e) { NT = 0; }
+  try { NONT = /[?&]nont=1(&|$)/.test(w.location.search); } catch (e) { NONT = false; }
+  var NT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  function ntId() { var s = String(++NTSEQ); while (s.length < 12) s = '0' + s; return '7e570000-0000-4000-8000-' + s; }
+  function ntMk(o, ago) {
+    var t = nowMs() - (ago || 0), x = {
+      id: o.id || ntId(), kind: o.k || 'info', title: str(o.t), body: o.b == null ? '' : str(o.b), rows: isArr(o.r) ? clone(o.r) : [],
+      by: o.by === undefined ? '히즈어학원' : str(o.by), made: t, upd: o.up != null ? o.up : t, ed: o.ed ? 1 : 0, del: false,
+      cls: isArr(o.cls) ? o.cls.slice(0) : null, rdAll: !!o.rdAll
+    };
+    return x;
+  }
+  function ntSeed() {
+    var H = 3600000, D = 86400000, i, w0 = '', b0 = '';
+    NTL = []; NTREAD = {}; NTMISS = {};
+    if (NT === 1 || NT === 4) {
+      NTL.push(ntMk({ k: 'must', t: '12월 24일(목) 휴원 안내', b: '성탄절 전날이라 하루 쉽니다.\n보강은 반마다 따로 알려 드려요.', r: [['날짜', '12월 24일(목)'], ['보강', '반마다 따로 안내']] }, 2 * H));
+      NTL.push(ntMk({ k: 'info', t: '겨울방학 시간표 안내', b: '방학 동안은 오후 반으로 모입니다.\n자세한 반별 시간은 표를 보세요.', r: [['기간', '12.29 ~ 2.27'], ['수업', '오후 2시 ~ 6시'], ['준비물', '영어노트 · 필기구']], by: '이연습 선생님', ed: 1, up: nowMs() - 3 * H }, D));
+      NTL.push(ntMk({ k: 'news', t: '12월 단어왕 소식', b: '이번 달 단어 시험을 꾸준히 본 학생이 많았어요. 다음 달도 함께해요.' }, 2 * D));
+      NTNP = NTNP < 0 ? 1 : NTNP;
+    }
+    if (NT === 4) { NTL.unshift(ntMk({ k: 'must', t: '본문이 늦게 오는 공지', b: '이 글은 빠진 본문 메우기 시험용이에요.' }, H)); NTMISS[NTL[0].id] = 'all'; }
+    if (NT === 2) {
+      NTL.push(ntMk({ k: 'must', t: '학부모 상담 주간 안내', b: '다음 주는 학부모 상담 주간입니다.', rdAll: true }, 5 * H));
+      NTL.push(ntMk({ k: 'info', t: '교재 대금 안내', b: '새 교재가 들어왔어요.', r: [['금액', '15,000원']] }, 8 * H));
+    }
+    if (NT === 3) {
+      for (i = 0; i < 6; i += 1) w0 += 'Supercalifragilistic';
+      while (b0.length < 1000) b0 += '긴 본문 시험 줄입니다. ' + (b0.length % 300 < 40 ? w0 + ' ' : '') + '\n';
+      b0 = b0.slice(0, 1000);
+      for (i = 0; i < 30; i += 1) {
+        NTL.push(ntMk({ k: i % 3 === 0 ? 'must' : (i % 3 === 1 ? 'info' : 'news'), t: ('제목이 아주 긴 공지 ' + (i + 1) + '번 · 넘침 시험 · 가나다라마바사아자차카타파하 가나다라마바사아자차카타파하').slice(0, 60),
+          b: b0, r: [['항목이 꽤 긴 이름', 'https://example.com/' + w0], ['둘째', '값']], by: i % 2 ? '이연습 선생님' : '히즈어학원' }, i * 6 * 3600000 + 60000));
+      }
+    }
+  }
+  var NTINIT = false;   /* 처음 쓸 때 심음(불러올 때는 Lec 이 아직 없음) */
+  function ntInit() { if (!NTINIT) { NTINIT = true; ntSeed(); if (NTNP < 0) NTNP = 0; } }
+  function ntVis(k) {
+    var lim = nowMs() - 90 * 86400000;
+    return NTL.filter(function (x) {
+      var i;
+      if (x.del || x.made <= lim) return false;
+      if (!x.cls) return true;
+      for (i = 0; i < x.cls.length; i += 1) { if (k.cls && k.cls.indexOf(x.cls[i]) >= 0) return true; }
+      return false;
+    }).sort(function (p, q) { return q.made - p.made || (p.id < q.id ? -1 : 1); }).slice(0, 30);
+  }
+  function ntRd(x, k) { return x.rdAll || !!NTREAD[x.id + '|' + k.sid]; }
+  function ntOut(x) {
+    return { id: x.id, k: x.kind, t: x.title, b: x.body, r: clone(x.rows), by: x.by, at: pgts(x.made), up: pgts(x.upd), ed: x.ed };
+  }
+  /* 1차 lec_feed_me 답에 공지 칸을 덧붙임(SQL: p_pick 없음 · 1차 ok 일 때만 v_r || lec__ntc_feed) */
+  function ntAdd(r, d, a) {
+    var k, v, after, lim14 = nowMs() - 14 * 86400000, nid = [], n = [], un = 0, i, x;
+    if (!r || r.ok !== true || a.p_pick) return r;
+    ntInit();
+    if (NONT) { r.n = null; r.nid = null; r.un = 0; r.np = 0; return r; }
+    if (NTERR) { if (NTERR > 0) NTERR -= 1; r.n = null; r.nid = null; r.un = 0; r.np = 0; return r; }   /* 공지 쪽 속 오류(SQL: 안쪽 예외 = 1차 답 그대로 · 꺼짐과 같은 꼴) */
+    k = findKey(d, a.p_key);
+    if (!k) return r;
+    v = ntVis(k);
+    after = a.p_after == null ? null : tms(a.p_after);
+    for (i = 0; i < v.length; i += 1) {
+      x = v[i];
+      nid.push([x.id, x.kind === 'must' && ntRd(x, k) ? 1 : 0]);
+      if ((after == null || x.upd > after) && !(NTMISS[x.id] === 'all' || (NTMISS[x.id] === 'after' && after != null))) n.push(ntOut(x));
+      if (x.kind === 'must' && !ntRd(x, k) && x.made > lim14) un += 1;
+    }
+    r.n = n; r.nid = nid; r.un = un; r.np = NTNP === 1 ? 1 : 0;
+    return r;
+  }
+  function lec_feed_seen(d, a) {
+    var k, v, ok = {}, n = 0, i, ids;
+    NTCALLS.push({ ids: isArr(a.p_ids) ? a.p_ids.slice(0) : a.p_ids });
+    if (OLD || NOJN) throw httpErr(404, 'PGRST202', 'Could not find the function public.lec_feed_seen');
+    if (NTFAIL === 'old') throw httpErr(404, 'PGRST202', 'Could not find the function public.lec_feed_seen');
+    if (NTFAIL === 'net') throw httpErr(503, '', 'Service Unavailable');
+    ntInit();
+    ids = isArr(a.p_ids) ? a.p_ids : [];
+    for (i = 0; i < ids.length; i += 1) { if (typeof ids[i] !== 'string' || !NT_UUID.test(ids[i].toLowerCase())) throw httpErr(400, '22P02', 'invalid input syntax for type uuid: p_ids'); }
+    k = findKey(d, a.p_key);
+    if (!k) return { ok: false, err: 'key' };
+    if (NONT) return { ok: true, n: 0 };
+    v = ntVis(k);
+    for (i = 0; i < v.length; i += 1) { if (v[i].kind === 'must') ok[v[i].id] = 1; }
+    for (i = 0; i < ids.length && i < 30; i += 1) {
+      if (ok[ids[i].toLowerCase()] && !NTREAD[ids[i].toLowerCase() + '|' + k.sid]) { NTREAD[ids[i].toLowerCase() + '|' + k.sid] = 1; n += 1; }
+    }
+    return { ok: true, n: n };
+  }
+  IMPL.lec_feed_me = function (d, a) { return ntAdd(lec_feed_me(d, a), d, a); };
+  IMPL.lec_feed_seen = lec_feed_seen;
+  SIG.lec_feed_seen = { p_key: 'text', p_ids: 'uuidarr' };
+  function ntFind(id) { var i; ntInit(); for (i = 0; i < NTL.length; i += 1) { if (NTL[i].id === id) return NTL[i]; } return null; }
+  /* 공지 쪽 속 오류 흉내: n = 다음 n 번 답을 n:null 로(-1 = 풀 때까지 늘) · 0 = 풂 */
+  w.LecMock.ntErr = function (n) { if (n !== undefined) NTERR = n === true ? -1 : (n | 0); return NTERR; };
+  w.LecMock.noNt = function (on) { if (on !== undefined) NONT = !!on; return NONT; };
+  w.LecMock.ntNp = function (v) { ntInit(); if (v !== undefined) NTNP = v ? 1 : 0; return NTNP === 1 ? 1 : 0; };
+  /* 새 공지 · o = {k, t, b, r, by, cls, ago(ms 전)} → id */
+  w.LecMock.ntPut = function (o) { ntInit(); var x = ntMk(o || {}, (o && o.ago) || 0); x.upd = Math.max(x.upd, nowMs() + 1000); NTL.push(x); return x.id; };
+  /* 내림(다음 답의 nid 에서 빠짐) */
+  w.LecMock.ntDel = function (id) { var x = ntFind(id); if (!x) return false; x.del = true; return true; };
+  /* 고침(제목 · 본문 · 표 · up = 지금 + 1초 · ed 1 · 올린 때 그대로) */
+  w.LecMock.ntEdit = function (id, o) {
+    var x = ntFind(id);
+    if (!x) return false;
+    o = o || {};
+    if (o.t !== undefined) x.title = str(o.t);
+    if (o.b !== undefined) x.body = str(o.b);
+    if (o.r !== undefined) x.rows = clone(o.r);
+    x.ed = 1; x.upd = nowMs() + 1000;
+    return true;
+  };
+  /* 본문을 안 보냄: mode 'all'(늘) · 'after'(p_after 가 있을 때만) · null(풂) */
+  w.LecMock.ntMiss = function (id, mode) { if (mode) NTMISS[id] = mode; else delete NTMISS[id]; return clone(NTMISS); };
+  /* lec_feed_seen 실패 흉내: 'net'(503) · 'old'(404) · ''(풂) */
+  w.LecMock.ntSeenFail = function (m) { if (m !== undefined) NTFAIL = m || ''; return NTFAIL; };
+  w.LecMock.ntCalls = function (clear) { var o = clone(NTCALLS); if (clear) NTCALLS = []; return o; };
+  w.LecMock.ntReads = function () { ntInit(); return clone(NTREAD); };
+  w.LecMock.ntList = function () { ntInit(); return NTL.map(function (x) { return { id: x.id, k: x.kind, t: x.title, del: x.del }; }); };
+  /* 처음대로(m = 0~4 · 없으면 지금 스위치) */
+  w.LecMock.ntReset = function (m) {   /* 새 id · up = 지금 + 1초(다음 p_after 답에 실려 감) */
+    var i;
+    NTINIT = true; if (m !== undefined) NT = m | 0; NTNP = -1; ntSeed(); if (NTNP < 0) NTNP = 0;
+    for (i = 0; i < NTL.length; i += 1) NTL[i].upd = Math.max(NTL[i].upd, nowMs() + 1000);
+    return NTL.length;
+  };
+
   /* 시험용 손잡이 */
   w.LecMock.oldSrv = function (v) { if (v !== undefined) OLDSRV = v === 2 ? 2 : (v ? 1 : 0); return OLDSRV; };
   w.LecMock.goalSeed = function (on) { if (on !== undefined) { GOAL = !!on; load(); } return GOAL; };
