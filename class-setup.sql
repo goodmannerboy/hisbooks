@@ -20073,9 +20073,13 @@ begin
       v_w := '다른 사람 같은 글 = 새 공지 아님=' || v_j5::text;
     elsif (select count(*) from public.lec_notice n where n.by_name in (v_p1, v_p2) and n.title = '점검 되풀이') <> 3 then
       v_w := '공지 수 3 아님=' || (select count(*) from public.lec_notice n where n.by_name in (v_p1, v_p2) and n.title = '점검 되풀이');
-    elsif (v_j6 ->> 'ok') is distinct from 'true' or (v_j6 ->> 'dup') is not null
-       or (v_j7 ->> 'dup') is distinct from 'true' or (v_j7 ->> 'id') is distinct from (v_j6 ->> 'id') or (v_j7 ->> 'push') is distinct from '0' then
+    -- (5판) info 도 알림 줄이 섬(must · info) = 첫 답 push 1 · 되풀이 답 push = 그 공지의 알림 줄 있음 = 1 · n 같음 · 알림 줄 하나
+    elsif (v_j6 ->> 'ok') is distinct from 'true' or (v_j6 ->> 'dup') is not null or (v_j6 ->> 'push') is distinct from '1'
+       or (v_j7 ->> 'dup') is distinct from 'true' or (v_j7 ->> 'id') is distinct from (v_j6 ->> 'id')
+       or (v_j7 ->> 'push') is distinct from (v_j6 ->> 'push') or (v_j7 ->> 'n') is distinct from (v_j6 ->> 'n') then
       v_w := '반 순서 · 중복만 다름 = 되풀이 아님=' || v_j6::text || ' / ' || v_j7::text;
+    elsif (select count(*) from public.lec_msg_queue m where m.kind = 'n' and m.ref = (v_j6 ->> 'id')) <> 1 then
+      v_w := '반 되풀이 뒤 알림 줄 수 1 아님=' || (select count(*) from public.lec_msg_queue m where m.kind = 'n' and m.ref = (v_j6 ->> 'id'));
     end if;
     -- 내린 뒤 같은 글 = 새 공지(알림 줄도 새로 하나)
     if v_w = '' then
