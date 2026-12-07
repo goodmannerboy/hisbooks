@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 19/19 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 20/20 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -36,6 +36,8 @@
 --        lec_push_cfg.news 가 끄개 · 처음은 꺼짐)
 --   (JN2) lec_notice · lec_notice_read · lec_news_cfg = 선생님 공지 · 가정이 열어 본 줄 · 공지 끄개 둘(선생님 앱이 lec_notice_put 으로 올림 ·
 --        학생은 lec_feed_me 로 자기에게 보이는 것만 · 표로는 아무도 못 읽음 · notice_on · notice_push 처음은 꺼짐)
+--   (JN3) lec_blog · lec_blog_rule · lec_blog_alias = 네이버 블로그 글 · 분류 규칙 · 학교 별칭(cron his-blog-pull 이 lec_blog_tick 으로 받음 ·
+--        학생은 lec_feed_me 의 b 로 자기에게 보이는 것만 · 표로는 아무도 못 읽음 · lec_news_cfg.blog_on 처음은 꺼짐)
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -20140,10 +20142,1019 @@ begin
 end
 $$;
 
+-- ---------------------------------------------------------------- JN3 (12-08) 네이버 블로그 · 스무째 스스로 점검
+-- 설계 jn3_spec-common.md §3 · jn3_spec-sql.md · 원장님 결정(jn_결정.md 14 · 16) · 앞 절은 그대로 두고 맨 끝에 더함(§8-JN3)
+--   (lec__feed · lec__ntc_feed · lec__msg_take · lec_msg_queue 는 안 건드림 · 블로그 글 알림 없음 ·
+--    고치는 하나(lec_feed_me)는 2차 글을 그대로 옮기고 더한 줄 끝에 «-- JN3»)
+--   가) 표 셋(lec_blog · lec_blog_rule · lec_blog_alias) + lec_news_cfg 칸 여섯 · 끄개 blog_on 은 꺼진 채로 들어감 · 이 절은 켜지 않음
+--   나) 속 함수 여덟: lec__blog_norm(제목 줄임) · lec__blog_ts(pubDate → 시각) · lec__blog_txt(태그 떼고 풀기) · lec__blog_parse(RSS 글 → 항목) ·
+--       lec__blog_put(항목 넣기 · 사라진 글 표시 · 둘째 길 Edge Function 이 부를 수도 있는 문) · lec__blog_feed(학생 한 명의 b) ·
+--       lec__blog_take(받은 답 거두기 · 스스로 점검이 바깥 요청 없이 돌림) · lec_blog_tick(cron his-blog-pull 이 부름 · 두 박자)
+--   다) 고치는 하나: lec_feed_me(블로그 칸 b 를 더함 · 블로그 쪽 오류가 일지 · 공지를 막지 않음 · p_pick 부름은 그대로)
+--   라) cron 일 his-blog-pull(5,6,35,36 * * * *) · pg_cron 이 있고 그 이름이 없을 때만 · 시험 실행(jn3.dry = 1)에서는 등록 안 함
+--   마) 권한: 표 셋 = 아무도(함수로만) · 속 함수 여덟 = 아무도(cron 은 postgres 로 부름) · lec_feed_me = 누구나(열쇠로만)
+--   바) 스무째 스스로 점검(가짜 RSS 글 · 가짜 명단 · 가짜 열쇠 · 바깥 요청 없음 · 끝에 모두 되돌림)
+--   보이는 글 = 안 지움 · 안 숨김 · 120일 안 · 분류 규칙(no > sch > all · 규칙 없음 = 안 보임) · sch 는 학생 학교 이름(열쇠 · «포항» 뗀 이름 · 별칭 묶음 ·
+--   세 글자 이상)이 줄인 제목에 들어 있을 때만 · 최근 여덟 줄 · 글 주소는 늘 서버가 만듦(https://blog.naver.com/his-language/ + 글 번호)
+
+-- 가) 표
+create table if not exists public.lec_blog (
+  no      text primary key check (no ~ '^[0-9]{6,20}$'),     -- 네이버 글 번호(guid 끝 숫자)
+  cat     text not null default '',                           -- RSS category 글 그대로(«HIS FLOW»)
+  title   text not null,                                      -- 120자까지
+  tn      text not null default '',                           -- 줄인 제목(맞춤용 · lec__blog_norm)
+  sum     text not null default '',                           -- 요약 90자까지(태그 뗌)
+  img     text not null default '',                           -- https://blogthumb.pstatic.net/… 또는 ''
+  pub_at  timestamptz not null,
+  got_at  timestamptz not null default now(),
+  gone    boolean not null default false,                     -- RSS 창 안인데 사라짐(지움 · 비공개)
+  hide    boolean not null default false                      -- 운영에서 손으로 숨김
+);
+create index if not exists lec_blog_pub on public.lec_blog (pub_at desc);
+
+create table if not exists public.lec_blog_rule (
+  ck    text primary key,                                     -- 분류 글에 들어 있는 낱말(대문자)
+  mode  text not null check (mode in ('all', 'sch', 'no'))    -- 전부 · 내 학교만 · 안 보임
+);
+insert into public.lec_blog_rule (ck, mode) values
+  ('FLOW', 'sch'), ('RADAR', 'all'), ('ROOM', 'all'), ('BOOKS', 'no')
+on conflict (ck) do nothing;
+
+create table if not exists public.lec_blog_alias (
+  a  text primary key,                                        -- 줄인 학교 이름(빈칸 없음 · 세 글자 이상)
+  g  text not null                                            -- 묶음 이름(같은 g = 같은 학교)
+);
+insert into public.lec_blog_alias (a, g) values
+  ('포항제철고', '포항제철고'), ('포철고', '포항제철고'), ('제철고', '포항제철고'),
+  ('포항제철중', '포항제철중'), ('포철중', '포항제철중'), ('제철중', '포항제철중')
+on conflict (a) do nothing;
+
+alter table public.lec_news_cfg
+  add column if not exists blog_on     boolean not null default false,
+  add column if not exists blog_url    text not null default 'https://rss.blog.naver.com/his-language.xml',
+  add column if not exists blog_req    bigint,
+  add column if not exists blog_req_at timestamptz,
+  add column if not exists blog_ok_at  timestamptz,
+  add column if not exists blog_err    text;
+
+alter table public.lec_blog       enable row level security;
+alter table public.lec_blog_rule  enable row level security;
+alter table public.lec_blog_alias enable row level security;
+revoke all on public.lec_blog, public.lec_blog_rule, public.lec_blog_alias from public, anon, authenticated;
+
+-- 나) 속 함수
+-- 제목 줄임(맞춤용): 모든 빈칸(보통 · 탭 · 줄바꿈 · 전각 · 안 보이는 칸)을 먼저 떼고 lec__skey 와 같은 차례로 낱말 줄임 다섯
+--   (lec__skey 의 «끝의 숫자 · 학년 · 반 떼기»는 하지 않음 — 제목 한가운데라서)
+drop function if exists public.lec__blog_norm(text);
+create or replace function public.lec__blog_norm(p text)
+returns text language sql immutable set search_path = public as $$
+  select replace(replace(replace(replace(replace(
+           regexp_replace(normalize(coalesce(p, ''), NFC), '[[:space:]' || chr(160) || chr(8203) || chr(12288) || chr(65279) || ']+', '', 'g'),
+           '여자고등학교', '여고'), '여자중학교', '여중'), '고등학교', '고'), '중학교', '중'), '초등학교', '초')
+$$;
+
+-- RSS pubDate(«Mon, 07 Dec 2026 18:46:50 +0900») → 시각 · 못 읽으면 null(정규식 + 달 이름 표 · 만든 글은 ISO 꼴이라 datestyle 과 상관없음)
+drop function if exists public.lec__blog_ts(text);
+create or replace function public.lec__blog_ts(p text)
+returns timestamptz
+language plpgsql immutable set search_path = public as $$
+declare
+  v_m   text[];
+  v_mo  integer;
+  v_z   text;
+begin
+  v_m := regexp_match(coalesce(p, ''), '([0-9]{1,2})[[:space:]]+([A-Za-z]{3})[[:space:]]+([0-9]{4})[[:space:]]+([0-9]{2}:[0-9]{2}:[0-9]{2})[[:space:]]+([+-][0-9]{4}|GMT|UTC|UT|Z)');
+  if v_m is null then
+    return null;
+  end if;
+  v_mo := array_position(array['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], lower(v_m[2]));
+  if v_mo is null or v_m[3]::integer not between 2000 and 2100 then
+    return null;
+  end if;
+  v_z := case when v_m[5] in ('GMT', 'UTC', 'UT', 'Z') then '+00:00' else left(v_m[5], 3) || ':' || right(v_m[5], 2) end;
+  return (v_m[3] || '-' || lpad(v_mo::text, 2, '0') || '-' || lpad(v_m[1], 2, '0') || ' ' || v_m[4] || v_z)::timestamptz;
+exception when others then
+  return null;
+end
+$$;
+
+-- 글 뽑기: 태그를 빈칸으로 떼고 엔티티를 풀고(&amp; 는 맨 끝) 빈칸을 하나로 · 앞뒤 빈칸 뗌
+drop function if exists public.lec__blog_txt(text);
+create or replace function public.lec__blog_txt(p text)
+returns text language sql immutable set search_path = public as $$
+  select btrim(regexp_replace(
+           replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(
+             regexp_replace(coalesce(p, ''), '<[^>]*>', ' ', 'g'),
+             '&lt;', '<'), '&gt;', '>'), '&quot;', '"'), '&#34;', '"'), '&#39;', ''''), '&apos;', ''''),
+             '&nbsp;', ' '), '&#160;', ' '), '&#60;', '<'), '&#62;', '>'), '&amp;', '&'),
+           '[[:space:]' || chr(160) || chr(12288) || ']+', ' ', 'g'))
+$$;
+
+-- RSS 글 → [{"no","cat","title","sum","img","pub"}…] · 못 읽음 · 항목 0 · 예외 = null(밖으로 예외를 내지 않음)
+--   항목은 원래 문서에서 /rss/channel/item[i]/칸[1]/text() 로 바로 읽음(항목 조각을 다시 읽지 않음 — activity: 이름공간 칸이 있어서) ·
+--   text() 마디는 CDATA 면 <![CDATA[ … ]]> 꼴 그대로 옴(운영 확인) → 손으로 벗김 · 보통 글 마디는 &lt; &amp; 꼴로 옴 → 풀어서 이음 ·
+--   글 번호 = guid(비었으면 link)가 https://(m.)blog.naver.com/his-language/숫자 일 때만(남의 블로그 글은 버림) · 날짜 못 읽음 = 버림 · 200항목까지
+drop function if exists public.lec__blog_parse(text);
+create or replace function public.lec__blog_parse(p_xml text)
+returns jsonb
+language plpgsql immutable set search_path = public as $$
+declare
+  v_s    text;
+  v_x    xml;
+  v_n    integer;
+  v_out  jsonb := '[]'::jsonb;
+  v_f    jsonb;
+  v_k    text;
+  v_v    text;
+  v_g    text;
+  v_no   text;
+  v_pub  timestamptz;
+  v_d    text;
+  v_img  text;
+  v_ttl  text;
+  v_sum  text;
+begin
+  if p_xml is null or octet_length(p_xml) > 3000000 then
+    return null;
+  end if;
+  v_s := regexp_replace(p_xml, '[' || chr(1) || '-' || chr(8) || chr(11) || chr(12) || chr(14) || '-' || chr(31) || ']', '', 'g');
+  v_s := regexp_replace(v_s, '^[[:space:]' || chr(65279) || ']*<[?]xml[^>]*>', '');
+  if position('<rss' in v_s) = 0 then
+    return null;
+  end if;
+  v_x := xmlparse(document v_s);
+  v_n := least(coalesce(((xpath('count(/rss/channel/item)', v_x))[1])::text::numeric, 0), 200)::integer;
+  for i in 1 .. v_n loop
+    v_f := '{}'::jsonb;
+    foreach v_k in array array['guid', 'link', 'category', 'title', 'description', 'pubDate'] loop
+      select coalesce(string_agg(case when left(z.t, 9) = '<![CDATA[' and right(z.t, 3) = ']]>'
+                                      then substr(z.t, 10, char_length(z.t) - 12)
+                                      else replace(replace(replace(replace(replace(z.t, '&lt;', '<'), '&gt;', '>'), '&quot;', '"'), '&apos;', ''''), '&amp;', '&') end,
+                                 '' order by z.o), '')
+        into v_v
+        from unnest(xpath('/rss/channel/item[' || i || ']/' || v_k || '[1]/text()', v_x)::text[]) with ordinality as z(t, o);
+      v_f := v_f || jsonb_build_object(v_k, v_v);
+    end loop;
+    v_g := btrim(v_f ->> 'guid');
+    if v_g = '' then
+      v_g := btrim(v_f ->> 'link');
+    end if;
+    v_no := (regexp_match(v_g, '^https?://(m[.])?blog[.]naver[.]com/his-language/([0-9]{6,20})([?#][^[:space:]]*)?$'))[2];
+    v_pub := public.lec__blog_ts(v_f ->> 'pubDate');
+    continue when v_no is null or v_pub is null;
+    v_d := replace(replace(replace(replace(v_f ->> 'description', '&lt;', '<'), '&gt;', '>'), '&quot;', '"'), '&amp;', '&');
+    v_img := coalesce((regexp_match(v_d, '<img[^>]+src="(https://blogthumb[.]pstatic[.]net/[^"<> ]+)"'))[1], '');
+    v_ttl := left(public.lec__blog_txt(v_f ->> 'title'), 120);
+    continue when v_ttl = '';
+    v_sum := public.lec__blog_txt(v_d);
+    if char_length(v_sum) > 90 then
+      v_sum := left(v_sum, 89) || '…';
+    end if;
+    v_out := v_out || jsonb_build_array(jsonb_build_object('no', v_no, 'cat', left(public.lec__blog_txt(v_f ->> 'category'), 40),
+                                                           'title', v_ttl, 'sum', v_sum, 'img', v_img,
+                                                           'pub', to_char(v_pub at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')));
+  end loop;
+  return case when jsonb_array_length(v_out) > 0 then v_out end;
+exception when others then
+  return null;
+end
+$$;
+
+-- 항목 넣기(받은 RSS 한 벌 · 둘째 길 Edge Function 도 이 문만 부름): 꼴을 한 번 더 봄(번호 · 날짜(앞날 하루 · 400일) · 제목 · 그림 머리) ·
+--   틀린 항목은 버림 · 200항목까지 · 같은 번호 = 뒤의 것 하나 · upsert(hide 는 안 건드림 · gone = false) · 이번 벌의 가장 이른 날 뒤인데 이번에 없는 글 = gone ·
+--   400일 지난 줄 지움 · 돌려줌 = 넣은(고친) 줄 수 · 남은 항목 0 = -1(표 0 바뀜)
+drop function if exists public.lec__blog_put(jsonb);
+create or replace function public.lec__blog_put(p_items jsonb)
+returns integer
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_rows  jsonb := '[]'::jsonb;
+  v_e     jsonb;
+  v_no    text;
+  v_pub   timestamptz;
+  v_ttl   text;
+  v_sum   text;
+  v_img   text;
+  v_min   timestamptz;
+  v_nos   text[];
+  v_n     integer;
+begin
+  if p_items is null or jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
+    return -1;
+  end if;
+  for v_e in select t.e from jsonb_array_elements(p_items) with ordinality as t(e, o) where t.o <= 200 order by t.o loop
+    continue when jsonb_typeof(v_e) <> 'object';
+    v_no := v_e ->> 'no';
+    continue when v_no is null or v_no !~ '^[0-9]{6,20}$';
+    begin
+      v_pub := (v_e ->> 'pub')::timestamptz;
+    exception when others then
+      v_pub := null;
+    end;
+    continue when v_pub is null or v_pub > now() + interval '1 day' or v_pub < now() - interval '400 days';
+    v_ttl := left(public.lec__blog_txt(v_e ->> 'title'), 120);
+    continue when v_ttl = '';
+    v_sum := public.lec__blog_txt(v_e ->> 'sum');
+    if char_length(v_sum) > 90 then
+      v_sum := left(v_sum, 89) || '…';
+    end if;
+    v_img := btrim(coalesce(v_e ->> 'img', ''));
+    if v_img !~ '^https://blogthumb[.]pstatic[.]net/[^[:space:]"''<>()]+$' or char_length(v_img) > 600 or position(chr(92) in v_img) > 0 then
+      v_img := '';
+    end if;
+    v_rows := v_rows || jsonb_build_array(jsonb_build_object('no', v_no, 'cat', left(public.lec__blog_txt(v_e ->> 'cat'), 40),
+                                                             't', v_ttl, 's', v_sum, 'g', v_img, 'p', v_pub));
+  end loop;
+  if jsonb_array_length(v_rows) = 0 then
+    return -1;
+  end if;
+  insert into public.lec_blog as b (no, cat, title, tn, sum, img, pub_at, got_at, gone)
+  select distinct on (r.e ->> 'no')
+         r.e ->> 'no', r.e ->> 'cat', r.e ->> 't', public.lec__blog_norm(r.e ->> 't'), r.e ->> 's', r.e ->> 'g',
+         (r.e ->> 'p')::timestamptz, now(), false
+    from jsonb_array_elements(v_rows) with ordinality as r(e, o)
+   order by r.e ->> 'no', r.o desc
+  on conflict (no) do update
+     set cat = excluded.cat, title = excluded.title, tn = excluded.tn, sum = excluded.sum, img = excluded.img,
+         pub_at = excluded.pub_at, got_at = excluded.got_at, gone = false;
+  get diagnostics v_n = row_count;
+  select min((r.e ->> 'p')::timestamptz), array_agg(r.e ->> 'no')
+    into v_min, v_nos
+    from jsonb_array_elements(v_rows) as r(e);
+  update public.lec_blog set gone = true where not gone and pub_at >= v_min and no <> all (v_nos);
+  delete from public.lec_blog where pub_at < now() - interval '400 days';
+  return v_n;
+end
+$$;
+
+-- 학생 한 명의 블로그 칸(받은 main · 스스로 점검이 가짜 main 으로 돌림): 꺼짐 · 끄개 줄 없음 = {"b": null}
+--   학생 찾기 = 명단 열쇠가 p_sid 와 같은 줄, 없으면 p_sid 의 rid 를 쓰는 명단 줄이 하나뿐일 때 그 줄(lec__ntc_feed 와 같은 규칙) · 못 찾음 = 학교 이름 없음(sch 글 0)
+--   이름들 = 학교 열쇠(lec__schs · «포항» 붙은 줄인 이름) ∪ 앞의 «포항» 뗀 이름 ∪ 별칭 표에서 같은 묶음 · 모두 세 글자 이상만
+drop function if exists public.lec__blog_feed(jsonb, text, timestamptz);
+create or replace function public.lec__blog_feed(p_main jsonb, p_sid text, p_now timestamptz)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_sk    text;
+  v_keys  text[];
+  v_base  text[];
+  v_names text[];
+  v_b     jsonb;
+begin
+  if not coalesce((select c.blog_on from public.lec_news_cfg c where c.id = 1), false) then
+    return jsonb_build_object('b', null);
+  end if;
+  select x.skey into v_sk
+    from (select ro.skey, ro.rid, count(*) over (partition by ro.rid) as nr
+            from public.lec__ros(p_main) ro) x
+   where x.skey = p_sid or (x.rid = split_part(p_sid, '|', 1) and x.nr = 1)
+   order by (x.skey = p_sid) desc
+   limit 1;
+  v_keys := coalesce((select h.sch from public.lec__schs(p_main) h where h.skey = v_sk limit 1), '{}'::text[]);
+  v_base := array(select distinct y.n
+                    from (select public.lec__blog_norm(k) as n from unnest(v_keys) as k
+                          union all
+                          select public.lec__blog_norm(substr(k, 3)) from unnest(v_keys) as k where left(k, 2) = '포항') y
+                   where char_length(y.n) >= 3);
+  v_names := array(select distinct z.n
+                     from (select unnest(v_base) as n
+                           union all
+                           select public.lec__blog_norm(a2.a)
+                             from public.lec_blog_alias a1
+                             join public.lec_blog_alias a2 on a2.g = a1.g
+                            where public.lec__blog_norm(a1.a) = any (v_base)) z
+                    where char_length(z.n) >= 3);
+  select jsonb_agg(jsonb_build_object('no', q.no, 't', q.title, 's', q.sum, 'g', q.img,
+                                      'u', 'https://blog.naver.com/his-language/' || q.no,
+                                      'at', to_char(q.pub_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'))
+                   order by q.pub_at desc, q.no desc)
+    into v_b
+    from (select b.no, b.title, b.sum, b.img, b.pub_at
+            from public.lec_blog b
+           cross join lateral (select coalesce(min(case u.mode when 'no' then 0 when 'sch' then 1 when 'all' then 2 end), 0) as m
+                                 from public.lec_blog_rule u
+                                where u.ck <> '' and position(upper(u.ck) in upper(b.cat)) > 0) r
+           where not b.gone and not b.hide
+             and b.pub_at > p_now - interval '120 days'
+             and (r.m = 2 or (r.m = 1 and exists (select 1 from unnest(v_names) as x where position(x in b.tn) > 0)))
+           order by b.pub_at desc, b.no desc
+           limit 8) q;
+  return jsonb_build_object('b', coalesce(v_b, '[]'::jsonb));
+end
+$$;
+
+-- 받은 답 거두기(lec_blog_tick 의 take 갈래 · 스스로 점검이 바깥 요청 없이 부름): 온전할 때만 표를 바꿈
+--   (상태 200 · 비지 않음 · 3MB 안 · 끝이 </rss> · 항목 1개 이상) · 아니면 표 0 바뀜 · blog_err 에 까닭만 ·
+--   늘 blog_req = null · 받은 때만 blog_ok_at = now()
+drop function if exists public.lec__blog_take(integer, text, boolean, text);
+create or replace function public.lec__blog_take(p_status integer, p_content text, p_timed_out boolean, p_err text)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_err  text;
+  v_n    integer := 0;
+  v_it   jsonb;
+begin
+  if coalesce(p_timed_out, false) then
+    v_err := 'timeout';
+  elsif p_status is null then
+    v_err := 'net ' || left(coalesce(p_err, ''), 120);
+  elsif p_status <> 200 then
+    v_err := 'http ' || p_status;
+  elsif p_content is null or btrim(p_content, ' ' || chr(9) || chr(10) || chr(13)) = '' then
+    v_err := 'empty';
+  elsif octet_length(p_content) > 3000000 then
+    v_err := 'big';
+  elsif rtrim(p_content, ' ' || chr(9) || chr(10) || chr(13)) not like '%</rss>' then
+    v_err := 'cut';
+  else
+    begin
+      v_it := public.lec__blog_parse(p_content);
+      if v_it is null then
+        v_err := 'parse';
+      else
+        v_n := public.lec__blog_put(v_it);
+        if v_n < 0 then
+          v_err := 'put';
+          v_n := 0;
+        end if;
+      end if;
+    exception when others then
+      v_err := left('put ' || sqlerrm, 200);
+      v_n := 0;
+    end;
+  end if;
+  update public.lec_news_cfg
+     set blog_req = null,
+         blog_ok_at = case when v_err is null then now() else blog_ok_at end,
+         blog_err = v_err
+   where id = 1;
+  return jsonb_build_object('ok', true, 'did', 'take', 'n', v_n, 'err', v_err);
+end
+$$;
+
+-- cron his-blog-pull 이 부름(5 · 35분 요청 → 6 · 36분 거둠 · 부를 때마다 하나만): 꺼짐 = 끄개만 읽고 돌아옴(잠금 · net.* 없음) ·
+--   끄개 줄을 잠금(다른 tick 이 잡고 있으면 busy) · 기다리는 답이 있으면 net._http_response 에서 id 로 찾아 거둠(줄이 없으면 5분 뒤 lost) ·
+--   없고 25분이 지났으면 blog_url(네이버 RSS 꼴만)로 net.http_get · net.* 는 execute 로(pg_net 이 없는 곳에서도 함수가 만들어짐) ·
+--   모든 예외 = blog_err 에 앞 200자 · {"ok": false} (cron 을 죽이지 않음 · 표 0 바뀜)
+drop function if exists public.lec_blog_tick();
+create or replace function public.lec_blog_tick()
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  cf     public.lec_news_cfg;
+  v_st   integer;
+  v_ct   text;
+  v_to   boolean;
+  v_em   text;
+  v_c    integer;
+  v_id   bigint;
+  v_r    jsonb;
+  v_e    text;
+begin
+  if not coalesce((select c.blog_on from public.lec_news_cfg c where c.id = 1), false) then
+    return jsonb_build_object('ok', true, 'did', 'off');
+  end if;
+  begin
+    select * into cf from public.lec_news_cfg where id = 1 for update skip locked;
+    if not found then
+      return jsonb_build_object('ok', true, 'did', 'busy');
+    end if;
+    if not cf.blog_on then
+      return jsonb_build_object('ok', true, 'did', 'off');
+    end if;
+    if cf.blog_req is not null then
+      execute 'select status_code, content, timed_out, error_msg from net._http_response where id = $1'
+         into v_st, v_ct, v_to, v_em using cf.blog_req;
+      get diagnostics v_c = row_count;
+      if v_c = 0 then
+        if cf.blog_req_at is null or cf.blog_req_at < now() - interval '5 minutes' then
+          update public.lec_news_cfg set blog_req = null, blog_err = 'lost' where id = 1;
+        end if;
+        return jsonb_build_object('ok', true, 'did', 'wait');
+      end if;
+      v_r := public.lec__blog_take(v_st, v_ct, v_to, v_em);
+      begin
+        execute 'delete from cron.job_run_details where jobid in (select jobid from cron.job where jobname = $1) '
+             || 'and end_time < now() - interval ''1 day''' using 'his-blog-pull';
+      exception when others then
+        v_e := left(sqlerrm, 200);
+      end;
+      return v_r;
+    end if;
+    if cf.blog_req_at is null or cf.blog_req_at < now() - interval '25 minutes' then
+      if coalesce(cf.blog_url, '') !~ '^https://rss[.]blog[.]naver[.]com/[A-Za-z0-9_-]{1,40}[.]xml$' then
+        update public.lec_news_cfg set blog_err = 'url', blog_req_at = now() where id = 1;
+        return jsonb_build_object('ok', true, 'did', 'url');
+      end if;
+      execute 'select net.http_get(url := $1, headers := $2, timeout_milliseconds := $3)'
+         into v_id
+        using cf.blog_url, '{"User-Agent": "Mozilla/5.0 (compatible; feed-reader)", "Accept": "application/rss+xml, text/xml"}'::jsonb, 15000;
+      update public.lec_news_cfg set blog_req = v_id, blog_req_at = now(), blog_err = null where id = 1;
+      return jsonb_build_object('ok', true, 'did', 'ask');
+    end if;
+    return jsonb_build_object('ok', true, 'did', 'idle');
+  exception when others then
+    v_e := left(sqlerrm, 200);
+    begin
+      update public.lec_news_cfg set blog_err = v_e, blog_req = null where id = 1;
+    exception when others then
+      v_e := left(v_e || ' / ' || sqlerrm, 200);
+    end;
+    return jsonb_build_object('ok', false, 'err', v_e);
+  end;
+end
+$$;
+
+-- 다) 고치는 하나(2차 글 그대로 + «-- JN3» 줄만)
+-- 학생: 일지 + 달력 띠 + 공지 칸 + (JN3) 블로그 칸 한 번에 · 한 장 받기(p_pick)는 1차 답 그대로 · 블로그 쪽 오류 · 꺼짐 = 2차 답(b:null) 그대로
+create or replace function public.lec_feed_me(p_key text, p_after timestamptz default null,
+                                             p_n int default 6, p_pick jsonb default null)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k       public.lec_key;
+  v_rid   text;
+  v_main  jsonb;
+  v_r     jsonb;   -- JN2
+  v_x     jsonb;   -- JN2
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  v_rid := coalesce(nullif(k.rid, ''), split_part(k.sid, '|', 1));
+  begin
+    select a.data into v_main from public.app_state a where a.id = 'main';
+    v_r := public.lec__feed(coalesce(v_main, '{}'::jsonb), v_rid, substr(k.sid, length(v_rid) + 2), k.cls, p_after, p_n, p_pick,   -- JN2
+                            (now() at time zone 'Asia/Seoul')::date);   -- JN2
+    if p_pick is null and coalesce((v_r ->> 'ok')::boolean, false) then   -- JN2
+      begin   -- JN2
+        v_x := public.lec__ntc_feed(coalesce(v_main, '{}'::jsonb), k.sid, p_after, now());   -- JN2
+        v_r := v_r || coalesce(v_x, '{}'::jsonb);   -- JN2
+      exception when others then   -- JN2
+        v_x := null;   -- JN2
+      end;   -- JN2
+      begin   -- JN3
+        v_r := v_r || coalesce(public.lec__blog_feed(coalesce(v_main, '{}'::jsonb), k.sid, now()), '{}'::jsonb);   -- JN3
+      exception when others then   -- JN3
+        v_x := null;   -- JN3
+      end;   -- JN3
+    end if;   -- JN2
+    return v_r;   -- JN2
+  exception when others then
+    if p_pick is not null then
+      return jsonb_build_object('ok', true, 'v', 1, 'now', p_after, 'j', '[]'::jsonb);
+    end if;
+    return jsonb_build_object('ok', true, 'v', 1, 'now', p_after, 'j', '[]'::jsonb, 'gone', '[]'::jsonb, 'dd', '[]'::jsonb,
+                              'mm', '[]'::jsonb, 'x', 0, 'c', '[]'::jsonb, 'n', null, 'b', null, 'un', 0);
+  end;
+end
+$$;
+
+-- 라) cron 일 his-blog-pull(N1 his-lec-push 와 같은 감싼 꼴 · pg_cron 이 있고 그 이름이 없을 때만 · 시험 실행(jn3.dry = 1)은 건너뜀 · 등록 못 해도 이 파일은 그대로)
+do $$
+declare
+  v_n  integer;
+begin
+  if current_setting('jn3.dry', true) = '1' then
+    raise notice 'JN3: 시험 실행이라 his-blog-pull 일은 등록하지 않음';
+    return;
+  end if;
+  if to_regnamespace('cron') is null then
+    raise notice 'JN3: pg_cron 이 없어 his-blog-pull 일을 등록하지 못함(블로그는 안 받아짐 · 나머지는 그대로)';
+    return;
+  end if;
+  begin
+    execute 'select count(*)::int from cron.job where jobname = $1' into v_n using 'his-blog-pull';
+    if v_n = 0 then
+      execute 'select cron.schedule($1, $2, $3)' using 'his-blog-pull', '5,6,35,36 * * * *', 'select public.lec_blog_tick()';
+    end if;
+  exception when others then
+    raise notice 'JN3: his-blog-pull 일 등록 못 함: %', sqlerrm;
+  end;
+end
+$$;
+
+-- 마) 권한
+revoke all on function public.lec__blog_norm(text), public.lec__blog_ts(text), public.lec__blog_txt(text),
+                       public.lec__blog_parse(text), public.lec__blog_put(jsonb),
+                       public.lec__blog_feed(jsonb, text, timestamptz),
+                       public.lec__blog_take(integer, text, boolean, text),
+                       public.lec_blog_tick() from public, anon, authenticated;
+revoke all on function public.lec_feed_me(text, timestamptz, int, jsonb) from public;
+grant execute on function public.lec_feed_me(text, timestamptz, int, jsonb) to anon, authenticated;
+
+-- 바) 스무째 스스로 점검(JN3): 표 · 칸 · 권한 · 줄임 · 날짜 · 글 뽑기 · RSS 읽기(CDATA · 엔티티 · 링크 · 남의 블로그 · 깨진 날짜 · 조절 글자 · 같은 번호) ·
+--   못 읽음 · 넣기(줄 수 · 줄인 제목 · 되풀이 · 숨김 그대로 · 사라짐 · 다시 나타남 · 거름 · 그림 머리) · 학생 칸(꺼짐 · 학교 맞춤 여덟 · 숨김 · 120일 · 여덟 줄 · 꼴) ·
+--   없는 열쇠 · tick(꺼짐 · 주소 · 쉼 — 바깥 요청 없음) · 거두기(실패 갈래 · 표 그대로 · 성공) · 진짜 명단 첫 학생(켬 · 꺼짐 · 한 장 받기) · 알림 대기열 그대로 · 속 함수 권한 ·
+--   끝에 모두 되돌림(끄개 · 블로그 표 · 규칙 · 별칭 · 가짜 열쇠)
+--   쓰는 부름과 그 결과를 세는 select 는 늘 다른 문장(한 문장 안의 select 는 그 문장이 시작할 때의 모습만 봄) · 실패 글 = 어느 조건인지 + 값(학생 이름은 안 찍음)
+do $$
+declare
+  r       jsonb;
+  v_r2    jsonb;
+  v_p     jsonb;
+  v_n     integer;
+  v_q     integer;
+  v_w     text;
+  v_x     text;
+  v_lb    text;
+  v_sk    text;
+  v_want  text;
+  v_sfx   text := substr(replace(gen_random_uuid()::text, '-', ''), 1, 10);
+  v_u     text := 'https://blog.naver.com/his-language/';
+  v_tpl   text;
+  v_dt    text[];
+  v_it    text[];
+  v_rss   text;
+  v_ca    text;
+  v_ra    text;
+  v_rb    text;
+  v_rc    text;
+  v_rd    text;
+  v_re    text;
+  v_rf    text;
+  v_main  jsonb;
+  v_rm    jsonb;
+  v_sr    text;
+  v_kr    text;
+begin
+  begin
+    v_ca := 'c-selftest-jn3a' || v_sfx;
+    v_ra := 'selftest-jn3a-' || v_sfx;
+    v_rb := 'selftest-jn3b-' || v_sfx;
+    v_rc := 'selftest-jn3c-' || v_sfx;
+    v_rd := 'selftest-jn3d-' || v_sfx;
+    v_re := 'selftest-jn3e-' || v_sfx;
+    v_rf := 'selftest-jn3f-' || v_sfx;
+    select count(*)::int into v_q from public.lec_msg_queue;
+
+    -- 1) 표 셋 + 끄개 표: anon · authenticated 권한 없음 · 행 보안 켬 · 정책 0 · 끄개 칸 여섯
+    select count(*)::int into v_n
+      from unnest(array['public.lec_blog', 'public.lec_blog_rule', 'public.lec_blog_alias', 'public.lec_news_cfg']) as t(tb)
+     cross join unnest(array['anon', 'authenticated']) as u(ro)
+     cross join unnest(array['select', 'insert', 'update', 'delete']) as p(pv)
+     where has_table_privilege(u.ro, t.tb, p.pv);
+    if v_n <> 0 then
+      raise exception '점검 실패(JN3 · 표 권한): anon · authenticated 권한 %개', v_n;
+    end if;
+    select count(*)::int into v_n
+      from pg_class c
+     where c.oid in ('public.lec_blog'::regclass, 'public.lec_blog_rule'::regclass, 'public.lec_blog_alias'::regclass) and c.relrowsecurity;
+    if v_n <> 3 then
+      raise exception '점검 실패(JN3 · 행 보안): 켠 표 %개', v_n;
+    end if;
+    select count(*)::int into v_n
+      from pg_policy p
+     where p.polrelid in ('public.lec_blog'::regclass, 'public.lec_blog_rule'::regclass, 'public.lec_blog_alias'::regclass);
+    if v_n <> 0 then
+      raise exception '점검 실패(JN3 · 정책): %개', v_n;
+    end if;
+    select count(*)::int into v_n
+      from information_schema.columns c
+     where c.table_schema = 'public' and c.table_name = 'lec_news_cfg'
+       and c.column_name in ('blog_on', 'blog_url', 'blog_req', 'blog_req_at', 'blog_ok_at', 'blog_err');
+    if v_n <> 6 then
+      raise exception '점검 실패(JN3 · 끄개 칸): %개', v_n;
+    end if;
+
+    -- 2) 함수 권한: 속 여덟 = 아무도 · lec_feed_me = 누구나
+    select string_agg(f.fn || ' ' || u.ro, ', ') into v_w
+      from unnest(array['public.lec__blog_norm(text)', 'public.lec__blog_ts(text)', 'public.lec__blog_txt(text)', 'public.lec__blog_parse(text)',
+                        'public.lec__blog_put(jsonb)', 'public.lec__blog_feed(jsonb, text, timestamptz)',
+                        'public.lec__blog_take(integer, text, boolean, text)', 'public.lec_blog_tick()']) as f(fn)
+     cross join unnest(array['anon', 'authenticated']) as u(ro)
+     where has_function_privilege(u.ro, f.fn, 'execute');
+    if v_w is not null then
+      raise exception '점검 실패(JN3 · 속 함수 권한): %', v_w;
+    end if;
+    if not has_function_privilege('anon', 'public.lec_feed_me(text, timestamptz, int, jsonb)', 'execute')
+       or not has_function_privilege('authenticated', 'public.lec_feed_me(text, timestamptz, int, jsonb)', 'execute') then
+      raise exception '점검 실패(JN3 · lec_feed_me 권한)';
+    end if;
+
+    -- 3) 제목 줄임
+    v_w := concat_ws(' / ', public.lec__blog_norm('포항 동지고등학교 내신'), public.lec__blog_norm('동지여자고등학교 1학년'),
+                     public.lec__blog_norm(' 효자 초등학교' || chr(160) || '6학년 '), public.lec__blog_norm('유강중학교'), public.lec__blog_norm(null));
+    if v_w is distinct from '포항동지고내신 / 동지여고1학년 / 효자초6학년 / 유강중 / ' then
+      raise exception '점검 실패(JN3 · 줄임): %', v_w;
+    end if;
+
+    -- 4) 날짜: +0900 · GMT · 못 읽음 = null(깨진 글 · 빈 글 · null · 없는 날 · 없는 달)
+    if public.lec__blog_ts('Mon, 07 Dec 2026 18:46:50 +0900') is distinct from '2026-12-07 09:46:50+00'::timestamptz then
+      raise exception '점검 실패(JN3 · 날짜): %', coalesce(public.lec__blog_ts('Mon, 07 Dec 2026 18:46:50 +0900')::text, 'null');
+    end if;
+    if public.lec__blog_ts('Tue, 1 Dec 2026 00:00:00 GMT') is distinct from '2026-12-01 00:00:00+00'::timestamptz then
+      raise exception '점검 실패(JN3 · 날짜 GMT): %', coalesce(public.lec__blog_ts('Tue, 1 Dec 2026 00:00:00 GMT')::text, 'null');
+    end if;
+    v_n := num_nonnulls(public.lec__blog_ts('깨진 글'), public.lec__blog_ts(''), public.lec__blog_ts(null),
+                        public.lec__blog_ts('Mon, 31 Feb 2026 10:00:00 +0900'), public.lec__blog_ts('Mon, 07 Xyz 2026 18:46:50 +0900'));
+    if v_n <> 0 then
+      raise exception '점검 실패(JN3 · 날짜 못 읽음 = null): 읽힌 것 %개', v_n;
+    end if;
+
+    -- 5) 글 뽑기: 태그 · 엔티티 · 빈칸 · 두 번 = 한 번 · null = 빈 글
+    v_w := public.lec__blog_txt('<b>가</b> &amp; 나&nbsp;다');
+    if v_w is distinct from '가 & 나 다' then
+      raise exception '점검 실패(JN3 · 글 뽑기): %', coalesce(v_w, 'null');
+    end if;
+    if public.lec__blog_txt(v_w) is distinct from v_w or public.lec__blog_txt(null) is distinct from '' then
+      raise exception '점검 실패(JN3 · 글 뽑기 되풀이): % · %', coalesce(public.lec__blog_txt(v_w), 'null'), coalesce(public.lec__blog_txt(null), 'null');
+    end if;
+
+    -- 가짜 RSS(바깥 요청 없음): ① FLOW 동지고(CDATA · 그림 · 긴 요약) ② FLOW 포철고 · 포항제철고 ③ RADAR(CDATA 아님 · 엔티티 · 남의 그림) ④ BOOKS ⑤ 규칙 없는 분류 ·
+    --   ⑥ 날짜 깨짐 · ⑦ 주소 없음 · ⑧ 남의 블로그 · ⑨ FLOW 동지고(guid 비고 link · 물음표 뒤) · ⑩ FLOW 포철고(m. 주소 · 조절 글자) · ⑪ ROOM · ⑫ ⑪ 과 같은 번호(고침)
+    v_dt := array(select to_char((now() - make_interval(days => g.d)) at time zone 'Asia/Seoul', 'Dy, DD Mon YYYY HH24:MI:SS') || ' +0900'
+                    from generate_series(0, 9) as g(d) order by g.d);
+    v_tpl := '<item><author>his-language</author><category>%s</category><title>%s</title><link>%s</link><guid>%s</guid>'
+             || '<description>%s</description><pubDate>%s</pubDate><tag><![CDATA[내신,영어]]></tag><activity:verb>post</activity:verb></item>';
+    v_it := array[
+      format(v_tpl, '<![CDATA[HIS FLOW]]>', '<![CDATA[포항 동지고등학교 내신, 고1 영어 수행평가와 범위]]>',
+             '<![CDATA[' || v_u || '224501787?fromRss=true&trackingCode=rss]]>', v_u || '224501787',
+             '<![CDATA[' || repeat('동지고 1학년 영어 수행평가 비율과 시험 범위를 정리했습니다. ', 4)
+               || '....... <img src="https://blogthumb.pstatic.net/MjAyNjEyMDdfMTIz/IMG_메타인지.jpg?type=s3" />]]>', v_dt[2]),
+      format(v_tpl, '<![CDATA[HIS FLOW]]>', '<![CDATA[포철고 내신 영어 수행평가·시험 범위, 포항제철고]]>',
+             '<![CDATA[' || v_u || '224501768]]>', v_u || '224501768',
+             '<![CDATA[제철고 범위 정리 <img src="https://blogthumb.pstatic.net/a/b.jpg?type=s3" />]]>', v_dt[3]),
+      format(v_tpl, 'HIS RADAR', '2027 수능 영어 난이도 분석 &amp; 준비',
+             v_u || '224484508?fromRss=true&amp;trackingCode=rss', v_u || '224484508',
+             '&lt;p&gt;난이도 &lt;img src=&quot;http://evil.example/x.png&quot;&gt; 분석 &amp;amp; 정리&lt;/p&gt;', v_dt[4]),
+      format(v_tpl, '<![CDATA[HIS BOOKS]]>', '<![CDATA[공통영어2 교재 변형문제 안내]]>', v_u || '224457777', v_u || '224457777',
+             '<![CDATA[교재 안내]]>', v_dt[5]),
+      format(v_tpl, '<![CDATA[HIS NEW]]>', '<![CDATA[새 분류 글]]>', v_u || '224600000001', v_u || '224600000001',
+             '<![CDATA[새 분류]]>', v_dt[6]),
+      format(v_tpl, '<![CDATA[HIS FLOW]]>', '<![CDATA[날짜 깨진 동지고 글]]>', v_u || '224400000001', v_u || '224400000001',
+             '<![CDATA[날짜]]>', '깨진 날짜'),
+      format(v_tpl, '<![CDATA[HIS FLOW]]>', '<![CDATA[주소 없는 동지고 글]]>', '', '', '<![CDATA[주소]]>', v_dt[2]),
+      format(v_tpl, '<![CDATA[HIS FLOW]]>', '<![CDATA[남의 블로그 동지고 글]]>', 'https://blog.naver.com/other-blog/224400000002',
+             'https://blog.naver.com/other-blog/224400000002', '<![CDATA[남의 글]]>', v_dt[2]),
+      format(v_tpl, '<![CDATA[HIS FLOW]]>', '<![CDATA[2026 동지고등학교 2학년 2학기 중간고사 영어 내신시험분석]]>',
+             '<![CDATA[' || v_u || '224451598?fromRss=true&trackingCode=rss]]>', '', '<![CDATA[그림 없는 글]]>', v_dt[7]),
+      format(v_tpl, '<![CDATA[HIS FLOW]]>', '<![CDATA[포철고 2학년' || chr(1) || ' 영어 분석]]>',
+             'https://m.blog.naver.com/his-language/224338318', 'https://m.blog.naver.com/his-language/224338318', '<![CDATA[분석]]>', v_dt[8]),
+      format(v_tpl, '<![CDATA[HIS ROOM]]>', '<![CDATA[히즈어학원 12월 소식]]>', v_u || '224347758', v_u || '224347758',
+             '<![CDATA[소식]]>', v_dt[9]),
+      format(v_tpl, '<![CDATA[HIS ROOM]]>', '<![CDATA[히즈어학원 12월 소식 (고침)]]>', v_u || '224347758', v_u || '224347758',
+             '<![CDATA[소식 고침]]>', v_dt[9])];
+    v_rss := '<?xml version="1.0" encoding="UTF-8"?>' || chr(10)
+             || '<rss xmlns:activity="http://activitystrea.ms/spec/1.0/" version="2.0"><channel><title><![CDATA[히즈어학원]]></title>'
+             || '<link>https://blog.naver.com/his-language</link>' || chr(10) || array_to_string(v_it, chr(10)) || chr(10) || '</channel></rss>' || chr(10);
+
+    -- 6) RSS 읽기: 항목 아홉(⑥ ⑦ ⑧ 버림 · ⑪ ⑫ 는 둘 다) · 차례 그대로
+    v_p := public.lec__blog_parse(v_rss);
+    select string_agg(e.v ->> 'no', ',' order by e.o) into v_x
+      from jsonb_array_elements(coalesce(v_p, '[]'::jsonb)) with ordinality as e(v, o);
+    if v_x is distinct from '224501787,224501768,224484508,224457777,224600000001,224451598,224338318,224347758,224347758' then
+      raise exception '점검 실패(JN3 · 읽기 수): %', coalesce(v_x, 'null');
+    end if;
+    -- 7) ① 분류 · 제목 · 그림(한글 파일 이름) · 요약 90자 · 날짜
+    r := v_p -> 0;
+    if (r ->> 'cat') is distinct from 'HIS FLOW' or (r ->> 'title') is distinct from '포항 동지고등학교 내신, 고1 영어 수행평가와 범위' then
+      raise exception '점검 실패(JN3 · 읽기 ①): cat=% · title=%', coalesce(r ->> 'cat', 'null'), coalesce(r ->> 'title', 'null');
+    end if;
+    if (r ->> 'img') is distinct from 'https://blogthumb.pstatic.net/MjAyNjEyMDdfMTIz/IMG_메타인지.jpg?type=s3' then
+      raise exception '점검 실패(JN3 · 읽기 ① 그림): %', coalesce(r ->> 'img', 'null');
+    end if;
+    if char_length(r ->> 'sum') is distinct from 90 or right(r ->> 'sum', 1) is distinct from '…' or position('<' in r ->> 'sum') > 0 then
+      raise exception '점검 실패(JN3 · 읽기 ① 요약): 길이 % · %', coalesce(char_length(r ->> 'sum')::text, 'null'), left(coalesce(r ->> 'sum', 'null'), 100);
+    end if;
+    if (r ->> 'pub')::timestamptz is distinct from public.lec__blog_ts(v_dt[2]) then
+      raise exception '점검 실패(JN3 · 읽기 ① 날짜): % · %', coalesce(r ->> 'pub', 'null'), v_dt[2];
+    end if;
+    -- 8) ③ CDATA 아닌 글: 엔티티 풀림(&amp; 가 안 남음) · 남의 그림 = '' · 요약에 태그 없음
+    r := v_p -> 2;
+    if (r ->> 'cat') is distinct from 'HIS RADAR' or (r ->> 'title') is distinct from '2027 수능 영어 난이도 분석 & 준비'
+       or (r ->> 'img') is distinct from '' or (r ->> 'sum') is distinct from '난이도 분석 & 정리' then
+      raise exception '점검 실패(JN3 · 읽기 ③ 엔티티): cat=% · title=% · img=% · sum=%', coalesce(r ->> 'cat', 'null'), coalesce(r ->> 'title', 'null'),
+                      coalesce(r ->> 'img', 'null'), coalesce(r ->> 'sum', 'null');
+    end if;
+    -- 9) ⑨ guid 비고 link · ⑩ m. 주소 · 조절 글자 뺌 · ⑫ 고침 제목
+    if (v_p -> 5 ->> 'title') is distinct from '2026 동지고등학교 2학년 2학기 중간고사 영어 내신시험분석' or (v_p -> 5 ->> 'img') is distinct from ''
+       or (v_p -> 6 ->> 'title') is distinct from '포철고 2학년 영어 분석' or (v_p -> 8 ->> 'title') is distinct from '히즈어학원 12월 소식 (고침)' then
+      raise exception '점검 실패(JN3 · 읽기 링크 · 조절 글자): ⑨=% · ⑩=% · ⑫=%', coalesce(v_p -> 5 ->> 'title', 'null'), coalesce(v_p -> 6 ->> 'title', 'null'),
+                      coalesce(v_p -> 8 ->> 'title', 'null');
+    end if;
+
+    -- 10) 못 읽음 = null: html · 빈 글 · null · 잘린 글 · 항목 0 · 3MB 넘음
+    v_n := num_nonnulls(public.lec__blog_parse('<html><body>x</body></html>'), public.lec__blog_parse(''), public.lec__blog_parse(null),
+                        public.lec__blog_parse(left(v_rss, 2000)),
+                        public.lec__blog_parse('<rss version="2.0"><channel><title>t</title></channel></rss>'),
+                        public.lec__blog_parse('<rss version="2.0"><channel>' || repeat('a', 3000001) || '</channel></rss>'));
+    if v_n <> 0 then
+      raise exception '점검 실패(JN3 · 못 읽음 = null): 읽힌 것 %개', v_n;
+    end if;
+
+    -- 진짜 블로그 표 · 규칙 · 별칭을 비우고 씨앗 그대로(끝에 되돌림)
+    delete from public.lec_blog;
+    delete from public.lec_blog_rule;
+    insert into public.lec_blog_rule (ck, mode) values ('FLOW', 'sch'), ('RADAR', 'all'), ('ROOM', 'all'), ('BOOKS', 'no');
+    delete from public.lec_blog_alias;
+    insert into public.lec_blog_alias (a, g) values
+      ('포항제철고', '포항제철고'), ('포철고', '포항제철고'), ('제철고', '포항제철고'),
+      ('포항제철중', '포항제철중'), ('포철중', '포항제철중'), ('제철중', '포항제철중');
+
+    -- 11) 넣기: 여덟 줄(같은 번호 = 뒤의 것) · 줄인 제목 · 사라짐 · 숨김 없음
+    v_n := public.lec__blog_put(v_p);
+    if v_n is distinct from 8 then
+      raise exception '점검 실패(JN3 · 넣기): 돌려준 수 %', coalesce(v_n::text, 'null');
+    end if;
+    select count(*)::int into v_n from public.lec_blog;
+    if v_n <> 8 then
+      raise exception '점검 실패(JN3 · 넣기 줄 수): %', v_n;
+    end if;
+    select b.tn || ' / ' || (select b2.title from public.lec_blog b2 where b2.no = '224347758') into v_w
+      from public.lec_blog b where b.no = '224501787';
+    if v_w is distinct from '포항동지고내신,고1영어수행평가와범위 / 히즈어학원 12월 소식 (고침)' then
+      raise exception '점검 실패(JN3 · 넣기 줄인 제목 · 같은 번호): %', coalesce(v_w, 'null');
+    end if;
+    select count(*)::int into v_n from public.lec_blog b where b.gone or b.hide;
+    if v_n <> 0 then
+      raise exception '점검 실패(JN3 · 넣기 gone · hide): %개', v_n;
+    end if;
+
+    -- 12) 되풀이 = 여덟 그대로 · 손으로 숨긴 줄은 숨김 그대로
+    update public.lec_blog set hide = true where no = '224457777';
+    v_n := public.lec__blog_put(v_p);
+    if v_n is distinct from 8 then
+      raise exception '점검 실패(JN3 · 되풀이): 돌려준 수 %', coalesce(v_n::text, 'null');
+    end if;
+    select count(*)::int || '/' || coalesce(string_agg(b.no, ',') filter (where b.hide), '') into v_w from public.lec_blog b;
+    if v_w is distinct from '8/224457777' then
+      raise exception '점검 실패(JN3 · 되풀이 숨김): %', v_w;
+    end if;
+
+    -- 13) ① 이 빠진 RSS = ① 만 gone · 다시 들어오면 gone 풀림
+    v_n := public.lec__blog_put(public.lec__blog_parse(replace(v_rss, v_it[1], '')));
+    if v_n is distinct from 7 then
+      raise exception '점검 실패(JN3 · 사라짐 넣기): 돌려준 수 %', coalesce(v_n::text, 'null');
+    end if;
+    select coalesce(string_agg(b.no, ',' order by b.no), '') into v_w from public.lec_blog b where b.gone;
+    if v_w is distinct from '224501787' then
+      raise exception '점검 실패(JN3 · 사라짐): gone = %', v_w;
+    end if;
+    v_n := public.lec__blog_put(v_p);
+    select count(*)::int into v_n from public.lec_blog b where b.gone;
+    if v_n <> 0 then
+      raise exception '점검 실패(JN3 · 다시 나타남): gone %개', v_n;
+    end if;
+
+    -- 14) 넣기 거름: 빈 배열 · null · 객체 · 꼴 틀림 · 앞날 · 빈 제목 · 깨진 날짜 = -1 · 표 그대로
+    v_x := concat_ws(',', public.lec__blog_put('[]'::jsonb), public.lec__blog_put(null), public.lec__blog_put('{}'::jsonb),
+                     public.lec__blog_put('[1, "x", {"no": "abc", "pub": "2026-12-01T00:00:00Z", "title": "t"}]'::jsonb),
+                     public.lec__blog_put(jsonb_build_array(jsonb_build_object('no', '224599999991', 'pub', now() + interval '3 days', 'title', '앞날 글'))),
+                     public.lec__blog_put(jsonb_build_array(jsonb_build_object('no', '224599999992', 'pub', now(), 'title', '  <b> </b> '))),
+                     public.lec__blog_put(jsonb_build_array(jsonb_build_object('no', '224599999993', 'pub', '깨진', 'title', '날짜 깨짐'))));
+    if v_x is distinct from '-1,-1,-1,-1,-1,-1,-1' then
+      raise exception '점검 실패(JN3 · 넣기 거름): %', coalesce(v_x, 'null');
+    end if;
+    select count(*)::int into v_n from public.lec_blog;
+    if v_n <> 8 then
+      raise exception '점검 실패(JN3 · 넣기 거름 = 표 그대로): %줄', v_n;
+    end if;
+
+    -- 15) 그림 머리: 네이버 그림 서버 https 만(따옴표 · 다른 곳 = '') · 한글 파일 이름은 그대로
+    v_n := public.lec__blog_put(jsonb_build_array(
+             jsonb_build_object('no', '224599999981', 'pub', now() - interval '1 minute', 'title', '그림 점검 하나', 'img', 'http://evil.example/x.png'),
+             jsonb_build_object('no', '224599999982', 'pub', now() - interval '1 minute', 'title', '그림 점검 둘', 'img', 'https://blogthumb.pstatic.net/a" onerror="x'),
+             jsonb_build_object('no', '224599999983', 'pub', now() - interval '1 minute', 'title', '그림 점검 셋', 'img', 'https://blogthumb.pstatic.net/a/한글.jpg?type=s3')));
+    if v_n is distinct from 3 then
+      raise exception '점검 실패(JN3 · 그림 머리 넣기): 돌려준 수 %', coalesce(v_n::text, 'null');
+    end if;
+    select string_agg(b.no || '=' || b.img, ' ' order by b.no) into v_w from public.lec_blog b where b.no like '22459999998%';
+    if v_w is distinct from '224599999981= 224599999982= 224599999983=https://blogthumb.pstatic.net/a/한글.jpg?type=s3' then
+      raise exception '점검 실패(JN3 · 그림 머리): %', coalesce(v_w, 'null');
+    end if;
+    delete from public.lec_blog where no like '22459999998%';
+    select count(*)::int into v_n from public.lec_blog b where b.gone;
+    if v_n <> 0 then
+      raise exception '점검 실패(JN3 · 그림 머리 넣기가 다른 줄을 gone): %개', v_n;
+    end if;
+
+    -- 가짜 main: 가(포항 동지고등학교) · 나(포항제철고등학교 2학년) · 다(intake 제철고) · 라(학교 빈칸) · 마(동고 = 두 글자) · 바(포항동지여고)
+    v_main := jsonb_build_object('classes', jsonb_build_array(
+      jsonb_build_object('id', v_ca, 'name', '점검블로그반', 'owner', '', 'students', jsonb_build_array(
+        jsonb_build_object('id', v_ra, 'name', '점검가', 'school', '포항 동지고등학교'),
+        jsonb_build_object('id', v_rb, 'name', '점검나', 'school', '포항제철고등학교 2학년'),
+        jsonb_build_object('id', v_rc, 'name', '점검다', 'intake', jsonb_build_object('school', '제철고')),
+        jsonb_build_object('id', v_rd, 'name', '점검라'),
+        jsonb_build_object('id', v_re, 'name', '점검마', 'school', '동고'),
+        jsonb_build_object('id', v_rf, 'name', '점검바', 'school', '포항동지여고')))));
+
+    -- 16) 꺼짐 = {"b": null}
+    update public.lec_news_cfg set blog_on = false where id = 1;
+    r := public.lec__blog_feed(v_main, v_ra || '|점검가', now());
+    if r is distinct from jsonb_build_object('b', null) then
+      raise exception '점검 실패(JN3 · 꺼짐 = b null): %', left(r::text, 200);
+    end if;
+    update public.lec_news_cfg set blog_on = true where id = 1;
+
+    -- 17) 학교 맞춤: 가 = ① ③ ⑨ ⑪ · 나 · 다(별칭) = ② ③ ⑩ ⑪ · 라 · 마 · 바 · 명단에 없음 = ③ ⑪ · 옛 이름(rid 하나뿐) = 가와 같음
+    for v_lb, v_sk, v_want in
+      select t.a, t.b, t.c
+        from (values ('가 동지고', v_ra || '|점검가', '224501787,224484508,224451598,224347758'),
+                     ('나 포항제철고', v_rb || '|점검나', '224501768,224484508,224338318,224347758'),
+                     ('다 제철고 별칭', v_rc || '|점검다', '224501768,224484508,224338318,224347758'),
+                     ('라 학교 빈칸', v_rd || '|점검라', '224484508,224347758'),
+                     ('마 두 글자', v_re || '|점검마', '224484508,224347758'),
+                     ('바 동지여고', v_rf || '|점검바', '224484508,224347758'),
+                     ('가 옛 이름(rid)', v_ra || '|옛이름', '224501787,224484508,224451598,224347758'),
+                     ('명단에 없음', 'selftest-jn3-nobody-' || v_sfx || '|점검', '224484508,224347758')) as t(a, b, c)
+    loop
+      r := public.lec__blog_feed(v_main, v_sk, now());
+      select string_agg(e.v ->> 'no', ',' order by e.o) into v_x
+        from jsonb_array_elements(case when jsonb_typeof(r -> 'b') = 'array' then r -> 'b' else '[]'::jsonb end) with ordinality as e(v, o);
+      if v_x is distinct from v_want then
+        raise exception '점검 실패(JN3 · 학교 맞춤): % = % (기대 %)', v_lb, coalesce(v_x, left(r::text, 100)), v_want;
+      end if;
+    end loop;
+
+    -- 18) 숨김 ③ = 안 보임 · ⑪ 121일 전 = 안 보임
+    update public.lec_blog set hide = true where no = '224484508';
+    r := public.lec__blog_feed(v_main, v_rd || '|점검라', now());
+    select string_agg(e.v ->> 'no', ',' order by e.o) into v_x from jsonb_array_elements(r -> 'b') with ordinality as e(v, o);
+    if v_x is distinct from '224347758' then
+      raise exception '점검 실패(JN3 · 숨김): %', coalesce(v_x, 'null');
+    end if;
+    update public.lec_blog set hide = false where no = '224484508';
+    update public.lec_blog set pub_at = now() - interval '121 days' where no = '224347758';
+    r := public.lec__blog_feed(v_main, v_rd || '|점검라', now());
+    select string_agg(e.v ->> 'no', ',' order by e.o) into v_x from jsonb_array_elements(r -> 'b') with ordinality as e(v, o);
+    if v_x is distinct from '224484508' then
+      raise exception '점검 실패(JN3 · 120일): %', coalesce(v_x, 'null');
+    end if;
+    update public.lec_blog set pub_at = public.lec__blog_ts(v_dt[9]) where no = '224347758';
+
+    -- 19) 글이 많으면 최근 여덟 줄
+    insert into public.lec_blog (no, cat, title, tn, pub_at)
+    select '2245100000' || lpad(g.i::text, 2, '0'), 'HIS RADAR', '점검 소식 ' || g.i, '점검소식' || g.i, now() - make_interval(mins => g.i)
+      from generate_series(1, 12) as g(i);
+    r := public.lec__blog_feed(v_main, v_rd || '|점검라', now());
+    select string_agg(e.v ->> 'no', ',' order by e.o) into v_x from jsonb_array_elements(r -> 'b') with ordinality as e(v, o);
+    select string_agg('2245100000' || lpad(g.i::text, 2, '0'), ',' order by g.i) into v_w from generate_series(1, 8) as g(i);
+    if v_x is distinct from v_w then
+      raise exception '점검 실패(JN3 · 여덟 줄): %', coalesce(v_x, 'null');
+    end if;
+    delete from public.lec_blog where no like '2245100000%';
+
+    -- 20) 한 줄의 꼴: 칸 여섯(at · g · no · s · t · u) · 모두 글 · 주소 = 서버가 만든 것 · at = UTC 밀리초 Z · 그림 없는 글 g = ''
+    r := public.lec__blog_feed(v_main, v_ra || '|점검가', now());
+    v_r2 := r -> 'b' -> 0;
+    select string_agg(t.k, ',' order by t.k) into v_w from jsonb_object_keys(coalesce(v_r2, '{}'::jsonb)) as t(k);
+    if v_w is distinct from 'at,g,no,s,t,u' then
+      raise exception '점검 실패(JN3 · 줄 꼴 칸): %', coalesce(v_w, 'null');
+    end if;
+    if exists (select 1 from jsonb_array_elements(r -> 'b') as e(v) cross join lateral jsonb_each(e.v) as x(k, val) where jsonb_typeof(x.val) <> 'string') then
+      raise exception '점검 실패(JN3 · 줄 꼴 글)';
+    end if;
+    if (v_r2 ->> 'u') is distinct from v_u || '224501787' or (v_r2 ->> 'g') is distinct from 'https://blogthumb.pstatic.net/MjAyNjEyMDdfMTIz/IMG_메타인지.jpg?type=s3'
+       or (r -> 'b' -> 2 ->> 'g') is distinct from '' or (r -> 'b' -> 2 ->> 'u') is distinct from v_u || '224451598' then
+      raise exception '점검 실패(JN3 · 줄 꼴 주소 · 그림): % · % · %', coalesce(v_r2 ->> 'u', 'null'), coalesce(v_r2 ->> 'g', 'null'), coalesce(r -> 'b' -> 2 ->> 'u', 'null');
+    end if;
+    if coalesce(v_r2 ->> 'at', '') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$'
+       or (v_r2 ->> 'at')::timestamptz is distinct from public.lec__blog_ts(v_dt[2]) then
+      raise exception '점검 실패(JN3 · 줄 꼴 at): % · %', coalesce(v_r2 ->> 'at', 'null'), v_dt[2];
+    end if;
+
+    -- 21) 없는 열쇠 = err key(그대로)
+    if public.lec_feed_me('selftest-jn3-nokey-' || v_sfx) is distinct from jsonb_build_object('ok', false, 'err', 'key') then
+      raise exception '점검 실패(JN3 · 없는 열쇠)';
+    end if;
+
+    -- 22) tick(바깥 요청 없는 갈래만): 꺼짐 = off · 주소가 네이버 RSS 꼴이 아님 = url · 25분 안 = idle
+    update public.lec_news_cfg set blog_on = false where id = 1;
+    r := public.lec_blog_tick();
+    if r is distinct from jsonb_build_object('ok', true, 'did', 'off') then
+      raise exception '점검 실패(JN3 · tick 꺼짐): %', left(r::text, 200);
+    end if;
+    update public.lec_news_cfg
+       set blog_on = true, blog_url = 'https://evil.example/his-language.xml', blog_req = null, blog_req_at = null, blog_err = null
+     where id = 1;
+    r := public.lec_blog_tick();
+    if r is distinct from jsonb_build_object('ok', true, 'did', 'url') then
+      raise exception '점검 실패(JN3 · tick 주소): %', left(r::text, 200);
+    end if;
+    select coalesce(c.blog_err, 'null') || '/' || (c.blog_req_at = now())::text || '/' || coalesce(c.blog_req::text, 'null') into v_w
+      from public.lec_news_cfg c where c.id = 1;
+    if v_w is distinct from 'url/true/null' then
+      raise exception '점검 실패(JN3 · tick 주소 적기): %', coalesce(v_w, 'null');
+    end if;
+    update public.lec_news_cfg
+       set blog_url = 'https://rss.blog.naver.com/his-language.xml', blog_req = null, blog_req_at = now() - interval '10 minutes', blog_err = null
+     where id = 1;
+    r := public.lec_blog_tick();
+    if r is distinct from jsonb_build_object('ok', true, 'did', 'idle') then
+      raise exception '점검 실패(JN3 · tick 쉼): %', left(r::text, 200);
+    end if;
+
+    -- 23) 거두기: 실패 갈래 일곱 = 표 그대로 · blog_req = null · blog_ok_at 그대로 / 온전한 글 = 넣음 · blog_ok_at = now() · err 없음
+    update public.lec_news_cfg set blog_req = 77, blog_ok_at = null, blog_err = null where id = 1;
+    r := public.lec__blog_take(404, '<rss></rss>', false, null);
+    v_x := coalesce(r ->> 'err', 'null');
+    r := public.lec__blog_take(null, null, false, 'Could not resolve host');
+    v_x := v_x || ',' || coalesce(r ->> 'err', 'null');
+    r := public.lec__blog_take(200, v_rss, true, null);
+    v_x := v_x || ',' || coalesce(r ->> 'err', 'null');
+    r := public.lec__blog_take(200, '  ' || chr(10), false, null);
+    v_x := v_x || ',' || coalesce(r ->> 'err', 'null');
+    r := public.lec__blog_take(200, left(v_rss, 500), false, null);
+    v_x := v_x || ',' || coalesce(r ->> 'err', 'null');
+    r := public.lec__blog_take(200, '<rss version="2.0"><channel><title>t</title></channel></rss>', false, null);
+    v_x := v_x || ',' || coalesce(r ->> 'err', 'null');
+    r := public.lec__blog_take(200, repeat('a', 3000001) || '</rss>', false, null);
+    v_x := v_x || ',' || coalesce(r ->> 'err', 'null');
+    if v_x is distinct from 'http 404,net Could not resolve host,timeout,empty,cut,parse,big' then
+      raise exception '점검 실패(JN3 · 거두기 실패 갈래): %', v_x;
+    end if;
+    select count(*)::int into v_n from public.lec_blog;
+    select coalesce(c.blog_err, 'null') || '/' || coalesce(c.blog_req::text, 'null') || '/' || coalesce(c.blog_ok_at::text, 'null') into v_w
+      from public.lec_news_cfg c where c.id = 1;
+    if v_n <> 8 or v_w is distinct from 'big/null/null' then
+      raise exception '점검 실패(JN3 · 거두기 실패 = 표 그대로): %줄 · %', v_n, coalesce(v_w, 'null');
+    end if;
+    delete from public.lec_blog where no = '224501787';
+    r := public.lec__blog_take(200, v_rss || chr(13) || chr(10) || ' ', false, null);
+    if r is distinct from jsonb_build_object('ok', true, 'did', 'take', 'n', 8, 'err', null) then
+      raise exception '점검 실패(JN3 · 거두기 성공): %', left(r::text, 200);
+    end if;
+    select count(*)::int into v_n from public.lec_blog;
+    select coalesce(c.blog_err, 'null') || '/' || coalesce(c.blog_req::text, 'null') || '/' || (c.blog_ok_at = now())::text into v_w
+      from public.lec_news_cfg c where c.id = 1;
+    if v_n <> 8 or v_w is distinct from 'null/null/true' then
+      raise exception '점검 실패(JN3 · 거두기 성공 적기): %줄 · %', v_n, coalesce(v_w, 'null');
+    end if;
+
+    -- 24) 진짜 명단 첫 학생 열쇠(가짜 열쇠 · 명단이 비면 건너뜀 · 학교 열쇠 text[] · «포항» 접두 · 빈 {} · 한 rid 에 이름 둘 모두 lec__ros · lec__schs 그대로):
+    --     꺼짐 = b null · 켬 = b 배열 = lec__blog_feed 와 같음 · b 말고는 켬 · 꺼짐이 같음 · 한 장 받기(p_pick)는 켬 · 꺼짐이 같고 b 칸 없음
+    select a.data into v_rm from public.app_state a where a.id = 'main';
+    v_sr := (select ro.skey from public.lec__ros(coalesce(v_rm, '{}'::jsonb)) ro order by ro.skey limit 1);
+    if v_sr is not null then
+      v_kr := 'selftest-jn3-kr' || v_sfx;
+      insert into public.lec_key (kh, sid, rid, pin, sname, cls) values (public.lec__kh(v_kr), v_sr, split_part(v_sr, '|', 1), '1234', '점검', '{}');
+      update public.lec_news_cfg set blog_on = false where id = 1;
+      r := public.lec_feed_me(v_kr);
+      update public.lec_news_cfg set blog_on = true where id = 1;
+      v_r2 := public.lec_feed_me(v_kr);
+      v_p := public.lec__blog_feed(coalesce(v_rm, '{}'::jsonb), v_sr, now());
+      v_w := '';
+      if (r ->> 'ok') is distinct from 'true' then
+        v_w := '꺼짐 받기 ok=' || coalesce(r ->> 'ok', '없음') || ' err=' || coalesce(r ->> 'err', '없음');
+      elsif (r -> 'b') is distinct from 'null'::jsonb then
+        v_w := '꺼짐 b=' || left(coalesce((r -> 'b')::text, '칸 없음'), 100);
+      elsif (v_r2 ->> 'ok') is distinct from 'true' then
+        v_w := '켬 받기 ok=' || coalesce(v_r2 ->> 'ok', '없음') || ' err=' || coalesce(v_r2 ->> 'err', '없음');
+      elsif jsonb_typeof(v_r2 -> 'b') is distinct from 'array' then
+        v_w := '켬 b 꼴=' || coalesce(jsonb_typeof(v_r2 -> 'b'), '없음');
+      elsif (v_r2 -> 'b') is distinct from (v_p -> 'b') then
+        v_w := '켬 b 가 lec__blog_feed 와 다름 · 받은 수=' || jsonb_array_length(v_r2 -> 'b') || ' · 기대=' || left(coalesce((v_p -> 'b')::text, 'null'), 100);
+      elsif (r - 'b') is distinct from (v_r2 - 'b') then
+        v_w := '켬 · 꺼짐이 b 말고도 다름 · 칸=' || coalesce((select string_agg(t.k, ',' order by t.k) from jsonb_object_keys(r) as t(k)
+                                                          where t.k <> 'b' and (r -> t.k) is distinct from (v_r2 -> t.k)), '?');
+      end if;
+      if v_w = '' then
+        update public.lec_news_cfg set blog_on = false where id = 1;
+        r := public.lec_feed_me(v_kr, null, 6, jsonb_build_object('kind', 'd', 'cls', 'selftest', 'dk', '2026-01-01'));
+        update public.lec_news_cfg set blog_on = true where id = 1;
+        v_r2 := public.lec_feed_me(v_kr, null, 6, jsonb_build_object('kind', 'd', 'cls', 'selftest', 'dk', '2026-01-01'));
+        if r is distinct from v_r2 or (v_r2 -> 'b') is not null then
+          v_w := '한 장 받기(p_pick) 켬 · 꺼짐 다름 또는 b 칸 있음 · 칸=' || coalesce((select string_agg(t.k, ',' order by t.k) from jsonb_object_keys(v_r2) as t(k)), '없음');
+        end if;
+      end if;
+      if v_w <> '' then
+        raise exception '점검 실패(JN3 · 진짜 명단 b): %', v_w;
+      end if;
+      delete from public.lec_key where kh = public.lec__kh(v_kr);
+    end if;
+
+    -- 25) 알림 대기열은 그대로(블로그 글 알림 없음)
+    select count(*)::int into v_n from public.lec_msg_queue;
+    if v_n <> v_q then
+      raise exception '점검 실패(JN3 · 알림 대기열 그대로): % → %', v_q, v_n;
+    end if;
+
+    -- 속 함수 전부 = 밖에서 못 부름(R1 정책 도움 셋 빼고)
+    select string_agg(p.oid::regprocedure::text, ', ' order by p.oid::regprocedure::text) into v_w
+      from pg_proc p
+     where p.pronamespace = 'public'::regnamespace
+       and left(p.proname, 5) = 'lec__'
+       and p.proname not in ('lec__is_staff', 'lec__my_sids', 'lec__my_qids', 'lec__my_name')
+       and p.prorettype <> 'trigger'::regtype
+       and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'));
+    if v_w is not null then
+      raise exception '점검 실패(JN3 · 속 함수를 밖에서 부를 수 있음): %', v_w;
+    end if;
+
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 19/19 통과' as "점검",
+       '점검 20/20 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",
