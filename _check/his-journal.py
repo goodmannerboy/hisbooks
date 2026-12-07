@@ -737,6 +737,41 @@ def run():
         ctxA.close()
         ctxB.close()
 
+        # ── 바탕 흠(JN1-R): 같은 날 다시 «1 저장» 직후 색인이 새 기록을 줌 — 단추 · 올라가는 값 ──
+        M7 = Mock()
+        ctx, pg, info = open_app(br, port, M7)
+        go_bulk(pg, 'C1', td)
+        BTN = "()=>{ const b=[...document.querySelectorAll('button')].find((x)=>/적립 확정|적립됨/.test(x.innerText||'') && x.getClientRects().length); return b ? b.innerText.replace(/\\s+/g,' ').trim() : null; }"
+        pg.evaluate("()=>{ ['s1','s2','s3'].forEach((s)=>window.__L.setBulk(s,'attendance','결석')); }")
+        pg.wait_for_timeout(400)
+        save_btn(pg)
+        pg.wait_for_timeout(1800)
+        pg.evaluate("()=>{ window.__L.setBulk('s1','attendance','출석'); window.__L.setBulk('s2','attendance','출석'); }")
+        pg.wait_for_timeout(400)
+        save_btn(pg)
+        pg.wait_for_timeout(1800)
+        bt = pg.evaluate(BTN)
+        ix = pg.evaluate("(t)=>{ const L=window.__L; return L._recsCD(L.state.data,'C1',t).filter((r)=>r.studentId==='s1'||r.studentId==='s2').map((r)=>r.attendance); }", td)
+        ck('전원 결석 저장 → 두 명 출석으로 고쳐 저장 → 단추가 «적립 확정»(옛 «적립됨 ✓» 아님) · 색인이 새 출결', bool(bt) and '적립 확정' in bt and '적립됨' not in bt and ix == ['출석', '출석'], (bt, ix))
+        confirm_btn(pg)
+        pg.wait_for_timeout(1800)
+        pg.evaluate("()=>{ const L=window.__L; L.setBulk('s1','gS','3'); L.setBulk('s1','homework','미완료'); L.setBulk('s1','comment','고친 한마디'); L.setBulk('s2','attendance','결석'); }")
+        pg.wait_for_timeout(500)
+        n0 = len(M7.puts)
+        save_btn(pg)
+        pg.wait_for_timeout(1800)
+        up = {x.get('rid'): (x.get('body') or {}) for pp in M7.puts[n0:] for x in pp['body'].get('p_rows', [])}
+        fresh = pg.evaluate("""()=>new Promise((res)=>{ const L=window.__L; L.setState({data:window.__hisCloneData(L.state.data)}, ()=>{ setTimeout(()=>{ const o={}; (L._jrD.list||[]).forEach((c)=>{ o[c.studentId]=L._jrPickD(c); }); res(o); }, 600); }); })""")
+        diff = {}
+        for sid in ('s1', 's2', 's3'):
+            a1, b1 = up.get(sid) or {}, fresh.get(sid) or {}
+            d1 = [k for k in sorted(set(a1) | set(b1)) if json.dumps(a1.get(k), ensure_ascii=False, sort_keys=True) != json.dumps(b1.get(k), ensure_ascii=False, sort_keys=True)]
+            if d1 or not a1:
+                diff[sid] = d1 or ['(안 올라감)']
+        ck('확정된 날을 고쳐 다시 «1 저장» → 올라간 값이 새로 계산한 값과 칸마다 같음(마일리지 합 · 연속 출석 · 회차 포함)', not diff, diff)
+        ck('바탕 흠 시험 동안 자바스크립트 오류 0', not pg._errs, pg._errs[:2])
+        ctx.close()
+
         # ── 9. 서버에 함수가 없음(404) ──
         M2 = Mock()
         M2.mode = '404'
