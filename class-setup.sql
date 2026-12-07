@@ -20155,7 +20155,7 @@ $$;
 --   마) 권한: 표 넷 = 아무도(함수로만) · 속 함수 아홉 = 아무도(cron 은 postgres 로 부름) · lec_feed_me = 누구나(열쇠로만)
 --   바) 스무째 스스로 점검(가짜 RSS 글 · 가짜 명단 · 가짜 열쇠 · 바깥 요청 없음 · 끝에 모두 되돌림)
 --   보이는 글 = 안 지움 · 안 숨김 · 120일 안 · 분류 규칙(no > sch > all · 규칙 없음 = 안 보임) · sch 는 학생 학교 이름(열쇠 · «포항» 뗀 이름 · 별칭 묶음 ·
---   세 글자 이상)이 맞춤용 제목(빈칸 한 칸 · 끝 꼬리표 뗌)에 «맞을» 때만(lec__blog_hit: 바로 뒤가 한글이면 토씨만 · 그 자리를 덮는 더 긴 학교 이름이 있으면 버림) ·
+--   세 글자 이상 · «포항» 으로 시작 안 하면 «포항» 을 붙인 꼴도)이 맞춤용 제목(빈칸 한 칸 · 끝 꼬리표 뗌)에 «맞을» 때만(lec__blog_hit: 바로 뒤가 한글이면 토씨만 · 그 자리를 덮는 더 긴 학교 이름이 있으면 버림) ·
 --   그 학교의 빼는 이름(lec_blog_not)이 든 제목은 안 보임 · 모르겠으면 안 보임 · 최근 여덟 줄 · 글 주소는 늘 서버가 만듦(https://blog.naver.com/his-language/ + 글 번호)
 
 -- 가) 표
@@ -20212,7 +20212,8 @@ revoke all on public.lec_blog, public.lec_blog_rule, public.lec_blog_alias, publ
 
 -- 나) 속 함수
 -- 맞춤용 제목: 모든 빈칸(보통 · 탭 · 줄바꿈 · 전각 · 안 보이는 칸)을 한 칸으로(떼지 않음 — «포항 고1» · «포철 중간고사» 가 «포항고» · «포철중» 이 되지 않게) ·
---   앞뒤 빈칸 뗌 · lec__skey 와 같은 차례로 낱말 줄임 다섯 · 끝의 꼬리표(«-» · «–» · «—» 뒤 30자 안 · «학원» · «히즈» · «영어» 로 끝남)를 뗌
+--   앞뒤 빈칸 뗌 · lec__skey 와 같은 차례로 낱말 줄임 다섯 · 끝의 꼬리표(«-» · «–» · «—» 뒤 30자 안 · 숫자 없음 · «학원» · «히즈» · «영어» 로 끝남)를 뗌
+--   (숫자가 있으면 안 뗌 — «2026 2-1 포항동지고 기말고사 영어» · «2026-2 동지고 …» 처럼 하이픈 뒤에 학교 이름이 오는 제목을 살림)
 --   (lec__skey 의 «끝의 숫자 · 학년 · 반 떼기»는 하지 않음 — 제목 한가운데라서 · 꼬리표의 학교 이름은 그 글의 학교가 아닐 수 있어 맞춤에 안 씀)
 drop function if exists public.lec__blog_norm(text);
 create or replace function public.lec__blog_norm(p text)
@@ -20221,7 +20222,7 @@ returns text language sql immutable set search_path = public as $$
            replace(replace(replace(replace(replace(
              btrim(regexp_replace(normalize(coalesce(p, ''), NFC), '[[:space:]' || chr(160) || chr(8203) || chr(12288) || chr(65279) || ']+', ' ', 'g')),
              '여자고등학교', '여고'), '여자중학교', '여중'), '고등학교', '고'), '중학교', '중'), '초등학교', '초'),
-           ' ?[-' || chr(8211) || chr(8212) || '][^-' || chr(8211) || chr(8212) || ']{0,30}(학원|히즈|영어)$', ''))
+           ' ?[-' || chr(8211) || chr(8212) || '][^-' || chr(8211) || chr(8212) || '0-9]{0,30}(학원|히즈|영어)$', ''))
 $$;
 
 -- 넣어 둔 줄의 맞춤용 제목을 이 식으로 다시 셈(처음 넣을 때는 0줄 · 되돌린 뒤 다시 넣을 때 남은 줄)
@@ -20465,6 +20466,12 @@ begin
                              join public.lec_blog_alias a2 on a2.g = a1.g
                             where public.lec__blog_norm(a1.a) = any (v_base)) z
                     where char_length(z.n) >= 3);
+  -- 명단에 «동지고» 로 적힌 학생도 «포항동지고등학교» 제목을 보게: 세 글자 이상 이름 가운데 «포항» 으로 시작 안 하는 것마다 «포항» 을 붙인 꼴을 더함
+  --   (두 글자 이름은 위에서 이미 빠짐 — «여고» 가 «포항여고» 가 되는 일 없음)
+  v_names := array(select distinct z.n
+                     from (select y.n from unnest(v_names) as y(n)
+                           union all
+                           select '포항' || y.n from unnest(v_names) as y(n) where left(y.n, 2) <> '포항') z);
   v_known := array(select distinct z.n
                      from (select public.lec__blog_norm(k) as n from unnest(v_all) as k
                            union all
@@ -20802,7 +20809,8 @@ begin
       raise exception '점검 실패(JN3 · lec_feed_me 권한)';
     end if;
 
-    -- 3) 맞춤용 제목: 빈칸 한 칸(떼지 않음) · 낱말 줄임 · 끝 꼬리표 뗌(가운데 «2-1» 은 그대로 · 학원 · 히즈 · 영어로 안 끝나면 그대로)
+    -- 3) 맞춤용 제목: 빈칸 한 칸(떼지 않음) · 낱말 줄임 · 끝 꼬리표 뗌(가운데 «2-1» 은 그대로 · 학원 · 히즈 · 영어로 안 끝나면 그대로 ·
+    --    하이픈 뒤에 숫자가 있으면 그대로 — «2-1 포항동지고 … 영어»)
     v_w := concat_ws(' / ', public.lec__blog_norm('포항 동지고등학교 내신'), public.lec__blog_norm('동지여자고등학교 1학년'),
                      public.lec__blog_norm(' 효자 초등학교' || chr(160) || '6학년 '), public.lec__blog_norm('유강중학교'), public.lec__blog_norm(null));
     if v_w is distinct from '포항 동지고 내신 / 동지여고 1학년 / 효자 초 6학년 / 유강중 / ' then
@@ -20811,9 +20819,9 @@ begin
     v_w := concat_ws(' / ', public.lec__blog_norm('2026 포항 동지고 2학년 1학기 기말 영어 내신시험분석 ' || chr(8211) || ' 포항 효자동 히즈어학원'),
                      public.lec__blog_norm('2026 포항동지여고 2-1 기말고사 영어 내신시험 분석-히즈'),
                      public.lec__blog_norm('2026 제철중 3학년 1학기 영어 중간고사 내신시험-제철중학교영어학원'),
-                     public.lec__blog_norm('세명고 기말-분석'));
+                     public.lec__blog_norm('세명고 기말-분석'), public.lec__blog_norm('2026 2-1 포항동지고 기말고사 영어'));
     if v_w is distinct from '2026 포항 동지고 2학년 1학기 기말 영어 내신시험분석 / 2026 포항동지여고 2-1 기말고사 영어 내신시험 분석 / '
-                            || '2026 제철중 3학년 1학기 영어 중간고사 내신시험 / 세명고 기말-분석' then
+                            || '2026 제철중 3학년 1학기 영어 중간고사 내신시험 / 세명고 기말-분석 / 2026 2-1 포항동지고 기말고사 영어' then
       raise exception '점검 실패(JN3 · 꼬리표): %', v_w;
     end if;
 
@@ -21074,27 +21082,34 @@ begin
       end if;
     end loop;
 
-    -- 17-2) 이름 맞춤 경우 열둘(끄개 켜짐 · 16 끝에서 켬): FLOW 열두 글을 넣기로 넣고(가장 최근 = 여덟 줄 안) 학교 여덟 학생의 b 에서 이 글들만 봄 ·
-    --   명단에 포항중앙고 학생이 없어도 «포항중» 은 «포항중앙고» 에 안 맞음(뒤 글자 규칙) · 꼬리표의 학교 이름은 안 맞음
+    -- 17-2) 이름 맞춤 경우 열일곱(끄개 켜짐 · 16 끝에서 켬): FLOW 열일곱 글을 넣기로 넣고(가장 최근 · 한 학생이 보는 것은 일곱 줄까지 = 여덟 줄 안) 학교 열 학생의 b 에서 이 글들만 봄 ·
+    --   명단에 포항중앙고 학생이 없어도 «포항중» 은 «포항중앙고» 에 안 맞음(뒤 글자 규칙) · 꼬리표의 학교 이름은 안 맞음 ·
+    --   13~17 = 하이픈 뒤 학교 이름(숫자 있는 꼬리표는 안 뗌) · «동지고» 로 적힌 학생(9)도 «포항동지고등학교» 를 봄(«포항» 붙인 꼴) ·
+    --   «여자고등학교» 로 적힌 학생(10)은 두 글자 «여고» 라 아무것도 안 봄(«포항여고» 가 되지 않음 · «포항고 대 포항여고 비교» 안 보임)
     v_tt := array['2026 포항중앙고등학교 1학년 2학기 중간고사 영어시험 내신평가 분석', '포항 고1 영어 내신, 동지고 기말고사 범위',
                   '2026 포항고등학교 1학년 기말고사 영어 분석', '포철 중간고사 영어 분석(포항제철고 2학년)', '동지고는 이렇게 낸다',
                   '2026 포항동지여고 2학년 2학기 중간고사 영어시험 내신평가 분석', '포항 고등 영어학원이 본 대동고 기말', '포항 여고생 영어 내신, 동지여고 편',
-                  '대동고 1학년 기말 분석-포항 이동 중등 영어학원', '2026 대동고 1학년 분석-포항항도중영어학원', '신포항중 소식', '포항고 대 포항여고 비교'];
+                  '대동고 1학년 기말 분석-포항 이동 중등 영어학원', '2026 대동고 1학년 분석-포항항도중영어학원', '신포항중 소식', '포항고 대 포항여고 비교',
+                  '2026 포항동지고등학교 1학년 기말 영어 분석', '2026 2-1 포항동지고 기말고사 영어', '1-2학기 동지고 중간고사 대비 영어',
+                  '2026-2 동지고 1학년 기말 영어', '내신 분석 ' || chr(8211) || ' 동지고 1학년 영어'];
     v_n := public.lec__blog_put((select jsonb_agg(jsonb_build_object('no', '2247100000' || lpad(t.i::text, 2, '0'), 'pub', now() - make_interval(mins => t.i::int),
                                                                     'title', t.t, 'cat', 'HIS FLOW') order by t.i)
                                    from unnest(v_tt) with ordinality as t(t, i)));
-    if v_n is distinct from 12 then
+    if v_n is distinct from 17 then
       raise exception '점검 실패(JN3 · 이름 맞춤 글 넣기): 돌려준 수 %', coalesce(v_n::text, 'null');
     end if;
     v_mc := jsonb_build_object('classes', jsonb_build_array(jsonb_build_object('id', 'c-selftest-jn3k' || v_sfx, 'name', '점검맞춤반', 'owner', '',
               'students', (select jsonb_agg(jsonb_build_object('id', 'selftest-jn3k' || t.i || '-' || v_sfx, 'name', '점검맞춤' || t.i, 'school', t.s) order by t.i)
                              from unnest(array['포항중학교', '포항고등학교', '포항제철중학교', '포항동지고등학교', '포항여자고등학교', '포항이동중학교',
-                                               '포항항도중학교', '포항대동고']) with ordinality as t(s, i)))));
+                                               '포항항도중학교', '포항대동고', '동지고', '여자고등학교']) with ordinality as t(s, i)))));
     for v_lb, v_sk, v_want in
       select t.s, 'selftest-jn3k' || t.i || '-' || v_sfx || '|' || public.lec__norm('점검맞춤' || t.i), t.w
         from (values (1, '포항중', '224710000011'), (2, '포항고', '224710000003,224710000012'), (3, '포항제철중', ''),
-                     (4, '포항동지고', '224710000002,224710000005'), (5, '포항여고', '224710000012'), (6, '포항이동중', ''),
-                     (7, '포항항도중', ''), (8, '포항대동고', '224710000007,224710000009,224710000010')) as t(i, s, w)
+                     (4, '포항동지고', '224710000002,224710000005,224710000013,224710000014,224710000015,224710000016,224710000017'),
+                     (5, '포항여고', '224710000012'), (6, '포항이동중', ''),
+                     (7, '포항항도중', ''), (8, '포항대동고', '224710000007,224710000009,224710000010'),
+                     (9, '동지고(포항 없이)', '224710000002,224710000005,224710000013,224710000014,224710000015,224710000016,224710000017'),
+                     (10, '여자고등학교(두 글자 «여고»)', '')) as t(i, s, w)
     loop
       r := public.lec__blog_feed(v_mc, v_sk, now());
       select coalesce(string_agg(e.v ->> 'no', ',' order by e.o) filter (where e.v ->> 'no' like '2247100000%'), '') into v_x
@@ -21159,6 +21174,18 @@ begin
                                    from unnest(v_tt) with ordinality as t(t, i)));
     if v_n is distinct from 33 then
       raise exception '점검 실패(JN3 · FLOW 33 넣기): 돌려준 수 %', coalesce(v_n::text, 'null');
+    end if;
+    -- 실제 꼬리표 열하나(22 · 23 · 24 · 25 · 26 · 28 ~ 33)가 그대로 떼임(숫자 없는 꼬리표 · 3판 식으로도 2판과 같은 맞춤용 제목)
+    select string_agg(b.tn, ' / ' order by b.no) into v_w
+      from public.lec_blog b
+     where b.no in ('224720000022', '224720000023', '224720000024', '224720000025', '224720000026', '224720000028', '224720000029', '224720000030', '224720000031', '224720000032', '224720000033');
+    if v_w is distinct from '2026 포항동지여고 2-1 기말고사 영어 내신시험 분석 / 포항 대동고1-1학기 기말고사 영어 내신시험 분석 / '
+                            || '2026 포항 이동고 2학년 1학기 기말고사 영어 내신시험 분석 / 2026 포항 세명고 1학년 1학기 기말평가 영어 내신시험 분석 / '
+                            || '2026 항도중 2학년 1학기 기말평가 영어 내신시험 대비분석 / 2026 포항제철중 2학년 1학기 영어 기말고사 내신시험 분석 / '
+                            || '2026 포항 동지고 2학년 1학기 기말 영어 내신시험분석 / 2026 포항이동고 2학년 1학기 중간고사 영어 내신시험 분석 / '
+                            || '2026 동지고 2학년 1학기 중간고사 영어내신시험 분석 / 2026 포항세명고 1학년1학기 중간고사 영어 내신시험분석 / '
+                            || '2026 포항제철중 3학년 1학기 영어 중간고사 내신시험' then
+      raise exception '점검 실패(JN3 · 꼬리표 열하나): «%»', coalesce(v_w, 'null');
     end if;
     v_mc := jsonb_build_object('classes', jsonb_build_array(jsonb_build_object('id', 'c-selftest-jn3p' || v_sfx, 'name', '점검운영반', 'owner', '',
               'students', (select jsonb_agg(jsonb_build_object('id', 'selftest-jn3p' || t.i || '-' || v_sfx, 'name', '점검운영' || t.i, 'school', t.s) order by t.i)
