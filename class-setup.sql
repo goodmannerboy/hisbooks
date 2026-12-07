@@ -18642,8 +18642,8 @@ declare
   v_rn     text;
   v_rv     text;
   v_scope  text;
-  v_lv     text[] := '{}';
-  v_cls    text[] := '{}';
+  v_lv     text[] := '{}'::text[];
+  v_cls    text[] := '{}'::text[];
   v_n      integer;
   v_push   integer := 0;
 begin
@@ -19266,6 +19266,7 @@ declare
   v_kx    text;
   v_kr    text;
   v_sr    text;
+  v_w     text;
   v_s1    bigint;
   v_s2    bigint;
   v_s3    bigint;
@@ -19522,76 +19523,157 @@ begin
     update public.lec_news_cfg set notice_on = true where id = 1;
     -- 15-2) 진짜 명단 첫 학생 열쇠(가짜 열쇠 · 명단이 비면 건너뜀): 일지 답에 공지 칸이 붙음 · 꼭 확인 열어 봄 적기 = 1(소식 · 없는 id 는 안 적음) ·
     --       되풀이 = 0 · 다시 받으면 둘째 값 1 · 끝에 열쇠 · 읽음 줄 지움(아래 목록 점검이 읽음 0 을 봄)
+    --       (2판) 쓰는 부름(lec_feed_seen)과 표 읽기를 한 문장에 두지 않음 — 한 문장 안의 select 는 그 문장이 시작할 때의 모습만 봄(1판 운영 시험 실행에서 걸림) ·
+    --       실패 글 = 어느 조건인지 + 값(학생 이름 · 일지 본문은 안 찍음)
     v_sr := (select ro.skey from public.app_state a cross join lateral public.lec__ntc_ro(a.data) ro where a.id = 'main' order by ro.skey limit 1);
     if v_sr is not null then
       v_kr := 'selftest-jn2-kr' || v_sfx;
       insert into public.lec_key (kh, sid, rid, pin, sname, cls) values (public.lec__kh(v_kr), v_sr, split_part(v_sr, '|', 1), '1234', '점검', '{}');
       r := public.lec_feed_me(v_kr);
-      if (r ->> 'ok') is distinct from 'true' or jsonb_typeof(r -> 'nid') is distinct from 'array' or jsonb_typeof(r -> 'n') is distinct from 'array'
-         or not exists (select 1 from jsonb_array_elements(r -> 'nid') as e(v) where (e.v ->> 0) = v_n1::text and (e.v ->> 1) = '0')
-         or (r ->> 'np') is distinct from '0'
-         or (public.lec_feed_seen(v_kr, array[v_n1, v_n3, gen_random_uuid()]) ->> 'n') is distinct from '1'
-         or (public.lec_feed_seen(v_kr, array[v_n1]) ->> 'n') is distinct from '0'
-         or (select count(*) from public.lec_notice_read rd where rd.sid = v_sr) <> 1
-         or not exists (select 1 from jsonb_array_elements(public.lec_feed_me(v_kr) -> 'nid') as e(v) where (e.v ->> 0) = v_n1::text and (e.v ->> 1) = '1') then
-        raise exception '점검 실패(JN2 · 학생 받기 · 읽음 적기 길): %', left(r::text, 300);
+      v_w := '';
+      if (r ->> 'ok') is distinct from 'true' then
+        v_w := '받기 ok=' || coalesce(r ->> 'ok', '없음') || ' err=' || coalesce(r ->> 'err', '없음');
+      elsif jsonb_typeof(r -> 'nid') is distinct from 'array' or jsonb_typeof(r -> 'n') is distinct from 'array' then
+        v_w := '받기 nid · n 꼴=' || coalesce(jsonb_typeof(r -> 'nid'), '없음') || ' · ' || coalesce(jsonb_typeof(r -> 'n'), '없음');
+      elsif not exists (select 1 from jsonb_array_elements(r -> 'nid') as e(v) where (e.v ->> 0) = v_n1::text and (e.v ->> 1) = '0') then
+        v_w := '받기 nid 에 [꼭 확인, 0] 없음 · nid=' || left((r -> 'nid')::text, 200);
+      elsif (r ->> 'np') is distinct from '0' then
+        v_w := '받기 np=' || coalesce(r ->> 'np', '없음');
+      end if;
+      if v_w = '' then
+        v_r2 := public.lec_feed_seen(v_kr, array[v_n1, v_n3, gen_random_uuid()]);
+        if (v_r2 ->> 'n') is distinct from '1' then
+          v_w := '읽음 적기(꼭 확인 · 소식 · 없는 id) 1 아님=' || v_r2::text;
+        end if;
+      end if;
+      if v_w = '' then
+        v_r2 := public.lec_feed_seen(v_kr, array[v_n1]);
+        if (v_r2 ->> 'n') is distinct from '0' then
+          v_w := '읽음 적기 되풀이 0 아님=' || v_r2::text;
+        end if;
+      end if;
+      if v_w = '' then
+        select count(*)::int into v_n from public.lec_notice_read rd where rd.sid = v_sr;
+        if v_n <> 1 then
+          v_w := '읽음 줄(열쇠 sid) 1 아님=' || v_n || ' · 꼭 확인 공지 읽음 줄 전체=' || (select count(*) from public.lec_notice_read rd where rd.nid = v_n1);
+        end if;
+      end if;
+      if v_w = '' then
+        r := public.lec_feed_me(v_kr);
+        if not exists (select 1 from jsonb_array_elements(coalesce(r -> 'nid', '[]'::jsonb)) as e(v) where (e.v ->> 0) = v_n1::text and (e.v ->> 1) = '1') then
+          v_w := '다시 받기 nid 에 [꼭 확인, 1] 없음 · nid=' || left(coalesce((r -> 'nid')::text, '없음'), 200);
+        end if;
+      end if;
+      if v_w <> '' then
+        raise exception '점검 실패(JN2 · 학생 받기 · 읽음 적기 길): %', v_w;
       end if;
       delete from public.lec_notice_read where sid = v_sr;
       delete from public.lec_key where kh = public.lec__kh(v_kr);
     end if;
 
     -- 16) 선생님(로그인 흉내 · 진짜 명단): 목록 칸 · 이름 없는 ro · 선생님 목록 = 내 것만 · 안 연 가정 · 권한 갈래 · 대상 글
+    --     (2판) 실패 글 = 어느 조건인지 + 값(안 연 가정 이름은 안 찍고 수만)
     insert into public.lec_notice (kind, title, scope, cls, by_name, made_at)
     values ('info', '점검 A반 공지', 'cls', array[v_ca], v_tj, now() - interval '1 minute') returning id into v_n7;
     perform set_config('request.jwt.claims', '{"role":"authenticated","email":"benjamin@his.kr"}', true);
     r := public.lec_notice_list();
-    v_n := (select count(*) from public.app_state a cross join lateral public.lec__ntc_ro(a.data) ro where a.id = 'main');
-    if (r ->> 'ok') is distinct from 'true' or (r ->> 'admin') is distinct from 'true' or (r ->> 'name') is distinct from 'Benjamin'
-       or (select string_agg(t.k, ',' order by t.k) from jsonb_object_keys(r) as t(k)) is distinct from 'admin,cl,items,name,ok,push,ro,v'
-       or (r ->> 'push') is distinct from 'false'
-       or jsonb_array_length(r -> 'ro') <> v_n
-       or exists (select 1 from jsonb_array_elements(r -> 'ro') as e(v)
+    select count(*)::int into v_n from public.app_state a cross join lateral public.lec__ntc_ro(a.data) ro where a.id = 'main';
+    v_w := '';
+    if (r ->> 'ok') is distinct from 'true' or (r ->> 'admin') is distinct from 'true' or (r ->> 'name') is distinct from 'Benjamin' then
+      v_w := 'ok · admin · err · 이름 Benjamin=' || coalesce(r ->> 'ok', '없음') || ' · ' || coalesce(r ->> 'admin', '없음') || ' · ' || coalesce(r ->> 'err', '없음')
+             || ' · ' || ((r ->> 'name') is not distinct from 'Benjamin')::text;
+    elsif (select string_agg(t.k, ',' order by t.k) from jsonb_object_keys(r) as t(k)) is distinct from 'admin,cl,items,name,ok,push,ro,v' then
+      v_w := '칸=' || (select string_agg(t.k, ',' order by t.k) from jsonb_object_keys(r) as t(k));
+    elsif (r ->> 'push') is distinct from 'false' then
+      v_w := 'push=' || coalesce(r ->> 'push', '없음');
+    elsif jsonb_typeof(r -> 'ro') is distinct from 'array' or jsonb_array_length(r -> 'ro') <> v_n then
+      v_w := 'ro 수=' || coalesce(case when jsonb_typeof(r -> 'ro') = 'array' then jsonb_array_length(r -> 'ro')::text end, jsonb_typeof(r -> 'ro'), '없음')
+             || ' · 명단 수=' || v_n;
+    elsif exists (select 1 from jsonb_array_elements(r -> 'ro') as e(v)
                    where jsonb_typeof(e.v) <> 'array' or jsonb_array_length(e.v) <> 2 or jsonb_typeof(e.v -> 1) <> 'array'
-                      or (e.v ->> 0) !~ '^e?h?m?$')
-       or (select string_agg(e.v ->> 'title', ',' order by e.n) from jsonb_array_elements(r -> 'items') with ordinality as e(v, n))
-          is distinct from '점검 A반 공지,점검 고등 안내,점검 중등 소식,점검 전체 꼭,점검 15일 전'
-       or (select string_agg(e.v ->> 'to', ',' order by e.n) from jsonb_array_elements(r -> 'items') with ordinality as e(v, n))
-          is distinct from '(없어진 반),고등,중등,전체,전체'
-       or (select string_agg(t.k, ',' order by t.k) from jsonb_object_keys(r -> 'items' -> 0) as t(k))
-          is distinct from 'at,body,by,cls,ed,id,kind,lv,mine,n,push,r,rows,scope,title,to,up'
-       or (r -> 'items' -> 0 ->> 'n') is distinct from '0' or (r -> 'items' -> 0 -> 'r') is distinct from 'null'::jsonb
-       or (r -> 'items' -> 0 -> 'push') is distinct from 'null'::jsonb or (r -> 'items' -> 0 ->> 'mine') is distinct from 'false'
-       or (r -> 'items' -> 3 ->> 'n') is distinct from v_n::text or (r -> 'items' -> 3 ->> 'r') is distinct from '0' then
-      raise exception '점검 실패(JN2 · 목록 원장님): %', left(r::text, 500);
+                      or (e.v ->> 0) !~ '^e?h?m?$') then
+      v_w := 'ro 꼴 · 첫 틀린 것=' || left((select e.v::text from jsonb_array_elements(r -> 'ro') as e(v)
+                                             where jsonb_typeof(e.v) <> 'array' or jsonb_array_length(e.v) <> 2 or jsonb_typeof(e.v -> 1) <> 'array'
+                                                or (e.v ->> 0) !~ '^e?h?m?$' limit 1), 120);
+    elsif (select string_agg(e.v ->> 'title', ',' order by e.n) from jsonb_array_elements(r -> 'items') with ordinality as e(v, n))
+          is distinct from '점검 A반 공지,점검 고등 안내,점검 중등 소식,점검 전체 꼭,점검 15일 전' then
+      v_w := '공지 수=' || jsonb_array_length(r -> 'items') || ' · 점검 공지만=' ||
+             coalesce((select string_agg(e.v ->> 'title', ',' order by e.n) from jsonb_array_elements(r -> 'items') with ordinality as e(v, n)
+                        where (e.v ->> 'title') like '점검 %'), '없음');
+    elsif (select string_agg(e.v ->> 'to', ',' order by e.n) from jsonb_array_elements(r -> 'items') with ordinality as e(v, n))
+          is distinct from '(없어진 반),고등,중등,전체,전체' then
+      v_w := 'to=' || (select string_agg(case when e.v ->> 'to' in ('(없어진 반)', '고등', '중등', '전체') then e.v ->> 'to' else '(다른 글)' end, ',' order by e.n)
+                         from jsonb_array_elements(r -> 'items') with ordinality as e(v, n));
+    elsif (select string_agg(t.k, ',' order by t.k) from jsonb_object_keys(r -> 'items' -> 0) as t(k))
+          is distinct from 'at,body,by,cls,ed,id,kind,lv,mine,n,push,r,rows,scope,title,to,up' then
+      v_w := '0번 칸=' || (select string_agg(t.k, ',' order by t.k) from jsonb_object_keys(r -> 'items' -> 0) as t(k));
+    elsif (r -> 'items' -> 0 ->> 'n') is distinct from '0' or (r -> 'items' -> 0 -> 'r') is distinct from 'null'::jsonb
+       or (r -> 'items' -> 0 -> 'push') is distinct from 'null'::jsonb or (r -> 'items' -> 0 ->> 'mine') is distinct from 'false' then
+      v_w := '0번 n · r · push · mine=' || coalesce(r -> 'items' -> 0 ->> 'n', '없음') || ' · ' || coalesce((r -> 'items' -> 0 -> 'r')::text, '없음')
+             || ' · ' || coalesce((r -> 'items' -> 0 -> 'push')::text, '없음') || ' · ' || coalesce(r -> 'items' -> 0 ->> 'mine', '없음');
+    elsif (r -> 'items' -> 3 ->> 'n') is distinct from v_n::text or (r -> 'items' -> 3 ->> 'r') is distinct from '0' then
+      v_w := '3번(꼭 확인 전체) n · r=' || coalesce(r -> 'items' -> 3 ->> 'n', '없음') || ' · ' || coalesce(r -> 'items' -> 3 ->> 'r', '없음')
+             || ' · 명단 수=' || v_n;
+    end if;
+    if v_w <> '' then
+      raise exception '점검 실패(JN2 · 목록 원장님): %', v_w;
     end if;
     r := public.lec_notice_reads(v_n1);
-    if r is distinct from jsonb_build_object('ok', true, 'n', v_n, 'r', 0, 'no', r -> 'no') or jsonb_array_length(r -> 'no') <> least(v_n, 200)
-       or public.lec_notice_reads(v_n3) is distinct from jsonb_build_object('ok', false, 'err', 'kind')
-       or public.lec_notice_reads(v_n2) is distinct from jsonb_build_object('ok', false, 'err', 'gone')
-       or public.lec_notice_reads(gen_random_uuid()) is distinct from jsonb_build_object('ok', false, 'err', 'gone')
-       or public.lec_notice_del(gen_random_uuid()) is distinct from jsonb_build_object('ok', false, 'err', 'gone') then
-      raise exception '점검 실패(JN2 · 안 연 가정 · 갈래): %', left(r::text, 300);
+    if r is distinct from jsonb_build_object('ok', true, 'n', v_n, 'r', 0, 'no', r -> 'no') or jsonb_typeof(r -> 'no') is distinct from 'array'
+       or jsonb_array_length(r -> 'no') <> least(v_n, 200) then
+      v_w := '안 연 가정 ok · err · n · r · no 수=' || coalesce(r ->> 'ok', '없음') || ' · ' || coalesce(r ->> 'err', '없음') || ' · '
+             || coalesce(r ->> 'n', '없음') || ' · ' || coalesce(r ->> 'r', '없음') || ' · '
+             || coalesce(case when jsonb_typeof(r -> 'no') = 'array' then jsonb_array_length(r -> 'no')::text end, '없음')
+             || ' · 명단 수=' || v_n || ' · 칸=' || (select string_agg(t.k, ',' order by t.k) from jsonb_object_keys(r) as t(k));
+    elsif public.lec_notice_reads(v_n3) is distinct from jsonb_build_object('ok', false, 'err', 'kind') then
+      v_w := '소식 = kind 아님=' || public.lec_notice_reads(v_n3)::text;
+    elsif public.lec_notice_reads(v_n2) is distinct from jsonb_build_object('ok', false, 'err', 'gone') then
+      v_w := '내린 공지 = gone 아님=' || left(public.lec_notice_reads(v_n2)::text, 80);
+    elsif public.lec_notice_reads(gen_random_uuid()) is distinct from jsonb_build_object('ok', false, 'err', 'gone') then
+      v_w := '없는 공지 읽음 = gone 아님';
+    elsif public.lec_notice_del(gen_random_uuid()) is distinct from jsonb_build_object('ok', false, 'err', 'gone') then
+      v_w := '없는 공지 내림 = gone 아님';
+    end if;
+    if v_w <> '' then
+      raise exception '점검 실패(JN2 · 안 연 가정 · 갈래): %', v_w;
     end if;
     perform set_config('request.jwt.claims', '{"role":"authenticated","email":"joey@his.kr"}', true);
     r := public.lec_notice_list();
-    if (r ->> 'ok') is distinct from 'true' or (r ->> 'admin') is distinct from 'false' or (r ->> 'name') is distinct from 'Joey'
-       or (r -> 'items') is distinct from '[]'::jsonb
-       or public.lec_notice_reads(v_n1) is distinct from jsonb_build_object('ok', false, 'err', 'perm')
-       or public.lec_notice_del(v_n7) is distinct from jsonb_build_object('ok', false, 'err', 'perm')
-       or public.lec_notice_put(jsonb_build_object('kind', 'info', 'title', '점검', 'scope', 'all')) is distinct from jsonb_build_object('ok', false, 'err', 'perm')
-       or public.lec_notice_put(jsonb_build_object('kind', 'info', 'title', '점검', 'scope', 'cls', 'cls', jsonb_build_array('c-selftest-jn2-none' || v_sfx)))
-          is distinct from jsonb_build_object('ok', false, 'err', 'bad') then
-      raise exception '점검 실패(JN2 · 목록 선생님 · 갈래): %', left(r::text, 300);
+    if (r ->> 'ok') is distinct from 'true' or (r ->> 'admin') is distinct from 'false' or (r ->> 'name') is distinct from 'Joey' then
+      v_w := 'ok · admin · err · 이름 Joey=' || coalesce(r ->> 'ok', '없음') || ' · ' || coalesce(r ->> 'admin', '없음') || ' · ' || coalesce(r ->> 'err', '없음')
+             || ' · ' || ((r ->> 'name') is not distinct from 'Joey')::text;
+    elsif (r -> 'items') is distinct from '[]'::jsonb then
+      v_w := '선생님 공지 수 0 아님=' || coalesce(jsonb_array_length(r -> 'items')::text, '없음');
+    elsif public.lec_notice_reads(v_n1) is distinct from jsonb_build_object('ok', false, 'err', 'perm') then
+      v_w := '남의 공지 읽음 = perm 아님';
+    elsif public.lec_notice_del(v_n7) is distinct from jsonb_build_object('ok', false, 'err', 'perm') then
+      v_w := '남의 공지 내림 = perm 아님';
+    end if;
+    if v_w = '' then
+      v_r2 := public.lec_notice_put(jsonb_build_object('kind', 'info', 'title', '점검', 'scope', 'all'));
+      if v_r2 is distinct from jsonb_build_object('ok', false, 'err', 'perm') then
+        v_w := '선생님 전체 = perm 아님=' || v_r2::text;
+      end if;
+    end if;
+    if v_w = '' then
+      v_r2 := public.lec_notice_put(jsonb_build_object('kind', 'info', 'title', '점검', 'scope', 'cls', 'cls', jsonb_build_array('c-selftest-jn2-none' || v_sfx)));
+      if v_r2 is distinct from jsonb_build_object('ok', false, 'err', 'bad') then
+        v_w := '없는 반 = bad 아님=' || v_r2::text;
+      end if;
+    end if;
+    if v_w <> '' then
+      raise exception '점검 실패(JN2 · 목록 선생님 · 갈래): %', v_w;
     end if;
     update public.lec_news_cfg set notice_on = false where id = 1;
+    v_r2 := public.lec_notice_put(jsonb_build_object('kind', 'info', 'title', '점검', 'scope', 'all'));
     if public.lec_notice_list() is distinct from jsonb_build_object('ok', false, 'err', 'off')
-       or public.lec_notice_put(jsonb_build_object('kind', 'info', 'title', '점검', 'scope', 'all')) is distinct from jsonb_build_object('ok', false, 'err', 'off') then
-      raise exception '점검 실패(JN2 · 꺼짐 = off)';
+       or v_r2 is distinct from jsonb_build_object('ok', false, 'err', 'off') then
+      raise exception '점검 실패(JN2 · 꺼짐 = off): 목록 % · 올림 %', left(public.lec_notice_list()::text, 60), v_r2;
     end if;
     update public.lec_news_cfg set notice_on = true where id = 1;
     perform set_config('request.jwt.claims', '', true);
 
-    -- 17) 알림 가져가기 · 공지 알림 끔: n 줄은 안 나가고 wait 그대로
+    -- 17) 알림 가져가기 · 공지 알림 끔: n 줄은 안 나가고 wait 그대로(실패 글 = 수 · 상태만 · 보낼 곳 주소는 안 찍음)
     insert into public.lec_key (kh, sid, rid, pin, sname, cls) values (public.lec__kh(v_ka), v_sa, v_ra, '1234', '점검 가', array[v_ca]);
     insert into public.lec_key (kh, sid, rid, pin, sname, cls) values (public.lec__kh(v_kg), v_ra || '|옛이름', v_ra, '1234', '옛이름', array[v_ca]);
     insert into public.lec_key (kh, sid, rid, pin, sname, cls) values (public.lec__kh(v_kd), v_sd, v_rd, '1234', '점검다', array[v_cb]);
@@ -19611,7 +19693,9 @@ begin
     r := public.lec__msg_take(v_main, now());
     if r is distinct from jsonb_build_object('items', '[]'::jsonb, 'rows', 0)
        or (select m.status from public.lec_msg_queue m where m.id = v_q1) is distinct from 'wait' then
-      raise exception '점검 실패(JN2 · 공지 알림 끔 = 안 나감): %', left(r::text, 300);
+      raise exception '점검 실패(JN2 · 공지 알림 끔 = 안 나감): rows % · items % · 공지 줄 %',
+        coalesce(r ->> 'rows', '없음'), coalesce(jsonb_array_length(r -> 'items')::text, '없음'),
+        coalesce((select m.status from public.lec_msg_queue m where m.id = v_q1), '없음');
     end if;
 
     -- 18) 공지 알림 켬: 전체 must = 열어 본 가(폰 셋)는 빠지고 다만 · 같은 id 다른 이름 열쇠는 안 감 · A반 안내 = 가 가정 폰 셋(옛 이름 열쇠 포함) ·
@@ -19626,23 +19710,40 @@ begin
     insert into public.lec_msg_queue (id, kind, ref, t, b, due_at)
     values (public.lec__msg_id(2), 'n', v_n2::text, '히즈어학원 공지', '점검 A반 안내', now() - interval '1 minute') returning id into v_q2;
     r := public.lec__msg_take(v_main, now());
-    if (r ->> 'rows') is distinct from '4' or jsonb_array_length(r -> 'items') <> 4
-       or (select string_agg(e.v ->> 'sub', ',' order by (e.v ->> 'sub')::bigint) from jsonb_array_elements(r -> 'items') as e(v)
-            where (e.v -> 'ids' ->> 0) = v_q1::text) is distinct from v_s4::text
-       or (select string_agg(e.v ->> 'sub', ',' order by (e.v ->> 'sub')::bigint) from jsonb_array_elements(r -> 'items') as e(v)
-            where (e.v -> 'ids' ->> 0) = v_q7::text) is distinct from concat_ws(',', v_s1, v_s2, v_s3)
-       or (select count(*) from jsonb_array_elements(r -> 'items') as e(v)
+    v_w := '';
+    if (r ->> 'rows') is distinct from '4' or jsonb_typeof(r -> 'items') is distinct from 'array' or jsonb_array_length(r -> 'items') <> 4 then
+      v_w := 'rows · items 수=' || coalesce(r ->> 'rows', '없음') || ' · ' || coalesce(jsonb_array_length(r -> 'items')::text, '없음');
+    elsif (select string_agg(e.v ->> 'sub', ',' order by (e.v ->> 'sub')::bigint) from jsonb_array_elements(r -> 'items') as e(v)
+            where (e.v -> 'ids' ->> 0) = v_q1::text) is distinct from v_s4::text then
+      v_w := '전체 꼭 = 다 폰만 아님 · 폰=' || coalesce((select string_agg(case (e.v ->> 'sub')::bigint when v_s1 then 'a1' when v_s2 then 'a2' when v_s3 then 'g'
+                                                                                         when v_s4 then 'd' when v_s5 then 'l' else '그 밖' end, ',' order by e.v ->> 'sub')
+                                                           from jsonb_array_elements(r -> 'items') as e(v) where (e.v -> 'ids' ->> 0) = v_q1::text), '없음');
+    elsif (select string_agg(e.v ->> 'sub', ',' order by (e.v ->> 'sub')::bigint) from jsonb_array_elements(r -> 'items') as e(v)
+            where (e.v -> 'ids' ->> 0) = v_q7::text) is distinct from concat_ws(',', v_s1, v_s2, v_s3) then
+      v_w := 'A반 공지 = 가 폰 셋 아님 · 폰=' || coalesce((select string_agg(case (e.v ->> 'sub')::bigint when v_s1 then 'a1' when v_s2 then 'a2' when v_s3 then 'g'
+                                                                                         when v_s4 then 'd' when v_s5 then 'l' else '그 밖' end, ',' order by e.v ->> 'sub')
+                                                           from jsonb_array_elements(r -> 'items') as e(v) where (e.v -> 'ids' ->> 0) = v_q7::text), '없음');
+    elsif (select count(*) from jsonb_array_elements(r -> 'items') as e(v)
             where (select string_agg(t.k, ',' order by t.k) from jsonb_object_keys(e.v) as t(k)) is distinct from 'auth,b,endpoint,ids,p256dh,sub,t'
                or (e.v ->> 't') is distinct from '히즈어학원 공지' or jsonb_array_length(e.v -> 'ids') <> 1
-               or (e.v -> 'ids' ->> 0) not like '00000000-0002-%') <> 0
-       or (select count(*) from jsonb_array_elements(r -> 'items') as e(v)
-            where (e.v -> 'ids' ->> 0) = v_q7::text and (e.v ->> 'b') = '점검 A반 공지') <> 3
-       or (select string_agg(m.status, ',' order by m.made_at, m.id) from public.lec_msg_queue m where m.id in (v_q1, v_q7))
+               or (e.v -> 'ids' ->> 0) not like '00000000-0002-%') <> 0 then
+      v_w := 'items 칸 · t · ids 꼴 · 첫 것 칸=' || (select string_agg(t.k, ',' order by t.k) from jsonb_object_keys(r -> 'items' -> 0) as t(k));
+    elsif (select count(*) from jsonb_array_elements(r -> 'items') as e(v)
+            where (e.v -> 'ids' ->> 0) = v_q7::text and (e.v ->> 'b') = '점검 A반 공지') <> 3 then
+      v_w := 'A반 공지 b 셋 아님';
+    elsif (select string_agg(m.status, ',' order by m.made_at, m.id) from public.lec_msg_queue m where m.id in (v_q1, v_q7))
           is distinct from 'sent,sent'
        or (select m.sent_at from public.lec_msg_queue m where m.id = v_q7) is distinct from now()
        or (select m.status from public.lec_msg_queue m where m.id = v_q9) is distinct from 'skip'
        or (select m.status from public.lec_msg_queue m where m.id = v_q2) is distinct from 'skip' then
-      raise exception '점검 실패(JN2 · 공지 알림 가져가기): %', left(r::text, 600);
+      v_w := '줄 상태 전체 꼭 · A반 · C반 · 내린 공지=' || concat_ws(' · ',
+               coalesce((select m.status from public.lec_msg_queue m where m.id = v_q1), '없음'),
+               coalesce((select m.status || case when m.sent_at = now() then '(지금)' else '(다른 때)' end from public.lec_msg_queue m where m.id = v_q7), '없음'),
+               coalesce((select m.status from public.lec_msg_queue m where m.id = v_q9), '없음'),
+               coalesce((select m.status from public.lec_msg_queue m where m.id = v_q2), '없음'));
+    end if;
+    if v_w <> '' then
+      raise exception '점검 실패(JN2 · 공지 알림 가져가기): %', v_w;
     end if;
 
     -- 19) 일지 줄 · 공지 줄이 같이 = 둘 다 나감(rows 2) · 시험 중 = 시험 학생만
@@ -19658,7 +19759,11 @@ begin
        or (select string_agg(e.v ->> 'sub', ',' order by (e.v ->> 'sub')::bigint) from jsonb_array_elements(r -> 'items') as e(v)
             where (e.v -> 'ids' ->> 0) = v_q10::text) is distinct from concat_ws(',', v_s1, v_s2, v_s3, v_s4)
        or (select string_agg(m.status, ',') from public.lec_msg_queue m where m.id in (v_qj, v_q10)) is distinct from 'sent,sent' then
-      raise exception '점검 실패(JN2 · 일지 · 공지 같이): %', left(r::text, 600);
+      raise exception '점검 실패(JN2 · 일지 · 공지 같이): rows % · 일지 폰 % · 소식 폰 % · 줄 상태 %',
+        coalesce(r ->> 'rows', '없음'),
+        (select count(*) from jsonb_array_elements(r -> 'items') as e(v) where (e.v -> 'ids' ->> 0) = v_qj::text),
+        (select count(*) from jsonb_array_elements(r -> 'items') as e(v) where (e.v -> 'ids' ->> 0) = v_q10::text),
+        coalesce((select string_agg(m.status, ',' order by m.kind) from public.lec_msg_queue m where m.id in (v_qj, v_q10)), '없음');
     end if;
     insert into public.lec_notice (kind, title, scope, by_name, by_admin)
     values ('info', '점검 시험 중', 'all', v_ad, true) returning id into v_n11;
@@ -19667,7 +19772,11 @@ begin
     update public.lec_push_cfg set mode = 'test', test_names = array['점검다'] where id = 1;
     r := public.lec__msg_take(v_main, now());
     if (select string_agg(e.v ->> 'sub', ',') from jsonb_array_elements(r -> 'items') as e(v)) is distinct from v_s4::text then
-      raise exception '점검 실패(JN2 · 시험 중 = 시험 학생만): %', left(r::text, 300);
+      raise exception '점검 실패(JN2 · 시험 중 = 시험 학생만): rows % · 폰 %',
+        coalesce(r ->> 'rows', '없음'),
+        coalesce((select string_agg(case (e.v ->> 'sub')::bigint when v_s1 then 'a1' when v_s2 then 'a2' when v_s3 then 'g'
+                                                                  when v_s4 then 'd' when v_s5 then 'l' else '그 밖' end, ',' order by e.v ->> 'sub')
+                    from jsonb_array_elements(r -> 'items') as e(v)), '없음');
     end if;
     update public.lec_push_cfg set mode = 'on', test_names = '{}' where id = 1;
 
@@ -19677,13 +19786,22 @@ begin
       raise exception '점검 실패(JN2 · 올림 꺼짐)';
     end if;
     update public.lec_news_cfg set notice_on = true where id = 1;
-    if public.lec__ntc_put(jsonb_build_object('kind', 'info', 'title', '점검', 'scope', 'all'), '', true, v_main) is distinct from jsonb_build_object('ok', false, 'err', 'auth')
-       or (public.lec__ntc_put(jsonb_build_object('kind', 'info', 'title', '점검', 'scope', 'cls', 'cls', jsonb_build_array(v_cc)), v_tj, false, v_main) ->> 'err') is distinct from 'perm'
-       or (public.lec__ntc_put(jsonb_build_object('kind', 'info', 'title', '점검', 'scope', 'cls', 'cls', jsonb_build_array(v_ca, v_cc)), v_tj, false, v_main) ->> 'err') is distinct from 'perm'
-       or (public.lec__ntc_put(jsonb_build_object('kind', 'info', 'title', '점검', 'scope', 'all'), v_tj, false, v_main) ->> 'err') is distinct from 'perm'
-       or (public.lec__ntc_put(jsonb_build_object('kind', 'info', 'title', '점검', 'scope', 'lv', 'lv', jsonb_build_array('h')), v_tj, false, v_main) ->> 'err') is distinct from 'perm'
-       or (public.lec__ntc_put(jsonb_build_object('kind', 'news', 'title', '점검', 'scope', 'cls', 'cls', jsonb_build_array(v_cx)), v_tj, false, v_main) ->> 'err') is distinct from 'perm' then
-      raise exception '점검 실패(JN2 · 올림 권한)';
+    v_w := '';
+    if public.lec__ntc_put(jsonb_build_object('kind', 'info', 'title', '점검', 'scope', 'all'), '', true, v_main) is distinct from jsonb_build_object('ok', false, 'err', 'auth') then
+      v_w := '이름 없음 = auth 아님';
+    elsif (public.lec__ntc_put(jsonb_build_object('kind', 'info', 'title', '점검', 'scope', 'cls', 'cls', jsonb_build_array(v_cc)), v_tj, false, v_main) ->> 'err') is distinct from 'perm' then
+      v_w := '남의 반 = perm 아님';
+    elsif (public.lec__ntc_put(jsonb_build_object('kind', 'info', 'title', '점검', 'scope', 'cls', 'cls', jsonb_build_array(v_ca, v_cc)), v_tj, false, v_main) ->> 'err') is distinct from 'perm' then
+      v_w := '내 반 + 남의 반 = perm 아님';
+    elsif (public.lec__ntc_put(jsonb_build_object('kind', 'info', 'title', '점검', 'scope', 'all'), v_tj, false, v_main) ->> 'err') is distinct from 'perm' then
+      v_w := '선생님 전체 = perm 아님';
+    elsif (public.lec__ntc_put(jsonb_build_object('kind', 'info', 'title', '점검', 'scope', 'lv', 'lv', jsonb_build_array('h')), v_tj, false, v_main) ->> 'err') is distinct from 'perm' then
+      v_w := '선생님 학교급 = perm 아님';
+    elsif (public.lec__ntc_put(jsonb_build_object('kind', 'news', 'title', '점검', 'scope', 'cls', 'cls', jsonb_build_array(v_cx)), v_tj, false, v_main) ->> 'err') is distinct from 'perm' then
+      v_w := '빈 담당 반(남의 것) = perm 아님';
+    end if;
+    if v_w <> '' then
+      raise exception '점검 실패(JN2 · 올림 권한): %', v_w;
     end if;
     r := public.lec__ntc_put(jsonb_build_object('kind', 'news', 'title', '점검 C반 소식', 'scope', 'cls', 'cls', jsonb_build_array(v_cc), 'lv', jsonb_build_array('h')), v_td, false, v_main);
     v_r2 := public.lec__ntc_put(jsonb_build_object('kind', 'news', 'title', '점검 학교급', 'scope', 'lv', 'lv', jsonb_build_array('m', 'h', 'h'), 'cls', jsonb_build_array(v_ca)), v_ad, true, v_main);
@@ -19692,10 +19810,19 @@ begin
        or (select n.lv from public.lec_notice n where n.id = (r ->> 'id')::uuid) is distinct from '{}'::text[]
        or (v_r2 ->> 'ok') is distinct from 'true' or (v_r2 ->> 'n') is distinct from '4'
        or (select array_to_string(n.lv, ',') || '/' || array_to_string(n.cls, ',') || '/' || n.by_admin::text
-             from public.lec_notice n where n.id = (v_r2 ->> 'id')::uuid) is distinct from 'h,m//true'
-       or (public.lec__ntc_put(jsonb_build_object('kind', 'news', 'title', '점검 빈 반', 'scope', 'cls', 'cls', jsonb_build_array(v_cx)), v_ad, true, v_main) ->> 'n')
-          is distinct from '0' then
-      raise exception '점검 실패(JN2 · 올림 담당 · 학교급): % / %', r, v_r2;
+             from public.lec_notice n where n.id = (v_r2 ->> 'id')::uuid) is distinct from 'h,m//true' then
+      v_w := '담당 반 ' || r::text || ' / 학교급 ' || v_r2::text || ' / 줄 '
+             || coalesce((select array_to_string(n.lv, ',') || '/' || array_to_string(n.cls, ',') || '/' || n.by_admin::text
+                            from public.lec_notice n where n.id = (v_r2 ->> 'id')::uuid), '없음');
+    end if;
+    if v_w = '' then
+      v_r2 := public.lec__ntc_put(jsonb_build_object('kind', 'news', 'title', '점검 빈 반', 'scope', 'cls', 'cls', jsonb_build_array(v_cx)), v_ad, true, v_main);
+      if (v_r2 ->> 'n') is distinct from '0' then
+        v_w := '빈 반 ' || v_r2::text;
+      end if;
+    end if;
+    if v_w <> '' then
+      raise exception '점검 실패(JN2 · 올림 담당 · 학교급): %', v_w;
     end if;
 
     -- 21) 꼴 = bad(묶음 아님 · 제목 빈칸 · 61자 · 본문 1001자 · 표 줄 4 · 11 · 줄 꼴 · 종류 · 대상 · 학교급 x · 빈 목록 · 반 13개 · 없는 반 · id 꼴)
@@ -19739,40 +19866,72 @@ begin
                                                                           jsonb_build_array('열두글자를넘는긴이름입니다', repeat('값', 70)))),
                              v_tj, false, v_main);
     v_id := (r ->> 'id')::uuid;
-    if (r ->> 'ok') is distinct from 'true' or (r ->> 'n') is distinct from '3' or (r ->> 'push') is distinct from '1'
-       or (select count(*) from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text) <> 1
-       or (select m.id::text like '00000000-0002-%' and m.t = '히즈어학원 공지' and m.b = '점검 휴원 안내' and m.status = 'wait'
+    v_w := '';
+    if (r ->> 'ok') is distinct from 'true' or (r ->> 'n') is distinct from '3' or (r ->> 'push') is distinct from '1' then
+      v_w := '답=' || r::text;
+    elsif (select count(*) from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text) <> 1 then
+      v_w := '알림 줄 수=' || (select count(*) from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text);
+    elsif (select m.id::text like '00000000-0002-%' and m.t = '히즈어학원 공지' and m.b = '점검 휴원 안내' and m.status = 'wait'
                   and m.rid = '' and m.nn = '' and m.cls = '{}' and m.sch = '{}'
                   and m.due_at = public.lec_push_due(now(), null, c.night_from, c.morning_at)
-             from public.lec_msg_queue m, public.lec_push_cfg c where m.kind = 'n' and m.ref = v_id::text and c.id = 1) is distinct from true
-       or (select n.kind || '/' || n.title || '/' || n.body || '/' || n.scope || '/' || array_to_string(n.cls, ',') || '/' || cardinality(n.lv)::text
+             from public.lec_msg_queue m, public.lec_push_cfg c where m.kind = 'n' and m.ref = v_id::text and c.id = 1) is distinct from true then
+      v_w := '알림 줄=' || coalesce((select left(m.id::text, 14) || ' · ' || m.t || ' · ' || m.b || ' · ' || m.status || ' · 때 맞음 '
+                                             || (m.due_at = public.lec_push_due(now(), null, c.night_from, c.morning_at))::text
+                                        from public.lec_msg_queue m, public.lec_push_cfg c where m.kind = 'n' and m.ref = v_id::text and c.id = 1), '없음');
+    elsif (select n.kind || '/' || n.title || '/' || n.body || '/' || n.scope || '/' || array_to_string(n.cls, ',') || '/' || cardinality(n.lv)::text
                   || '/' || n.by_name || '/' || n.by_admin::text || '/' || n.edited::text
              from public.lec_notice n where n.id = v_id)
-          is distinct from 'must/점검 휴원 안내/첫 줄' || chr(10) || '둘째 줄/cls/' || v_ca || '/0/' || v_tj || '/false/false'
-       or (select n.rows from public.lec_notice n where n.id = v_id)
+          is distinct from 'must/점검 휴원 안내/첫 줄' || chr(10) || '둘째 줄/cls/' || v_ca || '/0/' || v_tj || '/false/false' then
+      v_w := '공지 줄=' || coalesce((select n.kind || '/' || n.title || '/' || replace(n.body, chr(10), ' | ') || '/' || n.scope || '/' || cardinality(n.cls)::text
+                                             || '/' || cardinality(n.lv)::text || '/' || n.by_admin::text || '/' || n.edited::text
+                                        from public.lec_notice n where n.id = v_id), '없음');
+    elsif (select n.rows from public.lec_notice n where n.id = v_id)
           is distinct from jsonb_build_array(jsonb_build_array('대상', '고2 A반'), jsonb_build_array('', '이름 없음'),
                                              jsonb_build_array(left('열두글자를넘는긴이름입니다', 12), repeat('값', 60))) then
-      raise exception '점검 실패(JN2 · 새 must 알림 줄): %', r;
+      v_w := '표 줄=' || left(coalesce((select n.rows::text from public.lec_notice n where n.id = v_id), '없음'), 200);
+    end if;
+    if v_w <> '' then
+      raise exception '점검 실패(JN2 · 새 must 알림 줄): %', v_w;
     end if;
 
     -- 23) 고침(종류를 다르게 보내도 그대로 · 알림 줄 그대로 하나 · 처음 제목 그대로 · edited) · 대상 넓힘 · 남의 공지 = perm · 원장님 = ok · 없는 공지 = gone
+    --     (2판) 원장님 고침(쓰기)과 그 뒤 공지 줄 읽기를 다른 문장으로(1판은 한 문장이라 고치기 전 모습을 읽어 운영에서 걸렸을 것)
     v_r2 := public.lec__ntc_put(jsonb_build_object('id', v_id, 'kind', 'news', 'title', '점검 휴원 안내 고침', 'scope', 'cls',
                                                    'cls', jsonb_build_array(v_ca, v_cb)), v_tj, false, v_main);
+    v_w := '';
     if (v_r2 ->> 'ok') is distinct from 'true' or (v_r2 ->> 'id') is distinct from v_id::text or (v_r2 ->> 'n') is distinct from '5'
-       or (v_r2 ->> 'push') is distinct from '0'
-       or (select n.kind || '/' || n.title || '/' || n.body || '/' || n.edited::text || '/' || n.by_name || '/' || jsonb_array_length(n.rows)::text
-             from public.lec_notice n where n.id = v_id) is distinct from 'must/점검 휴원 안내 고침//true/' || v_tj || '/0'
-       or (select count(*) from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text) <> 1
-       or (select m.t || '/' || m.b from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text) is distinct from '히즈어학원 공지/점검 휴원 안내'
-       or (public.lec__ntc_put(jsonb_build_object('id', v_id, 'title', '점검', 'scope', 'cls', 'cls', jsonb_build_array(v_cc)), v_td, false, v_main) ->> 'err')
-          is distinct from 'perm'
-       or (public.lec__ntc_put(jsonb_build_object('id', v_id, 'title', '점검', 'scope', 'all'), v_tj, false, v_main) ->> 'err') is distinct from 'perm'
-       or (public.lec__ntc_put(jsonb_build_object('id', gen_random_uuid(), 'title', '점검', 'scope', 'all'), v_ad, true, v_main) ->> 'err')
-          is distinct from 'gone'
-       or (public.lec__ntc_put(jsonb_build_object('id', v_id, 'title', '점검 원장님 고침', 'scope', 'all'), v_ad, true, v_main) ->> 'n') is distinct from '6'
-       or (select n.by_name || '/' || n.by_admin::text || '/' || n.scope || '/' || cardinality(n.cls)::text from public.lec_notice n where n.id = v_id)
-          is distinct from v_tj || '/false/all/0' then
-      raise exception '점검 실패(JN2 · 고침): %', v_r2;
+       or (v_r2 ->> 'push') is distinct from '0' then
+      v_w := '고침 답=' || v_r2::text;
+    elsif (select n.kind || '/' || n.title || '/' || n.body || '/' || n.edited::text || '/' || n.by_name || '/' || jsonb_array_length(n.rows)::text
+             from public.lec_notice n where n.id = v_id) is distinct from 'must/점검 휴원 안내 고침//true/' || v_tj || '/0' then
+      v_w := '고친 공지 줄=' || coalesce((select n.kind || '/' || n.title || '/' || left(n.body, 20) || '/' || n.edited::text || '/'
+                                                  || (n.by_name = v_tj)::text || '/' || jsonb_array_length(n.rows)::text
+                                             from public.lec_notice n where n.id = v_id), '없음');
+    elsif (select count(*) from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text) <> 1
+       or (select m.t || '/' || m.b from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text) is distinct from '히즈어학원 공지/점검 휴원 안내' then
+      v_w := '알림 줄 수 · 글=' || (select count(*) from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text) || ' · '
+             || coalesce((select string_agg(m.t || '/' || m.b, ',') from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text), '없음');
+    elsif (public.lec__ntc_put(jsonb_build_object('id', v_id, 'title', '점검', 'scope', 'cls', 'cls', jsonb_build_array(v_cc)), v_td, false, v_main) ->> 'err')
+          is distinct from 'perm' then
+      v_w := '남의 공지 고침 = perm 아님';
+    elsif (public.lec__ntc_put(jsonb_build_object('id', v_id, 'title', '점검', 'scope', 'all'), v_tj, false, v_main) ->> 'err') is distinct from 'perm' then
+      v_w := '선생님이 전체로 넓힘 = perm 아님';
+    elsif (public.lec__ntc_put(jsonb_build_object('id', gen_random_uuid(), 'title', '점검', 'scope', 'all'), v_ad, true, v_main) ->> 'err')
+          is distinct from 'gone' then
+      v_w := '없는 공지 고침 = gone 아님';
+    end if;
+    if v_w = '' then
+      r := public.lec__ntc_put(jsonb_build_object('id', v_id, 'title', '점검 원장님 고침', 'scope', 'all'), v_ad, true, v_main);
+      if (r ->> 'n') is distinct from '6' then
+        v_w := '원장님 고침 답=' || r::text;
+      elsif (select n.by_name || '/' || n.by_admin::text || '/' || n.scope || '/' || cardinality(n.cls)::text from public.lec_notice n where n.id = v_id)
+            is distinct from v_tj || '/false/all/0' then
+        v_w := '원장님 고친 줄=' || coalesce((select (n.by_name = v_tj)::text || '/' || n.by_admin::text || '/' || n.scope || '/' || cardinality(n.cls)::text
+                                               from public.lec_notice n where n.id = v_id), '없음');
+      end if;
+    end if;
+    if v_w <> '' then
+      raise exception '점검 실패(JN2 · 고침): %', v_w;
     end if;
 
     -- 24) 소식 = 알림 줄 없음 · 공지 알림 끔 · news 끔 = 알림 줄 없음
@@ -19785,18 +19944,28 @@ begin
     update public.lec_push_cfg set news = true where id = 1;
     if (r ->> 'push') is distinct from '0' or (v_r2 ->> 'push') is distinct from '0' or v_id2 is null
        or (select count(*) from public.lec_msg_queue m where m.kind = 'n' and m.ref in (r ->> 'id', v_r2 ->> 'id', v_id2::text)) <> 0 then
-      raise exception '점검 실패(JN2 · 알림 줄 없음 셋): % / %', r, v_r2;
+      raise exception '점검 실패(JN2 · 알림 줄 없음 셋): 소식 % · 알림 끔 % · news 끔 id 있음 % · 알림 줄 %',
+        coalesce(r ->> 'push', r ->> 'err', '없음'), coalesce(v_r2 ->> 'push', v_r2 ->> 'err', '없음'), (v_id2 is not null),
+        (select count(*) from public.lec_msg_queue m where m.kind = 'n' and m.ref in (r ->> 'id', v_r2 ->> 'id', v_id2::text));
     end if;
 
     -- 25) 내림(로그인 흉내): 원장님 = ok · 기다리는 알림 줄 skip · 다시 내림 · 고침 = gone
     perform set_config('request.jwt.claims', '{"role":"authenticated","email":"benjamin@his.kr"}', true);
     r := public.lec_notice_del(v_id);
-    if r is distinct from jsonb_build_object('ok', true)
-       or (select m.status from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text) is distinct from 'skip'
-       or (select n.del_at from public.lec_notice n where n.id = v_id) is distinct from now()
-       or public.lec_notice_del(v_id) is distinct from jsonb_build_object('ok', false, 'err', 'gone')
-       or (public.lec__ntc_put(jsonb_build_object('id', v_id, 'title', '점검', 'scope', 'all'), v_ad, true, v_main) ->> 'err') is distinct from 'gone' then
-      raise exception '점검 실패(JN2 · 내림 · 알림 줄 skip): %', r;
+    v_w := '';
+    if r is distinct from jsonb_build_object('ok', true) then
+      v_w := '내림 답=' || r::text;
+    elsif (select m.status from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text) is distinct from 'skip' then
+      v_w := '알림 줄 상태=' || coalesce((select m.status from public.lec_msg_queue m where m.kind = 'n' and m.ref = v_id::text), '없음');
+    elsif (select n.del_at from public.lec_notice n where n.id = v_id) is distinct from now() then
+      v_w := '내린 때 지금 아님=' || coalesce((select n.del_at::text from public.lec_notice n where n.id = v_id), '없음');
+    elsif public.lec_notice_del(v_id) is distinct from jsonb_build_object('ok', false, 'err', 'gone') then
+      v_w := '다시 내림 = gone 아님';
+    elsif (public.lec__ntc_put(jsonb_build_object('id', v_id, 'title', '점검', 'scope', 'all'), v_ad, true, v_main) ->> 'err') is distinct from 'gone' then
+      v_w := '내린 공지 고침 = gone 아님';
+    end if;
+    if v_w <> '' then
+      raise exception '점검 실패(JN2 · 내림 · 알림 줄 skip): %', v_w;
     end if;
     perform set_config('request.jwt.claims', '', true);
 
@@ -19806,11 +19975,12 @@ begin
     insert into public.lec_notice (kind, title, scope, by_name)
     select 'news', '점검 채움', 'all', v_tj
       from generate_series(1, 20 - (select count(*)::int from public.lec_notice n where n.by_name = v_tj and n.made_at > now() - interval '24 hours'));
-    if (public.lec__ntc_put(jsonb_build_object('kind', 'news', 'title', '점검 21번째', 'scope', 'cls', 'cls', jsonb_build_array(v_ca)), v_tj, false, v_main) ->> 'err')
-         is distinct from 'many'
-       or (public.lec__ntc_put(jsonb_build_object('kind', 'news', 'title', '점검 다른 선생님', 'scope', 'cls', 'cls', jsonb_build_array(v_cc)), v_td, false, v_main) ->> 'ok')
-         is distinct from 'true' then
-      raise exception '점검 실패(JN2 · 하루 20건)';
+    r := public.lec__ntc_put(jsonb_build_object('kind', 'news', 'title', '점검 21번째', 'scope', 'cls', 'cls', jsonb_build_array(v_ca)), v_tj, false, v_main);
+    v_r2 := public.lec__ntc_put(jsonb_build_object('kind', 'news', 'title', '점검 다른 선생님', 'scope', 'cls', 'cls', jsonb_build_array(v_cc)), v_td, false, v_main);
+    if (r ->> 'err') is distinct from 'many' or (v_r2 ->> 'ok') is distinct from 'true' then
+      raise exception '점검 실패(JN2 · 하루 20건): 21번째 % · 다른 선생님 % · 24시간 수 %', coalesce(r ->> 'err', r ->> 'ok', '없음'),
+        coalesce(v_r2 ->> 'err', v_r2 ->> 'ok', '없음'),
+        (select count(*) from public.lec_notice n where n.by_name = v_tj and n.made_at > now() - interval '24 hours');
     end if;
 
     -- 27) 학생 지움: 그 학생의 읽음 줄만 지움
@@ -19821,7 +19991,9 @@ begin
     if (r ->> 'ok') is distinct from 'true'
        or (select count(*) from public.lec_notice_read rd where rd.sid = v_sa) <> 0
        or (select count(*) from public.lec_notice_read rd where rd.sid = v_sd) <> 1 then
-      raise exception '점검 실패(JN2 · 학생 지움): %', r;
+      raise exception '점검 실패(JN2 · 학생 지움): 답 % · 지운 학생 읽음 % · 남은 학생 읽음 %', coalesce(r ->> 'ok', '없음') || '/' || coalesce(r ->> 'err', ''),
+        (select count(*) from public.lec_notice_read rd where rd.sid = v_sa),
+        (select count(*) from public.lec_notice_read rd where rd.sid = v_sd);
     end if;
 
     -- 속 함수 전부 = 밖에서 못 부름(R1 정책 도움 셋 빼고)
