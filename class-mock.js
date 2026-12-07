@@ -1753,6 +1753,7 @@
     if (!r1On() && fn === 'lec_beat2') sig = null;   /* R1 을 아직 안 넣은 서버(아래 NOR1) */
     if (!cdlOn() && (fn === 'lec_views_me' || fn === 'lec_goal_set')) sig = null;   /* CDL 이 없는 서버(아래 CDL 절) */
     if (!cdlOn() && fn === 'lec_beat2' && sig) sig = SIG_B2_OLD;   /* CDL 전 lec_beat2 = p_mine 없음(붙이면 404) */
+    if ((OLD || NOJN) && fn === 'lec_feed_me') sig = null;   /* JN1 을 아직 안 넣은 서버(아래 JN1 절 · ?nojn=1) */
     if (!sig) throw httpErr(404, 'PGRST202', 'Could not find the function public.' + fn);
     args = args && typeof args === 'object' && !isArr(args) ? args : {};
     for (k in args) {
@@ -3212,7 +3213,9 @@
       l = d.lecture[i];
       if (isOpen(l, k.cls, k.sch) && pCls(l.class_ids).some(function (c) { return (k.cls || []).indexOf(c) >= 0; })) { show = true; break; }
     }
-    return { ok: true, on: true, show: show, key: PKEY, ep: ep, at: pHm(P.cfg.at) };
+    if (OLD || NOJN) return { ok: true, on: true, show: show, key: PKEY, ep: ep, at: pHm(P.cfg.at) };
+    /* JN1: news(알림 넓히기 끄개 · 기본 거짓) 가 참이면 영상 없는 반 학생에게도 show */
+    return { ok: true, on: true, show: show || jnNews(), key: PKEY, ep: ep, at: pHm(P.cfg.at), news: jnNews() };
   }
   function lec_push_save(d, a) {
     pGone();
@@ -6824,6 +6827,218 @@
     }
     delete d.cdlg;
   }
+
+  /* ======================================================= JN1 (12-08 · §8-JN1) lec_feed_me — 내 성장일지 · 휴원/휴강 띠(흉내)
+     답 꼴 = jn1_spec-common §3-4(p_after · gone · p_pick 까지). 기본 = 빈 답 · lec_push_on news 거짓 → 지금 시험은 그대로.
+     ?jn=1 일지 있는 학생(일간 7날 · 같은 날 두 반 하루 · 결석한 날 하루 · 월간 1 · 성적 1) · ?jn=2 띠만(다섯 사건 + 4일 뒤 하나) ·
+     ?jn=3 둘 다 + news 참 · ?nojn=1 / LecMock.noJn(true) JN1 을 안 넣은 서버(lec_feed_me 404 · news 칸 없음) ·
+     LecMock.jn({j, c, news}) 자료 갈아 끼움(null = 처음대로) · LecMock.jnTouch(골라, 고침) 한 줄 고침(up = 지금) · 이름은 모두 가짜 */
+  var JN = 0, NOJN = false, JNO = null, JNSTORE = {}, JNCALLS = [], JNERR = false;
+  try { JN = +((/[?&]jn=([123])(&|$)/.exec(w.location.search) || [])[1]) || 0; } catch (e) { JN = 0; }
+  try { NOJN = /[?&]nojn=1(&|$)/.test(w.location.search); } catch (e) { NOJN = false; }
+  function jnNews() {
+    if (JNO && JNO.news !== undefined) return !!JNO.news;
+    return JN === 3;
+  }
+  var JN_KD = ['일', '월', '화', '수', '목', '금', '토'];
+  function jnLab(ds) {
+    var p = ds.split('-'), t = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    return (+p[1]) + '.' + (+p[2]) + '(' + JN_KD[t.getUTCDay()] + ')';
+  }
+  function jnDot(ds) { return ds.replace(/-/g, '.'); }
+  function jnCn(d, id) {
+    var i;
+    for (i = 0; i < d.classes.length; i += 1) { if (d.classes[i].id === id) return str(d.classes[i].name); }
+    return id === 'c-jx2' ? '토요 특강반' : '나빈반';
+  }
+  function jnFirst(nm) { var s = trimWs(nm); return s.length >= 3 ? s.slice(1) : s; }
+  /* 일간 body(공용 §4-1 칸 이름 · 값은 가짜) · abs = 결석한 날(선생님 카드가 결석 학생을 그리는 꼴: 출결 «결석» · 시험 미실시 · 적립 0) */
+  function jnBodyD(k, ds, cn, n, abs, two) {
+    var nm = jnFirst(k.sname), i, dots = [], sc = [18, 9, 14, 27], tot = [20, 10, 20, 30], names = ['문법', '주요구문', '독해어휘', '히즈어휘'];
+    var cells = [], pass = 0;
+    for (i = 0; i < 4; i += 1) {
+      if (abs) { cells.push({ name: names[i], off: true, taken: false, score: '', total: '', borderColor: i < 3 ? '#E7E0CC' : 'transparent', pjHas: false, pjLb: '', pjBg: 'transparent', pjFg: 'transparent', pjBd: 'transparent' }); continue; }
+      var s = Math.max(0, sc[i] - (n % 3)), ok = s / tot[i] >= 0.9;
+      if (ok) pass += 1;
+      cells.push({ name: names[i], off: false, taken: true, score: String(s), total: String(tot[i]), borderColor: i < 3 ? '#E7E0CC' : 'transparent',
+        pjHas: true, pjLb: ok ? '통과' : '재시험', pjBg: ok ? '#DDF0E5' : '#FBF6E7', pjFg: ok ? '#1E5A3E' : '#8A6520', pjBd: ok ? '#8CC4A6' : '#DCBF73' });
+    }
+    for (i = 4; i >= 0; i -= 1) {
+      var dd = dayStr(-(n * 2 + i * 2)), p = dd.split('-');
+      dots.push({ lb: (+p[1]) + '/' + (+p[2]), a: i === 0 ? (abs ? '결석' : '출석') : (i === 3 ? '지각' : '출석'), td: i === 0 });
+    }
+    return {
+      date: jnDot(ds), hasSessionN: true, sessionNum: String(40 - n), noSessionN: false, sessionLabel: (40 - n) + '회차',
+      className: cn, studentTitle: nm + '의 성장일지', sinceDate: '2026.03.02',
+      ck: abs ? { has: true, tl: false, in: '', out: '', hasOut: false, hasMsg: true, msg: '등원 기록이 없는 날이에요', msgFg: '#B23A2C' }
+        : { has: true, tl: true, in: '17:5' + (n % 10), out: n === 0 ? '' : '20:0' + (n % 10), hasOut: n !== 0, hasMsg: false, msg: '', msgFg: '#6b6350' },
+      attendance: abs ? '결석' : '출석', attTone: abs ? 'danger' : 'success',
+      homework: abs ? '미완료' : '완료', hwTone: abs ? 'danger' : 'success',
+      hasHwCheckList: !abs,
+      hwCheckList: abs ? [] : [{ text: '문법 3단원 풀기', statusIcon: '○', statusColor: 'var(--green-600)' }, { text: '단어 12일차 외우기', statusIcon: '△', statusColor: '#B5882F' }],
+      hwLateList: abs ? [] : [{ text: '단어 11일차 · 늦게 완료' }],
+      mileageTotal: String(128 - n * 3), mileageDelta: abs ? '0' : '+3', deltaColor: 'var(--green-600)', mileagePct: abs ? 26 : 42,
+      hasNextMilestone: true, nextMilestone: '골드까지 22점 남았습니다.', mileageReason: abs ? '출결 0 · 과제 0 · 시험 0' : '출결 0.2 · 과제 1 · 시험 1.5',
+      tier: { name: '실버', label: '실버', labelColor: '#6A6A72' },
+      exPass: { has: !abs, crit: 90, n: abs ? 0 : pass, m: abs ? 0 : 4 },
+      cells: cells,
+      dday: n === 0 ? '기말고사 D-12' : '', ddayLb: n === 0 ? '기말고사' : '', ddaySub: n === 0 ? '시험 대비 중입니다' : '', ddayVal: n === 0 ? 'D-12' : '',
+      dday2: { has: false, lb: '', val: '' },
+      wk: { has: true, n: 5, dots: dots, streak: abs ? 0 : 5 + n, hasNext: true, nD: jnLab(dayStr(2)), nHasT: true, nT: '18:00', nMk: n === 1, nNote: '' },
+      wa: { has: n === 0, n: 46, wk: 3, wkHas: n === 0 },
+      sesMile: { has: false, n: 0, line: '' },
+      lessonLines: two ? [{ t: '[특강] 듣기 모의고사 1회 풀이' }] : [{ t: '1. 현재완료 계속 용법 · 예문 12개' }, { t: '2. 올림포스 13강 04~07번 지문 구조 읽기' }],
+      prepLines: two ? [{ t: '듣기 2회 받아쓰기' }] : [{ t: '1. 문법 4단원 1~20번 풀기' }, { t: '2. 단어 13일차 외우기' }, { t: '3. 워크북 08번 쓰기 칸 채우기' }],
+      teacherCommentLabel: 'A Note for You',
+      comment: abs ? '오늘은 결석했어요. 다음 수업 과제를 꼭 확인하고 와요.' : (n === 0 ? '오늘 집중이 정말 좋았어요. 현재완료 예문을 스스로 만들어 본 것이 특히 훌륭했고, 지문 구조도 빠르게 잡았어요. 다음 시간에도 이 흐름 이어 가요!' : '꾸준히 잘하고 있어요.'),
+      hasCmtQuote: false, cmtQuote: '', teacherSign: '— from Dana'
+    };
+  }
+  function jnBodyM(k, ym, cn) {
+    var nm = jnFirst(k.sname), p = ym.split('-'), i, dots = [], sess = [];
+    var ys = [128, 104, 86, 98, 70, 62];
+    for (i = 0; i < 6; i += 1) dots.push({ cx: String(60 + i * 100), cy: String(ys[i]), pct: (90 - Math.round(ys[i] / 4)) + '%', label: (+p[1]) + '/' + (3 + i * 4), lx: ((60 + i * 100) / 6).toFixed(2), lt: (ys[i] / 1.85).toFixed(2) });
+    for (i = 0; i < 12; i += 1) sess.push({ d: (+p[1]) + '/' + (2 + i * 2), val: i === 5 ? '결석' : String(70 + i * 2), tag: i === 3 ? '지각' : '', bg: i === 5 ? '#FBE9E3' : (i === 3 ? '#FBF0C9' : '#EEF6F1'), fg: i === 5 ? '#9A3F33' : '#1E5A3E', bd: i === 5 ? '#E9A192' : (i === 3 ? '#E9D28A' : '#CFE5D8'), vsz: i === 5 ? '12px' : '15px', tip: (+p[1]) + '월 ' + (2 + i * 2) + '일' });
+    return {
+      monthLabel: p[0] + '년 ' + (+p[1]) + '월', totalSessions: 12, className: cn, sinceDate: '2026.03.02', studentTitle: nm + '의 성장일지',
+      attMain: '11회', attDetail: '출석 10 · 지각 1 · 결석 1', hwRate: 92, overallAvg: 84, praise: '이달 과제 완료율 92%',
+      mileageTotal: '128', mileageMonth: '+18', mileageMonthColor: 'var(--green-600)', mileagePct: 42,
+      hasNextMilestone: true, nextMilestone: '골드까지 22점 남았습니다.', tier: { name: '실버', label: '실버', labelColor: '#6A6A72' },
+      comment: '한 달 동안 정말 성실했어요. 독해 속도가 눈에 띄게 늘었습니다.', teacherCommentLabel: 'A Note for You', teacherSign: '— from Dana',
+      mExam: { show: true, line: '11월 모의고사 84점 · 2등급', hasDelta: true, delta: '+6', deltaFg: '#1E5A3E' },
+      mAcad: { show: true, title: '학원 시험 3회', chips: [{ name: '문법', txt: '82 → 90', diff: '+8', bg: '#DDF0E5', fg: '#1E5A3E', bd: '#8CC4A6' }] },
+      hasHwSummary: true, hwSummary: [{ icon: '📘', text: '문법 4단원 문제 풀기', doneLabel: '완료 9', partialLabel: '일부 1', noneLabel: '' }],
+      bars: [{ name: '문법', pct: 88, label: '88%' }, { name: '주요구문', pct: 76, label: '76%' }, { name: '독해어휘', pct: 91, label: '91%' }, { name: '히즈어휘', pct: 84, label: '84%' }],
+      hasTrend: true, gridY: [{ y: 20, gy: 10.81, label: '100' }, { y: 92, gy: 49.73, label: '50' }, { y: 164, gy: 88.65, label: '0' }],
+      trendPath: 'M60,128 L160,104 L260,86 L360,98 L460,70 L560,62', trendArea: 'M60,128 L160,104 L260,86 L360,98 L460,70 L560,62 L560,164 L60,164 Z', trendDots: dots,
+      hasMoDelta: true, moPrevLabel: '지난달 78%', moCurPct: '84%', moDeltaBg: '#DDF0E5', moDeltaCol: '#1E5A3E', moDeltaTxt: '+6%p',
+      moChips: [{ name: '문법', txt: '+8', bg: '#EEF6F1', col: '#1E5A3E' }, { name: '주요구문', txt: '-2', bg: '#FBE9E3', col: '#9A3F33' }],
+      hasComp: true, compZoom: '세로축 50~100 확대', compGridPath: 'M 36 20.0 L 550 20.0 M 36 80.0 L 550 80.0 M 36 140.0 L 550 140.0',
+      compGridY: [{ label: '100', top: '12.05%' }, { label: '75', top: '48.19%' }, { label: '50', top: '84.34%' }],
+      compSeries: [{ name: '문법', color: '#B3A3EA', path: 'M 80 90 L 300 70 L 520 50', dotPath: 'M 77.0 90 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0' },
+        { name: '주요구문', color: '#8FB8E3', path: 'M 80 100 L 300 96 L 520 104', dotPath: 'M 517.0 104 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0' }],
+      compXLabels: [{ label: '9월', left: '14.29%' }, { label: '10월', left: '53.57%' }, { label: '11월', left: '92.86%' }],
+      ovPath: 'M 80 95 L 300 80 L 520 70', ovArea: 'M 80 95 L 300 80 L 520 70 L 520 140 L 80 140 Z', ovDotPath: 'M 515.8 70 a 4.2 4.2 0 1 0 8.4 0 a 4.2 4.2 0 1 0 -8.4 0',
+      ovEnd: { on: true, top: '33.13%', label: '종합 84' },
+      sessions: sess
+    };
+  }
+  function jnBodyX(k, cn) {
+    var nm = jnFirst(k.sname);
+    return {
+      className: cn, examCount: 4, latestDate: jnDot(dayStr(-4)), sinceDate: '2026.03.02', studentTitle: nm + '의 성장일지',
+      hasTrendCats: true, trendCats: [{ color: '#8CC4A6', fg: '#1E5A3E', name: '모의고사', countLabel: '2회', trendPath: 'M60,120 L310,90' }, { color: '#E9C46A', fg: '#7A5410', name: '학교시험', countLabel: '2회', trendPath: 'M185,110 L560,70' }],
+      hasTrendDelta: true, trendDeltas: [{ name: '모의고사', from: '72', to: '84', diff: '+12', bg: '#DDF0E5', fg: '#1E5A3E', bd: '#8CC4A6' }],
+      gridY: [{ y: 20, gy: 11.11, label: '100' }, { y: 90, gy: 50, label: '50' }, { y: 160, gy: 88.89, label: '0' }],
+      trendPts: [{ cx: '60.0', cy: '120.0', r: '5', color: '#8CC4A6', fill: '#fff', label: '26.09.03', pct: '72', lx: '9.68', lt: '66.67', pbg: '#DDF0E5', pfg: '#1E5A3E', showLbl: true, showVal: true },
+        { cx: '185.0', cy: '110.0', r: '5', color: '#E9C46A', fill: '#fff', label: '26.10.14', pct: '78', lx: '29.84', lt: '61.11', pbg: '#FBF0C9', pfg: '#7A5410', showLbl: true, showVal: true },
+        { cx: '310.0', cy: '90.0', r: '5', color: '#8CC4A6', fill: '#fff', label: '26.10.21', pct: '84', lx: '50.00', lt: '50.00', pbg: '#DDF0E5', pfg: '#1E5A3E', showLbl: true, showVal: true },
+        { cx: '560.0', cy: '70.0', r: '6.5', color: '#E9C46A', fill: '#E9C46A', label: jnDot(dayStr(-4)).slice(2), pct: '91', lx: '90.32', lt: '38.89', pbg: '#FBF0C9', pfg: '#7A5410', showLbl: true, showVal: true }],
+      trendLast: { color: '#E9C46A', cx: '560.0', cy: '70.0' }, trendTotalLabel: '전체 4회', trendZoom: '',
+      hasWeak: true, weakSummary: '최근 3회 시험 기준', weakTop: '빈칸 추론',
+      weakTypes: [{ name: '빈칸 추론', label: '4회 · 38%', hitLabel: '오답 4회', pct: 38, recent: true, color: '#E9A192' }, { name: '어법', label: '2회 · 19%', hitLabel: '오답 2회', pct: 19, recent: false, color: '#E9C46A' }],
+      examRows: [{ catTone: 'accent', category: '학교시험', title: '2학기 기말고사', date: jnDot(dayStr(-4)), scoreLabel: '91점', hasGrade: true, gradeLabel: '1등급', hasWrong: true, wrongTypes: [{ label: '빈칸 추론' }] },
+        { catTone: 'info', category: '모의고사', title: '10월 전국연합', date: '2026.10.21', scoreLabel: '84점', hasGrade: true, gradeLabel: '2등급', hasWrong: false, wrongTypes: [] }],
+      exNote: { show: true, cardText: '기말고사에서 큰 폭으로 올랐어요. 빈칸 추론만 조금 더 다듬어요.', hasSign: true, sign: '— from Dana', cap: '' }
+    };
+  }
+  function jnSeed(d, k) {
+    var c1 = (k.cls && k.cls[0]) || 'c-none', cn1 = jnCn(d, c1), rows = [], offs = [2, 3, 5, 7, 9, 12, 14], i, ds, up;
+    for (i = 0; i < offs.length; i += 1) {
+      ds = dayStr(-offs[i]);
+      up = pgts(atMs(-offs[i], 21, 10));
+      rows.push({ kind: 'd', cls: c1, cn: cn1, dk: ds, v: 1, at: up, up: up, off: false, body: jnBodyD(k, ds, cn1, i, offs[i] === 9, false) });
+      if (offs[i] === 3) {
+        up = pgts(atMs(-3, 21, 40));
+        rows.push({ kind: 'd', cls: 'c-jx2', cn: jnCn(d, 'c-jx2'), dk: ds, v: 1, at: up, up: up, off: false, body: jnBodyD(k, ds, jnCn(d, 'c-jx2'), i, false, true) });
+      }
+    }
+    var ym = dayStr(-35).slice(0, 7);
+    up = pgts(atMs(-6, 20, 0));
+    rows.push({ kind: 'm', cls: c1, cn: cn1, dk: ym, v: 1, at: up, up: up, off: false, body: jnBodyM(k, ym, cn1) });
+    up = pgts(atMs(-4, 22, 0));
+    rows.push({ kind: 'x', cls: c1, cn: cn1, dk: '', v: 1, at: up, up: up, off: false, body: jnBodyX(k, cn1) });
+    return rows;
+  }
+  function jnEvents(d, k) {
+    var c1 = (k.cls && k.cls[0]) || 'c-none', cn1 = jnCn(d, c1);
+    if (JNO && JNO.c) return JNO.c;
+    if (JN !== 2 && JN !== 3) return [];
+    return [
+      { k: 'time', dk: dayStr(0), cls: c1, cn: cn1, st: '19:00', en: '21:00', ost: '18:00', oen: '20:00', why: '' },
+      { k: 'off', dk: dayStr(1), cls: c1, cn: cn1, why: '학교 시험' },
+      { k: 'move', dk: dayStr(1), to: dayStr(3), cls: c1, cn: cn1, st: '19:00', en: '21:00', why: '' },
+      { k: 'closed', dk: dayStr(2), why: '개교기념일' },
+      { k: 'held', dk: dayStr(3), cls: c1, cn: cn1, why: '성탄절', st: '10:00', en: '12:00' },
+      { k: 'closed', dk: dayStr(4), why: '학원 행사' }
+    ];
+  }
+  function jnRowsOf(d, k) {
+    if (JNO && JNO.j) return JNO.j;
+    if (JN !== 1 && JN !== 3) return [];
+    if (!JNSTORE[k.sid]) JNSTORE[k.sid] = jnSeed(d, k);
+    return JNSTORE[k.sid];
+  }
+  function jnOut(r) { return { kind: r.kind, cls: r.cls, cn: r.cn, dk: r.dk, v: r.v, at: r.at, up: r.up, body: r.body }; }
+  function lec_feed_me(d, a) {
+    var k = findKey(d, a.p_key), now = pgts(nowMs()), rows, live, dd, mm, x, sel = [], i, j, after, nn, m0, gone = [], hit;
+    JNCALLS.push({ after: a.p_after, n: a.p_n, pick: a.p_pick ? clone(a.p_pick) : null });
+    if (!k) return { ok: false, err: 'key' };
+    /* 운영 함수의 속 오류 답(12-08 SQL 보고 §1-3): 빈 답 · now = 받은 p_after 그대로(처음이면 null) */
+    if (JNERR) return a.p_pick ? { ok: true, v: 1, now: a.p_after || null, j: [] } :
+      { ok: true, v: 1, now: a.p_after || null, j: [], gone: [], dd: [], mm: [], x: 0, c: [], n: null, b: null, un: 0 };
+    rows = jnRowsOf(d, k);
+    live = rows.filter(function (r) { return r && !r.off; });
+    if (a.p_pick && typeof a.p_pick === 'object') {
+      hit = live.filter(function (r) { return r.kind === a.p_pick.kind && r.cls === str(a.p_pick.cls) && r.dk === str(a.p_pick.dk); });
+      return { ok: true, v: 1, now: now, j: hit.length ? [jnOut(hit[0])] : [] };
+    }
+    function byDk(p, q) { if (p.dk !== q.dk) return p.dk < q.dk ? 1 : -1; return tms(q.up) - tms(p.up); }
+    dd = live.filter(function (r) { return r.kind === 'd'; }).sort(byDk);
+    mm = live.filter(function (r) { return r.kind === 'm'; }).sort(byDk);
+    x = live.filter(function (r) { return r.kind === 'x'; });
+    nn = a.p_n == null ? 6 : Math.max(1, Math.min(12, a.p_n | 0));
+    sel = dd.slice(0, nn);
+    if (mm.length) { m0 = mm[0].dk; for (i = 0; i < mm.length; i += 1) { if (mm[i].dk === m0) sel.push(mm[i]); } }
+    for (i = 0; i < x.length; i += 1) sel.push(x[i]);
+    after = a.p_after == null ? null : tms(a.p_after);
+    if (after != null) {
+      sel = sel.filter(function (r) { return tms(r.up) > after; });
+      for (j = 0; j < rows.length; j += 1) { if (rows[j].off && tms(rows[j].up) > after) gone.push({ kind: rows[j].kind, cls: rows[j].cls, dk: rows[j].dk }); }
+    }
+    return {
+      ok: true, v: 1, now: now, j: sel.map(jnOut), gone: gone,
+      dd: dd.slice(0, 60).map(function (r) { return [r.dk, r.cls]; }),
+      mm: mm.slice(0, 12).map(function (r) { return [r.dk, r.cls]; }),
+      x: x.length ? 1 : 0, c: clone(jnEvents(d, k)), n: null, b: null, un: 0
+    };
+  }
+  IMPL.lec_feed_me = lec_feed_me;
+  SIG.lec_feed_me = { p_key: 'text', p_after: 'text?', p_n: 'int?', p_pick: 'json?' };
+  w.LecMock.noJn = function (on) { if (on !== undefined) NOJN = !!on; return NOJN; };
+  w.LecMock.jnErr = function (on) { if (on !== undefined) JNERR = !!on; return JNERR; };   /* 속 오류 빈 답 흉내 */
+  w.LecMock.jn = function (o) {
+    if (o === null) { JNO = null; JNSTORE = {}; return null; }
+    if (o && typeof o === 'object') JNO = { j: o.j ? clone(o.j) : (JNO && JNO.j) || undefined, c: o.c ? clone(o.c) : (JNO && JNO.c) || undefined, news: o.news !== undefined ? !!o.news : (JNO ? JNO.news : undefined) };
+    return clone(JNO);
+  };
+  /* 한 줄 고침: sel = {kind, cls?, dk} · fix = {body: {덮을 칸}, off: 참/거짓} · up = 지금(다음 p_after 부름에 실려 감) */
+  w.LecMock.jnTouch = function (sel, fix) {
+    var lists = [], n = 0, s;
+    if (JNO && JNO.j) lists.push(JNO.j);
+    for (s in JNSTORE) { if (has(JNSTORE, s)) lists.push(JNSTORE[s]); }
+    lists.forEach(function (L0) {
+      L0.forEach(function (r) {
+        if (r.kind !== sel.kind || r.dk !== sel.dk || (sel.cls != null && r.cls !== sel.cls)) return;
+        if (fix && fix.body) { for (var q in fix.body) { if (has(fix.body, q)) r.body[q] = fix.body[q]; } }
+        if (fix && fix.off !== undefined) r.off = !!fix.off;
+        r.up = pgts(nowMs() + 1000);
+        n += 1;
+      });
+    });
+    return n;
+  };
+  w.LecMock.jnCalls = function (clear) { var o = clone(JNCALLS); if (clear) JNCALLS = []; return o; };
 
   /* 시험용 손잡이 */
   w.LecMock.oldSrv = function (v) { if (v !== undefined) OLDSRV = v === 2 ? 2 : (v ? 1 : 0); return OLDSRV; };

@@ -1,0 +1,209 @@
+# -*- coding: utf-8 -*-
+"""JN1(성장일지 · 띠 · 알림 넓히기) 학생 앱 «안 바뀜» 검사 — 일지도 띠도 없는 학생의 화면이 바탕과 픽셀까지 같은지
+Usage:
+  py -3 _check/class_jn_delta_check.py [--base 5109569] [--out <그림 폴더>]
+
+- 바탕 = git show <base>:<파일>(class*.js · class*.html · 그림 · vendor) 을 임시 폴더에 풀어 띄움(끝나면 지움)
+- 사본 = 이 저장소 작업 폴더 그대로
+- 8 장 = 폭 360 · 1280 × 영상 있는 학생(최새봄) · 영상 없는 학생(나빈칸 · 연습 자료에 반 하나 더함) × 빈 답(?demo=1&fake=1) · 옛 서버(&nojn=1)
+- 장마다: 바탕 ↔ 사본 전체 그림 픽셀 차 0 · .nts · .jrc · .jrl · [class^=jr-] 0 · #jr-css 없음 · class-jr.js 안 받음 · 콘솔 오류 0 ·
+  사본의 lec_feed_me 부름 = 빈 답 1 / 옛 서버 1 → #j 로 가도 더 안 부름(0)
+- 시각 · 바깥 요청: 두 쪽 모두 같은 고정 시각(Date 만 · 타이머는 그대로) · 127.0.0.1 밖 요청은 막음(두 쪽 같음)
+- 헤드리스 Chromium · 실행마다 새 임시 프로필(Playwright 기본) · WebKit 은 안 돌림
+"""
+import argparse, io, os, shutil, socket, subprocess, sys, tempfile, time, datetime
+from urllib.parse import urlsplit
+
+sys.dont_write_bytecode = True
+sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+FLAGS = ['--no-first-run', '--disable-default-apps', '--disable-extensions', '--disable-component-update',
+         '--disable-background-networking']
+UA_AND = ('Mozilla/5.0 (Linux; Android 14; SM-S921N) AppleWebKit/537.36 (KHTML, like Gecko) '
+          'Chrome/131.0.0.0 Mobile Safari/537.36')
+WHO = {'main': '최새봄'}
+FIXED = datetime.datetime(2026, 12, 8, 19, 20, 0)   # 화요일 저녁(서울) · 두 쪽 같음
+
+
+def free_port():
+    s = socket.socket()
+    s.bind(('127.0.0.1', 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
+def extract_base(rev, dst):
+    names = subprocess.check_output(['git', '-C', REPO, 'ls-tree', '-r', '--name-only', rev], text=True,
+                                    encoding='utf-8').split('\n')
+    keep = [n for n in names if n and '/' not in n and (n.startswith('class') or n.startswith('vendor-') or
+                                                         n.endswith(('.png', '.svg', '.ico', '.webmanifest', '.json')))]
+    for n in keep:
+        b = subprocess.check_output(['git', '-C', REPO, 'show', '%s:%s' % (rev, n)])
+        io.open(os.path.join(dst, n), 'wb').write(b)
+    return len(keep)
+
+
+def novid_src(root):
+    """영상 없는 반 학생 «나빈칸»(c-none · 9090)을 더한 class-mock.js 글(두 쪽 같은 덧댐)"""
+    s = io.open(os.path.join(root, 'class-mock.js'), encoding='utf-8').read()
+    reps = [("class_ids: ['*'], lesson_on", "class_ids: ['c-g1a', 'c-g2b'], lesson_on"),
+            ("4502, ['*'], 'Benjamin'", "4502, ['c-g1a', 'c-g2b'], 'Benjamin'")]
+    a = "stu('s2003', '강노을', '4444')" + chr(10) + "      ] }"
+    reps.append((a, a + "," + chr(10) + "      { id: 'c-none', name: '중1 C반', owner: 'Joey', students: [ stu('s3001', '나빈칸', '9090') ] }"))
+    b = "agree(GA, 'agree', -4, 18, 58);"
+    reps.append((b, b + chr(10) + "    agree('s3001|나빈칸', 'agree', -4, 18, 59);"))
+    for x, y in reps:
+        assert s.count(x) == 1, x[:60]
+        s = s.replace(x, y)
+    return s
+
+
+def same_png(a, b):
+    from PIL import Image, ImageChops
+    ia, ib = Image.open(io.BytesIO(a)).convert('RGB'), Image.open(io.BytesIO(b)).convert('RGB')
+    if ia.size != ib.size:
+        return False, '크기 %s / %s' % (ia.size, ib.size)
+    bb = ImageChops.difference(ia, ib).getbbox()
+    return bb is None, ('다른 곳 %s' % (bb,)) if bb else ''
+
+
+PROBE = '''() => ({
+  nts: document.querySelectorAll('.nts').length, jrc: document.querySelectorAll('.jrc').length,
+  jrl: document.querySelectorAll('.jrl').length, jrx: document.querySelectorAll('[class^="jr-"],[class*=" jr-"]').length,
+  css: !!document.getElementById('jr-css'), jr: !!window.LecJr,
+  calls: (window.LecMock && LecMock.callLog) ? LecMock.callLog().filter(function (x) { return x.fn === 'lec_feed_me'; }).length : -1
+})'''
+
+
+def shoot(br, base_url, w, who, q, mock_src):
+    mob = w < 700
+    kw = dict(viewport={'width': w, 'height': 780}, device_scale_factor=2 if mob else 1, has_touch=mob,
+              locale='ko-KR', timezone_id='Asia/Seoul')
+    if mob:
+        kw['user_agent'] = UA_AND
+        kw['is_mobile'] = True
+    c = br.new_context(**kw)
+    c.clock.set_fixed_time(FIXED)
+    errs, reqs = [], []
+
+    def rt(route):
+        u = route.request.url
+        hst = urlsplit(u).hostname
+        if u.startswith(('data:', 'blob:')) or hst in (None, '127.0.0.1'):
+            reqs.append(u)
+            return route.continue_()
+        return route.abort()
+    c.route('**/*', rt)
+    if mock_src is not None:
+        c.route('**/class-mock.js*', lambda r: r.fulfill(status=200, body=mock_src, headers={
+            'content-type': 'application/javascript; charset=utf-8', 'cache-control': 'no-store'}))
+    pg = c.new_page()
+    pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)[:200]))
+    pg.on('console', lambda m: errs.append('console: ' + m.text[:200])
+          if m.type == 'error' and 'Failed to load resource' not in m.text else None)
+    pg.goto(base_url + 'class.html?' + q, wait_until='load')
+    pg.wait_for_selector('#lgName', timeout=20000)
+    if who == 'novid':
+        pg.fill('#lgName', '나빈칸')
+        pg.fill('#lgPin', '9090')
+    else:
+        pg.click('button.dchip[data-n="%s"]' % WHO[who])
+    pg.wait_for_timeout(120)
+    pg.click('#lgBtn')
+    pg.wait_for_timeout(2200)
+    b = pg.query_selector('[data-act="agree"], #consOk')
+    if b and b.is_visible():
+        b.click()
+        pg.wait_for_timeout(1500)
+    pg.wait_for_timeout(900)
+    png = pg.screenshot(full_page=True, animations='disabled')
+    pr = pg.evaluate(PROBE)
+    return c, pg, png, pr, errs, reqs
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--base', default='5109569')
+    ap.add_argument('--out', default='')
+    o = ap.parse_args()
+    from playwright.sync_api import sync_playwright
+    tmp = tempfile.mkdtemp(prefix='jn_delta_')
+    ps = []
+    bad = 0
+    try:
+        n = extract_base(o.base, tmp)
+        pa, pb = free_port(), free_port()
+        for port, d in ((pa, REPO), (pb, tmp)):
+            ps.append(subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1', '-d', d],
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        time.sleep(1.2)
+        print('바탕 %s 파일 %d개 · 사본 %s' % (o.base, n, REPO))
+        mocks = {'after': novid_src(REPO), 'before': novid_src(tmp)}
+        with sync_playwright() as pw:
+            br = pw.chromium.launch(args=FLAGS)
+            try:
+                for w in (360, 1280):
+                    for who in ('main', 'novid'):
+                        for qn, q in (('빈 답', 'demo=1&fake=1'), ('옛 서버', 'demo=1&fake=1&nojn=1')):
+                            tag = '%d · %s · %s' % (w, '영상 있음' if who == 'main' else '영상 없음', qn)
+                            res = {}
+                            for tries in range(2):
+                                res = {}
+                                for side, url in (('before', 'http://127.0.0.1:%d/' % pb), ('after', 'http://127.0.0.1:%d/' % pa)):
+                                    res[side] = shoot(br, url, w, who, q, mocks[side] if who == 'novid' else None)
+                                same, why = same_png(res['before'][2], res['after'][2])
+                                if same:
+                                    break
+                                if tries == 0:
+                                    for side in res:
+                                        res[side][0].close()
+                            fails = []
+                            if not same:
+                                fails.append('그림 다름(' + why + ')')
+                            pr = res['after'][3]
+                            for k in ('nts', 'jrc', 'jrl', 'jrx'):
+                                if pr[k]:
+                                    fails.append('%s %d' % (k, pr[k]))
+                            if pr['css'] or pr['jr']:
+                                fails.append('리포트 글 실림')
+                            if any('class-jr.js' in u for u in res['after'][5]):
+                                fails.append('class-jr.js 받음')
+                            for side in ('before', 'after'):
+                                if res[side][4]:
+                                    fails.append('%s 콘솔 %s' % (side, res[side][4][:3]))
+                            c1 = pr['calls']
+                            if c1 != 1:
+                                fails.append('lec_feed_me 부름 %d(1이어야)' % c1)
+                            c2 = None
+                            if qn == '옛 서버':
+                                pg = res['after'][1]
+                                pg.evaluate("location.hash = '#j'")
+                                pg.wait_for_timeout(1500)
+                                pg.evaluate("history.back()")
+                                pg.wait_for_timeout(1200)
+                                c2 = pg.evaluate(PROBE)['calls'] - c1
+                                if c2 != 0:
+                                    fails.append('옛 서버 뒤 더 부름 %d' % c2)
+                            if o.out:
+                                nm = 'delta_%d_%s_%s' % (w, who, 'empty' if qn == '빈 답' else 'nojn')
+                                io.open(os.path.join(o.out, nm + '.png'), 'wb').write(res['after'][2])
+                            for side in res:
+                                res[side][0].close()
+                            print('%s %s · 부름 %d%s%s' % ('통과' if not fails else '실패', tag, c1,
+                                                        '' if c2 is None else ' → 그 뒤 %d' % c2,
+                                                        '' if not fails else ' · ' + ' / '.join(fails)))
+                            bad += 1 if fails else 0
+            finally:
+                br.close()
+    finally:
+        for p in ps:
+            p.terminate()
+        shutil.rmtree(tmp, ignore_errors=True)
+    print('합계 8 장 · 실패 %d' % bad)
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == '__main__':
+    main()

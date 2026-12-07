@@ -2550,13 +2550,27 @@
     if (!/^\d{1,2}시( \d{1,2}분)?$/.test(a)) a = '8시';
     return '수업 영상이 올라오면 이 폰으로 바로 알려 드려요. 새벽에 올라오면 아침 ' + a + '에 알려 드려요.';
   }
+  /* JN1(12-08 · §8-JN1): 알림 넓히기 — 영상 없는 반(J = 일지) · 영상 있는 반(VJ = 영상 · 일지) 글. at 다루기는 pushCardText 와 같음 */
+  function pushAt(at) {
+    var a = str(at);
+    return /^\d{1,2}시( \d{1,2}분)?$/.test(a) ? a : '8시';
+  }
+  function pushCardTextJ(at) {
+    return '성장일지가 도착하면 이 폰으로 바로 알려 드려요. 새벽에 도착하면 아침 ' + pushAt(at) + '에 알려 드려요.';
+  }
+  function pushCardTextVJ(at) {
+    return '수업 영상과 성장일지가 도착하면 이 폰으로 바로 알려 드려요. 새벽에 도착하면 아침 ' + pushAt(at) + '에 알려 드려요.';
+  }
 
   Lec.LS.seen = 'lec-seen';
   Lec.LS.alstep = 'lec-alstep';   /* 첫 로그인 «새 영상 알림» 단계를 이 기기에서 띄웠음(기기당 한 번 · 나가기에도 안 지움) */
   var api = {
     pushOn: pushOn, pushSave: pushSave, pushOff: pushOff, pushState: pushState, pushLine: pushLine, pushEditLine: pushEditLine,
     pushCardText: pushCardText, b64u: b64u, unb64u: unb64u,
-    PUSH_TITLE: '새 수업 영상 알림', PUSH_ON_TOAST: '새 영상이 올라오면 알려 드릴게요.'
+    PUSH_TITLE: '새 수업 영상 알림', PUSH_ON_TOAST: '새 영상이 올라오면 알려 드릴게요.',
+    pushCardTextJ: pushCardTextJ, pushCardTextVJ: pushCardTextVJ,
+    PUSH_TITLE_J: '새 일지 알림', PUSH_TITLE_VJ: '새 영상 · 일지 알림',
+    PUSH_ON_TOAST_J: '새 일지가 도착하면 알려 드릴게요.', PUSH_ON_TOAST_VJ: '새 영상과 일지가 도착하면 알려 드릴게요.'
   };
   for (var name in api) { if (Object.prototype.hasOwnProperty.call(api, name)) Lec[name] = api[name]; }
 })(window);
@@ -3898,4 +3912,47 @@
     goalIndex: goalIndex, goalOf: goalOf, goalOwn: goalOwn, goalBase: goalBase, lapsOf: lapsOf, numKo: numKo, cdlReset: cdlReset
   };
   for (var name in api) { if (has(api, name)) Lec[name] = api[name]; }
+})(window);
+
+/* ======================================================= JN1 (12-08 · §8-JN1) 내 성장일지 · 휴원/휴강 띠 — 학생 앱이 부르는 단 하나 lec_feed_me
+   - feedMe(key, after?, pick?) → 서버 답 그대로({ok, v, now, j, gone, dd, mm, x, c, …} · pick 이면 {ok, v, now, j:[하나 또는 빈]})
+   - 실패도 거절하지 않고 값으로: 서버에 함수 없음(404 · 401 · 403 · PGRST202 · 42883) = {ok:false, err:'old'} 이고 이 쪽이 열려 있는 동안 다시 부르지 않음 ·
+     그 밖의 실패 = {ok:false, err:'net'} · 서버가 거절한 답({ok:false, err:'key'})은 그대로
+   - after · pick 이 없으면 인자에서 뺀다(null 을 보내지 않음) · p_n = 6 */
+(function (w) {
+  'use strict';
+
+  var Lec = w.Lec;
+  if (!Lec) return;
+
+  var gone = false;
+  function isObj(v) { return !!v && typeof v === 'object' && Object.prototype.toString.call(v) !== '[object Array]'; }
+  function goneErr(e) {
+    return !!e && (e.status === 404 || e.status === 401 || e.status === 403 ||
+      e.code === 'PGRST202' || e.code === '42883');
+  }
+  function feedMe(key, after, pick) {
+    var a, p;
+    if (gone) return Promise.resolve({ ok: false, err: 'old' });
+    a = { p_key: key == null ? null : String(key), p_n: 6 };
+    if (after != null && after !== '') a.p_after = String(after);
+    if (isObj(pick)) a.p_pick = pick;
+    try { p = Lec.rpc('lec_feed_me', a); } catch (e0) {
+      if (goneErr(e0)) { gone = true; return Promise.resolve({ ok: false, err: 'old' }); }
+      return Promise.resolve({ ok: false, err: 'net' });
+    }
+    return Promise.resolve(p).then(function (r) {
+      if (isObj(r) && r.ok === true) return r;
+      if (isObj(r) && r.ok === false && typeof r.err === 'string' && r.err) return { ok: false, err: r.err };
+      return { ok: false, err: 'net' };
+    }, function (e) {
+      if (goneErr(e)) { gone = true; return { ok: false, err: 'old' }; }
+      return { ok: false, err: 'net' };
+    }).then(null, function () { return { ok: false, err: 'net' }; });
+  }
+  /* 시험용: 옛 서버 표시를 처음으로 */
+  function feedReset() { gone = false; }
+
+  Lec.feedMe = feedMe;
+  Lec.feedReset = feedReset;
 })(window);

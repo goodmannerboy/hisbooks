@@ -2026,6 +2026,52 @@ html.hv.stg .toc button.cur:focus-visible{outline:0}
 html.hv.stg .toc button.cur:focus-visible::before{outline:2px solid var(--focus);outline-offset:-2px}   /* 초점 테는 판 모양대로 · 판 안쪽 */
 @media (min-width:1100px){html.hv.stg .pgrid .pr{margin-left:-10px;margin-right:-10px;padding-left:11px;padding-right:14px}}   /* PC: 목차 칸은 가로로 넘치는 것을 자르므로 칸을 좌우 10px 넓혀 판이 안 잘리게 · 안의 내용 자리 · 폭은 그대로 */
 /* ── silk 끝 ── */
+/* JN1(12-08 · §8-JN1) 성장일지 · 휴원/휴강 띠 · 리포트 화면 — 새 선택자는 .nts · .jrc · .jrl · .jr- 로만 시작(지금 부품은 건드리지 않음 · 일지도 띠도 없으면 그리지 않음)
+   색 = 크림 #FAF6EC · 종이 #F7F2E4 · 딥그린 #0C4631 · 선 · 반지름 = 지금 카드 변수 · 리포트 카드 안 색은 class-jr.js 가 선생님 카드 값 그대로 */
+.nts{display:flex;align-items:flex-start;gap:10px;min-height:64px;margin:8px 0 0;padding:12px 16px;background:#F7F2E4;border:1px solid var(--edge);border-radius:16px}
+.nts-p{flex:none;display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:#0C4631;color:#FAF6EC;font-size:12px;line-height:24px;font-weight:600;white-space:nowrap}
+.nts-x{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.nts-t{font-size:15px;line-height:22px;font-weight:600;color:#0C4631}
+.nts-b{font-size:13px;line-height:18px;font-weight:600;color:var(--ink2)}
+@media (min-width:700px){
+  .nts{align-items:center;min-height:56px}
+  .nts-x{flex-direction:row;flex-wrap:wrap;align-items:baseline}
+  .nts-b::before{content:"\00A0\00B7\00A0";color:var(--ink2)}
+}
+.jrc{display:block;width:100%;margin:16px 0;padding:16px;background:#F7F2E4;border:1px solid var(--edge);border-radius:16px;color:var(--ink);text-align:left;font-size:15px;line-height:22px}
+.jrc-h{display:flex;align-items:baseline;gap:8px;font-size:13px;line-height:18px;font-weight:600;color:#0C4631}
+.jrc-d{flex:1 1 auto;min-width:0}
+.jrc-c{flex:none;max-width:50%;font-size:12px;line-height:16px;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jrc-l{display:block;margin:12px 0 0;font-size:12px;line-height:16px;font-weight:600;color:var(--ink2)}
+.jrc-m{display:-webkit-box;margin:4px 0 0;font-size:15px;line-height:22px;font-weight:400;color:var(--ink);-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.jrc-p{display:flex;margin:4px 0 0;font-size:14px;line-height:20px;font-weight:400;color:var(--ink)}
+.jrc-p + .jrc-p{margin-top:2px}
+.jrc-pt{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jrc-pm{flex:none;white-space:pre;color:var(--ink2)}
+.jrc-go{display:flex;align-items:center;justify-content:flex-end;min-height:44px;margin:4px 0 -10px;font-size:14px;font-weight:600;color:#0C4631}
+.jrl{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:16px 0 0;padding:0;border:0;border-top:1px solid var(--line);background:none;border-radius:0;color:var(--ink);text-align:left}
+.jrl + .nans{margin-top:0}
+.jrl-d{flex:none;font-size:13px;line-height:18px;font-weight:600;color:#0C4631;white-space:nowrap}
+.jrl-m{flex:1 1 auto;min-width:0;font-size:14px;line-height:20px;font-weight:400;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jrl-a{flex:none;margin-left:auto;padding-left:4px;font-size:20px;line-height:1;color:var(--ink2)}
+.jr-ttl{margin:4px 0 0;font-size:22px;line-height:30px;font-weight:700;color:#0C4631}
+.jr-seg{display:flex;gap:6px;margin:12px 0 0}
+.jr-seg button{flex:1 1 0;min-width:0;min-height:44px;padding:0 8px;border:1px solid var(--edge);border-radius:12px;background:#F7F2E4;color:#0C4631;font-size:14px;line-height:20px;font-weight:600}
+.jr-seg button[aria-pressed="true"]{background:#0C4631;border-color:#0C4631;color:#FAF6EC}
+.jr-days{display:flex;gap:8px;margin:12px -20px 0;padding:0 20px 2px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.jr-days::-webkit-scrollbar{display:none}
+.jr-days button{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px;min-height:44px;padding:4px 10px;border:1px solid var(--edge);border-radius:12px;background:#F7F2E4;color:#0C4631}
+.jr-days button[aria-pressed="true"]{background:#0C4631;border-color:#0C4631;color:#FAF6EC}
+.jr-dd{font-size:14px;line-height:18px;font-weight:600;white-space:nowrap}
+.jr-dw{font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
+.jr-rep{margin:16px 0 0}
+.jr-one + .jr-one{margin-top:16px}
+.jr-cn{margin:0 0 8px;font-size:13px;line-height:18px;font-weight:600;color:#0C4631}
+.jr-msg{margin:24px 0 0;font-size:15px;line-height:22px;color:var(--ink2);text-align:center}
+.jr-v{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;border-top:1px solid var(--line);font-size:14px;line-height:20px;font-weight:600;color:#0C4631;text-decoration:none}
+.jr-vs{margin:16px 0 0;border-bottom:1px solid var(--line)}
+.jr-vt{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:720px){.jr-vs,.jr-ttl,.jr-seg,.jr-days{max-width:680px;margin-left:auto;margin-right:auto}.jr-days{padding:0 0 2px}}
 </style>
 </head>
 <body>
@@ -2568,9 +2614,18 @@ window.__lecStart = function () {
   }
   function alCardHTML() {
     if (!alOk() || alPerm() !== 'default') return '';
-    return '<section class="card alc" id="alCard" aria-labelledby="alT"><div class="alh">' + icon('bell', 20) + '<h2 id="alT">' + esc(L.PUSH_TITLE) + '</h2></div>' +
-      '<p class="als">' + esc(L.pushCardText(S.al.at)) + '</p>' +
+    return '<section class="card alc" id="alCard" aria-labelledby="alT"><div class="alh">' + icon('bell', 20) + '<h2 id="alT">' + esc(alTx('t')) + '</h2></div>' +
+      '<p class="als">' + esc(alTx('c')) + '</p>' +
       '<div class="alb"><button class="btn-fill" type="button" data-act="alon"' + (S.alBusy ? ' disabled' : '') + '>알림 받기</button></div></section>';
+  }
+  /* JN1(12-08 · §8-JN1) 알림 넓히기: 서버가 news(일지 알림이 됨)를 주면 글만 가름 — 강의가 있으면 «영상 · 일지» · 없으면 «일지» · news 없음(옛 서버 · 꺼짐) = 지금 글 그대로 */
+  function alNews() { return !!(S.al && (S.al.news === true || S.al.nw === 1)); }
+  function alTx(w) {
+    var n = alNews(), v = n && S.lectures && S.lectures.length > 0, t;
+    if (w === 't') t = n ? (v ? L.PUSH_TITLE_VJ : L.PUSH_TITLE_J) : L.PUSH_TITLE;
+    else if (w === 'c') t = n ? (v ? L.pushCardTextVJ(S.al.at) : L.pushCardTextJ(S.al.at)) : L.pushCardText(S.al.at);
+    else t = n ? (v ? L.PUSH_ON_TOAST_VJ : L.PUSH_ON_TOAST_J) : L.PUSH_ON_TOAST;
+    return t || (w === 't' ? L.PUSH_TITLE : w === 'c' ? L.pushCardText(S.al.at) : L.PUSH_ON_TOAST);
   }
   function alHowRowHTML() {
     if (!alOk() || alPerm() !== 'denied') return '';
@@ -2689,7 +2744,7 @@ window.__lecStart = function () {
         if (r && r.err === 'bad') S.alBad = k;
         if (!(r && r.ok)) return false;
         if (S.al && k === S.key) S.al.ep = String(sub.endpoint || '');
-        if (loud) alToast(L.PUSH_ON_TOAST);
+        if (loud) alToast(alTx('o'));   /* JN1: news 면 «…일지…» 글 */
         return true;
       });
     }).then(null, function () { return false; });
@@ -2778,7 +2833,11 @@ window.__lecStart = function () {
     if (window.__lecPvIn) return;
     if (!S.key) return;
     FR.no = Date.now() + 10000;   /* §8-255: 알림으로 강의를 여는 동안은 새로 읽지 않음 */
-    var k = S.key;
+    var k = S.key, jn = false, lc = [], ji;
+    /* JN1(12-08 · §8-JN1): 표식 id 00000000-0001-… = 일지 → 바로 받고 리포트 화면 · 00000000-… 그 밖(2차 자리) = 강의로 찾지 않음(목록) */
+    for (ji = 0; ji < ids.length; ji += 1) { if (/^00000000-0001-/i.test(ids[ji])) jn = true; else if (!/^00000000-/i.test(ids[ji])) lc.push(ids[ji]); }
+    if (jn) { VIA = null; FR.no = 0; feedStart(k, true); if (String(location.hash || '') !== '#j') goHash('#j'); return; }
+    ids = lc;
     function go() {
       if (k !== S.key) return;
       var l = ids.length === 1 ? findLec(ids[0]) : null;
@@ -3057,6 +3116,7 @@ window.__lecStart = function () {
   function reLogin() {
     L.lsDel(LS.key); L.lsDel(LS.sess);
     L.lsDel(HOME0); /* P2 ③ · P5: 이 기기의 지난 집 정보 칸 */
+    feedDrop(); /* JN1: 일지 보관 · 메모리 */
     S.key = ''; S.home = null; S.lectures = []; S.consent = null; S.att = null; S.paper = null; S.pdf = null; S.rng = null; hvSync();
     S.al = null; S.alFresh = false; S.set = null; S.setDirty = false; S.setMore = false;
     spkFresh();
@@ -3067,6 +3127,7 @@ window.__lecStart = function () {
   function showGone() {
     var nv = netNv();   /* cdl-17 지우기 전에 봄 */
     L.lsDel(HOME0); /* P2 ③ · P5 */
+    feedDrop(); /* JN1 */
     teardown();
     S.view = 'gone';
     app.innerHTML = '<div class="wrap"><div class="end1">' + fishSVG() +
@@ -3120,7 +3181,7 @@ window.__lecStart = function () {
   function home0Mark(k) {
     var o;
     if (pvAny()) return;
-    if (recMode() !== 'agree') { L.lsDel(HOME0); SNAP_LAST = ''; return; }
+    if (recMode() !== 'agree') { L.lsDel(HOME0); L.lsDel(FEED0); SNAP_LAST = ''; return; }   /* JN1: 일지 보관도 */
     o = home0(k);
     if (!o) { L.lsSet(HOME0, { h: keyH(k), v: S.cver, a: 1, t: Date.now() }); SNAP_LAST = ''; }
     else if (!HOME_SNAP && o.d) { L.lsSet(HOME0, { h: o.h, v: o.v, a: 1, t: Date.now() }); SNAP_LAST = ''; } /* P5 끔 = 적어 둔 지난 목록 지움 */
@@ -3160,7 +3221,7 @@ window.__lecStart = function () {
     o = home0(S.key);
     if (!o) return;
     d = { z: SNAP_Z, n: S.name, l: snapLecs(S.lectures || []), a: S.att, r: S.rng, s: S.set,
-          al: S.al ? { on: S.al.on, show: S.al.show, key: S.al.key ? 1 : 0, at: S.al.at } : null };
+          al: S.al ? (S.al.news === true ? { on: S.al.on, show: S.al.show, key: S.al.key ? 1 : 0, at: S.al.at, nw: 1 } : { on: S.al.on, show: S.al.show, key: S.al.key ? 1 : 0, at: S.al.at }) : null };   /* JN1: news 인 학생만 nw(카드 글) · 없는 학생은 적는 글이 그대로 */
     try { s = JSON.stringify(d); } catch (e) { return; }
     if (s === SNAP_LAST) return;
     SNAP_LAST = s;
@@ -3293,7 +3354,8 @@ window.__lecStart = function () {
       S.consent = r.consent || null;
       if (r.consent_ver) S.cver = r.consent_ver;
       home0Mark(k);
-      if (quiet) { cdlVwAgain(k); if (then) then(); else quietList(); return; }
+      if (FD.dirty) feedSave(k);   /* JN1: 집 정보보다 먼저 온 일지 답 = 동의를 안 뒤에 보관 */
+      if (quiet) { cdlVwAgain(k); feedStart(k); if (then) then(); else quietList(); return; }   /* JN1: 조용한 다시 받기 = 10분 규칙으로 일지 · 띠도 */
       side.home = true; alNoSave(S.al); /* 설치 흐름 고침(11-18): 이름이 선 뒤 알림 답(이미 왔으면)을 이 학생 몫으로 남김 */
       if (!side.pre) setLoad(side, k); /* S1 단어 · 구문 · 문법: 집 정보 답 뒤 한 번(같은 0.6초 안에 오면 목록과 함께 그림) */
       else if (recMode() !== 'agree') setVoid(); /* P2 ③: 먼저 불렀는데 동의 전 = 버림 */
@@ -3348,6 +3410,7 @@ window.__lecStart = function () {
         if (late && S.view === 'list' && alState() !== alShown) quietList();
       }, function () { sd.alp = false; one(); alHeld(sd); });
     }
+    feedStart(k, false, sd);   /* JN1(12-08 · §8-JN1): 성장일지 · 휴원/휴강 띠 = 집 정보와 나란히 한 번(10분 안이면 건너뜀) */
     return sd;
   }
   /* cdl-23(독립 검수 다-1) 앱을 켜 둔 채 선생님이 목표를 바꿔도 보이게: 조용한 목록 새로 고침 때 새 서버(L.cdl true) · 영상 있는 반이고
@@ -3364,6 +3427,148 @@ window.__lecStart = function () {
       S.vw = L.viewsMap(r);
       if (had || cdlAnyTail()) quietList();
     }, function () {});
+  }
+  /* ------------------------------------------------------------ JN1(12-08 · §8-JN1) 성장일지 · 휴원/휴강 띠 받기 · 보관
+     S.feed = null | {now, j: {열쇠: 줄}, dd, mm, x, c} · 열쇠 = kind|cls|dk(성적은 학생마다 한 줄 = 'x')
+     보관 lec-feed0 = {h: 열쇠 지문(lec-home0 과 같은 식), z: 1, t: 적은 때, f: S.feed} · 다른 열쇠 · 14일 지남 · 깨진 글 = 버림 · 동의함일 때만 적음
+     부르는 때 = 목록을 받을 때(sideStart · 10분 안이면 건너뜀) · 알림으로 들어옴(바로) · 리포트에서 지난 날 한 장(p_pick · 메모리에만) · 타이머로 되풀이하지 않음
+     서버에 함수가 없음(old) · 끊김(net) = 지난 보관 그대로 · 열쇠 없음(key) = 비움 · 미리 보기 = 부르지 않음(부품 0) */
+  var FEED0 = 'lec-feed0', JR_MS = 600000, FEED_MAX = 60000;
+  var FD = { k: '', at: 0, fly: '', dirty: false, ask: false, pk: {}, pw: '', bad: {}, nx: 0 };
+  S.feed = null; S.jr = null;
+  function feedKey(x) {
+    if (!x || typeof x !== 'object') return '';
+    if (x.kind === 'x') return 'x';
+    return (x.kind === 'd' || x.kind === 'm') && typeof x.cls === 'string' && typeof x.dk === 'string' ? x.kind + '|' + x.cls + '|' + x.dk : '';
+  }
+  function feedOkF(f) { return !!(f && typeof f === 'object' && f.j && typeof f.j === 'object' && !isArr(f.j) && isArr(f.dd) && isArr(f.mm) && isArr(f.c)); }
+  function feedLoad(k) {
+    var o, n = Date.now();
+    if (pvAny() || !k) return null;
+    o = L.lsGet(FEED0, null);
+    if (!o) return null;
+    if (typeof o !== 'object' || o.z !== 1 || o.h !== keyH(k) || !(o.t > 0 && n - o.t < HOME0_DD * 86400000 && o.t - n < 86400000) || !feedOkF(o.f)) { L.lsDel(FEED0); return null; }
+    return o.f;
+  }
+  function feedDrop() { S.feed = null; S.jr = null; FD.k = ''; FD.at = 0; FD.fly = ''; FD.dirty = false; FD.ask = false; FD.pk = {}; FD.pw = ''; FD.bad = {}; L.lsDel(FEED0); }
+  /* 보관: 동의함 · 집 정보를 받은 뒤만(먼저 오면 집 정보 뒤에) · 60KB 넘으면 늦은 날 body 부터 뺌 */
+  function feedSave(k) {
+    var f = S.feed, o, s, i, x, ks;
+    if (pvAny() || !k || k !== S.key || !f) return;
+    if (!S.home) { FD.dirty = true; return; }
+    FD.dirty = false;
+    if (recMode() !== 'agree') { L.lsDel(FEED0); return; }
+    o = { h: keyH(k), z: 1, t: Date.now(), f: f };
+    try { s = JSON.stringify(o); } catch (e) { return; }
+    for (i = f.dd.length - 1; s.length > FEED_MAX && i >= 0; i -= 1) {
+      x = isArr(f.dd[i]) ? f.j['d|' + f.dd[i][1] + '|' + f.dd[i][0]] : null;
+      if (x && x.body) { delete x.body; try { s = JSON.stringify(o); } catch (e2) { return; } }
+    }
+    if (s.length > FEED_MAX) { ks = Object.keys(f.j); for (i = 0; i < ks.length; i += 1) { if (f.j[ks[i]]) delete f.j[ks[i]].body; } }
+    L.lsSet(FEED0, o);
+  }
+  function feedMerge(r) {
+    var f = S.feed, o = {}, keep = {}, i, x, ky, ks, m0 = '';
+    if (f) { ks = Object.keys(f.j); for (i = 0; i < ks.length; i += 1) o[ks[i]] = f.j[ks[i]]; }
+    if (isArr(r.j)) {
+      for (i = 0; i < r.j.length; i += 1) {
+        x = r.j[i]; ky = feedKey(x);
+        if (!ky || x.v !== 1) continue;
+        o[ky] = { kind: x.kind, cls: x.cls, cn: typeof x.cn === 'string' ? x.cn : '', dk: x.dk, v: 1, at: x.at, up: x.up, body: x.body && typeof x.body === 'object' && !isArr(x.body) ? x.body : null };
+      }
+    }
+    if (isArr(r.gone)) { for (i = 0; i < r.gone.length; i += 1) { ky = feedKey(r.gone[i]); if (ky) delete o[ky]; } }
+    f = { now: typeof r.now === 'string' ? r.now : '', j: o, dd: isArr(r.dd) ? r.dd.slice(0, 60) : [], mm: isArr(r.mm) ? r.mm.slice(0, 12) : [], x: r.x ? 1 : 0, c: isArr(r.c) ? r.c.slice(0, 40) : [] };
+    /* body 를 두는 줄 = dd 의 앞 6개 · mm 의 가장 최근 달(그 달 모든 반) · 성적 · 나머지는 줄(반 이름 · 때)만 */
+    for (i = 0; i < f.dd.length && i < 6; i += 1) { if (isArr(f.dd[i])) keep['d|' + f.dd[i][1] + '|' + f.dd[i][0]] = 1; }
+    for (i = 0; i < f.mm.length; i += 1) { if (isArr(f.mm[i]) && String(f.mm[i][0]) > m0) m0 = String(f.mm[i][0]); }
+    for (i = 0; i < f.mm.length; i += 1) { if (isArr(f.mm[i]) && String(f.mm[i][0]) === m0) keep['m|' + f.mm[i][1] + '|' + f.mm[i][0]] = 1; }
+    keep.x = 1;
+    ks = Object.keys(o);
+    for (i = 0; i < ks.length; i += 1) { if (!keep[ks[i]] && o[ks[i]].body) { x = {}; for (ky in o[ks[i]]) { if (ky !== 'body' && Object.prototype.hasOwnProperty.call(o[ks[i]], ky)) x[ky] = o[ks[i]][ky]; } o[ks[i]] = x; } }
+    S.feed = f;
+  }
+  /* 답 받기 · 돌려줌 = 보관이 바뀌었나 */
+  function feedTake(r, k, aft) {
+    var tn;
+    if (!r || k !== S.key) return false;
+    /* 서버 속 오류 = 빈 답(now = 보낸 p_after 그대로 · 처음이면 null) → 가진 일지 · 띠를 지우지 않음 */
+    if (r.ok === true && !(isArr(r.j) && r.j.length) && !(isArr(r.gone) && r.gone.length)) {
+      tn = L.ts(r.now);
+      if (!isFinite(tn) || (aft && tn === L.ts(aft))) return false;
+    }
+    if (r.ok === true) { feedMerge(r); feedSave(k); return true; }
+    if (r.err === 'key') { var had = !!S.feed; S.feed = null; L.lsDel(FEED0); return had; }
+    return false;   /* old · net = 지난 보관 그대로 */
+  }
+  function feedUp(x) { var t = x ? L.ts(x.up) : NaN; return isFinite(t) ? t : 0; }
+  /* 가장 최근 일지 = dd 의 맨 앞 날(같은 날 두 반 = up 이 늦은 것) · 일간이 없으면 월간 · 성적 가운데 up 이 늦은 것 · 없으면 null */
+  function jrLatest() {
+    var f = S.feed, best = null, i, j, x, ks;
+    if (!f) return null;
+    ks = Object.keys(f.j);
+    for (i = 0; i < f.dd.length && !best; i += 1) {
+      if (!isArr(f.dd[i])) continue;
+      for (j = 0; j < ks.length; j += 1) { x = f.j[ks[j]]; if (x.kind === 'd' && x.dk === f.dd[i][0] && x.body && (!best || feedUp(x) > feedUp(best))) best = x; }
+    }
+    if (best) return best;
+    for (j = 0; j < ks.length; j += 1) { x = f.j[ks[j]]; if ((x.kind === 'm' || x.kind === 'x') && x.body && (!best || feedUp(x) > feedUp(best))) best = x; }
+    return best;
+  }
+  /* 내 반이 둘 이상인가(반 이름은 그때만 붙임) */
+  function jrMany() {
+    var f = S.feed, s = {}, n = 0, i, ks, c;
+    function add(v) { if (typeof v === 'string' && v && !s[v]) { s[v] = 1; n += 1; } }
+    if (!f) return false;
+    for (i = 0; i < f.dd.length; i += 1) { if (isArr(f.dd[i])) add(f.dd[i][1]); }
+    for (i = 0; i < f.mm.length; i += 1) { if (isArr(f.mm[i])) add(f.mm[i][1]); }
+    ks = Object.keys(f.j);
+    for (i = 0; i < ks.length; i += 1) { if (f.j[ks[i]].kind !== 'x') add(f.j[ks[i]].cls); }
+    for (i = 0; i < f.c.length; i += 1) { c = f.c[i]; if (c && typeof c === 'object') add(c.cls); }
+    return n >= 2;
+  }
+  function jrHead(x) {
+    if (x.kind === 'm') { var m = String(x.dk).match(/^\d{4}-(\d{2})$/); return '성장일지 · ' + (m ? +m[1] + '월 월간' : '월간'); }
+    if (x.kind === 'x') return '성장일지 · 성적';
+    return '성장일지 · ' + L.fmtDay(x.dk);
+  }
+  function jrCmt(b) { var s = b && typeof b.comment === 'string' ? b.comment.replace(/^\s+|\s+$/g, '') : ''; return s === '—' || s === '-' ? '' : s; }
+  function jrPrep(b) {
+    var a = b && isArr(b.prepLines) ? b.prepLines : [], o = [], i, t;
+    for (i = 0; i < a.length && i < 30; i += 1) {
+      t = a[i] && typeof a[i] === 'object' ? a[i].t : a[i];
+      t = typeof t === 'string' ? t.replace(/^\s+|\s+$/g, '') : '';
+      if (t) o.push(t.slice(0, 400));
+    }
+    return o;
+  }
+  /* 목록 지문(이것이 바뀔 때만 늦은 답이 목록을 다시 그림) = 가장 최근 일지의 열쇠 + up · 띠 첫 사건 · 사건 수 · 반 이름 붙임 */
+  function feedSig() {
+    var x = jrLatest(), v = ntsVis();
+    return (x ? feedKey(x) + '@' + String(x.up || '') : '') + '|' + (v.length ? v[0].k + '|' + v[0].dk + '|' + (v[0].to || '') : '') + '|' + v.length + '|' + (jrMany() ? 1 : 0);
+  }
+  /* 리포트 화면 지문 = 보관 통째 */
+  function jrSig() { try { return JSON.stringify(S.feed); } catch (e) { return String(Math.random()); } }
+  function feedStart(k, force, sd) {
+    var s0, r0, aft;
+    if (!k) return;
+    if (FD.k !== k) { FD.k = k; FD.at = 0; FD.fly = ''; FD.ask = false; FD.pk = {}; FD.pw = ''; FD.bad = {}; S.jr = null; S.feed = feedLoad(k); }
+    if (pvAny() || typeof L.feedMe !== 'function') { S.feed = null; return; }   /* 미리 보기 = 서버 없음과 같음(부름 0 · 부품 0) */
+    if (FD.fly === k) return;   /* 받는 중 = 그 답이 그림 */
+    if (!force && FD.at && Date.now() - FD.at < JR_MS) return;
+    FD.at = Date.now(); FD.fly = k;
+    s0 = feedSig(); r0 = jrSig();
+    if (sd) sd.n += 1;
+    aft = S.feed && S.feed.now ? S.feed.now : undefined;
+    L.feedMe(k, aft).then(function (r) {
+      var late = sd ? !!sd.home && !sd.cb : true;   /* 목록을 이미 그림(0.6초 넘김 · 조용한 다시 받기 · 알림) */
+      if (FD.fly === k) FD.fly = '';
+      if (k === S.key) feedTake(r, k, aft);
+      if (sd) sd.one();
+      if (k !== S.key) return;
+      if (S.view === 'jr') { if (jrSig() !== r0) showJr(); return; }
+      if (late && feedSig() !== s0) quietList();
+    }, function () { if (FD.fly === k) FD.fly = ''; if (sd) sd.one(); });
   }
   function sideWait(sd, k, f) {
     if (!sd || sd.n <= 0) { f(); return; }
@@ -3396,7 +3601,7 @@ window.__lecStart = function () {
   /* 단계 자리 = 볼 강의가 있음(없으면 서버 show 도 false · 영상 없는 반) + 지난 답이 show=false 가 아님
      §8-227(11-19): + 집 정보 al_mine 이 false 가 아님(내 반을 겨눈 열린 강의가 없음 = 서버 show 도 false · «전체» 강의만 있는 학생의 첫 열기) ·
      칸이 없으면(옛 서버) 예전 그대로 · 쓰는 곳 = sideWait 의 기다림 판단 하나(단계를 띄우는 판단은 route 가 알림 답으로 따로 함) */
-  function alStepDue() { return !!S.alFresh && recMode() !== 'pending' && alPerm() === 'default' && !L.lsGet(alStepK(), 0) && S.lectures.length > 0 && !L.lsGet(alNoK(), 0) && !(S.home && S.home.al_mine === false); }
+  function alStepDue() { return !!S.alFresh && recMode() !== 'pending' && alPerm() === 'default' && !L.lsGet(alStepK(), 0) && (alNews() || S.lectures.length > 0) && !L.lsGet(alNoK(), 0) && (alNews() || !(S.home && S.home.al_mine === false)); }   /* JN1: news = 강의 수 · al_mine 두 조건만 건너뜀 */
   /* 지문 줄(C3 종이 자리 · C7 멈추고 풀기) · 집 정보와 같이 한 번 · 못 받으면(옛 서버 · 끊김) 둘 다 조용히 없음 */
   function loadPaper(k) {
     L.paper(k).then(function (r) {
@@ -3601,6 +3806,17 @@ window.__lecStart = function () {
       clearHash(); hs = '';
     }
     if (hs === 'rec') { teardown(); showConsent(true); return; }
+    /* JN1(12-08 · §8-JN1): 알림의 표식 id(00000000-…)는 강의로 찾지 않음(«없는 강의» 길의 번쩍임 없음) · 0001 = 일지 → 바로 받고 리포트 화면 · 그 밖(2차 자리) = 목록 */
+    if (/^v=00000000-/i.test(hs)) {
+      VIA = null;
+      if (/^v=00000000-0001-/i.test(hs)) { feedStart(S.key, true); FD.nx = Date.now(); location.replace('#j'); return; }   /* 바꿔치기(기록이 늘지 않음 · 뒤로 = 목록) → hashchange 가 리포트 화면을 그림(S.nav 는 그대로) */
+      clearHash(); teardown(); showList(); return;
+    }
+    if (hs === 'j') {   /* JN1 리포트 화면 */
+      if (S.view !== 'jr') { FD.ask = false; teardown(); }
+      showJr();
+      return;
+    }
     var m = hs.match(/^v=([^&]+)/);
     if (m) {
       var id = '', l;
@@ -3890,6 +4106,238 @@ window.__lecStart = function () {
     }
     return h;
   }
+  /* ------------------------------------------------------------ JN1(12-08 · §8-JN1) 목록 부품: 띠 .nts · 한 장 .jrc · 한 줄 .jrl (보일 것이 없으면 빈 글 = 지금 화면 그대로) */
+  function jrDn(ds) { var m = String(ds || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 86400000) : NaN; }
+  function jrHm(v) { return typeof v === 'string' && /^\d{1,2}:\d{2}$/.test(v) ? v : ''; }
+  /* 보일 사건 = (날 − 오늘) 0~3일 · 옮김(move) = 원래 날 3일 전부터 옮긴 날 끝까지 · 날 차례(같은 날은 서버 차례) */
+  function ntsVis() {
+    var c = S.feed && isArr(S.feed.c) ? S.feed.c : [], t = jrDn(L.isoDay()), o = [], i, e, d;
+    for (i = 0; i < c.length; i += 1) {
+      e = c[i];
+      if (!e || typeof e !== 'object' || ['closed', 'off', 'move', 'time', 'held'].indexOf(e.k) < 0) continue;
+      d = jrDn(e.dk) - t;
+      if (!isFinite(d)) continue;
+      if (e.k === 'move') { if (!(jrDn(e.to) - t >= 0) || d > 3) continue; }
+      else if (d < 0 || d > 3) continue;
+      o.push({ e: e, i: i, d: d, k: e.k, dk: e.dk, to: e.to });
+    }
+    o.sort(function (a, b) { return a.d - b.d || a.i - b.i; });
+    return o;
+  }
+  function ntsHTML() {
+    var v = ntsVis(), x, e, many, cn, why, st, en, p = '', t = '', b = '', ap;
+    if (!v.length) return '';
+    x = v[0]; e = x.e; many = jrMany();
+    cn = many && typeof e.cn === 'string' ? e.cn.replace(/^\s+|\s+$/g, '').slice(0, 40) : '';
+    why = typeof e.why === 'string' ? e.why.replace(/^\s+|\s+$/g, '').slice(0, 40) : '';
+    st = jrHm(e.st); en = jrHm(e.en);
+    ap = ['오늘', '내일', '모레', '3일 뒤'][x.d] || '';
+    t = (ap ? ap + ' · ' : '') + L.fmtDay(e.dk);
+    if (e.k === 'closed') { p = '휴원'; b = why ? why + ' 휴원이에요' : '학원이 쉬는 날이에요'; }
+    else if (e.k === 'off') { p = '휴강'; b = (cn ? cn + ' 수업이 없어요' : '수업이 없어요') + (why ? ' · ' + why : ''); }
+    else if (e.k === 'move') { p = '변경'; t = L.fmtDay(e.dk) + ' → ' + L.fmtDay(e.to); b = (cn ? cn + ' 수업 날이 바뀌었어요' : '수업 날이 바뀌었어요') + (st ? ' · ' + st + (en ? '~' + en : '') : ''); }
+    else if (e.k === 'time') { p = '변경'; b = (cn ? cn + ' 수업 시간이 바뀌었어요' : '수업 시간이 바뀌었어요') + (st ? ' · ' + st + (en ? '~' + en : '') : '') + (jrHm(e.ost) ? ' (원래 ' + jrHm(e.ost) + (jrHm(e.oen) ? '~' + jrHm(e.oen) : '') + ')' : ''); }
+    else { p = '안내'; b = why ? why + ' 휴원이지만 ' + (cn ? cn + ' ' : '') + '수업은 해요' : '휴원이지만 수업은 해요'; }
+    if (v.length > 1) t += ' 외 ' + (v.length - 1) + '건';
+    return '<div class="nts" role="note"><span class="nts-p">' + esc(p) + '</span><span class="nts-x"><span class="nts-t">' + esc(t) + '</span><span class="nts-b">' + esc(b) + '</span></span></div>';
+  }
+  /* 영상 없는 반 = 목록 맨 위 «가장 최근 일지 한 장»(숫자 · 등급 · 출결 낱말은 꺼내 쓰지 않음) */
+  function jrcHTML() {
+    var x = jrLatest(), b, cm, pl, h, i;
+    if (!x) return '';
+    b = x.body; cm = jrCmt(b); pl = x.kind === 'd' ? jrPrep(b) : [];
+    h = '<button class="jrc" type="button" data-act="jr" data-top="jr"><span class="jrc-h"><span class="jrc-d">' + esc(jrHead(x)) + '</span>' +
+      (jrMany() && x.cn ? '<span class="jrc-c">' + esc(x.cn) + '</span>' : '') + '</span>';
+    if (cm) h += '<span class="jrc-l">선생님 한마디</span><span class="jrc-m">' + esc(cm) + '</span>';
+    if (pl.length) {
+      h += '<span class="jrc-l">다음 수업 과제</span>';
+      for (i = 0; i < pl.length && i < 2; i += 1) h += '<span class="jrc-p"><span class="jrc-pt">' + esc(pl[i]) + '</span>' + (i === 1 && pl.length > 2 ? '<span class="jrc-pm"> 외 ' + (pl.length - 2) + '개</span>' : '') + '</span>';
+    }
+    return h + '<span class="jrc-go">리포트 보기 ›</span></button>';
+  }
+  /* 영상 있는 반 = «오늘» 카드 바로 아래 한 줄 */
+  function jrlHTML() {
+    var x = jrLatest(), cm;
+    if (!x) return '';
+    cm = jrCmt(x.body).split(/\r?\n/)[0];
+    return '<button class="jrl" type="button" data-act="jr" data-top="jr"><span class="jrl-d">' + esc(jrHead(x)) + '</span><span class="jrl-m">' + esc(cm || '리포트 보기') + '</span><span class="jrl-a" aria-hidden="true">›</span></button>';
+  }
+  /* ------------------------------------------------------------ JN1 리포트 화면(#j · S.view 'jr' · 탭 아님 · «‹ 목록») = 틀은 시험 범위 화면(showRange) 그대로
+     class-jr.js 는 처음 들어올 때 읽음(class-v2.js 늦게 읽기와 같은 꼴) · 가름 · 날 고르기는 메모리(S.jr)만(해시 그대로) · 지난 날 body 없음 = p_pick 한 장(메모리 FD.pk) */
+  var JRS = { s: 0, cb: [] };
+  function jrGet(cb) {
+    var el;
+    if (JRS.s === 2) { cb(true); return; }
+    JRS.cb.push(cb);
+    if (JRS.s === 1) return;
+    JRS.s = 1;
+    el = document.createElement('script');
+    el.src = 'class-jr.js' + (window.__hcV ? '?v=' + window.__hcV : '');   /* 같은 배포 판 */
+    el.onload = el.onerror = function () {
+      var a = JRS.cb, ok = !!(window.LecJr && typeof window.LecJr.html === 'function' && window.LecJr.v === 1), st, i;
+      JRS.s = ok ? 2 : 0; JRS.cb = [];
+      if (ok && !$('jr-css')) { st = document.createElement('style'); st.id = 'jr-css'; st.textContent = String(window.LecJr.css || ''); document.head.appendChild(st); }
+      if (!ok && el.parentNode) el.parentNode.removeChild(el);   /* 다음에 들어오면 다시 읽음 */
+      for (i = 0; i < a.length; i += 1) a[i](ok);
+    };
+    document.head.appendChild(el);
+  }
+  function jrKinds() {
+    var f = S.feed, o = [], ks;
+    if (!f) return o;
+    ks = Object.keys(f.j);
+    if (f.dd.length) o.push('d');
+    if (f.mm.length) o.push('m');
+    if (f.x || ks.indexOf('x') >= 0) o.push('x');
+    return o;
+  }
+  /* 그 종류의 날(알약) = 최근이 앞 · 같은 날 두 반 = 하나 · 성적 = [''] */
+  function jrDays(kind) {
+    var f = S.feed, a = kind === 'd' ? f.dd : kind === 'm' ? f.mm : null, o = [], s = {}, i, d;
+    if (!a) return [''];
+    for (i = 0; i < a.length; i += 1) { d = isArr(a[i]) ? String(a[i][0]) : ''; if (d && !s[d]) { s[d] = 1; o.push(d); } }
+    return o;
+  }
+  /* 그 날의 반(dd · mm 차례) */
+  function jrClsOf(kind, dk) {
+    var a = kind === 'd' ? S.feed.dd : S.feed.mm, o = [], i;
+    for (i = 0; i < a.length; i += 1) { if (isArr(a[i]) && String(a[i][0]) === dk && o.indexOf(String(a[i][1])) < 0) o.push(String(a[i][1])); }
+    return o;
+  }
+  function jrRow(ky) { var x = FD.pk[ky] || (S.feed && S.feed.j[ky]); return x && x.body ? x : null; }
+  /* 그 날 그릴 줄들 · miss = body 가 없는 반(p_pick 할 것) */
+  function jrRows(kind, dk) {
+    var o = { rows: [], miss: [] }, c, i, x, ky;
+    if (kind === 'x') { x = jrRow('x'); if (x) o.rows.push(x); else o.miss.push({ kind: 'x', cls: S.feed.j.x ? S.feed.j.x.cls : '', dk: '' }); return o; }
+    c = jrClsOf(kind, dk);
+    for (i = 0; i < c.length; i += 1) {
+      ky = kind + '|' + c[i] + '|' + dk; x = jrRow(ky);
+      if (x) o.rows.push(x); else o.miss.push({ kind: kind, cls: c[i], dk: dk });
+    }
+    return o;
+  }
+  /* 고른 것이 없거나 사라졌으면 = 가장 최근 일지(없으면 있는 종류의 첫 날) */
+  function jrPickCur() {
+    var ks = jrKinds(), j = S.jr, x, ds;
+    if (j && ks.indexOf(j.kind) >= 0 && jrDays(j.kind).indexOf(j.dk) >= 0) return j;
+    x = jrLatest();
+    if (x && ks.indexOf(x.kind) >= 0) return { kind: x.kind, dk: x.kind === 'x' ? '' : x.dk };
+    if (j && ks.indexOf(j.kind) >= 0) { ds = jrDays(j.kind); return { kind: j.kind, dk: ds[0] || '' }; }
+    ds = ks.length ? jrDays(ks[0]) : [''];
+    return ks.length ? { kind: ks[0], dk: ds[0] || '' } : null;
+  }
+  function jrDayLab(kind, dk) {
+    var m, y;
+    if (kind === 'm') { m = String(dk).match(/^(\d{4})-(\d{2})$/); if (!m) return { a: dk, b: '' }; y = L.isoDay().slice(0, 4); return { a: m[1] === y ? +m[2] + '월' : m[1] + '.' + m[2], b: '' }; }
+    m = L.fmtDay(dk).match(/^(.*)\((.)\)$/);
+    return m ? { a: m[1], b: m[2] } : { a: dk, b: '' };
+  }
+  /* 그 날 수업 영상(강의의 수업일 = 그 날 · 끝난 강의 뺌 · 3개까지) · 학생 앱의 강의 줄에는 반이 없어 날로만 맞춤 */
+  function jrLecs(dk) {
+    var a = S.lectures || [], am = attMap(), o = [], i;
+    for (i = 0; i < a.length && o.length < 3; i += 1) { if (a[i] && !a[i].ended && lessonDay(a[i], am['i' + a[i].id]) === dk) o.push(a[i]); }
+    return o;
+  }
+  function showJr() {
+    var ks, cur, h, i, ds, lb, rs, many, ls, el, gx, xs, tok;
+    hvSync();
+    if (S.view !== 'jr') kpGo(0);
+    S.view = 'jr';
+    h = '<div class="wrap"><div class="top"><button class="backb" type="button" data-act="list"><span class="ar" aria-hidden="true">‹</span>목록</button><span class="sp"></span></div>' +
+      '<h1 class="jr-ttl">성장일지</h1>';
+    ks = jrKinds();
+    if (!ks.length) {
+      if (!FD.ask) { FD.ask = true; feedStart(S.key, true); }   /* 알림을 눌렀는데 아직 못 받음 = 한 번 바로 부름(답이 오면 다시 그림) */
+      app.innerHTML = h + '<p class="jr-msg">아직 도착한 일지가 없어요.</p></div>';
+      return;
+    }
+    if (JRS.s !== 2) {   /* 읽는 동안 = 머리와 빈 바탕 */
+      app.innerHTML = h + '</div>';
+      jrGet(function (ok) {
+        if (S.view !== 'jr') return;
+        if (ok) showJr();
+        else app.innerHTML = h + '<p class="jr-msg">리포트를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p></div>';
+      });
+      return;
+    }
+    cur = S.jr = jrPickCur();
+    if (ks.length > 1) {
+      h += '<div class="jr-seg" role="group" aria-label="일지 종류">';
+      for (i = 0; i < ks.length; i += 1) h += '<button type="button" data-act="jrk" data-k="' + ks[i] + '" aria-pressed="' + (ks[i] === cur.kind ? 'true' : 'false') + '">' + ({ d: '일간', m: '월간', x: '성적' })[ks[i]] + '</button>';
+      h += '</div>';
+    }
+    if (cur.kind !== 'x') {
+      ds = jrDays(cur.kind);
+      h += '<div class="jr-days" role="group" aria-label="' + (cur.kind === 'd' ? '수업 날' : '달') + '">';
+      for (i = 0; i < ds.length; i += 1) {
+        lb = jrDayLab(cur.kind, ds[i]);
+        h += '<button type="button" data-act="jrd" data-dk="' + esc(ds[i]) + '" aria-pressed="' + (ds[i] === cur.dk ? 'true' : 'false') + '"><span class="jr-dd">' + esc(lb.a) + '</span>' + (lb.b ? '<span class="jr-dw">' + esc(lb.b) + '</span>' : '') + '</button>';
+      }
+      h += '</div>';
+    }
+    rs = jrRows(cur.kind, cur.dk);
+    tok = cur.kind + '|' + cur.dk;
+    many = rs.rows.length + rs.miss.length > 1;
+    h += '<div class="jr-rep">';
+    for (i = 0; i < rs.rows.length; i += 1) {
+      xs = window.LecJr.html(cur.kind, rs.rows[i], {});
+      if (!xs) continue;
+      h += '<div class="jr-one">' + (many ? '<p class="jr-cn">' + esc(rs.rows[i].cn || '') + '</p>' : '') + xs + '</div>';
+    }
+    if (!rs.rows.length && (FD.bad[tok] || !rs.miss.length)) h += '<p class="jr-msg">리포트를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>';
+    h += '</div>';
+    if (cur.kind === 'd') {
+      ls = jrLecs(cur.dk);
+      if (ls.length) {
+        h += '<div class="jr-vs">';
+        for (i = 0; i < ls.length; i += 1) h += '<a class="jr-v" href="#v=' + encodeURIComponent(ls[i].id) + '" data-act="go"><span class="jr-vt">' + (ls.length > 1 ? '이날 수업 영상 · ' + esc(ls[i].title) : '이날 수업 영상') + '</span><span aria-hidden="true">›</span></a>';
+        h += '</div>';
+      }
+    }
+    app.innerHTML = h + '</div>';
+    gx = app.querySelectorAll('.jr-gx');
+    for (i = 0; i < gx.length; i += 1) { try { gx[i].scrollLeft = gx[i].scrollWidth; } catch (e) { /* 없음 */ } }   /* 그래프 = 가장 최근(오른쪽 끝)부터 */
+    el = app.querySelector('.jr-days [aria-pressed="true"]');
+    if (el && el.scrollIntoView && el.offsetLeft > el.parentNode.clientWidth) { try { el.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e2) { /* 없음 */ } }
+    if (rs.miss.length && FD.pw !== tok && !FD.bad[tok]) jrFetch(cur.kind, cur.dk, rs.miss);   /* 보관에 body 가 없는 날(드묾) = 한 장 받기 */
+  }
+  /* 지난 날(보관에 body 없음) 한 장씩 받기 · 메모리에만 · 받는 동안 그 알약만 고른 모양 · 리포트 자리는 그대로 · 못 받으면 «불러오지 못했어요» */
+  function jrFetch(kind, dk, miss) {
+    var k = S.key, n = miss.length, bad = false, tok = kind + '|' + dk;
+    FD.pw = tok;
+    function fin() {
+      n -= 1;
+      if (n > 0 || k !== S.key) return;
+      if (bad) FD.bad[tok] = 1;
+      if (FD.pw !== tok) return;   /* 그새 다른 날을 누름 = 받은 것만 메모리에 둠 */
+      FD.pw = '';
+      if (S.view !== 'jr') return;
+      S.jr = { kind: kind, dk: dk };
+      showJr();
+    }
+    miss.forEach(function (m) {
+      L.feedMe(k, undefined, m).then(function (r) {
+        var x = r && r.ok === true && isArr(r.j) ? r.j[0] : null, ky = feedKey(x);
+        if (ky && x.v === 1 && x.body && typeof x.body === 'object' && !isArr(x.body) && k === S.key) FD.pk[ky] = { kind: x.kind, cls: x.cls, cn: typeof x.cn === 'string' ? x.cn : '', dk: x.dk, v: 1, at: x.at, up: x.up, body: x.body };
+        else bad = true;
+        fin();
+      }, function () { bad = true; fin(); });
+    });
+  }
+  /* 알약 · 가름을 누름: body 가 다 있으면 바로 그림 · 없으면 그 알약(가름)만 눌린 모양으로 두고 받은 뒤 그림 */
+  function jrGo(kind, dk) {
+    var rs, a, i, sg, tok;
+    if (S.view !== 'jr' || !S.feed || jrKinds().indexOf(kind) < 0) return;
+    if (dk == null) dk = kind === 'x' ? '' : (jrDays(kind)[0] || '');
+    rs = jrRows(kind, dk);
+    tok = kind + '|' + dk;
+    if (!rs.miss.length) { S.jr = { kind: kind, dk: dk }; FD.pw = ''; showJr(); return; }
+    delete FD.bad[tok];   /* 못 받았던 날을 다시 누름 = 다시 받기 */
+    sg = !S.jr || kind !== S.jr.kind;
+    a = app.querySelectorAll(sg ? '.jr-seg button' : '.jr-days button');
+    for (i = 0; i < a.length; i += 1) a[i].setAttribute('aria-pressed', a[i].getAttribute(sg ? 'data-k' : 'data-dk') === (sg ? kind : dk) ? 'true' : 'false');
+    jrFetch(kind, dk, rs.miss);
+  }
   function showList() {
     if (S.view === 'snap' && !SNAPPING && snapBusy()) { snapLater(); return; }   /* Z1: 누르는 중 · 막 뗌 = 진짜 목록으로 바꾸기를 미룸 */
     var snapOn = S.view === 'snap' && !SNAPPING; /* P5: 지난 목록이 떠 있음 = 이번 그림은 바뀐 곳만 고침 */
@@ -3901,7 +4349,8 @@ window.__lecStart = function () {
     var today = L.isoDay();
     var hv = hvOn(), hi = S.hi && hv && rec && !SNAPPING && !pvAny() ? hiHTML() : '';   /* cdl-15 첫날 인사(머리 바로 아래) */
     if (hi) S.hi = 2;
-    var h = cbarHTML() + '<div class="wrap' + (hv ? ' hl' : '') + '">' + topHTML() + hi + alHowTopHTML(); /* 설치 흐름(11-18): 알림 막은 학생 = 맨 위 카드 */
+    var h = cbarHTML() + '<div class="wrap' + (hv ? ' hl' : '') + '">' + topHTML() + ntsHTML() + hi + alHowTopHTML(); /* 설치 흐름(11-18): 알림 막은 학생 = 맨 위 카드 · JN1 띠(머리 바로 아래 · 없으면 '') */
+    if (!hv) h += jrcHTML();   /* JN1: 영상 없는 반 = 가장 최근 일지 한 장(없으면 '') */
     var am = attMap(), ab = absList(arr, am, today), i;
     /* 2차(11-18): 큰 카드 하나 = 결석한 날 수업 › (없으면) 이어서 보기 › (없으면) 없음 · 그 아래 «새 답변» 줄 · 그 아래 학교 시험 링 카드
        결석 카드가 있으면 «이어서 보기»와 «결석한 날 수업 N편 더»는 그 카드 안의 줄(카드 장수에 안 셈 · 검수 A M6) */
@@ -3942,6 +4391,7 @@ window.__lecStart = function () {
     h += abH;
     if (ex) h += examCardHTML(ex, rec, nextInRange(ex, rec, top));
     h += heroH;
+    if (hv) h += jrlHTML();   /* JN1: 영상 있는 반 = «오늘» 카드 바로 아래 일지 한 줄(없으면 '') */
     if (hv && rec && !abH && !heroH) h += allDoneHTML(arr);   /* cdl-15 다 본 날 = 큰 카드 자리에 글 두 줄 */
     h += ans;
     if (hv) h += '</div>';
@@ -9305,6 +9755,7 @@ window.__lecStart = function () {
     L.lsDel(LS.key); L.lsDel(LS.sess); L.lsDel(LS.pend); L.lsDel(LS.rate); L.lsDel(LS.seen);
     sqDrop();   /* F5: 못 보낸 외우기 · 따라 말하기 표시(localStorage)도 지움 */
     L.lsDel(HOME0); /* P2 ③ · P5(11-21 · S2): 이 기기의 지난 집 정보 · 지난 목록 */
+    feedDrop(); /* JN1: 일지 보관 · 메모리(다음 학생이 한 순간도 안 봄) */
     QD = {};   /* 11-30 (나) 쓰던 질문 */
     SEEN = null;
     S.key = ''; S.name = ''; S.home = null; S.lectures = []; S.consent = null; S.att = null; S.paper = null; S.pdf = null; S.rng = null; hvSync();
@@ -9378,6 +9829,9 @@ window.__lecStart = function () {
     else if (act === 'out') { QD = {}; L.lsDel(LS.key); L.lsDel(LS.sess); S.key = '';   /* X3(11-21): 이어 셈 표시도(다음 학생이 이어받지 않게) */ S.home = null; S.att = null; S.paper = null; S.pdf = null; S.rng = null; S.set = null; S.hi = 0; S.lectures = []; hvSync();   /* 12-01 silk: 로그인 = 그대로 */ spkFresh(); clearHash(); showLogin(''); }
     else if (act === 'retry') { loadHome(); }
     else if (act === 'list') { mphBack(); goList(); }
+    else if (act === 'jr') { var jx = jrLatest(); S.jr = jx ? { kind: jx.kind, dk: jx.kind === 'x' ? '' : jx.dk } : null; goHash('#j'); }   /* JN1 일지 한 장 · 한 줄 = 리포트 화면(그 일지) */
+    else if (act === 'jrk') { jrGo(attr(el, 'data-k'), null); }   /* JN1 가름 */
+    else if (act === 'jrd') { jrGo(S.jr ? S.jr.kind : 'd', attr(el, 'data-dk')); }   /* JN1 날 알약 */
     else if (act === 'absmore') { jumpAbs(); }
     else if (act === 'endnext') { endGo(); }   /* S4 영상 끝 다음 한 걸음 */
     else if (act === 'g3gap') { if (T && T.P && !T.err) { T.pendSeekL = null; seekL(+attr(el, 'data-t') || 0); } }   /* cdl-9 덜 본 곳으로 옮겨 재생(재생되면 끝 장면은 닫힘) */
@@ -9594,6 +10048,7 @@ window.__lecStart = function () {
   /* F2(11-21): 이름 판 «#me» · 세트 «#s=» 기록을 먼저 가름(나머지는 예전 그대로 = 판 닫고 길 찾기) */
   window.addEventListener('hashchange', function () {
     var h = String(location.hash || ''), t;
+    if (FD.nx) { t = FD.nx; FD.nx = 0; if (h === '#j' && Date.now() - t < 3000) { pwaClose(false); route(); return; } }   /* JN1: 알림 표식(#v=00000000-0001-…)을 #j 로 바꿔치기 한 것 = 기록이 늘지 않았으므로 «뒤로» 갈래(S.nav)를 켜지 않음 */
     if (pwa.pop) { t = pwa.pop; pwa.pop = 0; if (h !== '#me' && Date.now() - t < 3000) return; }   /* 판을 닫으며 걷은 «#me» = 보던 화면 그대로 */
     if (h === '#me' && pwa.el && pwa.hm) return;   /* 이름 판을 열며 쌓음 */
     if (pwa.el && pwa.hm) { t = pwa.hb; pwaClose(false, true); if (h === t) return; }   /* 기기 «뒤로» = 이름 판만 닫음 */

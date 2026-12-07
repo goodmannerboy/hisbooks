@@ -956,6 +956,7 @@
     A.ask = no; A.qdel = no; A.beat = no; A.login = no; A.consent = no;
     /* 새 영상 알림(§8-205): pushOn = null(서버 없음과 같음 → 단계 · 카드 · 켜는 법 줄 없음) · 저장 · 끄기 = 보내지 않음 */
     A.pushOn = function () { return ok(null); };
+    A.feedMe = function () { return ok(null); };   /* JN1(12-08 · §8-JN1): 성장일지 · 띠 = null(서버 없음과 같음 → 부품 0) */
     A.pushSave = no; A.pushOff = no;
     /* 단어 · 구문 · 문법(S1 · §10): setHome = null(묶음 없음 · 픽셀 0) · 나머지 읽기 · 쓰기 · 녹음 · 올리기 = 보내지 않음 */
     A.setHome = function () { return ok(null); };
