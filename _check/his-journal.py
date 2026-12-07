@@ -498,15 +498,17 @@ def run():
         M4 = Mock()
         ctx, pg, info = open_app(br, port, M4)
         QROWS = "()=>{ try { return JSON.parse(localStorage.getItem('his-jr1-q')||'[]'); } catch(e){ return []; } }"
-        # (가) 7일 넘은 밀린 줄은 버림
-        pg.evaluate("""()=>{ const old=(Date.now()-8*86400000).toString(36)+'.0.aaaaa', now=Date.now().toString(36)+'.0.bbbbb';
-          localStorage.setItem('his-jr1-q', JSON.stringify([{kind:'d',cls:'C1',cn:'가상 A반',dk:'2026-01-05',rid:'s1',nm:'김하늘',nk:'',body:{date:'2026.01.05'},_q:old},
-                                                            {kind:'d',cls:'C1',cn:'가상 A반',dk:'2026-01-06',rid:'s1',nm:'김하늘',nk:'',body:{date:'2026.01.06'},_q:now}])); }""")
+        # (가) 7일 넘은 밀린 줄은 버림 · 횟수만으로는 버리지 않음(3판: 6번 넘음 + 6시간 넘음일 때만)
+        pg.evaluate("""()=>{ const T=(ms)=>(Date.now()-ms).toString(36); const old=T(8*86400000)+'.0.aaaaa', now=T(0)+'.0.bbbbb';
+          const R=(dk,q,n)=>{ const o={kind:'d',cls:'C1',cn:'가상 A반',dk:dk,rid:'s1',nm:'김하늘',nk:'',body:{date:dk.replace(/-/g,'.')},_q:q}; if(n!=null) o._n=n; return o; };
+          localStorage.setItem('his-jr1-q', JSON.stringify([R('2026-01-05',old), R('2026-01-04',T(7*3600000)+'.0.ccccc',6), R('2026-01-08',T(7*3600000)+'.0.ddddd',2),
+                                                            R('2026-01-09',T(3600000)+'.0.eeeee',7), R('2026-01-06',now)])); }""")
         n0 = len(M4.puts)
         pg.evaluate("()=>window.__hisJr.put([])")
         pg.wait_for_timeout(900)
-        sent = [x.get('dk') for pp in M4.puts[n0:] for x in pp['body'].get('p_rows', [])]
-        ck('밀린 줄: 7일 넘은 줄은 버리고 새 줄만 보냄 · 보낸 줄에 _q · _n 없음', sent == ['2026-01-06'] and qlen(pg) == 0
+        sent = sorted(x.get('dk') for pp in M4.puts[n0:] for x in pp['body'].get('p_rows', []))
+        ck('밀린 줄: 7일 넘은 줄 · «6번 넘게 실패 + 6시간 넘음» 줄만 버림 · 6시간 안 된 7번 실패 줄 · 7시간 된 2번 실패 줄은 보냄 · 보낸 줄에 _q · _n 없음',
+           sent == ['2026-01-06', '2026-01-08', '2026-01-09'] and qlen(pg) == 0
            and all('_q' not in x and '_n' not in x for pp in M4.puts[n0:] for x in pp['body'].get('p_rows', [])), (sent, qlen(pg)))
 
         # (나) 전원 결석으로 저장 → 올라감 → 출결을 고쳐 저장 → 서버에 있던 줄을 내림
@@ -541,8 +543,16 @@ def run():
         save_btn(pg)
         pg.wait_for_timeout(2200)
         rows = [x for pp in M4.puts[n0:] for x in pp['body'].get('p_rows', [])]
-        ck('모르는 반 · 날이 «올릴 날 아님»이 되면 서버에 물어 본 뒤 내림(off 4)', len(M4.states) > s0 and sorted(x['rid'] for x in rows if x.get('off')) == ['s21', 's22', 's23', 's24'] and not M4.rids.get('d|C2|' + dk),
-           (len(M4.states) - s0, [(x['rid'], x.get('off')) for x in rows]))
+        ck('모르는 반 · 날이 «올릴 날 아님» → 서버에 물음 · 답이 와도 바로 내리지 않음(동기화 한 번 기다림 · 3판)', len(M4.states) > s0 and not [x for x in rows if x.get('off')]
+           and sorted(M4.rids.get('d|C2|' + dk) or []) == ['s21', 's22', 's23', 's24'], (len(M4.states) - s0, [(x['rid'], x.get('off')) for x in rows]))
+        save_btn(pg)   # 기다리는 동안 다시 «1 저장» 해도 내리지 않음
+        pg.wait_for_timeout(1500)
+        rows = [x for pp in M4.puts[n0:] for x in pp['body'].get('p_rows', [])]
+        ck('기다리는 동안 다시 «1 저장» → 그래도 내리지 않음', not [x for x in rows if x.get('off')], [(x['rid'], x.get('off')) for x in rows])
+        pg.wait_for_timeout(24500)
+        rows = [x for pp in M4.puts[n0:] for x in pp['body'].get('p_rows', [])]
+        ck('25초 뒤에도 그 PC 자료가 «올릴 날 아님»이면 내림(off 4)', sorted(x['rid'] for x in rows if x.get('off')) == ['s21', 's22', 's23', 's24'] and not M4.rids.get('d|C2|' + dk),
+           [(x['rid'], x.get('off')) for x in rows])
 
         # (다) 채점 창: 1문항만 넣고 멈춰도 안 올라감 → 창을 닫으면 올라감
         pg.evaluate("()=>window.__L.setState({view:'exams', activeClassId:'C1', examStudentId:'s3', capPreviewType:null})")
@@ -634,16 +644,26 @@ def run():
         M4.mode = 'ok'
         M4.poison = set()
 
-        # (사) 줄마다 6번 넘게 실패하면 버림 · 저장소 사본은 40줄 · 48,000자 안
+        # (사) 횟수만으로는 버리지 않음(3판) — 6시간 안 된 줄은 6번 넘게 실패해도 남고, 남은 줄이 모두 6번 넘으면 30분마다 · 저장소 사본은 40줄 · 48,000자 안
         M4.mode = '500'
         pg.evaluate("()=>window.__hisJr.put([{kind:'d',cls:'C1',cn:'가상 A반',dk:'2026-01-07',rid:'s1',nm:'김하늘',nk:'',body:{date:'2026.01.07'}}])")
         pg.wait_for_timeout(500)
         tries = []
-        for _ in range(6):
+        for i in range(7):
+            if i == 6:
+                pg.evaluate("()=>{ window.__stW=[]; window.__stO=window.setTimeout; window.setTimeout=function(f,ms){ if(ms>=20000) window.__stW.push(ms); return window.__stO.apply(this, arguments); }; }")
             pg.evaluate("()=>window.__hisJr.put([])")
             pg.wait_for_timeout(500)
             tries.append(qlen(pg))
-        ck('5xx 가 줄마다 6번 → 그 줄 버림(끝없이 남지 않음)', tries[-1] == 0 and tries[0] == 1, tries)
+        waits = pg.evaluate("()=>{ window.setTimeout=window.__stO; return window.__stW; }")
+        nn = pg.evaluate("()=>{ const q=JSON.parse(localStorage.getItem('his-jr1-q')||'[]'); return q.length ? (q[0]._n||0) : -1; }")
+        ck('5xx 가 그 줄을 실제로 보낸 8번 모두 실패해도(n≥6) 6시간 안 된 줄은 버리지 않음 · 다음 시도는 30분 뒤', all(t == 1 for t in tries) and nn >= 7 and 1800000 in waits and 20000 not in waits,
+           (tries, nn, waits))
+        M4.mode = 'ok'
+        n0 = len(M4.puts)
+        pg.evaluate("()=>window.__hisJr.put([])")
+        pg.wait_for_timeout(900)
+        ck('서버가 돌아오면 그 줄이 올라감 · 밀린 줄 0', any(x.get('dk') == '2026-01-07' for pp in M4.puts[n0:] for x in pp['body'].get('p_rows', [])) and qlen(pg) == 0, qlen(pg))
         M4.mode = 'abort'
         pg.evaluate("""()=>{ const rows=[]; for(let i=0;i<60;i++) rows.push({kind:'d',cls:'C1',cn:'가상 A반',dk:'2026-02-'+String(1+(i%28)).padStart(2,'0'),rid:'s'+(100+i),nm:'가짜'+i,nk:'',body:{date:'2026.02.01',comment:'가'.repeat(1800)}}); return window.__hisJr.put(rows); }""")
         pg.wait_for_timeout(800)
@@ -659,6 +679,63 @@ def run():
         cons = [c for c in pg._cons if 'Failed to load resource' not in c and 'net::ERR' not in c]
         ck('2판 시험 동안 자바스크립트 오류 0 · 콘솔 오류 0', not errs and not cons, (errs[:2], cons[:2]))
         ctx.close()
+
+        # ── 3판: 503 동안 C1 확정(5줄 밀림) → C2 «1 저장» 여섯 번 → 서버가 돌아오면 C1 도 올라감(검수자 시나리오) ──
+        M5 = Mock()
+        ctx, pg, info = open_app(br, port, M5)
+        M5.mode = '500'
+        go_bulk(pg, 'C1', td)
+        confirm_btn(pg)
+        pg.wait_for_timeout(1800)
+        q1 = [x.get('rid') for x in pg.evaluate(QROWS) if x.get('cls') == 'C1' and x.get('kind') == 'd']
+        go_bulk(pg, 'C2', td)
+        for i in range(6):
+            pg.evaluate("(i)=>{ window.__L.setBulk('s21','comment','다른 반 저장 '+i); }", i)
+            pg.wait_for_timeout(250)
+            save_btn(pg)
+            pg.wait_for_timeout(1300)
+        q2 = pg.evaluate(QROWS)
+        c1 = [x for x in q2 if x.get('cls') == 'C1' and x.get('kind') == 'd']
+        ck('503 동안 C1 확정 5줄 밀림 → C2 «1 저장» 여섯 번(C1 줄도 같이 실려 6번 넘게 실패) → C1 5줄이 밀린 줄에 남음', sorted(q1) == ['s1', 's2', 's3', 's4', 's5'] and len(c1) == 5
+           and min(int(x.get('_n') or 0) for x in c1) >= 6, (sorted(q1), [(x.get('rid'), x.get('_n')) for x in c1]))
+        M5.mode = 'ok'
+        pg.evaluate("()=>{ window.__L.setBulk('s21','comment','서버가 돌아온 뒤'); }")
+        pg.wait_for_timeout(250)
+        save_btn(pg)
+        pg.wait_for_timeout(1800)
+        ck('서버가 돌아온 뒤 «1 저장» → C1 다섯 줄도 올라감 · 밀린 줄 0', sorted(M5.rids.get('d|C1|' + dk) or []) == ['s1', 's2', 's3', 's4', 's5'] and qlen(pg) == 0,
+           (M5.rids.get('d|C1|' + dk), qlen(pg)))
+        go_bulk(pg, 'C1', td)
+        ck('C1 막대 «히즈클래스 5/5 ✓»', (bar(pg) or {}).get('t') == '히즈클래스 5/5 ✓', bar(pg))
+        ctx.close()
+
+        # ── 3판: 낡은 PC — PC-A 확정 → PC-B(확정 전 자료)가 «1 저장» → 서버 줄을 내리지 않음 ──
+        M6 = Mock()
+        ctxA, pgA, _ = open_app(br, port, M6)
+        go_bulk(pgA, 'C1', td)
+        confirm_btn(pgA)
+        pgA.wait_for_timeout(1800)
+        upA = sorted(M6.rids.get('d|C1|' + dk) or [])
+        ctxB, pgB, _ = open_app(br, port, M6)
+        go_bulk(pgB, 'C1', td)
+        s0, n0 = len(M6.states), len(M6.puts)
+        pgB.evaluate("()=>{ window.__L.setBulk('s1','comment','PC-B 한마디'); }")
+        pgB.wait_for_timeout(300)
+        save_btn(pgB)
+        pgB.wait_for_timeout(2500)
+        offs = [x for pp in M6.puts[n0:] for x in pp['body'].get('p_rows', []) if x.get('off')]
+        ck('PC-A 확정(5줄 올라감) → 낡은 PC-B «1 저장» → 서버에 물음 · 바로 내리지 않음', upA == ['s1', 's2', 's3', 's4', 's5'] and len(M6.states) > s0 and not offs,
+           (upA, len(M6.states) - s0, len(offs)))
+        pgB.evaluate("(t)=>{ const L=window.__L; const d=JSON.parse(JSON.stringify(L.state.data)); d.records.forEach((r)=>{ if(r.classId==='C1'&&r.date===t) r.mileageConfirmed=true; }); L.setState({data:d}); }", td)   # 동기화로 PC-A 의 확정이 들어옴
+        pgB.wait_for_timeout(26000)
+        rows = [x for pp in M6.puts[n0:] for x in pp['body'].get('p_rows', [])]
+        b1 = next((x for x in rows if x.get('rid') == 's1' and not x.get('off')), {})
+        ck('그 사이 동기화로 확정이 들어옴 → 내리지 않고 PC-B 값으로 올림 · 서버 5줄 그대로', not [x for x in rows if x.get('off')] and sorted(M6.rids.get('d|C1|' + dk) or []) == ['s1', 's2', 's3', 's4', 's5']
+           and (b1.get('body') or {}).get('comment') == 'PC-B 한마디', ([(x['rid'], x.get('off')) for x in rows], M6.rids.get('d|C1|' + dk)))
+        errs = pgA._errs + pgB._errs
+        ck('3판 새 시험 동안 자바스크립트 오류 0', not errs, errs[:2])
+        ctxA.close()
+        ctxB.close()
 
         # ── 9. 서버에 함수가 없음(404) ──
         M2 = Mock()
