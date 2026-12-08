@@ -4340,8 +4340,9 @@ window.__lecStart = function () {
         '<span class="jrc-s">' + esc(pl.length ? lb + ' · ' + pl[0] : (cm.split(/\r?\n/)[0] || '리포트 보기')) + '</span></span><span class="jrc-a" aria-hidden="true">›</span></button>';
       return h;
     }
+    cm = cm || (x.kind === 'd' ? jrLes1(b) : '');   /* 12-08 운영: 성적 리포트(x)는 한마디가 비어 «리포트 보기»가 두 번 나왔음 → 글이 없으면 이 칸을 빼고 아래 «리포트 보기 ›» 하나만 */
     h += '<span class="jrc-h"><i class="jrc-o" aria-hidden="true"></i><span class="jrc-n">새 성장일지</span><span class="jrc-d">· ' + esc(jrWhen(x)) + cn + '</span></span>' +
-      '<span class="jrc-m">' + esc(cm || (x.kind === 'd' ? jrLes1(b) : '') || '리포트 보기') + '</span>';
+      (cm ? '<span class="jrc-m">' + esc(cm) + '</span>' : '');
     if (pl.length) h += '<span class="jrc-f"><span class="jrc-l">' + esc(lb) + '</span><span class="jrc-p"><span class="jrc-pt">' + esc(pl[0]) + '</span>' + (pl.length > 1 ? '<span class="jrc-pm"> 외 ' + (pl.length - 1) + '개</span>' : '') + '</span></span>';
     else h += '<span class="jrc-go">리포트 보기 ›</span>';
     return h + '</span></button>';
