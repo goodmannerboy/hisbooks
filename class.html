@@ -3658,7 +3658,7 @@ window.__lecStart = function () {
     var s0, r0, aft;
     if (!k) return;
     if (FD.k !== k) { FD.k = k; FD.at = 0; FD.fly = ''; FD.ask = false; FD.pk = {}; FD.pw = ''; FD.bad = {}; S.jr = null; S.feed = feedLoad(k); }
-    if (pvAny() || typeof L.feedMe !== 'function') { S.feed = null; return; }   /* 미리 보기 = 서버 없음과 같음(부름 0 · 부품 0) */
+    if (typeof L.feedMe !== 'function') { S.feed = null; return; }   /* 12-08 원장님 «선생님 앱 학생 화면 미리 보기에서 안 나와»: 미리 보기 안쪽도 부름 · L.feedMe = class-preview.js 갈음(서버 0 · 강의 미리 보기 = 예시 일지 · 세트 미리 보기 = null) · 보관 · 읽음 기억은 기기에 안 씀(feedSave · jrSeenMark) */
     if (FD.fly === k) return;   /* 받는 중 = 그 답이 그림(2판: 알림으로 들어왔으면 그 답이 맨 위를 고름) */
     if (!force && FD.at && Date.now() - FD.at < JR_MS) return;
     FD.at = Date.now(); FD.fly = k;
@@ -4299,7 +4299,7 @@ window.__lecStart = function () {
     if (JRS.s === 2) {
       if (JRT.s !== s) { JRT.s = s; JRT.h = window.LecJr.html(x.kind, x, {}) || ''; }
       h = JRT.h;
-    } else if (JRS.s === 0 && JRT.n < 2 && !pvAny()) { JRT.n += 1; jrGet(jrTbFill); }   /* 읽기 실패는 두 번까지만 다시(목록이 다시 그려질 때) */
+    } else if (JRS.s === 0 && JRT.n < 2) { JRT.n += 1; jrGet(jrTbFill); }   /* 읽기 실패는 두 번까지만 다시(목록이 다시 그려질 때) · 미리 보기도(예시 일지 썸네일) */
     return '<span class="jrc-tb" aria-hidden="true" inert="" data-jk="' + esc(s) + '">' + h + '</span>';
   }
   function jrTbFill(ok) {
@@ -4364,11 +4364,11 @@ window.__lecStart = function () {
   function jrIsNew(x) { return !!x && jrSeenSig(x) !== jrSeenGet(S.key); }
   function jrSeenMark(x) {
     var s = jrSeenSig(x), k = S.key;
-    if (!s || !k || pvAny()) return;
+    if (!s || !k) return;
     jrSeenGet(k);
     if (JRN.s === s) return;
-    JRN.s = s;
-    if (recMode() === 'agree') L.lsSet(JRSEEN0, { h: keyH(k), z: 1, s: s });
+    JRN.s = s;   /* 미리 보기 = 이 실행의 메모리만(열고 돌아오면 읽은 모양 · 기기에 안 씀) */
+    if (!pvAny() && recMode() === 'agree') L.lsSet(JRSEEN0, { h: keyH(k), z: 1, s: s });
   }
   /* ------------------------------------------------------------ JN1 리포트 화면(#j · S.view 'jr' · 탭 아님 · «‹ 목록») = 틀은 시험 범위 화면(showRange) 그대로
      class-jr.js 는 처음 들어올 때 읽음(class-v2.js 늦게 읽기와 같은 꼴) · 가름 · 날 고르기는 메모리(S.jr)만(해시 그대로) · 지난 날 body 없음 = p_pick 한 장(메모리 FD.pk) */
