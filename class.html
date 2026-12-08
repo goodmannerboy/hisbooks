@@ -2104,6 +2104,16 @@ html.hv.stg .toc button.cur:focus-visible::before{outline:2px solid var(--focus)
 .nwrv{flex:1 1 auto;min-width:0;font-size:14px;line-height:20px;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
 .nws{margin:12px 0 0;font-size:13px;line-height:18px;font-weight:600;color:var(--ink2);overflow-wrap:anywhere}
 .nwm{display:flex;align-items:center;justify-content:center;width:100%;height:44px;margin:12px 0 0;padding:0;border:0;background:none;font-size:14px;line-height:20px;font-weight:600;color:#0C4631}
+.bls{max-width:680px;margin:0 auto}
+.bl-h{margin:28px 0 0;padding:0 0 8px;border-bottom:1px solid #C9A227;font-size:13px;line-height:18px;font-weight:600;color:#0C4631}
+.blc{display:flex;gap:12px;align-items:flex-start;min-height:96px;margin:10px 0 0;padding:12px;background:#fff;border:1px solid var(--edge);border-radius:16px;color:var(--ink);text-decoration:none;-webkit-tap-highlight-color:transparent}
+a.blc:active{background:#FAF6EC}
+.bl-i{flex:none;width:72px;height:72px;border-radius:12px;overflow:hidden;background:#F7F2E4}
+.bl-i img{display:block;width:72px;height:72px;object-fit:cover}
+.bl-x{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.bl-t{display:-webkit-box;font-size:15px;line-height:22px;font-weight:700;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.bl-s{margin:2px 0 0;font-size:13px;line-height:18px;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bl-g{margin:6px 0 0;font-size:12px;line-height:18px;font-weight:600;color:#0C4631}
 </style>
 </head>
 <body>
@@ -3539,6 +3549,7 @@ window.__lecStart = function () {
     for (i = 0; i < f.mm.length; i += 1) { if (isArr(f.mm[i]) && String(f.mm[i][0]) === m0) keep['m|' + f.mm[i][1] + '|' + f.mm[i][0]] = 1; }
     keep.x = 1;
     nwMerge(r);   /* JN2: 공지 칸(n · nid · un · np) = NW 에 따로(lec-feed0 · 리포트 지문은 그대로) */
+    blMerge(r);   /* JN3: 블로그 칸(b) = NW 에 따로 · 늘 통째로 */
     ks = Object.keys(o);
     for (i = 0; i < ks.length; i += 1) { if (!keep[ks[i]] && o[ks[i]].body) { x = {}; for (ky in o[ks[i]]) { if (ky !== 'body' && Object.prototype.hasOwnProperty.call(o[ks[i]], ky)) x[ky] = o[ks[i]][ky]; } o[ks[i]] = x; } }
     S.feed = f;
@@ -3897,7 +3908,7 @@ window.__lecStart = function () {
       clearHash(); teardown(); showList(); return;
     }
     if (hs === 'news') {   /* JN2 소식함(탭 아님 · «‹ 목록») · 공지가 꺼졌으면(서버 n 이 배열 아님) 목록 · 받는 중이면 머리만 그리고 답을 기다림 */
-      if (!nwOn()) {
+      if (!nxOn()) {   /* JN3: 블로그 글만 있어도 열림 */
         if (FD.fly === S.key && !pvAny()) { if (S.view !== 'news') teardown(); nwWait(); return; }
         clearHash(); teardown(); showList(); return;
       }
@@ -4441,10 +4452,12 @@ window.__lecStart = function () {
      «열어 봄» = 꼭 확인 본문이 그려진 때 lec_feed_seen 한 번(서버는 되풀이 안전) · 선생님 글은 모두 esc · 주소를 링크로 바꾸지 않음
      2판: ack = 이 실행에서 열어 봄 ok 를 받은 id(늦게 온 받기 답의 읽음 0 이 덮지 않게) · via = 알림 · 표식 주소로 들어옴(그 뒤 새로 온 글을 펼침) */
   var NEWS0 = 'lec-news0', NEWS_MAX = 60000, NW_14 = 14 * 86400000, NW_KL = { must: '꼭 확인', info: '안내', news: '소식' };
-  var NW = { non: 0, n: [], nid: [], rd: {}, un: 0, np: 0, seen: 0, seen0: 0, nre: false, miss: false, open: {}, more: false, wait: false, sent: {}, ack: {}, via: 0, vw: 0, ids: {}, scr: '', nn: 0, n0t: 0 }, NW_OFF = 5 * 60000;
-  function nwReset() { NW.nn = 0; NW.n0t = 0; NW.non = 0; NW.n = []; NW.nid = []; NW.rd = {}; NW.un = 0; NW.np = 0; NW.seen = 0; NW.seen0 = 0; NW.nre = false; NW.miss = false; NW.open = {}; NW.more = false; NW.wait = false; NW.sent = {}; NW.ack = {}; NW.via = 0; NW.vw = 0; NW.ids = {}; NW.scr = ''; }
+  var NW = { non: 0, n: [], nid: [], rd: {}, un: 0, np: 0, seen: 0, seen0: 0, nre: false, miss: false, open: {}, more: false, wait: false, sent: {}, ack: {}, via: 0, vw: 0, ids: {}, scr: '', nn: 0, n0t: 0, bon: 0, b: [] }, NW_OFF = 5 * 60000;
+  function nwReset() { NW.nn = 0; NW.n0t = 0; NW.non = 0; NW.n = []; NW.nid = []; NW.rd = {}; NW.un = 0; NW.np = 0; NW.seen = 0; NW.seen0 = 0; NW.nre = false; NW.miss = false; NW.open = {}; NW.more = false; NW.wait = false; NW.sent = {}; NW.ack = {}; NW.via = 0; NW.vw = 0; NW.ids = {}; NW.scr = ''; NW.bon = 0; NW.b = []; }
   function nwDrop() { nwReset(); L.lsDel(NEWS0); }
   function nwOn() { return !!S.feed && NW.non === 1 && !pvAny(); }
+  function nbOn() { return !!S.feed && NW.bon === 1 && NW.b.length > 0 && !pvAny(); }   /* JN3: 블로그 켜짐 · 보일 글 1장 이상 */
+  function nxOn() { return nwOn() || nbOn(); }   /* JN3: 소식함이 열리는가(머리 단추 · #news 문턱) — 공지 꺼짐 + 블로그 글 있음도 열림 */
   function nwNp() { return nwOn() && NW.np === 1; }
   function nwMs(v) { var t = L.ts(v); return isFinite(t) ? t : NaN; }
   /* 서버 한 줄 → 쓸 꼴(틀리면 null) */
@@ -4505,12 +4518,13 @@ window.__lecStart = function () {
   }
   function nwUnList() { var o = [], i; for (i = 0; i < NW.n.length; i += 1) { if (nwUnread(NW.n[i])) o.push(NW.n[i]); } return o; }
   /* 목록 지문에 덧붙임(늦은 답이 머리 점 · 한 줄을 다시 그리게) */
-  function nwSig() { var u = nwOn() ? nwUnList() : []; return '|' + (nwOn() ? 1 : 0) + '.' + NW.un + '.' + (nwHasNew() ? 1 : 0) + '.' + (u.length ? u[0].id + '@' + u[0].up + '.' + u.length : ''); }
+  function nwSig() { var u = nwOn() ? nwUnList() : []; return '|' + (nwOn() ? 1 : 0) + '.' + NW.un + '.' + (nwHasNew() ? 1 : 0) + '.' + (u.length ? u[0].id + '@' + u[0].up + '.' + u.length : '') + '.' + (nbOn() ? 1 : 0); }   /* JN3: 블로그만 켜진 학생의 머리 단추 */
   function nwLoad(k) {
     var o = L.lsGet(NEWS0, null), a = [], i, x;
     if (!o) return;
     if (typeof o !== 'object' || o.z !== 1 || o.h !== keyH(k)) { L.lsDel(NEWS0); return; }
     NW.seen = o.seen > 0 ? +o.seen : 0;
+    if (o.bon === 1 && isArr(o.b)) blSet(o.b);   /* JN3: 블로그 줄(옛 보관에 칸이 없으면 꺼짐) */
     if (o.non !== 1 || !isArr(o.n)) return;
     for (i = 0; i < o.n.length; i += 1) { x = nwOk(o.n[i]); if (x) a.push(x); }
     nwSet(a, o.nid);
@@ -4521,9 +4535,10 @@ window.__lecStart = function () {
   function nwSave(k) {
     var o, s, i, nid = [], cut;
     if (pvAny() || !k || k !== S.key || !S.feed || !S.home) return;
-    if (recMode() !== 'agree' || NW.non !== 1) { L.lsDel(NEWS0); return; }   /* 꺼짐 = 보관도 비움 */
+    if (recMode() !== 'agree' || (NW.non !== 1 && NW.bon !== 1)) { L.lsDel(NEWS0); return; }   /* 꺼짐 = 보관도 비움(JN3: 공지 · 블로그 둘 다 꺼졌을 때) */
     for (i = 0; i < NW.nid.length; i += 1) nid.push([NW.nid[i], NW.rd['i' + NW.nid[i]] ? 1 : 0]);
     o = { h: keyH(k), z: 1, n: NW.n.slice(0), nid: nid, un: NW.un, np: NW.np, non: NW.non, seen: NW.seen, nn: NW.nn, n0t: NW.n0t };
+    if (NW.bon === 1) { o.bon = 1; o.b = NW.b.slice(0); }   /* JN3: 블로그 8줄(제목 120 · 요약 90 · 그림 600자까지 ≈ 7KB 안) · 60,000자에 같이 셈 · 넘치면 공지 쪽에서 뺌 */
     try { s = JSON.stringify(o); } catch (e) { return; }
     while (s.length > NEWS_MAX) {
       cut = -1;
@@ -4536,7 +4551,7 @@ window.__lecStart = function () {
   }
   /* 머리 «소식» 단추(목록 머리 · 목록 위 작은 막대) · 공지가 꺼졌으면 '' */
   function nwbHTML() {
-    if (!nwOn()) return '';
+    if (!nxOn()) return '';   /* JN3: 블로그 글만 있어도 단추(점은 nwHasNew = 공지만) */
     return nwHasNew() ? '<button class="nwb" type="button" data-act="news" aria-label="소식 · 새 글 있음">소식<i class="nwd" aria-hidden="true"></i></button>'
       : '<button class="nwb" type="button" data-act="news" aria-label="소식">소식</button>';
   }
@@ -4582,15 +4597,62 @@ window.__lecStart = function () {
     if (op) h += '<div class="nwx">' + nwBodyHTML(x) + '</div>';
     return h + '</div>';
   }
-  /* 3차(블로그 카드) 자리 · 2차는 빈 글 */
-  function blogHTML() { return ''; }
+  /* ===== JN3 학원 블로그(소식함 공지 아래 · 결정 14 · 알림 · 점 · 목록 위 한 줄 없음)
+     서버 b = null(꺼짐 · 블로그 쪽 속 오류 · 옛 SQL) · [](켜짐 0건) · [{no,t,s,g,u,at}] 8줄까지 · 늘 통째로(합치지 않음)
+     열쇠가 있고 배열이 아님 = 바로 지움 · 열쇠 없음(p_pick · err key · 이상한 답) = 그대로
+     화면에서 한 번 더 검사: 번호 6~20자리 · 제목 있음 · 그림 = https://blogthumb.pstatic.net/ 만(600자 · SQL 과 같은 꼴) ·
+     고리 = 서버 u 가 https://blog.naver.com/ · https://m.blog.naver.com/ 로 시작할 때만, 주소는 번호로 다시 만듦(u 글자는 쓰지 않음) · 아니면 누를 수 없는 카드
+     글 · 주소는 모두 esc · 그림 실패 = img 를 떼어 종이색 칸만(글자 코드 속성 없이 듣개로 · 칸 72 그대로라 자리 안 흔들림) */
+  var BL_N = 8, BL_U = 'https://blog.naver.com/his-language/';
+  function blOk(x) {
+    var g, u;
+    if (!x || typeof x !== 'object' || typeof x.no !== 'string' || !/^[0-9]{6,20}$/.test(x.no) || typeof x.t !== 'string' || !/\S/.test(x.t)) return null;
+    g = typeof x.g === 'string' && x.g.length <= 600 && /^https:\/\/blogthumb\.pstatic\.net\/[^\s"'<>()\\]+$/.test(x.g) ? x.g : '';
+    u = typeof x.u === 'string' && /^https:\/\/(m\.)?blog\.naver\.com\//.test(x.u) ? BL_U + x.no : '';
+    return { no: x.no, t: x.t.slice(0, 120), s: typeof x.s === 'string' ? x.s.slice(0, 90) : '', g: g, u: u };
+  }
+  function blSet(b) {
+    var a = [], seen = {}, i, x;
+    for (i = 0; i < b.length && a.length < BL_N; i += 1) { x = blOk(b[i]); if (x && !seen['n' + x.no]) { seen['n' + x.no] = 1; a.push(x); } }
+    NW.bon = 1; NW.b = a;
+  }
+  /* feedMerge 가 부름(ok 답만 · 공지 칸과 따로) */
+  function blMerge(r) {
+    if (!Object.prototype.hasOwnProperty.call(r, 'b')) return;
+    if (!isArr(r.b)) { NW.bon = 0; NW.b = []; return; }
+    blSet(r.b);
+  }
+  /* 목록 지문 덧붙임(머리 단추가 생기고 없어지는 때) · 소식함 지문 덧붙임(글이 바뀌면 다시 그림) */
+  function blSig() { var o = [], i; for (i = 0; i < NW.b.length; i += 1) o.push(NW.b[i].no + ':' + NW.b[i].t.length + ':' + NW.b[i].s.length + ':' + NW.b[i].g.length + ':' + (NW.b[i].u ? 1 : 0)); return (nbOn() ? 1 : 0) + '/' + o.join(','); }
+  function blogHTML() {
+    var h, i, x, c;
+    if (!nbOn()) return '';
+    h = '<div class="bls"><h2 class="bl-h">학원 블로그</h2>';
+    for (i = 0; i < NW.b.length; i += 1) {
+      x = NW.b[i];
+      c = '<span class="bl-i">' + (x.g ? '<img src="' + esc(x.g) + '" alt="" width="72" height="72" referrerpolicy="no-referrer" loading="lazy" decoding="async">' : '') + '</span>' +
+        '<span class="bl-x"><span class="bl-t">' + esc(x.t) + '</span>' + (x.s ? '<span class="bl-s">' + esc(x.s) + '</span>' : '') +
+        (x.u ? '<span class="bl-g">네이버 블로그에서 보기 ›</span>' : '') + '</span>';
+      h += x.u ? '<a class="blc" href="' + esc(x.u) + '" target="_blank" rel="noopener noreferrer">' + c + '</a>' : '<div class="blc">' + c + '</div>';
+    }
+    return h + '</div>';
+  }
+  /* 그린 뒤: 그림이 안 뜨면 그 img 를 뗌(이미 실패한 것도) */
+  function blImgs() {
+    var a = app.querySelectorAll('.bl-i img'), i;
+    function drop(e) { var m = e.target || e.srcElement; if (m && m.parentNode) m.parentNode.removeChild(m); }
+    for (i = 0; i < a.length; i += 1) {
+      a[i].addEventListener('error', drop);
+      if (a[i].complete && !a[i].naturalWidth && a[i].getAttribute('src')) a[i].parentNode.removeChild(a[i]);
+    }
+  }
   /* 소식함 지문(열려 있는 동안 새 답이 오면 이것이 바뀔 때만 다시 그림) */
-  function nwScr() { var o = [], i; for (i = 0; i < NW.n.length; i += 1) o.push(NW.n[i].id + '@' + NW.n[i].up + '.' + (NW.rd['i' + NW.n[i].id] ? 1 : 0)); return NW.nid.join(',') + '|' + o.join(','); }
+  function nwScr() { var o = [], i; for (i = 0; i < NW.n.length; i += 1) o.push(NW.n[i].id + '@' + NW.n[i].up + '.' + (NW.rd['i' + NW.n[i].id] ? 1 : 0)); return NW.nid.join(',') + '|' + o.join(',') + '|' + blSig(); }   /* JN3: 블로그 묶음이 바뀌면 다시 그림 */
   function nwHead() { return '<div class="wrap"><div class="top"><button class="backb" type="button" data-act="list"><span class="ar" aria-hidden="true">‹</span>목록</button><span class="sp"></span></div><h1 class="jr-ttl">소식</h1>'; }
   /* 알림 · 주소로 들어왔는데 아직 받는 중(보관 없음) = 머리만 · 답이 오면 nwAfter 가 그림 */
   function nwWait() { hvSync(); if (S.view !== 'news') kpGo(0); S.view = 'news'; NW.wait = true; app.innerHTML = nwHead() + '</div>'; }
   function showNews() {
-    var first = S.view !== 'news' || NW.wait, a = NW.n, h = nwHead(), lim, i, x, c = 0;
+    var first = S.view !== 'news' || NW.wait, a = NW.n, h = nwHead(), lim, i, x, c = 0, bh;
     hvSync();
     if (S.view !== 'news') kpGo(0);
     S.view = 'news';
@@ -4605,7 +4667,8 @@ window.__lecStart = function () {
       for (i = 0; i < a.length && NW.vw; i += 1) { if (!NW.ids['i' + a[i].id] && a[i].k !== 'must' && nwNew(a[i], NW.seen0)) { NW.open['i' + a[i].id] = 1; NW.vw = 0; } }
     }
     NW.via = 0;
-    if (!a.length) h += '<p class="jr-msg">아직 도착한 소식이 없어요.</p>';
+    bh = blogHTML();   /* JN3 */
+    if (!a.length) { if (!bh) h += '<p class="jr-msg">아직 도착한 소식이 없어요.</p>'; }   /* JN3: 공지 0 · 블로그 0 일 때만 */
     else {
       lim = NW.more ? a.length : Math.min(5, a.length);   /* 처음 다섯 장 · 2판(검수 문제 2): 여섯째 뒤는 안 읽은 꼭 확인만 더 그림(가운데 글은 건너뜀 · «더 보기»는 그대로) */
       h += '<div class="nw">';
@@ -4613,7 +4676,8 @@ window.__lecStart = function () {
       if (c) h += '<button class="nwm" type="button" data-act="nwmore">지난 공지 더 보기</button>';
       h += '</div>';
     }
-    app.innerHTML = h + blogHTML() + '</div>';
+    app.innerHTML = h + bh + '</div>';
+    if (bh) blImgs();   /* JN3: 그림 실패 = 종이색 칸 */
     NW.scr = nwScr();
     NW.seen = L.now();
     nwSave(S.key);
@@ -4663,7 +4727,7 @@ window.__lecStart = function () {
   function nwAfter(k) {
     if (NW.miss && !NW.nre && nwOn()) { NW.nre = true; if (S.feed) S.feed.now = ''; feedStart(k, true); }
     if (S.view !== 'news') return false;
-    if (!nwOn()) { if (!(NW.wait && FD.fly === k)) goList(); return true; }
+    if (!nxOn()) { if (!(NW.wait && FD.fly === k)) goList(); return true; }   /* JN3: 블로그 글만 있어도 소식함 그대로 */
     if (NW.wait || nwScr() !== NW.scr) showNews();
     else { NW.via = 0; nwSeenSend(); }   /* 2판(검수 R7): 열어 봄이 실패했다가 받기가 다시 되면 그때 다시 보냄 · 새로 온 글 없음 = 알림 표시(via) 거둠 */
     return true;
@@ -10164,7 +10228,7 @@ window.__lecStart = function () {
     else if (act === 'jr') { var jx = jrLatest(); FD.top = 0; S.jr = jx ? { kind: jx.kind, dk: jx.kind === 'x' ? '' : jx.dk } : null; goHash('#j'); }   /* JN1 일지 한 장 · 한 줄 = 리포트 화면(그 일지) */
     else if (act === 'jrk') { jrGo(attr(el, 'data-k'), null); }   /* JN1 가름 */
     else if (act === 'jrd') { jrGo(S.jr ? S.jr.kind : 'd', attr(el, 'data-dk')); }   /* JN1 날 알약 */
-    else if (act === 'news') { if (nwOn()) goHash('#news'); }   /* JN2 머리 «소식» 단추 · 목록 위 «꼭 확인» 한 줄 */
+    else if (act === 'news') { if (nxOn()) goHash('#news'); }   /* JN3: 블로그 글만 있어도 */   /* JN2 머리 «소식» 단추 · 목록 위 «꼭 확인» 한 줄 */
     else if (act === 'nwx') { nwToggle(attr(el, 'data-nid')); }   /* JN2 공지 한 장 펼침 · 접음 */
     else if (act === 'nwmore') { NW.more = true; showNews(); }   /* JN2 지난 공지 더 보기 */
     else if (act === 'absmore') { jumpAbs(); }

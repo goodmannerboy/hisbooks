@@ -7157,7 +7157,68 @@
     }
     return { ok: true, n: n };
   }
-  IMPL.lec_feed_me = function (d, a) { return ntAdd(lec_feed_me(d, a), d, a); };
+  IMPL.lec_feed_me = function (d, a) { return blAdd(ntAdd(lec_feed_me(d, a), d, a), d, a); };
+
+  /* ======================================================= JN3 (12-08) 학원 블로그 카드(흉내)
+     답 꼴 = repo-jn3-sql 49f17cb class-setup.sql 의 lec__blog_feed · lec_feed_me 그대로:
+       한 장 받기(p_pick) · 열쇠 없음 = b 칸 없음 / 바깥 속 오류(jnErr) = b:null / 공지 꺼짐 · 공지 속 오류여도 블로그는 따로 채움
+       꺼짐 = b:null · 켜짐 0건 = [] · 있으면 [{no, t, s, g, u, at}] (최근순 · 8줄까지 · t 120자 · s 90자(넘치면 89자 + …) · g = https://blogthumb.pstatic.net/… 또는 '' ·
+       u = https://blog.naver.com/his-language/ + no · at = YYYY-MM-DDTHH:MI:SS.MSZ)
+     스위치: (없음) 꺼짐(b:null) · ?bl=1 네 장(그림 셋 · 그림 없음 하나 · 긴 제목 · 빈 요약) · ?bl=2 켜짐 0장 · ?bl=3 여덟 장 + 나쁜 줄 셋
+       (번호가 글자 · 번호 없음 · 제목 빔 / 좋은 줄 가운데 그림 http:// · 그림 다른 곳 · 제목에 <script> · 요약에 <img> · 이상한 u · m.blog u) ·
+       ?bl=4 b 칸 없음(이상한 답) · ?bl=5 한 장 · ?bl=6 여덟 장(모두 그림) / LecMock.bl(n) · LecMock.blRows([…]) · LecMock.blCalls()
+     그림 주소는 실제 네이버를 부르지 않게 없는 길(…/mock/…) — 시험은 그림 요청을 가로채 답함 · 글은 모두 지어낸 것 */
+  var BL = 0, BLROWS = null;
+  try { BL = +((/[?&]bl=([1-6])(&|$)/.exec(w.location.search) || [])[1]) || 0; } catch (e) { BL = 0; }
+  function blIso(ms) { return new Date(Math.floor(ms)).toISOString(); }
+  function blRow(no, t, s, g, ago, u) {
+    return { no: no, t: t, s: s, g: g === undefined ? 'https://blogthumb.pstatic.net/mock/' + no + '.jpg?type=s3' : g,
+      u: u === undefined ? 'https://blog.naver.com/his-language/' + no : u, at: blIso(nowMs() - (ago || 0)) };
+  }
+  function blSum(x) { return x.length > 90 ? x.slice(0, 89) + '…' : x; }
+  function blMake(m) {
+    var D = 86400000, o = [], i, tt = ['포항이동고 내신, 고1 영어 수행평가 비율과 시험 범위', '2027 수능 영어, 지금부터 준비할 세 가지', '히즈어학원 겨울방학 특강 안내',
+      '포항제철중 2학년 기말 영어 분석', '고2 모의고사 영어 빈칸 문항 다시 보기', '중학생 영어 단어, 매일 20개면 충분할까', '수행평가 영어 말하기 준비하는 법', '12월 학원 소식 모음'];
+    if (m === 1) {
+      o.push(blRow('224507551710', tt[0], blSum('이번 2학기 기말은 수행평가 비율이 높아져서 지필 범위와 함께 꼼꼼히 챙겨야 합니다. 범위와 준비 순서를 정리했어요. 끝까지 읽어 보세요.'), undefined, 3 * 3600000));
+      o.push(blRow('224506000001', '제목이 아주 긴 글 — 포항 고등학교 영어 내신 대비, 학교별로 어디가 다르고 무엇부터 준비하면 좋을지 한 번에 정리했습니다', '', undefined, D));
+      o.push(blRow('224505000002', tt[1], '수능 영어는 절대평가라도 1등급 비율이 해마다 달라요.', '', 2 * D));
+      o.push(blRow('224504000003', tt[2], '겨울방학 동안 학년별 특강을 엽니다. 시간표와 신청 방법을 알려 드려요.', undefined, 4 * D));
+      return o;
+    }
+    if (m === 2) return [];
+    if (m === 5) return [blRow('224507551710', tt[0], '이번 2학기 기말은 수행평가 비율이 높아졌어요.', undefined, 3 * 3600000)];
+    if (m === 6) { for (i = 0; i < 8; i += 1) o.push(blRow(String(224507551710 - i * 1000), tt[i], '요약 ' + (i + 1) + ' · 이 글에서 다루는 내용을 짧게 줄였어요.', undefined, i * D + 3600000)); return o; }
+    if (m === 3) {
+      o.push({ no: 'abc12345', t: '번호가 글자인 줄', s: '', g: '', u: 'https://blog.naver.com/his-language/abc12345', at: blIso(nowMs()) });
+      o.push({ t: '번호가 없는 줄', s: '', g: '', u: '', at: blIso(nowMs()) });
+      o.push(blRow('224509999999', '', '제목이 빈 줄', undefined, 0));
+      o.push(blRow('224508000001', '<script>window.__blx = 1;</script>제목에 태그 꼴 글자', '<img src=x onerror="window.__blx=2">요약에도 태그 꼴', undefined, 3600000));
+      o.push(blRow('224508000002', '그림이 http:// 인 글', '그림 자리는 종이색 칸', 'http://blogthumb.pstatic.net/mock/224508000002.jpg?type=s3', 2 * 3600000));
+      o.push(blRow('224508000003', '그림이 다른 곳인 글', '그림 자리는 종이색 칸', 'https://evil.example/x.jpg', 3 * 3600000));
+      o.push(blRow('224508000004', '주소가 이상한 글(누를 수 없음)', '이 카드는 누를 수 없어요', undefined, 4 * 3600000, 'javascript:alert(1)'));
+      o.push(blRow('224508000005', '모바일 주소로 온 글', '누르면 네이버 블로그로', undefined, 5 * 3600000, 'https://m.blog.naver.com/his-language/224508000005'));
+      o.push(blRow('224508000006', '분류 &lt;b&gt; 꼴 &amp; 3 < 5 글자', '«<올림포스 기본2>» 같은 꺾쇠 글은 그대로', undefined, 6 * 3600000));
+      o.push(blRow('224508000007', tt[3], '평범한 카드', undefined, D));
+      o.push(blRow('224508000008', tt[4], '평범한 카드', undefined, 2 * D));
+      return o;
+    }
+    return null;
+  }
+  /* 공지 칸 뒤에 블로그 칸(SQL: 제 begin … exception 안 · 공지 꺼짐 · 공지 속 오류와 상관없음) */
+  function blAdd(r, d, a) {
+    if (!r || r.ok !== true || a.p_pick) return r;
+    if (JNERR) return r;   /* 바깥 속 오류 빈 답 = b:null 그대로 */
+    if (!findKey(d, a.p_key)) return r;
+    if (BL === 4 && !BLROWS) { delete r.b; return r; }
+    r.b = BLROWS ? clone(BLROWS) : blMake(BL);
+    return r;
+  }
+  /* 스위치 바꿈(0 = 꺼짐 · 1~6 = 위 꼴) · BLROWS 는 비움 */
+  w.LecMock.bl = function (m) { if (m !== undefined) { BL = m | 0; BLROWS = null; } return BL; };
+  /* 줄을 직접 줌(null = 스위치로 되돌림) · 들어간 그대로 답에 실림 */
+  w.LecMock.blRows = function (rows) { BLROWS = rows === null ? null : clone(rows); return clone(BLROWS); };
+  w.LecMock.blMake = function (m) { return blMake(m); };
   IMPL.lec_feed_seen = lec_feed_seen;
   SIG.lec_feed_seen = { p_key: 'text', p_ids: 'uuidarr' };
   function ntFind(id) { var i; ntInit(); for (i = 0; i < NTL.length; i += 1) { if (NTL[i].id === id) return NTL[i]; } return null; }
