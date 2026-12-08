@@ -6852,6 +6852,7 @@
     return id === 'c-jx2' ? '토요 특강반' : '나빈반';
   }
   function jnFirst(nm) { var s = trimWs(nm); return s.length >= 3 ? s.slice(1) : s; }
+  function jnTitle(nm) { var c = nm ? nm.charCodeAt(nm.length - 1) - 0xAC00 : -1; return nm + (c >= 0 && c < 11172 && c % 28 ? '이의' : '의') + ' 성장일지'; }   /* 선생님 앱 studentTitle() 과 같은 꼴(받침이면 «하늘이의») · 12-09 */
   /* 일간 body(공용 §4-1 칸 이름 · 값은 가짜) · abs = 결석한 날(선생님 카드가 결석 학생을 그리는 꼴: 출결 «결석» · 시험 미실시 · 적립 0) */
   function jnBodyD(k, ds, cn, n, abs, two) {
     var nm = jnFirst(k.sname), i, dots = [], sc = [18, 9, 14, 27], tot = [20, 10, 20, 30], names = ['문법', '주요구문', '독해어휘', '히즈어휘'];
@@ -6869,7 +6870,7 @@
     }
     return {
       date: jnDot(ds), hasSessionN: true, sessionNum: String(40 - n), noSessionN: false, sessionLabel: (40 - n) + '회차',
-      className: cn, studentTitle: nm + '의 성장일지', sinceDate: '2026.03.02',
+      className: cn, studentTitle: jnTitle(nm), sinceDate: '2026.03.02',
       ck: abs ? { has: true, tl: false, in: '', out: '', hasOut: false, hasMsg: true, msg: '등원 기록이 없는 날이에요', msgFg: '#B23A2C' }
         : { has: true, tl: true, in: '17:5' + (n % 10), out: n === 0 ? '' : '20:0' + (n % 10), hasOut: n !== 0, hasMsg: false, msg: '', msgFg: '#6b6350' },
       attendance: abs ? '결석' : '출석', attTone: abs ? 'danger' : 'success',
@@ -6900,7 +6901,7 @@
     for (i = 0; i < 6; i += 1) dots.push({ cx: String(60 + i * 100), cy: String(ys[i]), pct: (90 - Math.round(ys[i] / 4)) + '%', label: (+p[1]) + '/' + (3 + i * 4), lx: ((60 + i * 100) / 6).toFixed(2), lt: (ys[i] / 1.85).toFixed(2) });
     for (i = 0; i < 12; i += 1) sess.push({ d: (+p[1]) + '/' + (2 + i * 2), val: i === 5 ? '결석' : String(70 + i * 2), tag: i === 3 ? '지각' : '', bg: i === 5 ? '#FBE9E3' : (i === 3 ? '#FBF0C9' : '#EEF6F1'), fg: i === 5 ? '#9A3F33' : '#1E5A3E', bd: i === 5 ? '#E9A192' : (i === 3 ? '#E9D28A' : '#CFE5D8'), vsz: i === 5 ? '12px' : '15px', tip: (+p[1]) + '월 ' + (2 + i * 2) + '일' });
     return {
-      monthLabel: p[0] + '년 ' + (+p[1]) + '월', totalSessions: 12, className: cn, sinceDate: '2026.03.02', studentTitle: nm + '의 성장일지',
+      monthLabel: p[0] + '년 ' + (+p[1]) + '월', totalSessions: 12, className: cn, sinceDate: '2026.03.02', studentTitle: jnTitle(nm),
       attMain: '11회', attDetail: '출석 10 · 지각 1 · 결석 1', hwRate: 92, overallAvg: 84, praise: '이달 과제 완료율 92%',
       mileageTotal: '128', mileageMonth: '+18', mileageMonthColor: 'var(--green-600)', mileagePct: 42,
       hasNextMilestone: true, nextMilestone: '골드까지 22점 남았습니다.', tier: { name: '실버', label: '실버', labelColor: '#6A6A72' },
@@ -6926,7 +6927,7 @@
   function jnBodyX(k, cn) {
     var nm = jnFirst(k.sname);
     return {
-      className: cn, examCount: 4, latestDate: jnDot(dayStr(-4)), sinceDate: '2026.03.02', studentTitle: nm + '의 성장일지',
+      className: cn, examCount: 4, latestDate: jnDot(dayStr(-4)), sinceDate: '2026.03.02', studentTitle: jnTitle(nm),
       hasTrendCats: true, trendCats: [{ color: '#8CC4A6', fg: '#1E5A3E', name: '모의고사', countLabel: '2회', trendPath: 'M60,120 L310,90' }, { color: '#E9C46A', fg: '#7A5410', name: '학교시험', countLabel: '2회', trendPath: 'M185,110 L560,70' }],
       hasTrendDelta: true, trendDeltas: [{ name: '모의고사', from: '72', to: '84', diff: '+12', bg: '#DDF0E5', fg: '#1E5A3E', bd: '#8CC4A6' }],
       gridY: [{ y: 20, gy: 11.11, label: '100' }, { y: 90, gy: 50, label: '50' }, { y: 160, gy: 88.89, label: '0' }],

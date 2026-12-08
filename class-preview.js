@@ -5,7 +5,7 @@
    - 안쪽(class.html?preview=<id>&in=1): 학생 화면 코드 그대로 · 자료만 바깥이 읽어 둔 강의로 바꿈(읽기만).
      기록 0: 서버에 쓰지 않음(진도 · 질문 · 동의 · 알림) · 학생 localStorage 키는 건드리지 않음(메모리에만).
      학생 홈 시험 카드(D1 · 11-19)도 바깥이 읽어 둔 반 학생 · 학교 시험 일정 · 범위 줄로 만듦(rngOf · 못 읽으면 카드만 없음).
-     첫 화면 성장일지 카드 · 리포트(12-08)는 예시 일지(pjRows · 지어낸 값 · «예시 학생») — 선생님도 일지 표를 못 읽어서.
+     첫 화면 성장일지 카드 · 리포트(12-08)는 예시 일지(pjRows · 지어낸 값 · 이름 «자민») — 선생님도 일지 표를 못 읽어서.
    연습 화면(&demo=1)은 LecMock 자료로 같은 흐름. 학생용 «기록 없이 보기» 길은 없음(동의 판은 선생님 세션의 미리 보기에서만 건너뜀).
    세트 미리 보기(11-23 · §8-249): preview=set-<번호> = 관리 화면 세트 시트 «학생 화면으로 보기»(저장 전 초안 그대로 · 아래 «세트 미리 보기» 절). */
 (function (w) {
@@ -930,9 +930,9 @@
 
   /* ================================================================ 미리 보기 성장일지(12-08 · 원장님 «선생님 앱에서 학생 화면 미리 보기하면 안 나오는데»)
      미리 보기는 학생 한 명이 아니고, 선생님 세션도 lec_journal 을 읽지 못함(표는 아무도 못 읽음 · SQL 그대로) →
-     예시 일지(일간 3 · 월간 1 · 성적 1)로 학생 화면과 같은 첫 화면 카드 · 리포트를 보여 줌 · 값은 모두 지어낸 것 · 이름 «예시 학생» ·
+     예시 일지(일간 3 · 월간 1 · 성적 1)로 학생 화면과 같은 첫 화면 카드 · 리포트를 보여 줌 · 값은 모두 지어낸 것 · 이름 «자민»(머리 «자민이의 성장일지» · 12-09 원장님) ·
      반 = 미리 보는 강의의 첫 반 · 서버 · 기기 저장 0 · 세트 미리 보기에는 없음 · 칸 이름은 선생님 앱 일지 body(공용 §4-1) 그대로 */
-  var PJ_KD = ['일', '월', '화', '수', '목', '금', '토'], PJ_NM = '예시 학생', PJ_SIGN = '— from 담당 선생님';
+  var PJ_KD = ['일', '월', '화', '수', '목', '금', '토'], PJ_NM = '자민', PJ_TT = '자민이의 성장일지', PJ_SIGN = '— from 담당 선생님';
   function pjLab(ds) { var p = ds.split('-'), t = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); return (+p[1]) + '.' + (+p[2]) + '(' + PJ_KD[t.getUTCDay()] + ')'; }
   function pjDot(ds) { return ds.replace(/-/g, '.'); }
   function pjMd(ds) { var p = ds.split('-'); return (+p[1]) + '/' + (+p[2]); }
@@ -947,7 +947,7 @@
     for (i = 4; i >= 0; i -= 1) dots.push({ lb: pjMd(L.addDays(ds, -i * 2)), a: i === 3 ? '지각' : '출석', td: i === 0 });
     return {
       date: pjDot(ds), hasSessionN: true, sessionNum: String(24 - n), noSessionN: false, sessionLabel: (24 - n) + '회차',
-      className: cn, studentTitle: PJ_NM + '의 성장일지', sinceDate: ds.slice(0, 4) + '.03.02',
+      className: cn, studentTitle: PJ_TT, sinceDate: ds.slice(0, 4) + '.03.02',
       ck: { has: true, tl: true, in: '17:5' + (2 + n), out: '19:5' + (6 + n), hasOut: true, hasMsg: false, msg: '', msgFg: '#6b6350' },
       attendance: '출석', attTone: 'success', homework: '완료', hwTone: 'success',
       hasHwCheckList: true,
@@ -975,7 +975,7 @@
     for (i = 0; i < 6; i += 1) dots.push({ cx: String(60 + i * 100), cy: String(ys[i]), pct: (90 - Math.round(ys[i] / 4)) + '%', label: mo + '/' + (3 + i * 4), lx: ((60 + i * 100) / 6).toFixed(2), lt: (ys[i] / 1.85).toFixed(2) });
     for (i = 0; i < 12; i += 1) sess.push({ d: mo + '/' + (2 + i * 2), val: String(70 + i * 2), tag: i === 3 ? '지각' : '', bg: i === 3 ? '#FBF0C9' : '#EEF6F1', fg: '#1E5A3E', bd: i === 3 ? '#E9D28A' : '#CFE5D8', vsz: '15px', tip: mo + '월 ' + (2 + i * 2) + '일' });
     return {
-      monthLabel: p[0] + '년 ' + mo + '월', totalSessions: 12, className: cn, sinceDate: p[0] + '.03.02', studentTitle: PJ_NM + '의 성장일지',
+      monthLabel: p[0] + '년 ' + mo + '월', totalSessions: 12, className: cn, sinceDate: p[0] + '.03.02', studentTitle: PJ_TT,
       attMain: '12회', attDetail: '출석 11 · 지각 1 · 결석 0', hwRate: 92, overallAvg: 84, praise: '이달 과제 완료율 92%',
       mileageTotal: '128', mileageMonth: '+18', mileageMonthColor: 'var(--green-600)', mileagePct: 42,
       hasNextMilestone: true, nextMilestone: '골드까지 22점 남았습니다.', tier: { name: '실버', label: '실버', labelColor: '#6A6A72' },
@@ -1001,7 +1001,7 @@
   function pjBodyX(L, t, cn) {
     var d4 = L.addDays(t, -5), d3 = L.addDays(t, -40), d2 = L.addDays(t, -47), d1 = L.addDays(t, -88);
     return {
-      className: cn, examCount: 4, latestDate: pjDot(d4), sinceDate: t.slice(0, 4) + '.03.02', studentTitle: PJ_NM + '의 성장일지',
+      className: cn, examCount: 4, latestDate: pjDot(d4), sinceDate: t.slice(0, 4) + '.03.02', studentTitle: PJ_TT,
       hasTrendCats: true, trendCats: [{ color: '#8CC4A6', fg: '#1E5A3E', name: '모의고사', countLabel: '2회', trendPath: 'M60,120 L310,90' }, { color: '#E9C46A', fg: '#7A5410', name: '학교시험', countLabel: '2회', trendPath: 'M185,110 L560,70' }],
       hasTrendDelta: true, trendDeltas: [{ name: '모의고사', from: '72', to: '84', diff: '+12', bg: '#DDF0E5', fg: '#1E5A3E', bd: '#8CC4A6' }],
       gridY: [{ y: 20, gy: 11.11, label: '100' }, { y: 90, gy: 50, label: '50' }, { y: 160, gy: 88.89, label: '0' }],

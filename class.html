@@ -2079,17 +2079,17 @@ html.hv.stg .toc button.cur:focus-visible::before{outline:2px solid var(--focus)
   .nts-b::before{content:"\00A0\00B7\00A0";color:var(--ink2)}
 }
 /* JN5(12-08 · 원장님 «성장일지도 영상처럼 썸네일 형태로» · «썸네일 한 장으로») 두 반 같은 자리(띠 · 첫날 인사 아래 · «오늘» 상자 위) · 같은 부품 .jrc 하나
-   새(안 읽음) = 흰 카드 · 금 1px · 왼쪽 실제 리포트를 줄인 썸네일(보이는 폭 92 · 위에서부터 자름) · 오른쪽 «새 성장일지» · 한마디 3줄 · 다음 수업 과제
+   새(안 읽음) = 흰 카드 · 금 1px · 왼쪽 실제 리포트를 줄인 썸네일(보이는 폭 92 · 위에서부터 자름) · 오른쪽 «● 자민이의 성장일지 · 날짜»(12-09 · 옛 «새 성장일지») · 한마디 3줄 · 다음 수업 과제
    읽은 뒤(.rd) = 종이색 · 옅은 선 · 썸네일 44×56 · 두 줄 · 움직임 없음 · 썸네일 = 꾸밈(aria-hidden · inert · 누름 안 받음) */
 .jrc{display:flex;align-items:stretch;gap:14px;width:100%;margin:16px 0;padding:14px;background:#fff;border:1px solid #C9A227;border-radius:16px;color:var(--ink);text-align:left;font-size:15px;line-height:22px}
 .jrc-tb{position:relative;display:block;flex:none;width:92px;min-height:124px;overflow:hidden;border:1px solid #EAE2CF;border-radius:6px;background:#F3ECD7;pointer-events:none}
 .jrc-tb>.jr-card{position:absolute;left:0;top:0;margin:0;transform:scale(.1324);transform-origin:0 0}
 .jrc-x{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
-.jrc-h{display:flex;align-items:center;gap:6px;min-width:0;font-size:13px;line-height:18px;white-space:nowrap}
+.jrc-h{display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;gap:0 6px;height:18px;min-width:0;overflow:hidden;font-size:13px;line-height:18px;white-space:nowrap}   /* 12-09: 한 줄 높이 고정 · 반 이름(.jrc-c)은 통째로 들어갈 때만 보임(안 들어가면 둘째 줄로 넘어가 가려짐 = «· 고…» 조각 0) */
 .jrc-o{flex:none;width:6px;height:6px;border-radius:50%;background:#0C4631}
-.jrc-n{flex:none;font-weight:700;color:#0C4631}
-.jrc-d{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--ink2)}
-.jrc-c{font-weight:500;color:var(--ink2)}
+.jrc-n{flex:none;max-width:calc(100% - 80px);overflow:hidden;text-overflow:ellipsis;font-weight:700;color:#0C4631}   /* 12-09 «자민이의 성장일지» · 날짜 몫 80 을 남기고 아주 긴 이름만 말줄임 */
+.jrc-d{flex:none;font-weight:500;color:var(--ink2)}
+.jrc-c{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--ink2)}
 .jrc-m{display:-webkit-box;margin:4px 0 0;font-size:15px;line-height:22px;font-weight:500;color:var(--ink);-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .jrc-f{display:block;margin-top:auto;padding-top:8px}
 .jrc-f::before{content:"";display:block;height:1px;margin:0 0 8px;background:var(--line)}
@@ -2105,7 +2105,7 @@ html.hv.stg .toc button.cur:focus-visible::before{outline:2px solid var(--focus)
 .jrc-t{display:block;font-size:13px;line-height:18px;font-weight:600;color:#0C4631;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jrc-s{display:block;margin:2px 0 0;font-size:13px;line-height:18px;font-weight:400;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jrc-a{flex:none;margin-left:auto;padding-left:4px;font-size:20px;line-height:1;color:var(--ink2)}
-@media (max-width:359px){.jrc{gap:12px}.jrc-tb{width:76px}.jrc-tb>.jr-card{transform:scale(.1088)}.jrc-c{display:none}}   /* 320 = 썸네일만 조금 줄임(글 칸 넘침 0) · 반 이름은 뺌(검수 B: «고…»로 잘리던 것) */
+@media (max-width:359px){.jrc{gap:12px}.jrc-tb{width:76px}.jrc-tb>.jr-card{transform:scale(.1088)}.jrc-c{display:none}.jrc-o{display:none}.jrc-w{display:none}.jrc-n{max-width:calc(100% - 64px)}}   /* 320 = 썸네일만 조금 줄임(글 칸 넘침 0) · 반 이름은 뺌(검수 B: «고…»로 잘리던 것) · 12-09 이름 머리: 점 · 요일도 빼서 «자민이의 성장일지 · 12.9» 가 다 보임 */
 @media (min-width:1200px){.jrc{max-width:680px}}   /* PC = 다른 글 칸처럼 680 으로 묶음(왼쪽 = «오늘» 큰 그림 칸과 같은 선) */
 .jr-ttl{margin:4px 0 0;font-size:22px;line-height:30px;font-weight:700;color:#0C4631}
 .jr-seg{display:flex;gap:6px;margin:12px 0 0}
@@ -3842,7 +3842,21 @@ window.__lecStart = function () {
     if (x.kind === 'x') return '성적';
     return L.fmtDay(x.dk);
   }
-  function jrHead(x) { return '성장일지 · ' + jrWhen(x); }
+  function jrTitle(x) {   /* 12-09 원장님 «히즈북스 앱처럼 자민이의 성장일지»: 카드 머리 = 리포트 제목 그대로(선생님 앱 body.studentTitle) · 없으면 선생님 앱 studentTitle() 과 같은 꼴(성 빼고 · 받침이면 «이의») */
+    var t = x && x.body && typeof x.body.studentTitle === 'string' ? x.body.studentTitle.replace(/^\s+|\s+$/g, '') : '', n, c;
+    if (!t) {
+      n = typeof S.name === 'string' ? S.name.replace(/\s+/g, '') : '';
+      if (n.length >= 2) n = n.slice(1);
+      c = n ? n.charCodeAt(n.length - 1) - 0xAC00 : -1;
+      t = n ? n + (c >= 0 && c < 11172 && c % 28 ? '이의' : '의') + ' 성장일지' : '성장일지';
+    }
+    return t.slice(0, 40);
+  }
+  function jrWhenH(x) {   /* 새 카드 머리의 날짜 · 요일 «(수)»는 .jrc-w(좁은 폰 ≤359 에서만 숨김 · 이름이 잘리지 않게) */
+    var w = jrWhen(x), k = x.kind === 'd' ? w.indexOf('(') : -1;
+    return k > 0 ? esc(w.slice(0, k)) + '<span class="jrc-w">' + esc(w.slice(k)) + '</span>' : esc(w);
+  }
+  function jrHead(x) { return jrTitle(x) + ' · ' + jrWhen(x); }
   function jrCmt(b) { var s = b && typeof b.comment === 'string' ? b.comment.replace(/^\s+|\s+$/g, '') : ''; return s === '—' || s === '-' ? '' : s; }
   function jrPrep(b) {
     var a = b && isArr(b.prepLines) ? b.prepLines : [], o = [], i, t;
@@ -4495,7 +4509,7 @@ window.__lecStart = function () {
     return '<div class="nts" role="note"><span class="nts-p">' + esc(p) + '</span><span class="nts-x"><span class="nts-t">' + esc(t) + '</span><span class="nts-b">' + esc(b) + '</span></span></div>';
   }
   /* JN5(12-08 · 원장님 «성장일지도 영상처럼 썸네일 형태로 같이 주고 누르면 크게» · «썸네일 한 장으로») 두 반 같은 자리 · 같은 부품 = 가장 최근 일지 한 장
-     새(안 읽음) = 흰 카드 · 왼쪽 실제 리포트(class-jr.js 같은 함수)를 줄인 썸네일 · 오른쪽 «새 성장일지» · 한마디 3줄 · 다음 수업 과제 / 읽은 뒤 = 종이색 낮은 한 줄
+     새(안 읽음) = 흰 카드 · 왼쪽 실제 리포트(class-jr.js 같은 함수)를 줄인 썸네일 · 오른쪽 리포트 제목 «자민이의 성장일지 · 날짜»(12-09 jrTitle · 옛 «새 성장일지») · 한마디 3줄 · 다음 수업 과제 / 읽은 뒤 = 종이색 낮은 한 줄
      숫자 · 등급 · 출결 낱말은 글로 꺼내 쓰지 않음(썸네일 속 그림은 작아서 읽히지 않음) · 누르면 지금 그대로 리포트(data-act="jr" · JN4 폭 맞춤)
      썸네일 = 꾸밈(aria-hidden · inert · 누름 안 받음 · 안에 id · 단추 · 링크 없음) · class-jr.js 가 아직이면 같은 크기 빈 종이색 칸 → 오면 그 칸만 채움(카드 높이 그대로)
      같은 일지 · 같은 up 이면 썸네일 글을 다시 만들지 않음(JRT) */
@@ -4538,7 +4552,7 @@ window.__lecStart = function () {
     if (!x) return '';
     b = x.body; cm = jrCmt(b); pl = x.kind === 'd' ? jrPrep(b) : []; nx = x.kind === 'd' ? jrNext(b) : '';
     lb = nx ? '다음 수업 ' + nx + '까지' : '다음 수업 과제';
-    cn = jrMany() && x.cn ? '<span class="jrc-c"> · ' + esc(x.cn) + '</span>' : '';   /* 날짜 뒤에 붙임 = 좁은 폭에서는 반 이름 끝부터 말줄임(날짜는 남음) */
+    cn = jrMany() && x.cn ? '<span class="jrc-c">· ' + esc(x.cn) + '</span>' : '';   /* 날짜 뒤 따로 한 칸 = 통째로 들어갈 때만 보임(.jrc-h 한 줄 높이 · 이름 · 날짜는 늘 남음) */
     rd = !jrIsNew(x);
     h = '<button class="jrc' + (rd ? ' rd' : '') + '" type="button" data-act="jr" data-top="jr">' + jrTbHTML(x) + '<span class="jrc-x">';
     if (rd) {
@@ -4547,7 +4561,7 @@ window.__lecStart = function () {
       return h;
     }
     cm = cm || (x.kind === 'd' ? jrLes1(b) : '');   /* 12-08 운영: 성적 리포트(x)는 한마디가 비어 «리포트 보기»가 두 번 나왔음 → 글이 없으면 이 칸을 빼고 아래 «리포트 보기 ›» 하나만 */
-    h += '<span class="jrc-h"><i class="jrc-o" aria-hidden="true"></i><span class="jrc-n">새 성장일지</span><span class="jrc-d">· ' + esc(jrWhen(x)) + cn + '</span></span>' +
+    h += '<span class="jrc-h"><span class="sr">새 </span><i class="jrc-o" aria-hidden="true"></i><span class="jrc-n">' + esc(jrTitle(x)) + '</span><span class="jrc-d">· ' + jrWhenH(x) + '</span>' + cn + '</span>' +
       (cm ? '<span class="jrc-m">' + esc(cm) + '</span>' : '');
     if (pl.length) h += '<span class="jrc-f"><span class="jrc-l">' + esc(lb) + '</span><span class="jrc-p"><span class="jrc-pt">' + esc(pl[0]) + '</span>' + (pl.length > 1 ? '<span class="jrc-pm"> 외 ' + (pl.length - 1) + '개</span>' : '') + '</span></span>';
     else h += '<span class="jrc-go">리포트 보기 ›</span>';

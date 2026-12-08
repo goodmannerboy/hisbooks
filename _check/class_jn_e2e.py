@@ -119,8 +119,8 @@ def main():
                 ok('영상 없음 360 · 요약 한 장 1 · 띠 · 한 줄 0', pr['jrc'] == 1 and pr['nts'] == 0 and pr['jrl'] == 0, pr)
                 t0 = jt[0] if jt else ''
                 # JN5(§8-263): 카드 = 썸네일 + «새 성장일지 · 12.6(일)» · 반 · 한마디 · «다음 수업 …까지» 과제 첫 줄 «외 2개»(옛 «선생님 한마디» · «외 1개» · «리포트 보기» 꼴은 없어짐)
-                ok('요약 = 최근 일간 «새 성장일지 · 12.6(일)» · 반 · 한마디 · 다음 수업 과제 «외 2개»',
-                   all(s in t0 for s in ('새 성장일지', '12.6(일)', '중1 C반', '다음 수업', '외 2개')), t0.replace('\n', ' / ')[:160])
+                ok('요약 = 최근 일간 «○○이의 성장일지 · 12.6(일)»(12-09 이름 머리) · 반 · 한마디 · 다음 수업 과제 «외 2개»',
+                   all(s in t0 for s in ('의 성장일지', '12.6(일)', '중1 C반', '다음 수업', '외 2개')) and '새 성장일지' not in t0, t0.replace('\n', ' / ')[:160])
                 cl = pg.evaluate("(() => { const e = document.querySelector('.jrc-m'); if (!e) return null; const c = getComputedStyle(e); return [c.webkitLineClamp, e.getBoundingClientRect().height, parseFloat(c.lineHeight)]; })()")
                 ok('한마디 세 줄로 자름', cl and str(cl[0]) == '3' and cl[1] <= cl[2] * 3 + 1, cl)   # JN5: 두 줄 → 세 줄(원장님 결론안 «최대 3줄»)
                 k = calls(pg)
