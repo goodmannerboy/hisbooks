@@ -2074,14 +2074,14 @@ html.hv.stg .toc button.cur:focus-visible::before{outline:2px solid var(--focus)
 @media (min-width:720px){.jr-vs,.jr-ttl,.jr-seg,.jr-days{max-width:680px;margin-left:auto;margin-right:auto}.jr-days{padding:0 0 2px}}
 /* JN4(12-08 · 원장님 «그대로 2단으로 보이도록 하는게 어때» · «네, 바꿔 줘») 폰 = 카드 680 두 단 그대로 그려 폭에 맞춰 통째로 줄임(.jr-fit.on · 배율 · 높이는 jrFit 이 씀)
    글 칸 680 이상 = 아무 표시 없음(PC 픽셀 그대로) · 줄었을 때만 누르면 실제 크기(.pwjz = 이름 판과 같은 pwa 판 · 기록 «#jz» 하나) */
-.jr-fit.on{margin:0 -8px;cursor:zoom-in;-webkit-tap-highlight-color:transparent;border-radius:14px}
+.jr-fit.on{margin:0 -8px;cursor:zoom-in;-webkit-tap-highlight-color:transparent;border-radius:14px;touch-action:manipulation}
 .jr-fit.on>.jr-card{transform-origin:0 0}
 .jr-fit.on:focus{outline:none}
 .jr-fit.on:focus-visible{outline:2px solid #0C4631;outline-offset:3px}
 .jr-zh{margin:10px 0 0;font-size:13px;line-height:18px;font-weight:600;color:var(--ink2);text-align:center}
 .pwa.pwjz{padding:0;align-items:stretch;justify-content:stretch}
 .pwjz .pwbg{background:var(--bg);opacity:1}
-.pwa.pwjz .pwc.jzs{position:absolute;left:0;top:0;right:0;bottom:0;width:auto;max-width:none;max-height:none;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.pwa.pwjz .pwc.jzs{position:absolute;left:0;top:0;right:0;bottom:0;width:auto;max-width:none;max-height:none;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:manipulation}
 .jzi{box-sizing:border-box;width:max-content;min-width:100%;padding:calc(64px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));cursor:zoom-out;-webkit-tap-highlight-color:transparent}
 .jzi>.jr-card{margin:0}
 .jzx{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:1;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--edge);border-radius:22px;background:#F7F2E4;color:#0C4631;box-shadow:0 2px 10px rgba(0,31,21,.12)}
@@ -2560,6 +2560,7 @@ window.__lecStart = function () {
   function pwaClose(back, keep) {
     if (!pwa.el) return;
     var hm = pwa.hm, jz = pwa.kind === 'jz', h0;
+    if (jz) JZ.t1 = jzNow();   /* 검수 A1: 닫은 바로 뒤 누름은 밑 화면에 닿지 않게(누름 들머리에서 삼킴) */
     pwa.hm = false;
     if (pwa.kind === 'me' && back && meOut(pwa.el)) { /* 이름 시트 = 160ms 에 사라진 뒤 스스로 치움 */ }
     else if (jz && jzOut(pwa.el, pwa.from)) { /* JN4 크게 보기 = 줄인 카드 자리로 줄어든 뒤 스스로 치움 */ }
@@ -2922,6 +2923,7 @@ window.__lecStart = function () {
       VIA = null;   /* X4: 여러 강의 · 끝난 강의 · 없는 강의 = 목록(연 강의 없음) */
       S.nIds = ids.length ? ids : null;
       if (onSetHash() && !PV) { teardown(); history.back(); return; }   /* F2: 세트 기록 = 뒤로 한 번(hashchange → 목록에서 칠함 · 같은 목록 기록이 둘로 늘지 않게) */
+      if (pwa.el && pwa.kind === 'jz') pwaClose(false, true);   /* 검수 A2: 크게 본 채 목록으로 가는 알림 = 덮개를 먼저 치움(기록은 아래 clearHash 가 바꿔치기) */
       if (String(location.hash || '').replace(/^#/, '')) clearHash();
       route();
     }
@@ -4441,7 +4443,8 @@ window.__lecStart = function () {
      다시 맞춤 = 그릴 때 · 카드 높이가 바뀔 때(ResizeObserver · 없으면 글꼴 준비) · 창 폭이 바뀔 때(돌림 포함) · 글 칸 680 이상 = 아무것도 안 붙음(PC 픽셀 그대로)
      줄었을 때만: 상자 = 누름 단추(역할 · 이름 · Enter/Space) + 아래 안내 한 줄 · 누르면 pwa 판 'jz'(실제 크기 · 손가락으로 옆 · 아래 · 누른 자리가 손가락 밑에 그대로)
      닫기 = 다시 누름 · × · Esc · 기기 «뒤로»(«#jz» 기록 하나 = 이름 판 «#me» 와 같은 꼴) · 움직임 줄임 = 커지고 작아지는 움직임 없음 */
-  var JZ = { w: 680, b: 8, ro: null };
+  var JZ = { w: 680, b: 8, ro: null, t0: 0, t1: 0 };   /* t0 연 때 · t1 닫은 때(검수 A1: 두 번 톡톡 막이) */
+  function jzNow() { return window.performance && performance.now ? performance.now() : Date.now(); }
   function jrFit(re) {
     var a, i, f, c, w, s, any = false, z;
     if (S.view !== 'jr') return;
@@ -4488,6 +4491,7 @@ window.__lecStart = function () {
     px = Math.min(Math.max(px, r.left), r.right);
     py = Math.min(Math.max(py, r.top), r.bottom);
     pwaOpen(f, 'jz');
+    JZ.t0 = jzNow();
     d = pwa.el; sc = $('pwaCard'); box = d ? d.querySelector('.jzi') : null;
     if (!box || !sc) return;
     cl = c.cloneNode(true);   /* 카드 글은 이미 class-jr.js 가 흰 목록으로 만든 것 · 다시 파싱하지 않고 노드째 */
@@ -10309,6 +10313,7 @@ window.__lecStart = function () {
 
   /* ------------------------------------------------------------ 누르기 */
   document.addEventListener('click', function (e) {
+    if (JZ.t1 && jzNow() - JZ.t1 < 400) { e.preventDefault(); return; }   /* 검수 A1: 크게 보기를 닫은 바로 뒤(두 번 톡톡의 둘째)는 버림 */
     var el = findAct(e.target);
     if (!el) return;
     var act = el.getAttribute('data-act');
@@ -10348,7 +10353,7 @@ window.__lecStart = function () {
     else if (act === 'jrk') { jrGo(attr(el, 'data-k'), null); }   /* JN1 가름 */
     else if (act === 'jrd') { jrGo(S.jr ? S.jr.kind : 'd', attr(el, 'data-dk')); }   /* JN1 날 알약 */
     else if (act === 'jrz') { jzOpen(el, e); }   /* JN4 줄인 리포트 = 실제 크기로 */
-    else if (act === 'jzoff') { pwaClose(true); }   /* JN4 크게 본 리포트를 다시 누름 = 폭 맞춤으로 */
+    else if (act === 'jzoff') { if (jzNow() - JZ.t0 >= 400) pwaClose(true); }   /* 검수 A1: 연 바로 뒤 누름(두 번 톡톡)은 닫지 않음 */   /* JN4 크게 본 리포트를 다시 누름 = 폭 맞춤으로 */
     else if (act === 'news') { if (nxOn()) goHash('#news'); }   /* JN3: 블로그 글만 있어도 */   /* JN2 머리 «소식» 단추 · 목록 위 «꼭 확인» 한 줄 */
     else if (act === 'nwx') { nwToggle(attr(el, 'data-nid')); }   /* JN2 공지 한 장 펼침 · 접음 */
     else if (act === 'nwmore') { NW.more = true; showNews(); }   /* JN2 지난 공지 더 보기 */
