@@ -4637,14 +4637,13 @@ window.__lecStart = function () {
     }
     return h + '</div>';
   }
-  /* 그린 뒤: 그림이 안 뜨면 그 img 를 뗌(이미 실패한 것도) */
+  /* 그린 뒤: 그림이 안 뜨면 그 img 를 뗌
+     부르는 곳은 showNews 하나 · 화면 글을 넣은 바로 다음 같은 차례에서 듣개를 닮 · 그림 error 는 늘 나중 차례로 오므로 놓치지 않음
+     («다 받았는데 폭 0» 으로 미리 떼지 않음 — 아직 안 받은 늦게 읽기 그림을 «다 받음» 으로 답하는 브라우저에서 다 떼임) */
   function blImgs() {
     var a = app.querySelectorAll('.bl-i img'), i;
     function drop(e) { var m = e.target || e.srcElement; if (m && m.parentNode) m.parentNode.removeChild(m); }
-    for (i = 0; i < a.length; i += 1) {
-      a[i].addEventListener('error', drop);
-      if (a[i].complete && !a[i].naturalWidth && a[i].getAttribute('src')) a[i].parentNode.removeChild(a[i]);
-    }
+    for (i = 0; i < a.length; i += 1) a[i].addEventListener('error', drop);
   }
   /* 소식함 지문(열려 있는 동안 새 답이 오면 이것이 바뀔 때만 다시 그림) */
   function nwScr() { var o = [], i; for (i = 0; i < NW.n.length; i += 1) o.push(NW.n[i].id + '@' + NW.n[i].up + '.' + (NW.rd['i' + NW.n[i].id] ? 1 : 0)); return NW.nid.join(',') + '|' + o.join(',') + '|' + blSig(); }   /* JN3: 블로그 묶음이 바뀌면 다시 그림 */
