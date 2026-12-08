@@ -2042,7 +2042,7 @@ html.hv.stg .toc button.cur:focus-visible::before{outline:2px solid var(--focus)
    새(안 읽음) = 흰 카드 · 금 1px · 왼쪽 실제 리포트를 줄인 썸네일(보이는 폭 92 · 위에서부터 자름) · 오른쪽 «새 성장일지» · 한마디 3줄 · 다음 수업 과제
    읽은 뒤(.rd) = 종이색 · 옅은 선 · 썸네일 44×56 · 두 줄 · 움직임 없음 · 썸네일 = 꾸밈(aria-hidden · inert · 누름 안 받음) */
 .jrc{display:flex;align-items:stretch;gap:14px;width:100%;margin:16px 0;padding:14px;background:#fff;border:1px solid #C9A227;border-radius:16px;color:var(--ink);text-align:left;font-size:15px;line-height:22px}
-.jrc-tb{position:relative;display:block;flex:none;width:92px;min-height:124px;overflow:hidden;border:1px solid #EAE2CF;border-radius:6px;background:#FAF6EC;pointer-events:none}
+.jrc-tb{position:relative;display:block;flex:none;width:92px;min-height:124px;overflow:hidden;border:1px solid #EAE2CF;border-radius:6px;background:#F3ECD7;pointer-events:none}
 .jrc-tb>.jr-card{position:absolute;left:0;top:0;margin:0;transform:scale(.1324);transform-origin:0 0}
 .jrc-x{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
 .jrc-h{display:flex;align-items:center;gap:6px;min-width:0;font-size:13px;line-height:18px;white-space:nowrap}
@@ -2065,7 +2065,7 @@ html.hv.stg .toc button.cur:focus-visible::before{outline:2px solid var(--focus)
 .jrc-t{display:block;font-size:13px;line-height:18px;font-weight:600;color:#0C4631;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jrc-s{display:block;margin:2px 0 0;font-size:13px;line-height:18px;font-weight:400;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jrc-a{flex:none;margin-left:auto;padding-left:4px;font-size:20px;line-height:1;color:var(--ink2)}
-@media (max-width:359px){.jrc{gap:12px}.jrc-tb{width:76px}.jrc-tb>.jr-card{transform:scale(.1088)}}   /* 320 = 썸네일만 조금 줄임(글 칸 넘침 0) */
+@media (max-width:359px){.jrc{gap:12px}.jrc-tb{width:76px}.jrc-tb>.jr-card{transform:scale(.1088)}.jrc-c{display:none}}   /* 320 = 썸네일만 조금 줄임(글 칸 넘침 0) · 반 이름은 뺌(검수 B: «고…»로 잘리던 것) */
 @media (min-width:1200px){.jrc{max-width:680px}}   /* PC = 다른 글 칸처럼 680 으로 묶음(왼쪽 = «오늘» 큰 그림 칸과 같은 선) */
 .jr-ttl{margin:4px 0 0;font-size:22px;line-height:30px;font-weight:700;color:#0C4631}
 .jr-seg{display:flex;gap:6px;margin:12px 0 0}
@@ -3540,7 +3540,7 @@ window.__lecStart = function () {
     nwLoad(k);   /* JN2: 공지 보관(lec-news0 · 따로 둠) */
     return o.f;
   }
-  function feedDrop() { S.feed = null; S.jr = null; FD.k = ''; FD.at = 0; FD.fly = ''; FD.dirty = false; FD.ask = false; FD.pk = {}; FD.pw = ''; FD.bad = {}; FD.top = 0; L.lsDel(FEED0); nwDrop(); JRN.k = null; JRN.s = ''; L.lsDel(JRSEEN0); }   /* JN2: 공지 보관 · 메모리도 · JN5: 일지 «읽음» 보관도 */
+  function feedDrop() { S.feed = null; S.jr = null; FD.k = ''; FD.at = 0; FD.fly = ''; FD.dirty = false; FD.ask = false; FD.pk = {}; FD.pw = ''; FD.bad = {}; FD.top = 0; L.lsDel(FEED0); nwDrop(); JRN.k = null; JRN.s = ''; L.lsDel(JRSEEN0); JRT.s = ''; JRT.h = ''; }   /* JN2: 공지 보관 · 메모리도 · JN5: 일지 «읽음» 보관도 · 썸네일 재사용(JRT)도(검수 A: 나가기 뒤 같은 반 다른 학생에게 앞 학생 썸네일이 남던 것) */
   /* JN5: 앱 켤 때 «지난 목록»(snapDraw)도 일지 보관을 먼저 읽음 = 카드가 처음부터 제자리(feedStart 첫 줄과 같은 일 · 이미 읽었으면 그대로) */
   function feedPre(k) { if (k && FD.k !== k) { FD.k = k; FD.at = 0; FD.fly = ''; FD.ask = false; FD.pk = {}; FD.pw = ''; FD.bad = {}; S.jr = null; S.feed = feedLoad(k); } }
   /* 보관: 동의함 · 집 정보를 받은 뒤만(먼저 오면 집 정보 뒤에) · 60KB 넘으면 늦은 날 body 부터 뺌
