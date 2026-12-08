@@ -32,7 +32,7 @@
     try { w.history.replaceState(null, '', w.location.pathname + (out.length ? '?' + out.join('&') : '') + w.location.hash); } catch (e) { /* 없음 */ }
     if (w.__hcHeal) w.__hcHeal(w.location.pathname + (out.length ? '?' + out.join('&') : ''));   /* 바뀐 주소로 저장된 옛 판(11-20 · §8-237) */
   }
-  function plain() { strip(); if (w.__lecStart) w.__lecStart(); }
+  function plain() { strip(); if (w.__lecStart) w.__lecStart(); else w.__lecStartQ = 1; }   /* 12-09: 정의 전 = class.html 끝 줄이 시작 */
   function css(id, t) {
     if (d.getElementById(id)) return;
     var s = d.createElement('style');
@@ -1175,6 +1175,7 @@
       tt = setTimeout(function () { el.className = 'pvtoast'; }, 2400);
     };
     if (w.__lecStart) w.__lecStart();
+    else w.__lecStartQ = 1;   /* 12-09: 바깥 창이 받아 둔 파일이라 이 문서 끝(__lecStart 정의)보다 먼저 옴 = class.html 맨 끝 줄이 시작 */
   }
 
   w.__lecPv0 = function (inner, id) {
