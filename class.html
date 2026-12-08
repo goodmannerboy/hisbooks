@@ -28,6 +28,46 @@
 <meta name="apple-mobile-web-app-title" content="히즈클래스">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
+/* 다크 먹빛(12-09 · §8-264 · 원장님 «다크 모드 결론안» D2s): 첫 그림 전에 <html class="dk"> 를 붙임(크림이 번쩍이지 않게) · ES5 · 무엇이든 실패하면 밝게 그대로
+   고른 값 = localStorage lec-scheme 'light' | 'dark' | 'auto'(없으면 auto · class-api lsSet 이 JSON 으로 적어 따옴표째 읽힘) · auto = 폰 다크 모드를 따름(바뀌면 바로)
+   window.__hisDk = { get(), set(값 · 기기 기억은 앱 schemeSet 이), on(), cb } · cb = 앱이 맨 위 색(theme-color)을 다시 맞추는 고리(class.html showList 쪽 silkTheme) */
+(function () {
+  var K = 'lec-scheme', r = document.documentElement, mq = null, cur = 'auto', D;
+  function ok(v) { return v === 'light' || v === 'dark' || v === 'auto'; }
+  function rd() {
+    var v = null;
+    try { v = window.localStorage.getItem(K); } catch (e) { v = null; }
+    v = v ? String(v).replace(/"/g, '') : '';
+    return ok(v) ? v : 'auto';
+  }
+  function sys() { try { return !!(mq && mq.matches); } catch (e) { return false; } }
+  function on() { return cur === 'dark' || (cur === 'auto' && sys()); }
+  function paint() {
+    var d = on(), c = ' ' + r.className + ' ', m;
+    if (d !== (c.indexOf(' dk ') >= 0)) r.className = (c.replace(/ dk /g, ' ') + (d ? ' dk' : '')).replace(/\s+/g, ' ').replace(/^ | $/g, '');
+    if (D && typeof D.cb === 'function') { try { D.cb(d); } catch (e1) { /* 없음 */ } return; }
+    try {
+      m = document.querySelector('meta[name="theme-color"]:not([media])');
+      if (m && c.indexOf(' stg ') < 0) m.setAttribute('content', d ? '#0E1311' : '#FAF6EC');
+    } catch (e2) { /* 없음 */ }
+  }
+  try { mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null; } catch (e3) { mq = null; }
+  cur = rd();
+  function chg() { if (cur === 'auto') paint(); }
+  try {
+    if (mq && mq.addEventListener) mq.addEventListener('change', chg);
+    else if (mq && mq.addListener) mq.addListener(chg);
+  } catch (e4) { /* 없음 */ }
+  D = window.__hisDk = {
+    get: function () { return cur; },
+    set: function (v) { if (ok(v)) { cur = v; paint(); } },
+    on: on,
+    cb: null
+  };
+  paint();
+})();
+</script>
+<script>
 /* 새 배포 지킴(11-20 · §8-237 · class.html · class-admin.html 머리 맨 앞 같은 글): 뒤로 올 때 브라우저가 저장해 둔 옛 판을 확인 없이 꺼내는 일 막음
    __hcV = 이 문서의 배포 시각(GitHub Pages 는 한 배포 파일 시각이 거의 같음) → 우리 class-*.js 주소 끝 ?v= = 같은 배포 판만 읽음
    열고 8초 안에 서버 판이 이 문서보다 새것이면 한 번만 새로 읽음(배포마다 한 번 · 미리 보기 안쪽 in=1 은 안 봄) · 무엇이든 실패하면 그대로
@@ -454,7 +494,7 @@
 @font-face{font-family:"Pretendard";font-style:normal;font-weight:400;font-display:swap;src:url(assets/pretendard-400.woff2) format("woff2"),url(assets/pretendard-400.woff) format("woff")}
 @font-face{font-family:"Pretendard";font-style:normal;font-weight:600;font-display:swap;src:url(assets/pretendard-600.woff2) format("woff2"),url(assets/pretendard-600.woff) format("woff")}
 @font-face{font-family:"Pretendard";font-style:normal;font-weight:700;font-display:swap;src:url(assets/pretendard-700.woff2) format("woff2"),url(assets/pretendard-700.woff) format("woff")}
-/* 결론안 K(11-16) · 밝은 토큰 = 목록·들어오기 · 무대 토큰 = 보기 화면(html.stg) · 다크 모드 폰도 목록·들어오기는 크림(11-16 원장님)
+/* 결론안 K(11-16) · 밝은 토큰 = 목록·들어오기 · 무대 토큰 = 보기 화면(html.stg) · 다크 모드 폰은 12-09 부터 먹빛(html.dk · 아래 «DK 다크 먹빛» 덩어리 · §8-264 · 11-16 «크림» 규칙을 갈음)
    2차(11-18): 바탕 크림 #FAF6EC(결론안 §9 «크림 연하게») · 카드 흰색 + 테 .10 · 글 #1A1A18 · 딥그린은 --acc(강조 · 단추 · 진도) */
 :root{color-scheme:light;color-scheme:only light;--bg:#FAF6EC;--card:#FFFFFF;--edge:rgba(70,52,12,.10);--line:rgba(70,52,12,.13);--dash:#CBBF9A;--ink:#1A1A18;--ink2:#57534A;--acc:#0C4631;--accB:#E3EBDD;--track:rgba(12,70,49,.15);--tile:#E9F0EC;--tileT:#0C4631;--done:#1B6A43;--focus:#0C4631;--rv:#8A8D80;--fillB:#0C4631;--fillT:#FFFFFF;--fill:#EAE1C8;--press:#F3EEE2;--inL:#E6DCBF;--sl:#CBBF9A;--gold:var(--brass);--cur:#F4EEDB;--seen:#0C4631;--gB:#DDF0E5;--gT:var(--done);--aB:#FBF0C9;--aT:var(--warn);--sB:#DFEAF8;--sT:var(--new);--nB:var(--mute-bg);--nT:var(--mute);--cB:#FBE9E3;--cT:var(--err);--art:#F7F2E4;--artT:#0B3D2E;--artL:rgba(70,52,12,.14);--e-out:cubic-bezier(.2,.8,.2,1);--e-soft:cubic-bezier(.3,.7,.2,1);--e-move:cubic-bezier(.4,0,.2,1);--t1:120ms;--t2:240ms;--t3:420ms;--t4:700ms;--bg-s:#FAF6EC;--bg-a:#FDFAF2;--side:#F4ECD7;--ink3:#6F6B62;--done-dot:#2E8B57;--warn:#98480A;--warn-dot:#C26A00;--new:#1B5499;--err:#B3302A;--mute-bg:#EFEDE5;--mute:#57534A;--brass:#7A5410;--gold-line:#C9A227;--dd-ring:#D9546D;--stg-bg:#0D241A;--stg-ink:#F3F1EA;--stg-ink2:#B9C2BB;--stg-ink3:#9DA9A0;--stg-hi:#E7D3A0}
 /* C1 · C2(11-19 · 결론안 J 값 그대로 · 두 앱 한 벌): 움직임 --e-out · --e-soft · --t1~--t4 · 색 = B §3 기준표 이름(관리와 같은 값) · 상태 색 옛 이름(--gT · --aT · --sT · --cT · --nB · --nT · --gold)은 새 이름을 가리킴(값 그대로 · 무대 html.stg 는 옛 이름을 따로 덮음) */
@@ -2140,6 +2180,168 @@ a.blc:active{background:#FAF6EC}
 .bl-t{display:-webkit-box;font-size:15px;line-height:22px;font-weight:700;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
 .bl-s{margin:2px 0 0;font-size:13px;line-height:18px;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bl-g{margin:6px 0 0;font-size:12px;line-height:18px;font-weight:600;color:#0C4631}
+/* ── DK 다크 먹빛 «D2s»(2026-12-09 · §8-264 · 원장님 «다크 모드 결론안») ── 폰이 다크 모드(또는 «화면 · 어둡게»)면 머리 스크립트가 <html class="dk"> 를 붙임
+   모든 줄은 html.dk 아래(밝은 폰 = 한 줄도 안 먹음 · 픽셀 그대로) · 보기 화면(html.stg)은 :not(.stg) 로 빼서 그대로
+   바탕 #0E1311 · 카드 #161C19(불투명) · 글 #F2ECDF · 보조 글 #B9B3A5 · 선 rgba(242,236,223,.10/.14)
+   강조 = 샴페인 #E7D3A0 하나(진도 막대 · 새/안 읽음 점 · 고른 칩 테 · 성장일지 카드 테 · «… 보기 ›» 링크만) · 제목 = #F2ECDF · 채운 단추 #1F6F4F + 글 #F2ECDF
+   그대로(밝게) 두는 것 = 일지 종이 .jr-card · 그 썸네일 .jrc-tb(학부모가 받는 그림과 같음) · 영상 썸네일 · 보기 화면 */
+html.dk:not(.stg),
+html.dk:not(.stg) .g3u,
+html.dk .g3u{
+  color-scheme:dark;
+  --bg:#0E1311;--card:#161C19;--edge:rgba(242,236,223,.10);--line:rgba(242,236,223,.14);--dash:rgba(242,236,223,.22);
+  --ink:#F2ECDF;--ink2:#B9B3A5;--ink3:#B9B3A5;
+  --acc:#F2ECDF;--accB:rgba(242,236,223,.10);--track:rgba(242,236,223,.14);
+  --tile:rgba(242,236,223,.06);--tileT:#F2ECDF;--done:#E7D3A0;--focus:#E7D3A0;--rv:#B9B3A5;
+  --fillB:#1F6F4F;--fillT:#F2ECDF;--fill:rgba(242,236,223,.10);--press:rgba(242,236,223,.08);
+  --inL:rgba(242,236,223,.14);--sl:rgba(242,236,223,.14);--gold:#E7D3A0;--cur:rgba(231,211,160,.08);--seen:#E7D3A0;
+  --gB:rgba(231,211,160,.14);--gT:#E7D3A0;--aB:rgba(242,236,223,.08);--aT:#F2ECDF;--sB:rgba(231,211,160,.14);--sT:#E7D3A0;
+  --nB:rgba(242,236,223,.08);--nT:#B9B3A5;--cB:rgba(217,84,109,.18);--cT:#F5CBD3;
+  --art:#161C19;--artT:#F2ECDF;--artL:rgba(242,236,223,.14);
+  --bg-s:#0E1311;--bg-a:#161C19;--side:#161C19;--mute-bg:rgba(242,236,223,.08);--mute:#B9B3A5;
+  --done-dot:#E7D3A0;--brass:#E7D3A0;--gold-line:rgba(231,211,160,.55);--dd-ring:#D9546D;--warn:#F2ECDF;--warn-dot:#E7D3A0;--new:#E7D3A0;--err:#F5CBD3;
+  --glass:rgba(242,236,223,.08);--sel:rgba(242,236,223,.12);
+  color:var(--ink);background:var(--bg)
+}
+html.dk.hv:not(.stg),html.dk.hv .g3u{
+  --g3-bg:#0E1311;--g3-card:#161C19;--g3-acc:#E7D3A0;--g3-done:#E7D3A0;--g3-gold:#E7D3A0;--g3-rose:#D9546D;
+  --g3-ink:#F2ECDF;--g3-ink2:#B9B3A5;--g3-ink3:#B9B3A5;--g3-chip:rgba(231,211,160,.14);--g3-unseen:rgba(242,236,223,.18);
+  --g3-navy:#E7D3A0;--g3-amb:#E7D3A0;--g3-coral:#F5CBD3;
+  --silk-l:#0E1311;background:#0E1311
+}
+html.dk:not(.stg) body{background:#0E1311;color:#F2ECDF}
+/* 일지 종이 · 그 썸네일 = 부모님께 가는 그림 그대로(밝은 토큰을 안에서 되돌림) */
+html.dk .jr-card,
+html.dk .jrc-tb{
+  color-scheme:light;
+  --bg:#FAF6EC;--card:#FFFFFF;--edge:rgba(70,52,12,.10);--line:rgba(70,52,12,.13);--ink:#1A1A18;--ink2:#57534A;--ink3:#6F6B62;--acc:#0C4631
+}
+html.dk .jrc-tb{border-color:rgba(231,211,160,.35);background:#F3ECD7}
+/* D-day 고리 = 장미 계열 그대로(어두운 장미 원판 + 읽히는 밝은 장미 숫자) */
+html.dk:not(.stg) .rg56,
+html.dk .g3u .rg56{--ddB:#2A1A1E;--ddT:#4A2630;--ddP:#D9546D;--ddI:#F5CBD3}
+/* 진도 = 샴페인(밝은 화면에서 --acc 를 쓰던 막대 · 고리 · 고른 칸) */
+html.dk:not(.stg) .mb i,
+html.dk:not(.stg) .sbar b,
+html.dk:not(.stg) .art-bar i,
+html.dk:not(.stg) .chk input:checked + i:after,
+html.dk .g3u .mb i,html.dk .g3u .sbar b,html.dk .g3u .art-bar i,html.dk .g3u .chk input:checked + i:after{background:#E7D3A0}
+html.dk:not(.stg) .art:not(.has-i) .art-bar,html.dk .g3u .art:not(.has-i) .art-bar{background:rgba(242,236,223,.14)}
+html.dk:not(.stg) .ring .rgP,html.dk .g3u .ring .rgP{stroke:#E7D3A0}
+html.dk:not(.stg) .sopt.pick,html.dk .g3u .sopt.pick{border-color:#E7D3A0}
+html.dk:not(.stg) .tbtn,html.dk .g3u .tbtn{color:#E7D3A0}
+/* 카드 = 먹빛 카드(불투명) */
+html.dk:not(.stg) .exw.card,
+html.dk:not(.stg) .exam1.card,
+html.dk:not(.stg) .card.alc,
+html.dk:not(.stg) .card,
+html.dk:not(.stg) button.s1t,
+html.dk:not(.stg) .sgrp .absln,
+html.dk:not(.stg) .grp .rows,
+html.dk:not(.stg) .rlc,
+html.dk:not(.stg) .rsr,
+html.dk:not(.stg) .wrap.hl .row.hvr,
+html.dk:not(.stg) .ntr.solo,
+html.dk:not(.stg) .nwi,
+html.dk:not(.stg) .blc,
+html.dk .g3u .exw.card,html.dk .g3u .exam1.card,html.dk .g3u .card.alc,html.dk .g3u .card,html.dk .g3u button.s1t,html.dk .g3u .sgrp .absln,html.dk .g3u .grp .rows,html.dk .g3u .rlc,html.dk .g3u .rsr,html.dk .g3u .wrap.hl .row.hvr,html.dk .g3u .ntr.solo,html.dk .g3u .nwi,html.dk .g3u .blc{
+  background:#161C19;border-color:rgba(242,236,223,.10);
+  box-shadow:inset 0 1px 0 rgba(242,236,223,.04),0 0 0 1px rgba(242,236,223,.10),0 12px 28px rgba(0,0,0,.32)
+}
+html.dk:not(.stg) .exw.card,
+html.dk:not(.stg) .exam1.card,
+html.dk:not(.stg) .card.alc,
+html.dk:not(.stg) .card,
+html.dk:not(.stg) .grp .rows,
+html.dk .g3u .exw.card,html.dk .g3u .exam1.card,html.dk .g3u .card.alc,html.dk .g3u .card,html.dk .g3u .grp .rows{box-shadow:inset 0 1px 0 rgba(242,236,223,.04),0 12px 28px rgba(0,0,0,.32)}
+html.dk:not(.stg) .ntr.solo,
+html.dk:not(.stg) .nwi,
+html.dk:not(.stg) .blc,
+html.dk .g3u .ntr.solo,html.dk .g3u .nwi,html.dk .g3u .blc{box-shadow:none;border-color:rgba(242,236,223,.10)}
+html.dk:not(.stg) .s1t .ring.ok .rgC,html.dk .g3u .s1t .ring.ok .rgC{stroke:#0E1311}
+html.dk:not(.stg) a.blc:active,html.dk .g3u a.blc:active{background:linear-gradient(rgba(242,236,223,.06),rgba(242,236,223,.06)),#161C19}
+html.dk:not(.stg) .bl-i,html.dk .g3u .bl-i{background:rgba(242,236,223,.06)}
+html.dk:not(.stg) .row.off .sth>.tile,html.dk .g3u .row.off .sth>.tile{background:rgba(242,236,223,.04)}
+html.dk:not(.stg) .cbar,html.dk .g3u .cbar{background:rgba(14,19,17,.95);box-shadow:0 1px 0 rgba(242,236,223,.10)}
+/* 상태 한 줄: «새 강의» · «새 답변» = 샴페인 점 / «결석한 날» = 샴페인 빈 고리(모양이 다름) / «…에서 멈췄어요» · «…부터» 같은 진도 = 조용한 테 알약 #B9B3A5 */
+html.dk.hv:not(.stg) .hst.am>i,
+html.dk.hv:not(.stg) .eb.amb .edot,
+html.dk.hv:not(.stg) .s1t .rs.am:before,
+html.dk.hv:not(.stg) .sgrp .absln .k.am:before,
+html.dk.hv .g3u .hst.am>i,html.dk.hv .g3u .eb.amb .edot,html.dk.hv .g3u .s1t .rs.am:before,html.dk.hv .g3u .sgrp .absln .k.am:before{background:transparent;box-shadow:inset 0 0 0 1.5px #E7D3A0}
+html.dk.hv:not(.stg) .hst[class="hst"]>span:first-child,html.dk.hv .g3u .hst[class="hst"]>span:first-child{padding:0 8px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(185,179,165,.55);color:#B9B3A5}
+html.dk.hv:not(.stg) .hst[class="hst"]>span:first-child b,html.dk.hv .g3u .hst[class="hst"]>span:first-child b{color:#B9B3A5}
+html.dk.hv:not(.stg) .hst.du,html.dk.hv .g3u .hst.du{color:#F2ECDF}
+/* 알림 띠 · 성장일지 카드(테 = 샴페인 · «새» 점 = 샴페인 · «리포트 보기 ›» = 샴페인 · 제목 = 상아) */
+html.dk:not(.stg) .nts,
+html.dk .g3u .nts{background:#161C19;border-color:rgba(242,236,223,.14)}
+html.dk:not(.stg) .nts-p,html.dk .g3u .nts-p{background:#1F6F4F;color:#F2ECDF}
+html.dk:not(.stg) .nts-t,html.dk .g3u .nts-t{color:#F2ECDF}
+html.dk:not(.stg) .jrc,html.dk .g3u .jrc{background:#161C19;border-color:rgba(231,211,160,.55);box-shadow:inset 0 1px 0 rgba(231,211,160,.08),0 12px 28px rgba(0,0,0,.32)}
+html.dk:not(.stg) .jrc.rd,html.dk .g3u .jrc.rd{background:#161C19;border-color:rgba(242,236,223,.10);box-shadow:none}
+html.dk:not(.stg) .jrc-o,html.dk .g3u .jrc-o{background:#E7D3A0}
+html.dk:not(.stg) .jrc-n,
+html.dk:not(.stg) .jrc-t,
+html.dk .g3u .jrc-n,html.dk .g3u .jrc-t{color:#F2ECDF}
+html.dk:not(.stg) .jrc-go,html.dk .g3u .jrc-go{color:#E7D3A0}
+/* 성장일지 화면 */
+html.dk:not(.stg) .jr-ttl,
+html.dk:not(.stg) .jr-cn,
+html.dk .g3u .jr-ttl,html.dk .g3u .jr-cn{color:#F2ECDF}
+html.dk:not(.stg) .jr-v,html.dk .g3u .jr-v{color:#E7D3A0}
+html.dk:not(.stg) .jr-seg button,
+html.dk:not(.stg) .jr-days button,
+html.dk .g3u .jr-seg button,html.dk .g3u .jr-days button{background:#161C19;border-color:rgba(242,236,223,.14);color:#F2ECDF}
+html.dk:not(.stg) .jr-seg button[aria-pressed="true"],
+html.dk:not(.stg) .jr-days button[aria-pressed="true"],
+html.dk .g3u .jr-seg button[aria-pressed="true"],html.dk .g3u .jr-days button[aria-pressed="true"]{background:#161C19;border-color:#E7D3A0;box-shadow:inset 0 0 0 1px #E7D3A0;color:#F2ECDF}
+html.dk:not(.stg) .jzx,html.dk .g3u .jzx{background:#161C19;color:#F2ECDF}
+/* 소식 · 블로그(제목 = 상아 · 링크 «… 보기 ›» = 샴페인 · 안 읽음 점 = 샴페인 · «안내» 꼬리표 = 조용한 테) */
+html.dk:not(.stg) .ntr-p,
+html.dk .g3u .ntr-p{color:#F2ECDF}
+html.dk:not(.stg) .nwm,
+html.dk:not(.stg) .bl-g,
+html.dk .g3u .nwm,html.dk .g3u .bl-g{color:#E7D3A0}
+html.dk:not(.stg) .nwk.must,html.dk .g3u .nwk.must{background:#1F6F4F;border-color:#1F6F4F;color:#F2ECDF}
+html.dk:not(.stg) .nwk.info,html.dk .g3u .nwk.info{color:#B9B3A5;border-color:rgba(185,179,165,.55)}
+html.dk:not(.stg) .nwn,html.dk .g3u .nwn{background:#E7D3A0}
+html.dk:not(.stg) .nwr,html.dk .g3u .nwr{border-top-color:rgba(242,236,223,.14)}
+html.dk:not(.stg) .bl-h,html.dk .g3u .bl-h{color:#F2ECDF;border-bottom-color:rgba(242,236,223,.14)}
+/* 채운 단추 #1F6F4F · 번호 칩(고른 칩 = 샴페인 테) */
+html.dk:not(.stg) .btn-fill,
+html.dk:not(.stg) .rgo,
+html.dk .g3u .btn-fill,html.dk .g3u .rgo{background:#1F6F4F;background-image:linear-gradient(180deg,rgba(242,236,223,.03),rgba(0,0,0,.14));color:#F2ECDF;box-shadow:inset 0 1px 0 rgba(242,236,223,.14),0 2px 8px rgba(0,0,0,.30)}
+html.dk:not(.stg) .cp>span,html.dk .g3u .cp>span{background:rgba(242,236,223,.06);box-shadow:inset 0 0 0 1px rgba(242,236,223,.14);color:#F2ECDF}
+html.dk:not(.stg) .cp.d>span,html.dk .g3u .cp.d>span{background:rgba(231,211,160,.14);box-shadow:none;color:#E7D3A0}
+html.dk:not(.stg) .cp.n>span,html.dk .g3u .cp.n>span{background:transparent;box-shadow:inset 0 0 0 1.5px #E7D3A0;color:#E7D3A0}
+/* 서랍(앱으로 가는 문) · 잠금 · 뜨는 알림 */
+html.dk.dr-open:not(.stg),
+html.dk.dr-open:not(.stg) body{background:#0E1311}
+html.dk:not(.stg) .dr-hs,
+html.dk:not(.stg) .flock,
+html.dk .g3u .dr-hs,html.dk .g3u .flock{background:#161C19}
+html.dk:not(.stg) .dr-hs-i,html.dk .g3u .dr-hs-i{background:rgba(242,236,223,.08)}
+html.dk:not(.stg) .fnt,html.dk .g3u .fnt{background:rgba(22,28,25,.96);box-shadow:0 0 0 1px rgba(242,236,223,.10),0 12px 28px rgba(0,0,0,.4)}
+html.dk:not(.stg) .ky,html.dk .g3u .ky{background:rgba(242,236,223,.10)}
+html.dk:not(.stg) .msh .grab,html.dk .g3u .msh .grab{background:rgba(242,236,223,.22)}
+html.dk:not(.stg) .pwa:not(.pwjz) .pwbg,html.dk .g3u .pwa:not(.pwjz) .pwbg{background:#000}
+html.dk:not(.stg) .nwd,html.dk .g3u .nwd{background:#E7D3A0}
+/* 들어오기 화면 = 밑줄 칸 밝은 선 · 쓰는 칸만 샴페인 · 물고기 아래 가는 줄 = 선 색 */
+html.dk:not(.stg) .login.cv .fld>input,
+html.dk:not(.stg) .login.cv .pin4 i,
+html.dk:not(.stg) .login.cv .pin4 i.cur,
+html.dk .g3u .login.cv .fld>input,html.dk .g3u .login.cv .pin4 i,html.dk .g3u .login.cv .pin4 i.cur{border-bottom-color:rgba(242,236,223,.28)}
+html.dk:not(.stg) .login.cv .pin4 i.cur,html.dk .g3u .login.cv .pin4 i.cur{border-bottom-color:#E7D3A0}
+html.dk:not(.stg) .login.cv h1.wmh + .lgs,html.dk .g3u .login.cv h1.wmh + .lgs{border-top-color:rgba(242,236,223,.14)}
+/* «화면» 고르기(이름 판 맨 위 · 밝게 · 어둡게 · 폰 따라) — 두 화면 모두 쓰는 부품 · 고른 것 = 테(dk = 샴페인) */
+.msh .mscm{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 12px 0 16px}
+.msh .mscm .ct{flex:0 0 auto;font-size:17px;line-height:22px;color:var(--ink)}
+.msh .mscm .seg{display:flex;flex:1 1 auto;justify-content:flex-end;gap:6px;min-width:0}
+.msh .mscm .seg button{flex:0 1 auto;min-width:0;height:36px;margin:0;padding:0 10px;border:0;border-radius:18px;background:var(--fill);box-shadow:none;color:var(--ink);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap}
+.msh .mscm .seg button[aria-pressed="true"]{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--acc)}
+html.dk:not(.stg) .msh .mscm .seg button[aria-pressed="true"],html.dk .g3u .msh .mscm .seg button[aria-pressed="true"]{background:transparent;box-shadow:inset 0 0 0 1.5px #E7D3A0}
+@media (max-width:359px){.msh .mscm{gap:8px;padding-left:12px}.msh .mscm .seg{gap:4px}.msh .mscm .seg button{padding:0 8px;font-size:13px}}
+/* ── DK 끝 ── */
 </style>
 </head>
 <body>
@@ -3076,7 +3278,7 @@ window.__lecStart = function () {
      무대를 연 동안이면 닫을 때 돌려 놓을 값(G3.th)만 바꿈 · 무대(stg)의 맨 위 색은 stage() 가 맡음(먹빛 그대로) */
   function silkTheme(on) {
     var m = document.querySelector('meta[name="theme-color"]:not([media])'), r = ' ' + document.documentElement.className + ' ';
-    var c = (on && r.indexOf(' dr-open ') < 0) ? '#FCF9F2' : '#FAF6EC';   /* 서랍(앱으로 가는 문)이 떠 있으면 그 바탕색 그대로 */
+    var c = r.indexOf(' dk ') >= 0 ? '#0E1311' : (on && r.indexOf(' dr-open ') < 0) ? '#FCF9F2' : '#FAF6EC';   /* 서랍(앱으로 가는 문)이 떠 있으면 그 바탕색 그대로 · 다크 먹빛(12-09) = #0E1311 */
     if (!m) return;
     if (typeof G3 !== 'undefined' && G3 && G3.th != null) { G3.th = c; return; }
     if (r.indexOf(' stg ') >= 0) return;
@@ -3085,6 +3287,9 @@ window.__lecStart = function () {
   /* 11-27 무대(묶음 1·2): 새 모양(html.hv)일 때만 쓰는 상태 · th = 무대 열기 전 맨 위 색(닫으면 그대로 돌려 놓음) · swap = 같은 무대에서 다음 강의로 바로 넘어가는 중 · cg = «목록» 누른 순간의 자리(닫힘 움직임용) */
   function hvOn() { return (' ' + document.documentElement.className + ' ').indexOf(' hv ') >= 0; }
   var G3 = { th: null, swap: false, cg: null, oc: null, uc: null, op: null, dk: null, dk0: null, rc: null };
+  /* 다크 먹빛(12-09 · §8-264): 머리 스크립트가 dk 를 붙이고 떼면 맨 위 색을 다시 맞춤(무대(stg) 중이면 닫을 때 돌려 놓을 값만) */
+  if (window.__hisDk) window.__hisDk.cb = function () { silkTheme(hvOn()); };
+  function dkOn() { return (' ' + document.documentElement.className + ' ').indexOf(' dk ') >= 0; }
   function g3ThemeOff() {
     var m = document.querySelector('meta[name="theme-color"]:not([media])');
     if (m && G3.th != null) m.setAttribute('content', G3.th);
@@ -3099,7 +3304,7 @@ window.__lecStart = function () {
     if (m) {
       if (on && hvOn()) { if (G3.th == null) G3.th = m.getAttribute('content') || '#FAF6EC'; m.setAttribute('content', '#0D241A'); }   /* 새 모양 무대 = 먹빛 · 닫으면 원래 값 */
       else if (G3.th != null) { m.setAttribute('content', G3.th); G3.th = null; }
-      else m.setAttribute('content', on ? '#123224' : (hvOn() ? '#FCF9F2' : '#FAF6EC')); /* 2차: 무대 맨 위 색 · 12-01 silk: 영상 있는 반 밝은 화면 = 실크 맨 위 줄 */
+      else m.setAttribute('content', on ? '#123224' : dkOn() ? '#0E1311' : (hvOn() ? '#FCF9F2' : '#FAF6EC')); /* 다크 먹빛(12-09) = #0E1311 · 2차: 무대 맨 위 색 · 12-01 silk: 영상 있는 반 밝은 화면 = 실크 맨 위 줄 */
     }
   }
   /* 11-22 폰 가로 19:9 이상 짜임(html.stg.w19)을 켜는 조건 = 화면 생김(긴 변 ÷ 짧은 변 2.1 이상 · 19:9 = 2.111 · 아이폰은 screen 이 늘 세로 값이라 긴 변 · 짧은 변으로 봄)
@@ -5062,7 +5267,7 @@ window.__lecStart = function () {
     dk = 'hc_done_seen:' + alNameH(); pk = 'hc_seen_pct:' + alNameH();
     dn = L.lsGet(dk, null); first = !dn || typeof dn !== 'object'; if (first) dn = {};
     pc = L.lsGet(pk, null); if (!pc || typeof pc !== 'object') pc = {};
-    gb = (getComputedStyle(app).getPropertyValue('--gB') || '').trim() || '#DDF0E5'; /* 11-30 무대를 닫는 동안 문서 뿌리는 아직 무대 색(샴페인) · #app 은 .g3u 로 밝은 값(목록을 그릴 때는 늘 밝음) */
+    gb = (getComputedStyle(app).getPropertyValue('--gB') || '').trim() || '#DDF0E5'; /* 11-30 무대를 닫는 동안 문서 뿌리는 아직 무대 색(샴페인) · #app 은 .g3u 로 목록 값(밝은 폰 = 밝은 값 · 다크 먹빛(12-09) = html.dk .g3u 가 다크 값을 줌) */
     a = app.querySelectorAll('section.grp a.row');
     for (i = 0; i < a.length; i += 1) {
       id = a[i].getAttribute('data-id');
@@ -5133,12 +5338,35 @@ window.__lecStart = function () {
   }
   window.addEventListener('scroll', cbarSync, { passive: true });
   /* 이름 시트(설치 판과 같은 틀 · kind 'me'): 이름 · 홈 화면에 앱으로 추가 · 새 영상 알림 켜는 법(그 단추가 목록에 있을 때만) · 기록 안내 · 나가기 */
+  /* 다크 먹빛(12-09 · §8-264): 이름 판 맨 위 «화면» = 밝게 · 어둡게 · 폰 따라(머리 스크립트 window.__hisDk)
+     고르면 바로 바뀜 · 이 폰에 기억(lec-scheme · 배속 lec-rate 와 같은 «화면 취향» = 동의와 상관없이 기기에 · 나가기에도 남김 · 폰 따라 = 지움)
+     미리 보기 = 이 실행의 메모리만(기기에 안 씀) */
+  var SCHEME_K = 'lec-scheme', SCHEMES = [['light', '밝게'], ['dark', '어둡게'], ['auto', '폰 따라']];
+  function schemeCur() { var D = window.__hisDk; return D && D.get ? D.get() : 'light'; }
+  function schemeRowHTML() {
+    var cur = schemeCur(), h = '', i, on;
+    if (!window.__hisDk) return '';
+    for (i = 0; i < SCHEMES.length; i += 1) {
+      on = cur === SCHEMES[i][0];
+      h += '<button type="button" data-act="mescm" data-v="' + SCHEMES[i][0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + SCHEMES[i][1] + '</button>';
+    }
+    return '<div class="cells"><div class="mscm" role="group" aria-label="화면"><span class="ct">화면</span><span class="seg">' + h + '</span></div></div>';
+  }
+  function schemeSet(v) {
+    var D = window.__hisDk, bs, i;
+    if (!D || (v !== 'light' && v !== 'dark' && v !== 'auto')) return;
+    D.set(v);
+    if (!pvAny()) { if (v === 'auto') L.lsDel(SCHEME_K); else L.lsSet(SCHEME_K, v); }
+    bs = document.querySelectorAll('[data-act="mescm"]');
+    for (i = 0; i < bs.length; i += 1) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-v') === v ? 'true' : 'false');
+  }
   function meSheetHTML() {
     var ch = icon('chev', 16).replace('<svg ', '<svg class="chev" '), c1 = '';
     if (pwaBtnHTML('l')) c1 += '<button class="cell" type="button" data-act="mepwa">' + icon('phone', 22) + '<span class="ct">홈 화면에 앱으로 추가</span>' + ch + '</button>';
     if (alHowRowHTML()) c1 += '<button class="cell" type="button" data-act="meal">' + icon('bell', 22) + '<span class="ct">' + esc(alTx('how')) + '</span>' + ch + '</button>';
     return '<span class="grab" aria-hidden="true"></span><button class="xbtn" type="button" data-act="pwaclose" aria-label="닫기"><span>' + icon('x', 16) + '</span></button>' +
       '<div class="me1"><span class="mav" aria-hidden="true">' + esc(avTxt()) + '</span><h2 id="pwaH">' + esc(S.name) + '</h2></div>' +
+      schemeRowHTML() +
       (c1 ? '<div class="cells">' + c1 + '</div>' : '') +
       '<div class="cells"><a class="cell" href="#rec" data-act="merec">' + icon('doc', 22) + '<span class="ct">기록 안내</span>' + ch + '</a></div>' +
       '<div class="cells"><button class="cell red" type="button" data-act="logout">' + icon('out', 22) + '<span class="ct">나가기</span></button></div>';
@@ -8094,7 +8322,7 @@ window.__lecStart = function () {
     if (!m || m.back || m.id !== String(l.id) || Date.now() - m.t > 1500 || !v || noMo()) return;
     if (T) T.mphKind = m.kind;
     mphClear();
-    mphBg('#FAF6EC');
+    mphBg(dkOn() ? '#0E1311' : '#FAF6EC');   /* 다크 먹빛(12-09): 크림이 번쩍이지 않게 */
     to = v.getBoundingClientRect();
     if (m.r && m.src && onScr(to)) mphImg(m.src, [m.r, m.rad], [to, getComputedStyle(v).borderTopLeftRadius], 380);
   }
@@ -10423,6 +10651,7 @@ window.__lecStart = function () {
     else if (act === 'recback') { goList(); }
     else if (act === 'logout') { pwaClose(false, true); logout(); }   /* F2: «#me» 기록은 logout 의 clearHash 가 바꿔치기 */
     else if (act === 'me') { pwaOpen(el, 'me'); }
+    else if (act === 'mescm') { schemeSet(attr(el, 'data-v')); }   /* 다크 먹빛(12-09) «화면» */
     else if (act === 'mepwa') { pwaSwap($('pwaBtn'), ''); }
     else if (act === 'meal') { pwaSwap($('alHow'), 'al'); }
     else if (act === 'merec') { pwaClose(false, true); goHash('#rec'); } /* <a> 기본 이동은 위에서 막힘 → 주소를 직접 #rec 로(hashchange → 기록 안내 판) · 미리 보기는 기록 없이 바꿔치기(바깥 «닫기» = 뒤로 한 번 · §8-220) · F2: 이름 판 «#me» 기록도 #rec 로 바꿔치기 */
