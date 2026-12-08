@@ -118,13 +118,14 @@ def main():
                 jt = pg.evaluate("[...document.querySelectorAll('.jrc')].map(e => e.innerText)")
                 ok('영상 없음 360 · 요약 한 장 1 · 띠 · 한 줄 0', pr['jrc'] == 1 and pr['nts'] == 0 and pr['jrl'] == 0, pr)
                 t0 = jt[0] if jt else ''
-                ok('요약 = 최근 일간 «성장일지 · 12.6(일)» · 반 · 한마디 · 과제 · «외 1개» · 리포트 보기',
-                   all(s in t0 for s in ('성장일지 · 12.6(일)', '중1 C반', '선생님 한마디', '다음 수업 과제', '외 1개', '리포트 보기')), t0.replace('\n', ' / ')[:160])
+                # JN5(§8-263): 카드 = 썸네일 + «새 성장일지 · 12.6(일)» · 반 · 한마디 · «다음 수업 …까지» 과제 첫 줄 «외 2개»(옛 «선생님 한마디» · «외 1개» · «리포트 보기» 꼴은 없어짐)
+                ok('요약 = 최근 일간 «새 성장일지 · 12.6(일)» · 반 · 한마디 · 다음 수업 과제 «외 2개»',
+                   all(s in t0 for s in ('새 성장일지', '12.6(일)', '중1 C반', '다음 수업', '외 2개')), t0.replace('\n', ' / ')[:160])
                 cl = pg.evaluate("(() => { const e = document.querySelector('.jrc-m'); if (!e) return null; const c = getComputedStyle(e); return [c.webkitLineClamp, e.getBoundingClientRect().height, parseFloat(c.lineHeight)]; })()")
-                ok('한마디 두 줄로 자름', cl and str(cl[0]) == '2' and cl[1] <= cl[2] * 2 + 1, cl)
+                ok('한마디 세 줄로 자름', cl and str(cl[0]) == '3' and cl[1] <= cl[2] * 3 + 1, cl)   # JN5: 두 줄 → 세 줄(원장님 결론안 «최대 3줄»)
                 k = calls(pg)
                 ok('lec_feed_me 처음 1번 · after 없음 · n 6', len(k) == 1 and k[0]['after'] is None and k[0]['n'] == 6, k)
-                ok('콘솔 오류 0 · class-jr.js 아직 안 받음', not errs and not any('class-jr.js' in u for u in reqs), errs[:3])
+                ok('콘솔 오류 0 · class-jr.js = 썸네일 때문에 받음', not errs and any('class-jr.js' in u for u in reqs), errs[:3])   # JN5: 첫 화면 썸네일이 같은 부품으로 그려 목록에서도 받음(일지 없는 학생은 여전히 안 받음 = class_jn_delta_check)
                 ok('요약 카드 아래 간격', pg.evaluate("(() => { const a = document.querySelector('.jrc'), b = a && a.nextElementSibling; return b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : -1; })()") >= 12)
                 ok('요약 카드 누름 칸 ≥ 44', pg.evaluate("document.querySelector('.jrc').getBoundingClientRect().height") >= 44)
                 shot(pg, 'list_360_novid')
@@ -193,7 +194,7 @@ def main():
                 pg.wait_for_timeout(2500)
                 pg.evaluate("history.back()")
                 pg.wait_for_timeout(1200)
-                x = pg.evaluate("[window.__xss || 0, document.querySelectorAll('.jrc img, .jrc b, .jrc svg[onload], .jrc script, .jrc i').length, (document.querySelector('.jrc') || {}).innerText || '']")
+                x = pg.evaluate("[window.__xss || 0, document.querySelectorAll('.jrc-x img, .jrc-x b, .jrc-x svg[onload], .jrc-x script, .jrc-x i:not(.jrc-o)').length, (document.querySelector('.jrc') || {}).innerText || '']")
                 ok('나쁜 값 = 글로만 보임(실행 0 · 태그 0)', x[0] == 0 and x[1] == 0, x[:2])
                 c.close()
 
@@ -223,15 +224,15 @@ def main():
                 # ── 4. 영상 있는 학생 · ?jn=3(띠 + 일지 + 알림 넓힘)
                 c, pg, _, pr, errs, reqs = login(br, base, 360, 'main', 'demo=1&fake=1&jn=3', None)
                 nt = pg.evaluate("[...document.querySelectorAll('.nts')].map(e => e.innerText)")
-                ok('영상 있음 = 한 줄 1 · 요약 카드 0', pr['jrl'] == 1 and pr['jrc'] == 0, pr)
+                ok('영상 있음 = 한 줄 0 · 요약 카드 1', pr['jrl'] == 0 and pr['jrc'] == 1, pr)   # JN5: 영상 있는 반도 맨 위 썸네일 카드(아래 한 줄 없앰)
                 ok('띠 1 · «외 4건»(나흘째 휴원은 안 셈)', len(nt) == 1 and '외 4건' in nt[0], nt)
                 shot(pg, 'list_360_video')
                 al = pg.evaluate("(document.body.innerText.match(/새 [^\\n]*알림[^\\n]*/g) || []).slice(0, 4)")
                 ok('알림 안내 글 = 영상 · 일지(_VJ) 꼴', not any(s == '새 영상 알림' for s in al), al)
-                pg.click('.jrl')
+                pg.click('.jrc')   # JN5: 한 줄(.jrl) 없음 → 카드
                 pg.wait_for_timeout(1500)
                 ti = pg.evaluate(T_INFO)
-                ok('한 줄 누르면 #j · 카드 1', ti['h'] == '#j' and ti['cards'] == 1, ti['h'])
+                ok('카드 누르면 #j · 카드 1', ti['h'] == '#j' and ti['cards'] == 1, ti['h'])
                 ok('영상 학생 콘솔 오류 0', not errs, errs[:3])
                 c.close()
 
@@ -395,6 +396,10 @@ def main():
                             c, pg, _, pr, errs, reqs = login(br, base, w, 'novid', 'demo=1&fake=1&jn=1', mock)
                             if side == 'old':
                                 c.route('**/class-jr.js*', fulfill(old_jr))
+                                # JN5(§8-263): 목록 썸네일이 class-jr.js 를 먼저 받으므로, 1판으로 바꿔 끼운 뒤 다시 열어야 1판이 쓰인다
+                                pg.reload()
+                                pg.wait_for_selector('.jrc', timeout=15000)
+                                pg.wait_for_timeout(600)
                             pg.click('.jrc')
                             pg.wait_for_timeout(1500)
                             for lab in ('일간', '월간', '성적'):
@@ -441,7 +446,7 @@ def main():
                 rows_c = [r for r in rows if r['cls'] == rows[0]['cls'] and not (r['kind'] == 'd' and r['dk'] in ('2026-12-07', '2026-12-08')) and not (r['kind'] == 'm' and r['dk'] == '2026-12')]
                 mock_c = mock + '\n;window.LecMock.jn(' + json.dumps({'j': rows_c}, ensure_ascii=False) + ');\n'
                 c, pg, _, pr, errs, reqs = login(br, base, 360, 'novid', 'demo=1&fake=1&t=1', mock_c)
-                h0 = pg.evaluate("(document.querySelector('.jrc-d') || {}).innerText || ''")
+                h0 = pg.evaluate("((document.querySelector('.jrc-t, .jrc-d') || {}).innerText || '').replace(/^.*·\\s*/, '')")   # JN5: 새 · 읽은 모양 둘 다 날짜 꼴만
                 cn0 = pg.evaluate("document.querySelectorAll('.jrc-c').length")
                 # 보관에 껍데기 400개(옛 반 c-old · 60날 밖) + 서버에서 지운 성적(x) 를 남겨 둠 → 서버에서 성적을 지움 → 다시 엶
                 st = pg.evaluate('''() => { const o = JSON.parse(localStorage.getItem('lec-feed0')); const j = o.f.j; const d0 = Date.UTC(2025, 0, 1);
@@ -454,7 +459,7 @@ def main():
                 pg.goto('about:blank')
                 pg.goto(base + 'class.html?demo=1&fake=1&t=1', wait_until='load')
                 pg.wait_for_timeout(3200)
-                h1 = pg.evaluate("(document.querySelector('.jrc-d') || {}).innerText || ''")
+                h1 = pg.evaluate("((document.querySelector('.jrc-t, .jrc-d') || {}).innerText || '').replace(/^.*·\\s*/, '')")   # JN5: 새 · 읽은 모양 둘 다 날짜 꼴만
                 cn1 = pg.evaluate("document.querySelectorAll('.jrc-c').length")
                 sv = pg.evaluate("(() => { const s = localStorage.getItem('lec-feed0') || ''; const o = JSON.parse(s || 'null'); return o ? [s.length, Object.keys(o.f.j).length, Object.keys(o.f.j).filter(k => k.indexOf('c-old') >= 0).length, 'x' in o.f.j] : null; })()")
                 ok('S5 보관 %d자 · 열쇠 %d → 다시 연 뒤 %s(옛 껍데기 0 · 60KB 아래)' % (st[0], st[1], sv), sv and sv[2] == 0 and sv[0] < 60000, sv)
@@ -482,7 +487,7 @@ def main():
                    sv and sv[0] <= 60000 and not any(x['pick'] for x in k) and pg.evaluate(T_INFO)['cards'] >= 1, k)
                 pg.evaluate("history.back()")
                 pg.wait_for_timeout(1200)
-                h2 = pg.evaluate("(document.querySelector('.jrc-d') || {}).innerText || ''")
+                h2 = pg.evaluate("((document.querySelector('.jrc-t, .jrc-d') || {}).innerText || '').replace(/^.*·\\s*/, '')")   # JN5: 새 · 읽은 모양 둘 다 날짜 꼴만
                 ok('S5 큰 일지 뒤에도 목록 한 장 = 가장 최근 일간(«%s»)' % h2, h2 == h0, h2)
                 ok('S5 · R1 · R5 콘솔 오류 0', not errs, errs[:3])
                 c.close()
