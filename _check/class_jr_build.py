@@ -245,14 +245,7 @@ class Gen(object):
                 cls.append('jr-g4'); drop.add('grid-template-columns'); NOTES['grid'] += 1
             elif re.search(r'grid-template-columns:\s*repeat\(3,1fr\)', st):
                 cls.append('jr-g3'); drop.add('grid-template-columns'); NOTES['grid'] += 1
-            if 'padding:10px 2px;display:flex' in st:
-                cls.append('jr-wk')
-            # 2판(검수 S2): 성적 취약유형 줄 · 시험 기록 머리 줄 = 폰(719 이하)에서만 두 줄로 쌓는 이름표 · 720 이상은 지금 한 줄 그대로
-            sq = re.sub(r'\s+', '', st)
-            if self.kind == 'x' and sq == 'display:flex;align-items:center;gap:12px;':
-                cls.append('jr-wr'); NOTES['wrow'] = NOTES.get('wrow', 0) + 1
-            elif self.kind == 'x' and sq == 'display:flex;align-items:center;gap:10px;':
-                cls.append('jr-er'); NOTES['erow'] = NOTES.get('erow', 0) + 1
+            # JN4(12-08): 폰도 두 단 680 그대로(학생 앱이 폭에 맞춰 통째로 줄임) — 폰 한 단용 이름표(jr-wk · jr-wr · jr-er)는 뺌
             if nxt == 'svg':
                 cls.append('jr-gi'); pre = '<div class="jr-gx">'; post = '</div>'; NOTES['graph'] += 1
         self.lit(pre)
@@ -397,33 +390,17 @@ def build():
     tr = tiers(T)
     tier_js = '{' + ','.join('%s:%s' % (js(nm), js(uri)) for nm, uri in tr) + '}'
     vc_js = '{' + ','.join('%s:%s' % (js('var(--%s)' % k2), js(v)) for k2, v in sorted(VCOLORS.items())) + '}'
+    # JN4(12-08 · 원장님 «그대로 2단으로 보이도록 하는게 어때» · «네, 바꿔 줘»): 어느 폭이든 카드 680 두 단 = 학부모 카드 그대로
+    # (폰은 class.html 이 폭에 맞춰 통째로 줄임 · 누르면 실제 크기) · 끊을 곳 없는 긴 낱말(R2)이 칸 밖으로 안 나가게 두 칸 · 세 칸만 overflow-wrap
     css = ''.join([
-        '.jr-card{box-sizing:border-box;width:auto;margin:0;padding:22px 16px 28px;font-family:', SANS, ';color:#2C342E;text-align:left;line-height:normal;-webkit-text-size-adjust:100%;text-size-adjust:100%}',
-        '.jr-card .jr-g2{display:grid;grid-template-columns:minmax(0,1fr)}',
-        '.jr-card .jr-g3{display:grid;grid-template-columns:minmax(0,1fr)}',
-        '.jr-card .jr-g4{display:grid;grid-template-columns:repeat(2,1fr)}',
-        '.jr-card .jr-gx{overflow-x:auto;-webkit-overflow-scrolling:touch}',
-        '.jr-card .jr-gi{min-width:560px}',
-        '.jr-card .jr-wk{flex-wrap:wrap;row-gap:8px}',
-        # 2판: 폰 한 단에서만 — 끊을 곳 없는 긴 낱말(R2) · 취약유형 줄 = 이름 · 배지 · 글 / 막대 전체 폭(S2) · 시험 기록 줄 = 넘치면 점수 · 등급이 아랫줄 오른쪽(S2)
-        '@media (max-width:719px){',
-        '.jr-card .jr-g2,.jr-card .jr-g3{overflow-wrap:anywhere}',
-        '.jr-card .jr-wr{flex-wrap:wrap;row-gap:6px}',
-        '.jr-card .jr-wr>span:first-child{width:auto!important;flex:1 1 auto!important;min-width:0}',
-        '.jr-card .jr-wr>div{order:9;flex:1 0 100%!important}',
-        '.jr-card .jr-wr>span:last-child{width:auto!important}',
-        '.jr-card .jr-er{flex-wrap:wrap;justify-content:flex-end}',
-        '}',
-        '@media (min-width:720px){',
-        '.jr-card{width:680px;margin:0 auto}',
+        '.jr-card{box-sizing:border-box;width:680px;margin:0 auto;padding:22px 16px 28px;font-family:', SANS, ';color:#2C342E;text-align:left;line-height:normal;-webkit-text-size-adjust:100%;text-size-adjust:100%}',
         '.jr-card.jr-d{padding:26px 28px 36px}',
         '.jr-card.jr-m,.jr-card.jr-x{padding:38px 40px 30px}',
-        '.jr-card .jr-g2{grid-template-columns:1fr 1fr}',
-        '.jr-card .jr-g3{grid-template-columns:repeat(3,1fr)}',
-        '.jr-card .jr-g4{grid-template-columns:repeat(4,1fr)}',
-        '.jr-card .jr-gi{min-width:0}',
-        '.jr-card .jr-wk{flex-wrap:nowrap}',
-        '}',
+        '.jr-card .jr-g2{display:grid;grid-template-columns:1fr 1fr}',
+        '.jr-card .jr-g3{display:grid;grid-template-columns:repeat(3,1fr)}',
+        '.jr-card .jr-g4{display:grid;grid-template-columns:repeat(4,1fr)}',
+        '.jr-card .jr-g2,.jr-card .jr-g3{overflow-wrap:anywhere}',
+        '.jr-card .jr-gx{overflow-x:auto;-webkit-overflow-scrolling:touch}',
     ])
     head = r"""/* JN1(12-08 · §8-JN1): 성장일지 리포트 템플릿(일간 · 월간 · 성적) — 학생 앱(class.html)이 #j 를 처음 열 때만 불러온다.
    만든 곳: _check/class_jr_build.py 가 index.html 선생님 카드 템플릿(cap- · monthcap- · counselcap)을 그대로 옮겨 씀 — 손으로 고치지 말 것.

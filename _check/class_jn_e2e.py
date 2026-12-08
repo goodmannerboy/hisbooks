@@ -5,6 +5,7 @@ Usage:
 
 ?jn=1 일지(일간 7일 · 3일 전 두 반 · 9일 전 결석 · 월간 · 성적) / ?jn=2 띠 / ?jn=3 둘 다 + 알림 넓힘
 7절 = 2판(검수 S1~S5 · R2 · R3) — 1판 그림 견줌은 git 의 feb69ef:class-jr.js(없으면 그 항목만 건너뜀)
+JN4(12-08): 폰도 두 단 680 을 폭에 맞춰 줄임 → S2(성적 폰 쌓기) · 1판 견줌 360 의 기대값을 바꿈(폭 맞춤 · 크게 보기 시험 = class_jn4_e2e.py)
 --shots 를 주면 리포트 그림(360 · 1280 · 일간 · 월간 · 성적 · 결석)을 그 폴더에 찍음
 """
 import argparse, copy, datetime, io, json, os, subprocess, sys, time
@@ -63,7 +64,7 @@ BOX = '''() => { const card = document.querySelector('.jr-card'); if (!card) ret
     while (a && a !== card) { const cs = getComputedStyle(a); if (cs.overflowX !== 'visible') clip = true; if (parseFloat(cs.borderLeftWidth) > 0 && parseFloat(cs.borderRightWidth) > 0) break; a = a.parentElement; }
     if (clip) continue; const ar = (a || card).getBoundingClientRect();
     if (r.right > ar.right + 0.5 || r.left < ar.left - 0.5) out.push((e.innerText || e.tagName).slice(0, 14) + ' ' + Math.round(Math.max(r.right - ar.right, ar.left - r.left))); }
-  return {n: out.length, out: out.slice(0, 6), bars: [...card.querySelectorAll('.jr-wr > div')].map(e => Math.round(e.getBoundingClientRect().width)),
+  return {n: out.length, out: out.slice(0, 6), sc: Math.round(card.getBoundingClientRect().width / 680 * 1000) / 1000,
     sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth}; }'''
 
 
@@ -365,8 +366,9 @@ def main():
                     pg.set_viewport_size({'width': w, 'height': 780})
                     pg.wait_for_timeout(400)
                     m = pg.evaluate(BOX)
-                    ok('S2 성적 %d · 취약유형 막대 %s px(≥ %d) · 상자 밖 0 · 쪽 넘침 0' % (w, m['bars'], w - 160),
-                       m['bars'] and min(m['bars']) >= w - 160 and m['n'] == 0 and m['sw'] <= m['cw'], m)
+                    # JN4(12-08): 폰도 두 단 680 그대로 · 폭에 맞춰 줄임(옛 기대 = 한 단 · 취약유형 막대 ≥ 폭-160 은 폰 한 단을 전제로 한 줄이라 바꿈)
+                    ok('S2 성적 %d · 두 단 그대로 폭 맞춤(배율 %s < 1) · 상자 밖 0 · 쪽 넘침 0' % (w, m['sc']),
+                       m['sc'] < 1 and m['n'] == 0 and m['sw'] <= m['cw'], m)
                     if w == 360:
                         shot(pg, 'jr2_360_exam')
                 pg.set_viewport_size({'width': 360, 'height': 780})
@@ -402,8 +404,8 @@ def main():
                             c.close()
                         for lab in ('일간', '월간', '성적'):
                             same, why = D.same_png(pics[('old', lab)], pics[('new', lab)])
-                            want = not (w == 360 and lab == '성적')
-                            ok('1판과 견줌 %d %s = %s' % (w, lab, '같음' if want else '다름(폰에서만 쌓음)'), same == want, why)
+                            want = w != 360   # JN4(12-08): 360 = 두 단 폭 맞춤이라 1판(한 단)과 셋 다 다름 · 1280 = 셋 다 같음
+                            ok('1판과 견줌 %d %s = %s' % (w, lab, '같음' if want else '다름(폰 = 두 단 폭 맞춤)'), same == want, why)
 
                 # ── S3 앞당긴 옮김도 띠
                 for nm, ev, want in (('앞당김 +5→+1 · +7→+3', [{'k': 'move', 'dk': '2026-12-13', 'to': '2026-12-09', 'cls': 'c-none', 'cn': '중1 C반', 'st': '19:00', 'en': '21:00', 'why': ''},

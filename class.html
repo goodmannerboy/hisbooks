@@ -2072,6 +2072,20 @@ html.hv.stg .toc button.cur:focus-visible::before{outline:2px solid var(--focus)
 .jr-vs{margin:16px 0 0;border-bottom:1px solid var(--line)}
 .jr-vt{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (min-width:720px){.jr-vs,.jr-ttl,.jr-seg,.jr-days{max-width:680px;margin-left:auto;margin-right:auto}.jr-days{padding:0 0 2px}}
+/* JN4(12-08 · 원장님 «그대로 2단으로 보이도록 하는게 어때» · «네, 바꿔 줘») 폰 = 카드 680 두 단 그대로 그려 폭에 맞춰 통째로 줄임(.jr-fit.on · 배율 · 높이는 jrFit 이 씀)
+   글 칸 680 이상 = 아무 표시 없음(PC 픽셀 그대로) · 줄었을 때만 누르면 실제 크기(.pwjz = 이름 판과 같은 pwa 판 · 기록 «#jz» 하나) */
+.jr-fit.on{margin:0 -8px;cursor:zoom-in;-webkit-tap-highlight-color:transparent;border-radius:14px}
+.jr-fit.on>.jr-card{transform-origin:0 0}
+.jr-fit.on:focus{outline:none}
+.jr-fit.on:focus-visible{outline:2px solid #0C4631;outline-offset:3px}
+.jr-zh{margin:10px 0 0;font-size:13px;line-height:18px;font-weight:600;color:var(--ink2);text-align:center}
+.pwa.pwjz{padding:0;align-items:stretch;justify-content:stretch}
+.pwjz .pwbg{background:var(--bg);opacity:1}
+.pwa.pwjz .pwc.jzs{position:absolute;left:0;top:0;right:0;bottom:0;width:auto;max-width:none;max-height:none;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.jzi{box-sizing:border-box;width:max-content;min-width:100%;padding:calc(64px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));cursor:zoom-out;-webkit-tap-highlight-color:transparent}
+.jzi>.jr-card{margin:0}
+.jzx{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:1;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--edge);border-radius:22px;background:#F7F2E4;color:#0C4631;box-shadow:0 2px 10px rgba(0,31,21,.12)}
+.jzx svg{display:block}
 /* JN2(12-08 · §8-JN2) 머리 «소식» 단추 · 소식함(#news) · 목록 위 «꼭 확인» 한 줄 — 새 선택자는 .nw · .ntr 로만 시작(+ .cbar .nwb 자리 하나)
    공지가 꺼졌거나(서버 n 이 배열 아님) 미리 보기면 그리지 않음 = 지금 화면 그대로 · 색 = 크림 · 종이 · 딥그린 · 금은 1px 선만 */
 .nwb{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 8px;border:0;background:none;font-size:14px;line-height:20px;font-weight:600;color:var(--acc);white-space:nowrap}
@@ -2296,7 +2310,7 @@ window.__lecStart = function () {
      goHash = 목록에서는 쌓고 · 세트 · 이름 판 · 미리 보기에서는 그 기록을 바꿔치기(뒤로 한 번 = 목록) */
   function onSetHash() { return /^#s=/.test(String(location.hash || '')); }
   function goHash(h) {
-    if (PV || onSetHash() || String(location.hash || '') === '#me') location.replace(h);
+    if (PV || onSetHash() || String(location.hash || '') === '#me' || String(location.hash || '') === '#jz') location.replace(h);   /* JN4 «#jz» 도 «#me» 와 같음 */
     else location.hash = h;
   }
   function findLec(id) {
@@ -2457,6 +2471,7 @@ window.__lecStart = function () {
   }
   /* 판 안 전체: 설치가 끝났으면(받아들임 · appinstalled) 실제 아이콘 + «홈 화면에 추가했어요» + [확인] */
   function pwaCardHTML() {
+    if (pwa.kind === 'jz') return '<div class="jzi" data-act="jzoff"></div>';   /* JN4 리포트 크게 보기 = 카드는 jzOpen 이 옮겨 담음 */
     if (pwa.kind === 'al') return alHowHTML();
     if (pwa.kind === 'me') return meSheetHTML();
     if (pwa.ok) {
@@ -2480,11 +2495,13 @@ window.__lecStart = function () {
     pwa.hm = false;
     pwa.kind = kind || ''; /* 'al' = 새 영상 알림 켜는 법(같은 판 모양) */
     var d = document.createElement('div');
-    d.className = kind === 'me' ? 'pwa pwme' : 'pwa';
+    d.className = kind === 'me' ? 'pwa pwme' : kind === 'jz' ? 'pwa pwjz' : 'pwa';
     d.id = 'pwaSheet';
     d.innerHTML = '<div class="pwbg" data-act="pwaclose"></div>' +
-      '<div class="' + (kind === 'me' ? 'pwc msh' : 'card cons pwc') + '" id="pwaCard" role="dialog" aria-modal="true" aria-labelledby="pwaH" tabindex="-1">' +
-      pwaCardHTML() + '</div>';
+      (kind === 'jz' ? '<div class="pwc jzs" id="pwaCard" role="dialog" aria-modal="true" aria-label="성장일지 리포트 크게 보기" tabindex="-1">' :   /* JN4 */
+      '<div class="' + (kind === 'me' ? 'pwc msh' : 'card cons pwc') + '" id="pwaCard" role="dialog" aria-modal="true" aria-labelledby="pwaH" tabindex="-1">') +
+      pwaCardHTML() + '</div>' +
+      (kind === 'jz' ? '<button class="jzx" type="button" data-act="pwaclose" aria-label="작게 보기">' + icon('x', 22) + '</button>' : '');
     document.body.appendChild(d);
     pwa.el = d;
     pwaHtmlCls(true);
@@ -2493,6 +2510,8 @@ window.__lecStart = function () {
     if (kind === 'me') meIn(d);   /* 초점 뒤에(화면 밖 판에 초점을 주면 쪽이 밀릴 수 있음) */
     /* F2(11-21): 이름 판 = 기록 «#me» 하나를 쌓음(#v= 와 같은 꼴) → 갤럭시 «뒤로» = 판만 닫음(앱이 안 닫힘) · 미리 보기는 이름 판 없음 */
     if (kind === 'me' && !PV && String(location.hash || '') !== '#me') { pwa.hm = true; pwa.hb = String(location.hash || ''); location.hash = '#me'; }
+    /* JN4: 리포트 크게 보기도 같은 꼴로 «#jz» 하나(#j 에서만 · 기기 «뒤로» = 크게 보기만 닫음) */
+    if (kind === 'jz' && !PV && String(location.hash || '') === '#j') { pwa.hm = true; pwa.hb = '#j'; location.hash = '#jz'; }
   }
   /* 4(11-30) 이름 시트: 240ms 에 나오고 160ms 에 들어감(영상 있는 반만 · 닫힘 = 닫기 · × · 바깥 · Esc · 기기 «뒤로»와 다른 판으로 바뀔 때는 바로)
      시트 글이 목록 글 위에 비쳐 겹치지 않게: 아래에 붙은 판(폰) = 불투명한 채 아래에서 올라오고 내려감
@@ -2540,21 +2559,23 @@ window.__lecStart = function () {
   /* keep = 이름 판 기록을 걷지 않음(바꿔치기 · 나가기가 따로 다룸) */
   function pwaClose(back, keep) {
     if (!pwa.el) return;
-    var hm = pwa.hm;
+    var hm = pwa.hm, jz = pwa.kind === 'jz', h0;
     pwa.hm = false;
     if (pwa.kind === 'me' && back && meOut(pwa.el)) { /* 이름 시트 = 160ms 에 사라진 뒤 스스로 치움 */ }
+    else if (jz && jzOut(pwa.el, pwa.from)) { /* JN4 크게 보기 = 줄인 카드 자리로 줄어든 뒤 스스로 치움 */ }
     else if (pwa.el.parentNode) pwa.el.parentNode.removeChild(pwa.el);
     pwa.el = null;
     pwaHtmlCls(false);
     app.removeAttribute('aria-hidden');
     if (back) {
-      var b = pwa.from && document.documentElement.contains(pwa.from) ? pwa.from : $('pwaBtn');
-      if (b) { try { b.focus(); } catch (e) { /* 없음 */ } }
+      var b = pwa.from && document.documentElement.contains(pwa.from) ? pwa.from : jz ? null : $('pwaBtn');
+      if (b) { try { if (jz) b.focus({ preventScroll: true }); else b.focus(); } catch (e) { /* 없음 */ } }   /* JN4: 줄인 카드로 · 쪽이 움직이지 않게 */
     }
     pwa.from = null;
     pwa.kind = '';
-    /* F2: 닫기 · × · 바깥 · Esc = 쌓은 «#me» 를 뒤로 한 번으로 걷어 냄(보던 화면은 그대로 · 다음 «뒤로»가 헛돌지 않게) */
-    if (hm && !keep && String(location.hash || '') === '#me') { pwa.pop = Date.now(); history.back(); }
+    /* F2: 닫기 · × · 바깥 · Esc = 쌓은 «#me» 를 뒤로 한 번으로 걷어 냄(보던 화면은 그대로 · 다음 «뒤로»가 헛돌지 않게) · JN4 «#jz» 도 같음 */
+    h0 = String(location.hash || '');
+    if (hm && !keep && (h0 === '#me' || h0 === '#jz')) { pwa.pop = Date.now(); history.back(); }
   }
   /* F2: 이름 판 안에서 다른 판(홈 화면에 앱으로 추가 · 알림 켜는 법)으로 = 같은 «#me» 기록 위에서 바꿈(뒤로 = 그 판만 닫음) */
   function pwaSwap(btn, kind) {
@@ -2566,7 +2587,7 @@ window.__lecStart = function () {
   /* 시트 안만 다시 그림(설치 이벤트가 늦게 왔을 때 · 설치 창을 닫았을 때) */
   function pwaPaint() {
     var c = $('pwaCard');
-    if (!pwa.el || !c) return;
+    if (!pwa.el || !c || pwa.kind === 'jz') return;   /* JN4: 크게 보기 판은 설치 글로 다시 그리지 않음 */
     c.innerHTML = pwaCardHTML();
     /* 설치 끝 = [확인]에 초점 · 누른 단추가 사라지거나 잠기면 초점이 body 로 빠짐 → 시트로 되돌림 */
     if (pwa.ok) { try { c.querySelector('[data-act=pwaclose]').focus(); } catch (e0) { /* 없음 */ } }
@@ -2887,7 +2908,7 @@ window.__lecStart = function () {
     var k = S.key, jn = false, lc = [], ji;
     /* JN1(12-08 · §8-JN1): 표식 id 00000000-0001-… = 일지 → 바로 받고 리포트 화면 · 00000000-… 그 밖(2차 자리) = 강의로 찾지 않음(목록) */
     for (ji = 0; ji < ids.length; ji += 1) { if (/^00000000-0001-/i.test(ids[ji])) jn = true; else if (!/^00000000-/i.test(ids[ji])) lc.push(ids[ji]); }
-    if (jn) { VIA = null; FR.no = 0; feedTop(k); if (String(location.hash || '') !== '#j') goHash('#j'); return; }
+    if (jn) { VIA = null; FR.no = 0; feedTop(k); if (pwa.el && pwa.kind === 'jz' && pwa.hm) pwaClose(false); else if (String(location.hash || '') !== '#j') goHash('#j'); return; }   /* JN4: 크게 보던 중 = 판만 닫고 «#jz» 를 뒤로 걷음(리포트 화면 그대로 · 기록 안 늘림) */
     for (ji = 0; ji < ids.length; ji += 1) { if (/^00000000-0002-/i.test(ids[ji])) { VIA = null; FR.no = 0; NW.via = 1; feedStart(k, true); if (String(location.hash || '') !== '#news') goHash('#news'); return; } }   /* JN2(2판 NW.via = 새로 온 글 펼침): 0002 = 공지 → 바로 받고 소식함(일지 표식이 같이 오면 위 줄이 이김) */
     ids = lc;
     function go() {
@@ -3916,6 +3937,10 @@ window.__lecStart = function () {
       showNews();
       return;
     }
+    if (hs === 'jz') {   /* JN4 리포트 크게 보기 기록 · 판이 떠 있으면 그대로 · 닫힌 채 왔음(새로 고침 · 앞으로) = 리포트 화면(폭 맞춤) */
+      if (pwa.el && pwa.hm) return;
+      hs = 'j';
+    }
     if (hs === 'j') {   /* JN1 리포트 화면 */
       if (S.view !== 'jr') { FD.ask = false; teardown(); }
       showJr();
@@ -4344,7 +4369,7 @@ window.__lecStart = function () {
     return o;
   }
   function showJr() {
-    var ks, cur, h, i, ds, lb, rs, many, ls, el, gx, xs, tok;
+    var ks, cur, h, i, ds, lb, rs, many, ls, el, gx, xs, tok, nz = 0;
     hvSync();
     if (S.view !== 'jr') kpGo(0);
     S.view = 'jr';
@@ -4388,9 +4413,11 @@ window.__lecStart = function () {
     for (i = 0; i < rs.rows.length; i += 1) {
       xs = window.LecJr.html(cur.kind, rs.rows[i], {});
       if (!xs) continue;
-      h += '<div class="jr-one">' + (many ? '<p class="jr-cn">' + esc(rs.rows[i].cn || '') + '</p>' : '') + xs + '</div>';
+      h += '<div class="jr-one">' + (many ? '<p class="jr-cn">' + esc(rs.rows[i].cn || '') + '</p>' : '') + '<div class="jr-fit">' + xs + '</div></div>';   /* JN4 감싼 상자 = 폭 맞춤 */
+      nz += 1;
     }
     if (!rs.rows.length && (FD.bad[tok] || !rs.miss.length)) h += '<p class="jr-msg">리포트를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>';
+    if (nz) h += '<p class="jr-zh" hidden>리포트를 누르면 크게 보여요</p>';   /* JN4: 줄였을 때만 보임(jrFit) */
     h += '</div>';
     if (cur.kind === 'd') {
       ls = jrLecs(cur.dk);
@@ -4401,12 +4428,105 @@ window.__lecStart = function () {
       }
     }
     app.innerHTML = h + '</div>';
+    jrFit(true);   /* JN4: 그린 바로 뒤(칠하기 전) 폭 맞춤 · 카드 높이가 바뀌면(글꼴 · 그림) 다시 */
     gx = app.querySelectorAll('.jr-gx');
     for (i = 0; i < gx.length; i += 1) { try { gx[i].scrollLeft = gx[i].scrollWidth; } catch (e) { /* 없음 */ } }   /* 그래프 = 가장 최근(오른쪽 끝)부터 */
     el = app.querySelector('.jr-days [aria-pressed="true"]');
     if (el && el.scrollIntoView && el.offsetLeft > el.parentNode.clientWidth) { try { el.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e2) { /* 없음 */ } }
     if (rs.miss.length && FD.pw !== tok && !FD.bad[tok]) jrFetch(cur.kind, cur.dk, rs.miss);   /* 보관에 body 가 없는 날(드묾) = 한 장 받기 */
   }
+  /* ------------------------------------------------------------ JN4(12-08 · 원장님 «그대로 2단으로 보이도록 하는게 어때» · «네, 바꿔 줘») 리포트 폭 맞춤 · 크게 보기
+     카드(class-jr.js) = 어느 폭이든 680 두 단(학부모 카드 그대로) · 글 칸이 680 보다 좁으면 감싼 상자(.jr-fit)를 양옆 8px 넓혀(.on) 그 폭 ÷ 680 배로 통째로 줄임
+     (transform = 글자 크기 · 줄 바꿈이 PC 와 같음 · 계산된 글자 크기는 그대로라 «글자 최소 크기»에 안 걸림) · 상자 높이 = 줄인 카드 높이
+     다시 맞춤 = 그릴 때 · 카드 높이가 바뀔 때(ResizeObserver · 없으면 글꼴 준비) · 창 폭이 바뀔 때(돌림 포함) · 글 칸 680 이상 = 아무것도 안 붙음(PC 픽셀 그대로)
+     줄었을 때만: 상자 = 누름 단추(역할 · 이름 · Enter/Space) + 아래 안내 한 줄 · 누르면 pwa 판 'jz'(실제 크기 · 손가락으로 옆 · 아래 · 누른 자리가 손가락 밑에 그대로)
+     닫기 = 다시 누름 · × · Esc · 기기 «뒤로»(«#jz» 기록 하나 = 이름 판 «#me» 와 같은 꼴) · 움직임 줄임 = 커지고 작아지는 움직임 없음 */
+  var JZ = { w: 680, b: 8, ro: null };
+  function jrFit(re) {
+    var a, i, f, c, w, s, any = false, z;
+    if (S.view !== 'jr') return;
+    a = app.querySelectorAll('.jr-fit');
+    if (re) {
+      if (JZ.ro) { try { JZ.ro.disconnect(); } catch (e) { /* 없음 */ } }
+      else if (typeof window.ResizeObserver === 'function') { try { JZ.ro = new window.ResizeObserver(function () { jrFit(false); }); } catch (e1) { JZ.ro = null; } }
+      if (!JZ.ro && a.length && document.fonts && document.fonts.ready) { try { document.fonts.ready.then(function () { jrFit(false); }); } catch (e2) { /* 없음 */ } }
+    }
+    for (i = 0; i < a.length; i += 1) {
+      f = a[i]; c = f.firstElementChild;
+      if (!c) continue;
+      if (re && JZ.ro) { try { JZ.ro.observe(c); } catch (e3) { /* 없음 */ } }
+      w = f.parentNode ? f.parentNode.clientWidth : 0;
+      if (!w) continue;
+      if (w < JZ.w) {
+        s = Math.min(1, (w + JZ.b * 2) / JZ.w);
+        if (f.className !== 'jr-fit on') f.className = 'jr-fit on';
+        if (s < 0.999) {
+          c.style.transform = 'scale(' + s + ')';
+          f.style.height = c.getBoundingClientRect().height + 'px';
+          if (f.getAttribute('data-act') !== 'jrz') { f.setAttribute('data-act', 'jrz'); f.setAttribute('role', 'button'); f.setAttribute('tabindex', '0'); f.setAttribute('aria-label', '리포트 크게 보기'); }
+          any = true;
+          continue;
+        }
+      } else if (f.className !== 'jr-fit') f.className = 'jr-fit';
+      if (c.style.transform) c.style.transform = '';
+      if (f.style.height) f.style.height = '';
+      if (f.getAttribute('data-act')) { f.removeAttribute('data-act'); f.removeAttribute('role'); f.removeAttribute('tabindex'); f.removeAttribute('aria-label'); }
+    }
+    z = app.querySelector('.jr-zh');
+    if (z && z.hidden === any) z.hidden = !any;
+  }
+  /* 줄인 카드를 누름(키보드 = e 없음 · 보이는 부분 가운데) → 실제 크기 판 · 누른 자리가 손가락 밑에 오게 판을 밀어 둠 */
+  function jzOpen(f, e) {
+    var c = f && f.firstElementChild, r, s, px, py, vh, d, sc, box, cl, nr;
+    if (!c || pwa.el || f.getAttribute('data-act') !== 'jrz') return;
+    r = c.getBoundingClientRect();
+    s = r.width / JZ.w;
+    if (!(s > 0 && s < 0.999)) return;
+    vh = window.innerHeight || r.bottom;
+    if (e && e.detail && isFinite(e.clientX) && isFinite(e.clientY)) { px = e.clientX; py = e.clientY; }
+    else { px = r.left + r.width / 2; py = (Math.max(r.top, 0) + Math.min(r.bottom, vh)) / 2; }
+    px = Math.min(Math.max(px, r.left), r.right);
+    py = Math.min(Math.max(py, r.top), r.bottom);
+    pwaOpen(f, 'jz');
+    d = pwa.el; sc = $('pwaCard'); box = d ? d.querySelector('.jzi') : null;
+    if (!box || !sc) return;
+    cl = c.cloneNode(true);   /* 카드 글은 이미 class-jr.js 가 흰 목록으로 만든 것 · 다시 파싱하지 않고 노드째 */
+    cl.style.transform = '';
+    box.appendChild(cl);
+    nr = cl.getBoundingClientRect();
+    sc.scrollLeft = nr.left + (px - r.left) / s - px;
+    sc.scrollTop = nr.top + (py - r.top) / s - py;
+    nr = cl.getBoundingClientRect();
+    cl.style.transformOrigin = '0 0';
+    if (!anim(cl, [{ transform: 'translate(' + (r.left - nr.left) + 'px,' + (r.top - nr.top) + 'px) scale(' + s + ')' }, { transform: 'none' }], { duration: 260, easing: E_OUT })) return;
+    anim(d.querySelector('.pwbg'), [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+    anim(d.querySelector('.jzx'), [{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 120, easing: 'ease-out', fill: 'backwards' });
+  }
+  /* 닫을 때 = 줄인 카드 자리로 줄어든 뒤 스스로 치움(움직임 줄임 · 줄인 카드가 없어졌으면 false = 바로 치움) */
+  function jzOut(d, f) {
+    var cl = d.querySelector('.jzi > .jr-card'), c = f && document.documentElement.contains(f) ? f.firstElementChild : null, sc = d.querySelector('#pwaCard'), r, nr, a;
+    if (!cl || !c || noMo()) return false;
+    r = c.getBoundingClientRect(); nr = cl.getBoundingClientRect();
+    if (!r.width || !nr.width) return false;
+    cl.style.transformOrigin = '0 0';
+    a = anim(cl, [{ transform: 'none' }, { transform: 'translate(' + (r.left - nr.left) + 'px,' + (r.top - nr.top) + 'px) scale(' + (r.width / nr.width) + ')' }], { duration: 200, easing: E_MOVE, fill: 'forwards' });
+    if (!a) return false;
+    anim(d.querySelector('.pwbg'), [{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-out', fill: 'forwards' });
+    anim(d.querySelector('.jzx'), [{ opacity: 1 }, { opacity: 0 }], { duration: 100, easing: 'ease-out', fill: 'forwards' });
+    d.removeAttribute('id');
+    if (sc) sc.removeAttribute('id');
+    d.className += ' bye';
+    a.onfinish = function () { rmEl(d); };
+    setTimeout(function () { rmEl(d); }, 1200);
+    return true;
+  }
+  window.addEventListener('resize', function () { if (S.view === 'jr') jrFit(false); });
+  window.addEventListener('orientationchange', function () { setTimeout(function () { if (S.view === 'jr') jrFit(false); }, 250); });
+  document.addEventListener('keydown', function (e) {
+    var t = e.target, k = e.key || '', c = e.keyCode;
+    if (!t || pwa.el || !t.getAttribute || t.getAttribute('data-act') !== 'jrz') return;
+    if (k === 'Enter' || c === 13 || k === ' ' || k === 'Spacebar' || c === 32) { e.preventDefault(); jzOpen(t, null); }
+  });
   /* 지난 날(보관에 body 없음) 한 장씩 받기 · 메모리에만 · 받는 동안 그 알약만 고른 모양 · 리포트 자리는 그대로 · 못 받으면 «불러오지 못했어요» */
   function jrFetch(kind, dk, miss) {
     var k = S.key, n = miss.length, bad = false, tok = kind + '|' + dk;
@@ -10227,6 +10347,8 @@ window.__lecStart = function () {
     else if (act === 'jr') { var jx = jrLatest(); FD.top = 0; S.jr = jx ? { kind: jx.kind, dk: jx.kind === 'x' ? '' : jx.dk } : null; goHash('#j'); }   /* JN1 일지 한 장 · 한 줄 = 리포트 화면(그 일지) */
     else if (act === 'jrk') { jrGo(attr(el, 'data-k'), null); }   /* JN1 가름 */
     else if (act === 'jrd') { jrGo(S.jr ? S.jr.kind : 'd', attr(el, 'data-dk')); }   /* JN1 날 알약 */
+    else if (act === 'jrz') { jzOpen(el, e); }   /* JN4 줄인 리포트 = 실제 크기로 */
+    else if (act === 'jzoff') { pwaClose(true); }   /* JN4 크게 본 리포트를 다시 누름 = 폭 맞춤으로 */
     else if (act === 'news') { if (nxOn()) goHash('#news'); }   /* JN3: 블로그 글만 있어도 */   /* JN2 머리 «소식» 단추 · 목록 위 «꼭 확인» 한 줄 */
     else if (act === 'nwx') { nwToggle(attr(el, 'data-nid')); }   /* JN2 공지 한 장 펼침 · 접음 */
     else if (act === 'nwmore') { NW.more = true; showNews(); }   /* JN2 지난 공지 더 보기 */
@@ -10448,7 +10570,7 @@ window.__lecStart = function () {
     var h = String(location.hash || ''), t;
     if (FD.nx) { t = FD.nx; FD.nx = 0; if ((h === '#j' || h === '#news') && Date.now() - t < 3000) { pwaClose(false); route(); return; } }   /* JN2: #news 도 같은 길   /* JN1: 알림 표식(#v=00000000-0001-…)을 #j 로 바꿔치기 한 것 = 기록이 늘지 않았으므로 «뒤로» 갈래(S.nav)를 켜지 않음 */
     if (pwa.pop) { t = pwa.pop; pwa.pop = 0; if (h !== '#me' && Date.now() - t < 3000) return; }   /* 판을 닫으며 걷은 «#me» = 보던 화면 그대로 */
-    if (h === '#me' && pwa.el && pwa.hm) return;   /* 이름 판을 열며 쌓음 */
+    if ((h === '#me' || h === '#jz') && pwa.el && pwa.hm) return;   /* 이름 판(JN4 리포트 크게 보기)을 열며 쌓음 */
     if (pwa.el && pwa.hm) { t = pwa.hb; pwaClose(false, true); if (h === t) return; }   /* 기기 «뒤로» = 이름 판만 닫음 */
     if (setPop) { t = setPop; setPop = 0; if (h === '' && Date.now() - t < 3000 && (S.view === 'setwait' || S.view === 'list')) { S.nav = true; return; } }   /* «‹ 목록»이 걷은 세트 기록 */
     if (h === '' && W && S.view === 'set') { S.nav = true; setDevBack(); return; }   /* 기기 «뒤로»(세트 → 목록) = «‹ 목록»과 같은 길 */
