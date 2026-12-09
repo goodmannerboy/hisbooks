@@ -41,6 +41,7 @@ def shot(pg, name, sel=None):
         return
     os.makedirs(SHOTS, exist_ok=True)
     p = os.path.join(SHOTS, name)
+    pg.wait_for_timeout(500)  # 왼쪽 메뉴 바탕 미끄러짐(240ms)이 끝난 뒤
     if sel:
         pg.locator(sel).first.screenshot(path=p)
     else:
@@ -253,6 +254,9 @@ def suite_admin(pg, tag):
     btn = pg.evaluate("() => Array.prototype.map.call(document.querySelectorAll('.vdh button'), function (b) { return b.textContent; })")
     check(tag, '선생님 머리 단추 = [확인했어요] [마무리]만', btn == ['확인했어요', '마무리'], btn)
     shot(pg, 't_voice_teacher.png')
+    if SHOTS:
+        nv = pg.evaluate("() => { var b = document.querySelector('.side .ni.on'); return b ? b.getAttribute('data-v') : ''; }")
+        check(tag, '선생님 그림 · 왼쪽 메뉴 «질문»에 불', nv == 'qna', nv)
     pg.fill('.vdet textarea', '네, 수업 때 다시 볼게요')
     pg.click('.vdet .vsend')
     ok = wait_js(pg, "() => Array.prototype.some.call(document.querySelectorAll('.vm.r .vsig'), function (s) { return s.textContent.indexOf('Joey 선생님') === 0; }) && !document.querySelector('.vm.r.pend')")
@@ -374,7 +378,6 @@ def suite_idx(br, tag):
         check(tag, '알약 aria «히즈톡 — 답을 기다리는 대화 3개, 그 가운데 늦은 것 1개»', p and '답을 기다리는 대화 3개' in p['aria'] and '늦은 것 1개' in p['aria'], p)
         both = pg.evaluate("() => [Array.prototype.filter.call(document.querySelectorAll('a.hc-pill'), function (x) { return x.getClientRects().length > 0; }).length, (document.body.innerText.match(/한마디/g) || []).length]")
         check(tag, '히즈클래스 알약 곁에 · «한마디» 글 없음', both[0] == 2 and both[1] == 0, both)
-        shot(pg, 't_pill_late.png', '.home-main')
         n0 = f.todo
         print('    · 처음 lec_todo 부름 %d번' % n0, flush=True)
         # 10분마다(시계 흉내) · 그 전에는 안 부름
@@ -382,9 +385,9 @@ def suite_idx(br, tag):
         pg.wait_for_timeout(400)
         check(tag, '5분 뒤 = 다시 안 부름', f.todo == n0, (n0, f.todo))
         f.voice = {'count': 1, 'late': 0}
-        pg.clock.run_for(6 * 60 * 1000)
+        pg.clock.run_for(5 * 60 * 1000 + 10 * 1000)  # 10분 틱 바로 뒤(10분 10초) — 아래 «1분 안» 시험이 60초 경계에 걸리지 않게
         ok = wait_js(pg, "() => Array.prototype.some.call(document.querySelectorAll('a.hc-vo'), function (a) { return a.getClientRects().length > 0 && a.innerText.replace(/\\s+/g, ' ').trim() === '히즈톡 1'; })", timeout=8000)
-        check(tag, '11분 뒤 = 한 번 다시 받아 «히즈톡 1»로 고침', ok and f.todo == n0 + 1, (n0, f.todo, pg.evaluate(PILL)))
+        check(tag, '10분 지나 = 한 번 다시 받아 «히즈톡 1»로 고침', ok and f.todo == n0 + 1, (n0, f.todo, pg.evaluate(PILL)))
         p = pg.evaluate(PILL)
         check(tag, '보통 알약 테 딥그린 #0C4631', p and p['bc'] == 'rgb(12, 70, 49)' and p['late'] == 'n', p)
         shot(pg, 't_pill.png', '.home-main')
@@ -405,6 +408,13 @@ def suite_idx(br, tag):
         pg.evaluate("() => window.__L && window.__L.setState({ kiosk: true })") if pg.evaluate("() => !!window.__L") else None
         check(tag, '자바스크립트 오류 0(원장님)', not pg._errs, pg._errs)
         ctx.close()
+        if SHOTS:  # 그림만 · 시계 흉내 없는 창에서(위 시계 시험을 건드리지 않게)
+            f = Fake({'count': 3, 'late': 1})
+            ctx, pg = idx_page(br, port, f, clock=False)
+            pill_wait(pg)
+            pg.wait_for_timeout(3000)
+            shot(pg, 't_pill_late.png', '.home-main')
+            ctx.close()
         # 원장님 · 99+
         f = Fake({'count': 120, 'late': 0})
         ctx, pg = idx_page(br, port, f, clock=False)
@@ -431,6 +441,8 @@ def suite_idx(br, tag):
         ctx, pg = idx_page(br, port, f, email='joey@his.kr', name='Joey', clock=False)
         p = pg.evaluate(PILL) if pill_wait(pg) else None
         check(tag, '선생님 «히즈톡 2»(늦은 글 셈 안 함)', p and p['t'] == '히즈톡 2' and p['late'] == 'n', (p, f.todo, f.other[:5], pg._errs[:3]))
+        if SHOTS:
+            pg.wait_for_timeout(3000)
         shot(pg, 't_pill_teacher.png', '.home-main')
         check(tag, '자바스크립트 오류 0(선생님)', not pg._errs, pg._errs)
         ctx.close()
