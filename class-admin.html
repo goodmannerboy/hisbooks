@@ -199,7 +199,7 @@ textarea{resize:vertical}
 .ans .row{margin-top:6px}
 /* VC1 히즈톡(12-10 · 세부 디자인 «권하는 안대로»): 머리 가름(고른 쪽 딥그린 밑줄 2px) · 왼쪽 목록 200px + 오른쪽 대화(가정 왼쪽 크림 · 학원 오른쪽 딥그린) */
 .vseg{display:flex;gap:22px;margin:0 0 12px;border-bottom:1px solid #E6DCBF}
-.vsg{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 2px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--ink2);font:inherit;font-size:15px;font-weight:650;cursor:pointer;white-space:nowrap}
+.vsg{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 2px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--ink2);font:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
 .vsg .cnt{font-variant-numeric:tabular-nums;font-weight:700}
 .vsg.on{border-bottom-color:#0C4631;color:#0C4631;font-weight:700}
 .vsg:focus-visible{outline:2px solid #0C4631;outline-offset:2px}
@@ -224,7 +224,7 @@ textarea{resize:vertical}
 .vdh .vmeta{font-size:13px;color:var(--ink2)}
 .vob{min-height:32px;padding:4px 14px;border:1px solid #0C4631;border-radius:999px;background:#FFFDF7;color:#0C4631;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 .vob:hover{background:#F6F1E4}
-.vob.t{border-color:#E6DCBF;color:var(--ink2);font-weight:650}
+.vob.t{border-color:#E6DCBF;color:var(--ink2);font-weight:600}
 .vob:disabled{opacity:.5;cursor:default}
 .vchat{display:flex;flex-direction:column;gap:12px;margin-top:14px}
 .vtop{align-self:center;font-size:12px;color:var(--ink2)}
@@ -238,9 +238,9 @@ textarea{resize:vertical}
 .vm.pend .vbb,.vm.fail .vbb{opacity:.55}
 .vfail{margin:4px 4px 0;font-size:12px;color:var(--err)}
 .vfail button{margin-left:6px;padding:0;border:0;background:none;color:var(--err);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
-.vkey{margin:12px 0 0;font-size:13px;font-weight:650;color:var(--err)}
+.vkey{margin:12px 0 0;font-size:13px;font-weight:600;color:var(--err)}
 .vchips{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 8px}
-.vch{min-height:32px;padding:4px 12px;border:1px solid #E6DCBF;border-radius:999px;background:#FFFDF7;color:#0C4631;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.vch{min-height:32px;padding:4px 12px;border:1px solid #E6DCBF;border-radius:999px;background:#FFFDF7;color:#0C4631;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .vch:hover{border-color:#0C4631}
 .vin{display:flex;align-items:flex-end;gap:8px}
 .vin textarea{flex:1;min-height:64px;border:1px solid #E6DCBF;border-radius:12px;background:#FFFFFF;padding:10px 12px;font:inherit;font-size:14.5px;resize:vertical}
@@ -249,7 +249,7 @@ textarea{resize:vertical}
 .vsend:disabled{opacity:.5;cursor:default}
 .vnote{margin:8px 0 0;font-size:12.5px;color:var(--ink2)}
 .vend{margin:16px 0 0;font-size:13px;color:var(--ink2);text-align:center}
-@media (max-width:899px){.vmail{grid-template-columns:minmax(0,1fr)}.vlist{border-right:0;border-bottom:1px solid #E6DCBF;padding-right:0}.vdet{padding-left:0}.vm{max-width:88%}}
+@media (max-width:899px){.vob,.vch,.vsend{min-height:44px}.vfail button{min-height:44px;padding:0 6px}.vmail{grid-template-columns:minmax(0,1fr)}.vlist{border-right:0;border-bottom:1px solid #E6DCBF;padding-right:0}.vdet{padding-left:0}.vm{max-width:88%}}
 /* 서랍 */
 .dwb{position:fixed;inset:0;background:rgba(12,70,49,.22);z-index:40}
 .dw{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:#FAFAF5;border-left:1px solid #E0C97A;z-index:41;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:-12px 0 32px rgba(12,70,49,.12)}
@@ -3786,6 +3786,7 @@ window.__lecAdminStart = function () {
     return a;
   }
   function voLast(r) {
+    if (voT(r.last_at)) return voT(r.last_at);   /* 서버 last_at(있으면) */
     var t = voT(r.at), a = isArr(r.thread) ? r.thread : [], i;
     for (i = 0; i < a.length; i += 1) { if (a[i]) t = Math.max(t, voT(a[i].at)); }
     return t;
@@ -3854,7 +3855,8 @@ window.__lecAdminStart = function () {
     if (r.st === 'sent' && open) h += '<button type="button" class="vob" data-act="voOk" data-q="' + eid + '"' + (busy ? ' disabled' : '') + ' title="답 없이 확인만 해요 · 가정에는 «확인했어요»로 보여요">확인했어요</button>';
     if (open) h += '<button type="button" class="vob" data-act="voClose" data-q="' + eid + '"' + (busy ? ' disabled' : '') + ' title="이 대화를 닫아요 · 그 뒤는 가정에서 새로 써요">마무리</button>';
     if (boss) {
-      if (!r.hidden) h += '<button type="button" class="vob t" data-act="voHide" data-q="' + eid + '">숨기기</button>';
+      h += r.hidden ? '<button type="button" class="vob t" data-act="voUnhide" data-q="' + eid + '">숨김 풀기</button>' :
+        '<button type="button" class="vob t" data-act="voHide" data-q="' + eid + '">숨기기</button>';
       h += mu ? '<button type="button" class="vob t" data-act="voUnmute" data-s="' + esc(r.sid) + '" title="' + esc(voDay(mu)) + '까지 쉬는 중">쉬게 풀기</button>' :
         '<button type="button" class="vob t" data-act="voMute" data-s="' + esc(r.sid) + '" title="이 학생은 7일 동안 히즈톡을 쓸 수 없어요">7일 쉬게</button>';
     }
@@ -3889,8 +3891,10 @@ window.__lecAdminStart = function () {
     var r, ids = [];
     if (curTab() !== 'qna' || S.qv !== 'v' || !voOn() || !S.voSel) return;
     r = voRow(S.voSel);
-    if (!r || r.seen_at || S.voSeen[S.voSel]) return;
-    S.voSeen[S.voSel] = 1;
+    if (!r) return;
+    var sk = S.voSel + '|' + voLast(r);   /* 가정이 이어 쓰면 서버가 seen_at 을 지움 → 새 줄이 오면 다시 찍음 */
+    if (r.seen_at || S.voSeen[sk]) return;
+    S.voSeen[sk] = 1;
     ids.push(r.id);
     DA.rpc('lec_voice_mark', { p: { op: 'seen', ids: ids } }).then(null, function () { return null; });
   }
@@ -3908,6 +3912,8 @@ window.__lecAdminStart = function () {
     var k = r && r.err;
     if (k === 'chain') return '마무리된 대화라 더 보낼 수 없어요';
     if (k === 'len') return '답은 1,000자까지예요';
+    if (k === 'input') return '보낼 수 없는 글이에요 · 고쳐서 다시 보내 주세요';
+    if (k === 'dup') return '이미 다른 대화에 보낸 답이에요';
     return rpcErr(r);
   }
   function voFocus(id) {
@@ -9781,6 +9787,7 @@ window.__lecAdminStart = function () {
       case 'voOk': voMark('vok' + q, el, { op: 'ok', id: q }, '확인했어요 · 가정에 «확인했어요»로 보여요'); break;
       case 'voClose': voMark('vcl' + q, el, { op: 'close', id: q }, '대화를 마무리했어요'); break;
       case 'voHide': voMark('vhd' + q, el, { op: 'hide', id: q }, '숨겼어요 · 글은 남아 있어요'); break;
+      case 'voUnhide': voMark('vhd' + q, el, { op: 'hide', id: q, on: false }, '숨김을 풀었어요'); break;
       case 'voMute': voMark('vmu' + s, el, { op: 'mute', sid: s, days: 7 }, '7일 동안 이 학생은 히즈톡을 쓸 수 없어요'); break;
       case 'voUnmute': voMark('vmu' + s, el, { op: 'unmute', sid: s }, '쉬게 한 것을 풀었어요'); break;
       case 'todoQ':

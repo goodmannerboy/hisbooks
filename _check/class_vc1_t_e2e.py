@@ -165,7 +165,7 @@ def suite_admin(pg, tag):
     cid = 'a1b2c3d4-0000-4000-8000-00000000c1d0'
     rr = pg.evaluate("(a) => Promise.all([LecMock.staff.rpc('lec_voice_reply', { p_id: a[0], p_body: '같은 cid', p_cid: a[1] }), LecMock.staff.rpc('lec_voice_reply', { p_id: a[0], p_body: '같은 cid', p_cid: a[1] })])", [r['id'], cid])
     r = row_of(pg, '김하늘')
-    check(tag, '같은 p_cid 두 번 → 서버 한 줄', len([x for x in r['thread'] if x.get('cid') == cid]) == 1, rr)
+    check(tag, '같은 p_cid 두 번 → 서버 한 줄 · 두 번째는 again', len([x for x in r['thread'] if x.get('cid') == cid]) == 1 and rr[1].get('again') is True, rr)
     # 한글 조합 중 Ctrl+Enter
     goto(pg, '?demo=1#voice')
     wait_js(pg, "() => !!document.querySelector('.vmail')")
@@ -218,6 +218,18 @@ def suite_admin(pg, tag):
     pg.click('.vdh [data-act=voHide]')
     ok = wait_js(pg, "() => Array.prototype.some.call(document.querySelectorAll('.vi'), function (b) { return b.textContent.indexOf('한겨울') >= 0 && b.textContent.indexOf('숨김') >= 0; })")
     check(tag, '[숨기기] → 목록에 «숨김» · 기다리는 수에서 빠짐', ok and seg_has(pg, '히즈톡 0'), pg.locator('.vseg').inner_text())
+    pg.click('.vdh [data-act=voUnhide]')
+    ok = wait_js(pg, "() => !!document.querySelector('.vdh [data-act=voHide]')") and seg_has(pg, '히즈톡 1')
+    check(tag, '[숨김 풀기] → 다시 «숨기기» · 기다리는 수로 돌아옴', ok and not row_of(pg, '한겨울')['hidden'], pg.locator('.vseg').inner_text())
+    # 가정이 이어 쓰면(서버: st sent · seen_at 지움) → 다시 «새 글» · 다시 처음 봄
+    fam = pg.evaluate("() => window.__lecVoFamily('박구름', '한 번 더 여쭤봐도 될까요?')")
+    goto(pg, '?demo=1')
+    goto(pg, '?demo=1#voice')
+    ok = wait_js(pg, "() => !!document.querySelector('.vmail')") and seg_has(pg, '히즈톡 2')
+    it = pg.evaluate(ITEMS)
+    check(tag, '가정이 이어 쓰면 맨 위 · 기다리는 수 +1', fam and ok and '박구름' in it[0]['t'] and it[0]['on'], (it[:2], pg.locator('.vseg').inner_text()))
+    ok = wait_js(pg, "() => { var k = Object.keys(localStorage).filter(function (x) { return localStorage.getItem(x).indexOf('\"voice\"') >= 0; })[0]; var d = JSON.parse(localStorage.getItem(k)); return d.voice.some(function (x) { return x.sname === '박구름' && !!x.seen_at; }); }")
+    check(tag, '이어 쓴 대화를 열면 처음 봄을 다시 찍음', ok)
     # 수업 질문 쪽으로
     pg.click('.vsg[data-v=q]')
     ok = wait_js(pg, "() => !document.querySelector('.vmail') && !!document.querySelector('.vsg.on[data-v=q]')")

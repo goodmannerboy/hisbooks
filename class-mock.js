@@ -2242,6 +2242,18 @@
     try { q = w.location.search; } catch (e) { q = ''; }
     return OLD || /[?&]novo=1(&|$)/.test(q) || w.__lecNoVoice === true;
   }
+  /* 시험 손잡이: 가정이 이어 쓴 것처럼(서버 보고 8 · st 'sent' · seen_at 지움) — LecMock.staff.rpc 밖에서 부름 */
+  w.__lecVoFamily = function (name, body) {
+    var d = load(), a = voDb(d), i;
+    for (i = 0; i < a.length; i += 1) {
+      if (a[i].sname !== name) continue;
+      a[i].thread.push({ id: L().uuid(), staff: false, body: body, at: pgts(nowMs()), by: null });
+      a[i].st = 'sent'; a[i].seen_at = null;
+      save(d);
+      return true;
+    }
+    return false;
+  };
   function voGoneM(fn) { if (voNo()) throw httpErr(404, 'PGRST202', 'Could not find the function public.' + fn); }
   function voSeed(d) {
     var rs = roster(d), by = {}, i, now = nowMs(), out = [];
@@ -2304,14 +2316,14 @@
     if (!ME) return { ok: false, err: 'forbidden' };
     var a = voDb(d), boss = !!ME.admin, now = nowMs(), rows = [], wait = 0;
     a.forEach(function (x) {
-      if (!voSees(d, x) || now - voLastMs(x) > 60 * DAY) return;
+      if (!voSees(d, x) || (now - voLastMs(x) > 60 * DAY && x.st !== 'sent')) return;   /* 답 기다리는 대화는 60일 지나도 나옴(서버 보고 7) */
       if (!boss && x.hidden) return;
       var mu = d.voice_mute[x.sid];
       if (voWaits(x)) wait += 1;
       rows.push({
         id: x.id, sid: x.sid, sname: x.sname, cls: voClsName(d, x.sid), who: x.who, dev: x.dev, cat: x.cat, whn: x.whn, at: x.at, st: x.st,
         seen_at: x.seen_at, late: boss && voLate(x), keyless: voKeyless(d, x), muted_until: mu && mu > now ? pgts(mu) : null,
-        hidden: boss && !!x.hidden, can_reply: voOpen(x),
+        hidden: boss && !!x.hidden, can_reply: voOpen(x), last_at: pgts(voLastMs(x)), closed: !!x.closed,
         thread: x.thread.map(function (t) { return { id: t.id, staff: !!t.staff, body: t.body, at: t.at, by: t.staff ? t.by : null }; })
       });
     });
@@ -2327,18 +2339,24 @@
     voGoneM('lec_voice_reply');
     if (w.__lecVoReplyFail === true) throw httpErr(503, '', 'Service Unavailable');   /* 시험 손잡이: 답 보내기만 실패(글을 잃지 않는지 · 다시 보내기) */
     if (!ME) return { ok: false, err: 'forbidden' };
-    var x = voFind(d, a.p_id), body = L().btrim(str(a.p_body)), i, now = pgts(nowMs()), ln;
+    var x = voFind(d, a.p_id), body = L().btrim(str(a.p_body)), i, j, now = pgts(nowMs()), ln, all = voDb(d);
+    var cid = typeof a.p_cid === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(a.p_cid) ? a.p_cid : null;   /* 꼴이 틀리면 null(서버 보고 2) */
     if (!x) return { ok: false, err: 'nf' };
-    if (a.p_cid) {   /* 같은 cid 는 한 줄(두 번 눌러도 · 다시 보내도) */
-      for (i = 0; i < x.thread.length; i += 1) { if (x.thread[i].cid === a.p_cid) return { ok: true, id: x.thread[i].id, dup: true }; }
+    if (cid) {   /* 같은 cid = 처음 답 그대로 again:true · 다른 대화에서 온 같은 cid = dup */
+      for (j = 0; j < all.length; j += 1) {
+        for (i = 0; i < all[j].thread.length; i += 1) {
+          if (all[j].thread[i].cid !== cid) continue;
+          return all[j] === x ? { ok: true, id: all[j].thread[i].id, st: x.st, again: true } : { ok: false, err: 'dup' };
+        }
+      }
     }
     if (body.length < 1 || body.length > 1000) return { ok: false, err: 'len' };
     if (!voOpen(x)) return { ok: false, err: 'chain' };
-    ln = { id: L().uuid(), staff: true, body: body, at: now, by: ME.admin ? '원장' : ME.name, cid: a.p_cid || null };
+    ln = { id: L().uuid(), staff: true, body: body, at: now, by: ME.admin ? '원장' : ME.name, cid: cid };
     x.thread.push(ln);
     x.st = 'ans';
     if (!x.seen_at) x.seen_at = now;
-    return { ok: true, id: ln.id };
+    return { ok: true, id: ln.id, st: x.st };
   }
   function lec_voice_mark(d, a) {
     voGoneM('lec_voice_mark');
@@ -2355,7 +2373,7 @@
       if (op === 'hide' && !ME.admin) return { ok: false, err: 'forbidden' };
       if (op === 'ok') { if (x.st === 'sent') x.st = 'ok'; if (!x.seen_at) x.seen_at = pgts(now); }
       if (op === 'close') { x.closed = true; if (!x.seen_at) x.seen_at = pgts(now); }
-      if (op === 'hide') x.hidden = true;
+      if (op === 'hide') x.hidden = p.on !== false;   /* on:false = 숨김 풀기 */
       return { ok: true };
     }
     if (op === 'mute' || op === 'unmute') {
@@ -2368,7 +2386,7 @@
     return { ok: false, err: 'input' };
   }
   SIG.lec_voice_list = { p: 'json?' };
-  SIG.lec_voice_reply = { p_id: 'uuid', p_body: 'text', p_cid: 'uuid?' };
+  SIG.lec_voice_reply = { p_id: 'uuid', p_body: 'text', p_cid: 'text?' };
   SIG.lec_voice_mark = { p: 'json' };
   STAFF.lec_voice_list = lec_voice_list;
   STAFF.lec_voice_reply = lec_voice_reply;
