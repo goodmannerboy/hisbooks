@@ -2902,6 +2902,7 @@ window.__lecStart = function () {
   function alTx(w) {
     var n = alNews(), v = n && S.lectures && S.lectures.length > 0, t;
     if (n && nwNp() && (w === 't' || w === 'c' || w === 'o')) { t = w === 't' ? (v ? L.PUSH_TITLE_VJN : L.PUSH_TITLE_JN) : w === 'c' ? (v && L.pushCardTextVJN ? L.pushCardTextVJN(S.al.at) : L.pushCardTextJN ? L.pushCardTextJN(S.al.at) : '') : (v ? L.PUSH_ON_TOAST_VJN : L.PUSH_ON_TOAST_JN); if (t) return t; }   /* JN2: 공지 알림이 켜짐(np) = 카드 제목 · 글 · 토스트만 «… · 공지» 글(1차 2판 'st' · 'how' 단계 글은 그대로) */
+    if (n && nwNp() && (w === 'st' || w === 'how')) return w === 'st' ? (v ? '새 영상 · 일지 · 등하원을 바로 알려 드려요' : '성장일지 · 공지 · 등하원을 바로 알려 드려요') : (v ? '영상 · 일지 · 등하원 알림 켜는 법' : '일지 · 공지 · 등하원 알림 켜는 법');   /* CK1(12-09): 등하원 알림 = 첫 화면 알림 단계 제목 · «켜는 법» 이름도 같은 결 */
     if (w === 't') t = n ? (v ? L.PUSH_TITLE_VJ : L.PUSH_TITLE_J) : L.PUSH_TITLE;
     else if (w === 'c') t = n ? (v ? L.pushCardTextVJ(S.al.at) : L.pushCardTextJ(S.al.at)) : L.pushCardText(S.al.at);
     else if (w === 'st') return n ? (v ? '새 영상 · 일지가 올라오면 바로 알려 드려요' : '새 성장일지가 올라오면 바로 알려 드려요') : '새 영상이 올라오면 바로 알려 드려요';   /* 2판: 첫 화면 알림 단계 제목 */

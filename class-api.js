@@ -3997,18 +3997,18 @@
     return /^\d{1,2}시( \d{1,2}분)?$/.test(a) ? a : '8시';
   }
   function pushCardTextJN(at) {
-    return '성장일지와 학원 공지가 도착하면 이 폰으로 바로 알려 드려요. 새벽에 도착하면 아침 ' + at8(at) + '에 알려 드려요.';
+    return '성장일지와 학원 공지, 등하원을 이 폰으로 바로 알려 드려요. 새벽에 올라온 일지 · 공지는 아침 ' + at8(at) + '에 알려 드려요.';
   }
   function pushCardTextVJN(at) {
-    return '수업 영상과 성장일지, 학원 공지가 도착하면 이 폰으로 바로 알려 드려요. 새벽에 도착하면 아침 ' + at8(at) + '에 알려 드려요.';
+    return '수업 영상과 성장일지, 학원 공지, 등하원을 이 폰으로 바로 알려 드려요. 새벽에 올라온 일지 · 공지는 아침 ' + at8(at) + '에 알려 드려요.';
   }
 
   Lec.feedSeen = feedSeen;
   Lec.feedSeenReset = seenReset;
   Lec.pushCardTextJN = pushCardTextJN;
   Lec.pushCardTextVJN = pushCardTextVJN;
-  Lec.PUSH_TITLE_JN = '새 일지 · 공지 알림';
-  Lec.PUSH_TITLE_VJN = '새 영상 · 일지 · 공지 알림';
-  Lec.PUSH_ON_TOAST_JN = '새 일지나 공지가 도착하면 알려 드릴게요.';
-  Lec.PUSH_ON_TOAST_VJN = '새 영상과 일지, 공지가 도착하면 알려 드릴게요.';
+  Lec.PUSH_TITLE_JN = '일지 · 공지 · 등하원 알림';
+  Lec.PUSH_TITLE_VJN = '영상 · 일지 · 공지 · 등하원 알림';
+  Lec.PUSH_ON_TOAST_JN = '일지 · 공지 · 등하원이 오면 알려 드릴게요.';
+  Lec.PUSH_ON_TOAST_VJN = '영상 · 일지 · 공지 · 등하원이 오면 알려 드릴게요.';
 })(window);
