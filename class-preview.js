@@ -1106,6 +1106,10 @@
       return ok({ ok: true, v: 1, now: now, j: json(sel), gone: [], dd: dd, mm: mm, x: 1, c: [], n: null, b: null, un: 0 });
     };
     A.logout = function () { return ok({ ok: true }); };
+    /* VC1 히즈톡(12-10): 미리 보기 = 입구 없음(feedMe 에 vo 칸 없음) · 혹시 불려도 서버 0(보내기 · 지우기 없음 · 받기 = 꺼짐) */
+    A.voicePut = function () { return ok({ ok: false, err: 'off' }); };
+    A.voiceDel = function () { return ok({ ok: false, err: 'off' }); };
+    A.voiceMe = function () { return ok({ on: false }); };
     w.Lec = A;
     w.__lecPvIn = true;
     if (w.__hisPwa) w.__hisPwa.done = true;   /* 설치 단추 · 설치 안내 없음 */

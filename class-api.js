@@ -998,7 +998,7 @@
   /* 기다림 끝을 안 거는 쓰기(합친 뒤 11-21): 서버가 실은 받았는데 기다림 끝으로 «실패»가 뜨면 다시 눌러 두 번 들어가는 것 ·
      질문 · 다시 묻기(lec_ask = 같은 글이 두 줄) · 녹음 보내기(lec_rec_begin = 하루 10번에 셈 · lec_rec_done) ·
      v2 묶음 저장(lec_set_save_v2 · lec_set_log_v2 = 제 8초 끊기가 따로 있고 요청은 끝까지 감 · 큰 묶음을 도중에 거두지 않음) → 예전처럼 답을 끝까지 기다림 */
-  var RPC_NO_TO = { lec_ask: 1, lec_rec_begin: 1, lec_rec_done: 1, lec_set_save_v2: 1, lec_set_log_v2: 1 };
+  var RPC_NO_TO = { lec_ask: 1, lec_rec_begin: 1, lec_rec_done: 1, lec_set_save_v2: 1, lec_set_log_v2: 1, lec_voice_put: 1 };   /* VC1 히즈톡(12-09): 보내기도(같은 글 두 줄 막음 · 보냄 번호 p_cid 와 함께) */
   function rpcMs(fn, opt) {
     var t;
     if (opt.keepalive) return 0;
@@ -4011,4 +4011,104 @@
   Lec.PUSH_TITLE_VJN = '영상 · 일지 · 공지 · 등하원 알림';
   Lec.PUSH_ON_TOAST_JN = '일지 · 공지 · 등하원이 오면 알려 드릴게요.';
   Lec.PUSH_ON_TOAST_VJN = '영상 · 일지 · 공지 · 등하원이 오면 알려 드릴게요.';
+})(window);
+
+/* ======================================================= VC1 히즈톡 (12-09 · 12-10 원장님 «히즈톡» · «서로 대화를 주고 받을 수 있도록») — 학생 앱이 부르는 셋 lec_voice_put · lec_voice_me · lec_voice_del
+   약속 = hisbooks-cdl voice_build_brief.md «서버 ↔ 앱 약속(VC1)» + 12-10 p_cid(앱이 만든 보냄 번호 · 같은 번호 = 한 줄)
+   - voicePut(key, cat, body, who, whn, parent?, cid?) → {ok:true, id, left} · {ok:false, err:'off'|'agree'|'len'|'day'|'open'|'dup'|'busy'|'mute'|'chain'|'key'}
+   - voiceMe(key, seen) → {on:true, tel, left, tn, mute_until, items} · 꺼짐 {on:false} · 실패 {ok:false, err}
+   - voiceDel(key, id) → {ok:true} · {ok:false, err}
+   - 거절하지 않고 값으로: 서버에 함수 없음(404 · 401 · 403 · PGRST202 · 42883) = {ok:false, err:'old'}(이 쪽이 열려 있는 동안 다시 부르지 않음) · 그 밖 = {ok:false, err:'net'}
+   - p_cid 를 모르는 옛 서버(인자 404) = 한 번만 p_cid 없이 다시 부르고 그 뒤로는 안 붙임
+   - voiceErr(err, more) = 오류 값 → 학생 화면 글(답 기한 약속 글 없음 · 모르는 값 = '' → 화면이 netTx) */
+(function (w) {
+  'use strict';
+
+  var Lec = w.Lec;
+  if (!Lec) return;
+
+  var gone = false, noCid = false, UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, CID = /^[0-9a-z-]{8,64}$/i, WHN = { am: 1, pm: 1, eve: 1, any: 1 };
+  function isObj(v) { return !!v && typeof v === 'object' && Object.prototype.toString.call(v) !== '[object Array]'; }
+  function goneErr(e) {
+    return !!e && (e.status === 404 || e.status === 401 || e.status === 403 ||
+      e.code === 'PGRST202' || e.code === '42883');
+  }
+  function argErr(e) { return !!e && e.status === 404 && /p_cid/.test(String(e.body || '') + String(e.detail || '')); }
+  function raw(fn, a) {
+    try { return Promise.resolve(Lec.rpc(fn, a)); } catch (e0) { return Promise.reject(e0); }
+  }
+  function call(fn, a) {
+    if (gone) return Promise.resolve({ ok: false, err: 'old' });
+    return raw(fn, a).then(function (r) { return r; }, function (e) {
+      if (goneErr(e)) { gone = true; return { ok: false, err: 'old' }; }
+      return { ok: false, err: 'net' };
+    });
+  }
+  function okOf(r) {
+    if (isObj(r) && r.ok === true) return r;
+    if (isObj(r) && r.ok === false && typeof r.err === 'string' && r.err) return { ok: false, err: r.err };
+    return { ok: false, err: 'net' };
+  }
+  function voicePut(key, cat, body, who, whn, parent, cid) {
+    var a = { p_key: key == null ? null : String(key), p_cat: String(cat || ''), p_body: body == null ? '' : String(body),
+      p_who: who === 'p' ? 'p' : 's', p_whn: WHN[whn] === 1 ? whn : '' };
+    if (typeof parent === 'string' && UUID.test(parent)) a.p_parent = parent;
+    if (gone) return Promise.resolve({ ok: false, err: 'old' });
+    if (!noCid && typeof cid === 'string' && CID.test(cid)) {
+      a.p_cid = cid;
+      return raw('lec_voice_put', a).then(okOf, function (e) {
+        if (!argErr(e)) return goneErr(e) ? (gone = true, { ok: false, err: 'old' }) : { ok: false, err: 'net' };
+        noCid = true;
+        delete a.p_cid;
+        return call('lec_voice_put', a).then(okOf);
+      }).then(null, function () { return { ok: false, err: 'net' }; });
+    }
+    return call('lec_voice_put', a).then(okOf).then(null, function () { return { ok: false, err: 'net' }; });
+  }
+  function voiceMe(key, seen) {
+    return call('lec_voice_me', { p_key: key == null ? null : String(key), p_seen: !!seen }).then(function (r) {
+      if (isObj(r) && r.on === true) return r;
+      if (isObj(r) && r.on === false) return { on: false };
+      return okOf(r).ok ? { ok: false, err: 'net' } : okOf(r);
+    }).then(null, function () { return { ok: false, err: 'net' }; });
+  }
+  function voiceDel(key, id) {
+    if (typeof id !== 'string' || !UUID.test(id)) return Promise.resolve({ ok: false, err: 'none' });
+    return call('lec_voice_del', { p_key: key == null ? null : String(key), p_id: id }).then(okOf).then(null, function () { return { ok: false, err: 'net' }; });
+  }
+  /* 보냄 번호(같은 글을 두 번 눌러도 · 다시 보내도 서버에 한 줄) */
+  function voiceCid() {
+    var s = '', i, b = null;
+    try { if (w.crypto && w.crypto.getRandomValues) { b = new Uint8Array(12); w.crypto.getRandomValues(b); } } catch (e) { b = null; }
+    for (i = 0; i < 12; i += 1) s += ('0' + ((b ? b[i] : Math.floor(Math.random() * 256)) & 255).toString(16)).slice(-2);
+    return 'c' + Date.now().toString(36) + '-' + s;
+  }
+  var VOICE_ERR = {
+    off: '지금은 히즈톡을 쓸 수 없어요.',
+    old: '지금은 히즈톡을 쓸 수 없어요.',
+    agree: '히즈톡을 쓰려면 기록에 동의해 주세요.',
+    no_consent: '히즈톡을 쓰려면 기록에 동의해 주세요.',
+    len: '두 글자 이상, 500자까지 쓸 수 있어요.',
+    day: '새 대화는 하루 세 번까지 시작할 수 있어요. 내일 다시 써 주세요.',
+    open: '답을 기다리는 대화가 세 개 있어요. 답이 온 뒤에 새로 써 주세요.',
+    dup: '같은 글을 방금 보냈어요.',
+    busy: '지금은 보내는 분이 많아요. 조금 뒤에 다시 보내 주세요.',
+    mute: '지금은 히즈톡을 쓸 수 없어요. 급한 일은 전화 주세요.',
+    chain: '마무리된 대화예요. 새로 써 주세요.',
+    input: '어떤 이야기인지 · 쓰는 사람을 다시 골라 주세요.',   /* 12-10 서버: cat · who · whn 값이 틀림 */
+    key: '다시 들어와 주세요.'
+  };
+  function voiceErr(e, more) {
+    if (more && e === 'len') return '두 글자 이상, 300자까지 쓸 수 있어요.';
+    if (more && e === 'day') return '오늘은 더 이어 쓸 수 없어요. 내일 다시 써 주세요.';
+    return typeof e === 'string' && Object.prototype.hasOwnProperty.call(VOICE_ERR, e) ? VOICE_ERR[e] : '';
+  }
+
+  Lec.voicePut = voicePut;
+  Lec.voiceMe = voiceMe;
+  Lec.voiceDel = voiceDel;
+  Lec.voiceCid = voiceCid;
+  Lec.voiceErr = voiceErr;
+  Lec.VOICE_ERR = VOICE_ERR;
+  Lec.voiceReset = function () { gone = false; noCid = false; };
 })(window);
