@@ -21427,9 +21427,13 @@ $$;
 --   라) 권한: 속 함수 셋 = 아무도(cron 은 postgres 로 부름)
 --   마) 스물한째 스스로 점검(가짜 main · 가짜 열쇠 · 가짜 폰 · 2030년 · 2000년 날짜라 진짜 대기열 줄에 안 닿음 · 끝에 모두 되돌림)
 --   보내는 것 = 그날(한국 시각 오늘 · 어제 논리 날짜 · 05시 전 하원은 다음 날 새벽) 키오스크 등원 · 하원 시각이 «지금 10분 전 ~ 5분 뒤» 안에 든 것만 ·
---   명단에 그 학생 번호 줄이 꼭 하나(번호가 같은 다른 학생 · 퇴원 · 접수 대기 · 명단 밖 = 안 보냄) · 취소한 기록(del) = 안 보냄 ·
---   두 번 누름 거름: 등원 시각이 있고 하원 시각이 그보다 10분이 안 지났으면 하원 알림은 안 보냄(키오스크는 두 번째 누름을 바로 하원으로 적음 ·
---   등원이 없는 하원은 그대로 보냄 · 시각 셈은 같은 논리 날짜 · 05시 전 = 다음 날) ·
+--   그 기록의 t(마지막으로 고친 때 · ms)가 있으면 그것도 지금 20분 안이어야 함(선생님이 «오후 4:30» 을 «오전 4:30» 으로 잘못 고쳐 다음 날 새벽에 가는 일 막음 ·
+--   t 가 없거나 숫자가 아니면 시각만 봄) ·
+--   명단에 그 학생 번호 줄이 꼭 하나(번호가 같은 다른 학생 · 퇴원 · 접수 대기 · 명단 밖 = 안 보냄) · 번호 하나에 이름이 둘 이상(퇴원 · 접수 대기 포함 · 모든 반) = 안 보냄 ·
+--   취소한 기록(del) = 안 보냄 ·
+--   두 번 누름 거름: 등원 시각이 있고 하원이 등원 뒤 0분 이상 10분 미만이면 하원 알림은 안 보냄(키오스크는 두 번째 누름을 바로 하원으로 적음 ·
+--   등원이 없거나 하원이 등원보다 앞서면(잘못 적은 기록) 하원은 그대로 보냄 · 시각 셈은 같은 논리 날짜 · 05시 전 = 다음 날) ·
+--   늦은 줄: 때(due)가 5분 넘게 지난 기다리는 등하원 줄은 지움(lec-push 가 멈췄다 풀려도 · 새벽에 미뤄져도 한참 뒤에 «등원 · 16:52» 가 가지 않게) ·
 --   글 = 제목 «자민이 등원 · 16:52» · «자민이 하원 · 18:40» 한 줄(본문 없음) · 50초 뒤에 나감(그 사이 키오스크 «취소» · 시각 고침을 다음 점검이 반영) ·
 --   새벽 규칙: 등하원 알림은 미루지 않음(lec__msg_take 의 새벽 규칙 = 막 때가 된 줄은 그대로 나감) · 대기열 줄은 사흘 뒤 지움(일지 줄은 400일)
 
@@ -21462,7 +21466,10 @@ $$;
 -- 매분(cron his-ck-scan): 끄개(lec_push_cfg 줄 · mode 가 off 아님 · 열쇠 있음 · news · ck)가 다 켜졌을 때만 ·
 --   main 을 한 번 읽어(p_main 이 오면 그것 · 스스로 점검) checkins 의 오늘 · 어제 열쇠만 봄 → 새 등원 · 하원이 있거나 기다리는 등하원 줄이 있을 때만 명단(lec__ros)을 풂 ·
 --   넣기: ref = 'ck|' || 학생 번호 || '|' || 논리 날짜 || '|' || in · out 으로 한 번(on conflict do nothing · 보낸 뒤 시각을 고쳐도 다시 안 감) · due = 지금 + 50초 ·
---   두 번 누름: 등원 뒤 10분 안 하원(같은 논리 날짜 셈)은 넣지도 않고 맞추기 표에도 안 들어감(기다리던 하원 줄은 지움) ·
+--   새것 = 사건 때가 지금 10분 전 ~ 5분 뒤 · 기록 t 가 있으면 지금 20분 안(맞추기의 제목 고침도 같은 새것만) ·
+--   두 번 누름: 등원 뒤 0분 이상 10분 미만 하원(같은 논리 날짜 셈)은 넣지도 않고 맞추기 표에도 안 들어감(기다리던 하원 줄은 지움) ·
+--   번호 하나에 이름 둘 이상(main 의 모든 반 · 퇴원 · 접수 대기 포함) = 거름(lec__msg_take 는 지금 명단 줄이 하나면 그 번호 열쇠 모두에 보냄) ·
+--   늦은 줄: 끄개 · 새것과 상관없이 먼저 때가 5분 넘게 지난 wait 등하원 줄(사흘 안)을 지움 ·
 --   맞추기: 아직 wait 인 등하원 줄(하루 안 · 오늘 · 어제 날짜)을 지금 main 으로 다시 셈 → 기록이 없어졌거나 취소 · 거르기에 걸림 = 지움 ·
 --     시각이 바뀜 = 새 시각이 «지금 10분 전 ~ 5분 뒤» 안이면 제목만 고침 · 아니면 지움 · 그대로 = 둠 ·
 --   끄개가 꺼졌으면 기다리던 등하원 줄(하루 안 · 오늘 · 어제 날짜)을 지움 · 17분 = 사흘 지난 등하원 줄 · 이 일의 cron 기록 하루 지난 것 지움 ·
@@ -21492,6 +21499,9 @@ declare
   v_at    timestamptz;
   v_ihm   text;
   v_ai    timestamptz;
+  v_tr    text;
+  v_tt    timestamptz;
+  v_idn   jsonb;
   v_f     boolean;
   v_ref   text;
   v_t     text;
@@ -21506,6 +21516,7 @@ declare
   v_name  integer := 0;
   v_cut   integer := 0;
   v_tap   integer := 0;
+  v_late  integer := 0;
 begin
   begin
     v_day := (v_now at time zone 'Asia/Seoul')::date;
@@ -21520,41 +21531,50 @@ begin
         null;
       end;
     end if;
+    -- 늦은 줄: 때가 5분 넘게 지났는데 아직 wait 인 등하원 줄(사흘 안) = 지움(한참 늦은 «등원 · 16:52» 는 보내지 않음)
+    delete from public.lec_msg_queue x
+     where x.kind = 'j' and x.status = 'wait' and x.ref like 'ck|%'
+       and x.due_at < v_now - interval '5 minutes' and x.due_at > v_now - interval '3 days';
+    get diagnostics v_late = row_count;
     select * into cf from public.lec_push_cfg where id = 1;
     if not found then
-      return jsonb_build_object('ok', true, 'did', 'off', 'cut', v_cut);
+      return jsonb_build_object('ok', true, 'did', 'off', 'late', v_late, 'cut', v_cut);
     end if;
     if cf.mode = 'off' or cf.vapid_pub is null or not coalesce(cf.news, false) or not coalesce(cf.ck, false) then
       delete from public.lec_msg_queue x
        where x.kind = 'j' and x.status = 'wait' and x.ref like 'ck|%' and x.made_at > v_now - interval '1 day'
          and (strpos(x.ref, '|' || v_dks[1] || '|') > 0 or strpos(x.ref, '|' || v_dks[2] || '|') > 0);
       get diagnostics v_drop = row_count;
-      return jsonb_build_object('ok', true, 'did', 'off', 'dropped', v_drop, 'cut', v_cut);
+      return jsonb_build_object('ok', true, 'did', 'off', 'dropped', v_drop, 'late', v_late, 'cut', v_cut);
     end if;
     if v_main is null then
       select a.data into v_main from public.app_state a where a.id = 'main';
     end if;
     v_ck := case when jsonb_typeof(v_main -> 'checkins') = 'object' then v_main -> 'checkins' else '{}'::jsonb end;
 
-    -- 1) 오늘 · 어제 열쇠의 등원 · 하원 시각 → 사건 때(논리 날짜 + 시각 · 05시 전 = 다음 날) · 새것 = 지금 10분 전 ~ 5분 뒤
+    -- 1) 오늘 · 어제 열쇠의 등원 · 하원 시각 → 사건 때(논리 날짜 + 시각 · 05시 전 = 다음 날) · 새것 = 지금 10분 전 ~ 5분 뒤 ·
+    --    기록 t(마지막으로 고친 때 · ms)가 숫자면 그것도 지금 20분 안(아니면 시각만 봄)
     for r in select t.k, t.v from jsonb_each(v_ck) as t(k, v)
               where char_length(t.k) > 11 and substr(t.k, char_length(t.k) - 10, 1) = '|' and right(t.k, 10) = any (v_dks)
               order by t.k
     loop
       continue when jsonb_typeof(r.v) is distinct from 'object' or public.lec__truthy(r.v -> 'del');
+      v_tr := case when jsonb_typeof(r.v -> 't') in ('number', 'string') then r.v ->> 't' end;
+      v_tt := case when v_tr ~ '^[0-9]{1,15}([.][0-9]+)?$' then to_timestamp((v_tr::numeric / 1000)::float8) end;
       foreach v_ty in array array['in', 'out'] loop
         v_hm := public.lec__ck_hm(r.v ->> v_ty);
         continue when v_hm is null;
         v_at := (to_date(right(r.k, 10), 'YYYY.MM.DD') + v_hm::time
                  + case when v_hm < '05:00' then interval '1 day' else interval '0 days' end) at time zone 'Asia/Seoul';
-        v_f := v_at >= v_now - interval '10 minutes' and v_at <= v_now + interval '5 minutes';
-        -- 두 번 누름: 등원이 있고 하원이 등원 뒤 10분 안이면 하원은 안 봄(등원이 없으면 그대로)
+        v_f := v_at >= v_now - interval '10 minutes' and v_at <= v_now + interval '5 minutes'
+               and (v_tt is null or v_tt >= v_now - interval '20 minutes');
+        -- 두 번 누름: 등원이 있고 하원이 등원 뒤 0분 이상 10분 미만이면 하원은 안 봄(등원이 없거나 하원이 앞서면 그대로)
         if v_ty = 'out' then
           v_ihm := public.lec__ck_hm(r.v ->> 'in');
           if v_ihm is not null then
             v_ai := (to_date(right(r.k, 10), 'YYYY.MM.DD') + v_ihm::time
                      + case when v_ihm < '05:00' then interval '1 day' else interval '0 days' end) at time zone 'Asia/Seoul';
-            if v_at - v_ai < interval '10 minutes' then
+            if v_at - v_ai >= interval '0 minutes' and v_at - v_ai < interval '10 minutes' then
               if v_f then v_tap := v_tap + 1; end if;
               continue;
             end if;
@@ -21570,7 +21590,7 @@ begin
     if v_seen = 0 and not exists (select 1 from public.lec_msg_queue x
                                    where x.status = 'wait' and x.kind = 'j' and x.ref like 'ck|%' and x.made_at > v_now - interval '1 day'
                                      and (strpos(x.ref, '|' || v_dks[1] || '|') > 0 or strpos(x.ref, '|' || v_dks[2] || '|') > 0)) then
-      return jsonb_build_object('ok', true, 'did', 'idle', 'seen', 0, 'cut', v_cut);
+      return jsonb_build_object('ok', true, 'did', 'idle', 'seen', 0, 'late', v_late, 'cut', v_cut);
     end if;
 
     -- 2) 명단(번호마다 줄 수 · 이름 · 반) · 이름 거름
@@ -21579,6 +21599,15 @@ begin
                                               'sn', min(ro.sname), 'cls', jsonb_agg(to_jsonb(ro.cls)) -> 0) as o
               from public.lec__ros(coalesce(v_main, '{}'::jsonb)) ro
              group by ro.rid) z;
+    -- 번호 하나에 이름이 둘 이상(main 의 모든 반 · 퇴원 · 접수 대기 포함) = 거름: lec__msg_take 는 지금 명단 줄이 하나면
+    --   그 번호의 열쇠 모두에 보내므로, 예전에 번호를 함께 쓰던 퇴원생 집 폰에 다른 아이 등하원이 갈 수 있음
+    select coalesce(jsonb_object_agg(z.id, z.n), '{}'::jsonb) into v_idn
+      from (select s.v ->> 'id' as id, count(distinct public.lec__norm(s.v ->> 'name')) as n
+              from jsonb_array_elements(case when jsonb_typeof(v_main -> 'classes') = 'array' then v_main -> 'classes' else '[]'::jsonb end) as c(v)
+             cross join lateral jsonb_array_elements(case when jsonb_typeof(c.v -> 'students') = 'array' then c.v -> 'students' else '[]'::jsonb end) as s(v)
+             where jsonb_typeof(s.v) = 'object' and coalesce(s.v ->> 'id', '') <> '' and public.lec__norm(s.v ->> 'name') <> ''
+             group by s.v ->> 'id'
+            having count(distinct public.lec__norm(s.v ->> 'name')) >= 2) z;
     v_names := public.lec__push_names(cf.ck_names);
     if cardinality(v_names) = 0 then
       v_names := null;
@@ -21591,7 +21620,7 @@ begin
       if v_o is null then
         if v_f then v_none := v_none + 1; end if;
         continue;
-      elsif (v_o ->> 'n')::int <> 1 then
+      elsif (v_o ->> 'n')::int <> 1 or (v_idn -> (v_c ->> 'rid')) is not null then
         if v_f then v_dup := v_dup + 1; end if;
         continue;
       elsif v_names is not null and not ((v_o ->> 'nn') = any (v_names)) then
@@ -21637,7 +21666,7 @@ begin
       end if;
     end loop;
     return jsonb_build_object('ok', true, 'did', 'scan', 'seen', v_seen, 'added', v_add, 'fixed', v_fix, 'dropped', v_drop,
-                              'skipdup', v_dup, 'skipnone', v_none, 'skipname', v_name, 'skiptap', v_tap, 'cut', v_cut);
+                              'skipdup', v_dup, 'skipnone', v_none, 'skipname', v_name, 'skiptap', v_tap, 'late', v_late, 'cut', v_cut);
   exception when others then
     raise warning 'lec__ck_scan: % %', sqlstate, sqlerrm;
     return jsonb_build_object('ok', false, 'err', sqlstate);
@@ -21676,6 +21705,7 @@ revoke all on function public.lec__ck_hm(text), public.lec__ck_call(text), publi
 -- 마) 스물한째 스스로 점검(CK1): 칸 · 권한 · 부르는 이름 · 시각 꼴 · 넣기(새 등원 · 4분 뒤 · 지난 11분 · 6분 뒤 · 그제 · 취소 · 같은 번호 둘 · 퇴원 · 대기 · 명단 밖 · 틀린 시각) ·
 --   다시 점검 = 그대로 · 맞추기(취소 = 지움 · 시각 고침 · 고친 시각이 지남 · 취소 뒤 다시 · 보낸 줄 그대로) · 자정 넘은 하원 · 한 자리 시 ·
 --   두 번 누름(등원 뒤 6분 하원 = 하원 없음 · 13분 = 있음 · 등원을 고쳐 5분이 되면 기다리던 하원 지움 · 등원 없는 하원 = 있음) · 제목 = 기록한 시각 · 받침 없는 이름 ·
+--   늦은 줄(때 5분 넘게 지남 = 지움) · 잘못 적은 새벽 시각(t 12시간 전 = 없음) · 거꾸로 된 등원 · 하원(하원 보냄) · 번호를 함께 쓰는 퇴원생(= 없음) ·
 --   일지 알림 길로 나감(50초 · 낮 · 새벽 = 가짜 폰에 · 줄을 2000년으로 옮겨 진짜 줄과 안 섞임) · 끄개(ck · news · 열쇠) · 이름 거름 · 17분 정리 ·
 --   진짜 대기열 줄 그대로 · 속 함수 권한 · 끝에 모두 되돌림(알림 설정 · 가짜 줄 · 열쇠 · 폰)
 do $$
@@ -21695,6 +21725,8 @@ declare
   v_rj    text;
   v_rk    text;
   v_rl    text;
+  v_rm    text;
+  v_tm    bigint;
   v_ka    text;
   v_sa    bigint;
   v_base  jsonb;
@@ -21717,6 +21749,7 @@ begin
     v_rj := 'selftest-ck1j-' || v_sfx;
     v_rk := 'selftest-ck1k-' || v_sfx;
     v_rl := 'selftest-ck1l-' || v_sfx;
+    v_rm := 'selftest-ck1m-' || v_sfx;
     v_ka := 'selftest-ck1-ka' || v_sfx;
     -- 진짜 대기열 줄의 지문(끝에 견줌 · 점검은 2030 · 2000년 날짜와 selftest 번호만 씀)
     select count(*)::text || ':' || md5(coalesce(string_agg(m.id::text || m.status || m.t || m.due_at::text, ',' order by m.id), ''))
@@ -21764,20 +21797,24 @@ begin
                 jsonb_build_object('id', v_ri, 'name', '강 시험'),
                 jsonb_build_object('id', v_rj, 'name', '윤취소'),
                 jsonb_build_object('id', v_rk, 'name', '송가람'),
-                jsonb_build_object('id', v_rl, 'name', '정서아')))));
+                jsonb_build_object('id', v_rl, 'name', '정서아'),
+                jsonb_build_object('id', v_rm, 'name', '문활동'))),
+              jsonb_build_object('id', 'c-selftest-ck1b-' || v_sfx, 'name', '점검반둘', 'students', jsonb_build_array(
+                jsonb_build_object('id', v_rm, 'name', '문퇴원', 'withdrawn', true)))));
 
+    v_tm := (extract(epoch from v_now) * 1000)::bigint - 60000;
     -- 4) 넣기(2030-03-04 16:07)
     v_main := v_base || jsonb_build_object('checkins', jsonb_build_object(
-                v_ra || '|2030.03.04', jsonb_build_object('in', '16:05', 't', 1, 'inT', 1),
-                v_ra || '|2030.03.02', jsonb_build_object('in', '16:05', 't', 1),
-                v_rb || '|2030.03.04', jsonb_build_object('in', '15:56', 'out', '16:13', 't', 1),
-                v_rc || '|2030.03.04', jsonb_build_object('in', '16:11', 't', 1),
-                v_rd || '|2030.03.04', jsonb_build_object('in', '16:06', 't', 1),
-                v_re || '|2030.03.04', jsonb_build_object('in', '16:06', 't', 1),
-                v_rf || '|2030.03.04', jsonb_build_object('in', '16:06', 't', 1),
-                v_rg || '|2030.03.04', jsonb_build_object('in', '16:06', 't', 1),
-                v_rj || '|2030.03.04', jsonb_build_object('del', 1, 'in', '16:06', 't', 1),
-                v_rh || '|2030.03.04', jsonb_build_object('in', '25:10', 'out', '16:6', 't', 1)));
+                v_ra || '|2030.03.04', jsonb_build_object('in', '16:05', 't', v_tm + 1, 'inT', 1),
+                v_ra || '|2030.03.02', jsonb_build_object('in', '16:05', 't', v_tm + 1),
+                v_rb || '|2030.03.04', jsonb_build_object('in', '15:56', 'out', '16:13', 't', v_tm + 1),
+                v_rc || '|2030.03.04', jsonb_build_object('in', '16:11', 't', v_tm + 1),
+                v_rd || '|2030.03.04', jsonb_build_object('in', '16:06', 't', v_tm + 1),
+                v_re || '|2030.03.04', jsonb_build_object('in', '16:06', 't', v_tm + 1),
+                v_rf || '|2030.03.04', jsonb_build_object('in', '16:06', 't', v_tm + 1),
+                v_rg || '|2030.03.04', jsonb_build_object('in', '16:06', 't', v_tm + 1),
+                v_rj || '|2030.03.04', jsonb_build_object('del', 1, 'in', '16:06', 't', v_tm + 1),
+                v_rh || '|2030.03.04', jsonb_build_object('in', '25:10', 'out', '16:6', 't', v_tm + 1)));
     r := public.lec__ck_scan(v_main, v_now);
     if (select count(*) from public.lec_msg_queue m where m.rid = v_ra) <> 1
        or (select m.t || '/' || m.b || '/' || m.ref || '/' || m.kind || '/' || m.status || '/' || m.nn
@@ -21824,8 +21861,8 @@ begin
     end if;
 
     -- 6) 맞추기: 가 = 취소 · 다 = 16:09 로 고침 → 가 줄 지움 · 다 제목 고침
-    v_main := jsonb_set(jsonb_set(v_main, array['checkins', v_ra || '|2030.03.04'], jsonb_build_object('del', 1, 't', 2)),
-                        array['checkins', v_rc || '|2030.03.04'], jsonb_build_object('in', '16:09', 't', 2));
+    v_main := jsonb_set(jsonb_set(v_main, array['checkins', v_ra || '|2030.03.04'], jsonb_build_object('del', 1, 't', v_tm + 2)),
+                        array['checkins', v_rc || '|2030.03.04'], jsonb_build_object('in', '16:09', 't', v_tm + 2));
     r := public.lec__ck_scan(v_main, v_now + interval '30 seconds');
     if exists (select 1 from public.lec_msg_queue m where m.rid = v_ra) or (r ->> 'dropped') is distinct from '1' then
       raise exception '점검 실패(CK1 · 취소하면 지움): %', r;
@@ -21834,28 +21871,45 @@ begin
        or (select m.status from public.lec_msg_queue m where m.rid = v_rc) is distinct from 'wait' then
       raise exception '점검 실패(CK1 · 시각 고침): %', r;
     end if;
-    v_main := jsonb_set(v_main, array['checkins', v_rc || '|2030.03.04'], jsonb_build_object('in', '15:50', 't', 3));
+    v_main := jsonb_set(v_main, array['checkins', v_rc || '|2030.03.04'], jsonb_build_object('in', '15:50', 't', v_tm + 3));
     r := public.lec__ck_scan(v_main, v_now + interval '40 seconds');
     if exists (select 1 from public.lec_msg_queue m where m.rid = v_rc) or (r ->> 'dropped') is distinct from '1' then
       raise exception '점검 실패(CK1 · 고친 시각이 지났으면 지움): %', r;
     end if;
     -- 취소 뒤 다시 등원(16:06) = 새 줄 · 그 줄이 나간 뒤 취소 = 보낸 줄 그대로
-    v_main := jsonb_set(v_main, array['checkins', v_ra || '|2030.03.04'], jsonb_build_object('in', '16:06', 't', 4));
+    v_main := jsonb_set(v_main, array['checkins', v_ra || '|2030.03.04'], jsonb_build_object('in', '16:06', 't', v_tm + 4));
     r := public.lec__ck_scan(v_main, v_now + interval '50 seconds');
     if (select m.t from public.lec_msg_queue m where m.rid = v_ra) is distinct from '자민이 등원 · 16:06' or (r ->> 'added') is distinct from '1' then
       raise exception '점검 실패(CK1 · 취소 뒤 다시 = 새 줄): %', r;
     end if;
     update public.lec_msg_queue set status = 'sent', sent_at = v_now + interval '1 minute' where rid = v_ra;
-    v_main := jsonb_set(v_main, array['checkins', v_ra || '|2030.03.04'], jsonb_build_object('del', 1, 't', 5));
+    v_main := jsonb_set(v_main, array['checkins', v_ra || '|2030.03.04'], jsonb_build_object('del', 1, 't', v_tm + 5));
     r := public.lec__ck_scan(v_main, v_now + interval '70 seconds');
     if (select m.status || '/' || m.t from public.lec_msg_queue m where m.rid = v_ra) is distinct from 'sent/자민이 등원 · 16:06' then
       raise exception '점검 실패(CK1 · 보낸 줄은 그대로): %', r;
     end if;
     delete from public.lec_msg_queue m where m.ref like 'ck|selftest-ck1%';
 
+    -- 6-2) 늦은 줄: 때가 6분 지난 wait 줄 = 지움 · 4분 지난 줄 = 둠(기록은 그대로 · t 가 30분 전이라 새것 아님 = 다시 안 넣음)
+    v_main := v_base || jsonb_build_object('checkins', jsonb_build_object(
+                v_rb || '|2030.03.04', jsonb_build_object('in', '16:00', 't', v_tm - 1800000),
+                v_rc || '|2030.03.04', jsonb_build_object('in', '16:02', 't', v_tm - 1800000)));
+    insert into public.lec_msg_queue (id, kind, ref, rid, nn, cls, t, b, status, due_at, made_at) values
+      (public.lec__msg_id(3), 'j', 'ck|' || v_rb || '|2030.03.04|in', v_rb, '박민서', array[v_c], '민서 등원 · 16:00', '', 'wait',
+       v_now - interval '6 minutes', v_now - interval '7 minutes'),
+      (public.lec__msg_id(3), 'j', 'ck|' || v_rc || '|2030.03.04|in', v_rc, '이안', array[v_c], '이안 등원 · 16:02', '', 'wait',
+       v_now - interval '4 minutes', v_now - interval '5 minutes');
+    r := public.lec__ck_scan(v_main, v_now);
+    if (r ->> 'late') is distinct from '1' or exists (select 1 from public.lec_msg_queue m where m.rid = v_rb)
+       or (select m.status || '/' || m.t from public.lec_msg_queue m where m.rid = v_rc) is distinct from 'wait/이안 등원 · 16:02' then
+      raise exception '점검 실패(CK1 · 늦은 줄 지움): %', r;
+    end if;
+    delete from public.lec_msg_queue m where m.ref like 'ck|selftest-ck1%';
+
+    v_tm := (extract(epoch from timestamptz '2030-03-05 00:31:00+09') * 1000)::bigint - 60000;
     -- 7) 자정 넘은 하원(2030-03-05 00:31 · 논리 날짜 03.04 의 out 00:30) · 등원 21:00 은 지남
     v_main := v_base || jsonb_build_object('checkins', jsonb_build_object(
-                v_rb || '|2030.03.04', jsonb_build_object('in', '21:00', 'out', '00:30', 't', 1)));
+                v_rb || '|2030.03.04', jsonb_build_object('in', '21:00', 'out', '00:30', 't', v_tm + 1)));
     r := public.lec__ck_scan(v_main, timestamptz '2030-03-05 00:31:00+09');
     if (select count(*) from public.lec_msg_queue m where m.rid = v_rb) <> 1
        or (select m.t || '/' || m.b || '/' || m.ref from public.lec_msg_queue m where m.rid = v_rb)
@@ -21864,9 +21918,10 @@ begin
     end if;
     delete from public.lec_msg_queue m where m.ref like 'ck|selftest-ck1%';
 
+    v_tm := (extract(epoch from timestamptz '2030-03-04 16:59:00+09') * 1000)::bigint - 60000;
     -- 7-2) 두 번 누름: 등원 16:52 · 하원 16:58(6분 뒤) → 16:59 셈 = 등원 줄만(제목 = 기록한 16:52 · 받침 없는 이름 정서아 → 서아)
     v_main := v_base || jsonb_build_object('checkins', jsonb_build_object(
-                v_rl || '|2030.03.04', jsonb_build_object('in', '16:52', 'out', '16:58', 't', 2, 'inT', 1)));
+                v_rl || '|2030.03.04', jsonb_build_object('in', '16:52', 'out', '16:58', 't', v_tm + 2, 'inT', 1)));
     r := public.lec__ck_scan(v_main, timestamptz '2030-03-04 16:59:00+09');
     if (select count(*) from public.lec_msg_queue m where m.rid = v_rl) <> 1
        or (select m.t || '/' || m.b || '/' || m.ref from public.lec_msg_queue m where m.rid = v_rl)
@@ -21876,25 +21931,25 @@ begin
     end if;
     -- 등원 16:52 · 하원 17:05(13분 뒤) → 17:06 셈 = 하원 줄(등원은 14분 지나 새로 안 넣음)
     v_main := v_base || jsonb_build_object('checkins', jsonb_build_object(
-                v_rl || '|2030.03.04', jsonb_build_object('in', '16:52', 'out', '17:05', 't', 3, 'inT', 1)));
+                v_rl || '|2030.03.04', jsonb_build_object('in', '16:52', 'out', '17:05', 't', v_tm + 3, 'inT', 1)));
     r := public.lec__ck_scan(v_main, timestamptz '2030-03-04 17:06:00+09');
     if (select m.t || '/' || m.b from public.lec_msg_queue m where m.rid = v_rl and m.ref like 'ck|%|out') is distinct from '서아 하원 · 17:05/'
-       or (r ->> 'skiptap') is distinct from '0' or (r ->> 'added') is distinct from '1' then
+       or (r ->> 'skiptap') is distinct from '0' or (r ->> 'added') is distinct from '1' or (r ->> 'late') is distinct from '1' then
       raise exception '점검 실패(CK1 · 등원 뒤 13분 하원 = 들어감): %', r;
     end if;
-    -- 맞추기: 선생님이 등원을 17:00 으로 고침(하원과 5분) → 기다리던 하원 줄 지움 · 등원 줄은 새 시각으로
+    -- 맞추기: 선생님이 등원을 17:00 으로 고침(하원과 5분) → 기다리던 하원 줄 지움 · 등원 줄은 새 시각으로 새로(16:52 줄은 17:06 에 늦은 줄로 지워짐)
     v_main := v_base || jsonb_build_object('checkins', jsonb_build_object(
-                v_rl || '|2030.03.04', jsonb_build_object('in', '17:00', 'out', '17:05', 't', 4, 'inT', 1)));
+                v_rl || '|2030.03.04', jsonb_build_object('in', '17:00', 'out', '17:05', 't', v_tm + 4, 'inT', 1)));
     r := public.lec__ck_scan(v_main, timestamptz '2030-03-04 17:06:20+09');
     if exists (select 1 from public.lec_msg_queue m where m.rid = v_rl and m.ref like 'ck|%|out')
        or (select m.t from public.lec_msg_queue m where m.rid = v_rl and m.ref like 'ck|%|in') is distinct from '서아 등원 · 17:00'
-       or (r ->> 'dropped') is distinct from '1' or (r ->> 'fixed') is distinct from '1' then
+       or (r ->> 'dropped') is distinct from '1' or (r ->> 'added') is distinct from '1' then
       raise exception '점검 실패(CK1 · 고쳐서 5분이 되면 하원 지움): %', r;
     end if;
     delete from public.lec_msg_queue m where m.ref like 'ck|selftest-ck1%';
     -- 등원 없는 하원(17:05) = 그대로 들어감
     v_main := v_base || jsonb_build_object('checkins', jsonb_build_object(
-                v_rl || '|2030.03.04', jsonb_build_object('out', '17:05', 't', 5)));
+                v_rl || '|2030.03.04', jsonb_build_object('out', '17:05', 't', v_tm + 5)));
     r := public.lec__ck_scan(v_main, timestamptz '2030-03-04 17:06:00+09');
     if (select m.t from public.lec_msg_queue m where m.rid = v_rl and m.ref like 'ck|%|out') is distinct from '서아 하원 · 17:05'
        or (r ->> 'skiptap') is distinct from '0' then
@@ -21902,19 +21957,50 @@ begin
     end if;
     delete from public.lec_msg_queue m where m.ref like 'ck|selftest-ck1%';
 
+    -- 7-3) 잘못 적은 새벽 시각: 선생님이 16:30 을 «04:30» 으로 고쳐 저장(t = 03.04 16:30 · 12시간 전) → 다음 날 04:25 셈 = 줄 없음
+    v_main := v_base || jsonb_build_object('checkins', jsonb_build_object(
+                v_rb || '|2030.03.04', jsonb_build_object('in', '04:30',
+                                                           't', (extract(epoch from timestamptz '2030-03-04 16:30:00+09') * 1000)::bigint)));
+    r := public.lec__ck_scan(v_main, timestamptz '2030-03-05 04:25:00+09');
+    if exists (select 1 from public.lec_msg_queue m where m.rid = v_rb) then
+      raise exception '점검 실패(CK1 · 잘못 적은 새벽 시각 = 없음): %', r;
+    end if;
+    -- 같은 기록에 진짜 하원 18:40(t = 18:40) → 18:41 셈 = 하원 줄(하원이 «등원» 04:30(다음 날)보다 앞섬 = 두 번 누름 아님)
+    v_main := v_base || jsonb_build_object('checkins', jsonb_build_object(
+                v_rb || '|2030.03.04', jsonb_build_object('in', '04:30', 'out', '18:40',
+                                                           't', (extract(epoch from timestamptz '2030-03-04 18:40:00+09') * 1000)::bigint)));
+    r := public.lec__ck_scan(v_main, timestamptz '2030-03-04 18:41:00+09');
+    if (select count(*) from public.lec_msg_queue m where m.rid = v_rb) <> 1
+       or (select m.t || '/' || m.ref from public.lec_msg_queue m where m.rid = v_rb)
+          is distinct from '민서 하원 · 18:40/ck|' || v_rb || '|2030.03.04|out'
+       or (r ->> 'skiptap') is distinct from '0' then
+      raise exception '점검 실패(CK1 · 거꾸로 된 등원 · 하원 = 하원 보냄): %', r;
+    end if;
+    delete from public.lec_msg_queue m where m.ref like 'ck|selftest-ck1%';
+
+    v_tm := (extract(epoch from timestamptz '2030-03-04 09:07:00+09') * 1000)::bigint - 60000;
     -- 8) 한 자리 시('9:05' → 09:05)
-    v_main := v_base || jsonb_build_object('checkins', jsonb_build_object(v_rh || '|2030.03.04', jsonb_build_object('in', '9:05', 't', 1)));
+    v_main := v_base || jsonb_build_object('checkins', jsonb_build_object(v_rh || '|2030.03.04', jsonb_build_object('in', '9:05', 't', v_tm + 1)));
     r := public.lec__ck_scan(v_main, timestamptz '2030-03-04 09:07:00+09');
     if (select m.t from public.lec_msg_queue m where m.rid = v_rh) is distinct from '한별이 등원 · 09:05' then
       raise exception '점검 실패(CK1 · 한 자리 시): %', r;
     end if;
     delete from public.lec_msg_queue m where m.ref like 'ck|selftest-ck1%';
 
+    -- 8-2) 번호를 함께 쓰는 퇴원생(다른 반 · 문퇴원)이 있는 번호 = 안 보냄(지금 명단 줄은 문활동 하나여도)
+    v_tm := (extract(epoch from v_now) * 1000)::bigint - 60000;
+    v_main := v_base || jsonb_build_object('checkins', jsonb_build_object(v_rm || '|2030.03.04', jsonb_build_object('in', '16:06', 't', v_tm + 1)));
+    r := public.lec__ck_scan(v_main, v_now);
+    if exists (select 1 from public.lec_msg_queue m where m.rid = v_rm) or (r ->> 'skipdup') is distinct from '1' then
+      raise exception '점검 실패(CK1 · 퇴원생과 같은 번호 = 없음): %', r;
+    end if;
+
+    v_tm := (extract(epoch from v_now) * 1000)::bigint - 60000;
     -- 9) 일지 알림 길(lec__msg_take)로 가짜 폰에: 줄을 2000년으로 옮겨(진짜 줄은 때가 안 됨 · 24시간 거름에도 안 걸림) 가져가기
     insert into public.lec_key (kh, sid, rid, pin, sname, cls) values (public.lec__kh(v_ka), v_rk || '|송가람', v_rk, '1234', '송가람', array[v_c]);
     insert into public.lec_push_sub (kh, endpoint, p256dh, auth)
     values (public.lec__kh(v_ka), 'https://selftest.invalid/ck1-' || v_sfx, repeat('A', 87), repeat('B', 22)) returning id into v_sa;
-    v_main := v_base || jsonb_build_object('checkins', jsonb_build_object(v_rk || '|2030.03.04', jsonb_build_object('in', '16:06', 't', 1)));
+    v_main := v_base || jsonb_build_object('checkins', jsonb_build_object(v_rk || '|2030.03.04', jsonb_build_object('in', '16:06', 't', v_tm + 1)));
     r := public.lec__ck_scan(v_main, v_now);
     update public.lec_msg_queue set due_at = timestamptz '2000-03-06 16:07:50+09', made_at = timestamptz '2000-03-06 16:07:00+09'
      where rid = v_rk and ref like 'ck|%|in';
@@ -21931,8 +22017,9 @@ begin
        or (select m.status from public.lec_msg_queue m where m.rid = v_rk) is distinct from 'sent' then
       raise exception '점검 실패(CK1 · 알림 가져가기 낮): %', left(r::text, 300);
     end if;
+    v_tm := (extract(epoch from timestamptz '2030-03-05 01:31:00+09') * 1000)::bigint - 60000;
     -- 새벽 01:30 하원(논리 날짜 03.04) · 01:31 에 넣고 01:32 에 가져감 = 새벽에도 바로
-    v_main := v_base || jsonb_build_object('checkins', jsonb_build_object(v_rk || '|2030.03.04', jsonb_build_object('in', '16:06', 'out', '01:30', 't', 2)));
+    v_main := v_base || jsonb_build_object('checkins', jsonb_build_object(v_rk || '|2030.03.04', jsonb_build_object('in', '16:06', 'out', '01:30', 't', v_tm + 2)));
     r := public.lec__ck_scan(v_main, timestamptz '2030-03-05 01:31:00+09');
     update public.lec_msg_queue set due_at = timestamptz '2000-03-07 01:31:50+09', made_at = timestamptz '2000-03-07 01:31:00+09'
      where rid = v_rk and ref like 'ck|%|out';
@@ -21944,10 +22031,11 @@ begin
     end if;
     delete from public.lec_msg_queue m where m.ref like 'ck|selftest-ck1%';
 
+    v_tm := (extract(epoch from v_now) * 1000)::bigint - 60000;
     -- 10) 끄개: ck 끔 = 안 넣음 · 기다리던 줄 지움 · news 끔 · 열쇠 없음 = 안 넣음
     v_main := v_base || jsonb_build_object('checkins', jsonb_build_object(
-                v_ra || '|2030.03.04', jsonb_build_object('in', '16:05', 't', 1),
-                v_ri || '|2030.03.04', jsonb_build_object('in', '16:06', 't', 1)));
+                v_ra || '|2030.03.04', jsonb_build_object('in', '16:05', 't', v_tm + 1),
+                v_ri || '|2030.03.04', jsonb_build_object('in', '16:06', 't', v_tm + 1)));
     r := public.lec__ck_scan(v_main, v_now);
     update public.lec_push_cfg set ck = false where id = 1;
     r := public.lec__ck_scan(v_main, v_now + interval '10 seconds');
