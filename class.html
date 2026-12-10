@@ -2342,6 +2342,120 @@ html.dk:not(.stg) .login.cv h1.wmh + .lgs,html.dk .g3u .login.cv h1.wmh + .lgs{b
 html.dk:not(.stg) .msh .mscm .seg button[aria-pressed="true"],html.dk .g3u .msh .mscm .seg button[aria-pressed="true"]{background:transparent;box-shadow:inset 0 0 0 1.5px #E7D3A0}
 @media (max-width:359px){.msh .mscm{gap:8px;padding-left:12px}.msh .mscm .seg{gap:4px}.msh .mscm .seg button{padding:0 8px;font-size:13px}}
 /* ── DK 끝 ── */
+/* ── VC1 히즈톡(2026-12-10 · 원장님 «히즈톡» · 세부 디자인 «권하는 안대로») ── 새 선택자는 모두 .vo- 로 시작(+ .ntr.vo-rp · .av.vo-on 자리 하나씩)
+   입구가 꺼졌으면(lec_feed_me 답에 vo 칸 없음) 그리지 않음 = 지금 화면 그대로 · 바탕 크림 #FAF6EC · 선 #E6DCBF · 글 #1F2A24 · 흐린 글 #6E6A5E · 딥그린 #0C4631 · 금은 1px 선만 */
+.vo-nb{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;margin:0 -4px 0 0;padding:0 4px;border:0;background:none;color:#0C4631}
+.vo-nb>span{display:inline-flex;align-items:center;height:30px;padding:0 12px;border:1px solid #0C4631;border-radius:999px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap}
+.vo-nbd{position:absolute;top:5px;right:1px;width:7px;height:7px;border-radius:50%;background:#0C4631}
+.av.vo-on{position:relative}
+.vo-avd{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#0C4631;box-shadow:0 0 0 2px #FAF6EC}
+.ntr.vo-rp{margin:8px 0 0;padding:0 14px 0 16px;min-height:56px;background:#fff;border:1px solid #E6DCBF;border-radius:14px}
+.vo-rpt{flex:none;display:inline-flex;align-items:center;height:22px;padding:0 8px;border:1px solid #0C4631;border-radius:999px;font-size:12px;line-height:20px;font-weight:600;color:#0C4631;white-space:nowrap}
+.vo-dot{flex:none;display:inline-block;width:7px;height:7px;border-radius:50%;background:#0C4631}
+.ntr.vo-rp .ntr-m{color:#1F2A24;font-weight:600}
+.vo-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;min-height:48px;padding:2px 0}
+.vo-top .backb{justify-self:start}
+.vo-h{margin:0;font-size:17px;line-height:22px;font-weight:700;color:#1F2A24;text-align:center;white-space:nowrap}
+.vo-tr{justify-self:end;min-width:44px;min-height:44px;margin:0 -4px 0 0;padding:0 4px;border:0;background:none;color:#0C4631;font-size:15px;line-height:20px;font-weight:600;white-space:nowrap}
+.vo-tr0{justify-self:end}
+.vo-w{max-width:608px;margin:0 auto}
+.vo-lb{margin:20px 0 8px;font-size:13px;line-height:18px;font-weight:600;color:#6E6A5E}
+.vo-who,.vo-cats,.vo-wc{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
+.vo-chip{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;height:40px;margin:2px 0;padding:0 10px;border:1px solid #E6DCBF;border-radius:12px;background:#fff;color:#1F2A24;font-size:15px;line-height:20px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vo-chip:after{content:"";position:absolute;left:0;right:0;top:-3px;bottom:-3px}
+.vo-chip[aria-pressed="true"]{background:#0C4631;border-color:#0C4631;color:#F4ECD7}
+.vo-wl{display:flex;align-items:center;gap:2px;margin:12px 0 0;font-size:14px;line-height:20px;color:#6E6A5E}
+.vo-lk{min-width:44px;min-height:44px;padding:0 6px;border:0;background:none;color:#0C4631;font-size:14px;line-height:20px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.vo-to{min-height:20px;margin:12px 0 0;font-size:14px;line-height:20px;font-weight:600;color:#0C4631;word-break:keep-all;overflow-wrap:anywhere}
+.vo-tx{position:relative;margin:12px 0 0}
+.vo-ta{display:block;box-sizing:border-box;width:100%;min-height:148px;margin:0;padding:14px 16px 32px;border:1px solid #E6DCBF;border-radius:14px;background:#fff;color:#1F2A24;font:inherit;font-size:16px;line-height:24px;resize:vertical;-webkit-appearance:none;appearance:none}
+.vo-ta::placeholder,.vo-in::placeholder{color:#6E6A5E;opacity:1}
+.vo-n{position:absolute;right:14px;bottom:9px;font-size:12px;line-height:16px;color:#6E6A5E;font-variant-numeric:tabular-nums;pointer-events:none}
+.vo-er{margin:8px 0 0;font-size:14px;line-height:20px;color:var(--err)}
+.vo-er:empty{display:none}
+.vo-go1{display:flex;align-items:center;justify-content:center;width:100%;height:44px;margin:14px 0 0;padding:0 16px;border:0;border-radius:12px;background:#0C4631;color:#F4ECD7;font-size:16px;line-height:22px;font-weight:700}
+.vo-mu{margin:20px 0 0;padding:14px 16px;border:1px solid #E6DCBF;border-radius:14px;background:#fff;font-size:15px;line-height:22px;color:#1F2A24}
+.vo-tel{margin:24px 0 0;padding:6px 0 0;border-top:1px solid #E6DCBF;font-size:14px;line-height:20px;color:#6E6A5E;text-align:center;word-break:keep-all}
+.vo-tl{display:inline-flex;align-items:center;min-height:44px;color:#1F2A24;font-weight:600;text-decoration:underline;text-underline-offset:3px;font-variant-numeric:tabular-nums}
+.vo-lh{display:flex;align-items:baseline;gap:8px;margin:28px 0 0;padding:0 0 8px;border-bottom:1px solid #C9A227;font-size:13px;line-height:18px;font-weight:600;color:#0C4631}
+.vo-lhn{margin-left:auto;font-size:12px;line-height:16px;font-weight:400;color:#6E6A5E}
+.vo-ls{margin:0;padding:0;list-style:none}
+.vo-c{display:block;margin:10px 0 0;padding:12px 16px;border:1px solid #E6DCBF;border-radius:14px;background:#fff;color:#1F2A24;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.vo-c:active{background:#FAF6EC}
+.vo-ch{display:flex;align-items:center;gap:8px;min-height:22px}
+.vo-k{flex:none;font-size:14px;line-height:20px;font-weight:700}
+.vo-st{flex:none;display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;line-height:16px;font-weight:600;color:#6E6A5E;white-space:nowrap}
+.vo-st.ans{padding:0;color:#0C4631}
+.vo-st.end{background:#F1EBDC}
+.vo-st.fail{padding:0;color:var(--err)}
+.vo-d{margin-left:auto;padding-left:4px;font-size:12px;line-height:16px;color:#6E6A5E;white-space:nowrap}
+.vo-l{display:block;margin:4px 0 0;font-size:14px;line-height:20px;color:#6E6A5E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vo-cp .vo-l{opacity:.7}
+.vo-nw{display:flex;align-items:center;justify-content:center;width:100%;height:44px;margin:12px 0 0;padding:0 16px;border:1px solid #0C4631;border-radius:12px;background:none;color:#0C4631;font-size:15px;line-height:20px;font-weight:700}
+.wrap.vo-cv{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.vo-meta{margin:6px 0 10px;font-size:12px;line-height:16px;color:#6E6A5E;text-align:center}
+.vo-th{display:flex;flex-direction:column;gap:6px}
+.vo-r{display:flex;flex-direction:column;max-width:78%}
+.vo-m{align-self:flex-end;align-items:flex-end}
+.vo-a{align-self:flex-start;align-items:flex-start}
+.vo-b{padding:10px 14px;font-size:16px;line-height:24px;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+.vo-m .vo-b{border-radius:14px 14px 4px 14px;background:#0C4631;color:#F4ECD7}
+.vo-a .vo-b{border:1px solid #E6DCBF;border-radius:14px 14px 14px 4px;background:#fff;color:#1F2A24}
+.vo-sg{margin:4px 0 6px 4px;font-size:12px;line-height:16px;color:#6E6A5E}
+.vo-p .vo-b{opacity:.55}
+.vo-fx{display:flex;align-items:center;margin:0;font-size:12px;line-height:16px;font-weight:600;color:var(--err)}
+.vo-fs{white-space:pre}
+.vo-fx button{min-height:44px;margin:0 -4px 0 0;padding:0 4px;border:0;background:none;color:var(--err);font-size:12px;line-height:16px;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.vo-fr{margin:-8px 0 0;font-size:12px;line-height:16px;color:#6E6A5E;text-align:right}
+.vo-sys{align-self:center;margin:6px 0;font-size:12px;line-height:16px;color:#6E6A5E}
+.vo-dl{align-self:flex-end;min-height:44px;margin:0 -4px 0 0;padding:0 4px;border:0;background:none;color:#6E6A5E;font-size:12px;line-height:16px;text-decoration:underline;text-underline-offset:2px}
+.vo-bar{position:fixed;left:0;right:0;bottom:0;z-index:20;box-sizing:border-box;padding:8px max(16px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));border-top:1px solid #E6DCBF;background:rgba(250,246,236,.96)}
+.vo-bi{display:flex;align-items:flex-end;gap:8px;max-width:608px;margin:0 auto}
+.vo-in{flex:1 1 auto;box-sizing:border-box;min-width:0;height:44px;min-height:44px;max-height:132px;margin:0;padding:10px 16px;border:1px solid #E6DCBF;border-radius:22px;background:#fff;color:#1F2A24;font:inherit;font-size:16px;line-height:22px;resize:none;overflow-y:auto;-webkit-appearance:none;appearance:none}
+.vo-go{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#0C4631;color:#F4ECD7}
+.vo-go svg{display:block}
+.vo-bn{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;max-width:608px;min-height:44px;margin:0 auto;font-size:14px;line-height:20px;color:#6E6A5E;text-align:center}
+.vo-bn button{min-height:44px;padding:0 4px;border:0;background:none;color:#0C4631;font-size:14px;line-height:20px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.vo-be{max-width:608px;margin:4px auto 0;font-size:12px;line-height:16px;color:var(--err)}
+.vo-be:empty{display:none}
+@media (max-width:359px){.vo-chip{font-size:14px;padding:0 6px}.vo-lhn{display:none}}
+/* 다크 먹빛: 바탕 #0E1311 · 칸 #161C19 · 선 rgba(242,236,223,.14) · 글 #F2ECDF · 흐린 글 #B9B3A5 · 내 말풍선 #1F6F4F + #F2ECDF · 강조 샴페인 #E7D3A0 하나(점 · 고른 칩 테) */
+html.dk:not(.stg) .vo-nb,html.dk .g3u .vo-nb{color:#F2ECDF}
+html.dk:not(.stg) .vo-nb>span,html.dk .g3u .vo-nb>span,
+html.dk:not(.stg) .vo-rpt,html.dk .g3u .vo-rpt{border-color:rgba(242,236,223,.55);color:#F2ECDF}
+html.dk:not(.stg) .vo-nbd,html.dk:not(.stg) .vo-avd,html.dk:not(.stg) .vo-dot,
+html.dk .g3u .vo-nbd,html.dk .g3u .vo-avd,html.dk .g3u .vo-dot{background:#E7D3A0}
+html.dk:not(.stg) .vo-avd,html.dk .g3u .vo-avd{box-shadow:0 0 0 2px #0E1311}
+html.dk:not(.stg) .ntr.vo-rp,html.dk .g3u .ntr.vo-rp,
+html.dk:not(.stg) .vo-c,html.dk .g3u .vo-c,
+html.dk:not(.stg) .vo-mu,html.dk .g3u .vo-mu{background:#161C19;border-color:rgba(242,236,223,.14);color:#F2ECDF}
+html.dk:not(.stg) .vo-c:active,html.dk .g3u .vo-c:active{background:rgba(242,236,223,.08)}
+html.dk:not(.stg) .ntr.vo-rp .ntr-m,html.dk .g3u .ntr.vo-rp .ntr-m,
+html.dk:not(.stg) .vo-h,html.dk .g3u .vo-h,
+html.dk:not(.stg) .vo-to,html.dk .g3u .vo-to,
+html.dk:not(.stg) .vo-tl,html.dk .g3u .vo-tl{color:#F2ECDF}
+html.dk:not(.stg) .vo-tr,html.dk:not(.stg) .vo-lk,html.dk:not(.stg) .vo-bn button,
+html.dk .g3u .vo-tr,html.dk .g3u .vo-lk,html.dk .g3u .vo-bn button{color:#E7D3A0}
+html.dk:not(.stg) .vo-lb,html.dk:not(.stg) .vo-wl,html.dk:not(.stg) .vo-n,html.dk:not(.stg) .vo-tel,html.dk:not(.stg) .vo-lhn,html.dk:not(.stg) .vo-st,html.dk:not(.stg) .vo-d,html.dk:not(.stg) .vo-l,
+html.dk:not(.stg) .vo-meta,html.dk:not(.stg) .vo-sg,html.dk:not(.stg) .vo-fr,html.dk:not(.stg) .vo-sys,html.dk:not(.stg) .vo-dl,html.dk:not(.stg) .vo-bn,
+html.dk .g3u .vo-lb,html.dk .g3u .vo-wl,html.dk .g3u .vo-n,html.dk .g3u .vo-tel,html.dk .g3u .vo-lhn,html.dk .g3u .vo-st,html.dk .g3u .vo-d,html.dk .g3u .vo-l,
+html.dk .g3u .vo-meta,html.dk .g3u .vo-sg,html.dk .g3u .vo-fr,html.dk .g3u .vo-sys,html.dk .g3u .vo-dl,html.dk .g3u .vo-bn{color:#B9B3A5}
+html.dk:not(.stg) .vo-st.ans,html.dk .g3u .vo-st.ans{color:#E7D3A0}
+html.dk:not(.stg) .vo-st.end,html.dk .g3u .vo-st.end{background:rgba(242,236,223,.08)}
+html.dk:not(.stg) .vo-chip,html.dk .g3u .vo-chip{background:#161C19;border-color:rgba(242,236,223,.14);color:#F2ECDF}
+html.dk:not(.stg) .vo-chip[aria-pressed="true"],html.dk .g3u .vo-chip[aria-pressed="true"]{background:#161C19;border-color:#E7D3A0;box-shadow:inset 0 0 0 1px #E7D3A0;color:#F2ECDF}
+html.dk:not(.stg) .vo-ta,html.dk:not(.stg) .vo-in,html.dk .g3u .vo-ta,html.dk .g3u .vo-in{background:#161C19;border-color:rgba(242,236,223,.14);color:#F2ECDF}
+html.dk:not(.stg) .vo-ta::placeholder,html.dk:not(.stg) .vo-in::placeholder,html.dk .g3u .vo-ta::placeholder,html.dk .g3u .vo-in::placeholder{color:#B9B3A5}
+html.dk:not(.stg) .vo-go1,html.dk:not(.stg) .vo-go,html.dk .g3u .vo-go1,html.dk .g3u .vo-go{background:#1F6F4F;color:#F2ECDF}
+html.dk:not(.stg) .vo-nw,html.dk .g3u .vo-nw{border-color:rgba(242,236,223,.55);color:#F2ECDF}
+html.dk:not(.stg) .vo-lh,html.dk .g3u .vo-lh{color:#F2ECDF;border-bottom-color:rgba(242,236,223,.14)}
+html.dk:not(.stg) .vo-tel,html.dk .g3u .vo-tel{border-top-color:rgba(242,236,223,.14)}
+html.dk:not(.stg) .vo-m .vo-b,html.dk .g3u .vo-m .vo-b{background:#1F6F4F;color:#F2ECDF}
+html.dk:not(.stg) .vo-a .vo-b,html.dk .g3u .vo-a .vo-b{background:#161C19;border-color:rgba(242,236,223,.14);color:#F2ECDF}
+html.dk:not(.stg) .vo-bar,html.dk .g3u .vo-bar{background:rgba(14,19,17,.96);border-top-color:rgba(242,236,223,.14)}
+html.dk:not(.stg) .vo-er,html.dk:not(.stg) .vo-be,html.dk:not(.stg) .vo-fx,html.dk:not(.stg) .vo-fx button,
+html.dk .g3u .vo-er,html.dk .g3u .vo-be,html.dk .g3u .vo-fx,html.dk .g3u .vo-fx button{color:#F5CBD3}
+/* ── VC1 끝 ── */
 </style>
 </head>
 <body>
@@ -3127,6 +3241,7 @@ window.__lecStart = function () {
     for (ji = 0; ji < ids.length; ji += 1) { if (/^00000000-0001-/i.test(ids[ji])) jn = true; else if (!/^00000000-/i.test(ids[ji])) lc.push(ids[ji]); }
     if (jn) { VIA = null; FR.no = 0; feedTop(k); if (pwa.el && pwa.kind === 'jz' && pwa.hm) pwaClose(false); else if (String(location.hash || '') !== '#j') goHash('#j'); return; }   /* JN4: 크게 보던 중 = 판만 닫고 «#jz» 를 뒤로 걷음(리포트 화면 그대로 · 기록 안 늘림) */
     for (ji = 0; ji < ids.length; ji += 1) { if (/^00000000-0002-/i.test(ids[ji])) { VIA = null; FR.no = 0; NW.via = 1; feedStart(k, true); if (String(location.hash || '') !== '#news') goHash('#news'); return; } }   /* JN2(2판 NW.via = 새로 온 글 펼침): 0002 = 공지 → 바로 받고 소식함(일지 표식이 같이 오면 위 줄이 이김) */
+    for (ji = 0; ji < ids.length; ji += 1) { if (/^00000000-0004-/i.test(ids[ji])) { VIA = null; FR.no = 0; VO.from = ''; feedStart(k, true); if (S.view === 'say') voLoad(true); else goHash('#say'); return; } }   /* VC1 2차(12-10): 0004 = 히즈톡 답장 → 바로 받고 히즈톡(보던 중이면 다시 받기만) */
     ids = lc;
     function go() {
       if (k !== S.key) return;
@@ -3241,6 +3356,7 @@ window.__lecStart = function () {
   function icon(name, n) {
     var P = {
       chev: '<path d="M9 6l6 6-6 6"/>',
+      talk: '<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',   /* VC1 히즈톡 */
       out: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/>',
       doc: '<path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/>',
       play: '<path d="M7 4v16l13-8z"/>',
@@ -3747,7 +3863,7 @@ window.__lecStart = function () {
     nwLoad(k);   /* JN2: 공지 보관(lec-news0 · 따로 둠) */
     return o.f;
   }
-  function feedDrop() { S.feed = null; S.jr = null; FD.k = ''; FD.at = 0; FD.fly = ''; FD.dirty = false; FD.ask = false; FD.pk = {}; FD.pw = ''; FD.bad = {}; FD.top = 0; L.lsDel(FEED0); nwDrop(); JRN.k = null; JRN.s = ''; L.lsDel(JRSEEN0); JRT.s = ''; JRT.h = ''; }   /* JN2: 공지 보관 · 메모리도 · JN5: 일지 «읽음» 보관도 · 썸네일 재사용(JRT)도(검수 A: 나가기 뒤 같은 반 다른 학생에게 앞 학생 썸네일이 남던 것) */
+  function feedDrop() { S.feed = null; S.jr = null; FD.k = ''; FD.at = 0; FD.fly = ''; FD.dirty = false; FD.ask = false; FD.pk = {}; FD.pw = ''; FD.bad = {}; FD.top = 0; L.lsDel(FEED0); nwDrop(); JRN.k = null; JRN.s = ''; L.lsDel(JRSEEN0); JRT.s = ''; JRT.h = ''; voDrop(); }   /* VC1: 히즈톡 쓰던 글 · 못 보낸 글도 · JN2: 공지 보관 · 메모리도 · JN5: 일지 «읽음» 보관도 · 썸네일 재사용(JRT)도(검수 A: 나가기 뒤 같은 반 다른 학생에게 앞 학생 썸네일이 남던 것) */
   /* JN5: 앱 켤 때 «지난 목록»(snapDraw)도 일지 보관을 먼저 읽음 = 카드가 처음부터 제자리(feedStart 첫 줄과 같은 일 · 이미 읽었으면 그대로) */
   function feedPre(k) { if (k && FD.k !== k) { FD.k = k; FD.at = 0; FD.fly = ''; FD.ask = false; FD.pk = {}; FD.pw = ''; FD.bad = {}; S.jr = null; S.feed = feedLoad(k); } }
   /* 보관: 동의함 · 집 정보를 받은 뒤만(먼저 오면 집 정보 뒤에) · 60KB 넘으면 늦은 날 body 부터 뺌
@@ -3795,6 +3911,7 @@ window.__lecStart = function () {
     keep.x = 1;
     nwMerge(r);   /* JN2: 공지 칸(n · nid · un · np) = NW 에 따로(lec-feed0 · 리포트 지문은 그대로) */
     blMerge(r);   /* JN3: 블로그 칸(b) = NW 에 따로 · 늘 통째로 */
+    f.vo = voTake(r);   /* VC1 히즈톡: vo 칸 = 입구 · 안 읽은 답 수(없으면 null = 입구 0픽셀) */
     ks = Object.keys(o);
     for (i = 0; i < ks.length; i += 1) { if (!keep[ks[i]] && o[ks[i]].body) { x = {}; for (ky in o[ks[i]]) { if (ky !== 'body' && Object.prototype.hasOwnProperty.call(o[ks[i]], ky)) x[ky] = o[ks[i]][ky]; } o[ks[i]] = x; } }
     S.feed = f;
@@ -3871,7 +3988,7 @@ window.__lecStart = function () {
   /* 목록 지문(이것이 바뀔 때만 늦은 답이 목록을 다시 그림) = 가장 최근 일지의 열쇠 + up · 띠 첫 사건 · 사건 수 · 반 이름 붙임 */
   function feedSig() {
     var x = jrLatest(), v = ntsVis();
-    return (x ? feedKey(x) + '@' + String(x.up || '') : '') + '|' + (v.length ? v[0].k + '|' + v[0].dk + '|' + (v[0].to || '') : '') + '|' + v.length + '|' + (jrMany() ? 1 : 0) + nwSig();   /* JN2: 머리 점 · 한 줄 */
+    return (x ? feedKey(x) + '@' + String(x.up || '') : '') + '|' + (v.length ? v[0].k + '|' + v[0].dk + '|' + (v[0].to || '') : '') + '|' + v.length + '|' + (jrMany() ? 1 : 0) + nwSig() + voSig();   /* JN2: 머리 점 · 한 줄 · VC1: 히즈톡 답장 줄 · 점 */
   }
   /* 리포트 화면 지문 = 보관 통째(2판: 받은 때 now 는 뺌 — 내용이 그대로인 답에 다시 그리지 않게) */
   function jrSig() { var f = S.feed; try { return f ? JSON.stringify([f.j, f.dd, f.mm, f.x, f.c]) : 'null'; } catch (e) { return String(Math.random()); } }
@@ -3886,13 +4003,16 @@ window.__lecStart = function () {
     s0 = feedSig(); r0 = jrSig();
     if (sd) sd.n += 1;
     aft = S.feed && S.feed.now ? S.feed.now : undefined;
+    var vq = VO.sq;   /* VC1: 받는 사이 히즈톡 «읽음»을 찍으면 이 답의 안 읽은 답 수는 옛 값 */
     L.feedMe(k, aft).then(function (r) {
+      if (r && r.vo && typeof r.vo === 'object' && vq !== VO.sq) r.vo.un = 0;
       var late = sd ? !!sd.home && !sd.cb : true, nwr;   /* 목록을 이미 그림(0.6초 넘김 · 조용한 다시 받기 · 알림) */
       if (FD.fly === k) FD.fly = '';
       if (k === S.key) feedTake(r, k, aft);
       if (sd) sd.one();
       if (k !== S.key) return;
       nwr = nwAfter(k);   /* JN2: 빠진 공지 본문 메우기(세션 한 번) · 소식함이 열려 있으면 다시 그림 → 참(1차 알림 표시는 아래에서 그대로 정리) */
+      if (voAfter(k)) return;   /* VC1: 히즈톡 화면 = 입구가 꺼졌으면 목록 · 기다리던 화면이면 그림 */
       if (S.view === 'jr') {
         if (FD.top) { FD.top = 0; S.jr = jrTop() || S.jr; showJr(); return; }   /* 2판: 알림으로 들어옴 = 답이 오면 가장 새 일지로 다시 그림 */
         if (jrSig() !== r0) showJr();
@@ -4164,8 +4284,19 @@ window.__lecStart = function () {
     if (/^v=00000000-/i.test(hs)) {
       VIA = null;
       if (/^v=00000000-0001-/i.test(hs)) { feedTop(S.key); FD.nx = Date.now(); location.replace('#j'); return; }   /* 바꿔치기(기록이 늘지 않음 · 뒤로 = 목록) → hashchange 가 리포트 화면을 그림(S.nav 는 그대로) */
-      if (/^v=00000000-0002-/i.test(hs)) { NW.via = 1; feedStart(S.key, true); FD.nx = Date.now(); location.replace('#news'); return; }   /* JN2: 0002 = 공지 → 바로 받고 소식함(0001 과 같은 꼴) */
+      if (/^v=00000000-0002-/i.test(hs)) { NW.via = 1; feedStart(S.key, true); FD.nx = Date.now(); location.replace('#news'); return; }
+      if (/^v=00000000-0004-/i.test(hs)) { VO.from = ''; feedStart(S.key, true); FD.nx = Date.now(); location.replace('#say'); return; }   /* VC1 2차(12-10): 0004 = 히즈톡 답장 → 바로 받고 히즈톡(0001 · 0002 와 같은 꼴) */   /* JN2: 0002 = 공지 → 바로 받고 소식함(0001 과 같은 꼴) */
       clearHash(); teardown(); showList(); return;
+    }
+    if (hs === 'say' || /^say=/.test(hs)) {   /* VC1 히즈톡(탭 아님) · 입구가 꺼졌으면(미리 보기 · 동의 전 · vo 칸 없음) 목록 · 일지를 받는 중이면 머리만 그리고 답을 기다림 */
+      if (!voOn()) {
+        if (!pvAny() && recMode() === 'agree' && S.key) feedStart(S.key);
+        if (FD.fly === S.key && !pvAny()) { if (S.view !== 'say') teardown(); voWait(); return; }
+        clearHash(); teardown(); showList(); return;
+      }
+      if (S.view !== 'say') teardown();
+      showSay();
+      return;
     }
     if (hs === 'news') {   /* JN2 소식함(탭 아님 · «‹ 목록») · 공지가 꺼졌으면(서버 n 이 배열 아님) 목록 · 받는 중이면 머리만 그리고 답을 기다림 */
       if (!nxOn()) {   /* JN3: 블로그 글만 있어도 열림 */
@@ -4977,18 +5108,21 @@ window.__lecStart = function () {
   /* 머리 «소식» 단추(목록 머리 · 목록 위 작은 막대) · 공지가 꺼졌으면 '' */
   function nwbHTML() {
     if (!nxOn()) return '';   /* JN3: 블로그 글만 있어도 단추(점은 nwHasNew = 공지만) */
-    return nwHasNew() ? '<button class="nwb" type="button" data-act="news" aria-label="소식 · 새 글 있음">소식<i class="nwd" aria-hidden="true"></i></button>'
+    return nwHasNew() || voUn() > 0 ? '<button class="nwb" type="button" data-act="news" aria-label="소식 · 새 글 있음">소식<i class="nwd" aria-hidden="true"></i></button>'
       : '<button class="nwb" type="button" data-act="news" aria-label="소식">소식</button>';
   }
   /* 목록 위 «꼭 확인» 한 줄(안 읽은 꼭 확인이 있을 때만) · solo = 영상 없는 반(혼자 선 한 줄) */
   function ntrHTML(solo) {
-    var u, c;
-    if (!nwOn() || NW.un <= 0) return '';
-    u = nwUnList();
-    if (!u.length) return '';
+    var u = nwOn() && NW.un > 0 ? nwUnList() : [], c;
+    if (!u.length) return voUn() > 0 ? voRpHTML(solo) : '';   /* VC1: 꼭 확인이 없을 때만 그 자리에 «답장 · 히즈톡에 답이 왔어요» */
     c = Math.max(u.length, NW.un);
     return '<button class="ntr' + (solo ? ' solo' : '') + '" type="button" data-act="news" data-top="ntr"><span class="ntr-p">꼭 확인</span><span class="ntr-m">' +
       esc(u[0].t + (c > 1 ? ' 외 ' + (c - 1) : '')) + '</span><span class="ntr-a" aria-hidden="true">›</span></button>';
+  }
+  /* VC1 히즈톡 답장 줄(흰 카드 · «답장» 테 꼬리표 · 7px 점) */
+  function voRpHTML(solo) {
+    return '<button class="ntr vo-rp' + (solo ? ' solo' : '') + '" type="button" data-act="say" data-top="vrp"><span class="vo-rpt">답장</span><i class="vo-dot" aria-hidden="true"></i>' +
+      '<span class="ntr-m">히즈톡에 답이 왔어요</span><span class="ntr-a" aria-hidden="true">›</span></button>';
   }
   /* 날짜 «12.8(화)» · 올해가 아니면 «2025.12.8» */
   function nwDate(at) {
@@ -5071,8 +5205,13 @@ window.__lecStart = function () {
     for (i = 0; i < a.length; i += 1) a[i].addEventListener('error', drop);
   }
   /* 소식함 지문(열려 있는 동안 새 답이 오면 이것이 바뀔 때만 다시 그림) */
-  function nwScr() { var o = [], i; for (i = 0; i < NW.n.length; i += 1) o.push(NW.n[i].id + '@' + NW.n[i].up + '.' + (NW.rd['i' + NW.n[i].id] ? 1 : 0)); return NW.nid.join(',') + '|' + o.join(',') + '|' + blSig(); }   /* JN3: 블로그 묶음이 바뀌면 다시 그림 */
-  function nwHead() { return '<div class="wrap"><div class="top"><button class="backb" type="button" data-act="list"><span class="ar" aria-hidden="true">‹</span>목록</button><span class="sp"></span></div><h1 class="jr-ttl">소식</h1>'; }
+  function nwScr() { var o = [], i; for (i = 0; i < NW.n.length; i += 1) o.push(NW.n[i].id + '@' + NW.n[i].up + '.' + (NW.rd['i' + NW.n[i].id] ? 1 : 0)); return NW.nid.join(',') + '|' + o.join(',') + '|' + blSig() + voSig(); }   /* JN3: 블로그 묶음이 바뀌면 다시 그림 */
+  function nwHead() { return '<div class="wrap"><div class="top"><button class="backb" type="button" data-act="list"><span class="ar" aria-hidden="true">‹</span>목록</button><span class="sp"></span>' + voNbHTML() + '</div><h1 class="jr-ttl">소식</h1>'; }
+  /* VC1: 소식함 머리 오른쪽 «히즈톡»(딥그린 1px 테 알약 · 답이 오면 7px 점) · 꺼짐 = '' */
+  function voNbHTML() {
+    if (!voOn()) return '';
+    return '<button class="vo-nb" type="button" data-act="say" data-from="news" aria-label="히즈톡' + (voUn() > 0 ? ' · 새 답장 있음' : '') + '"><span>히즈톡</span>' + (voUn() > 0 ? '<i class="vo-nbd" aria-hidden="true"></i>' : '') + '</button>';
+  }
   /* 알림 · 주소로 들어왔는데 아직 받는 중(보관 없음) = 머리만 · 답이 오면 nwAfter 가 그림 */
   function nwWait() { hvSync(); if (S.view !== 'news') kpGo(0); S.view = 'news'; NW.wait = true; app.innerHTML = nwHead() + '</div>'; }
   function showNews() {
@@ -5156,6 +5295,497 @@ window.__lecStart = function () {
     else { NW.via = 0; nwSeenSend(); }   /* 2판(검수 R7): 열어 봄이 실패했다가 받기가 다시 되면 그때 다시 보냄 · 새로 온 글 없음 = 알림 표시(via) 거둠 */
     return true;
   }
+  /* ======================================================= VC1 히즈톡(12-09 · 12-10 원장님 «히즈톡» · «서로 대화를 주고 받을 수 있도록» · 세부 디자인 «권하는 안대로»)
+     입구 = lec_feed_me 답에 vo 칸이 있을 때만(S.feed.vo · 꺼짐 = 학생 화면 0픽셀) · 미리 보기 · 동의 전 = 없음
+     #say = 처음 쓰기 + 내 대화 목록(이 폰에서 쓴 것만 · 안 읽은 답을 안고 들어오면 목록이 위) · #say=<id> = 대화(좌우 말풍선 · 아래 고정 입력 줄) · #say=c:<cid> = 막 보낸 새 대화
+     보내기 = 그 자리에 흐리게 바로 · 앱이 만든 보냄 번호(p_cid)로 두 번 눌러도 · 다시 보내도 한 줄 · 실패 = 글을 남기고 «다시 보내기»
+     히즈톡 안의 길(#say ↔ #say=…)은 바꿔치기(location.replace) = 기기 «뒤로» 한 번이면 들어온 곳(소식 · 목록)
+     타자 표시 · 읽음 표시 · 숫자 배지 · 답 기한 글 없음 */
+  var VO_CATS = ['ask', 'idea', 'thx', 'talk'], VO_WHNS = ['am', 'pm', 'eve', 'any'];
+  var VO_CAT = { ask: '수업이 궁금해요', idea: '바라는 점', thx: '고마워요', talk: '상담 원해요' };
+  var VO_WHN = { am: '오전', pm: '오후', eve: '저녁 9시 뒤', any: '아무 때나' };
+  var VO_PH = { ask: '무엇이 궁금한가요?', idea: '이렇게 되면 좋겠어요', thx: '누구에게, 무엇이 고마웠나요?', talk: '어떤 이야기인지 한 줄만 적어 주세요' };
+  var VO_WHO0 = 'lec-vo-who', VO_DR0 = 'lec-vo-draft', VO_PD0 = 'lec-vo-pend', VO_POLL = 45000, VO_14 = 14 * 86400000;
+  var VO = { pvs: {}, sq: 0, me: null, fly: '', t0: 0, mc: 0, at: 0, err: '', off: false, wait: false, cur: '', from: '', top: false,
+    cat: '', whn: '', whoEd: false, pend: [], pk: '', cmap: {}, cd: {}, rt: 0, n: -1, bar: '', ferr: '', berr: '' };
+  function voOn() { return !!S.key && !!(S.feed && S.feed.vo) && recMode() === 'agree'; }   /* 12-10 2차: 선생님 «학생 화면» 미리 보기에도 보임(예시 대화 = class-preview.js · 서버 0) */
+  function voUn() { return voOn() ? Math.max(0, S.feed.vo.un | 0) : 0; }
+  function voSig() { return '|v' + (voOn() ? 1 : 0) + '.' + voUn(); }
+  /* lec_feed_me 답의 vo 칸 → 보관할 꼴({un}) · 없음 = null(입구 0픽셀) · 받는 사이 «읽음»을 찍었으면 그 답의 un 은 0 으로 읽음(feedStart 의 VO.sq) */
+  function voTake(r) {
+    var v = r && r.vo, u;
+    if (!v || typeof v !== 'object' || isArr(v)) return null;
+    u = +v.un;
+    u = isFinite(u) && u > 0 ? Math.min(99, Math.floor(u)) : 0;
+    return { un: u };
+  }
+  function voWho() { var w = L.lsGet(VO_WHO0, ''); return w === 's' || w === 'p' ? w : ''; }
+  function voTrim(s) { return String(s == null ? '' : s).replace(/^[\s\u00a0\u3000]+|[\s\u00a0\u3000]+$/g, ''); }
+  function voLen(s) { return voTrim(s).length; }
+  function voPC() { try { return !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches); } catch (e) { return false; } }
+  /* 때 «12월 10일 15:40» · 날만 «12월 10일»(서울 시각) */
+  function voWhen(at, day) {
+    var t = L.ts(at), d;
+    if (!isFinite(t)) return '';
+    d = new Date(t + 9 * 3600000);
+    return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일' + (day ? '' : ' ' + ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2));
+  }
+  function voSign(by) { return by === '원장' || by === 'Benjamin' || !by ? '원장 선생님' : by + ' 선생님'; }
+  /* 서버 답 꼴 맞춤(모르는 종류 · 빈 줄은 버림 · 20묶음) */
+  function voNorm(r) {
+    var o = { tel: '054-231-2302', tn: [], mute: '', items: [] }, i, j, x, rows, w, mt;
+    if (typeof r.tel === 'string' && /^[0-9-]{7,20}$/.test(r.tel)) o.tel = r.tel;
+    if (isArr(r.tn)) { for (i = 0; i < r.tn.length && o.tn.length < 4; i += 1) { if (typeof r.tn[i] === 'string' && voTrim(r.tn[i]) && r.tn[i] !== '원장' && r.tn[i] !== 'Benjamin' && r.tn[i] !== '관리자') o.tn.push(voTrim(r.tn[i]).slice(0, 20)); } }
+    mt = r.mute_until ? L.ts(r.mute_until) : NaN;
+    if (isFinite(mt) && mt > L.now()) o.mute = String(r.mute_until);
+    if (isArr(r.items)) {
+      for (i = 0; i < r.items.length && o.items.length < 20; i += 1) {
+        x = r.items[i];
+        if (!x || typeof x !== 'object' || typeof x.id !== 'string' || !x.id || !VO_CAT[x.cat] || !isArr(x.rows)) continue;
+        rows = [];
+        for (j = 0; j < x.rows.length && j < 200; j += 1) {
+          w = x.rows[j];
+          if (!w || typeof w.body !== 'string' || !voTrim(w.body)) continue;
+          rows.push({ s: w.staff === true, b: w.body.slice(0, 1000), at: String(w.at || ''), by: w.staff === true && typeof w.by === 'string' ? voTrim(w.by).slice(0, 20) : '' });
+        }
+        if (!rows.length) continue;
+        o.items.push({ id: x.id.slice(0, 64), cat: x.cat, whn: VO_WHN[x.whn] ? x.whn : '', at: String(x.at || rows[0].at), st: x.st === 'ok' || x.st === 'ans' ? x.st : 'sent',
+          more: x.can_more === true, closed: x.closed === true, rows: rows });
+      }
+    }
+    return o;
+  }
+  function voItem(id) { var a = VO.me ? VO.me.items : [], i; for (i = 0; i < a.length; i += 1) { if (a[i].id === id) return a[i]; } return null; }
+  function voLast(it) { return it.rows[it.rows.length - 1]; }
+  /* 닫힘 = 선생님 «마무리»(closed) · «확인했어요»(ok) · 마지막이 학원 줄인데 더 못 씀 · 14일 동안 새 줄 없음 */
+  function voClosed(it) {
+    var l = voLast(it), t = L.ts(l.at);
+    if (it.closed || it.st === 'ok') return true;
+    if (l.s) return !it.more;
+    return isFinite(t) && L.now() - t > VO_14;
+  }
+  function voPendOf(par) { var o = [], i; for (i = 0; i < VO.pend.length; i += 1) { if (VO.pend[i].par === par) o.push(VO.pend[i]); } return o; }
+  function voPendFind(cid) { var i; for (i = 0; i < VO.pend.length; i += 1) { if (VO.pend[i].cid === cid) return VO.pend[i]; } return null; }
+  /* 입력 줄 꼴: in = 이어서 쓰기 · wait = 답을 기다림(내 줄이 마지막 · 보내는 중) · end = 마무리 */
+  function voBarKind(it) {
+    if (!it) return 'wait';
+    if (voPendOf(it.id).length) return 'wait';
+    if (voClosed(it)) return 'end';
+    return voLast(it).s && it.more ? 'in' : 'wait';
+  }
+  /* 쓰다 만 글 · 보내지 못한 글 = 이 폰에만 잠깐(동의함 · 미리 보기 아님 · 열쇠 지문이 같을 때만 · 하루) */
+  function voDraftSave() {
+    var ta = $('voTx');
+    if (!ta || pvAny() || !S.key || recMode() !== 'agree') return;
+    if (!voTrim(ta.value) && !VO.cat) { L.lsDel(VO_DR0); return; }
+    L.lsSet(VO_DR0, { h: keyH(S.key), t: String(ta.value).slice(0, 500), c: VO.cat, w: VO.whn, at: Date.now() });
+  }
+  function voDraftGet() {
+    var o = L.lsGet(VO_DR0, null);
+    if (!o || typeof o !== 'object' || o.h !== keyH(S.key) || !(Date.now() - o.at < 86400000 && o.at - Date.now() < 60000)) { if (o) L.lsDel(VO_DR0); return null; }
+    return o;
+  }
+  function voPendSave() {
+    var a = [], i, p;
+    if (pvAny() || !S.key || recMode() !== 'agree') return;
+    for (i = 0; i < VO.pend.length; i += 1) { p = VO.pend[i]; a.push({ cid: p.cid, par: p.par, cat: p.cat, whn: p.whn, who: p.who, b: p.b, at: p.at }); }
+    if (!a.length) { L.lsDel(VO_PD0); return; }
+    L.lsSet(VO_PD0, { h: keyH(S.key), p: a });
+  }
+  /* 열쇠가 바뀐 뒤 처음 = 보관한 «보내지 못한 글»을 실패 줄로 되살림(같은 보냄 번호라 «다시 보내기»가 두 줄을 만들지 않음) */
+  function voPendLoad() {
+    var o, i, p;
+    if (VO.pk === S.key) return;
+    VO.pk = S.key; VO.pend = [];
+    o = L.lsGet(VO_PD0, null);
+    if (!o || typeof o !== 'object' || o.h !== keyH(S.key) || !isArr(o.p)) { if (o) L.lsDel(VO_PD0); return; }
+    for (i = 0; i < o.p.length && i < 20; i += 1) {
+      p = o.p[i];
+      if (!p || typeof p.cid !== 'string' || typeof p.b !== 'string' || !VO_CAT[p.cat] || Date.now() - (+p.at || 0) > 86400000 * 3) continue;
+      VO.pend.push({ cid: p.cid, par: typeof p.par === 'string' ? p.par : '', cat: p.cat, whn: VO_WHN[p.whn] ? p.whn : '', who: p.who === 'p' ? 'p' : 's', b: p.b.slice(0, 500), at: +p.at || L.now(), st: 'fail', err: 'net' });
+    }
+  }
+  function voDrop() { voStop(); VO.me = null; VO.fly = ''; VO.at = 0; VO.err = ''; VO.off = false; VO.wait = false; VO.cat = ''; VO.whn = ''; VO.whoEd = false; VO.pend = []; VO.pk = ''; VO.cmap = {}; VO.cd = {}; L.lsDel(VO_DR0); L.lsDel(VO_PD0); }   /* 나가기 · 열쇠 오류(쓰는 사람 기억 lec-vo-who 는 기기 몫이라 둠) */
+  function voStop() { if (VO.rt) { clearTimeout(VO.rt); VO.rt = 0; } }
+  /* 대화를 보는 동안 45초마다 · 보일 때만 다시 받음(실시간 채팅 아님) */
+  function voPoll() {
+    voStop();
+    if (S.view !== 'say' || !VO.cur) return;
+    VO.rt = setTimeout(function () { VO.rt = 0; if (S.view !== 'say') return; if (document.visibilityState !== 'hidden') voLoad(true); voPoll(); }, VO_POLL);
+  }
+  /* 받기 · seen = 학원 줄 읽음 찍기(소식 점 · 답장 줄을 거둠) · 받는 사이 이 폰에서 보낸 글이 있으면 그 답은 버리고 다시 */
+  function voLoad(seen) {
+    var k = S.key, t0 = VO.mc;
+    if (!k || !voOn() || typeof L.voiceMe !== 'function') return;
+    if (VO.fly === k) { if (seen) VO.seenQ = true; return; }
+    VO.fly = k; VO.t0 = t0;
+    L.voiceMe(k, !!seen).then(function (r) {
+      if (VO.fly === k) VO.fly = '';
+      if (k !== S.key) return;
+      if (t0 !== VO.mc) { voLoad(seen || VO.seenQ); VO.seenQ = false; return; }
+      if (r && r.on === true) {
+        VO.me = voNorm(r); VO.err = ''; VO.off = false; VO.at = Date.now();
+        if (seen && S.feed && S.feed.vo) { VO.sq += 1; if (S.feed.vo.un) { S.feed.vo.un = 0; feedSave(k); } }
+      } else if (r && r.on === false && r.err !== 'key') {   /* 12-10 서버: 모르는 열쇠 = {ok:false, on:false, err:'key'} → 꺼짐 아님 */
+        VO.off = true; VO.me = null;
+        if (S.feed && S.feed.vo) { S.feed.vo = null; feedSave(k); }
+      } else VO.err = r && r.err ? r.err : 'net';
+      if (VO.seenQ) { VO.seenQ = false; if (S.view === 'say') { voLoad(true); return; } }
+      if (S.view === 'say') voPaint();
+    }, function () { if (VO.fly === k) VO.fly = ''; if (k === S.key) { VO.err = 'net'; if (S.view === 'say') voPaint(); } });
+  }
+  /* feedStart 답 뒤: 히즈톡 화면이 떠 있으면 → 참(목록 다시 그리기는 건너뜀) */
+  function voAfter(k) {
+    if (S.view !== 'say') return false;
+    if (!voOn()) { if (!(VO.wait && FD.fly === k)) goList(); return true; }
+    if (VO.wait) showSay();
+    return true;
+  }
+  function voHash() { var h = String(location.hash || '').replace(/^#/, ''); return /^say=/.test(h) ? h.slice(4) : ''; }
+  /* 머리 «‹ 소식 | 히즈톡 | 새로 쓰기» · 뒤로 = 들어온 곳(소식 · 목록) */
+  function voHead(nw) {
+    return '<div class="top vo-top"><button class="backb" type="button" data-act="voback"><span class="ar" aria-hidden="true">‹</span>' + (VO.from === 'news' && nxOn() ? '소식' : '목록') + '</button>' +
+      '<h1 class="vo-h">히즈톡</h1>' + (nw ? '<button class="vo-tr" type="button" data-act="vonew">새로 쓰기</button>' : '<span class="vo-tr0" aria-hidden="true"></span>') + '</div>';
+  }
+  function voWait() { if (S.view !== 'say') { VO.nav = S.nav; kpGo(0); } hvSync(); S.view = 'say'; VO.wait = true; voStop(); app.innerHTML = '<div class="wrap">' + voHead(false) + '</div>'; }
+  function showSay() {
+    var first = S.view !== 'say' || VO.wait, id = voHash();
+    if (S.view !== 'say') VO.nav = S.nav;
+    hvSync();
+    if (S.view !== 'say') kpGo(0);
+    if (first) { VO.top = voUn() > 0; VO.n = -1; }   /* 안 읽은 답을 안고 들어옴 = 목록을 쓰는 칸 위에(들어온 동안 그대로) */
+    S.view = 'say'; VO.wait = false; VO.bar = ''; VO.berr = '';
+    voPendLoad();
+    if (id !== VO.cur) { VO.n = -1; VO.ferr = ''; }
+    VO.cur = id;
+    if (id && /^c:/.test(id) && !voPendFind(id.slice(2)) && VO.cmap[id.slice(2)]) { location.replace('#say=' + VO.cmap[id.slice(2)]); return; }
+    voDraw();
+    if (first || !VO.at || Date.now() - VO.at > 10000) voLoad(true);
+    voPoll();
+  }
+  /* 처음 쓰기 칸(고르는 것은 그 자리 고침 = 글 칸 초점 · 쓰던 글 그대로) */
+  function voFormHTML() {
+    var i, c, h = '<section class="vo-f" id="voF" aria-label="새로 쓰기"><div id="voWho"></div>' +
+      '<p class="vo-lb" id="voCatL">어떤 이야기인가요</p><div class="vo-cats" role="group" aria-labelledby="voCatL">';
+    for (i = 0; i < VO_CATS.length; i += 1) { c = VO_CATS[i]; h += '<button class="vo-chip" type="button" data-act="vocat" data-v="' + c + '" aria-pressed="false">' + VO_CAT[c] + '</button>'; }
+    h += '</div><p class="vo-to" id="voTo"></p><div class="vo-whn" id="voWhn" hidden><p class="vo-lb" id="voWhnL">편한 때</p><div class="vo-wc" role="group" aria-labelledby="voWhnL">';
+    for (i = 0; i < VO_WHNS.length; i += 1) { c = VO_WHNS[i]; h += '<button class="vo-chip vo-cw" type="button" data-act="vowhn" data-v="' + c + '" aria-pressed="false">' + VO_WHN[c] + '</button>'; }
+    h += '</div></div><div class="vo-tx"><label class="sr" for="voTx">보낼 글</label><textarea class="vo-ta" id="voTx" maxlength="500" rows="5" placeholder="어떤 이야기인지 먼저 골라 주세요" aria-describedby="voN"></textarea>' +
+      '<span class="vo-n" id="voN">0/500</span></div><p class="vo-er" id="voEr" role="alert"></p>' +
+      '<button class="vo-go1" type="button" data-act="vosend">보내기</button></section>';
+    return h;
+  }
+  function voTo(cat) {
+    var tn = VO.me ? VO.me.tn : [];
+    if (cat === 'ask') return tn.length ? '담당 선생님(' + tn.join(', ') + ')과 원장 선생님이 읽어요.' : '원장 선생님이 읽어요.';
+    if (cat === 'idea') return '원장 선생님만 읽어요.';
+    if (cat === 'thx') return '원장 선생님이 읽고 선생님께 전해요.';
+    if (cat === 'talk') return '원장 선생님만 읽어요. 전화는 학원에 등록된 보호자 번호로 드려요.';
+    return '';
+  }
+  function voFormSync() {
+    var w = voWho(), b = $('voWho'), a, i, ta = $('voTx'), n = $('voN'), to = $('voTo'), wh = $('voWhn'), ln;
+    if (!b) return;
+    if (!w || VO.whoEd) {
+      b.innerHTML = '<p class="vo-lb" id="voWhoL">쓰는 사람 · 처음 한 번만</p><div class="vo-who" role="group" aria-labelledby="voWhoL">' +
+        '<button class="vo-chip" type="button" data-act="vowho" data-v="s" aria-pressed="' + (w === 's') + '">학생</button>' +
+        '<button class="vo-chip" type="button" data-act="vowho" data-v="p" aria-pressed="' + (w === 'p') + '">보호자</button></div>';
+    } else b.innerHTML = '<p class="vo-wl"><span>' + (w === 'p' ? '보호자로' : '학생으로') + ' 써요</span><button class="vo-lk" type="button" data-act="vowhoed" aria-label="쓰는 사람 바꾸기">바꾸기</button></p>';
+    a = app.querySelectorAll('[data-act="vocat"]');
+    for (i = 0; i < a.length; i += 1) a[i].setAttribute('aria-pressed', String(a[i].getAttribute('data-v') === VO.cat));
+    a = app.querySelectorAll('[data-act="vowhn"]');
+    for (i = 0; i < a.length; i += 1) a[i].setAttribute('aria-pressed', String(a[i].getAttribute('data-v') === VO.whn));
+    if (to) to.textContent = VO.cat && (VO.me || VO.cat !== 'ask') ? voTo(VO.cat) : '';
+    if (wh) wh.hidden = VO.cat !== 'talk';
+    if (ta) { ta.placeholder = VO.cat ? VO_PH[VO.cat] : '어떤 이야기인지 먼저 골라 주세요'; ln = String(ta.value).length; if (n) n.textContent = ln + '/500'; }
+  }
+  function voFormErr(t) { var e = $('voEr'); VO.ferr = t; if (e) e.textContent = t; }
+  /* 내 대화 목록 카드 하나 · 보내는 중 · 못 보낸 새 대화도 */
+  function voCardHTML(it, p) {
+    var st, sc = '', tx, last, dt, href, cl;
+    if (p) {
+      st = p.st === 'fail' ? '보내지 못했어요' : '보내는 중'; sc = p.st === 'fail' ? ' fail' : '';
+      return '<li><a class="vo-c vo-cp" href="#say=c:' + esc(p.cid) + '" data-act="voc" data-vid="c:' + esc(p.cid) + '"><span class="vo-ch"><span class="vo-k">' + VO_CAT[p.cat] + '</span><span class="vo-st' + sc + '">' + st + '</span></span>' +
+        '<span class="vo-l">' + esc(p.b) + '</span></a></li>';
+    }
+    last = voLast(it); cl = voClosed(it);
+    if (it.st === 'ans' && last.s && !cl) {   /* 마무리된 대화는 «마무리됨»(새 답은 답장 줄 · 점이 알림) */ st = '<i class="vo-dot" aria-hidden="true"></i>답이 왔어요'; sc = ' ans'; }
+    else if (cl) { st = it.st === 'ok' ? '확인했어요' : '마무리됨'; sc = ' end'; }
+    else if (it.st === 'ok') st = '확인했어요';
+    else st = '보냈어요';
+    if (voPendOf(it.id).length) { st = voPendOf(it.id)[0].st === 'fail' ? '보내지 못했어요' : '보내는 중'; sc = voPendOf(it.id)[0].st === 'fail' ? ' fail' : ''; }
+    tx = (last.s ? voSign(last.by) + ': ' : '') + last.b;
+    dt = voWhen(last.at, true);
+    href = '#say=' + encodeURIComponent(it.id);
+    return '<li><a class="vo-c" href="' + href + '" data-act="voc" data-vid="' + esc(it.id) + '"><span class="vo-ch"><span class="vo-k">' + VO_CAT[it.cat] + '</span><span class="vo-st' + sc + '">' + st + '</span>' +
+      (dt ? '<span class="vo-d">' + esc(dt) + '</span>' : '') + '</span><span class="vo-l">' + esc(tx.replace(/\s+/g, ' ')) + '</span></a></li>';
+  }
+  function voListHTML() {
+    var h = '', i, a = VO.me ? VO.me.items : [], np = voPendOf('');
+    for (i = np.length - 1; i >= 0; i -= 1) h += voCardHTML(null, np[i]);
+    for (i = 0; i < a.length; i += 1) h += voCardHTML(a[i], null);
+    if (!h) return '';
+    return '<h2 class="vo-lh">내 대화<span class="vo-lhn">이 폰에서 쓴 대화만 보여요</span></h2><ul class="vo-ls">' + h + '</ul>' +
+      '<button class="vo-nw" type="button" data-act="vofocus">새로 쓰기</button>';
+  }
+  function voTelHTML() {
+    var t = VO.me ? VO.me.tel : '054-231-2302';
+    return '<p class="vo-tel">오늘 결석·지각·급한 일은 <a class="vo-tl" href="tel:' + esc(t.replace(/[^0-9]/g, '')) + '">' + esc(t) + '</a></p>';
+  }
+  function voMuteHTML() { return '<p class="vo-mu" role="status">' + esc(L.voiceErr('mute')) + '</p>'; }
+  /* 그리기: 처음 = 통째로 · 받은 뒤 = 바뀐 곳만(쓰던 글 · 초점 그대로) */
+  function voDraw() {
+    var h, d;
+    if (VO.cur) { voDrawCv(); return; }
+    h = '<div class="wrap">' + voHead(false) + '<div class="vo-w">';
+    if (VO.off) h += '<p class="jr-msg">' + esc(L.voiceErr('off')) + '</p>';
+    else {
+      if (VO.top) h += '<div id="voL">' + voListHTML() + '</div><div id="voFw">' + (VO.me && VO.me.mute ? voMuteHTML() : voFormHTML()) + '</div>';
+      else h += '<div id="voFw">' + (VO.me && VO.me.mute ? voMuteHTML() : voFormHTML()) + '</div><div id="voL">' + voListHTML() + '</div>';
+      h += '<p class="vo-er vo-le" id="voLe" role="status"></p>' + voTelHTML();
+    }
+    app.innerHTML = h + '</div></div>';
+    if ($('voTx')) {
+      d = voDraftGet();
+      if (d) { if (VO_CAT[d.c] && !VO.cat) VO.cat = d.c; if (VO_WHN[d.w] && !VO.whn) VO.whn = d.w; if (typeof d.t === 'string') $('voTx').value = d.t; }
+      voFormSync();
+      if (VO.ferr) voFormErr(VO.ferr);
+      if (VO.focus) { VO.focus = false; voFocusForm(); }
+    }
+    voLoadMsg();
+  }
+  function voLoadMsg() {
+    var e = $('voLe');
+    if (!e) return;
+    e.innerHTML = VO.err && !VO.me ? esc(VO.err === 'key' ? L.voiceErr('key') : (L.voiceErr(VO.err) || netTx())) + ' <button class="vo-lk" type="button" data-act="voagain">다시 불러오기</button>' : '';
+  }
+  function voFocusForm() {
+    var ta = $('voTx'), f = $('voF');
+    if (!ta) return;
+    try { if (f && f.scrollIntoView) f.scrollIntoView({ block: 'start', behavior: noMo() ? 'auto' : 'smooth' }); } catch (e) { /* 없음 */ }
+    try { ta.focus({ preventScroll: true }); } catch (e2) { try { ta.focus(); } catch (e3) { /* 없음 */ } }
+  }
+  /* 대화 한 줄들(좌우 말풍선 · 학원 줄 아래 서명 · 보내는 중 = 흐림 · 실패 = 빨강 작은 글) */
+  function voThHTML(it, pc) {
+    var h = '', i, r, pl = it ? voPendOf(it.id) : (pc ? [pc] : []), p, cat = it ? it.cat : pc.cat, whn = it ? it.whn : pc.whn, at = it ? it.at : pc.at, rt;
+    h += '<p class="vo-meta">' + VO_CAT[cat] + (cat === 'talk' && whn ? ' · ' + VO_WHN[whn] : '') + ' · ' + esc(voWhen(typeof at === 'number' ? new Date(at).toISOString() : at, true)) + '</p>';
+    h += '<div class="vo-th" id="voTh" role="log" aria-label="대화">';
+    if (it) {
+      for (i = 0; i < it.rows.length; i += 1) {
+        r = it.rows[i];
+        if (r.s) h += '<div class="vo-r vo-a"><span class="sr">' + esc(voSign(r.by)) + ': </span><div class="vo-b">' + esc(r.b) + '</div><p class="vo-sg">' + esc(voSign(r.by)) + ' · ' + esc(voWhen(r.at)) + '</p></div>';
+        else h += '<div class="vo-r vo-m"><span class="sr">내 글: </span><div class="vo-b">' + esc(r.b) + '</div></div>';
+      }
+      if (it.st === 'ok' && !voLast(it).s) h += '<p class="vo-sys">학원에서 확인했어요</p>';
+    }
+    for (i = 0; i < pl.length; i += 1) {
+      p = pl[i];
+      rt = p.err === 'net' || p.err === 'busy' || p.err === 'old' || p.err === 'key';
+      h += '<div class="vo-r vo-m vo-p' + (p.st === 'fail' ? ' vo-f' : '') + '"><span class="sr">내 글' + (p.st === 'fail' ? '(보내지 못함)' : '(보내는 중)') + ': </span><div class="vo-b">' + esc(p.b) + '</div>' +
+        (p.st === 'fail' ? '<p class="vo-fx"><span>보내지 못했어요</span><span class="vo-fs" aria-hidden="true"> · </span>' +
+          (rt ? '<button type="button" data-act="voretry" data-cid="' + esc(p.cid) + '">다시 보내기</button>' : '<button type="button" data-act="voedit" data-cid="' + esc(p.cid) + '">고쳐 쓰기</button>') + '</p>' +
+          '<p class="vo-fr">' + esc(p.err === 'net' ? netTx() : (L.voiceErr(p.err, !!p.par) || netTx())) + '</p>' : '') + '</div>';
+    }
+    if (it && pvAny() && VO.pvs[it.id]) h += '<p class="vo-sys">미리 보기라 학원에 보내지 않아요</p>';
+    if (it && it.rows.length === 1 && !it.rows[0].s && it.st === 'sent' && !pl.length) h += '<button class="vo-dl" type="button" data-act="vodel">이 글 지우기</button>';
+    return h + '</div>';
+  }
+  function voBarHTML(k) {
+    if (k === 'in') return '<div class="vo-bi"><label class="sr" for="voIn">이어서 쓰기</label><textarea class="vo-in" id="voIn" rows="1" maxlength="300" placeholder="이어서 쓰기"></textarea>' +
+      '<button class="vo-go" type="button" data-act="vosend2" aria-label="보내기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button></div><p class="vo-be" id="voBe" role="alert"></p>';
+    if (k === 'end') return '<p class="vo-bn"><span>마무리된 대화예요</span><span class="vo-fs" aria-hidden="true"> · </span><button type="button" data-act="vonew">새로 쓰기</button></p>';
+    return '<p class="vo-bn"><span>답이 오면 여기에서 이어서 쓸 수 있어요</span></p>';
+  }
+  function voDrawCv() {
+    var id = VO.cur, pc = null, it = null, k, h, bar = $('voBar'), th = $('voTh'), n, grow, wrap;
+    if (/^c:/.test(id)) {
+      pc = voPendFind(id.slice(2));
+      if (!pc) { if (VO.cmap[id.slice(2)]) location.replace('#say=' + VO.cmap[id.slice(2)]); else location.replace('#say'); return; }
+    } else {
+      try { id = decodeURIComponent(id); } catch (e) { id = ''; }
+      it = voItem(id);
+      if (!it) {
+        if (VO.me && !VO.fly && VO.t0 === VO.mc) { location.replace('#say'); return; }   /* 없는 대화(지움 · 다른 폰) = 히즈톡 첫 화면 */
+        if (!th) app.innerHTML = '<div class="wrap vo-cv">' + voHead(true) + '<div class="vo-w"><p class="vo-er vo-le" id="voLe" role="status"></p></div></div>';
+        voLoadMsg();
+        return;
+      }
+    }
+    k = it ? voBarKind(it) : 'wait';
+    n = (it ? it.rows.length : 0) + (it ? voPendOf(it.id).length : 1);
+    grow = VO.n >= 0 && n > VO.n;
+    if (!th || !bar) {
+      h = '<div class="wrap vo-cv">' + voHead(true) + '<div class="vo-w" id="voTw">' + voThHTML(it, pc) + '</div></div><div class="vo-bar" id="voBar" data-k="' + k + '">' + voBarHTML(k) + '</div>';
+      app.innerHTML = h;
+      VO.bar = k;
+      voVV();
+      voBottom(false);
+      if (k === 'in' && VO.cd[id]) { $('voIn').value = VO.cd[id]; voGrow(); }
+    } else {
+      wrap = $('voTw');
+      if (wrap) wrap.innerHTML = voThHTML(it, pc);
+      if (bar.getAttribute('data-k') !== k) {
+        bar.setAttribute('data-k', k); bar.innerHTML = voBarHTML(k); VO.bar = k;
+        if (k === 'in' && VO.cd[id]) { $('voIn').value = VO.cd[id]; voGrow(); }
+        voVV();
+      }
+      if (grow) voBottom(true);
+    }
+    VO.n = n;
+  }
+  /* 맨 아래로(새 줄 · 보냄 · 처음 열 때) */
+  function voBottom(sm) {
+    var y = Math.max(0, (document.documentElement.scrollHeight || 0) - (window.innerHeight || 0));
+    try { if (sm && !noMo()) window.scrollTo({ top: y, behavior: 'smooth' }); else window.scrollTo(0, y); } catch (e) { kpGo(y); }
+  }
+  /* 폰 자판이 올라와도 입력 줄이 가려지지 않게(iOS 사파리는 화면 높이가 그대로라 자판 높이만큼 올림) */
+  function voVV() {
+    var b = $('voBar'), vv = window.visualViewport, off = 0, w = $('voTw');
+    if (!b) return;
+    if (vv) off = Math.max(0, Math.round((window.innerHeight || 0) - vv.height - vv.offsetTop));
+    if (off < 2) off = 0;
+    b.style.bottom = off ? off + 'px' : '';
+    if (w) w.style.paddingBottom = off ? off + 'px' : '';
+  }
+  function voGrow() {
+    var t = $('voIn');
+    if (!t) return;
+    t.style.height = 'auto';
+    t.style.height = Math.min(132, Math.max(44, t.scrollHeight + 2)) + 'px';
+  }
+  function voPaint() {
+    var l, f;
+    if (S.view !== 'say' || VO.wait) return;
+    if (VO.cur) { voDrawCv(); return; }
+    if (VO.off) { voDraw(); return; }
+    l = $('voL'); f = $('voFw');
+    if (l) l.innerHTML = voListHTML();
+    if (f && VO.me && VO.me.mute && $('voTx')) f.innerHTML = voMuteHTML();
+    voFormSync();
+    voLoadMsg();
+  }
+  /* 새 대화 보내기 */
+  function voSendNew() {
+    var ta = $('voTx'), who = voWho(), body, p;
+    if (!ta || !S.key) return;
+    body = voTrim(ta.value);
+    if (!who) { voFormErr('쓰는 사람을 골라 주세요.'); return; }
+    if (!VO.cat) { voFormErr('어떤 이야기인지 골라 주세요.'); return; }
+    if (body.length < 2) { voFormErr('두 글자 이상 써 주세요.'); return; }
+    if (body.length > 500) { voFormErr(L.voiceErr('len')); return; }
+    voFormErr('');
+    p = { cid: L.voiceCid(), par: '', cat: VO.cat, whn: VO.cat === 'talk' ? VO.whn : '', who: who, b: body, at: L.now(), st: 'send', err: '' };
+    VO.pend.push(p);
+    ta.value = ''; VO.cat = ''; VO.whn = ''; L.lsDel(VO_DR0);
+    voPendSave();
+    location.replace('#say=c:' + p.cid);   /* hashchange → 이 대화(흐린 말풍선) */
+    voPut(p);
+  }
+  /* 이어서 쓰기(마지막 줄이 학원 답일 때만) */
+  function voSendMore() {
+    var ta = $('voIn'), it = voItem(VO.cur), body, p, e = $('voBe');
+    if (!ta || !it || voBarKind(it) !== 'in') return;
+    body = voTrim(ta.value);
+    if (!body) return;
+    if (body.length < 2) { if (e) e.textContent = '두 글자 이상 써 주세요.'; return; }
+    if (body.length > 300) { if (e) e.textContent = L.voiceErr('len', true); return; }
+    p = { cid: L.voiceCid(), par: it.id, cat: it.cat, whn: '', who: voWho() || 's', b: body, at: L.now(), st: 'send', err: '' };
+    VO.pend.push(p); VO.cd[it.id] = ''; ta.value = '';
+    voPendSave();
+    voDrawCv();
+    voBottom(true);
+    voPut(p);
+  }
+  function voPut(p) {
+    var k = S.key;
+    p.st = 'send'; p.err = ''; VO.mc += 1;
+    if (S.view === 'say') voPaint();
+    L.voicePut(k, p.cat, p.b, p.who, p.whn, p.par || null, p.cid).then(function (r) {
+      if (k !== S.key) return;
+      if (r && r.ok === true) { voPendDone(p, r); return; }
+      p.st = 'fail'; p.err = r && typeof r.err === 'string' && r.err ? r.err : 'net';
+      voPendSave();
+      if (S.view === 'say') voPaint();
+    }, function () { if (k !== S.key) return; p.st = 'fail'; p.err = 'net'; voPendSave(); if (S.view === 'say') voPaint(); });
+  }
+  function voPendDone(p, r) {
+    var i, id = typeof r.id === 'string' ? r.id : '', it, now = nowIso();
+    for (i = VO.pend.length - 1; i >= 0; i -= 1) { if (VO.pend[i] === p) VO.pend.splice(i, 1); }
+    voPendSave();
+    VO.mc += 1;
+    if (pvAny()) VO.pvs[id || p.par] = 1;   /* 미리 보기 = 그 자리에만 · «미리 보기라 학원에 보내지 않아요» */
+    if (!p.par) {
+      if (id) {
+        VO.cmap[p.cid] = id;
+        if (VO.me && !voItem(id)) VO.me.items.unshift({ id: id, cat: p.cat, whn: p.whn, at: now, st: 'sent', more: false, closed: false, rows: [{ s: false, b: p.b, at: now, by: '' }] });
+      }
+      if (S.view === 'say' && VO.cur === 'c:' + p.cid) { location.replace(id ? '#say=' + encodeURIComponent(id) : '#say'); voLoad(true); return; }
+    } else {
+      it = voItem(p.par);
+      if (it) { it.rows.push({ s: false, b: p.b, at: now, by: '' }); it.st = 'sent'; it.more = false; }
+    }
+    if (S.view === 'say') { voPaint(); voLoad(true); }
+  }
+  function voRetry(cid) { var p = voPendFind(cid); if (p && p.st === 'fail') voPut(p); }
+  /* 고쳐 쓰기 = 못 보낸 글을 쓰는 칸으로 되돌림(글을 잃지 않음) */
+  function voEdit(cid) {
+    var p = voPendFind(cid), i, it, ta;
+    if (!p) return;
+    for (i = VO.pend.length - 1; i >= 0; i -= 1) { if (VO.pend[i] === p) VO.pend.splice(i, 1); }
+    voPendSave();
+    it = p.par ? voItem(p.par) : null;
+    if (it && voBarKind(it) === 'in') { VO.cd[it.id] = p.b; voDrawCv(); ta = $('voIn'); if (ta) { ta.value = p.b; voGrow(); try { ta.focus(); } catch (e) { /* 없음 */ } } return; }
+    VO.cat = p.cat; VO.whn = p.whn;
+    if (!pvAny() && S.key && recMode() === 'agree') L.lsSet(VO_DR0, { h: keyH(S.key), t: p.b, c: p.cat, w: p.whn, at: Date.now() });
+    VO.focus = true;
+    location.replace('#say');
+  }
+  /* 학원이 처음 보기 전 · 이어진 줄이 없을 때만 */
+  function voDelIt() {
+    var it = voItem(VO.cur), k = S.key, b;
+    if (!it) return;
+    if (!window.confirm('이 글을 지울까요? 학원이 읽기 전에만 지울 수 있어요.')) return;
+    b = app.querySelector('.vo-dl');
+    if (b) b.disabled = true;
+    L.voiceDel(k, it.id).then(function (r) {
+      var i;
+      if (k !== S.key) return;
+      if (r && r.ok === true) {
+        if (VO.me) { for (i = VO.me.items.length - 1; i >= 0; i -= 1) { if (VO.me.items[i].id === it.id) VO.me.items.splice(i, 1); } }
+        VO.mc += 1;
+        if (S.view === 'say' && VO.cur === it.id) location.replace('#say');
+        return;
+      }
+      if (b) b.disabled = false;
+      if (b) b.textContent = r && r.err === 'key' ? L.voiceErr('key') : r && r.err === 'net' ? netTx() : '학원이 이미 읽은 글은 지울 수 없어요.';
+      voLoad(true);
+    });
+  }
+  function voBack() {
+    if (VO.nav && !PV) { history.back(); return; }   /* 들어올 때 쌓은 기록 한 칸(히즈톡 안의 길은 바꿔치기라 한 번이면 들어온 곳) */
+    if (VO.from === 'news' && nxOn()) { location.replace('#news'); return; }
+    S.nav = false; clearHash(); route();   /* 알림으로 바로 들어옴(쌓은 기록 없음) = 목록 */
+  }
+  if (window.visualViewport) {
+    try { window.visualViewport.addEventListener('resize', voVV); window.visualViewport.addEventListener('scroll', voVV); } catch (eVv) { /* 없음 */ }
+  }
+  /* 글 칸: 글자 수 · 쓰다 만 글 · 이어서 쓰기 칸 높이 */
+  document.addEventListener('input', function (e) {
+    var t = e.target, n;
+    if (!t || S.view !== 'say') return;
+    if (t.id === 'voTx') { n = $('voN'); if (n) n.textContent = String(t.value).length + '/500'; if (VO.ferr) voFormErr(''); voDraftSave(); }
+    else if (t.id === 'voIn') { VO.cd[voItem(VO.cur) ? voItem(VO.cur).id : ''] = t.value; voGrow(); if ($('voBe')) $('voBe').textContent = ''; }
+  });
+  /* Enter: 한글 조합 중(isComposing · 229)은 그대로 · 이어서 쓰기 = PC 는 Enter 보냄(Shift+Enter 줄바꿈) · 폰은 줄바꿈 · 어디서나 Ctrl/Cmd+Enter 보냄 · 처음 쓰기 칸 = Ctrl/Cmd+Enter 만 */
+  document.addEventListener('keydown', function (e) {
+    var t = e.target, id = t && t.id;
+    if ((id !== 'voTx' && id !== 'voIn') || S.view !== 'say') return;
+    if (!(e.key === 'Enter' || e.keyCode === 13) || e.isComposing || e.keyCode === 229) return;
+    if (e.ctrlKey || e.metaKey) { e.preventDefault(); if (id === 'voIn') voSendMore(); else voSendNew(); return; }
+    if (id === 'voIn' && voPC() && !e.shiftKey && !e.altKey) { e.preventDefault(); voSendMore(); }
+  });
+  /* 다른 앱에서 돌아옴 = 대화를 보고 있으면 다시 받음 */
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && S.view === 'say' && !VO.wait) voLoad(true); });
   function showList() {
     if (S.view === 'snap' && !SNAPPING && snapBusy()) { snapLater(); return; }   /* Z1: 누르는 중 · 막 뗌 = 진짜 목록으로 바꾸기를 미룸 */
     var snapOn = S.view === 'snap' && !SNAPPING; /* P5: 지난 목록이 떠 있음 = 이번 그림은 바뀐 곳만 고침 */
@@ -5326,6 +5956,7 @@ window.__lecStart = function () {
   function avHTML(sm) {
     var c = 'av' + (sm ? ' sm' : '');
     if (PV) return '<span class="' + c + '" aria-hidden="true"><span>' + esc(avTxt()) + '</span></span>';
+    if (voUn() > 0 && !nxOn()) return '<button class="' + c + ' vo-on" type="button" data-act="me" aria-haspopup="dialog" aria-label="' + esc(S.name) + ' · 내 메뉴 · 히즈톡 새 답장"><span>' + esc(avTxt()) + '</span><i class="vo-avd" aria-hidden="true"></i></button>';   /* VC1: 소식 단추가 없는 반 = 이름 동그라미에 점 */
     return '<button class="' + c + '" type="button" data-act="me" aria-haspopup="dialog" aria-label="' + esc(S.name) + ' · 내 메뉴"><span>' + esc(avTxt()) + '</span></button>';
   }
   function topHTML(cls) {
@@ -5383,7 +6014,7 @@ window.__lecStart = function () {
       '<div class="me1"><span class="mav" aria-hidden="true">' + esc(avTxt()) + '</span><h2 id="pwaH">' + esc(S.name) + '</h2></div>' +
       schemeRowHTML() +
       (c1 ? '<div class="cells">' + c1 + '</div>' : '') +
-      '<div class="cells"><a class="cell" href="#rec" data-act="merec">' + icon('doc', 22) + '<span class="ct">기록 안내</span>' + ch + '</a></div>' +
+      '<div class="cells">' + (voOn() ? '<button class="cell" type="button" data-act="mesay">' + icon('talk', 22) + '<span class="ct">히즈톡 · 학원과 대화</span>' + ch + '</button>' : '') + '<a class="cell" href="#rec" data-act="merec">' + icon('doc', 22) + '<span class="ct">기록 안내</span>' + ch + '</a></div>' +
       '<div class="cells"><button class="cell red" type="button" data-act="logout">' + icon('out', 22) + '<span class="ct">나가기</span></button></div>';
   }
   /* 결석한 날 수업 카드에 올릴 강의: 결석 · 아직 열림 · 다 보지 않음(선생님 확인 = 끝남) · 결석한 날이 오늘~13일 전 ·
@@ -9967,6 +10598,7 @@ window.__lecStart = function () {
   }, true);
 
   function teardown() {
+    voStop();   /* VC1: 히즈톡 다시 받기 시계 */
     var gc = g3CloseWant(); /* 11-27 새 모양 무대를 «목록»으로 닫을 때 = 무대 그림을 잠깐 세워 두고 썸네일 자리로 거꾸로(무대 색은 움직임이 끝날 때 끔) */
     mphClear();
     g3Clean();
@@ -10678,6 +11310,22 @@ window.__lecStart = function () {
     else if (act === 'jrd') { jrGo(S.jr ? S.jr.kind : 'd', attr(el, 'data-dk')); }   /* JN1 날 알약 */
     else if (act === 'jrz') { jzOpen(el, e); }   /* JN4 줄인 리포트 = 실제 크기로 */
     else if (act === 'jzoff') { if (jzNow() - JZ.t0 >= 400) pwaClose(true); }   /* 검수 A1: 연 바로 뒤 누름(두 번 톡톡)은 닫지 않음 */   /* JN4 크게 본 리포트를 다시 누름 = 폭 맞춤으로 */
+    else if (act === 'say') { if (voOn()) { VO.from = attr(el, 'data-from') === 'news' ? 'news' : ''; goHash('#say'); } }   /* VC1 히즈톡 입구(소식함 머리 · 답장 줄) */
+    else if (act === 'mesay') { VO.from = ''; pwaClose(false, true); if (voOn()) goHash('#say'); }   /* VC1 이름 시트 «히즈톡 · 학원과 대화» · «#me» 기록을 바꿔치기 */
+    else if (act === 'voback') { voBack(); }
+    else if (act === 'vonew') { VO.focus = true; location.replace('#say'); }
+    else if (act === 'vofocus') { voFocusForm(); }
+    else if (act === 'vowho') { L.lsSet(VO_WHO0, attr(el, 'data-v') === 'p' ? 'p' : 's'); VO.whoEd = false; voFormSync(); if (VO.ferr) voFormErr(''); }
+    else if (act === 'vowhoed') { VO.whoEd = true; voFormSync(); }
+    else if (act === 'vocat') { VO.cat = attr(el, 'data-v'); if (VO.cat !== 'talk') VO.whn = ''; voFormSync(); if (VO.ferr) voFormErr(''); voDraftSave(); }
+    else if (act === 'vowhn') { VO.whn = VO.whn === attr(el, 'data-v') ? '' : attr(el, 'data-v'); voFormSync(); voDraftSave(); }
+    else if (act === 'vosend') { voSendNew(); }
+    else if (act === 'vosend2') { voSendMore(); }
+    else if (act === 'voc') { location.replace('#say=' + attr(el, 'data-vid')); }
+    else if (act === 'voretry') { voRetry(attr(el, 'data-cid')); }
+    else if (act === 'voedit') { voEdit(attr(el, 'data-cid')); }
+    else if (act === 'vodel') { voDelIt(); }
+    else if (act === 'voagain') { VO.err = ''; voLoad(true); }
     else if (act === 'news') { if (nxOn()) goHash('#news'); }   /* JN3: 블로그 글만 있어도 */   /* JN2 머리 «소식» 단추 · 목록 위 «꼭 확인» 한 줄 */
     else if (act === 'nwx') { nwToggle(attr(el, 'data-nid')); }   /* JN2 공지 한 장 펼침 · 접음 */
     else if (act === 'nwmore') { NW.more = true; showNews(); }   /* JN2 지난 공지 더 보기 */
@@ -10897,7 +11545,7 @@ window.__lecStart = function () {
   /* F2(11-21): 이름 판 «#me» · 세트 «#s=» 기록을 먼저 가름(나머지는 예전 그대로 = 판 닫고 길 찾기) */
   window.addEventListener('hashchange', function () {
     var h = String(location.hash || ''), t;
-    if (FD.nx) { t = FD.nx; FD.nx = 0; if ((h === '#j' || h === '#news') && Date.now() - t < 3000) { pwaClose(false); route(); return; } }   /* JN2: #news 도 같은 길   /* JN1: 알림 표식(#v=00000000-0001-…)을 #j 로 바꿔치기 한 것 = 기록이 늘지 않았으므로 «뒤로» 갈래(S.nav)를 켜지 않음 */
+    if (FD.nx) { t = FD.nx; FD.nx = 0; if ((h === '#j' || h === '#news' || h === '#say') && Date.now() - t < 3000) { pwaClose(false); route(); return; } }   /* JN2: #news 도 같은 길   /* JN1: 알림 표식(#v=00000000-0001-…)을 #j 로 바꿔치기 한 것 = 기록이 늘지 않았으므로 «뒤로» 갈래(S.nav)를 켜지 않음 */
     if (pwa.pop) { t = pwa.pop; pwa.pop = 0; if (h !== '#me' && Date.now() - t < 3000) return; }   /* 판을 닫으며 걷은 «#me» = 보던 화면 그대로 */
     if ((h === '#me' || h === '#jz') && pwa.el && pwa.hm) return;   /* 이름 판(JN4 리포트 크게 보기)을 열며 쌓음 */
     if (pwa.el && pwa.hm) { t = pwa.hb; pwaClose(false, true); if (h === t) return; }   /* 기기 «뒤로» = 이름 판만 닫음 */
@@ -10926,6 +11574,9 @@ window.__lecStart = function () {
   window.addEventListener('pagehide', function () { if (T) { sample(); sendBeat(true); } });
 
   if (L.TEST) {
+    window.__voLoad = function () { voLoad(true); };   /* VC1 시험: 히즈톡 다시 받기(45초 기다리지 않고) */
+    window.__voVV = function () { voVV(); var b = $('voBar'); return b ? b.style.bottom : null; };   /* VC1 시험: 자판 높이 맞춤 */
+    window.__voSt = function () { return { view: S.view, cur: VO.cur, pend: VO.pend.length, un: voUn(), on: voOn(), top: VO.top, nav: VO.nav, from: VO.from }; };
     window.__hvQuiet = function () { quietList(); };   /* 11-27 범위 화면 시험: 영상에서 돌아온 뒤 진도 · 1분 넘은 다시 받기의 조용한 다시 그리기 흉내 */
     window.__jnFeed = function () { feedStart(S.key, true); return { top: FD.top, jr: S.jr }; };   /* JN1 2판 시험: 일지 다시 받기(10분 규칙 없이) · 알림 표시 · 고른 날 */
     window.__g3want = function (t) { S.wantAt = t; };   /* 11-27 무대 시험: 약속 1(R 의 «N초부터» 열기) 흉내 */

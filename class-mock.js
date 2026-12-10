@@ -7257,6 +7257,146 @@
     return NTL.length;
   };
 
+  // VC1 학생
+  /* ======================================================= VC1 히즈톡(12-09 · 12-10) 학생 쪽 흉내 — lec_voice_put · lec_voice_me · lec_voice_del · lec_feed_me 의 vo 칸
+     답 꼴 = voice_build_brief.md «서버 ↔ 앱 약속(VC1)» + 12-10 p_cid(같은 열쇠 + 같은 보냄 번호 = 같은 답 · 줄은 하나)
+     스위치: (없음) 꺼짐(feed 에 vo 칸 없음 · me = {on:false} · put = 'off') · ?vo=1 켬(담당 선생님 = 반 owner) · ?vo=2 켬 + 담당 없음(tn [])
+     손잡이: LecMock.vo(m) · voReply(id, body, by) · voOk(id) · voClose(id) · voSeen(id) · voCfg({tel, mute, tn}) · voFail(err | null) · voNoCid(on) · voRows() · voCalls(clear) · voReset()
+     줄 = d.voice[{id, sid, kh, cat, tgt, who, whn, body, parent, staff, by, at, cid, st, closed, seen_at, stu_seen}] · 글은 모두 지어낸 것 */
+  var VOM = 0, VOCFG = { tel: '054-231-2302', mute: {}, tn: null }, VOFAIL = '', VOCALLS = [];
+  try { VOM = +((/[?&]vo=([12])(&|$)/.exec(w.location.search) || [])[1]) || 0; } catch (e) { VOM = 0; }
+  var VO_KINDS = { ask: 't', idea: 'b', thx: 'b', talk: 'b' }, VO_WH = { '': 1, am: 1, pm: 1, eve: 1, any: 1 }, VO_D14 = 14 * 86400000;
+  function voUuid() {
+    var h = '0123456789abcdef', s = '', i;
+    for (i = 0; i < 32; i += 1) s += h.charAt(i === 12 ? 4 : (i === 16 ? 8 + Math.floor(Math.random() * 4) : Math.floor(Math.random() * 16)));
+    return s.slice(0, 8) + '-' + s.slice(8, 12) + '-' + s.slice(12, 16) + '-' + s.slice(16, 20) + '-' + s.slice(20);
+  }
+  function voArr(d) { if (!isArr(d.voice)) d.voice = []; return d.voice; }
+  function voRoots(d, kh0) { return voArr(d).filter(function (x) { return !x.parent && x.kh === kh0 && !x.gone; }); }
+  function voKids(d, id) { return voArr(d).filter(function (x) { return x.parent === id && !x.gone; }); }
+  function voThread(d, r) { return [r].concat(voKids(d, r.id)).sort(function (a, b) { return tms(a.at) - tms(b.at); }); }
+  function voMore(d, r) {
+    var t = voThread(d, r), l = t[t.length - 1];
+    return !!l.staff && !r.closed && nowMs() - tms(l.at) <= VO_D14;
+  }
+  function voDayOf(ms) { return L().isoDay(ms); }
+  function voOff(d, k) { return !VOM; }
+  function lec_voice_put(d, a) {
+    var k = findKey(d, a.p_key), body = trimWs(a.p_body), cat = str(a.p_cat), now = nowMs(), i, x, r, n, rows, par = a.p_parent, row, t;
+    VOCALLS.push({ fn: 'put', cid: a.p_cid, parent: par || null, cat: cat, who: a.p_who, whn: a.p_whn });
+    if (OLD) throw httpErr(404, 'PGRST202', 'Could not find the function public.lec_voice_put');
+    if (!k) return { ok: false, err: 'key' };
+    if (VOFAIL === 'net') throw httpErr(503, '', 'Service Unavailable');
+    rows = voArr(d);
+    /* 12-10 서버 차례: key → 같은 cid 다시 = 처음 답 + again(꺼짐 · 하루 수가 찼어도) · 다른 기기의 같은 cid = dup → off → agree → mute → input → len → … */
+    if (a.p_cid && !/^[A-Za-z0-9_-]{8,64}$/.test(str(a.p_cid))) a.p_cid = null;
+    if (a.p_cid) { for (i = 0; i < rows.length; i += 1) { x = rows[i]; if (x.cid === a.p_cid) return x.kh === k.kh ? { ok: true, id: x.parent || x.id, left: voLeft(d, k, now), again: true } : { ok: false, err: 'dup' }; } }
+    if (voOff(d, k)) return { ok: false, err: 'off' };
+    if (VOFAIL) return { ok: false, err: VOFAIL };
+    if (!agreed(d, k.sid)) return { ok: false, err: 'agree' };
+    t = VOCFG.mute[k.sid];
+    if (t && tms(t) > now) return { ok: false, err: 'mute' };
+    if (!has(VO_KINDS, cat) || (a.p_who !== 's' && a.p_who !== 'p') || !has(VO_WH, str(a.p_whn))) return { ok: false, err: 'input' };
+    if (par) {
+      r = null;
+      for (i = 0; i < rows.length; i += 1) { if (rows[i].id === par && !rows[i].parent && rows[i].kh === k.kh && !rows[i].gone) r = rows[i]; }
+      if (!r || !voMore(d, r)) return { ok: false, err: 'chain' };
+      if (body.length < 2 || body.length > 300) return { ok: false, err: 'len' };
+      n = rows.filter(function (y) { return y.parent && !y.staff && y.sid === k.sid && voDayOf(tms(y.at)) === voDayOf(now); }).length;
+      if (n >= 20) return { ok: false, err: 'day' };
+      row = { id: voUuid(), sid: k.sid, kh: k.kh, cat: r.cat, tgt: r.tgt, who: a.p_who, whn: '', body: body, parent: r.id, staff: false, by: '', at: pgts(now), cid: a.p_cid || null };
+      rows.push(row);
+      r.st = 'sent'; r.seen_at = null;   /* 12-10 서버: 이어 쓰기 = 선생님 목록에 다시 «새 글» */
+      return { ok: true, id: r.id, left: voLeft(d, k, now) };
+    }
+    if (body.length < 2 || body.length > 500) return { ok: false, err: 'len' };
+    n = rows.filter(function (y) { return !y.parent && y.sid === k.sid && voDayOf(tms(y.at)) === voDayOf(now); }).length;
+    if (n >= 3) return { ok: false, err: 'day' };
+    n = rows.filter(function (y) { if (y.parent || y.sid !== k.sid || y.gone || y.closed || y.st === 'ok') return false; var th = voThread(d, y); return !th[th.length - 1].staff; }).length;
+    if (n >= 3) return { ok: false, err: 'open' };
+    for (i = 0; i < rows.length; i += 1) { x = rows[i]; if (x.sid === k.sid && !x.staff && x.body === body && now - tms(x.at) < 600000) return { ok: false, err: 'dup' }; }
+    row = { id: voUuid(), sid: k.sid, kh: k.kh, cat: cat, tgt: VO_KINDS[cat], who: a.p_who, whn: cat === 'talk' ? str(a.p_whn) : '', body: body, parent: null, staff: false, by: '', at: pgts(now), cid: a.p_cid || null, st: 'sent', closed: false, seen_at: null };
+    rows.push(row);
+    return { ok: true, id: row.id, left: voLeft(d, k, now) };
+  }
+  function voLeft(d, k, now) { return Math.max(0, 3 - voArr(d).filter(function (y) { return !y.parent && y.sid === k.sid && voDayOf(tms(y.at)) === voDayOf(now); }).length); }
+  function voTn(d, k) {
+    var o = [], i, c;
+    if (VOCFG.tn) return VOCFG.tn.slice(0);
+    if (VOM === 2) return [];
+    for (i = 0; i < d.classes.length; i += 1) { c = d.classes[i]; if (c && (k.cls || []).indexOf(c.id) >= 0 && c.owner && c.owner !== 'Benjamin' && c.owner !== '관리자' && o.indexOf(c.owner) < 0) o.push(c.owner); }
+    return o;
+  }
+  function lec_voice_me(d, a) {
+    var k = findKey(d, a.p_key), rs, out = [], i, th, r, mu;
+    VOCALLS.push({ fn: 'me', seen: !!a.p_seen });
+    if (OLD) throw httpErr(404, 'PGRST202', 'Could not find the function public.lec_voice_me');
+    if (!k) return { ok: false, on: false, err: 'key' };
+    if (voOff(d, k)) return { on: false };
+    if (VOFAIL === 'net') throw httpErr(503, '', 'Service Unavailable');
+    rs = voRoots(d, k.kh).map(function (x) { var t = voThread(d, x); return { r: x, th: t, last: tms(t[t.length - 1].at) }; });
+    rs.sort(function (x, y) { return y.last - x.last; });
+    for (i = 0; i < rs.length && out.length < 20; i += 1) {
+      r = rs[i].r; th = rs[i].th;
+      if (a.p_seen) th.forEach(function (y) { if (y.staff) y.stu_seen = true; });
+      out.push({ id: r.id, cat: r.cat, whn: r.whn || '', at: r.at, last_at: th[th.length - 1].at, st: r.st || 'sent', closed: !!r.closed, can_more: voMore(d, r),
+        rows: th.map(function (y) { return y.staff ? { id: y.id, staff: true, body: y.body, at: y.at, by: y.by } : { id: y.id, staff: false, body: y.body, at: y.at }; }) });
+    }
+    mu = VOCFG.mute[k.sid];
+    return { on: true, tel: VOCFG.tel, left: voLeft(d, k, nowMs()), tn: voTn(d, k), mute_until: mu && tms(mu) > nowMs() ? mu : null, items: out };
+  }
+  function lec_voice_del(d, a) {
+    var k = findKey(d, a.p_key), rows, i, r = null;
+    VOCALLS.push({ fn: 'del', id: a.p_id });
+    if (OLD) throw httpErr(404, 'PGRST202', 'Could not find the function public.lec_voice_del');
+    if (!k) return { ok: false, err: 'key' };
+    if (voOff(d, k)) return { ok: false, err: 'off' };
+    rows = voArr(d);
+    for (i = 0; i < rows.length; i += 1) { if (rows[i].id === a.p_id && !rows[i].parent && rows[i].kh === k.kh && !rows[i].gone) r = rows[i]; }
+    if (!r) return { ok: false, err: 'none' };
+    if (r.seen_at || voKids(d, r.id).length) return { ok: false, err: 'seen' };
+    r.gone = true;
+    return { ok: true };
+  }
+  function voUn(d, k) { var n = 0; voRoots(d, k.kh).forEach(function (r) { voKids(d, r.id).forEach(function (y) { if (y.staff && !y.stu_seen) n += 1; }); }); return n; }
+  IMPL.lec_voice_put = lec_voice_put;
+  IMPL.lec_voice_me = lec_voice_me;
+  IMPL.lec_voice_del = lec_voice_del;
+  SIG.lec_voice_put = { p_key: 'text', p_cat: 'text', p_body: 'text', p_who: 'text', p_whn: 'text?', p_parent: 'uuid?', p_cid: 'text?' };
+  SIG.lec_voice_me = { p_key: 'text', p_seen: 'bool?' };
+  SIG.lec_voice_del = { p_key: 'text', p_id: 'uuid' };
+  (function () {
+    var feed0 = IMPL.lec_feed_me;
+    IMPL.lec_feed_me = function (d, a) {
+      var r = feed0(d, a), k;
+      if (!VOM || !r || r.ok !== true || a.p_pick) return r;
+      k = findKey(d, a.p_key);
+      if (k) r.vo = { un: voUn(d, k) };
+      return r;
+    };
+  })();
+  function voRoot(id) { var d = load(), rows = voArr(d), i; for (i = 0; i < rows.length; i += 1) { if (rows[i].id === id && !rows[i].parent) return { d: d, r: rows[i] }; } return null; }
+  w.LecMock.vo = function (m) { if (m !== undefined) VOM = m | 0; return VOM; };
+  /* 학원 답(by = 'Joey' · '원장' …) · 처음 본 때도 찍힘 · 쓴 글 st = 'ans' */
+  w.LecMock.voReply = function (id, body, by) {
+    var o = voRoot(id), y;
+    if (!o) return false;
+    y = { id: voUuid(), sid: o.r.sid, kh: o.r.kh, cat: o.r.cat, tgt: o.r.tgt, who: '', whn: '', body: str(body), parent: o.r.id, staff: true, by: by || 'Joey', at: pgts(nowMs()), cid: null, stu_seen: false };
+    voArr(o.d).push(y); o.r.st = 'ans'; o.r.seen_at = o.r.seen_at || pgts(nowMs()); save(o.d);
+    return y.id;
+  };
+  w.LecMock.voOk = function (id) { var o = voRoot(id); if (!o) return false; o.r.st = 'ok'; o.r.seen_at = o.r.seen_at || pgts(nowMs()); save(o.d); return true; };
+  w.LecMock.voClose = function (id) { var o = voRoot(id); if (!o) return false; o.r.closed = true; save(o.d); return true; };
+  w.LecMock.voSeen = function (id) { var o = voRoot(id); if (!o) return false; o.r.seen_at = pgts(nowMs()); save(o.d); return true; };
+  /* 한 대화의 모든 줄 시각을 ms 만큼 앞으로(14일 닫힘 시험) */
+  w.LecMock.voAge = function (id, ms) { var o = voRoot(id); if (!o) return false; voThread(o.d, o.r).forEach(function (y) { y.at = pgts(tms(y.at) - ms); }); save(o.d); return true; };
+  w.LecMock.voCfg = function (c) { if (c) { if (c.tel !== undefined) VOCFG.tel = c.tel; if (c.mute !== undefined) VOCFG.mute = clone(c.mute) || {}; if (c.tn !== undefined) VOCFG.tn = c.tn ? clone(c.tn) : null; } return clone(VOCFG); };
+  w.LecMock.voFail = function (e) { if (e !== undefined) VOFAIL = e || ''; return VOFAIL; };
+  w.LecMock.voNoCid = function (on) { if (on) delete SIG.lec_voice_put.p_cid; else SIG.lec_voice_put.p_cid = 'text?'; return !has(SIG.lec_voice_put, 'p_cid'); };
+  w.LecMock.voRows = function () { return clone(voArr(load())); };
+  w.LecMock.voCalls = function (clear) { var o = clone(VOCALLS); if (clear) VOCALLS = []; return o; };
+  w.LecMock.voReset = function () { var d = load(); d.voice = []; save(d); VOCALLS = []; VOFAIL = ''; VOCFG = { tel: '054-231-2302', mute: {}, tn: null }; return true; };
+
   /* 시험용 손잡이 */
   w.LecMock.oldSrv = function (v) { if (v !== undefined) OLDSRV = v === 2 ? 2 : (v ? 1 : 0); return OLDSRV; };
   w.LecMock.goalSeed = function (on) { if (on !== undefined) { GOAL = !!on; load(); } return GOAL; };
