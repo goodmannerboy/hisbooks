@@ -3241,6 +3241,7 @@ window.__lecStart = function () {
     for (ji = 0; ji < ids.length; ji += 1) { if (/^00000000-0001-/i.test(ids[ji])) jn = true; else if (!/^00000000-/i.test(ids[ji])) lc.push(ids[ji]); }
     if (jn) { VIA = null; FR.no = 0; feedTop(k); if (pwa.el && pwa.kind === 'jz' && pwa.hm) pwaClose(false); else if (String(location.hash || '') !== '#j') goHash('#j'); return; }   /* JN4: 크게 보던 중 = 판만 닫고 «#jz» 를 뒤로 걷음(리포트 화면 그대로 · 기록 안 늘림) */
     for (ji = 0; ji < ids.length; ji += 1) { if (/^00000000-0002-/i.test(ids[ji])) { VIA = null; FR.no = 0; NW.via = 1; feedStart(k, true); if (String(location.hash || '') !== '#news') goHash('#news'); return; } }   /* JN2(2판 NW.via = 새로 온 글 펼침): 0002 = 공지 → 바로 받고 소식함(일지 표식이 같이 오면 위 줄이 이김) */
+    for (ji = 0; ji < ids.length; ji += 1) { if (/^00000000-0004-/i.test(ids[ji])) { VIA = null; FR.no = 0; VO.from = ''; feedStart(k, true); if (S.view === 'say') voLoad(true); else goHash('#say'); return; } }   /* VC1 2차(12-10): 0004 = 히즈톡 답장 → 바로 받고 히즈톡(보던 중이면 다시 받기만) */
     ids = lc;
     function go() {
       if (k !== S.key) return;
@@ -4283,7 +4284,8 @@ window.__lecStart = function () {
     if (/^v=00000000-/i.test(hs)) {
       VIA = null;
       if (/^v=00000000-0001-/i.test(hs)) { feedTop(S.key); FD.nx = Date.now(); location.replace('#j'); return; }   /* 바꿔치기(기록이 늘지 않음 · 뒤로 = 목록) → hashchange 가 리포트 화면을 그림(S.nav 는 그대로) */
-      if (/^v=00000000-0002-/i.test(hs)) { NW.via = 1; feedStart(S.key, true); FD.nx = Date.now(); location.replace('#news'); return; }   /* JN2: 0002 = 공지 → 바로 받고 소식함(0001 과 같은 꼴) */
+      if (/^v=00000000-0002-/i.test(hs)) { NW.via = 1; feedStart(S.key, true); FD.nx = Date.now(); location.replace('#news'); return; }
+      if (/^v=00000000-0004-/i.test(hs)) { VO.from = ''; feedStart(S.key, true); FD.nx = Date.now(); location.replace('#say'); return; }   /* VC1 2차(12-10): 0004 = 히즈톡 답장 → 바로 받고 히즈톡(0001 · 0002 와 같은 꼴) */   /* JN2: 0002 = 공지 → 바로 받고 소식함(0001 과 같은 꼴) */
       clearHash(); teardown(); showList(); return;
     }
     if (hs === 'say' || /^say=/.test(hs)) {   /* VC1 히즈톡(탭 아님) · 입구가 꺼졌으면(미리 보기 · 동의 전 · vo 칸 없음) 목록 · 일지를 받는 중이면 머리만 그리고 답을 기다림 */
@@ -5304,9 +5306,9 @@ window.__lecStart = function () {
   var VO_WHN = { am: '오전', pm: '오후', eve: '저녁 9시 뒤', any: '아무 때나' };
   var VO_PH = { ask: '무엇이 궁금한가요?', idea: '이렇게 되면 좋겠어요', thx: '누구에게, 무엇이 고마웠나요?', talk: '어떤 이야기인지 한 줄만 적어 주세요' };
   var VO_WHO0 = 'lec-vo-who', VO_DR0 = 'lec-vo-draft', VO_PD0 = 'lec-vo-pend', VO_POLL = 45000, VO_14 = 14 * 86400000;
-  var VO = { sq: 0, me: null, fly: '', t0: 0, mc: 0, at: 0, err: '', off: false, wait: false, cur: '', from: '', top: false,
+  var VO = { pvs: {}, sq: 0, me: null, fly: '', t0: 0, mc: 0, at: 0, err: '', off: false, wait: false, cur: '', from: '', top: false,
     cat: '', whn: '', whoEd: false, pend: [], pk: '', cmap: {}, cd: {}, rt: 0, n: -1, bar: '', ferr: '', berr: '' };
-  function voOn() { return !pvAny() && !!S.key && !!(S.feed && S.feed.vo) && recMode() === 'agree'; }
+  function voOn() { return !!S.key && !!(S.feed && S.feed.vo) && recMode() === 'agree'; }   /* 12-10 2차: 선생님 «학생 화면» 미리 보기에도 보임(예시 대화 = class-preview.js · 서버 0) */
   function voUn() { return voOn() ? Math.max(0, S.feed.vo.un | 0) : 0; }
   function voSig() { return '|v' + (voOn() ? 1 : 0) + '.' + voUn(); }
   /* lec_feed_me 답의 vo 칸 → 보관할 꼴({un}) · 없음 = null(입구 0픽셀) · 받는 사이 «읽음»을 찍었으면 그 답의 un 은 0 으로 읽음(feedStart 의 VO.sq) */
@@ -5584,6 +5586,7 @@ window.__lecStart = function () {
           (rt ? '<button type="button" data-act="voretry" data-cid="' + esc(p.cid) + '">다시 보내기</button>' : '<button type="button" data-act="voedit" data-cid="' + esc(p.cid) + '">고쳐 쓰기</button>') + '</p>' +
           '<p class="vo-fr">' + esc(p.err === 'net' ? netTx() : (L.voiceErr(p.err, !!p.par) || netTx())) + '</p>' : '') + '</div>';
     }
+    if (it && pvAny() && VO.pvs[it.id]) h += '<p class="vo-sys">미리 보기라 학원에 보내지 않아요</p>';
     if (it && it.rows.length === 1 && !it.rows[0].s && it.st === 'sent' && !pl.length) h += '<button class="vo-dl" type="button" data-act="vodel">이 글 지우기</button>';
     return h + '</div>';
   }
@@ -5670,7 +5673,6 @@ window.__lecStart = function () {
     if (!VO.cat) { voFormErr('어떤 이야기인지 골라 주세요.'); return; }
     if (body.length < 2) { voFormErr('두 글자 이상 써 주세요.'); return; }
     if (body.length > 500) { voFormErr(L.voiceErr('len')); return; }
-    if (pvAny()) { pvNo(); return; }
     voFormErr('');
     p = { cid: L.voiceCid(), par: '', cat: VO.cat, whn: VO.cat === 'talk' ? VO.whn : '', who: who, b: body, at: L.now(), st: 'send', err: '' };
     VO.pend.push(p);
@@ -5687,7 +5689,6 @@ window.__lecStart = function () {
     if (!body) return;
     if (body.length < 2) { if (e) e.textContent = '두 글자 이상 써 주세요.'; return; }
     if (body.length > 300) { if (e) e.textContent = L.voiceErr('len', true); return; }
-    if (pvAny()) { pvNo(); return; }
     p = { cid: L.voiceCid(), par: it.id, cat: it.cat, whn: '', who: voWho() || 's', b: body, at: L.now(), st: 'send', err: '' };
     VO.pend.push(p); VO.cd[it.id] = ''; ta.value = '';
     voPendSave();
@@ -5712,6 +5713,7 @@ window.__lecStart = function () {
     for (i = VO.pend.length - 1; i >= 0; i -= 1) { if (VO.pend[i] === p) VO.pend.splice(i, 1); }
     voPendSave();
     VO.mc += 1;
+    if (pvAny()) VO.pvs[id || p.par] = 1;   /* 미리 보기 = 그 자리에만 · «미리 보기라 학원에 보내지 않아요» */
     if (!p.par) {
       if (id) {
         VO.cmap[p.cid] = id;
@@ -5741,7 +5743,7 @@ window.__lecStart = function () {
   /* 학원이 처음 보기 전 · 이어진 줄이 없을 때만 */
   function voDelIt() {
     var it = voItem(VO.cur), k = S.key, b;
-    if (!it || pvAny()) return;
+    if (!it) return;
     if (!window.confirm('이 글을 지울까요? 학원이 읽기 전에만 지울 수 있어요.')) return;
     b = app.querySelector('.vo-dl');
     if (b) b.disabled = true;
@@ -11543,7 +11545,7 @@ window.__lecStart = function () {
   /* F2(11-21): 이름 판 «#me» · 세트 «#s=» 기록을 먼저 가름(나머지는 예전 그대로 = 판 닫고 길 찾기) */
   window.addEventListener('hashchange', function () {
     var h = String(location.hash || ''), t;
-    if (FD.nx) { t = FD.nx; FD.nx = 0; if ((h === '#j' || h === '#news') && Date.now() - t < 3000) { pwaClose(false); route(); return; } }   /* JN2: #news 도 같은 길   /* JN1: 알림 표식(#v=00000000-0001-…)을 #j 로 바꿔치기 한 것 = 기록이 늘지 않았으므로 «뒤로» 갈래(S.nav)를 켜지 않음 */
+    if (FD.nx) { t = FD.nx; FD.nx = 0; if ((h === '#j' || h === '#news' || h === '#say') && Date.now() - t < 3000) { pwaClose(false); route(); return; } }   /* JN2: #news 도 같은 길   /* JN1: 알림 표식(#v=00000000-0001-…)을 #j 로 바꿔치기 한 것 = 기록이 늘지 않았으므로 «뒤로» 갈래(S.nav)를 켜지 않음 */
     if (pwa.pop) { t = pwa.pop; pwa.pop = 0; if (h !== '#me' && Date.now() - t < 3000) return; }   /* 판을 닫으며 걷은 «#me» = 보던 화면 그대로 */
     if ((h === '#me' || h === '#jz') && pwa.el && pwa.hm) return;   /* 이름 판(JN4 리포트 크게 보기)을 열며 쌓음 */
     if (pwa.el && pwa.hm) { t = pwa.hb; pwaClose(false, true); if (h === t) return; }   /* 기기 «뒤로» = 이름 판만 닫음 */

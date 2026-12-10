@@ -1103,13 +1103,46 @@
         if (x.kind === 'd') dd.push([x.dk, x.cls]); else if (x.kind === 'm') mm.push([x.dk, x.cls]);
         if (!isFinite(a) || L0.ts(x.up) > a) sel.push(x);
       }
-      return ok({ ok: true, v: 1, now: now, j: json(sel), gone: [], dd: dd, mm: mm, x: 1, c: [], n: null, b: null, un: 0 });
+      return ok({ ok: true, v: 1, now: now, j: json(sel), gone: [], dd: dd, mm: mm, x: 1, c: [], n: null, b: null, un: 0, vo: PVO ? { un: PVO.un } : null });
     };
     A.logout = function () { return ok({ ok: true }); };
-    /* VC1 히즈톡(12-10): 미리 보기 = 입구 없음(feedMe 에 vo 칸 없음) · 혹시 불려도 서버 0(보내기 · 지우기 없음 · 받기 = 꺼짐) */
-    A.voicePut = function () { return ok({ ok: false, err: 'off' }); };
-    A.voiceDel = function () { return ok({ ok: false, err: 'off' }); };
-    A.voiceMe = function () { return ok({ on: false }); };
+    /* VC1 히즈톡(12-10 2차 · 원장님 «선생님 미리보기용에서도»): 예시 대화(성장일지처럼 «자민» · 지어낸 값) · 서버 0 ·
+       보내기 · 이어 쓰기 · 지우기 = 이 화면 메모리에만(앱이 «미리 보기라 학원에 보내지 않아요» 한 줄) · 세트 미리 보기(SV) = 입구 없음 */
+    var PVO = null;
+    function pvoAt(dd, hh, mi) { var d = new Date(L0.now() - dd * 86400000); d.setHours(hh, mi, 0, 0); return d.toISOString(); }
+    if (!SV) {
+      PVO = { un: 1, sq: 0, items: [{ id: 'pv-vo-1', cat: 'ask', whn: '', at: pvoAt(2, 19, 40), st: 'sent', can_more: false, closed: false, last_at: pvoAt(1, 21, 5), rows: [
+        { id: 'pv-vo-1a', staff: false, body: PJ_NM + '이 엄마예요. 요즘 ' + PJ_NM + '이가 to부정사를 어려워하는데, 집에서는 어떻게 복습하면 좋을까요?', at: pvoAt(2, 19, 40), by: '' },
+        { id: 'pv-vo-1b', staff: true, body: '안녕하세요, 어머니. 이번 주 수업에서 to부정사의 세 가지 쓰임을 다시 짚었어요. 숙제로 낸 문장 다섯 개를 소리 내어 읽어 보게 해 주세요. 다음 수업 때 한 번 더 확인할게요.', at: pvoAt(1, 14, 10), by: 'Joey' },
+        { id: 'pv-vo-1c', staff: false, body: '감사합니다. 오늘부터 숙제 문장 같이 읽어 볼게요.', at: pvoAt(1, 21, 5), by: '' }
+      ] }] };
+      mem['lec-vo-who'] = JSON.stringify('p');   /* 예시는 보호자 글 → 이어 쓰기도 «보호자로» */
+    }
+    function pvoItem(id) { var i; for (i = 0; PVO && i < PVO.items.length; i += 1) { if (PVO.items[i].id === id) return PVO.items[i]; } return null; }
+    A.voicePut = function (key, cat, body, who, whn, par, cid) {
+      var at = nowIso(), it, id;
+      if (!PVO) return ok({ ok: false, err: 'off' });
+      PVO.sq += 1;
+      if (par) {
+        it = pvoItem(par);
+        if (!it) return ok({ ok: false, err: 'chain' });
+        it.rows.push({ id: 'pv-vo-r' + PVO.sq, staff: false, body: str(body), at: at, by: '' }); it.st = 'sent'; it.can_more = false; it.last_at = at;
+        return ok({ ok: true, id: it.id, left: 3 });
+      }
+      id = 'pv-vo-' + (PVO.sq + 1);
+      PVO.items.unshift({ id: id, cat: str(cat), whn: str(whn), at: at, st: 'sent', can_more: false, closed: false, last_at: at, rows: [{ id: id + 'a', staff: false, body: str(body), at: at, by: '' }] });
+      return ok({ ok: true, id: id, left: 2 });
+    };
+    A.voiceDel = function (key, id) {
+      var i;
+      for (i = 0; PVO && i < PVO.items.length; i += 1) { if (PVO.items[i].id === id && id !== 'pv-vo-1') { PVO.items.splice(i, 1); return ok({ ok: true }); } }
+      return ok({ ok: false, err: 'seen' });
+    };
+    A.voiceMe = function (key, seen) {
+      if (!PVO) return ok({ ok: true, on: false });
+      if (seen) PVO.un = 0;
+      return ok({ ok: true, on: true, tel: '054-231-2302', tn: ['Joey'], mute_until: null, items: json(PVO.items) });
+    };
     w.Lec = A;
     w.__lecPvIn = true;
     if (w.__hisPwa) w.__hisPwa.done = true;   /* 설치 단추 · 설치 안내 없음 */
