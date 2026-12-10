@@ -381,6 +381,27 @@ const T=(name, ok)=>R.push([name, !!ok]);
   T('이름 고침 — 옛 이름이 안 맞는 도장은 이름을 못 바꿈', one(mergeAppData(J9(cloud),J9(fake))).name==='가나다');
 }
 
+// ㉗ 이름 고침 + 반 옮김(§8-269) — 옛 반에 옛 이름 사본(유령)이 남으면 알림 서버가 그 반 시간 · 옛 이름으로 미등원 알림을 보낸다
+{ const J9=(o)=>JSON.parse(JSON.stringify(o));
+  const where=(m)=>{ const o=[]; (m.classes||[]).forEach(c=>(c.students||[]).forEach(s=>{ if(s.id==='g1') o.push(c.id+':'+s.name); })); return o.join(','); };
+  const reg={classes:[{id:'CA',name:'옛반',students:[{id:'g1',name:'가나닥',registeredAt:'2026.12.01',intake:{parentContact:'010-0000-0000'}}]},{id:'CB',name:'새반',students:[]}], stuClass:{g1:{cid:'CA',t:1000,nm:'가나닥'}}};
+  const me={classes:[{id:'CA',name:'옛반',students:[]},{id:'CB',name:'새반',students:[{id:'g1',name:'가나다',nameWas:'가나닥',nameT:2000,registeredAt:'2026.12.01',intake:{parentContact:'010-0000-0000'}}]}], stuClass:{g1:{cid:'CB',t:3000,nm:'가나다'}}};
+  T('고침·옮김 — 등록 상태 클라우드에 올려도 옛 반 유령 없음', where(mergeAppData(J9(reg),J9(me)))==='CB:가나다');
+  const up=mergeAppData(J9(reg),J9(me));
+  T('고침·옮김 — 옛 사본 기기가 합쳐 올려도(양방향) 유령 없음', where(mergeAppData(J9(up),J9(reg)))==='CB:가나다' && where(mergeAppData(J9(reg),J9(up)))==='CB:가나다');
+  __T.state.data=J9(me); __T._absorbFresh(J9(reg));
+  T('고침·옮김 — 받을 때 옛 클라우드여도 새 반 · 고친 이름', where(__T.state.data)==='CB:가나다');
+  __T.state.data=J9(reg); __T._absorbFresh(J9(up));
+  T('고침·옮김 — 옛 사본 기기가 받으면 새 반 · 고친 이름', where(__T.state.data)==='CB:가나다');
+  const ghost=J9(me); ghost.classes[0].students=[J9(reg.classes[0].students[0])];
+  T('고침·옮김 — 이미 유령이 든 자료도 합치면 정리', where(mergeAppData(J9(ghost),J9(ghost)))==='CB:가나다');
+  const mv=J9(reg); mv.classes[1].students=mv.classes[0].students.splice(0,1); mv.stuClass={g1:{cid:'CB',t:3000,nm:'가나닥'}};
+  const rn=J9(reg); Object.assign(rn.classes[0].students[0],{name:'가나다',nameWas:'가나닥',nameT:2500});
+  T('고침·옮김 — 한 기기는 옮기고 다른 기기는 고친 경쟁도 새 반 하나 · 고친 이름', where(mergeAppData(J9(mv),J9(rn)))==='CB:가나다' && where(mergeAppData(J9(rn),J9(mv)))==='CB:가나다');
+  const other=J9(ghost); delete other.classes[1].students[0].nameWas; delete other.classes[1].students[0].nameT; other.classes[0].students[0].name='다른사람';
+  T('고침·옮김 — 도장 없는 같은 번호 다른 이름은 그대로 둘(다른 학생 보호)', where(mergeAppData(J9(other),J9(other)))==='CA:다른사람,CB:가나다');
+}
+
 return R;
 """
 
