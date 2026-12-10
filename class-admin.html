@@ -10565,6 +10565,7 @@ window.__lecAdminStart = function () {
     }
     if (o.sxd && typeof o.sxd === 'object' && !S.sxDraft) S.sxDraft = o.sxd;
     if (o.ed && typeof o.ed === 'object' && !S.edDraft) S.edDraft = o.ed;
+    voPendLoad(o.vp);   /* VC1: 못 보낸 히즈톡 답 되살림(dfSave 가 o.vp 에 적어 둔 것 · 같은 cid 라 다시 보내도 한 줄) */
   }
   /* «새 강의»를 열 때 남겨 둔 칸 채우기(txt 가 있으면 읽혀 목차 · 수업일 · 반까지 → 그 뒤 손으로 고친 칸 값) */
   function edDraftPut() {
