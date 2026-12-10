@@ -197,6 +197,59 @@ textarea{resize:vertical}
 .ans{margin-top:10px}
 .ans textarea{min-height:64px}
 .ans .row{margin-top:6px}
+/* VC1 히즈톡(12-10 · 세부 디자인 «권하는 안대로»): 머리 가름(고른 쪽 딥그린 밑줄 2px) · 왼쪽 목록 200px + 오른쪽 대화(가정 왼쪽 크림 · 학원 오른쪽 딥그린) */
+.vseg{display:flex;gap:22px;margin:0 0 12px;border-bottom:1px solid #E6DCBF}
+.vsg{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 2px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--ink2);font:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.vsg .cnt{font-variant-numeric:tabular-nums;font-weight:700}
+.vsg.on{border-bottom-color:#0C4631;color:#0C4631;font-weight:700}
+.vsg:focus-visible{outline:2px solid #0C4631;outline-offset:2px}
+.vmail{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:start;border-top:1px solid #E6DCBF}
+.vlist{border-right:1px solid #E6DCBF;padding:6px 6px 12px 0;min-width:0}
+.vi{display:block;width:100%;padding:9px 10px;border:0;border-radius:10px;background:transparent;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.vi+.vi{margin-top:2px}
+.vi:hover{background:#FBF7EC}
+.vi.on{background:#F6F1E4}
+.vi:focus-visible{outline:2px solid #0C4631;outline-offset:-2px}
+.vi-1{display:block;font-size:11.5px;line-height:16px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vi-2{display:flex;align-items:center;gap:5px;margin-top:2px;font-size:14px;line-height:20px;font-weight:700;min-width:0}
+.vi-2 b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.vi-3{display:block;margin-top:1px;font-size:13px;line-height:18px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vtg{flex:none;display:inline-block;padding:0 6px;border-radius:999px;font-size:11px;line-height:17px;font-weight:700;box-shadow:inset 0 0 0 1px currentColor;white-space:nowrap}
+.vtg.late{color:#8A6520}
+.vtg.boss{color:#0C4631}
+.vtg.mut{color:var(--ink2)}
+.vdet{min-width:0;padding:4px 0 20px 22px}
+.vdh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 0 12px;border-bottom:1px solid #EFE7D2}
+.vdh .vnm{font-size:15px;font-weight:700;color:var(--ink)}
+.vdh .vmeta{font-size:13px;color:var(--ink2)}
+.vob{min-height:32px;padding:4px 14px;border:1px solid #0C4631;border-radius:999px;background:#FFFDF7;color:#0C4631;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.vob:hover{background:#F6F1E4}
+.vob.t{border-color:#E6DCBF;color:var(--ink2);font-weight:600}
+.vob:disabled{opacity:.5;cursor:default}
+.vchat{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.vtop{align-self:center;font-size:12px;color:var(--ink2)}
+.vm{display:flex;flex-direction:column;max-width:76%}
+.vm.l{align-self:flex-start;align-items:flex-start}
+.vm.r{align-self:flex-end;align-items:flex-end}
+.vbb{padding:9px 13px;font-size:14.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;line-break:strict;text-align:left}
+.vm.l .vbb{background:#FFFFFF;border:1px solid #E6DCBF;color:#1F2A24;border-radius:14px 14px 14px 4px}
+.vm.r .vbb{background:#0C4631;color:#F4ECD7;border-radius:14px 14px 4px 14px}
+.vsig{margin:4px 4px 0;font-size:12px;color:var(--ink2)}
+.vm.pend .vbb,.vm.fail .vbb{opacity:.55}
+.vfail{margin:4px 4px 0;font-size:12px;color:var(--err)}
+.vfail button{margin-left:6px;padding:0;border:0;background:none;color:var(--err);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.vkey{margin:12px 0 0;font-size:13px;font-weight:600;color:var(--err)}
+.vchips{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 8px}
+.vch{min-height:32px;padding:4px 12px;border:1px solid #E6DCBF;border-radius:999px;background:#FFFDF7;color:#0C4631;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.vch:hover{border-color:#0C4631}
+.vin{display:flex;align-items:flex-end;gap:8px}
+.vin textarea{flex:1;min-height:64px;border:1px solid #E6DCBF;border-radius:12px;background:#FFFFFF;padding:10px 12px;font:inherit;font-size:14.5px;resize:vertical}
+.vin textarea:focus{outline:2px solid #0C4631;outline-offset:0;border-color:#0C4631}
+.vsend{min-height:40px;padding:0 18px;border:0;border-radius:12px;background:#0C4631;color:#F4ECD7;font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.vsend:disabled{opacity:.5;cursor:default}
+.vnote{margin:8px 0 0;font-size:12.5px;color:var(--ink2)}
+.vend{margin:16px 0 0;font-size:13px;color:var(--ink2);text-align:center}
+@media (max-width:899px){.vob,.vch,.vsend{min-height:44px}.vfail button{min-height:44px;padding:0 6px}.vmail{grid-template-columns:minmax(0,1fr)}.vlist{border-right:0;border-bottom:1px solid #E6DCBF;padding-right:0}.vdet{padding-left:0}.vm{max-width:88%}}
 /* 서랍 */
 .dwb{position:fixed;inset:0;background:rgba(12,70,49,.22);z-index:40}
 .dw{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:#FAFAF5;border-left:1px solid #E0C97A;z-index:41;overflow-y:auto;-webkit-overflow-scrolling:touch;box-shadow:-12px 0 32px rgba(12,70,49,.12)}
@@ -1982,7 +2035,8 @@ window.__lecAdminStart = function () {
     setAsk: '', pp: null, sd: null, sxDraft: null,
     edKeep: null,   /* P3: 바깥 판 · Esc 로 닫아 둔 새 강의 칸 {ed, v(글 칸), fold} */
     sxW1: null,   /* V2-5: 결과 표에서 연 학생 줄 {set, sid, r(첫 답에서 틀린 문항 답), err} */
-    sxTry: null, sxTryOld: false   /* 2판 R1: 연 학생 줄의 시험지 {set, sid, r, err, open} · sxTryOld = 서버에 함수가 없음 */
+    sxTry: null, sxTryOld: false,   /* 2판 R1: 연 학생 줄의 시험지 {set, sid, r, err, open} · sxTryOld = 서버에 함수가 없음 */
+    qv: 'q', vo: null, voOld: false, voSel: '', voSeen: {}, voPend: {}, voAfter: ''   /* VC1 히즈톡(아래 «VC1 히즈톡» 절) */
   };
   var D = null;
   var sb = null;
@@ -2823,6 +2877,7 @@ window.__lecAdminStart = function () {
     niSlide(ni);
     if (tb === 'stat') { stuFilter(); mxFit(); }
     qvSync();
+    voSeenSync();   /* VC1 */
     if (S.qFocus && S.tab === 'qna') {
       var a = app.querySelectorAll('[data-th]'), i;
       for (i = 0; i < a.length; i += 1) {
@@ -3088,6 +3143,10 @@ window.__lecAdminStart = function () {
     }
     if (sn3.length > slim) si.push('<button type="button" class="ti more" data-act="rngSoonMore">다가오는 시험 ' + (sn3.length - slim) + '개 더 보기</button>');
     ri = si.concat(ri);
+    /* VC1 히즈톡: 답을 기다리는 대화(lec_todo voice · 0 이면 없음 · 옛 서버 = 칸 없음 · 늦은 글은 원장님만) */
+    var vt = t.voice && typeof t.voice === 'object' ? t.voice : null, vn = vt ? Math.max(0, Math.floor(+vt.count || 0)) : 0, vl = vt && S.me.admin ? Math.max(0, Math.floor(+vt.late || 0)) : 0;
+    if (vn > 0) ci.push(ti('todoVoice', '', 't-honey', '히즈톡', '답을 기다리는 히즈톡 ' + vn,
+      { t: '답을 기다리는 히즈톡', s: (vl ? '늦은 히즈톡 ' + vl + '개' : voSub()), n: vn, u: '개', ic: 'am', i: 'msg' }));
     /* A3 ①: 새 녹음(원장님 계정 · 세트는 원장님만) → 누르면 그 세트 녹음 듣기 */
     var ru = sxOn() && S.set && S.set.unheard > 0 && isArr(S.set.items) ? S.set.items.filter(function (x) { return x && x.cnt && +x.cnt.unheard > 0; }) : [];
     if (ru.length) ci.push(ti('todoRec', ' data-s="' + esc(ru[0].id) + '"', 't-honey', '새 녹음', '새 녹음 ' + S.set.unheard,
@@ -3631,7 +3690,13 @@ window.__lecAdminStart = function () {
     a = app.querySelectorAll('.qn .qi');
     for (i = 0; i < a.length; i += 1) { if (a[i].getAttribute('data-q') === q) { try { a[i].focus(); } catch (e) {} break; } }
   }
+  /* VC1 히즈톡(12-10): 서버에 lec_voice_list 가 있으면 «수업 질문 N | 히즈톡 N» 가름 · 없으면(옛 서버) 옛 질문 화면 그대로 */
   function qnaHtml() {
+    if (!voOn()) return qnaQHtml('');
+    var seg = voSeg();
+    return S.qv === 'v' ? voHtml(seg) : qnaQHtml(seg);
+  }
+  function qnaQHtml(seg) {
     var list = [], scope = [], i, x, c = { all: 0, wait: 0, content: 0, tech: 0 }, f = S.qf, h, lt;
     for (i = 0; i < D.th.length; i += 1) {
       x = D.th[i];
@@ -3651,7 +3716,7 @@ window.__lecAdminStart = function () {
       return '<button type="button" class="chip' + (f === k ? ' on' : '') + '" aria-pressed="' + (f === k ? 'true' : 'false') + '" data-act="qf" data-v="' + k + '">' +
         label + ' <span class="cnt">' + n + '</span></button>';
     }
-    h = '<section class="card qn"><div class="bar sr"><h2>질문</h2></div><div class="chips" role="group" aria-label="질문 거르기">' +
+    h = '<section class="card qn">' + (seg || '') + '<div class="bar sr"><h2>질문</h2></div><div class="chips" role="group" aria-label="질문 거르기">' +
       chip('all', '전체', c.all) + chip('wait', '답변 대기', c.wait) + chip('content', '내용', c.content) + chip('tech', '영상·진도 문제', c.tech);
     if (S.qLec) {
       lt = D.lmap[S.qLec];
@@ -3668,6 +3733,265 @@ window.__lecAdminStart = function () {
     h += '</div><div class="qdet">';
     for (i = 0; i < list.length; i += 1) h += thHtml(list[i], sel);
     return h + '</div></div></section>';
+  }
+
+  /* ---- VC1 히즈톡(12-10 · 원장님 «서로 대화를 주고 받을 수 있도록» · 세부 디자인 «권하는 안대로») ----
+     서버 lec_voice_list · lec_voice_reply · lec_voice_mark 만 부름 · 왼쪽 목록 200px(새 글이 맨 위) + 오른쪽 대화(가정 왼쪽 · 학원 오른쪽)
+     S.vo = 목록 답 {boss, rows, wait, err}(함수가 없는 옛 서버 = null · S.voOld = 이 화면에서 다시 안 부름) · S.qv = 'q' 수업 질문 · 'v' 히즈톡 · S.voSel = 고른 대화
+     S.voSeen = «처음 봄»을 이미 보낸 줄 · S.voPend = 대화마다 보내는 중 · 못 보낸 답 [{cid, body, at, st:'go'|'fail'|'ok'}](cid = 앱이 만든 번호 · 다시 보내도 서버가 한 줄로)
+     쓰다 만 답 = 그 대화 칸(vans:id)에 남고 «쓰던 글 남기기»(§8-220)에도 들어감 */
+  var VO_CAT = { ask: '수업이 궁금해요', idea: '바라는 점', thx: '고마워요', talk: '상담 원해요' };
+  var VO_WHN = { am: '오전', pm: '오후', eve: '저녁 9시 뒤', any: '아무 때나' };
+  /* 답 칩 넷 — 보호자 글이면 «~습니다» · 학생 글이면 «~해요»(세부 디자인 C · 문구 그대로) */
+  var VO_RE = {
+    p: ['확인했습니다, 반영하겠습니다', '전화드리겠습니다', '수업 때 말씀 나누겠습니다', '잘 받았습니다, 고맙습니다'],
+    s: ['확인했어요, 반영할게요', '전화할게요', '수업 때 이야기해요', '잘 받았어요, 고마워요']
+  };
+  function voOn() { return !!(S.vo && isArr(S.vo.rows)); }
+  function voT(x) { var t = Date.parse(str(x)); return isFinite(t) ? t : 0; }
+  function voRow(id) { var i; if (!voOn()) return null; for (i = 0; i < S.vo.rows.length; i += 1) { if (str(S.vo.rows[i].id) === id) return S.vo.rows[i]; } return null; }
+  function voWaitN() {
+    var n = 0, i, r;
+    if (!voOn()) return 0;
+    if (S.vo.wait != null && S.vo.wait !== '' && isFinite(+S.vo.wait)) return Math.max(0, Math.floor(+S.vo.wait));
+    for (i = 0; i < S.vo.rows.length; i += 1) { r = S.vo.rows[i]; if (r.st === 'sent' && !r.hidden) n += 1; }
+    return n;
+  }
+  function voGone(e) { var c = str(e && e.code), m = str(e && e.message), st = +(e && e.status) || 0; return st === 404 || c === 'PGRST202' || c === '42883' || /could not find the function/i.test(m); }
+  function voFail() { if (S.vo) S.vo.err = true; else S.vo = { boss: false, rows: [], wait: 0, err: true }; }
+  function loadVoice() {
+    if (S.voOld) { S.vo = null; return null; }
+    return DA.rpc('lec_voice_list', { p: {} }).then(function (r) {
+      if (!r || r.ok === false || !isArr(r.rows)) { voFail(); return; }
+      S.vo = { boss: r.boss === true, rows: r.rows.filter(function (x) { return x && typeof x === 'object' && x.id != null; }), wait: r.wait, err: false };
+      voPendClean();
+    }, function (e) {
+      if (voGone(e)) { S.voOld = true; S.vo = null; if (S.qv === 'v') S.qv = 'q'; return; }
+      voFail();
+    });
+  }
+  /* 새 목록을 받으면 보낸 답(ok)은 서버 줄로 바뀜 → 빼고 · 보내는 중 · 못 보낸 것은 남김 */
+  function voPendClean() {
+    var k, a;
+    for (k in S.voPend) {
+      if (!has(S.voPend, k)) continue;
+      a = S.voPend[k].filter(function (p) { return p.st !== 'ok'; });
+      if (a.length) S.voPend[k] = a; else delete S.voPend[k];
+    }
+  }
+  /* 대화 줄: thread(첫 글 포함) · 줄에 body 가 따로 오면 맨 앞에 */
+  function voLines(r) {
+    var a = isArr(r.thread) ? r.thread.filter(function (x) { return x && typeof x === 'object'; }) : [];
+    if (typeof r.body === 'string' && r.body && !(a.length && !a[0].staff && a[0].body === r.body)) a = [{ staff: false, body: r.body, at: r.at }].concat(a);
+    return a;
+  }
+  function voLast(r) {
+    if (voT(r.last_at)) return voT(r.last_at);   /* 서버 last_at(있으면) */
+    var t = voT(r.at), a = isArr(r.thread) ? r.thread : [], i;
+    for (i = 0; i < a.length; i += 1) { if (a[i]) t = Math.max(t, voT(a[i].at)); }
+    return t;
+  }
+  function voSorted() { var a = S.vo.rows.slice(); a.sort(function (x, y) { return voLast(y) - voLast(x); }); return a; }
+  function voWho(r) { return r.who === 'p' ? 'p' : 's'; }
+  function voWhoTxt(r) { return r.who === 'p' ? '보호자' : (r.who === 's' ? '학생' : ''); }
+  function voBoss(r) { return r.cat === 'idea' || r.cat === 'thx' || r.cat === 'talk'; }
+  function voMuted(r) { var t = voT(r.muted_until); return t > new Date().getTime() ? t : 0; }
+  function voDay(t) { var d = new Date(t + 32400000); return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일'; }
+  function voStaff(x) { var b = str(x.by); return b === '원장' ? '원장 선생님' : (b ? b + ' 선생님' : '학원'); }
+  function voSelId(list) {
+    var i;
+    for (i = 0; i < list.length; i += 1) { if (str(list[i].id) === S.voSel) return S.voSel; }
+    return list.length ? str(list[0].id) : '';
+  }
+  /* «오늘» 카드 둘째 줄 = 기다리는 대화가 누구 글인지(목록을 받았을 때만 · 못 받았으면 «가정에서 온 대화») */
+  function voSub() {
+    var p = 0, st = 0, i, r;
+    if (!voOn()) return '가정에서 온 대화';
+    for (i = 0; i < S.vo.rows.length; i += 1) { r = S.vo.rows[i]; if (r.st === 'sent' && !r.hidden) { if (r.who === 'p') p += 1; else st += 1; } }
+    return p || st ? [p ? '보호자 ' + p : '', st ? '학생 ' + st : ''].filter(Boolean).join(' · ') : '가정에서 온 대화';
+  }
+  function voSeg() {
+    var on = S.qv === 'v';
+    function b(k, label, n, o) {
+      return '<button type="button" class="vsg' + (o ? ' on' : '') + '" aria-pressed="' + (o ? 'true' : 'false') + '" data-act="voSeg" data-v="' + k + '">' + label + ' <span class="cnt">' + n + '</span></button>';
+    }
+    return '<div class="vseg" role="group" aria-label="수업 질문 · 히즈톡">' + b('q', '수업 질문', waitCount(), !on) + b('v', '히즈톡', voWaitN(), on) + '</div>';
+  }
+  function voHtml(seg) {
+    var h = '<section class="card qn vo">' + seg + '<div class="bar sr"><h2>히즈톡</h2></div>', list, sel, i, r;
+    if (S.vo.err) h += '<p class="none">히즈톡을 불러오지 못했어요. <button type="button" class="btn sm" data-act="reload">다시 불러오기</button></p>';
+    if (!S.vo.rows.length) return h + (S.vo.err ? '' : '<p class="empty">받은 히즈톡이 없어요.</p>') + '</section>';
+    list = voSorted();
+    sel = voSelId(list);
+    S.voSel = sel;
+    h += '<div class="vmail"><div class="vlist" role="list" aria-label="히즈톡 목록">';
+    for (i = 0; i < list.length; i += 1) h += voItemHtml(list[i], str(list[i].id) === sel);
+    h += '</div><div class="vdet">';
+    r = voRow(sel);
+    if (r) h += voDetHtml(r);
+    return h + '</div></div></section>';
+  }
+  /* 왼쪽 줄 = «종류 · 반 · 학생/보호자 · 때» 작은 글 + 이름 굵게(늦음 · 원장님만 꼬리표) + 마지막 글 한 줄 */
+  function voItemHtml(r, on) {
+    var a = voLines(r), last = a.length ? a[a.length - 1] : null, sm = [VO_CAT[r.cat] || '히즈톡'], boss = S.vo.boss;
+    if (r.cls) sm.push(str(r.cls));
+    if (voWhoTxt(r)) sm.push(voWhoTxt(r));
+    sm.push(L.fmtWhen(new Date(voLast(r) || voT(r.at)).toISOString()));
+    return '<button type="button" class="vi' + (on ? ' on' : '') + '" role="listitem" data-act="voSel" data-q="' + esc(r.id) + '"' + (on ? ' aria-current="true"' : '') + '>' +
+      '<span class="vi-1">' + esc(sm.join(' · ')) + '</span><span class="vi-2"><b>' + esc(str(r.sname) || '학생') + '</b>' +
+      (boss && r.late ? '<span class="vtg late">늦음</span>' : '') + (boss && voBoss(r) ? '<span class="vtg boss">원장님만</span>' : '') +
+      (r.st === 'sent' ? '<span class="sr"> · 답 기다림</span>' : '') + (r.hidden ? '<span class="vtg mut">숨김</span>' : '') + '</span>' +
+      '<span class="vi-3">' + esc(last ? (last.staff ? '나: ' : '') + str(last.body).replace(/\s+/g, ' ') : '') + '</span></button>';
+  }
+  /* 오른쪽 대화 = 머리(이름 · 반 · 보호자라고 고름 · 기기 + [확인했어요] [마무리]) · 말풍선 · 답 칩 넷 · 입력 칸 · 규칙 한 줄 */
+  function voDetHtml(r) {
+    var id = str(r.id), eid = esc(id), boss = !!S.vo.boss, open = r.can_reply !== false, a = voLines(r), pd = S.voPend[id] || [], i, x, h, nm = str(r.sname) || '학생', mt = [], mu = voMuted(r), busy;
+    if (r.cls) mt.push(str(r.cls));
+    if (voWhoTxt(r)) mt.push(voWhoTxt(r) + '라고 고름');
+    if (r.dev) mt.push(str(r.dev));
+    h = '<article class="th vth' + (r.hidden ? ' vh' : '') + '" data-vo="' + eid + '" aria-label="' + esc(nm + ' 히즈톡') + '"><div class="vdh"><span class="vnm">' + esc(nm) + '</span>' +
+      (mt.length ? '<span class="vmeta">' + esc(mt.join(' · ')) + '</span>' : '') + '<span class="sp"></span>';
+    busy = S.busy['vok' + id] || S.busy['vcl' + id];
+    if (r.st === 'sent' && open) h += '<button type="button" class="vob" data-act="voOk" data-q="' + eid + '"' + (busy ? ' disabled' : '') + ' title="답 없이 확인만 해요 · 가정에는 «확인했어요»로 보여요">확인했어요</button>';
+    if (open) h += '<button type="button" class="vob" data-act="voClose" data-q="' + eid + '"' + (busy ? ' disabled' : '') + ' title="이 대화를 닫아요 · 그 뒤는 가정에서 새로 써요">마무리</button>';
+    if (boss) {
+      h += r.hidden ? '<button type="button" class="vob t" data-act="voUnhide" data-q="' + eid + '">숨김 풀기</button>' :
+        '<button type="button" class="vob t" data-act="voHide" data-q="' + eid + '">숨기기</button>';
+      h += mu ? '<button type="button" class="vob t" data-act="voUnmute" data-s="' + esc(r.sid) + '" title="' + esc(voDay(mu)) + '까지 쉬는 중">쉬게 풀기</button>' :
+        '<button type="button" class="vob t" data-act="voMute" data-s="' + esc(r.sid) + '" title="이 학생은 7일 동안 히즈톡을 쓸 수 없어요">7일 쉬게</button>';
+    }
+    h += '</div><div class="vchat" role="list">';
+    h += '<p class="vtop">' + esc((VO_CAT[r.cat] || '히즈톡') + (r.cat === 'talk' && VO_WHN[r.whn] ? ' · 편한 때 ' + VO_WHN[r.whn] : '') + ' · ' + L.fmtWhen(r.at)) +
+      (boss && r.late ? ' · <span style="color:#8A6520;font-weight:700">늦음 · 24시간 넘게 확인도 답도 없어요</span>' : '') + (mu ? ' · ' + esc(voDay(mu)) + '까지 쉬는 중' : '') + '</p>';
+    for (i = 0; i < a.length; i += 1) {
+      x = a[i];
+      if (x.staff) h += '<div class="vm r" role="listitem"><div class="vbb">' + esc(x.body) + '</div><p class="vsig">' + esc(voStaff(x) + ' · ' + L.fmtWhen(x.at)) + '</p></div>';
+      else h += '<div class="vm l" role="listitem"><div class="vbb">' + esc(x.body) + '</div><p class="vsig">' + esc(nm + (r.who === 'p' ? ' 보호자' : '') + ' · ' + L.fmtWhen(x.at)) + '</p></div>';
+    }
+    for (i = 0; i < pd.length; i += 1) {
+      x = pd[i];
+      h += '<div class="vm r' + (x.st === 'go' ? ' pend' : (x.st === 'fail' ? ' fail' : '')) + '" role="listitem" data-cid="' + esc(x.cid) + '"><div class="vbb">' + esc(x.body) + '</div>' +
+        (x.st === 'fail' ? '<p class="vfail" role="alert">보내지 못했어요' + (x.why ? ' · ' + esc(x.why) : '') + '<button type="button" data-act="voRetry" data-q="' + eid + '" data-v="' + esc(x.cid) + '">다시 보내기</button><button type="button" data-act="voEdit" data-q="' + eid + '" data-v="' + esc(x.cid) + '">고쳐 쓰기</button></p>' :
+          '<p class="vsig">' + (x.st === 'go' ? '보내는 중' : esc((S.me.admin ? '원장 선생님' : S.me.name + ' 선생님') + ' · ' + L.fmtWhen(x.at))) + '</p>') + '</div>';
+    }
+    h += '</div>';
+    if (boss && r.keyless) h += '<p class="vkey">앱 답을 못 볼 수 있어요 · 전화로</p>';
+    if (open) {
+      h += '<div class="vchips" role="group" aria-label="답 문구 넣기">';
+      for (i = 0; i < 4; i += 1) h += '<button type="button" class="vch" data-act="voChip" data-q="' + eid + '" data-v="' + i + '">' + esc(VO_RE[voWho(r)][i]) + '</button>';
+      h += '</div><div class="ans vin"><label class="sr" for="vans-' + eid + '">' + esc(nm + ' 히즈톡에 답 적기') + '</label>' +
+        '<textarea id="vans-' + eid + '" data-k="vans:' + eid + '" rows="2" maxlength="1000" placeholder="답을 적어 주세요 · Ctrl+Enter 보내기" aria-keyshortcuts="Control+Enter Meta+Enter"></textarea>' +
+        '<button type="button" class="vsend" data-act="voReply" data-q="' + eid + '">보내기</button></div>' +
+        '<p class="vnote">답에는 수강료 · 다른 학생 이름 · 성적을 적지 않아요. 환불 · 퇴원 · 안전 이야기는 전화로 해요.</p>';
+    } else h += '<p class="vend">마무리된 대화예요 · 가정에서 새로 쓰면 새 대화로 와요</p>';
+    return h + '</article>';
+  }
+  /* 그린 대화 = 서버에 «처음 봄»(한 번만 · 실패는 조용히) */
+  function voSeenSync() {
+    var r, ids = [];
+    if (curTab() !== 'qna' || S.qv !== 'v' || !voOn() || !S.voSel) return;
+    r = voRow(S.voSel);
+    if (!r) return;
+    var sk = S.voSel + '|' + voLast(r);   /* 가정이 이어 쓰면 서버가 seen_at 을 지움 → 새 줄이 오면 다시 찍음 */
+    if (r.seen_at || S.voSeen[sk]) return;
+    S.voSeen[sk] = 1;
+    ids.push(r.id);
+    DA.rpc('lec_voice_mark', { p: { op: 'seen', ids: ids } }).then(null, function () { return null; });
+  }
+  function voCid() {
+    var h = '0123456789abcdef', s = '', i, n;
+    try { if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID(); } catch (e) { /* 아래로 */ }
+    for (i = 0; i < 36; i += 1) {
+      if (i === 8 || i === 13 || i === 18 || i === 23) { s += '-'; continue; }
+      n = Math.floor(Math.random() * 16);
+      s += i === 14 ? '4' : (i === 19 ? h.charAt((n & 3) | 8) : h.charAt(n));
+    }
+    return s;
+  }
+  function voErr(r) {
+    var k = r && r.err;
+    if (k === 'chain') return '마무리된 대화라 더 보낼 수 없어요';
+    if (k === 'len') return '답은 1,000자까지예요';
+    if (k === 'input') return '보낼 수 없는 글이에요 · 고쳐서 다시 보내 주세요';
+    if (k === 'dup') return '이미 다른 대화에 보낸 답이에요';
+    return rpcErr(r);
+  }
+  function voFocus(id) {
+    var t = $('vans-' + id);
+    if (!t) return;
+    try { t.focus({ preventScroll: true }); } catch (e) { try { t.focus(); } catch (e2) { /* 없음 */ } }
+    try { t.setSelectionRange(t.value.length, t.value.length); } catch (e3) { /* 없음 */ }
+  }
+  /* 보내기: 말풍선이 그 자리에 바로(흐리게) · 칸은 비움 · 실패면 글을 남기고 «다시 보내기»(같은 cid) */
+  function voSend(id) {
+    var ta = $('vans-' + id), body = trim(ta ? ta.value : S.inputs['vans:' + id]), p;
+    if (!voRow(id)) return;
+    if (!body) { toast('답을 적어 주세요', true); voFocus(id); return; }
+    p = { cid: voCid(), body: body, at: new Date().toISOString(), st: 'go' };
+    (S.voPend[id] = S.voPend[id] || []).push(p);
+    delete S.inputs['vans:' + id];
+    dfDrop('vans:' + id);
+    if (ta) ta.value = '';
+    render();
+    voFocus(id);
+    voPost(id, p);
+  }
+  function voPost(id, p) {
+    p.st = 'go'; p.why = '';
+    Promise.resolve().then(function () { return DA.rpc('lec_voice_reply', { p_id: id, p_body: p.body, p_cid: p.cid }); }).then(function (r) {
+      if (r && r.ok === false) { p.st = 'fail'; p.why = voErr(r); render(); return; }
+      p.st = 'ok'; render(); refresh();
+    }, function (e) { p.st = 'fail'; p.why = errText(e); render(); });
+  }
+  function voPendGet(id, cid) { var a = S.voPend[id] || [], i; for (i = 0; i < a.length; i += 1) { if (a[i].cid === cid) return a[i]; } return null; }
+  function voRetry(id, cid) { var p = voPendGet(id, cid); if (!p || p.st !== 'fail') return; render(); voPost(id, p); render(); }
+  /* 고쳐 쓰기: 못 보낸 말풍선을 빼고 글을 칸으로(칸에 쓰던 글이 있으면 그 뒤에 이어 붙임) */
+  function voEdit(id, cid) {
+    var p = voPendGet(id, cid), cur, ta;
+    if (!p || p.st !== 'fail') return;
+    S.voPend[id] = S.voPend[id].filter(function (x) { return x !== p; });
+    if (!S.voPend[id].length) delete S.voPend[id];
+    ta = $('vans-' + id);
+    cur = ta ? ta.value : str(S.inputs['vans:' + id]);
+    S.inputs['vans:' + id] = trim(cur) ? cur + '\n' + p.body : p.body;
+    render();
+    voFocus(id);
+  }
+  function voChip(id, ix) {
+    var r = voRow(id), t, ta;
+    if (!r || !(ix >= 0 && ix < 4)) return;
+    t = VO_RE[voWho(r)][ix];
+    S.inputs['vans:' + id] = t;
+    ta = $('vans-' + id);
+    if (ta) ta.value = t;
+    voFocus(id);
+  }
+  function voGo() { S.tab = 'qna'; S.qFocus = ''; if (voOn()) { S.qv = 'v'; voFirstWait(); } render(); scrollMain(); }
+  /* 들어올 때 = 답을 기다리는 대화 가운데 가장 새것(없으면 맨 위) */
+  function voFirstWait() {
+    var a = voSorted(), i;
+    for (i = 0; i < a.length; i += 1) { if (a[i].st === 'sent' && !a[i].hidden) { S.voSel = str(a[i].id); return; } }
+    S.voSel = a.length ? str(a[0].id) : '';
+  }
+  function voMark(key, el, p, ok) { act(key, el, DA.rpc('lec_voice_mark', { p: p }), ok); }
+  /* 쓰던 글 남기기(§8-220)에 함께: 보내는 중 · 못 보낸 답 → 다시 열면 «못 보낸 답»으로(같은 cid 라 다시 보내도 한 줄) */
+  function voPendSave() {
+    var out = [], k, i, a;
+    for (k in S.voPend) {
+      if (!has(S.voPend, k)) continue;
+      a = S.voPend[k];
+      for (i = 0; i < a.length; i += 1) { if (a[i].st !== 'ok') out.push({ id: k, cid: a[i].cid, body: a[i].body, at: a[i].at }); }
+    }
+    return out;
+  }
+  function voPendLoad(v) {
+    var i, x;
+    if (!isArr(v)) return;
+    for (i = 0; i < v.length; i += 1) {
+      x = v[i];
+      if (!x || typeof x.id !== 'string' || typeof x.cid !== 'string' || typeof x.body !== 'string' || voPendGet(x.id, x.cid)) continue;
+      (S.voPend[x.id] = S.voPend[x.id] || []).push({ cid: x.cid, body: x.body, at: str(x.at), st: 'fail', why: '앱을 다시 열어서 확인이 필요해요' });
+    }
   }
 
   /* ---- 질문: 장면 옆에서 바로 답(11-30 · 두 칸 화면 1024 이상) ----
@@ -9321,7 +9645,7 @@ window.__lecAdminStart = function () {
     var my = ++loadGen, lp = DA.lectures(), cp = cdlProbeOnce();   /* cdl-2: 새/옛 서버는 화면 열 때 한 번 · 진도는 그 뒤(옛 서버면 laps 없이 한 번에) */
     return Promise.all([DA.classes(), lp, cp.then(function () { return DA.progress(); }), DA.qna(), DA.consents(), DA.keys(), loadTodo(),
       lp.then(loadAtt, function () { S.att = null; }), loadRng(), sxLoad(),
-      cp.then(function (k) { return k === 'new' ? DA.goals() : null; }), cp]).then(function (raw) {
+      cp.then(function (k) { return k === 'new' ? DA.goals() : null; }), cp, loadVoice()]).then(function (raw) {
       if (my !== loadGen) return;
       build(raw);
       S.loadedAt = new Date().getTime();
@@ -9453,8 +9777,21 @@ window.__lecAdminStart = function () {
         break;
       case 'logout': doLogout(); break;
       case 'demoReset': if (MK) { MK.reset(); } location.reload(); break;
+      case 'todoVoice': voGo(); break;   /* VC1 */
+      case 'voSeg': S.qv = v === 'v' && voOn() ? 'v' : 'q'; S.qFocus = ''; if (S.qv === 'v' && !S.voSel) voFirstWait(); render(); break;
+      case 'voSel': S.voSel = q; render(); r = app.querySelector('.vi.on'); if (r) { try { r.focus({ preventScroll: true }); } catch (e) { /* 없음 */ } } break;
+      case 'voChip': voChip(q, +v); break;
+      case 'voReply': voSend(q); break;
+      case 'voRetry': voRetry(q, v); break;
+      case 'voEdit': voEdit(q, v); break;
+      case 'voOk': voMark('vok' + q, el, { op: 'ok', id: q }, '확인했어요 · 가정에 «확인했어요»로 보여요'); break;
+      case 'voClose': voMark('vcl' + q, el, { op: 'close', id: q }, '대화를 마무리했어요'); break;
+      case 'voHide': voMark('vhd' + q, el, { op: 'hide', id: q }, '숨겼어요 · 글은 남아 있어요'); break;
+      case 'voUnhide': voMark('vhd' + q, el, { op: 'hide', id: q, on: false }, '숨김을 풀었어요'); break;
+      case 'voMute': voMark('vmu' + s, el, { op: 'mute', sid: s, days: 7 }, '7일 동안 이 학생은 히즈톡을 쓸 수 없어요'); break;
+      case 'voUnmute': voMark('vmu' + s, el, { op: 'unmute', sid: s }, '쉬게 한 것을 풀었어요'); break;
       case 'todoQ':
-        S.tab = 'qna'; S.qf = 'wait'; S.qLec = ''; S.qFocus = ''; S.qSel = ''; render(); scrollMain();
+        S.qv = 'q'; S.tab = 'qna'; S.qf = 'wait'; S.qLec = ''; S.qFocus = ''; S.qSel = ''; render(); scrollMain();
         /* 마우스 쓰는 PC 에서는 첫 질문의 답 칸에 바로 커서(폰은 자판이 갑자기 뜨지 않게 그대로) */
         if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
           t = document.querySelector('#main textarea[data-k^="ans:"]');
@@ -9497,7 +9834,7 @@ window.__lecAdminStart = function () {
       case 'colOpen': openDrawer({ t: 'col', l: l, c: c, f: 'auto' }, inDw); break;   /* A4 ② */
       case 'mxMore': mxMore(); break;
       case 'iaCol': openDrawer({ t: 'col', l: l, c: c, f: 'auto' }); break;   /* 2차 1600 인스펙터 «학생별 진도» */
-      case 'iaQ': closeDrawer(); S.tab = 'qna'; S.qLec = l; S.qf = 'all'; S.qFocus = ''; render(); scrollMain(); break;
+      case 'iaQ': closeDrawer(); S.qv = 'q'; S.tab = 'qna'; S.qLec = l; S.qf = 'all'; S.qFocus = ''; render(); scrollMain(); break;
       case 'colCls': if (S.drawer) { S.drawer.c = c; S.cf = null; renderDrawer(); } break;
       case 'colF': if (S.drawer) { S.drawer.f = v; renderDrawer(); } break;
       case 'cellOpen': openDrawer({ t: 'cell', s: s, l: l }, inDw); break;
@@ -9560,15 +9897,15 @@ window.__lecAdminStart = function () {
         act('out', el, DA.logoutAll(s), function (n) { return '기기 ' + (+n || 0) + '대에서 로그아웃했어요'; }, function () { S.ask.out = null; delete S.link[s]; });
         break;
       case 'qf': S.qf = v; S.qFocus = ''; render(); break;
-      case 'qLec': closeDrawer(); S.tab = 'qna'; S.qLec = l; S.qf = 'all'; S.qFocus = ''; render(); scrollMain(); break;
+      case 'qLec': closeDrawer(); S.qv = 'q'; S.tab = 'qna'; S.qLec = l; S.qf = 'all'; S.qFocus = ''; render(); scrollMain(); break;
       case 'qLecClear': S.qLec = ''; render(); break;
       case 'qSel': S.qSel = q; S.qFocus = ''; render(); ansGo(q); break;   /* 2차(8): 질문 목록 한 줄 → 오른쪽에 그 질문 · 11-30 답 칸에 커서 */
       case 'qvPlay': qvPlay(); break;
       case 'qvBack': qvBack(); break;
       case 'qvHead': qvHead(); break;
-      case 'qGo': closeDrawer(); S.tab = 'qna'; S.qLec = l; S.qf = 'all'; S.qFocus = q; S.qSaw = ''; render(); break;
+      case 'qGo': closeDrawer(); S.qv = 'q'; S.tab = 'qna'; S.qLec = l; S.qf = 'all'; S.qFocus = q; S.qSaw = ''; render(); break;
       case 'todoQGo':   /* A1: «오늘» 질문 줄 = 대기 거름 · 강의 거름 없음 · 그 질문을 고른 채 · 마우스 PC 는 답 칸에 커서(폰은 자판이 갑자기 뜨지 않게 그대로) */
-        closeDrawer(); S.tab = 'qna'; S.qf = 'wait'; S.qLec = ''; S.qFocus = q; S.qSaw = ''; S.qSel = q; render();
+        closeDrawer(); S.qv = 'q'; S.tab = 'qna'; S.qf = 'wait'; S.qLec = ''; S.qFocus = q; S.qSaw = ''; S.qSel = q; render();
         if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
           t = $('ans-' + q);
           if (t) { try { t.focus({ preventScroll: true }); } catch (e) { try { t.focus(); } catch (e2) {} } ansSee(t); }
@@ -9956,6 +10293,11 @@ window.__lecAdminStart = function () {
       edSave(($('ed') || document).querySelector('[data-act=edSave]'));
       return;
     }
+    /* VC1 히즈톡: 답 칸 Ctrl(⌘)+Enter = 보내기 · 한글 조합 중이면 조합이 끝난 뒤 보냄(마지막 글자가 빠지지 않게) */
+    if ((ev.key === 'Enter' || ev.keyCode === 13 || ev.keyCode === 229) && (ev.ctrlKey || ev.metaKey) && k && k.indexOf('vans:') === 0) {
+      if (ev.isComposing || ev.keyCode === 229) { S.voAfter = k.slice(5); return; }
+      ev.preventDefault(); S.voAfter = ''; voSend(k.slice(5)); return;
+    }
     if (k && k.indexOf('g:') === 0 && !ev.isComposing && ev.keyCode !== 229 && gKey(ev, t, k)) return;   /* cdl-2 학생 목표 칸: Enter = 저장 + 다음 학생 · Esc = 그만둠 */
     if ((ev.key === 'Enter' || ev.keyCode === 13) && !ev.isComposing && ev.keyCode !== 229 && k) {
       if ((ev.ctrlKey || ev.metaKey) && k.indexOf('ans:') === 0) { if (keyAct(t, 'answer', 'ans')) ev.preventDefault(); return; }
@@ -10022,6 +10364,13 @@ window.__lecAdminStart = function () {
   /* cdl-19 남는 오류 글 */
   ['click', 'input', 'change', 'paste', 'drop'].forEach(function (n) { document.addEventListener(n, msgFixSoon); });
   document.addEventListener('keydown', onKey);
+  /* VC1 히즈톡: 한글 조합 중 Ctrl+Enter → 조합이 끝난 뒤(마지막 글자까지 칸에 들어간 다음) 보냄 */
+  document.addEventListener('compositionend', function (ev) {
+    var t = ev.target, k = t && t.getAttribute ? t.getAttribute('data-k') : '', id = S.voAfter;
+    if (!id || k !== 'vans:' + id) return;
+    S.voAfter = '';
+    setTimeout(function () { voSend(id); }, 0);
+  });
   /* S1 녹음 듣기: 단추에 초점이 있어도 Space 를 떼며 한 번 더 누르지 않게 */
   document.addEventListener('keyup', function (ev) {
     var t = ev.target;
@@ -10102,8 +10451,9 @@ window.__lecAdminStart = function () {
   }
   function goHash(h) {
     var a, i;
+    if (h === '#voice') { voGo(); return; }   /* VC1 히즈톡(히즈북스 «히즈톡 N» 알약) · 옛 서버 = 질문 화면 */
     if (h === '#qna') {
-      if (!hashTap('[data-act="todoQ"]')) { S.tab = 'qna'; S.qf = 'wait'; S.qLec = ''; S.qFocus = ''; render(); }
+      if (!hashTap('[data-act="todoQ"]')) { S.qv = 'q'; S.tab = 'qna'; S.qf = 'wait'; S.qLec = ''; S.qFocus = ''; render(); }
     } else if (h === '#behind') {
       a = app.querySelectorAll(BEH_SEL);
       if (a.length === 1 && !app.querySelector('[data-act="todoMore"]')) { a[0].click(); return; }
@@ -10145,10 +10495,10 @@ window.__lecAdminStart = function () {
      다시 읽히면 첫 불러오기 때 묻지 않고 되살림(언제든 · 12시간 · 같은 사람만 · 세트 글 · 새 강의 칸은 다음 «새 세트» · «새 강의»를 열 때 채움).
      보내거나 저장에 성공하면 그 칸 것만 지움(보낸 답이 다시 뜨지 않게) · 새 강의를 ×로 닫으면 그 글은 버림(지금처럼).
      열린 시트 · 인스펙터 · 보던 자리는 학생 화면에서 돌아올 때만(위 PV_BACK). */
-  var DF = 'his-cla-draft', dfReady = false, DF_RE = /^(ans:|nt:|pm:|cfnote$)/;
+  var DF = 'his-cla-draft', dfReady = false, DF_RE = /^(ans:|vans:|nt:|pm:|cfnote$)/;   /* vans: = VC1 히즈톡 답 칸 */
   function dfRead() { var o = null; try { o = JSON.parse(window.sessionStorage.getItem(DF) || 'null'); } catch (e) { o = null; } return o && typeof o === 'object' ? o : null; }
   function dfWrite(o) {
-    var k, any = !!(o.sxd || o.ed);
+    var k, any = !!(o.sxd || o.ed || (o.vp && o.vp.length));
     for (k in o.inp) { if (has(o.inp, k)) any = true; }
     try {
       if (!any) { window.sessionStorage.removeItem(DF); return; }
@@ -10182,6 +10532,7 @@ window.__lecAdminStart = function () {
       o.sxd = pvPlain({ txt: S.inputs['sd:txt'], title: S.inputs['sd:title'], on: S.inputs['sd:on'], forced: sd.forced, cls: sd.cls, cont: sd.cont, unsure: sd.unsure, tn: sd.tn, rn: sd.rn });
     } else if (S.sxDraft) o.sxd = pvPlain(S.sxDraft);
     o.ed = edCap() || (S.edDraft ? pvPlain(S.edDraft) : null);
+    o.vp = voPendSave();   /* VC1 */
     dfWrite(o);
   }
   /* 보내거나 저장에 성공한 칸 하나만 지움(k = 칸 이름 · 'sxd' 새 세트 글 · 'ed' 새 강의 칸) */

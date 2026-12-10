@@ -2233,6 +2233,203 @@
     lec_keys: lec_keys, lec_link: lec_link, lec_logout_all: lec_logout_all, lec_att_staff: lec_att_staff
   };
 
+  // VC1 선생님 — 히즈톡(12-10) 선생님 함수 흉내: lec_voice_list · lec_voice_reply(p_cid) · lec_voice_mark · lec_todo voice 칸
+  /* 약속 = voice_build_brief.md «서버 ↔ 앱 약속» · 표 d.voice = 아래 «VC1 학생» 흉내와 같은 한 표(줄 하나 = 글 한 줄 · 처음 글은 parent null ·
+     이어 쓰기 · 학원 답은 parent = 처음 글 id · 서버 lec_voice 와 같은 꼴) — 학생 앱에서 쓴 글이 관리 앱 목록에 그대로 보이고 답이 학생 앱으로 감(12-10 합치기)
+     d.voice_mute {sid: 풀리는 ms}
+     옛 서버(함수 없음) = ?novo=1 또는 window.__lecNoVoice = true 또는 ?oldsql=1 → 세 함수 404 · lec_todo 에 voice 칸 없음
+     학생 쪽 함수(lec_voice_put · lec_voice_me …)는 아래 «VC1 학생» 절에 */
+  function voNo() {
+    var q = '';
+    try { q = w.location.search; } catch (e) { q = ''; }
+    return OLD || /[?&]novo=1(&|$)/.test(q) || w.__lecNoVoice === true;
+  }
+  function voRootsT(d) { return voDb(d).filter(function (x) { return !x.parent && !x.gone; }); }
+  function voKidsT(d, id) { return d.voice.filter(function (y) { return y.parent === id && !y.gone; }).sort(function (a, b) { return tms(a.at) - tms(b.at); }); }
+  /* 시험 손잡이: 가정이 이어 쓴 것처럼(서버 보고 8 · st 'sent' · seen_at 지움) — LecMock.staff.rpc 밖에서 부름 */
+  w.__lecVoFamily = function (name, body) {
+    var d = load(), a = voRootsT(d), i;
+    for (i = 0; i < a.length; i += 1) {
+      if (voName(d, a[i]) !== name) continue;
+      d.voice.push({ id: L().uuid(), sid: a[i].sid, kh: a[i].kh, cat: a[i].cat, tgt: a[i].tgt, who: a[i].who, whn: '', body: body, parent: a[i].id, staff: false, by: '', at: pgts(nowMs()), cid: null });
+      a[i].st = 'sent'; a[i].seen_at = null;
+      save(d);
+      return true;
+    }
+    return false;
+  };
+  function voGoneM(fn) { if (voNo()) throw httpErr(404, 'PGRST202', 'Could not find the function public.' + fn); }
+  function voSeed(d) {
+    var rs = roster(d), by = {}, i, now = nowMs(), out = [];
+    for (i = 0; i < rs.length; i += 1) by[rs[i].sname] = rs[i];
+    function row(nm, o) {
+      var r = by[nm];
+      if (!r) return;
+      var x = { id: L().uuid(), sid: r.skey, sname: r.sname, kh: o.kh || null, cat: o.cat, tgt: o.cat === 'ask' ? 't' : 'b', who: o.who, dev: o.dev || '아이폰', whn: o.whn || '',
+        body: o.body, parent: null, staff: false, by: '', at: pgts(now - o.ago), cid: null, st: o.st || 'sent', seen_at: o.seen ? pgts(now - o.seen) : null, hidden: false, closed: !!o.closed };
+      out.push(x);
+      (o.more || []).forEach(function (m) {
+        out.push({ id: L().uuid(), sid: x.sid, kh: x.kh, cat: x.cat, tgt: x.tgt, who: m.by ? '' : x.who, whn: '', body: m.body, parent: x.id, staff: !!m.by, by: m.by || '', at: pgts(now - m.ago), cid: null, stu_seen: true });
+      });
+    }
+    row('김하늘', { who: 'p', cat: 'ask', ago: 30 * MINUTE, body: '하늘이가 어제 수업 13번 지문 요지를 잘 모르겠다고 합니다. 다음 수업 때 한 번 더 짚어 주실 수 있을까요?' });
+    row('이바다', { who: 's', cat: 'ask', ago: 26 * HOUR, dev: '갤럭시', body: '선생님 워크북 12번 빈칸 답이 해설이랑 달라요. 제가 쓴 게 틀린 건지 궁금해요.' });
+    row('한겨울', { who: 'p', cat: 'talk', whn: 'eve', ago: 3 * HOUR, kh: 'gone-kh', body: '겨울이 진도 상담을 한 번 받고 싶습니다. 저녁 시간이 편합니다.' });
+    row('박구름', { who: 'p', cat: 'thx', ago: 2 * DAY, st: 'ans', seen: 2 * DAY - HOUR, body: '구름이가 요즘 영어 시간이 즐겁다고 해요. 늘 감사합니다.',
+      more: [{ by: '원장', ago: 2 * DAY - 2 * HOUR, body: '말씀 감사합니다. Joey 선생님께도 꼭 전하겠습니다.' }] });
+    row('최새봄', { who: 's', cat: 'idea', ago: 5 * DAY, st: 'ans', seen: 5 * DAY, closed: true, body: '단어 시험 범위를 조금 일찍 알려 주시면 좋겠어요.',
+      more: [{ by: '원장', ago: 5 * DAY - HOUR, body: '좋은 생각이에요. 다음 주부터 수업 전날 반 카톡방에 올릴게요.' }, { ago: 5 * DAY - 2 * HOUR, body: '고마워요!' }] });
+    row('정단비', { who: 'p', cat: 'ask', ago: DAY + 2 * HOUR, st: 'ok', seen: DAY, body: '단비가 다음 주 화요일 수업에 늦을 것 같습니다.' });
+    return out;
+  }
+  /* 한 표: 없으면 씨앗(학생 쪽 흉내가 먼저 [] 로 만들었으면 씨앗 없음) · 예전 판(줄마다 thread 를 품은 꼴)이 저장소에 남아 있으면 납작하게 풀어 둠 */
+  function voDb(d) {
+    var i, j, x, t, flat;
+    if (!isArr(d.voice)) d.voice = voSeed(d);
+    for (i = 0; i < d.voice.length; i += 1) { if (isArr(d.voice[i].thread)) break; }
+    if (i < d.voice.length) {
+      flat = [];
+      for (i = 0; i < d.voice.length; i += 1) {
+        x = d.voice[i];
+        if (!isArr(x.thread)) { flat.push(x); continue; }
+        t = x.thread; delete x.thread;
+        x.parent = null; x.staff = false; x.by = ''; x.tgt = x.cat === 'ask' ? 't' : 'b'; x.body = t.length ? t[0].body : '';
+        flat.push(x);
+        for (j = 1; j < t.length; j += 1) flat.push({ id: t[j].id, sid: x.sid, kh: x.kh, cat: x.cat, tgt: x.tgt, who: '', whn: '', body: t[j].body, parent: x.id, staff: !!t[j].staff, by: t[j].by || '', at: t[j].at, cid: t[j].cid || null, stu_seen: true });
+      }
+      d.voice = flat;
+    }
+    if (!d.voice_mute || typeof d.voice_mute !== 'object' || isArr(d.voice_mute)) d.voice_mute = {};
+    return d.voice;
+  }
+  function voName(d, x) { return x.sname || rosterName(d, x.sid) || ''; }
+  function voDev(d, x) {
+    var i;
+    if (x.dev) return x.dev;
+    for (i = 0; i < d.key.length; i += 1) { if (x.kh && d.key[i].kh === x.kh) return str(d.key[i].dev); }
+    return '';
+  }
+  /* 처음 글 + 이어진 줄(시각 차례) */
+  function voThreadT(d, x) { return [x].concat(voKidsT(d, x.id)); }
+  /* 범위: 원장님 = 모두 · 선생님 = ask 이고 내 반 학생(mySids · R1 전 서버 = 선생님이면 모두) */
+  function voSees(d, x) {
+    if (!ME) return false;
+    if (ME.admin) return true;
+    if (x.cat !== 'ask') return false;
+    var s = mySids(d);
+    return s == null || s.indexOf(x.sid) >= 0;
+  }
+  function voLastMs(d, x) { var t = voThreadT(d, x); return tms(t[t.length - 1].at); }
+  function voOpen(d, x) { return !x.closed && nowMs() - voLastMs(d, x) < 14 * DAY; }
+  function voLate(d, x) {
+    if (x.st !== 'sent' || x.seen_at) return false;
+    if (voKidsT(d, x.id).some(function (y) { return y.staff; })) return false;
+    return nowMs() - tms(x.at) > DAY;
+  }
+  function voWaits(d, x) { return x.st === 'sent' && !x.hidden && voOpen(d, x); }
+  function voClsName(d, sid) {
+    var rs = roster(d), cr = classRows(d), i, j;
+    for (i = 0; i < rs.length; i += 1) {
+      if (rs[i].skey !== sid) continue;
+      for (j = 0; j < cr.length; j += 1) { if (rs[i].cls.indexOf(cr[j].id) >= 0) return cr[j].name; }
+    }
+    return '';
+  }
+  function voKeyless(d, x) {
+    if (!x.kh) return false;
+    return !d.key.some(function (k) { return k.kh === x.kh; });
+  }
+  function lec_voice_list(d) {
+    voGoneM('lec_voice_list');
+    if (!ME) return { ok: false, err: 'forbidden' };
+    var a = voRootsT(d), boss = !!ME.admin, now = nowMs(), rows = [], wait = 0;
+    a.forEach(function (x) {
+      if (!voSees(d, x) || (now - voLastMs(d, x) > 60 * DAY && x.st !== 'sent')) return;   /* 답 기다리는 대화는 60일 지나도 나옴(서버 보고 7) */
+      if (!boss && x.hidden) return;
+      var mu = d.voice_mute[x.sid];
+      if (voWaits(d, x)) wait += 1;
+      rows.push({
+        id: x.id, sid: x.sid, sname: voName(d, x), cls: voClsName(d, x.sid), who: x.who, dev: voDev(d, x), cat: x.cat, whn: x.whn || '', at: x.at, st: x.st || 'sent',
+        seen_at: x.seen_at || null, late: boss && voLate(d, x), keyless: voKeyless(d, x), muted_until: mu && mu > now ? pgts(mu) : null,
+        hidden: boss && !!x.hidden, can_reply: voOpen(d, x), last_at: pgts(voLastMs(d, x)), closed: !!x.closed,
+        thread: voThreadT(d, x).map(function (t) { return { id: t.id, staff: !!t.staff, body: t.body, at: t.at, by: t.staff ? t.by : null }; })
+      });
+    });
+    rows.sort(function (p, q) { return (p.st === 'sent' && !p.hidden && p.can_reply ? 0 : 1) - (q.st === 'sent' && !q.hidden && q.can_reply ? 0 : 1) || cmpAtDesc(p.at, q.at); });
+    return { ok: true, boss: boss, rows: rows.slice(0, 200), wait: wait };
+  }
+  function voFind(d, id) {
+    var a = voRootsT(d), i;
+    for (i = 0; i < a.length; i += 1) { if (a[i].id === id) return voSees(d, a[i]) ? a[i] : null; }
+    return null;
+  }
+  function lec_voice_reply(d, a) {
+    voGoneM('lec_voice_reply');
+    if (w.__lecVoReplyFail === true) throw httpErr(503, '', 'Service Unavailable');   /* 시험 손잡이: 답 보내기만 실패(글을 잃지 않는지 · 다시 보내기) */
+    if (!ME) return { ok: false, err: 'forbidden' };
+    var x = voFind(d, a.p_id), body = L().btrim(str(a.p_body)), i, now = pgts(nowMs()), ln, all = d.voice;
+    var cid = typeof a.p_cid === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(a.p_cid) ? a.p_cid : null;   /* 꼴이 틀리면 null(서버 보고 2) */
+    if (!x) return { ok: false, err: 'nf' };
+    if (cid) {   /* 같은 cid = 처음 답 그대로 again:true · 다른 대화에서 온 같은 cid = dup */
+      for (i = 0; i < all.length; i += 1) {
+        if (all[i].cid !== cid) continue;
+        return all[i].staff && all[i].parent === x.id ? { ok: true, id: all[i].id, st: x.st, again: true } : { ok: false, err: 'dup' };
+      }
+    }
+    if (body.length < 1 || body.length > 1000) return { ok: false, err: 'len' };
+    if (!voOpen(d, x)) return { ok: false, err: 'chain' };
+    ln = { id: L().uuid(), sid: x.sid, kh: x.kh, cat: x.cat, tgt: x.tgt, who: '', whn: '', body: body, parent: x.id, staff: true, by: ME.admin ? '원장' : ME.name, at: now, cid: cid, stu_seen: false };
+    all.push(ln);
+    x.st = 'ans';
+    if (!x.seen_at) x.seen_at = now;
+    return { ok: true, id: ln.id, st: x.st };
+  }
+  function lec_voice_mark(d, a) {
+    voGoneM('lec_voice_mark');
+    if (!ME) return { ok: false, err: 'forbidden' };
+    var p = a.p && typeof a.p === 'object' && !isArr(a.p) ? a.p : {}, op = str(p.op), now = nowMs(), x, n = 0;
+    voDb(d);
+    if (op === 'seen') {
+      (isArr(p.ids) ? p.ids : []).forEach(function (id) { var y = voFind(d, str(id)); if (y && !y.seen_at) { y.seen_at = pgts(now); n += 1; } });
+      return { ok: true, n: n };
+    }
+    if (op === 'ok' || op === 'close' || op === 'hide') {
+      x = voFind(d, str(p.id));
+      if (!x) return { ok: false, err: 'nf' };
+      if (op === 'hide' && !ME.admin) return { ok: false, err: 'forbidden' };
+      if (op === 'ok') { if (x.st === 'sent') x.st = 'ok'; if (!x.seen_at) x.seen_at = pgts(now); }
+      if (op === 'close') { x.closed = true; if (!x.seen_at) x.seen_at = pgts(now); }
+      if (op === 'hide') x.hidden = p.on !== false;   /* on:false = 숨김 풀기 */
+      return { ok: true };
+    }
+    if (op === 'mute' || op === 'unmute') {
+      if (!ME.admin) return { ok: false, err: 'forbidden' };
+      if (!str(p.sid)) return { ok: false, err: 'input' };
+      if (op === 'mute') d.voice_mute[str(p.sid)] = now + Math.max(1, Math.min(30, +p.days || 7)) * DAY;
+      else delete d.voice_mute[str(p.sid)];
+      return { ok: true };
+    }
+    return { ok: false, err: 'input' };
+  }
+  SIG.lec_voice_list = { p: 'json?' };
+  SIG.lec_voice_reply = { p_id: 'uuid', p_body: 'text', p_cid: 'text?' };
+  SIG.lec_voice_mark = { p: 'json' };
+  STAFF.lec_voice_list = lec_voice_list;
+  STAFF.lec_voice_reply = lec_voice_reply;
+  STAFF.lec_voice_mark = lec_voice_mark;
+  /* lec_todo 답에 voice:{count, late}(waiting 칸은 그대로 · late = 원장님만 · 선생님 0) */
+  STAFF.lec_todo = function (d, a) {
+    var r = lec_todo(d, a), n = 0, late = 0;
+    if (!r || r.ok === false || voNo()) return r;
+    voRootsT(d).forEach(function (x) {
+      if (!voSees(d, x) || !voWaits(d, x)) return;
+      n += 1;
+      if (ME.admin && voLate(d, x)) late += 1;
+    });
+    r.voice = { count: n, late: late };
+    return r;
+  };
+
   /* 선생님 판정(class-setup.sql lec__staff 와 같게): 로그인 이메일만 · user_metadata 는 보지 않음.
      아이디@his.kr 만 · benjamin = 관리자 · joey · dana · 선생님 목록(teacherAccounts)의 이름 · 그 밖은 아이디 */
   function staffByEmail(d, email) {
