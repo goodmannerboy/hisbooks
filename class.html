@@ -2361,14 +2361,11 @@ html.dk:not(.stg) .msh .mscm .seg button[aria-pressed="true"],html.dk .g3u .msh 
 .lth.vo-hd.vo-hn,.lth.vo-hd.vo-hn .lt.wmt .wm{transition:none}
 .lth.vo-hd .vo-hb,.lth.vo-hd .nwb{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:0;height:40px;margin:0;padding:0 14px;border:1px solid #E6DCBF;border-radius:20px;background:#FFFFFF;box-shadow:0 1px 2px rgba(31,42,36,.06),0 4px 10px rgba(31,42,36,.06);font-size:14px;line-height:20px;font-weight:600;color:#0C4631;white-space:nowrap}
 .lth.vo-hd .vo-hb::after,.lth.vo-hd .nwb::after,.lth.vo-hd .av::after{content:"";position:absolute;top:-2px;right:-2px;bottom:-2px;left:-2px}
-.lth.vo-hd .vo-hb .vo-nbd,.lth.vo-hd .nwd{top:-2px;right:-1px;width:7px;height:7px;background:#0C4631;box-shadow:0 0 0 2px #FAF6EC}
+.lth.vo-hd .vo-hb .vo-nbd,.lth.vo-hd .nwd{top:-2px;right:-1px;width:7px;height:7px;background:var(--dd-ring);box-shadow:0 0 0 2px #FAF6EC}   /* 12-10 v33.415 원장님 «점은 D-day 표시와 같은 빨간색으로» = 시험 D-day 링 진도(.rg56 --ddP = var(--dd-ring)) · 머리 알약 점만 */
 .lth.vo-hd .av{position:relative;width:40px;height:40px;margin:0}
 .lth.vo-hd .av>span{box-sizing:border-box;width:40px;height:40px;background:#F4ECD7;box-shadow:inset 0 0 0 1px #E7D3A0;color:#0C4631}
-.lth.vo-hd .vo-avd{top:2px;right:2px}
 @media (max-width:359px){.lth.vo-hd{gap:4px}.lth.vo-hd .vo-hb,.lth.vo-hd .nwb{padding:0 12px}}
 @media (prefers-reduced-motion:reduce){.lth.vo-hd,.lth.vo-hd .lt.wmt .wm{transition:none}}
-.av.vo-on{position:relative}
-.vo-avd{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#0C4631;box-shadow:0 0 0 2px #FAF6EC}
 .ntr.vo-rp{margin:8px 0 0;padding:0 14px 0 16px;min-height:56px;background:#fff;border:1px solid #E6DCBF;border-radius:14px}
 .vo-rpt{flex:none;display:inline-flex;align-items:center;height:22px;padding:0 8px;border:1px solid #0C4631;border-radius:999px;font-size:12px;line-height:20px;font-weight:600;color:#0C4631;white-space:nowrap}
 .vo-dot{flex:none;display:inline-block;width:7px;height:7px;border-radius:50%;background:#0C4631}
@@ -2443,9 +2440,8 @@ html.dk:not(.stg) .msh .mscm .seg button[aria-pressed="true"],html.dk .g3u .msh 
 html.dk:not(.stg) .vo-nb,html.dk .g3u .vo-nb{color:#F2ECDF}
 html.dk:not(.stg) .vo-nb>span,html.dk .g3u .vo-nb>span,
 html.dk:not(.stg) .vo-rpt,html.dk .g3u .vo-rpt{border-color:rgba(242,236,223,.55);color:#F2ECDF}
-html.dk:not(.stg) .vo-nbd,html.dk:not(.stg) .vo-avd,html.dk:not(.stg) .vo-dot,
-html.dk .g3u .vo-nbd,html.dk .g3u .vo-avd,html.dk .g3u .vo-dot{background:#E7D3A0}
-html.dk:not(.stg) .vo-avd,html.dk .g3u .vo-avd{box-shadow:0 0 0 2px #0E1311}
+html.dk:not(.stg) .vo-nbd,html.dk:not(.stg) .vo-dot,
+html.dk .g3u .vo-nbd,html.dk .g3u .vo-dot{background:#E7D3A0}
 /* 12-10 첫 화면 머리 W2 다크: 바탕 #0E1311 · 알약 #161C19 · 테 샴페인 .22 · 글 #F2ECDF · 점 샴페인 · 그림자 없음 · 워드마크 샴페인 + 그림자 하나 · 이름 = 샴페인 테 */
 html.dk:not(.stg) .lth.vo-hd,html.dk .g3u .lth.vo-hd{background:#0E1311;box-shadow:0 1px 0 rgba(231,211,160,0)}
 html.dk:not(.stg) .lth.vo-hd.vo-hk,html.dk .g3u .lth.vo-hd.vo-hk{box-shadow:0 1px 0 rgba(231,211,160,.22)}
@@ -2454,7 +2450,7 @@ html.dk:not(.stg) .lth.vo-hd .lt.wmt .wm,html.dk .g3u .lth.vo-hd .lt.wmt .wm{fil
 html.dk:not(.stg) .lth.vo-hd .vo-hb,html.dk:not(.stg) .lth.vo-hd .nwb,
 html.dk .g3u .lth.vo-hd .vo-hb,html.dk .g3u .lth.vo-hd .nwb{background:#161C19;border-color:rgba(231,211,160,.22);color:#F2ECDF;box-shadow:none}
 html.dk:not(.stg) .lth.vo-hd .vo-hb .vo-nbd,html.dk:not(.stg) .lth.vo-hd .nwd,
-html.dk .g3u .lth.vo-hd .vo-hb .vo-nbd,html.dk .g3u .lth.vo-hd .nwd{background:#E7D3A0;box-shadow:0 0 0 2px #0E1311}
+html.dk .g3u .lth.vo-hd .vo-hb .vo-nbd,html.dk .g3u .lth.vo-hd .nwd{background:#D9546D;box-shadow:0 0 0 2px #0E1311}   /* v33.415: 다크 D-day 링 진도(--ddP:#D9546D)와 같은 값 */
 html.dk:not(.stg) .lth.vo-hd .av>span,html.dk .g3u .lth.vo-hd .av>span{background:#161C19;box-shadow:inset 0 0 0 1px rgba(231,211,160,.40);color:#E7D3A0}
 html.dk:not(.stg) .ntr.vo-rp,html.dk .g3u .ntr.vo-rp,
 html.dk:not(.stg) .vo-c,html.dk .g3u .vo-c,
@@ -5987,7 +5983,6 @@ window.__lecStart = function () {
   function avHTML(sm) {
     var c = 'av' + (sm ? ' sm' : '');
     if (PV) return '<span class="' + c + '" aria-hidden="true"><span>' + esc(avTxt()) + '</span></span>';
-    if (voUn() > 0 && !nxOn()) return '<button class="' + c + ' vo-on" type="button" data-act="me" aria-haspopup="dialog" aria-label="' + esc(S.name) + ' · 내 메뉴 · 히즈톡 새 답장"><span>' + esc(avTxt()) + '</span><i class="vo-avd" aria-hidden="true"></i></button>';   /* VC1: 소식 단추가 없는 반 = 이름 동그라미에 점 */
     return '<button class="' + c + '" type="button" data-act="me" aria-haspopup="dialog" aria-label="' + esc(S.name) + ' · 내 메뉴"><span>' + esc(avTxt()) + '</span></button>';
   }
   function topHTML(cls) {
