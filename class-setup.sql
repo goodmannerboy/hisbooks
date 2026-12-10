@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 22/22 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 23/23 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -43,6 +43,8 @@
 --   (VC1) lec_voice · lec_voice_cfg = 히즈톡(가정 ↔ 학원 대화 · 쓴 기기 열쇠로만 보임 · 학생은 lec_voice_put · lec_voice_me · lec_voice_del ·
 --        선생님은 lec_voice_list · lec_voice_reply · lec_voice_mark · 표로는 아무도 못 읽음 · on_all 처음은 꺼짐 · 답 알림은 2차) ·
 --        cron his-voice-sweep 이 하루 한 번 그만둔 학생 대화를 30일 뒤 지움
+--   (VC2) lec_push_cfg.vo = 히즈톡 답장 알림 끄개(처음은 켬) · 대기열 kind 'v'(학원 줄마다 · 안 나간 줄이 있으면 묶어 한 번 ·
+--        그 대화를 쓴 기기 한 대의 폰에만 · 제목 «히즈톡에 답장이 왔어요» 한 줄 · 새벽엔 8시에)
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -23613,10 +23615,561 @@ begin
 end
 $$;
 
+-- ---------------------------------------------------------------- VC2 (12-10) 히즈톡 답장 알림 · 스물셋째 스스로 점검
+-- 원장님 12-10 10시 «2차 답장 알림을 지금 만든다» · VC1 절(대화)은 그대로 두고 맨 끝에 더함(§8-VC2 · VC1 이 운영에 먼저 들어간 바탕 위에 덧댐)
+--   가) 대기열 종류 'v'(kind check 제약은 이름을 넘겨짚지 않고 pg_constraint 로 찾아 바꿔 끼움) · lec_push_cfg.vo = 답장 알림 끄개(처음 켬)
+--   나) 다시 적는 셋(앞 글 그대로 + «-- VC2» 줄만 · 새 갈래는 따로 감싸 그쪽 오류가 옛 답 · 일지 · 공지 · 등하원 알림을 막지 않음):
+--       lec__voice_ans(학원 줄을 넣을 때마다 대기열 'v' 한 줄 · 그 기기에 아직 안 나간 'v' 줄이 있으면 묶어 한 번) ·
+--       lec__msg_take('v' 갈래 = 그 대화를 쓴 기기 열쇠 kh 한 대의 구독에만) · lec_forget(갈 곳 없는 기다리는 'v' 줄)
+--   다) 권한 · 라) 스물셋째 스스로 점검
+--   알림 글 = 제목 «히즈톡에 답장이 왔어요» 한 줄(본문 · 이름 · 종류 안 실음) · 알림 id 앞머리 lec__msg_id(4) = 학생 앱 0004(#say) ·
+--   «확인했어요» · «마무리» 만으로는 안 보냄 · 새벽 1~8시는 lec_push_due 그대로(8시에) · 나가는 조건 = 알림 mode 가 off 아님 · news 켬 · vo 켬 ·
+--   그 대화에 기기 열쇠가 남아 있음 · 그 기기가 알림을 켜 둠(구독) · 숨긴 · 지운 대화는 안 보냄 · 시험(mode test)은 시험 이름 학생 폰에만
+--   끄기: update public.lec_push_cfg set vo = false;   (기다리던 'v' 줄도 안 감 · 다른 알림은 그대로)
+
+-- 가) 대기열 종류 'v' · 답장 알림 끄개
+alter table public.lec_push_cfg add column if not exists vo boolean not null default true;
+-- kind 를 보는 check 제약을 찾아: 이미 j · n · v 하나이면 그대로 · 아니면 지우고 j · n · v 로 다시 붙임
+do $$
+declare
+  r      record;
+  v_has  boolean := false;
+begin
+  for r in select co.conname, pg_get_constraintdef(co.oid) as def
+             from pg_constraint co
+            where co.conrelid = 'public.lec_msg_queue'::regclass and co.contype = 'c'
+              and pg_get_constraintdef(co.oid) like 'CHECK ((kind %'
+            order by co.conname
+  loop
+    if r.def = 'CHECK ((kind = ANY (ARRAY[''j''::text, ''n''::text, ''v''::text])))' and not v_has then
+      v_has := true;
+    else
+      execute format('alter table public.lec_msg_queue drop constraint %I', r.conname);
+    end if;
+  end loop;
+  if not v_has then
+    alter table public.lec_msg_queue add constraint lec_msg_queue_kind_check check (kind in ('j', 'n', 'v'));
+  end if;
+end
+$$;
+
+-- 나) 다시 적는 셋(앞 글 그대로 + «-- VC2» 줄만)
+-- 학원 줄 넣기: VC1 글 그대로 + (VC2) 대기열 'v' 한 줄(따로 감쌈 · 오류면 경고 한 줄 · 답은 그대로 · 돌려주는 칸도 VC1 그대로)
+--   같은 기기(kh)에 아직 안 나간 'v' 줄이 있으면 새 줄 없이 그 줄로 묶임(같은 기기 동시 답은 잠금으로 한 줄)
+create or replace function public.lec__voice_ans(p_id uuid, p_body text, p_cid text, p_name text, p_admin boolean, p_sids text[])
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  r       public.lec_voice;
+  x       public.lec_voice;
+  v_body  text := public.lec__voice_clean(p_body);
+  v_cid   text := case when p_cid ~ '^[A-Za-z0-9_-]{8,64}$' then p_cid end;
+  v_csid  text;
+  v_at    timestamptz;
+  v_id    uuid;
+  cf      public.lec_push_cfg;   -- VC2
+begin
+  if coalesce(p_name, '') = '' then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  select y.* into r from public.lec_voice y
+   where y.id = (select coalesce(z.parent, z.id) from public.lec_voice z where z.id = p_id)
+   for update;
+  if not found or r.deleted then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  v_csid := coalesce((select kk.sid from public.lec_key kk where kk.kh = r.kh), r.sid);
+  if not public.lec__voice_scope(v_csid, r.tgt, p_sids) or (r.hidden and not coalesce(p_admin, false)) then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  if v_cid is not null then
+    select * into x from public.lec_voice y where y.cid = v_cid;
+    if found then
+      if x.by_staff and x.parent = r.id then
+        return jsonb_build_object('ok', true, 'id', x.id, 'st', r.st, 'again', true);
+      end if;
+      return jsonb_build_object('ok', false, 'err', 'dup');
+    end if;
+  end if;
+  if char_length(v_body) < 1 or char_length(v_body) > 1000 then
+    return jsonb_build_object('ok', false, 'err', 'len');
+  end if;
+  if r.hidden then
+    return jsonb_build_object('ok', false, 'err', 'chain');
+  end if;
+  v_at := greatest(clock_timestamp(), r.last_at + interval '1 microsecond');
+  insert into public.lec_voice (parent, sid, sname, kh, dev, who, cat, tgt, whn, body, by_staff, teacher, cid, st, created_at, last_at)
+  values (r.id, r.sid, r.sname, null, '', '', r.cat, r.tgt, '', v_body, true,
+          case when coalesce(p_admin, false) then '원장' else p_name end, v_cid, '', v_at, v_at)
+  returning id into v_id;
+  update public.lec_voice
+     set st = 'ans', last_at = v_at, closed_at = null, seen_at = coalesce(seen_at, now()), seen_by = coalesce(seen_by, p_name)
+   where id = r.id;
+  begin   -- VC2
+    select * into cf from public.lec_push_cfg where id = 1;   -- VC2
+    if found and cf.mode <> 'off' and cf.vapid_pub is not null and coalesce(cf.news, false) and coalesce(cf.vo, false) and r.kh is not null then   -- VC2
+      perform pg_advisory_xact_lock(hashtext('lec_voice_v|' || r.kh));   -- VC2
+      if not exists (select 1 from public.lec_msg_queue m   -- VC2
+                       join public.lec_voice c on c.id::text = m.ref   -- VC2
+                       join public.lec_voice o on o.id = c.parent   -- VC2
+                      where m.kind = 'v' and m.status = 'wait' and o.kh = r.kh and not o.deleted and not o.hidden) then   -- VC2
+        insert into public.lec_msg_queue (id, kind, ref, rid, nn, t, b, due_at, made_at)   -- VC2
+        values (public.lec__msg_id(4), 'v', v_id::text, split_part(v_csid, '|', 1),   -- VC2
+                substr(v_csid, char_length(split_part(v_csid, '|', 1)) + 2),   -- VC2
+                '히즈톡에 답장이 왔어요', '', public.lec_push_due(now(), null, cf.night_from, cf.morning_at), now())   -- VC2
+        on conflict (kind, ref) do nothing;   -- VC2
+      end if;   -- VC2
+    end if;   -- VC2
+  exception when others then   -- VC2
+    raise warning 'lec__voice_ans push: % %', sqlstate, sqlerrm;   -- VC2
+  end;   -- VC2
+  return jsonb_build_object('ok', true, 'id', v_id, 'st', 'ans');
+end
+$$;
+
+-- 때 된 알림 → 폰 줄: 앞 글(일지 'j' · 등하원 'j' · 공지 'n') 그대로 + (VC2) 히즈톡 'v' 갈래(따로 감쌈 · 그쪽 오류가 나도 j · n 은 그대로 ·
+--   vo 꺼짐 = 기다리던 'v' 줄 skip · 받는 폰 = 그 대화를 쓴 기기 열쇠의 구독만 · 시험 이름 · 새벽 규칙은 j 와 같음 · 한 번에 50줄)
+create or replace function public.lec__msg_take(p_main jsonb, p_now timestamptz)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  cf       public.lec_push_cfg;
+  q        public.lec_msg_queue;
+  v_names  text[];
+  v_t      time := (p_now at time zone 'Asia/Seoul')::time;
+  v_main   jsonb := p_main;
+  v_ros    jsonb;
+  v_one    jsonb;
+  v_items  jsonb := '[]'::jsonb;
+  v_rows   integer := 0;
+  v_np     boolean := false;   -- JN2
+  v_nitems jsonb;   -- JN2
+  v_nrows  integer;   -- JN2
+  v_vitems jsonb := '[]'::jsonb;   -- VC2
+  v_vrows  integer := 0;   -- VC2
+  v_vnames text[];   -- VC2
+begin
+  select * into cf from public.lec_push_cfg where id = 1;
+  if not found or cf.mode = 'off' or cf.vapid_pub is null or not coalesce(cf.news, false) then
+    return jsonb_build_object('items', '[]'::jsonb, 'rows', 0);
+  end if;
+  -- 2판(12-08): 여기부터 오류가 나도 강의 알림(claim)은 그대로 — 일지 알림만 빈 답 · 경고 한 줄
+  begin
+    v_np := coalesce((select c.notice_push from public.lec_news_cfg c where c.id = 1), false);   -- JN2
+    update public.lec_msg_queue set status = 'skip' where status = 'wait' and made_at < p_now - interval '24 hours';
+    begin   -- VC2
+      if not coalesce(cf.vo, true) then   -- VC2
+        update public.lec_msg_queue set status = 'skip', sent_at = p_now where status = 'wait' and kind = 'v' and due_at <= p_now;   -- VC2
+      else   -- VC2
+        v_vnames := case when cf.mode = 'test' then public.lec__push_names(cf.test_names) end;   -- VC2
+        for q in   -- VC2
+          select x.* from public.lec_msg_queue x   -- VC2
+           where x.status = 'wait' and x.kind = 'v' and x.due_at <= p_now   -- VC2
+             and (v_t < cf.night_from or v_t >= cf.morning_at or x.due_at >= p_now - interval '5 minutes')   -- VC2
+           order by x.due_at, x.id   -- VC2
+           limit 50   -- VC2
+           for update skip locked   -- VC2
+        loop   -- VC2
+          select coalesce(jsonb_agg(jsonb_build_object('sub', z.id, 'endpoint', z.endpoint, 'p256dh', z.p256dh, 'auth', z.auth,   -- VC2
+                                                       'ids', jsonb_build_array(q.id), 't', q.t, 'b', q.b) order by z.id), '[]'::jsonb)   -- VC2
+            into v_one   -- VC2
+            from (select distinct s.id, s.endpoint, s.p256dh, s.auth   -- VC2
+                    from public.lec_voice c   -- VC2
+                    join public.lec_voice o on o.id = c.parent   -- VC2
+                    join public.lec_key k on k.kh = o.kh   -- VC2
+                    join public.lec_push_sub s on s.kh = k.kh   -- VC2
+                   where c.id::text = q.ref and c.by_staff and not o.deleted and not o.hidden   -- VC2
+                     and (v_vnames is null or public.lec__norm(k.sname) = any (v_vnames))) z;   -- VC2
+          update public.lec_msg_queue set status = case when jsonb_array_length(v_one) > 0 then 'sent' else 'skip' end, sent_at = p_now   -- VC2
+           where id = q.id;   -- VC2
+          v_vitems := v_vitems || v_one;   -- VC2
+          v_vrows := v_vrows + 1;   -- VC2
+        end loop;   -- VC2
+      end if;   -- VC2
+    exception when others then   -- VC2
+      raise warning 'lec__msg_take v: % %', sqlstate, sqlerrm;   -- VC2
+      v_vitems := '[]'::jsonb;   -- VC2
+      v_vrows := 0;   -- VC2
+    end;   -- VC2
+    if not exists (select 1 from public.lec_msg_queue x where x.status = 'wait' and (x.kind = 'j' or (v_np and x.kind = 'n')) and x.due_at <= p_now) then   -- JN2
+      if v_vrows > 0 then return jsonb_build_object('items', v_vitems, 'rows', v_vrows); end if;   -- VC2
+      return jsonb_build_object('items', '[]'::jsonb, 'rows', 0);
+    end if;
+    if v_main is null then
+      select a.data into v_main from public.app_state a where a.id = 'main';
+    end if;
+    v_names := case when cf.mode = 'test' then public.lec__push_names(cf.test_names) end;
+    select coalesce(jsonb_object_agg(z.rid, z.o), '{}'::jsonb) into v_ros
+      from (select ro.rid, jsonb_build_object('n', count(*), 'k', jsonb_agg(ro.skey)) as o
+              from public.lec__ros(coalesce(v_main, '{}'::jsonb)) ro
+             group by ro.rid) z;
+    for q in
+      select x.* from public.lec_msg_queue x
+       where x.status = 'wait' and x.kind = 'j' and x.due_at <= p_now
+         and (v_t < cf.night_from or v_t >= cf.morning_at or x.due_at >= p_now - interval '5 minutes')
+       order by x.due_at, x.id
+       limit 100
+       for update skip locked
+    loop
+      select coalesce(jsonb_agg(jsonb_build_object('sub', s.id, 'endpoint', s.endpoint, 'p256dh', s.p256dh, 'auth', s.auth,
+                                                   'ids', jsonb_build_array(q.id), 't', q.t, 'b', q.b) order by s.id), '[]'::jsonb)
+        into v_one
+        from public.lec_push_sub s
+        join public.lec_key k on k.kh = s.kh
+       cross join lateral (select coalesce(nullif(k.rid, ''), split_part(k.sid, '|', 1)) as rid) kr
+       where kr.rid = q.rid
+         and ((v_ros -> q.rid ->> 'n') = '1'
+              or (substr(k.sid, length(kr.rid) + 2) = q.nn and coalesce((v_ros -> q.rid -> 'k') ? k.sid, false)))
+         and (v_names is null or public.lec__norm(k.sname) = any (v_names));
+      update public.lec_msg_queue set status = case when jsonb_array_length(v_one) > 0 then 'sent' else 'skip' end, sent_at = p_now
+       where id = q.id;
+      v_items := v_items || v_one;
+      v_rows := v_rows + 1;
+    end loop;
+    if v_np then   -- JN2
+      begin   -- JN2
+        v_nitems := '[]'::jsonb;   -- JN2
+        v_nrows := 0;   -- JN2
+        for q in   -- JN2
+          select x.* from public.lec_msg_queue x   -- JN2
+           where x.status = 'wait' and x.kind = 'n' and x.due_at <= p_now   -- JN2
+             and (v_t < cf.night_from or v_t >= cf.morning_at or x.due_at >= p_now - interval '5 minutes')   -- JN2
+           order by x.due_at, x.id   -- JN2
+           limit 20   -- JN2
+           for update skip locked   -- JN2
+        loop   -- JN2
+          select coalesce(jsonb_agg(jsonb_build_object('sub', z.id, 'endpoint', z.endpoint, 'p256dh', z.p256dh, 'auth', z.auth,   -- JN2
+                                                       'ids', jsonb_build_array(q.id), 't', q.t, 'b', q.b) order by z.id), '[]'::jsonb)   -- JN2
+            into v_one   -- JN2
+            from (select distinct s.id, s.endpoint, s.p256dh, s.auth   -- JN2
+                    from public.lec_notice n   -- JN2
+                    join (select ro.skey, ro.rid, ro.lv, ro.cls, count(*) over (partition by ro.rid) as nr   -- JN2
+                            from public.lec__ntc_ro(coalesce(v_main, '{}'::jsonb)) ro) r   -- JN2
+                      on public.lec__ntc_hit(n.scope, n.lv, n.cls, r.lv, r.cls)   -- JN2
+                    join public.lec_key k   -- JN2
+                      on k.sid = r.skey or (r.nr = 1 and coalesce(nullif(k.rid, ''), split_part(k.sid, '|', 1)) = r.rid)   -- JN2
+                    join public.lec_push_sub s on s.kh = k.kh   -- JN2
+                   where n.id::text = q.ref and n.del_at is null   -- JN2
+                     and (v_names is null or public.lec__norm(k.sname) = any (v_names))   -- JN2
+                     and (n.kind <> 'must' or not exists (select 1 from public.lec_notice_read rd where rd.nid = n.id and rd.sid = r.skey))) z;   -- JN2
+          update public.lec_msg_queue set status = case when jsonb_array_length(v_one) > 0 then 'sent' else 'skip' end, sent_at = p_now   -- JN2
+           where id = q.id;   -- JN2
+          v_nitems := v_nitems || v_one;   -- JN2
+          v_nrows := v_nrows + 1;   -- JN2
+        end loop;   -- JN2
+        v_items := v_items || v_nitems;   -- JN2
+        v_rows := v_rows + v_nrows;   -- JN2
+      exception when others then   -- JN2
+        raise warning 'lec__msg_take n: % %', sqlstate, sqlerrm;   -- JN2
+      end;   -- JN2
+    end if;   -- JN2
+    v_items := v_items || v_vitems;   -- VC2
+    v_rows := v_rows + v_vrows;   -- VC2
+    return jsonb_build_object('items', v_items, 'rows', v_rows);
+  exception when others then
+    raise warning 'lec__msg_take: % %', sqlstate, sqlerrm;
+    return jsonb_build_object('items', '[]'::jsonb, 'rows', 0);
+  end;
+end
+$$;
+
+-- 학생 지움: VC1 글 그대로 + (VC2) 대화가 지워져 갈 곳 없는 기다리는 'v' 줄
+create or replace function public.lec_forget(p_skey text)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_name  text;
+  v_admin boolean;
+  v_n     integer;
+  v_m     integer;
+begin
+  select s.name, s.admin into v_name, v_admin from public.lec__staff() s;
+  if v_name is null or not v_admin then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if coalesce(btrim(p_skey), '') = '' then return jsonb_build_object('ok', false, 'err', 'input'); end if;
+  perform pg_advisory_xact_lock(hashtext('lec_move|' || p_skey));
+  with d as (delete from public.lec_progress where sid = p_skey returning 1)
+  select count(*) into v_n from d;
+  delete from public.lec_session where sid = p_skey;
+  delete from public.lec_consent where sid = p_skey;
+  delete from public.lec_goal where sid = p_skey and p_skey <> '*';
+  select count(*) into v_m from public.lec_qna where sid = p_skey and parent is null;
+  delete from public.lec_qna where sid = p_skey;
+  delete from public.lec_fail where who = 'k:' || p_skey;
+  delete from public.lec_notice_read where sid = p_skey;   -- JN2
+  delete from public.lec_journal j   -- JN1
+   where j.rid = split_part(p_skey, '|', 1)   -- JN1
+     and (j.nn = substr(p_skey, length(split_part(p_skey, '|', 1)) + 2)   -- JN1
+          or not exists (select 1 from public.lec__roster() r where r.rid = j.rid and r.skey <> p_skey));   -- JN1
+  delete from public.lec_msg_queue m   -- JN1
+   where m.kind = 'j' and m.rid = split_part(p_skey, '|', 1)   -- JN1
+     and (m.nn = substr(p_skey, length(split_part(p_skey, '|', 1)) + 2)   -- JN1
+          or not exists (select 1 from public.lec__roster() r where r.rid = m.rid and r.skey <> p_skey));   -- JN1
+  delete from public.lec_voice v   -- VC1
+   where v.parent is null   -- VC1
+     and (v.sid = p_skey or v.kh in (select k.kh from public.lec_key k where k.sid = p_skey));   -- VC1
+  delete from public.lec_msg_queue m   -- VC2
+   where m.kind = 'v' and m.status = 'wait'   -- VC2
+     and not exists (select 1 from public.lec_voice c where c.id::text = m.ref);   -- VC2
+  if not exists (select 1 from public.lec__roster() r where r.skey = p_skey) then
+    delete from public.lec_key where sid = p_skey;
+  end if;
+  return jsonb_build_object('ok', true, 'progress', v_n, 'questions', v_m);
+end
+$$;
+
+-- 다) 권한(다시 적은 함수 · 속 함수는 밖에서 못 부름)
+revoke all on function public.lec__voice_ans(uuid, text, text, text, boolean, text[]) from public, anon, authenticated;
+revoke all on function public.lec__msg_take(jsonb, timestamptz) from public, anon, authenticated;
+revoke all on function public.lec_forget(text) from public, anon;
+grant execute on function public.lec_forget(text) to authenticated;
+
+-- 라) 스물셋째 스스로 점검(VC2): 꼴(kind j · n · v 하나 · vo 칸 · 권한) · «확인했어요» · «마무리» = 알림 없음 · 넣기(제목 · 앞머리 0004 · 본문 · 이름 안 실음 ·
+--   새벽 규칙 · 돌려주는 칸 VC1 그대로) · 묶음(같은 기기 안 나간 줄 = 한 번) · 쓴 기기만(같은 학생 다른 폰 = 0) · 일지 j 와 같이 · 나간 뒤 새 줄 ·
+--   vo 꺼짐(기다리던 줄 skip · 새 줄 없음) · mode 꺼짐 · 시험 이름(밖 = skip · 안 = 감) · 열쇠 없음 · 숨긴 대화 · 새벽(1~8시 붙잡음 · 8시에 감) ·
+--   학생 지움(갈 곳 없는 'v' 줄) · 진짜 줄 그대로 · 끝에 모두 되돌림
+do $$
+declare
+  r       jsonb;
+  r2      jsonb;
+  v_sfx   text := substr(replace(gen_random_uuid()::text, '-', ''), 1, 10);
+  v_t0    timestamptz := timestamptz '2000-01-01 03:00:00+00';
+  v_c1    text;
+  v_c3    text;
+  v_ra    text;
+  v_rc    text;
+  v_main  jsonb;
+  v_sa    text;
+  v_sc    text;
+  v_ka    text;
+  v_ka2   text;
+  v_kc    text;
+  v_t1    uuid;
+  v_t2    uuid;
+  v_t3    uuid;
+  v_joey  text[];
+  v_real  text;
+  v_realq text;
+begin
+  begin
+    v_c1 := 'c-selftest-vc2a-' || v_sfx;
+    v_c3 := 'c-selftest-vc2c-' || v_sfx;
+    v_ra := 'selftest-vc2a-' || v_sfx;
+    v_rc := 'selftest-vc2c-' || v_sfx;
+    v_ka  := 'selftest-vc2-ka-' || v_sfx;
+    v_ka2 := 'selftest-vc2-kd-' || v_sfx;
+    v_kc  := 'selftest-vc2-kc-' || v_sfx;
+    v_main := jsonb_build_object('classes', jsonb_build_array(
+                jsonb_build_object('id', v_c1, 'name', '점검 조이반', 'owner', 'Joey', 'students', jsonb_build_array(
+                  jsonb_build_object('id', v_ra, 'name', '김자민'))),
+                jsonb_build_object('id', v_c3, 'name', '점검 원장반', 'owner', 'Benjamin', 'students', jsonb_build_array(
+                  jsonb_build_object('id', v_rc, 'name', '이안')))));
+    select ro.skey into v_sa from public.lec__ros(v_main) ro where ro.rid = v_ra;
+    select ro.skey into v_sc from public.lec__ros(v_main) ro where ro.rid = v_rc;
+    v_joey := public.lec__sids_of(v_main, 'Joey', false);
+    -- 진짜 줄의 지문(점검 줄 = selftest 학생 · 2000년으로 옮긴 대기열 줄 · 이 점검이 넣은 줄만)
+    select count(*)::text || ':' || md5(coalesce(string_agg(v::text, ',' order by v.id), '')) into v_real
+      from public.lec_voice v where v.sid not like 'selftest-vc2%';
+    select count(*)::text || ':' || md5(coalesce(string_agg(m.id::text || m.kind || m.status || m.t || m.due_at::text || coalesce(m.sent_at::text, ''), ',' order by m.id), '')) into v_realq
+      from public.lec_msg_queue m;
+
+    -- 1) 꼴: 대기열 kind check = j · n · v 하나 · vo 칸 · 속 함수는 밖에서 못 부름
+    if (select count(*) from pg_constraint co where co.conrelid = 'public.lec_msg_queue'::regclass and co.contype = 'c'
+         and pg_get_constraintdef(co.oid) like 'CHECK ((kind %') <> 1
+       or (select count(*) from pg_constraint co where co.conrelid = 'public.lec_msg_queue'::regclass and co.contype = 'c'
+            and pg_get_constraintdef(co.oid) = 'CHECK ((kind = ANY (ARRAY[''j''::text, ''n''::text, ''v''::text])))') <> 1
+       or (select format_type(a.atttypid, a.atttypmod) || case when a.attnotnull then ' not null' else '' end || coalesce(' default ' || pg_get_expr(d.adbin, d.adrelid), '')
+             from pg_attribute a left join pg_attrdef d on d.adrelid = a.attrelid and d.adnum = a.attnum
+            where a.attrelid = 'public.lec_push_cfg'::regclass and a.attname = 'vo' and not a.attisdropped) is distinct from 'boolean not null default true'
+       or has_function_privilege('anon', 'public.lec__msg_take(jsonb, timestamptz)', 'execute')
+       or has_function_privilege('authenticated', 'public.lec__msg_take(jsonb, timestamptz)', 'execute')
+       or has_function_privilege('anon', 'public.lec__voice_ans(uuid, text, text, text, boolean, text[])', 'execute')
+       or has_function_privilege('authenticated', 'public.lec__voice_ans(uuid, text, text, text, boolean, text[])', 'execute')
+       or has_function_privilege('anon', 'public.lec_forget(text)', 'execute')
+       or not has_function_privilege('authenticated', 'public.lec_forget(text)', 'execute') then
+      raise exception '점검 실패(VC2 · 꼴 · 권한)';
+    end if;
+
+    -- 점검 학생 · 열쇠 · 동의 · 알림 켠 기기(A = 두 폰 · C = 일지 받는 폰) · 알림 켬
+    update public.lec_voice_cfg set on_all = true, on_names = '{}', mute = '{}'::jsonb where id = 1;
+    insert into public.lec_key (kh, sid, rid, sname, cls, dev) values
+      (public.lec__kh(v_ka),  v_sa, v_ra, '김자민', array[v_c1], 'iPhone'),
+      (public.lec__kh(v_ka2), v_sa, v_ra, '김자민', array[v_c1], 'Galaxy'),
+      (public.lec__kh(v_kc),  v_sc, v_rc, '이안',   array[v_c3], 'PC');
+    insert into public.lec_consent (sid, choice, ver) values
+      (v_sa, 'agree', public.lec__consent_ver()), (v_sc, 'agree', public.lec__consent_ver());
+    insert into public.lec_push_sub (kh, endpoint, p256dh, auth) values
+      (public.lec__kh(v_ka),  'https://selftest-vc2-a1-' || v_sfx, 'p', 'a'),
+      (public.lec__kh(v_ka2), 'https://selftest-vc2-a2-' || v_sfx, 'p', 'a'),
+      (public.lec__kh(v_kc),  'https://selftest-vc2-c-' || v_sfx, 'p', 'a');
+    update public.lec_push_cfg
+       set mode = 'on', news = true, vo = true, test_names = '{}', night_from = '01:00', morning_at = '08:00',
+           vapid_pub = coalesce(vapid_pub, 'selftest-vc2')
+     where id = 1;
+    r := public.lec_voice_put(v_ka, 'ask', '수업 시간에 나온 질문이 있어요', 's');
+    v_t1 := (r ->> 'id')::uuid;
+    r := public.lec_voice_put(v_ka, 'idea', '바라는 점이 하나 있어요', 'p');
+    v_t2 := (r ->> 'id')::uuid;
+    r := public.lec_voice_put(v_ka, 'talk', '상담을 받고 싶어요', 'p', 'eve');
+    v_t3 := (r ->> 'id')::uuid;
+    if v_t1 is null or v_t2 is null or v_t3 is null then
+      raise exception '점검 실패(VC2 · 점검 글): %', r;
+    end if;
+
+    -- 2) «확인했어요» · «마무리» = 알림 없음 · 가정 줄 = 알림 없음
+    r := public.lec__voice_mk(jsonb_build_object('op', 'ok', 'id', v_t2), 'Benjamin', true, array['*']);
+    r2 := public.lec__voice_mk(jsonb_build_object('op', 'close', 'id', v_t3), 'Benjamin', true, array['*']);
+    if r ->> 'st' is distinct from 'ok' or not coalesce((r2 ->> 'closed')::boolean, false)
+       or exists (select 1 from public.lec_msg_queue m where m.kind = 'v' and m.rid = v_ra) then
+      raise exception '점검 실패(VC2 · 확인했어요 · 마무리 = 알림 없음): % %', r, r2;
+    end if;
+
+    -- 3) 넣기: 학원 줄 → 'v' 한 줄(제목 한 줄 · 본문 · 이름 안 실음 · 앞머리 0004 · 때 = lec_push_due) · 돌려주는 칸은 VC1 그대로
+    r := public.lec__voice_ans(v_t1, '수업 끝나고 다시 설명해 줄게요', null, 'Joey', false, v_joey);
+    if (r - 'id') is distinct from '{"ok": true, "st": "ans"}'::jsonb
+       or (select count(*) from public.lec_msg_queue m
+            where m.kind = 'v' and m.ref = r ->> 'id' and m.status = 'wait' and m.t = '히즈톡에 답장이 왔어요' and m.b = ''
+              and m.id::text like '00000000-0004-%' and m.rid = v_ra and m.nn = '김자민' and m.made_at = now()
+              and m.due_at = public.lec_push_due(m.made_at, null, '01:00', '08:00')) <> 1 then
+      raise exception '점검 실패(VC2 · 넣기): %', r;
+    end if;
+
+    -- 4) 묶음: 같은 기기에 안 나간 줄이 있으면 다른 대화의 답 · 같은 대화의 둘째 답도 새 줄 없음(닫힌 대화도 학원 줄로 다시 엶)
+    r := public.lec__voice_ans(v_t3, '내일 전화드릴게요', null, 'Benjamin', true, array['*']);
+    r2 := public.lec__voice_ans(v_t1, '하나 더 덧붙여요', null, 'Joey', false, v_joey);
+    if not coalesce((r ->> 'ok')::boolean, false) or not coalesce((r2 ->> 'ok')::boolean, false)
+       or (select count(*) from public.lec_msg_queue m where m.kind = 'v' and m.rid = v_ra) <> 1 then
+      raise exception '점검 실패(VC2 · 묶음)';
+    end if;
+
+    -- 5) 쓴 기기만(같은 학생 다른 폰 = 0) · 일지(j)와 같이 나감 · 두 줄 모두 sent
+    update public.lec_msg_queue m set due_at = v_t0, made_at = v_t0 where m.kind = 'v' and m.rid = v_ra;
+    insert into public.lec_msg_queue (id, kind, ref, rid, nn, t, b, status, due_at, made_at)
+    values (public.lec__msg_id(1), 'j', 'selftest-vc2-j-' || v_sfx, v_rc, '이안', '점검 일지', '', 'wait', v_t0, v_t0);
+    r := public.lec__msg_take(v_main, v_t0 + interval '30 seconds');
+    if (r ->> 'rows')::int <> 2
+       or (select string_agg(e ->> 'endpoint', ',' order by e ->> 'endpoint') from jsonb_array_elements(r -> 'items') e)
+            is distinct from 'https://selftest-vc2-a1-' || v_sfx || ',https://selftest-vc2-c-' || v_sfx
+       or (select e ->> 't' from jsonb_array_elements(r -> 'items') e where e ->> 'endpoint' like 'https://selftest-vc2-a1-%') is distinct from '히즈톡에 답장이 왔어요'
+       or (select e ->> 'b' from jsonb_array_elements(r -> 'items') e where e ->> 'endpoint' like 'https://selftest-vc2-a1-%') is distinct from ''
+       or (select e ->> 't' from jsonb_array_elements(r -> 'items') e where e ->> 'endpoint' like 'https://selftest-vc2-c-%') is distinct from '점검 일지'
+       or (select count(*) from public.lec_msg_queue m where m.made_at = v_t0 and m.status = 'sent') <> 2 then
+      raise exception '점검 실패(VC2 · 쓴 기기만 · j 와 같이): %', r;
+    end if;
+
+    -- 6) 나간 뒤 새 답 = 새 줄 · vo 꺼짐 = 기다리던 줄 skip(다른 알림 그대로) · 꺼진 동안 새 줄 없음
+    r := public.lec__voice_ans(v_t1, '나간 뒤 새 답', null, 'Joey', false, v_joey);
+    if (select count(*) from public.lec_msg_queue m where m.kind = 'v' and m.rid = v_ra and m.status = 'wait') <> 1 then
+      raise exception '점검 실패(VC2 · 나간 뒤 새 줄)';
+    end if;
+    update public.lec_msg_queue m set due_at = v_t0 + interval '1 minute', made_at = v_t0 + interval '1 minute'
+     where m.kind = 'v' and m.ref = r ->> 'id';
+    update public.lec_push_cfg set vo = false where id = 1;
+    r2 := public.lec__msg_take(v_main, v_t0 + interval '90 seconds');
+    if (r2 ->> 'rows')::int <> 0 or jsonb_array_length(r2 -> 'items') <> 0
+       or (select m.status from public.lec_msg_queue m where m.kind = 'v' and m.ref = r ->> 'id') is distinct from 'skip' then
+      raise exception '점검 실패(VC2 · vo 꺼짐 · 기다리던 줄): %', r2;
+    end if;
+    r := public.lec__voice_ans(v_t1, '끄개 꺼진 동안', null, 'Joey', false, v_joey);
+    if (select count(*) from public.lec_msg_queue m where m.kind = 'v' and m.rid = v_ra and m.status = 'wait') <> 0 then
+      raise exception '점검 실패(VC2 · vo 꺼짐 · 새 줄)';
+    end if;
+
+    -- 7) mode 꺼짐 = 새 줄 없음
+    update public.lec_push_cfg set vo = true, mode = 'off' where id = 1;
+    r := public.lec__voice_ans(v_t1, '알림 꺼진 동안', null, 'Joey', false, v_joey);
+    if (select count(*) from public.lec_msg_queue m where m.kind = 'v' and m.rid = v_ra and m.status = 'wait') <> 0 then
+      raise exception '점검 실패(VC2 · mode 꺼짐)';
+    end if;
+
+    -- 8) 시험(mode test): 시험 이름 밖 = skip · 시험 이름 안 = 쓴 기기에만
+    update public.lec_push_cfg set mode = 'test', test_names = array['이안'] where id = 1;
+    r := public.lec__voice_ans(v_t1, '시험 이름 밖', null, 'Joey', false, v_joey);
+    update public.lec_msg_queue m set due_at = v_t0 + interval '2 minutes', made_at = v_t0 + interval '2 minutes' where m.kind = 'v' and m.ref = r ->> 'id';
+    r2 := public.lec__msg_take(v_main, v_t0 + interval '150 seconds');
+    if (r2 ->> 'rows')::int <> 1 or jsonb_array_length(r2 -> 'items') <> 0
+       or (select m.status from public.lec_msg_queue m where m.kind = 'v' and m.ref = r ->> 'id') is distinct from 'skip' then
+      raise exception '점검 실패(VC2 · 시험 이름 밖): %', r2;
+    end if;
+    update public.lec_push_cfg set test_names = array[' 김 자민 '] where id = 1;
+    r := public.lec__voice_ans(v_t1, '시험 이름 안', null, 'Joey', false, v_joey);
+    update public.lec_msg_queue m set due_at = v_t0 + interval '3 minutes', made_at = v_t0 + interval '3 minutes' where m.kind = 'v' and m.ref = r ->> 'id';
+    r2 := public.lec__msg_take(v_main, v_t0 + interval '210 seconds');
+    if (r2 ->> 'rows')::int <> 1 or jsonb_array_length(r2 -> 'items') <> 1
+       or (r2 -> 'items' -> 0 ->> 'endpoint') is distinct from 'https://selftest-vc2-a1-' || v_sfx then
+      raise exception '점검 실패(VC2 · 시험 이름 안): %', r2;
+    end if;
+    update public.lec_push_cfg set mode = 'on', test_names = '{}' where id = 1;
+
+    -- 9) 열쇠 없는 대화(나가기 · 폰 교체) = 새 줄 없음
+    update public.lec_voice set kh = null where id = v_t3;
+    r := public.lec__voice_ans(v_t3, '열쇠 없는 대화', null, 'Benjamin', true, array['*']);
+    if not coalesce((r ->> 'ok')::boolean, false)
+       or (select count(*) from public.lec_msg_queue m where m.kind = 'v' and m.rid = v_ra and m.status = 'wait') <> 0 then
+      raise exception '점검 실패(VC2 · 열쇠 없음)';
+    end if;
+    update public.lec_voice set kh = public.lec__kh(v_ka) where id = v_t3;
+
+    -- 10) 숨긴 대화 = 나갈 때 skip
+    r := public.lec__voice_ans(v_t1, '숨기기 전 답', null, 'Joey', false, v_joey);
+    update public.lec_msg_queue m set due_at = v_t0 + interval '4 minutes', made_at = v_t0 + interval '4 minutes' where m.kind = 'v' and m.ref = r ->> 'id';
+    update public.lec_voice set hidden = true where id = v_t1;
+    r2 := public.lec__msg_take(v_main, v_t0 + interval '270 seconds');
+    if (r2 ->> 'rows')::int <> 1 or jsonb_array_length(r2 -> 'items') <> 0
+       or (select m.status from public.lec_msg_queue m where m.kind = 'v' and m.ref = r ->> 'id') is distinct from 'skip' then
+      raise exception '점검 실패(VC2 · 숨긴 대화): %', r2;
+    end if;
+    update public.lec_voice set hidden = false where id = v_t1;
+
+    -- 11) 새벽(한국 01:00 ~ 08:00): 넣는 때 = 아침 8시 · 밤에 붙잡힘 · 8시에 나감
+    if public.lec_push_due(timestamptz '2030-03-05 03:00:00+09', null, '01:00', '08:00') is distinct from timestamptz '2030-03-05 08:00:00+09' then
+      raise exception '점검 실패(VC2 · 새벽 · 때)';
+    end if;
+    r := public.lec__voice_ans(v_t1, '새벽 답', null, 'Joey', false, v_joey);
+    update public.lec_msg_queue m set due_at = timestamptz '2000-01-01 01:00:00+09', made_at = timestamptz '2000-01-01 01:00:00+09'
+     where m.kind = 'v' and m.ref = r ->> 'id';
+    r2 := public.lec__msg_take(v_main, timestamptz '2000-01-01 01:30:00+09');
+    if (r2 ->> 'rows')::int <> 0
+       or (select m.status from public.lec_msg_queue m where m.kind = 'v' and m.ref = r ->> 'id') is distinct from 'wait' then
+      raise exception '점검 실패(VC2 · 새벽 · 붙잡음): %', r2;
+    end if;
+    r2 := public.lec__msg_take(v_main, timestamptz '2000-01-01 08:00:30+09');
+    if (r2 ->> 'rows')::int <> 1 or jsonb_array_length(r2 -> 'items') <> 1
+       or (select m.status from public.lec_msg_queue m where m.kind = 'v' and m.ref = r ->> 'id') is distinct from 'sent' then
+      raise exception '점검 실패(VC2 · 새벽 · 8시): %', r2;
+    end if;
+
+    -- 12) 학생 지움: 그 학생 대화와 함께 기다리던 'v' 줄도 지움(나간 줄 = 기록이라 그대로)
+    r := public.lec__voice_ans(v_t1, '지우기 전 답', null, 'Joey', false, v_joey);
+    perform set_config('request.jwt.claims', '{"role":"authenticated","email":"benjamin@his.kr"}', true);
+    r2 := public.lec_forget(v_sa);
+    perform set_config('request.jwt.claims', '', true);
+    if not coalesce((r2 ->> 'ok')::boolean, false)
+       or exists (select 1 from public.lec_msg_queue m where m.kind = 'v' and m.ref = r ->> 'id')
+       or exists (select 1 from public.lec_voice v where v.sid = v_sa) then
+      raise exception '점검 실패(VC2 · 학생 지움): %', r2;
+    end if;
+
+    -- 13) 진짜 줄 그대로(점검 줄 = 2000년으로 옮긴 줄 · 이 점검이 넣은 줄)
+    if (select count(*)::text || ':' || md5(coalesce(string_agg(v::text, ',' order by v.id), '')) from public.lec_voice v where v.sid not like 'selftest-vc2%')
+         is distinct from v_real
+       or (select count(*)::text || ':' || md5(coalesce(string_agg(m.id::text || m.kind || m.status || m.t || m.due_at::text || coalesce(m.sent_at::text, ''), ',' order by m.id), ''))
+             from public.lec_msg_queue m
+            where m.made_at >= timestamptz '2001-01-01' and m.ref not like 'selftest-vc2%' and not (m.kind = 'v' and m.rid = v_ra))
+         is distinct from v_realq then
+      raise exception '점검 실패(VC2 · 진짜 줄이 바뀜)';
+    end if;
+
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 22/22 통과' as "점검",
+       '점검 23/23 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",
