@@ -2347,6 +2347,13 @@ html.dk:not(.stg) .msh .mscm .seg button[aria-pressed="true"],html.dk .g3u .msh 
 .vo-nb{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;margin:0 -4px 0 0;padding:0 4px;border:0;background:none;color:#0C4631}
 .vo-nb>span{display:inline-flex;align-items:center;height:30px;padding:0 12px;border:1px solid #0C4631;border-radius:999px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap}
 .vo-nbd{position:absolute;top:5px;right:1px;width:7px;height:7px;border-radius:50%;background:#0C4631}
+/* 12-10 첫 화면 머리 «히즈톡»(원장님 «오른쪽 상단에») = «소식» 단추(.nwb)와 같은 꼴 · 점 = 글 끝 오른쪽 위(«소식» 점과 같은 자리 관계) · 다크는 .vo-nbd 규칙(샴페인) 그대로
+   좁은 폰: 단추 좌우 여백 0(누름 자리 44 그대로) · 374 이하 사이 간격 0 · 359 이하 누름 자리 6·2px 겹침 + 머리 오른쪽 12px 를 바깥 여백으로(로고 · «소식» 그대로) */
+.vo-hb{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 8px;border:0;background:none;font-size:14px;line-height:20px;font-weight:600;color:var(--acc);white-space:nowrap}
+.vo-hb .vo-nbd{top:9px;right:-1px;background:currentColor}
+.lth.vo-hh .vo-hb{padding:0}
+@media (max-width:374px){.lth.vo-hh{gap:0}}
+@media (max-width:359px){.lth.vo-hh{margin-right:-12px}.lth.vo-hh .nwb{margin-left:-6px}.lth.vo-hh .av{margin-left:-2px}}
 .av.vo-on{position:relative}
 .vo-avd{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#0C4631;box-shadow:0 0 0 2px #FAF6EC}
 .ntr.vo-rp{margin:8px 0 0;padding:0 14px 0 16px;min-height:56px;background:#fff;border:1px solid #E6DCBF;border-radius:14px}
@@ -5212,6 +5219,11 @@ window.__lecStart = function () {
     if (!voOn()) return '';
     return '<button class="vo-nb" type="button" data-act="say" data-from="news" aria-label="히즈톡' + (voUn() > 0 ? ' · 새 답장 있음' : '') + '"><span>히즈톡</span>' + (voUn() > 0 ? '<i class="vo-nbd" aria-hidden="true"></i>' : '') + '</button>';
   }
+  /* 12-10: 첫 화면 머리 «히즈톡»(«소식» 왼쪽 · 같은 꼴 글 단추 · 새 답장 = 7px 점) · 꺼짐 = '' · 누르면 #say(뒤로 = 첫 화면) */
+  function voHbHTML() {
+    if (!voOn()) return '';
+    return '<button class="vo-hb" type="button" data-act="say" data-from="home" aria-label="히즈톡' + (voUn() > 0 ? ' · 새 답장 있음' : '') + '">히즈톡' + (voUn() > 0 ? '<i class="vo-nbd" aria-hidden="true"></i>' : '') + '</button>';
+  }
   /* 알림 · 주소로 들어왔는데 아직 받는 중(보관 없음) = 머리만 · 답이 오면 nwAfter 가 그림 */
   function nwWait() { hvSync(); if (S.view !== 'news') kpGo(0); S.view = 'news'; NW.wait = true; app.innerHTML = nwHead() + '</div>'; }
   function showNews() {
@@ -5961,7 +5973,7 @@ window.__lecStart = function () {
   }
   function topHTML(cls) {
     if (cls === 'pch') return '<div class="top pch"><span class="wmt" role="img" aria-label="히즈클래스">' + WM_SVG + '</span><span class="sp"></span>' + avHTML(true) + '</div>';
-    return '<div class="top lth"><h1 class="lt wmt"><span class="sr">히즈클래스</span>' + WM_SVG + '</h1><span class="sp"></span>' + nwbHTML() + avHTML(false) + '</div>';   /* JN2: «소식» 단추(공지가 꺼졌으면 '') */
+    return '<div class="top lth' + (voOn() ? ' vo-hh' : '') + '"><h1 class="lt wmt"><span class="sr">히즈클래스</span>' + WM_SVG + '</h1><span class="sp"></span>' + voHbHTML() + nwbHTML() + avHTML(false) + '</div>';   /* JN2: «소식» 단추(공지가 꺼졌으면 '') · 12-10: 그 왼쪽 «히즈톡»(꺼짐 = '') */
   }
   /* 이름 단추 없는 머리(불러오는 동안 · 첫 로그인 알림 단계) = 홈과 같은 자리 · 같은 «HIS CLASS» */
   function wmTopHTML() { return '<div class="top lth"><span class="lt wmt" role="img" aria-label="히즈클래스">' + WM_SVG + '</span></div>'; }
