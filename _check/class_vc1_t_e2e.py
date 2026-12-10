@@ -71,9 +71,18 @@ def db(pg):
 
 
 def row_of(pg, name):
+    # 12-10 합치기: 흉내 표 d.voice = 학생 흉내와 같은 납작한 줄(처음 글 parent null · 이어진 줄 parent = 처음 글 id)
+    # → 처음 글에 thread(처음 글 + 이어진 줄 · 시각 차례)를 붙여 옛 꼴로 돌려줌
     d = db(pg) or {}
-    for x in d.get('voice') or []:
-        if x.get('sname') == name:
+    rows = d.get('voice') or []
+    for x in rows:
+        if x.get('sname') == name and not x.get('parent') and 'thread' not in x:
+            kids = sorted([y for y in rows if y.get('parent') == x.get('id') and not y.get('gone')], key=lambda y: y.get('at') or '')
+            r = dict(x)
+            r['thread'] = [{'id': t.get('id'), 'staff': bool(t.get('staff')), 'body': t.get('body'), 'at': t.get('at'),
+                            'by': t.get('by') if t.get('staff') else None, 'cid': t.get('cid')} for t in [x] + kids]
+            return r
+        if x.get('sname') == name and 'thread' in x:
             return x
     return None
 
