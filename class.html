@@ -5237,12 +5237,7 @@ window.__lecStart = function () {
   }
   /* 소식함 지문(열려 있는 동안 새 답이 오면 이것이 바뀔 때만 다시 그림) */
   function nwScr() { var o = [], i; for (i = 0; i < NW.n.length; i += 1) o.push(NW.n[i].id + '@' + NW.n[i].up + '.' + (NW.rd['i' + NW.n[i].id] ? 1 : 0)); return NW.nid.join(',') + '|' + o.join(',') + '|' + blSig() + voSig(); }   /* JN3: 블로그 묶음이 바뀌면 다시 그림 */
-  function nwHead() { return '<div class="wrap"><div class="top"><button class="backb" type="button" data-act="list"><span class="ar" aria-hidden="true">‹</span>목록</button><span class="sp"></span>' + voNbHTML() + '</div><h1 class="jr-ttl">소식</h1>'; }
-  /* VC1: 소식함 머리 오른쪽 «히즈톡»(딥그린 1px 테 알약 · 답이 오면 7px 점) · 꺼짐 = '' */
-  function voNbHTML() {
-    if (!voOn()) return '';
-    return '<button class="vo-nb" type="button" data-act="say" data-from="news" aria-label="히즈톡' + (voUn() > 0 ? ' · 새 답장 있음' : '') + '"><span>히즈톡</span>' + (voUn() > 0 ? '<i class="vo-nbd" aria-hidden="true"></i>' : '') + '</button>';
-  }
+  function nwHead() { return '<div class="wrap"><div class="top"><button class="backb" type="button" data-act="list"><span class="ar" aria-hidden="true">‹</span>목록</button><span class="sp"></span></div><h1 class="jr-ttl">소식</h1>'; }   /* 12-10 v33.414: 소식 머리 «히즈톡» 캡슐 뺌(머리 «대화»로 들어감) = 히즈톡 넣기 전 모양 */
   /* 12-10 W2: 첫 화면 머리 «대화» 흰 알약(«소식» 왼쪽 · 새 답장 = 7px 점 · 숫자 배지 없음) · 꺼짐 = '' · 누르면 #say(뒤로 = 첫 화면 · 들어간 화면 제목은 «히즈톡» 그대로) */
   function voHbHTML() {
     if (!voOn()) return '';
@@ -6081,7 +6076,7 @@ window.__lecStart = function () {
       '<div class="me1"><span class="mav" aria-hidden="true">' + esc(avTxt()) + '</span><h2 id="pwaH">' + esc(S.name) + '</h2></div>' +
       schemeRowHTML() +
       (c1 ? '<div class="cells">' + c1 + '</div>' : '') +
-      '<div class="cells">' + (voOn() ? '<button class="cell" type="button" data-act="mesay">' + icon('talk', 22) + '<span class="ct">히즈톡 · 학원과 대화</span>' + ch + '</button>' : '') + '<a class="cell" href="#rec" data-act="merec">' + icon('doc', 22) + '<span class="ct">기록 안내</span>' + ch + '</a></div>' +
+      '<div class="cells"><a class="cell" href="#rec" data-act="merec">' + icon('doc', 22) + '<span class="ct">기록 안내</span>' + ch + '</a></div>' +
       '<div class="cells"><button class="cell red" type="button" data-act="logout">' + icon('out', 22) + '<span class="ct">나가기</span></button></div>';
   }
   /* 결석한 날 수업 카드에 올릴 강의: 결석 · 아직 열림 · 다 보지 않음(선생님 확인 = 끝남) · 결석한 날이 오늘~13일 전 ·
@@ -11378,7 +11373,6 @@ window.__lecStart = function () {
     else if (act === 'jrz') { jzOpen(el, e); }   /* JN4 줄인 리포트 = 실제 크기로 */
     else if (act === 'jzoff') { if (jzNow() - JZ.t0 >= 400) pwaClose(true); }   /* 검수 A1: 연 바로 뒤 누름(두 번 톡톡)은 닫지 않음 */   /* JN4 크게 본 리포트를 다시 누름 = 폭 맞춤으로 */
     else if (act === 'say') { if (voOn()) { VO.from = attr(el, 'data-from') === 'news' ? 'news' : ''; goHash('#say'); } }   /* VC1 히즈톡 입구(소식함 머리 · 답장 줄) */
-    else if (act === 'mesay') { VO.from = ''; pwaClose(false, true); if (voOn()) goHash('#say'); }   /* VC1 이름 시트 «히즈톡 · 학원과 대화» · «#me» 기록을 바꿔치기 */
     else if (act === 'voback') { voBack(); }
     else if (act === 'vonew') { VO.focus = true; location.replace('#say'); }
     else if (act === 'vofocus') { voFocusForm(); }
