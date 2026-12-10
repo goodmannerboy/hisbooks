@@ -2347,13 +2347,26 @@ html.dk:not(.stg) .msh .mscm .seg button[aria-pressed="true"],html.dk .g3u .msh 
 .vo-nb{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;margin:0 -4px 0 0;padding:0 4px;border:0;background:none;color:#0C4631}
 .vo-nb>span{display:inline-flex;align-items:center;height:30px;padding:0 12px;border:1px solid #0C4631;border-radius:999px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap}
 .vo-nbd{position:absolute;top:5px;right:1px;width:7px;height:7px;border-radius:50%;background:#0C4631}
-/* 12-10 첫 화면 머리 «히즈톡»(원장님 «오른쪽 상단에») = «소식» 단추(.nwb)와 같은 꼴 · 점 = 글 끝 오른쪽 위(«소식» 점과 같은 자리 관계) · 다크는 .vo-nbd 규칙(샴페인) 그대로
-   좁은 폰: 단추 좌우 여백 0(누름 자리 44 그대로) · 374 이하 사이 간격 0 · 359 이하 누름 자리 6·2px 겹침 + 머리 오른쪽 12px 를 바깥 여백으로(로고 · «소식» 그대로) */
-.vo-hb{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 8px;border:0;background:none;font-size:14px;line-height:20px;font-weight:600;color:var(--acc);white-space:nowrap}
-.vo-hb .vo-nbd{top:9px;right:-1px;background:currentColor}
-.lth.vo-hh .vo-hb{padding:0}
-@media (max-width:374px){.lth.vo-hh{gap:0}}
-@media (max-width:359px){.lth.vo-hh{margin-right:-12px}.lth.vo-hh .nwb{margin-left:-6px}.lth.vo-hh .av{margin-left:-2px}}
+/* 12-10 원장님 첫 화면 머리 W2(대화 · 소식 흰 알약 + 돋을새김 워드마크 + 붙는 머리) · A안(글 단추) 대체
+   머리 = .lth.vo-hd(첫 화면 · 불러오는 동안 머리) · 내리면 .vo-hk(머리 위 감시점 .vo-hs 를 IntersectionObserver 로 봄 · 없는 옛 브라우저 = 붙기만) · 유리 흐림 없음 · 높이 · 너비 · 글자 크기는 움직이지 않음
+   알약 높이 40 · 누름 자리 ::after 로 44 · 사이 6(359 이하 4 · 알약 안 여백 12) · 워드마크 375 = 160 · 320 = 118 · 그 사이 곧은 선 · 그러데이션 = 몸 밖 svg 하나(#hcVoWmG) */
+.vo-hs{position:absolute;left:0;top:0;width:1px;height:12px;visibility:hidden;pointer-events:none}
+.lth.vo-hd{position:-webkit-sticky;position:sticky;top:-12px;z-index:35;box-sizing:border-box;height:68px;height:calc(68px + env(safe-area-inset-top));min-height:0;gap:6px;margin:0 -20px;margin-left:calc(0px - max(20px,env(safe-area-inset-left)));margin-right:calc(0px - max(20px,env(safe-area-inset-right)));padding:12px 20px 0;padding-top:calc(12px + env(safe-area-inset-top));padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));background:#FAF6EC;box-shadow:0 1px 0 rgba(230,220,191,0);transition:box-shadow 180ms ease}
+.lth.vo-hd.vo-hk{box-shadow:0 1px 0 #E6DCBF}
+.lth.vo-hd .sp{display:none}
+.lth.vo-hd .lt.wmt{margin-right:auto}
+.lth.vo-hd .lt.wmt .wm{width:160px;width:clamp(118px,calc(76.364vw - 126.364px),160px);transform-origin:left center;transition:transform 180ms cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 1px 0 #FFFFFF) drop-shadow(0 1px 1.5px rgba(12,70,49,.18))}
+.lth.vo-hd .lt.wmt .wm path{fill:url(#hcVoWmG)}
+.lth.vo-hd.vo-hk .lt.wmt .wm{transform:scale(.78)}
+.lth.vo-hd.vo-hn,.lth.vo-hd.vo-hn .lt.wmt .wm{transition:none}
+.lth.vo-hd .vo-hb,.lth.vo-hd .nwb{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:0;height:40px;margin:0;padding:0 14px;border:1px solid #E6DCBF;border-radius:20px;background:#FFFFFF;box-shadow:0 1px 2px rgba(31,42,36,.06),0 4px 10px rgba(31,42,36,.06);font-size:14px;line-height:20px;font-weight:600;color:#0C4631;white-space:nowrap}
+.lth.vo-hd .vo-hb::after,.lth.vo-hd .nwb::after,.lth.vo-hd .av::after{content:"";position:absolute;top:-2px;right:-2px;bottom:-2px;left:-2px}
+.lth.vo-hd .vo-hb .vo-nbd,.lth.vo-hd .nwd{top:-2px;right:-1px;width:7px;height:7px;background:#0C4631;box-shadow:0 0 0 2px #FAF6EC}
+.lth.vo-hd .av{position:relative;width:40px;height:40px;margin:0}
+.lth.vo-hd .av>span{box-sizing:border-box;width:40px;height:40px;background:#F4ECD7;box-shadow:inset 0 0 0 1px #E7D3A0;color:#0C4631}
+.lth.vo-hd .vo-avd{top:2px;right:2px}
+@media (max-width:359px){.lth.vo-hd{gap:4px}.lth.vo-hd .vo-hb,.lth.vo-hd .nwb{padding:0 12px}}
+@media (prefers-reduced-motion:reduce){.lth.vo-hd,.lth.vo-hd .lt.wmt .wm{transition:none}}
 .av.vo-on{position:relative}
 .vo-avd{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#0C4631;box-shadow:0 0 0 2px #FAF6EC}
 .ntr.vo-rp{margin:8px 0 0;padding:0 14px 0 16px;min-height:56px;background:#fff;border:1px solid #E6DCBF;border-radius:14px}
@@ -2433,6 +2446,16 @@ html.dk:not(.stg) .vo-rpt,html.dk .g3u .vo-rpt{border-color:rgba(242,236,223,.55
 html.dk:not(.stg) .vo-nbd,html.dk:not(.stg) .vo-avd,html.dk:not(.stg) .vo-dot,
 html.dk .g3u .vo-nbd,html.dk .g3u .vo-avd,html.dk .g3u .vo-dot{background:#E7D3A0}
 html.dk:not(.stg) .vo-avd,html.dk .g3u .vo-avd{box-shadow:0 0 0 2px #0E1311}
+/* 12-10 첫 화면 머리 W2 다크: 바탕 #0E1311 · 알약 #161C19 · 테 샴페인 .22 · 글 #F2ECDF · 점 샴페인 · 그림자 없음 · 워드마크 샴페인 + 그림자 하나 · 이름 = 샴페인 테 */
+html.dk:not(.stg) .lth.vo-hd,html.dk .g3u .lth.vo-hd{background:#0E1311;box-shadow:0 1px 0 rgba(231,211,160,0)}
+html.dk:not(.stg) .lth.vo-hd.vo-hk,html.dk .g3u .lth.vo-hd.vo-hk{box-shadow:0 1px 0 rgba(231,211,160,.22)}
+html.dk:not(.stg) .lth.vo-hd .lt.wmt .wm path,html.dk .g3u .lth.vo-hd .lt.wmt .wm path{fill:#E7D3A0}
+html.dk:not(.stg) .lth.vo-hd .lt.wmt .wm,html.dk .g3u .lth.vo-hd .lt.wmt .wm{filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+html.dk:not(.stg) .lth.vo-hd .vo-hb,html.dk:not(.stg) .lth.vo-hd .nwb,
+html.dk .g3u .lth.vo-hd .vo-hb,html.dk .g3u .lth.vo-hd .nwb{background:#161C19;border-color:rgba(231,211,160,.22);color:#F2ECDF;box-shadow:none}
+html.dk:not(.stg) .lth.vo-hd .vo-hb .vo-nbd,html.dk:not(.stg) .lth.vo-hd .nwd,
+html.dk .g3u .lth.vo-hd .vo-hb .vo-nbd,html.dk .g3u .lth.vo-hd .nwd{background:#E7D3A0;box-shadow:0 0 0 2px #0E1311}
+html.dk:not(.stg) .lth.vo-hd .av>span,html.dk .g3u .lth.vo-hd .av>span{background:#161C19;box-shadow:inset 0 0 0 1px rgba(231,211,160,.40);color:#E7D3A0}
 html.dk:not(.stg) .ntr.vo-rp,html.dk .g3u .ntr.vo-rp,
 html.dk:not(.stg) .vo-c,html.dk .g3u .vo-c,
 html.dk:not(.stg) .vo-mu,html.dk .g3u .vo-mu{background:#161C19;border-color:rgba(242,236,223,.14);color:#F2ECDF}
@@ -2466,6 +2489,7 @@ html.dk .g3u .vo-er,html.dk .g3u .vo-be,html.dk .g3u .vo-fx,html.dk .g3u .vo-fx 
 </style>
 </head>
 <body>
+<svg class="vo-hg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs><linearGradient id="hcVoWmG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0C4631"/><stop offset="1" stop-color="#145A40"/></linearGradient></defs></svg>
 <div id="app"></div>
 <script>
 (function () {
@@ -4168,7 +4192,7 @@ window.__lecStart = function () {
     if (Math.abs(d) >= 1) { try { window.scrollBy(0, d); } catch (x) { /* 없음 */ } }
     return true;
   }
-  function kpBar() { return S.view === 'list' ? 52 : 0; }   /* 목록 위 작은 막대(.cbar) */
+  function kpBar() { var h; if (S.view !== 'list') return 0; h = app.querySelector('.lth.vo-hd'); return h ? Math.max(0, h.offsetHeight - 12) : 52; }   /* 목록 위 붙는 머리(12-10 W2 · 붙으면 68 - 12 = 56) · 옛 작은 막대(.cbar) 52 */
   function kpTap(el) {
     var b = el && el.closest ? el.closest('[data-id],[data-top]') : null;
     KP.tap = hvOn() && b && app.contains(b) ? { t: Date.now(), e: b } : null;
@@ -5219,10 +5243,10 @@ window.__lecStart = function () {
     if (!voOn()) return '';
     return '<button class="vo-nb" type="button" data-act="say" data-from="news" aria-label="히즈톡' + (voUn() > 0 ? ' · 새 답장 있음' : '') + '"><span>히즈톡</span>' + (voUn() > 0 ? '<i class="vo-nbd" aria-hidden="true"></i>' : '') + '</button>';
   }
-  /* 12-10: 첫 화면 머리 «히즈톡»(«소식» 왼쪽 · 같은 꼴 글 단추 · 새 답장 = 7px 점) · 꺼짐 = '' · 누르면 #say(뒤로 = 첫 화면) */
+  /* 12-10 W2: 첫 화면 머리 «대화» 흰 알약(«소식» 왼쪽 · 새 답장 = 7px 점 · 숫자 배지 없음) · 꺼짐 = '' · 누르면 #say(뒤로 = 첫 화면 · 들어간 화면 제목은 «히즈톡» 그대로) */
   function voHbHTML() {
     if (!voOn()) return '';
-    return '<button class="vo-hb" type="button" data-act="say" data-from="home" aria-label="히즈톡' + (voUn() > 0 ? ' · 새 답장 있음' : '') + '">히즈톡' + (voUn() > 0 ? '<i class="vo-nbd" aria-hidden="true"></i>' : '') + '</button>';
+    return '<button class="vo-hb" type="button" data-act="say" data-from="home" aria-label="대화(히즈톡)' + (voUn() > 0 ? ' · 새 답장 있음' : '') + '">대화' + (voUn() > 0 ? '<i class="vo-nbd" aria-hidden="true"></i>' : '') + '</button>';
   }
   /* 알림 · 주소로 들어왔는데 아직 받는 중(보관 없음) = 머리만 · 답이 오면 nwAfter 가 그림 */
   function nwWait() { hvSync(); if (S.view !== 'news') kpGo(0); S.view = 'news'; NW.wait = true; app.innerHTML = nwHead() + '</div>'; }
@@ -5809,7 +5833,7 @@ window.__lecStart = function () {
     var today = L.isoDay();
     var hv = hvOn(), hi = S.hi && hv && rec && !SNAPPING && !pvAny() ? hiHTML() : '';   /* cdl-15 첫날 인사(머리 바로 아래) */
     if (hi) S.hi = 2;
-    var h = cbarHTML() + '<div class="wrap' + (hv ? ' hl' : '') + '">' + topHTML() + ntsHTML() + hi + alHowTopHTML(); /* 설치 흐름(11-18): 알림 막은 학생 = 맨 위 카드 · JN1 띠(머리 바로 아래 · 없으면 '') */
+    var h = '<div class="wrap' + (hv ? ' hl' : '') + '">' + topHTML() + ntsHTML() + hi + alHowTopHTML(); /* 설치 흐름(11-18): 알림 막은 학생 = 맨 위 카드 · JN1 띠(머리 바로 아래 · 없으면 '') */
     if (!hv) h += ntrHTML(true);   /* JN2: 영상 없는 반 = 띠 아래 · 일지 위 «꼭 확인» 한 줄(없으면 '') */
     h += jrcHTML();   /* JN1 · JN5: 두 반 같은 자리 = 가장 최근 일지 한 장(썸네일 · 없으면 '') · 영상 있는 반의 «오늘» 상자 아래 한 줄은 없앰 */
     var am = attMap(), ab = absList(arr, am, today), i;
@@ -5973,13 +5997,44 @@ window.__lecStart = function () {
   }
   function topHTML(cls) {
     if (cls === 'pch') return '<div class="top pch"><span class="wmt" role="img" aria-label="히즈클래스">' + WM_SVG + '</span><span class="sp"></span>' + avHTML(true) + '</div>';
-    return '<div class="top lth' + (voOn() ? ' vo-hh' : '') + '"><h1 class="lt wmt"><span class="sr">히즈클래스</span>' + WM_SVG + '</h1><span class="sp"></span>' + voHbHTML() + nwbHTML() + avHTML(false) + '</div>';   /* JN2: «소식» 단추(공지가 꺼졌으면 '') · 12-10: 그 왼쪽 «히즈톡»(꺼짐 = '') */
+    return '<i class="vo-hs" aria-hidden="true"></i><div class="top lth vo-hd"><h1 class="lt wmt"><span class="sr">히즈클래스</span>' + WM_SVG + '</h1><span class="sp"></span>' + voHbHTML() + nwbHTML() + avHTML(false) + '</div>';   /* JN2: «소식» 단추(공지가 꺼졌으면 '') · 12-10 W2: 그 왼쪽 «대화»(꺼짐 = '') · 붙는 머리(앞 .vo-hs = 감시점) */
   }
   /* 이름 단추 없는 머리(불러오는 동안 · 첫 로그인 알림 단계) = 홈과 같은 자리 · 같은 «HIS CLASS» */
-  function wmTopHTML() { return '<div class="top lth"><span class="lt wmt" role="img" aria-label="히즈클래스">' + WM_SVG + '</span></div>'; }
-  /* 큰 이름이 위로 지나가면 작은 막대(목록만 · .wrap 밖) */
+  function wmTopHTML() { return '<div class="top lth vo-hd"><span class="lt wmt" role="img" aria-label="히즈클래스">' + WM_SVG + '</span></div>'; }
+  /* 12-10 W2 붙는 머리: 내리면(머리 위 감시점이 화면 밖) .vo-hk = 아래 가는 선 + 워드마크 .78 · IntersectionObserver 가 없으면 붙기만
+     새로 그린 뒤(목록 · 보던 자리로 돌아옴)는 움직임 없이 바로 맞춤 · 학생이 내리고 올릴 때만 180ms */
+  var VOH = { el: null, io: null };
+  function voHdSet(h, on, now) {
+    if (!h || on === (h.className.indexOf(' vo-hk') >= 0)) return;
+    if (now) h.className += ' vo-hn';
+    h.className = on ? h.className + ' vo-hk' : h.className.replace(' vo-hk', '');
+    if (now) { void h.offsetWidth; h.className = h.className.replace(' vo-hn', ''); }
+  }
+  function voHd() {
+    var h = app.querySelector('.lth.vo-hd'), s = h ? h.previousElementSibling : null;
+    if (s && !/(^| )vo-hs( |$)/.test(s.className || '')) s = null;
+    if (h !== VOH.el) {
+      if (VOH.io) { try { VOH.io.disconnect(); } catch (e) { /* 없음 */ } VOH.io = null; }
+      VOH.el = h;
+      if (h && s && typeof window.IntersectionObserver === 'function') {
+        try {
+          VOH.io = new window.IntersectionObserver(function (es) {
+            var e = es[es.length - 1];
+            if (VOH.el === h) voHdSet(h, !e.isIntersecting, false);
+          }, { threshold: 0 });
+          VOH.io.observe(s);
+        } catch (e2) { VOH.io = null; }
+      }
+    }
+    if (h && s && VOH.io) voHdSet(h, s.getBoundingClientRect().bottom < 1, true);
+  }
+  /* 큰 이름이 위로 지나가면 작은 막대(목록만 · .wrap 밖) — 12-10 W2: 첫 화면은 붙는 머리라 막대를 그리지 않음(아래 cbarSync · cbarNow 는 막대가 없으면 머리만 맞춤) */
   function cbarHTML() { return '<div class="cbar" id="cbar">' + WM_SVG + nwbHTML() + avHTML(true) + '</div>'; }   /* JN2: «소식» 단추(공지가 꺼졌으면 '') */
   function cbarSync() {
+    voHd();
+    cbarScr();
+  }
+  function cbarScr() {
     var c = $('cbar'), t = c ? app.querySelector('.lth') : null, on;
     if (!c) return;
     on = !!t && t.getBoundingClientRect().bottom < 4;
@@ -5994,7 +6049,7 @@ window.__lecStart = function () {
     void c.offsetWidth;
     c.style.transition = '';
   }
-  window.addEventListener('scroll', cbarSync, { passive: true });
+  window.addEventListener('scroll', cbarScr, { passive: true });
   /* 이름 시트(설치 판과 같은 틀 · kind 'me'): 이름 · 홈 화면에 앱으로 추가 · 새 영상 알림 켜는 법(그 단추가 목록에 있을 때만) · 기록 안내 · 나가기 */
   /* 다크 먹빛(12-09 · §8-264): 이름 판 맨 위 «화면» = 밝게 · 어둡게 · 폰 따라(머리 스크립트 window.__hisDk)
      고르면 바로 바뀜 · 이 폰에 기억(lec-scheme · 배속 lec-rate 와 같은 «화면 취향» = 동의와 상관없이 기기에 · 나가기에도 남김 · 폰 따라 = 지움)
