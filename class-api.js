@@ -4169,7 +4169,27 @@
     });
   }
 
+  /* DH1-5 질문 수 미리 보기(검수 지적 1): lec_qna_peek → {ok:true, ats:[초…]}(지문마다 셀 장면 초만 · 읽음 표시 없음)
+     함수 없는 서버 = {ok:false, err:'old'}(이 쪽이 열려 있는 동안 다시 부르지 않음 · 담기와 따로 셈) */
+  var pgone = false;
+  function qnPeek(key, lecture) {
+    var p;
+    if (pgone) return Promise.resolve({ ok: false, err: 'old' });
+    if (typeof lecture !== 'string' || !UUID.test(lecture)) return Promise.resolve({ ok: false, err: 'input' });
+    try { p = Promise.resolve(Lec.rpc('lec_qna_peek', { p_key: key == null ? null : String(key), p_lecture: lecture })); } catch (e0) { p = Promise.reject(e0); }
+    return p.then(function (r) {
+      var out = [], i, v;
+      if (!(isObj(r) && r.ok === true)) return isObj(r) && r.ok === false && typeof r.err === 'string' && r.err ? { ok: false, err: r.err } : { ok: false, err: 'net' };
+      for (i = 0; isArr(r.ats) && i < r.ats.length; i += 1) { v = secs(r.ats[i]); if (v != null) out.push(v); }
+      return { ok: true, ats: out };
+    }, function (e) {
+      if (goneErr(e)) { pgone = true; return { ok: false, err: 'old' }; }
+      return { ok: false, err: 'net' };
+    });
+  }
+
   Lec.markMe = markMe;
   Lec.markSet = markSet;
-  Lec.markReset = function () { gone = false; };
+  Lec.qnPeek = qnPeek;
+  Lec.markReset = function () { gone = false; pgone = false; };
 })(window);

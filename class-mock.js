@@ -3274,6 +3274,7 @@
   var PN = /^\d+$/.test(pq('pushn') || '') ? +pq('pushn') : null;
   var PCLOCK = /^\d{1,2}:\d{2}$/.test(pq('pushclock') || '') ? pq('pushclock') : null;
   var PSENT = pq('pushsent') === '1';
+  var PNOSIB = pq('nosib') === '1';   /* 합친 판 검수 지적 2(12-14): SIB1 앞 서버 흉내 = lec_push_on · lec_push_save 가 cm 을 안 줌 · 저장은 한 폰 한 줄(같은 주소 = 열쇠만 바뀜) */
   var PTEST = pq('pushtest') ? pq('pushtest').split(',').map(trimWs).filter(function (x) { return x !== ''; }) : ['김하늘', '이바다'];
   var PKEY = 'B' + new Array(22).join('Mock') + 'Mo';   /* 공개 열쇠 흉내(87자 · 첫 바이트 04) */
   var PEP = /^https:\/\/(fcm\.googleapis\.com|android\.googleapis\.com|[a-z0-9-]+(\.[a-z0-9-]+)*\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+(\.[a-z0-9-]+)*\.notify\.windows\.com)\/\S+$/;
@@ -3411,6 +3412,7 @@
       if (isOpen(l, k.cls, k.sch) && pCls(l.class_ids).some(function (c) { return (k.cls || []).indexOf(c) >= 0; })) { show = true; break; }
     }
     if (OLD || NOJN) return { ok: true, on: true, show: show, key: PKEY, ep: ep, at: pHm(P.cfg.at) };
+    if (PNOSIB) return { ok: true, on: true, show: show || jnNews(), key: PKEY, ep: ep, at: pHm(P.cfg.at), news: jnNews() };
     /* JN1: news(알림 넓히기 끄개 · 기본 거짓) 가 참이면 영상 없는 반 학생에게도 show */
     return { ok: true, on: true, show: show || jnNews(), key: PKEY, ep: ep, at: pHm(P.cfg.at), news: jnNews(), cm: pCm(k.kh) };
   }
@@ -3424,6 +3426,11 @@
     if (!pOnFor(P, k)) return { ok: false, err: 'off' };
     if (str(a.p_ep).length > 1000 || !PEP.test(str(a.p_ep)) || str(a.p_ep).indexOf('#') >= 0 || !/^[A-Za-z0-9_-]{87}$/.test(str(a.p_p256dh)) || !/^[A-Za-z0-9_-]{22}$/.test(str(a.p_auth))) {
       return { ok: false, err: 'bad' };
+    }
+    if (PNOSIB) {   /* SIB1 앞 서버: 같은 주소 줄을 이 열쇠로 바꿈(한 폰 한 줄) · cm 없음 */
+      P.sub = P.sub.filter(function (s) { return s.ep !== a.p_ep && s.kh !== k.kh; });
+      P.sub.push({ kh: k.kh, sid: null, ep: a.p_ep });
+      return { ok: true };
     }
     /* SIB1(12-13): 저장 주소 = 폰 주소 + '#k' + kh 앞 16자(자녀마다 한 줄 · 같은 폰의 다른 자녀 줄은 그대로) · 이 자녀의 다른 줄은 지움 · 같은 폰 주소는 최근 6줄까지 */
     var ep = a.p_ep + '#k' + k.kh.slice(0, 16), base = a.p_ep, same;
@@ -3533,6 +3540,7 @@
     clock: function (c) { if (c !== undefined) PCLOCK = c; return PCLOCK; },
     none: function (on) { if (on !== undefined) PNONE = !!on; return PNONE; }
   };
+  w.LecMock.push.nosib = function (on) { if (on !== undefined) PNOSIB = !!on; return PNOSIB; };   /* 합친 판 검수 지적 2: SIB1 앞 서버 흉내 끄개 */
 
   /* ?pwa=1 홈 화면 앱 흉내(화면 코드는 진짜 API 처럼 씀 · 실제 알림 · 구독 · 일꾼 등록은 하지 않음)
      허락 상태 · 구독 주소 · 등록은 이 탭의 sessionStorage 에 남김(다시 열어도 실제 폰처럼 그대로 · &perm= 은 처음 한 번만) */
@@ -7650,6 +7658,30 @@
     }
     return { ok: true, at: hit, marks: mkOf(d, k.sid, l.id) };
   }
+  /* DH1-5 질문 수 미리 보기(검수 지적 1 · class-setup.sql lec_qna_peek 와 같은 규칙): 읽음 표시 없음 · lec_qna_list 가 보여 주는 처음 질문 가운데
+     선생님 글 아님 · 내용 질문 · 장면 초 있음 · 지운 것 아님 · «선생님만 보기»는 쓴 학생만 → {ok, ats:[초 차례]} · 손잡이 qnPeekN() = 부른 수 */
+  var QPN = 0;
+  function lec_qna_peek(d, a) {
+    var k, l, i, x, out = [];
+    mkGone('lec_qna_peek');
+    QPN += 1;
+    k = findKey(d, a.p_key);
+    if (!k) return { ok: false, err: 'key' };
+    l = findLecture(d, a.p_lecture);
+    if (!l || !isOpen(l, k.cls, k.sch)) return { ok: false, err: 'lecture' };
+    for (i = 0; i < d.qna.length; i += 1) {
+      x = d.qna[i];
+      if (x.lecture_id !== l.id || x.deleted || x.parent != null || x.teacher != null || x.at_s == null) continue;
+      if ((x.kind != null ? x.kind : 'content') === 'tech') continue;
+      if (x.private && !(x.sid != null && x.sid === k.sid)) continue;
+      out.push(x.at_s);
+    }
+    out.sort(function (p, q) { return p - q; });
+    return { ok: true, ats: out };
+  }
+  IMPL.lec_qna_peek = lec_qna_peek;
+  SIG.lec_qna_peek = { p_key: 'text', p_lecture: 'uuid' };
+  w.LecMock.qnPeekN = function () { return QPN; };
   IMPL.lec_mark_me = lec_mark_me;
   IMPL.lec_mark_set = lec_mark_set;
   SIG.lec_mark_me = { p_key: 'text' };

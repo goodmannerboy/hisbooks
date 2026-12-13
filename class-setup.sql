@@ -24533,6 +24533,7 @@ $$;
 --       나가기 전에 그 학생이 답을 다 읽었거나(stu_seen) 답 · 질문이 지워지면 기다리던 줄 = skip(트리거) · qa 를 끄면 기다리던 줄도 skip
 --       나가는 조건 = 알림 mode 가 off 아님 · news 켬(일지 대기열) · qa 켬 · 그 학생 폰이 알림을 켜 둠 · 시험(mode test)은 시험 이름 학생 폰에만
 --       끄기: update public.lec_push_cfg set qa = false where id = 1;   (기다리던 'qa|' 줄도 skip · 다른 알림은 그대로)
+--   나-2) 5번 질문 나온 장면 미리 보기: lec_qna_peek(p_key, p_lecture) = 장면 초만 · 읽기만(읽음 표시 없음)
 --   다) 권한 · 라) 스물다섯째 스스로 점검
 
 -- 가) 장면 담기
@@ -24745,11 +24746,39 @@ create or replace trigger lec_qna_qa_seen after update of stu_seen, deleted on p
 create or replace trigger lec_push_cfg_qa after update of qa on public.lec_push_cfg
   for each row execute function public.lec__qa_cfg();
 
--- 다) 권한(학생 함수 둘 = 열쇠로만 · 속 함수는 밖에서 못 부름)
+-- 나-2) 질문 나온 장면(5번) 미리 보기: 무대 목차 «질문 N» 에 쓸 장면 초만 · 읽기만(lec_qna_list 는 부르면 내 답을 읽음으로 바꿔 «답이 왔어요» 알림이 skip 됨)
+--   lec_qna_list 가 보여 주는 처음 질문과 같은 규칙(지운 것 · 지운 질문 아래 · «선생님만 보기»는 쓴 학생만) 가운데 선생님 글 아님 · 내용 질문 · 장면 초 있음
+--   답 {ok, ats:[초 차례]} · 이름 · 글 · 답 · 질문 id 안 줌 · 오류 key · lecture
+drop function if exists public.lec_qna_peek(text, uuid);
+create or replace function public.lec_qna_peek(p_key text, p_lecture uuid)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  k  public.lec_key;
+  l  public.lec_lecture;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  select * into l from public.lec_lecture x
+   where x.id = p_lecture and public.lec__open_s(x, k.cls, k.sch);
+  if not found then return jsonb_build_object('ok', false, 'err', 'lecture'); end if;
+  return jsonb_build_object('ok', true, 'ats', coalesce((
+    select jsonb_agg(x.at_s order by x.at_s, x.created_at)
+      from public.lec_qna x
+     where x.lecture_id = l.id and x.parent is null and not x.deleted
+       and x.teacher is null and x.at_s is not null and coalesce(x.kind, 'content') <> 'tech'
+       and (not x.private or x.sid = k.sid)
+  ), '[]'::jsonb));
+end
+$$;
+
+-- 다) 권한(학생 함수 셋 = 열쇠로만 · 속 함수는 밖에서 못 부름)
 revoke all on function public.lec_mark_me(text) from public;
 revoke all on function public.lec_mark_set(text, uuid, integer, boolean) from public;
+revoke all on function public.lec_qna_peek(text, uuid) from public;
 grant execute on function public.lec_mark_me(text) to anon, authenticated;
 grant execute on function public.lec_mark_set(text, uuid, integer, boolean) to anon, authenticated;
+grant execute on function public.lec_qna_peek(text, uuid) to anon, authenticated;
 revoke all on function public.lec__mark_mv(), public.lec__mark_gone(), public.lec__qa_sync(text), public.lec__qa_ans(),
                        public.lec__qa_seen(), public.lec__qa_cfg()
   from public, anon, authenticated;
@@ -24807,6 +24836,7 @@ begin
        or has_table_privilege('authenticated', 'public.lec_mark', 'insert')
        or not has_function_privilege('anon', 'public.lec_mark_me(text)', 'execute')
        or not has_function_privilege('anon', 'public.lec_mark_set(text, uuid, integer, boolean)', 'execute')
+       or not has_function_privilege('anon', 'public.lec_qna_peek(text, uuid)', 'execute')
        or has_function_privilege('anon', 'public.lec__qa_sync(text)', 'execute')
        or has_function_privilege('authenticated', 'public.lec__qa_sync(text)', 'execute')
        or has_function_privilege('authenticated', 'public.lec__qa_ans()', 'execute')
@@ -24924,6 +24954,16 @@ begin
            and m.due_at = public.lec_push_due(m.made_at, null, '01:00', '08:00')) <> 1 then
       raise exception '점검 실패(DH1 · 답 넣기)';
     end if;
+    -- 미리 받기(5번): 읽음 표시 없음(답 안 읽음 그대로 · 알림 줄 wait) · 덧붙인 글 · 선생님 답 = 안 셈 · 다른 학생도 같은 수 · 열쇠 · 안 보이는 강의
+    r := public.lec_qna_peek(v_ka, v_l1);
+    r2 := public.lec_qna_peek(v_kb, v_l1);
+    if public.lec_qna_peek('selftest-dh1-nokey-' || v_sfx, v_l1) ->> 'err' is distinct from 'key'
+       or public.lec_qna_peek(v_ka, v_l3) ->> 'err' is distinct from 'lecture'
+       or (r -> 'ats') is distinct from '[130]'::jsonb or (r2 -> 'ats') is distinct from '[130]'::jsonb
+       or (select a.stu_seen from public.lec_qna a where a.id = v_a1)
+       or (select m.status from public.lec_msg_queue m where m.ref = 'qa|' || v_a1::text) is distinct from 'wait' then
+      raise exception '점검 실패(DH1 · 미리 받기): % %', r, r2;
+    end if;
     -- 묶음: 같은 강의 둘째 답 = 새 줄 없음 · 둘째 줄 그대로 / 다른 강의 답 = 새 줄 없음 · 둘째 줄 비움
     insert into public.lec_qna (lecture_id, parent, teacher, body) values (v_l1, v_q1, 'Joey', '점검 답 둘');
     if (select count(*) from public.lec_msg_queue m where m.ref like 'qa|%' and m.rid = v_ra) <> 1
@@ -24935,6 +24975,11 @@ begin
     if (select count(*) from public.lec_msg_queue m where m.ref like 'qa|%' and m.rid = v_ra) <> 1
        or (select m.b from public.lec_msg_queue m where m.ref = 'qa|' || v_a1::text) is distinct from '' then
       raise exception '점검 실패(DH1 · 묶음 · 다른 강의)';
+    end if;
+    -- 미리 받기: «선생님만 보기» 질문은 쓴 학생에게만 셈(다른 학생에게는 있는 줄도 안 보임)
+    if (public.lec_qna_peek(v_ka, v_l2) -> 'ats') is distinct from '[10]'::jsonb
+       or (public.lec_qna_peek(v_kb, v_l2) -> 'ats') is distinct from '[]'::jsonb then
+      raise exception '점검 실패(DH1 · 미리 받기 · 선생님만 보기)';
     end if;
 
     -- 6) 나감: 일지 길(lec__msg_take 'j') = 그 학생 폰에만 · sent

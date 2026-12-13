@@ -3217,8 +3217,7 @@ window.__lecStart = function () {
         if (r && r.err === 'bad') S.alBad = k;
         if (!(r && r.ok)) return false;
         if (S.al && k === S.key) S.al.ep = String(sub.endpoint || '');
-        if (r.cm) kidsMark(k, r.cm);   /* SIB1: 이 자녀 알림 표식 */
-        kidsPush(sub);   /* SIB1: 같은 구독을 이 폰의 다른 자녀에게도 */
+        if (r.cm) { kidsMark(k, r.cm); kidsPush(sub); }   /* SIB1: 이 자녀 알림 표식 · 같은 구독을 이 폰의 다른 자녀에게도 — SIB1 서버(cm 을 줌)일 때만(옛 서버는 한 폰 한 줄이라 퍼뜨리면 구독이 지금 안 보는 자녀로 옮겨 감 · 검수 지적 2) */
         if (loud) alToast(alTx('o'));   /* JN1: news 면 «…일지…» 글 */
         return true;
       });
@@ -3271,7 +3270,7 @@ window.__lecStart = function () {
       }).then(function (sub) {
         if (k !== S.key || !S.al) return;
         if (!sub || String(sub.endpoint || '') !== String(S.al.ep || '')) alSub(k, false);
-        else kidsPush(sub);   /* SIB1: 지금 자녀는 저장돼 있음 = 다른 자녀만(이 실행에서 한 번) */
+        else if (S.al.cm) kidsPush(sub);   /* SIB1: 지금 자녀는 저장돼 있음 = 다른 자녀만(이 실행에서 한 번 · SIB1 서버가 cm 을 줄 때만 · 검수 지적 2) */
       }).then(null, function () { /* 없음 */ });
     } else if (p === 'denied' && S.al.ep) {
       S.al.ep = null;
@@ -3728,7 +3727,13 @@ window.__lecStart = function () {
     for (i = 0; i < a.length; i += 1) {
       o = a[i];
       if (o.k === k || (nn && o.n.replace(/\s+/g, '') === nn)) {
-        if (o.k !== k) { delete KPS[o.k]; L.logout(o.k).then(null, function () { /* 없음 */ }); }
+        if (o.k !== k) {   /* 앞 열쇠: 구독 줄을 먼저 지우고 나감(개인 링크 열쇠는 나가도 줄이 남음 · 검수 지적 3) */
+          delete KPS[o.k];
+          (function (ok) {
+            function bye() { L.logout(ok).then(null, function () { /* 없음 */ }); }
+            L.pushOff(ok).then(bye, bye);
+          })(o.k);
+        }
         if (!hit) { hit = { k: k, n: n, m: '', j: '' }; out.push(hit); }
       } else out.push(o);
     }
@@ -10878,9 +10883,16 @@ window.__lecStart = function () {
   /* DH1-5(12-13 · 원장님 고르심 5번) 질문 나온 장면: 지문마다 질문 수(받아 둔 질문 목록 = 학생이 이미 받는 자료만 · 숫자만 · 이름 · 글은 안 씀) ·
      처음 질문 · 내용 질문 · 시각 있는 것만(영상·진도 문제 · 덧붙인 글 · 선생님 답은 안 셈) · 목록 전이면 null */
   function dhQn(ch) {
-    var out = [], a = S.q && S.q.items, i, j;
-    if (!a) return null;
+    var out = [], a = S.q && S.q.items, pk = S.q && S.q.peek, i, j;
+    if (!a && !(pk && T && pk.lid === T.lec.id)) return null;
     for (i = 0; i < ch.length; i += 1) out.push(0);
+    if (!a) {   /* 미리 받은 수만(lec_qna_peek · 질문 장면 초) */
+      for (i = 0; i < pk.ats.length; i += 1) {
+        j = L.chapterAt(ch, +pk.ats[i]);
+        if (j >= 0 && j < out.length) out[j] += 1;
+      }
+      return out;
+    }
     for (i = 0; i < a.length; i += 1) {
       if (!a[i] || a[i].parent != null || a[i].teacher || a[i].kind === 'tech' || a[i].at_s == null) continue;
       j = L.chapterAt(ch, +a[i].at_s);
@@ -10888,18 +10900,16 @@ window.__lecStart = function () {
     }
     return out;
   }
-  /* DH1-5 무대를 열 때 질문 목록을 한 번 미리 받음(영상 있는 반 · 새 답변 없음 · 질문 탭이 아닐 때만 · 실패 = 조용히 · 화면은 그대로) ·
-     받는 사이 처음 읽는 답이 왔으면 «새 답변 N» 꼬리표를 그대로 살림(질문 탭을 열면 지금처럼 위 칸에) */
+  /* DH1-5 무대를 열 때 지문마다 질문 수만 한 번 미리 받음(영상 있는 반 · 새 답변 없음 · 질문 탭이 아닐 때만 · 실패 = 조용히 · 화면은 그대로) ·
+     읽기 전용 lec_qna_peek(장면 초만 · 이름 · 글 · 답 없음 · 읽음 표시 안 함 — 질문 목록 lec_qna_list 는 부르는 순간 답을 읽음으로 바꿔
+     «답이 왔어요» 알림이 skip 되고 «새 답변» 꼬리표가 사라지던 것 · 검수 지적 1) · 질문 탭을 열면 지금처럼 목록을 받고 읽음 · 새 답변 0 */
   function dhQnPre(lid) {
     var k = S.key;
-    L.qna(k, lid).then(function (r) {
-      var un = 0, i;
+    if (typeof L.qnPeek !== 'function') return;
+    L.qnPeek(k, lid).then(function (r) {
       if (k !== S.key || !T || T.lec.id !== lid || !S.q || S.q.items || !r || !r.ok) return;
-      S.q.items = r.items || [];
-      for (i = 0; i < S.q.items.length; i += 1) { if (S.q.items[i] && S.q.items[i].unread && S.q.items[i].mine) un += 1; }
-      if (un > 0) T.lec.ans_new = un;
-      drawTabs();
-      if (S.tab === 'qna') drawQList(); else drawToc();
+      S.q.peek = { lid: lid, ats: r.ats || [] };
+      if (S.tab !== 'qna') drawToc();
     }, function () { /* 조용히 */ });
   }
   /* cdl-5 진도 답의 본 횟수(새 서버) → S.vw · 무대(이 화면 기록으로 올랐으면 끝 장면 글 · 이번 바퀴 끝) */
