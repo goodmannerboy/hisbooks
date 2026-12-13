@@ -3405,27 +3405,33 @@
     if (!k) return { ok: false, err: 'key' };
     P = pEnsure(d);
     if (!pOnFor(P, k)) return { ok: true, on: false, show: false };
-    for (i = P.sub.length - 1; i >= 0; i -= 1) { if (P.sub[i].kh === k.kh) { ep = P.sub[i].ep; break; } }
+    for (i = P.sub.length - 1; i >= 0; i -= 1) { if (P.sub[i].kh === k.kh) { ep = P.sub[i].ep.split('#')[0]; break; } }   /* SIB1: 저장 주소의 '#k…' 꼬리표는 떼고 줌 */
     for (i = 0; i < d.lecture.length; i += 1) {
       l = d.lecture[i];
       if (isOpen(l, k.cls, k.sch) && pCls(l.class_ids).some(function (c) { return (k.cls || []).indexOf(c) >= 0; })) { show = true; break; }
     }
     if (OLD || NOJN) return { ok: true, on: true, show: show, key: PKEY, ep: ep, at: pHm(P.cfg.at) };
     /* JN1: news(알림 넓히기 끄개 · 기본 거짓) 가 참이면 영상 없는 반 학생에게도 show */
-    return { ok: true, on: true, show: show || jnNews(), key: PKEY, ep: ep, at: pHm(P.cfg.at), news: jnNews() };
+    return { ok: true, on: true, show: show || jnNews(), key: PKEY, ep: ep, at: pHm(P.cfg.at), news: jnNews(), cm: pCm(k.kh) };
   }
+  /* SIB1(12-13 · class-setup.sql lec__push_cm): 자녀 표식 = '00000000-0009-' + kh 앞 20자를 UUID 꼴로 */
+  function pCm(h) { h = String(h || ''); return '00000000-0009-' + h.slice(0, 4) + '-' + h.slice(4, 8) + '-' + h.slice(8, 20); }
   function lec_push_save(d, a) {
     pGone();
     var k = findKey(d, a.p_key), P;
     if (!k) return { ok: false, err: 'key' };
     P = pEnsure(d);
     if (!pOnFor(P, k)) return { ok: false, err: 'off' };
-    if (str(a.p_ep).length > 1000 || !PEP.test(str(a.p_ep)) || !/^[A-Za-z0-9_-]{87}$/.test(str(a.p_p256dh)) || !/^[A-Za-z0-9_-]{22}$/.test(str(a.p_auth))) {
+    if (str(a.p_ep).length > 1000 || !PEP.test(str(a.p_ep)) || str(a.p_ep).indexOf('#') >= 0 || !/^[A-Za-z0-9_-]{87}$/.test(str(a.p_p256dh)) || !/^[A-Za-z0-9_-]{22}$/.test(str(a.p_auth))) {
       return { ok: false, err: 'bad' };
     }
-    P.sub = P.sub.filter(function (s) { return s.ep !== a.p_ep && s.kh !== k.kh; });
-    P.sub.push({ kh: k.kh, sid: null, ep: a.p_ep });
-    return { ok: true };
+    /* SIB1(12-13): 저장 주소 = 폰 주소 + '#k' + kh 앞 16자(자녀마다 한 줄 · 같은 폰의 다른 자녀 줄은 그대로) · 이 자녀의 다른 줄은 지움 · 같은 폰 주소는 최근 6줄까지 */
+    var ep = a.p_ep + '#k' + k.kh.slice(0, 16), base = a.p_ep, same;
+    P.sub = P.sub.filter(function (s) { return s.ep !== ep && s.kh !== k.kh; });
+    P.sub.push({ kh: k.kh, sid: null, ep: ep });
+    same = P.sub.filter(function (s) { return s.ep.split('#')[0] === base; });
+    if (same.length > 6) { same = same.slice(0, same.length - 6); P.sub = P.sub.filter(function (s) { return same.indexOf(s) < 0; }); }
+    return { ok: true, cm: pCm(k.kh) };
   }
   function lec_push_off(d, a) {
     pGone();

@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 23/23 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 24/24 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -45,6 +45,8 @@
 --        cron his-voice-sweep 이 하루 한 번 그만둔 학생 대화를 30일 뒤 지움
 --   (VC2) lec_push_cfg.vo = 히즈톡 답장 알림 끄개(처음은 켬) · 대기열 kind 'v'(학원 줄마다 · 안 나간 줄이 있으면 묶어 한 번 ·
 --        그 대화를 쓴 기기 한 대의 폰에만 · 제목 «히즈톡에 답장이 왔어요» 한 줄 · 새벽엔 8시에)
+--   (SIB1) lec_push_sub.endpoint = 폰 주소 + '#k' + 열쇠 해시 앞 16자(형제·자매가 한 폰에서 자녀를 바꿔 볼 때 자녀마다 한 줄 ·
+--        보낼 때는 '#' 앞만 · 같은 폰에 같은 알림은 한 번 · 자녀 둘 이상인 폰은 알림 ids 끝에 자녀 표식 · 새 표 · 칸 없음)
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -24166,10 +24168,357 @@ begin
 end
 $$;
 
+-- ---------------------------------------------------------------- SIB1 (12-13) 형제·자매 한 폰 · 스물넷째 스스로 점검
+-- 원장님 12-13 «이거부터» · 아이 둘 학부모가 한 폰에서 자녀를 바꿔 볼 때 그 폰에 들어온 자녀 모두의 알림이 오게(§8-274)
+--   지금 길: lec_push_sub.endpoint 가 unique 라 같은 폰에서 다른 자녀로 저장하면 구독이 그 자녀로 옮겨짐(앞 자녀 알림이 끊김)
+--   바꾼 길: 저장하는 주소 = 폰 주소 + '#k' + 열쇠 해시 앞 16자(자녀마다 한 줄 · unique · on conflict 그대로) · 보낼 때는 '#' 앞만
+--   가) 새 함수 둘: lec__push_cm(kh) = 자녀 표식(알림 ids 끝에 붙는 '00000000-0009-' UUID 꼴 · 학생 앱이 그 자녀로 바꿔 엶) ·
+--       lec__push_kid(items) = 보낼 목록 다듬기(같은 폰 + 같은 ids · 제목 · 본문은 한 번만 · 주소는 '#' 앞 ·
+--       그 폰에 자녀 줄이 둘 이상이고 한 자녀 것일 때만 ids 를 9개로 줄이고 표식을 끝에 붙임 · 자녀 하나인 폰은 그대로)
+--   나) 다시 적는 넷(바탕 글 그대로 + «-- SIB1» 줄만): lec_push_save(꼬리표 · '#' 든 주소 막음 · 한 폰 6줄까지 · 답에 cm) ·
+--       lec_push_on(ep = '#' 앞 · 답에 cm) · lec__push_claim(답 items 에 lec__push_kid) · lec__push_done(404 · 410 = 그 폰 줄 모두 지움 ·
+--       2xx = 그 폰 줄 모두 last_ok_at)
+--   다) 권한 · 라) 스물넷째 스스로 점검
+--   lec_push_off · lec_logout 은 그대로(그 열쇠 한 줄만 지움 = 그 자녀만 빠짐 · 다른 자녀 줄은 남음)
+--   옛 학생 앱(꼬리표 모름)도 그대로 씀: ep 를 '#' 앞으로 돌려주어 다시 구독하지 않음 · 자녀 하나인 폰은 ids 가 바뀌지 않음
+
+-- 가) 자녀 표식 · 보낼 목록 다듬기
+create or replace function public.lec__push_cm(p_kh text)
+returns text
+language sql immutable set search_path = public as $$
+  select '00000000-0009-' || substr(p_kh, 1, 4) || '-' || substr(p_kh, 5, 4) || '-' || substr(p_kh, 9, 12)
+$$;
+
+create or replace function public.lec__push_kid(p_items jsonb)
+returns jsonb
+language sql stable security definer set search_path = public as $$
+  with it as (
+    select e.o, e.n, split_part(coalesce(e.o ->> 'endpoint', ''), '#', 1) as ep
+      from jsonb_array_elements(case when jsonb_typeof(p_items) = 'array' then p_items else '[]'::jsonb end) with ordinality as e(o, n)
+  ), g as (
+    select it.ep, it.o -> 'ids' as ids, coalesce(it.o ->> 't', '') as t, coalesce(it.o ->> 'b', '') as b,
+           min(it.n) as n, count(distinct it.o ->> 'sub') as nsub
+      from it
+     group by it.ep, it.o -> 'ids', coalesce(it.o ->> 't', ''), coalesce(it.o ->> 'b', '')
+  )
+  select coalesce(jsonb_agg(
+           (i.o - 'endpoint' - 'ids')
+           || jsonb_build_object('endpoint', g.ep, 'ids',
+                case when g.nsub = 1 and jsonb_typeof(g.ids) = 'array' and s.kh is not null
+                          and (select count(*) from public.lec_push_sub x where split_part(x.endpoint, '#', 1) = g.ep) > 1
+                     then (select coalesce(jsonb_agg(y.v order by y.k), '[]'::jsonb)
+                             from jsonb_array_elements(g.ids) with ordinality as y(v, k) where y.k <= 9)
+                          || jsonb_build_array(public.lec__push_cm(s.kh))
+                     else g.ids end)
+           order by g.n), '[]'::jsonb)
+    from g
+    join it i on i.n = g.n
+    left join public.lec_push_sub s on s.id::text = i.o ->> 'sub'
+$$;
+
+-- 나) 다시 적는 넷
+-- 학생: 이 폰의 푸시 주소 저장(자녀마다 한 줄 · 저장 주소 = 폰 주소 + '#k' + 열쇠 해시 앞 16자 · 한 폰 6줄까지 · 답에 자녀 표식 cm)
+create or replace function public.lec_push_save(p_key text, p_ep text, p_p256dh text, p_auth text)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k   public.lec_key;
+  cf  public.lec_push_cfg;
+  v_ep text;   -- SIB1
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  select * into cf from public.lec_push_cfg where id = 1;
+  if not found
+     or not (cf.mode = 'on' or (cf.mode = 'test' and public.lec__norm(k.sname) = any (public.lec__push_names(cf.test_names)))) then
+    return jsonb_build_object('ok', false, 'err', 'off');
+  end if;
+  if coalesce(char_length(p_ep), 0) > 1000
+     or coalesce(p_ep, '') !~ '^https://(fcm\.googleapis\.com|android\.googleapis\.com|[a-z0-9-]+(\.[a-z0-9-]+)*\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+(\.[a-z0-9-]+)*\.notify\.windows\.com)/[^[:space:]]+$'
+     or strpos(coalesce(p_ep, ''), '#') > 0   -- SIB1
+     or coalesce(p_p256dh, '') !~ '^[A-Za-z0-9_-]{87}$'
+     or coalesce(p_auth, '') !~ '^[A-Za-z0-9_-]{22}$' then
+    return jsonb_build_object('ok', false, 'err', 'bad');
+  end if;
+  v_ep := p_ep || '#k' || left(k.kh, 16);   -- SIB1
+  insert into public.lec_push_sub (kh, endpoint, p256dh, auth)
+  values (k.kh, v_ep, p_p256dh, p_auth)   -- SIB1
+  on conflict (endpoint) do update set kh = excluded.kh, p256dh = excluded.p256dh, auth = excluded.auth, created_at = now();
+  delete from public.lec_push_sub where kh = k.kh and endpoint <> v_ep;   -- SIB1
+  delete from public.lec_push_sub where id in (select x.id from public.lec_push_sub x   -- SIB1
+                                              where split_part(x.endpoint, '#', 1) = p_ep   -- SIB1
+                                              order by x.created_at desc, x.id desc offset 6);   -- SIB1
+  return jsonb_build_object('ok', true, 'cm', public.lec__push_cm(k.kh));   -- SIB1
+end
+$$;
+
+-- 학생 알림 카드: ep = '#' 앞(폰 주소 그대로) · 답에 자녀 표식 cm
+create or replace function public.lec_push_on(p_key text)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  k     public.lec_key;
+  cf    public.lec_push_cfg;
+  v_ep  text;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  select * into cf from public.lec_push_cfg where id = 1;
+  if not found
+     or not (cf.mode = 'on' or (cf.mode = 'test' and public.lec__norm(k.sname) = any (public.lec__push_names(cf.test_names)))) then
+    return jsonb_build_object('ok', true, 'on', false, 'show', false, 'news', false);   -- JN1
+  end if;
+  select s.endpoint into v_ep from public.lec_push_sub s where s.kh = k.kh order by s.id desc limit 1;
+  v_ep := split_part(v_ep, '#', 1);   -- SIB1
+  return jsonb_build_object(
+    'ok', true, 'on', true,
+    'show', cf.vapid_pub is not null
+            and exists (select 1 from public.lec_lecture l where public.lec__open_s(l, k.cls, k.sch) and l.class_ids && k.cls)   -- JN1
+            or (coalesce(cf.news, false) and cf.vapid_pub is not null),   -- JN1
+    'news', coalesce(cf.news, false),   -- JN1
+    'key', cf.vapid_pub, 'ep', v_ep, 'at', public.lec__push_hm(cf.morning_at),   -- SIB1
+    'cm', public.lec__push_cm(k.kh));   -- SIB1
+end
+$$;
+
+-- 함수 lec-push 가 부름: 앞 글 그대로 + 답 items 를 lec__push_kid 로 다듬음(같은 폰에 같은 알림은 한 번 · 주소는 '#' 앞)
+create or replace function public.lec__push_claim()
+returns jsonb
+language sql volatile security definer set search_path = public as $$
+  select case when jsonb_typeof(c.r -> 'items') = 'array'   -- SIB1
+              then c.r || jsonb_build_object('items', public.lec__push_kid(c.r -> 'items'))   -- SIB1
+              else c.r end   -- SIB1
+    from (   -- SIB1
+  select case when (v.r ->> 'ok') = 'true' and coalesce(v.r ->> 'mode', 'off') <> 'off'   -- JN1
+              then v.r || (select jsonb_build_object('items', (v.r -> 'items') || coalesce(m.x -> 'items', '[]'::jsonb),   -- JN1
+                                                     'rows', coalesce((v.r ->> 'rows')::int, 0) + coalesce((m.x ->> 'rows')::int, 0))   -- JN1
+                             from (select public.lec__msg_take(null, now()) as x) m)   -- JN1
+              else v.r end   -- JN1
+    from (   -- JN1
+  select public.lec__push_take(coalesce((select a.data from public.app_state a where a.id = 'main'), '{}'::jsonb), now())
+           as r) v   -- JN1
+         ) c(r)   -- SIB1
+$$;
+
+-- 보낸 결과: 앞 글 그대로 + 404 · 410 이면 그 폰(같은 '#' 앞 주소)의 자녀 줄 모두 지움 · 2xx 면 모두 last_ok_at
+create or replace function public.lec__push_done(p_res jsonb, p_jwt jsonb default null)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  x       record;
+  v_ok    integer := 0;
+  v_gone  integer := 0;
+  v_ep    text;   -- SIB1
+begin
+  for x in
+    select g.sub, g.code, g.ids
+      from jsonb_to_recordset(case when jsonb_typeof(p_res) = 'array' then p_res else '[]'::jsonb end)
+           as g(sub bigint, code integer, ids jsonb)
+  loop
+    update public.lec_push_log set code = x.code
+     where sub_id = x.sub
+       and lecture_id in (select e::uuid
+                            from jsonb_array_elements_text(case when jsonb_typeof(x.ids) = 'array' then x.ids else '[]'::jsonb end) as t(e)
+                           where e ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
+    if x.sub is not null then   -- JN1
+      insert into public.lec_msg_log (mid, sub_id, code)   -- JN1
+      select m.id, x.sub, coalesce(x.code, 0)   -- JN1
+        from jsonb_array_elements_text(case when jsonb_typeof(x.ids) = 'array' then x.ids else '[]'::jsonb end) as t(e)   -- JN1
+        join public.lec_msg_queue m on m.id::text = lower(t.e)   -- JN1
+       where left(t.e, 9) = '00000000-'   -- JN1
+      on conflict (mid, sub_id) do nothing;   -- JN1
+    end if;   -- JN1
+    v_ep := split_part((select o.endpoint from public.lec_push_sub o where o.id = x.sub), '#', 1);   -- SIB1
+    if x.code in (404, 410) then
+      delete from public.lec_push_sub where id = x.sub;
+      delete from public.lec_push_sub where split_part(endpoint, '#', 1) = v_ep;   -- SIB1
+      v_gone := v_gone + 1;
+    elsif x.code between 200 and 299 then
+      update public.lec_push_sub set last_ok_at = now() where id = x.sub;
+      update public.lec_push_sub set last_ok_at = now() where split_part(endpoint, '#', 1) = v_ep and id <> x.sub;   -- SIB1
+      v_ok := v_ok + 1;
+    end if;
+  end loop;
+  if p_jwt is not null and jsonb_typeof(p_jwt) = 'object' then
+    update public.lec_push_cfg set jwt = p_jwt where id = 1;
+  end if;
+  return jsonb_build_object('ok', true, 'sent', v_ok, 'gone', v_gone);
+end
+$$;
+
+-- 다) 권한
+revoke all on function public.lec__push_cm(text), public.lec__push_kid(jsonb) from public, anon, authenticated;
+revoke all on function public.lec__push_claim(), public.lec__push_done(jsonb, jsonb) from public, anon, authenticated;
+revoke all on function public.lec_push_on(text), public.lec_push_save(text, text, text, text) from public;
+grant execute on function public.lec_push_on(text), public.lec_push_save(text, text, text, text) to anon, authenticated;
+
+-- 라) 스물넷째 스스로 점검(점검 줄 = selftest-sib1 열쇠 · 점검 폰 주소 · 끝에 통째로 되돌림)
+do $$
+declare
+  r      jsonb;
+  v_sfx  text := replace(gen_random_uuid()::text, '-', '');
+  v_ep   text;
+  v_ep2  text;
+  v_p    text := repeat('B', 87);
+  v_au   text := repeat('A', 22);
+  v_ka   text;
+  v_kb   text;
+  v_kc   text;
+  v_sa   bigint;
+  v_sb   bigint;
+  v_sc   bigint;
+  v_l1   text := gen_random_uuid()::text;
+  v_l2   text := gen_random_uuid()::text;
+  v_ten  jsonb;
+  v_real text;
+  i      integer;
+begin
+  begin
+    v_ep  := 'https://fcm.googleapis.com/fcm/send/selftest-sib1-' || v_sfx;
+    v_ep2 := 'https://fcm.googleapis.com/fcm/send/selftest-sib1b-' || v_sfx;
+    v_ka := 'selftest-sib1-ka-' || v_sfx;
+    v_kb := 'selftest-sib1-kb-' || v_sfx;
+    v_kc := 'selftest-sib1-kc-' || v_sfx;
+    select count(*)::text || ':' || md5(coalesce(string_agg(s.id::text || s.kh || s.endpoint || coalesce(s.last_ok_at::text, ''), ',' order by s.id), ''))
+      into v_real from public.lec_push_sub s where s.endpoint not like '%selftest-sib1%';
+
+    -- 1) 꼴 · 권한: 속 함수는 밖에서 못 부름 · 학생 함수는 부름 · 표식 = UUID 꼴 · 앞머리 0009
+    if has_function_privilege('anon', 'public.lec__push_kid(jsonb)', 'execute')
+       or has_function_privilege('authenticated', 'public.lec__push_kid(jsonb)', 'execute')
+       or has_function_privilege('anon', 'public.lec__push_cm(text)', 'execute')
+       or has_function_privilege('anon', 'public.lec__push_claim()', 'execute')
+       or has_function_privilege('anon', 'public.lec__push_done(jsonb, jsonb)', 'execute')
+       or not has_function_privilege('anon', 'public.lec_push_save(text, text, text, text)', 'execute')
+       or not has_function_privilege('anon', 'public.lec_push_on(text)', 'execute')
+       or public.lec__push_cm(public.lec__kh(v_ka)) !~ '^00000000-0009-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+       or public.lec__push_cm(public.lec__kh(v_ka)) = public.lec__push_cm(public.lec__kh(v_kb)) then
+      raise exception '점검 실패(SIB1 · 꼴 · 권한)';
+    end if;
+
+    -- 점검 열쇠 셋(자녀 A · B = 한 폰 · C = 다른 폰) · 알림 켬
+    insert into public.lec_key (kh, sid, rid, sname, cls, dev) values
+      (public.lec__kh(v_ka), 'selftest-sib1-a|김자민', 'selftest-sib1-a', '김자민', array['c-selftest-sib1'], 'iPhone'),
+      (public.lec__kh(v_kb), 'selftest-sib1-b|김서준', 'selftest-sib1-b', '김서준', array['c-selftest-sib1'], 'iPhone'),
+      (public.lec__kh(v_kc), 'selftest-sib1-c|이안', 'selftest-sib1-c', '이안', array['c-selftest-sib1'], 'Galaxy');
+    update public.lec_push_cfg set mode = 'on' where id = 1;
+
+    -- 2) 한 폰에 자녀 둘: 줄 둘 · 꼬리표 · 답에 cm
+    r := public.lec_push_save(v_ka, v_ep, v_p, v_au);
+    if not coalesce((r ->> 'ok')::boolean, false) or (r ->> 'cm') is distinct from public.lec__push_cm(public.lec__kh(v_ka)) then
+      raise exception '점검 실패(SIB1 · 저장 답): %', r;
+    end if;
+    r := public.lec_push_save(v_kb, v_ep, v_p, v_au);
+    if (select count(*) from public.lec_push_sub where split_part(endpoint, '#', 1) = v_ep) <> 2
+       or (select endpoint from public.lec_push_sub where kh = public.lec__kh(v_ka)) is distinct from v_ep || '#k' || left(public.lec__kh(v_ka), 16)
+       or (select endpoint from public.lec_push_sub where kh = public.lec__kh(v_kb)) is distinct from v_ep || '#k' || left(public.lec__kh(v_kb), 16) then
+      raise exception '점검 실패(SIB1 · 자녀 둘 한 폰)';
+    end if;
+    r := public.lec_push_save(v_ka, v_ep, v_p, v_au);
+    if (select count(*) from public.lec_push_sub where split_part(endpoint, '#', 1) = v_ep) <> 2 then
+      raise exception '점검 실패(SIB1 · 다시 저장해도 두 줄)';
+    end if;
+    r := public.lec_push_save(v_kc, v_ep2, v_p, v_au);
+    select id into v_sa from public.lec_push_sub where kh = public.lec__kh(v_ka);
+    select id into v_sb from public.lec_push_sub where kh = public.lec__kh(v_kb);
+    select id into v_sc from public.lec_push_sub where kh = public.lec__kh(v_kc);
+
+    -- 3) '#' 든 주소는 받지 않음 · 카드 ep = '#' 앞 · cm
+    r := public.lec_push_save(v_ka, v_ep || '#kzz', v_p, v_au);
+    if (r ->> 'err') is distinct from 'bad' then raise exception '점검 실패(SIB1 · 샵 주소): %', r; end if;
+    r := public.lec_push_on(v_ka);
+    if coalesce((r ->> 'on')::boolean, false) and ((r ->> 'ep') is distinct from v_ep or (r ->> 'cm') is distinct from public.lec__push_cm(public.lec__kh(v_ka))) then
+      raise exception '점검 실패(SIB1 · 카드 ep · cm): %', r;
+    end if;
+
+    -- 4) 다듬기: 같은 폰 같은 알림 = 한 번(표식 없음) · 자녀마다 다른 알림 = 표식 · 자녀 하나 폰 = 그대로 · 주소 = '#' 앞 · 차례 그대로
+    r := public.lec__push_kid(jsonb_build_array(
+           jsonb_build_object('sub', v_sa, 'endpoint', v_ep || '#k' || left(public.lec__kh(v_ka), 16), 'p256dh', v_p, 'auth', v_au, 'ids', jsonb_build_array(v_l1), 't', '공지', 'b', ''),
+           jsonb_build_object('sub', v_sc, 'endpoint', v_ep2 || '#k' || left(public.lec__kh(v_kc), 16), 'p256dh', v_p, 'auth', v_au, 'ids', jsonb_build_array(v_l1), 't', '공지', 'b', ''),
+           jsonb_build_object('sub', v_sb, 'endpoint', v_ep || '#k' || left(public.lec__kh(v_kb), 16), 'p256dh', v_p, 'auth', v_au, 'ids', jsonb_build_array(v_l1), 't', '공지', 'b', ''),
+           jsonb_build_object('sub', v_sa, 'endpoint', v_ep || '#k' || left(public.lec__kh(v_ka), 16), 'p256dh', v_p, 'auth', v_au, 'ids', jsonb_build_array(v_l2), 't', '일지 A', 'b', ''),
+           jsonb_build_object('sub', v_sb, 'endpoint', v_ep || '#k' || left(public.lec__kh(v_kb), 16), 'p256dh', v_p, 'auth', v_au, 'ids', jsonb_build_array(v_l2), 't', '일지 B', 'b', '')));
+    if jsonb_array_length(r) <> 4
+       or (r -> 0 ->> 'endpoint') is distinct from v_ep or (r -> 0 -> 'ids') is distinct from jsonb_build_array(v_l1) or (r -> 0 ->> 'sub')::bigint <> v_sa
+       or (r -> 1 ->> 'endpoint') is distinct from v_ep2 or (r -> 1 -> 'ids') is distinct from jsonb_build_array(v_l1)
+       or (r -> 2 ->> 't') is distinct from '일지 A' or (r -> 2 -> 'ids') is distinct from jsonb_build_array(v_l2, public.lec__push_cm(public.lec__kh(v_ka)))
+       or (r -> 3 ->> 't') is distinct from '일지 B' or (r -> 3 -> 'ids') is distinct from jsonb_build_array(v_l2, public.lec__push_cm(public.lec__kh(v_kb)))
+       or (r -> 3 ->> 'p256dh') is distinct from v_p then
+      raise exception '점검 실패(SIB1 · 다듬기): %', left(r::text, 900);
+    end if;
+    select jsonb_agg(gen_random_uuid()::text) into v_ten from generate_series(1, 10);
+    r := public.lec__push_kid(jsonb_build_array(
+           jsonb_build_object('sub', v_sa, 'endpoint', v_ep || '#k' || left(public.lec__kh(v_ka), 16), 'ids', v_ten, 't', '영상', 'b', ''),
+           jsonb_build_object('sub', v_sc, 'endpoint', v_ep2 || '#k' || left(public.lec__kh(v_kc), 16), 'ids', v_ten, 't', '영상', 'b', '')));
+    if jsonb_array_length(r -> 0 -> 'ids') <> 10 or (r -> 0 -> 'ids' ->> 9) is distinct from public.lec__push_cm(public.lec__kh(v_ka))
+       or (r -> 0 -> 'ids' ->> 8) is distinct from (v_ten ->> 8)
+       or (r -> 1 -> 'ids') is distinct from v_ten then
+      raise exception '점검 실패(SIB1 · 열 개 · 자녀 하나 폰): %', left(r::text, 900);
+    end if;
+    if public.lec__push_kid('[]'::jsonb) <> '[]'::jsonb or public.lec__push_kid(null) <> '[]'::jsonb then
+      raise exception '점검 실패(SIB1 · 빈 목록)';
+    end if;
+
+    -- 5) 한 자녀 빼기(나가기 = lec_push_off): 그 자녀 줄만 · 다른 자녀 줄은 남음 · 그 뒤 자녀 하나 폰 = 표식 없음
+    r := public.lec_push_off(v_ka);
+    if (r ->> 'n')::int <> 1 or exists (select 1 from public.lec_push_sub where kh = public.lec__kh(v_ka))
+       or not exists (select 1 from public.lec_push_sub where id = v_sb) then
+      raise exception '점검 실패(SIB1 · 한 자녀 빼기): %', r;
+    end if;
+    r := public.lec__push_kid(jsonb_build_array(
+           jsonb_build_object('sub', v_sb, 'endpoint', v_ep || '#k' || left(public.lec__kh(v_kb), 16), 'ids', jsonb_build_array(v_l2), 't', '일지 B', 'b', '')));
+    if (r -> 0 -> 'ids') is distinct from jsonb_build_array(v_l2) then
+      raise exception '점검 실패(SIB1 · 뺀 뒤 표식 없음): %', r;
+    end if;
+
+    -- 6) 보낸 결과: 2xx = 그 폰 줄 모두 last_ok_at · 410 = 그 폰 줄 모두 지움(다른 폰 그대로)
+    r := public.lec_push_save(v_ka, v_ep, v_p, v_au);
+    select id into v_sa from public.lec_push_sub where kh = public.lec__kh(v_ka);
+    r := public.lec__push_done(jsonb_build_array(jsonb_build_object('sub', v_sb, 'code', 201, 'ids', jsonb_build_array(v_l2))));
+    if (select count(*) from public.lec_push_sub where split_part(endpoint, '#', 1) = v_ep and last_ok_at is not null) <> 2
+       or (select last_ok_at from public.lec_push_sub where id = v_sc) is not null then
+      raise exception '점검 실패(SIB1 · 2xx): %', r;
+    end if;
+    r := public.lec__push_done(jsonb_build_array(jsonb_build_object('sub', v_sa, 'code', 410, 'ids', jsonb_build_array(v_l1))));
+    if exists (select 1 from public.lec_push_sub where split_part(endpoint, '#', 1) = v_ep)
+       or not exists (select 1 from public.lec_push_sub where id = v_sc) then
+      raise exception '점검 실패(SIB1 · 410): %', r;
+    end if;
+
+    -- 7) 한 폰 6줄까지(오래된 줄부터 지움)
+    for i in 1 .. 7 loop
+      insert into public.lec_key (kh, sid, rid, sname, cls, dev)
+      values (public.lec__kh(v_ka || '-' || i), 'selftest-sib1-m' || i || '|점검', 'selftest-sib1-m' || i, '점검', array['c-selftest-sib1'], 'iPhone');
+      r := public.lec_push_save(v_ka || '-' || i, v_ep, v_p, v_au);
+      update public.lec_push_sub set created_at = now() - make_interval(secs => 100 - i) where kh = public.lec__kh(v_ka || '-' || i);
+    end loop;
+    r := public.lec_push_save(v_ka || '-7', v_ep, v_p, v_au);
+    if (select count(*) from public.lec_push_sub where split_part(endpoint, '#', 1) = v_ep) <> 6
+       or exists (select 1 from public.lec_push_sub where kh = public.lec__kh(v_ka || '-1'))
+       or not exists (select 1 from public.lec_push_sub where kh = public.lec__kh(v_ka || '-7')) then
+      raise exception '점검 실패(SIB1 · 한 폰 6줄)';
+    end if;
+
+    -- 8) 진짜 줄 그대로
+    if (select count(*)::text || ':' || md5(coalesce(string_agg(s.id::text || s.kh || s.endpoint || coalesce(s.last_ok_at::text, ''), ',' order by s.id), ''))
+          from public.lec_push_sub s where s.endpoint not like '%selftest-sib1%') is distinct from v_real then
+      raise exception '점검 실패(SIB1 · 진짜 줄이 바뀜)';
+    end if;
+
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 23/23 통과' as "점검",
+       '점검 24/24 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",

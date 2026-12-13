@@ -1080,6 +1080,9 @@ html.stg .band .bt{background:rgba(255,255,255,.34)}
 .msh .cell .ct{flex:1 1 auto;min-width:0}
 .msh .cell svg.chev{color:var(--ink2)}
 .msh .cell.red,.msh .cell.red svg{color:var(--cT)}
+/* SIB1(12-13 · §8-274) 이름 시트의 다른 자녀 = 작은 이름 동그라미(위 큰 동그라미 .mav 와 같은 색 · 아이콘 칸 22 자리에 26 · 구분선 자리 그대로) · 더하기 들어오기의 «돌아가기» */
+.msh .cell .kav{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:26px;height:26px;margin:0 -2px;border-radius:50%;background:var(--accB);color:var(--acc);font-size:11px;line-height:14px;font-weight:700;letter-spacing:-.02em}
+.login .lgback{margin-top:12px}
 /* 2차(11-18) 기록 안내: 한 장(아이콘 칸 64 · 제목 28/700 가운데 · 줄마다 이름 17/600 + 설명 15 양쪽 정렬) · 동의 날짜는 맨 아래 한 줄 · 다시 읽기 = 아래 «닫기» 하나 */
 .cons.ob{display:flex;flex-direction:column;align-items:center;padding:40px 8px 0}
 .ob-ic{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:18px;background:var(--accB);color:var(--acc)}
@@ -2659,8 +2662,8 @@ window.__lecStart = function () {
   function setHTML(id, h) { var e = $(id); if (e) e.innerHTML = h; }
   function nowIso() { return new Date(L.now()).toISOString(); }
   function pathOnly() { return location.pathname + location.search; }
-  function clearHash() {
-    try { history.replaceState(null, '', pathOnly()); } catch (e) { location.hash = ''; }
+  function clearHash(h) {   /* SIB1(12-13): h = 해시를 걷는 대신 그 해시로 바꿔치기(알림의 자녀 표식을 뺀 #v= · 같은 한 곳 · path · search 그대로 · hashchange 없음) */
+    try { history.replaceState(null, '', pathOnly() + (h || '')); } catch (e) { if (h) location.replace(h); else location.hash = ''; }
   }
   /* F2(11-21): 세트 · 이름 판도 #v= 처럼 해시 기록을 쌓음(쿼리 그대로 · 해시만 걷는 clearHash(속은 replaceState · 주소의 path · search 는 그대로)는 씀 · 그 밖의 새 replaceState 없음)
      goHash = 목록에서는 쌓고 · 세트 · 이름 판 · 미리 보기에서는 그 기록을 바꿔치기(뒤로 한 번 = 목록) */
@@ -3174,6 +3177,8 @@ window.__lecStart = function () {
         if (r && r.err === 'bad') S.alBad = k;
         if (!(r && r.ok)) return false;
         if (S.al && k === S.key) S.al.ep = String(sub.endpoint || '');
+        if (r.cm) kidsMark(k, r.cm);   /* SIB1: 이 자녀 알림 표식 */
+        kidsPush(sub);   /* SIB1: 같은 구독을 이 폰의 다른 자녀에게도 */
         if (loud) alToast(alTx('o'));   /* JN1: news 면 «…일지…» 글 */
         return true;
       });
@@ -3226,10 +3231,12 @@ window.__lecStart = function () {
       }).then(function (sub) {
         if (k !== S.key || !S.al) return;
         if (!sub || String(sub.endpoint || '') !== String(S.al.ep || '')) alSub(k, false);
+        else kidsPush(sub);   /* SIB1: 지금 자녀는 저장돼 있음 = 다른 자녀만(이 실행에서 한 번) */
       }).then(null, function () { /* 없음 */ });
     } else if (p === 'denied' && S.al.ep) {
       S.al.ep = null;
       L.pushOff(k);
+      kidsPushOff();   /* SIB1 */
     }
   }
   /* 나가기: 이 폰의 구독을 풀고 서버 주소도 지움(열쇠가 지워지면 서버도 같이 지움) */
@@ -3482,17 +3489,18 @@ window.__lecStart = function () {
     teardown();
     S.view = 'login';
     /* 결론안 K: 물고기 56 · 제목 28 · 등원 번호 네 칸(입력은 한 칸 그대로 · 칸 위에 투명하게 겹침 · 넷째 자리를 치면 바로 들어감) */
-    var inApp = pwaStandalone() && pwaOs() !== ''; /* 설치 흐름 2(11-18 결론안 f-2): 폰 · 태블릿 홈 화면 앱 = 맨 위에 단계 막대 · PC 설치 앱 · 탭은 막대 없이 */
+    var add = ADDK && !pvAny() && kidsAll().length > 0;   /* SIB1: 자녀 더하기(또는 한 자녀 열쇠가 무효 · 다른 자녀가 있음) = 단계 막대 · 설치 단추 없이 «돌아가기» */
+    var inApp = !add && pwaStandalone() && pwaOs() !== ''; /* 설치 흐름 2(11-18 결론안 f-2): 폰 · 태블릿 홈 화면 앱 = 맨 위에 단계 막대 · PC 설치 앱 · 탭은 막대 없이 */
     var bt = '<button id="lgBtn" class="btn-fill" type="submit">들어가기</button>', er = '<p id="lgErr" class="err" role="alert">' + esc(err || '') + '</p>';
     /* 11-30 하이엔드 10 · 12-01 §8-255: 로그인 = 책 표지(.cv · 표지와 칸을 .cvb 한 덩어리로 · 오류 글은 단추 위) · 홈 화면 앱(.inapp)은 그 맨 위에 단계 막대 */
     var h = '<div class="wrap"><div class="login cv' + (inApp ? ' inapp' : '') + '"><div class="cvb">' + (inApp ? drHead(2, true) : '') +
       '<div class="head">' + fishSVG() + '<h1 class="wmh"><span class="sr">히즈클래스</span>' + WM_SVG + '</h1><p class="lgs">' +
-      (pwaStandalone() ? '처음 한 번만 이름과 등원 번호를 넣어 주세요' : '이름과 등원 번호로 들어와요') + '</p></div>' + /* 설치 안내 결론안: 홈 화면 앱으로 처음 열면 */
+      (add && S.key ? '더할 자녀의 이름과 등원 번호를 넣어 주세요' : pwaStandalone() ? '처음 한 번만 이름과 등원 번호를 넣어 주세요' : '이름과 등원 번호로 들어와요') + '</p></div>' + /* 설치 안내 결론안: 홈 화면 앱으로 처음 열면 */
       '<form id="loginForm" novalidate autocomplete="off">' +
       '<label class="fld"><span>이름</span><input id="lgName" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" enterkeyhint="next"></label>' +   /* F8: 자판 «다음» */
       '<div class="fld"><label for="lgPin">등원 번호 4자리</label><div class="pin4" id="pin4"><input id="lgPin" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="go">' +
       '<i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></div></div>' +
-      er + bt + '</form></div>' + pwaBtnHTML('g');
+      er + bt + (add ? '<button class="btn-line lgback" type="button" data-act="kidback">돌아가기</button>' : '') + '</form></div>' + (add ? '' : pwaBtnHTML('g'));
     if (L.DEMO) {
       h += '<div class="demo"><p>연습용 화면이에요. 학생을 누르면 이름과 번호가 채워져요.</p><div class="chips">' +
         '<button class="dchip" type="button" data-act="dfill" data-n="김하늘" data-p="1234">김하늘 <small>동의 전</small></button>' +
@@ -3531,6 +3539,9 @@ window.__lecStart = function () {
     L.login(name, pin, DEV).then(function (r) {
       b.disabled = false;
       if (r && r.ok) {
+        var kt = kidsTake(r.key, r.name || name);   /* SIB1: 이 폰이 기억하는 자녀에 넣음 · 다른 자녀가 있으면 그 자리에서 이 자녀로 바꿈(지금 자녀는 그대로 남음) */
+        if (kt === 'full') { L.logout(r.key).then(null, function () { /* 없음 */ }); setHTML('lgErr', esc('이 폰에는 네 명까지 기억해요. 한 명을 뺀 뒤 더해 주세요.')); return; }
+        if (kt === 'other' && kidGo(r.key, true)) return;
         S.key = r.key; S.name = r.name || name; S.att = null; S.paper = null; S.pdf = null; S.rng = null; S.set = null;
         spkFresh();
         S.alFresh = pwaStandalone(); /* N1: 홈 화면 앱 첫 로그인 = 목록 앞에 알림 한 단계(조건이 맞을 때만) */
@@ -3551,6 +3562,8 @@ window.__lecStart = function () {
   }
 
   function reLogin() {
+    var kr = kidsDrop(S.key);   /* SIB1: 열쇠가 무효 = 이 자녀만 목록에서 뺌(다른 자녀는 그대로 · 다시 들어오면 다시 넣음 · 다른 자녀가 있으면 «돌아가기») */
+    ADDK = kr.length > 0;
     L.lsDel(LS.key); L.lsDel(LS.sess);
     L.lsDel(HOME0); /* P2 ③ · P5: 이 기기의 지난 집 정보 칸 */
     feedDrop(); /* JN1: 일지 보관 · 메모리 */
@@ -3605,6 +3618,162 @@ window.__lecStart = function () {
     var s = String(k || ''), a = 5381, b = 0, i, c;
     for (i = 0; i < s.length; i += 1) { c = s.charCodeAt(i); a = ((a * 33) ^ c) >>> 0; b = (c + (b << 6) + (b << 16) - b) >>> 0; }
     return a.toString(36) + '.' + b.toString(36);
+  }
+  /* SIB1(12-13 · §8-274) 형제 · 자매 한 폰: 이 폰이 기억하는 자녀 lec-kids = [{k: 열쇠, n: 이름, m: 알림 표식(서버 cm), j: 일지 «읽음»(JRSEEN0 은 한 칸이라 바꿀 때 맡겨 둠)}] · 넷까지 · 차례 = 더한 차례
+     지금 자녀 = LS.key 그대로(옛 판과 같은 칸) · 목록에 없는 지금 열쇠(옛 판에서 옴 · 개인 링크)는 집 정보를 받을 때 넣음 · 미리 보기 = 읽지도 쓰지도 않음
+     KPS = 이 실행에서 형제 열쇠로 푸시 주소를 저장한 기록(같은 주소를 거듭 보내지 않음) · ADDK = 들어오기 화면이 «자녀 더하기» 꼴 */
+  var KIDS_K = 'lec-kids', KIDS_MAX = 4, KIDS_M = /^00000000-0009-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, KPS = {}, ADDK = false;
+  function kidsAt(a, k) { for (var i = 0; i < a.length; i += 1) { if (a[i].k === k) return a[i]; } return null; }
+  function kidsAll() {
+    var a = pvAny() ? null : L.lsGet(KIDS_K, null), out = [], i, o;
+    if (!isArr(a)) return out;
+    for (i = 0; i < a.length && out.length < KIDS_MAX; i += 1) {
+      o = a[i];
+      if (o && typeof o.k === 'string' && o.k && !kidsAt(out, o.k)) out.push({ k: o.k, n: typeof o.n === 'string' ? o.n : '', m: typeof o.m === 'string' && KIDS_M.test(o.m) ? o.m.toLowerCase() : '', j: typeof o.j === 'string' ? o.j.slice(0, 200) : '' });
+    }
+    return out;
+  }
+  function kidsSave(a) { if (pvAny()) return; if (a.length) L.lsSet(KIDS_K, a.slice(0, KIDS_MAX)); else L.lsDel(KIDS_K); }
+  /* 집 정보를 받을 때마다: 지금 열쇠를 목록에(없으면 끝에 · 이름이 바뀌었으면 고침) */
+  function kidsMine() {
+    var a, o;
+    if (pvAny() || !S.key) return;
+    a = kidsAll(); o = kidsAt(a, S.key);
+    if (o) { if (S.name && o.n !== S.name) { o.n = S.name; kidsSave(a); } return; }
+    if (a.length >= KIDS_MAX) return;
+    a.push({ k: S.key, n: S.name || '', m: '', j: '' });
+    kidsSave(a);
+  }
+  function kidsMark(k, m) {
+    var a = kidsAll(), o = kidsAt(a, k);
+    m = String(m || '').toLowerCase();
+    if (!o || !KIDS_M.test(m) || o.m === m) return;
+    o.m = m;
+    kidsSave(a);
+  }
+  /* 한 자녀만 목록에서 뺌 · 돌려줌 = 남은 자녀 */
+  function kidsDrop(k) {
+    var a = kidsAll(), out = [], i;
+    for (i = 0; i < a.length; i += 1) { if (a[i].k !== k) out.push(a[i]); }
+    if (out.length !== a.length) kidsSave(out);
+    delete KPS[k];
+    return out;
+  }
+  /* 들어오기 성공: 목록에 넣음(같은 열쇠 · 같은 이름 = 그 자리에서 열쇠만 새로 · 앞 열쇠는 서버에서 거둠)
+     돌려줌 = 'other'(다른 자녀가 이미 기억돼 있음 = 바꿔 엶) · 'full'(넷이 차 있어 못 넣음) · ''(처음 들어옴 = 예전 길) */
+  function kidsTake(k, n) {
+    var a = kidsAll(), out = [], hit = null, nn = String(n || '').replace(/\s+/g, ''), i, o;
+    if (pvAny()) return '';
+    for (i = 0; i < a.length; i += 1) {
+      o = a[i];
+      if (o.k === k || (nn && o.n.replace(/\s+/g, '') === nn)) {
+        if (o.k !== k) { delete KPS[o.k]; L.logout(o.k).then(null, function () { /* 없음 */ }); }
+        if (!hit) { hit = { k: k, n: n, m: '', j: '' }; out.push(hit); }
+      } else out.push(o);
+    }
+    if (!hit) {
+      if (out.length >= KIDS_MAX) return 'full';
+      out.push({ k: k, n: n, m: '', j: '' });
+    }
+    kidsSave(out);
+    return out.length > 1 ? 'other' : '';
+  }
+  /* 알림 ids 의 자녀 표식(00000000-0009-…)을 기억한 자녀와 맞춤 · 돌려줌 = {k: 그 자녀 열쇠('' = 모름 · 지금 자녀 그대로), mk: 표식이 있었나, ids: 표식을 뺀 id} */
+  function kidPick(ids) {
+    var a = kidsAll(), out = [], k = '', mk = false, i, j, x;
+    for (i = 0; i < ids.length; i += 1) {
+      x = String(ids[i] || '').toLowerCase();
+      if (!KIDS_M.test(x)) { out.push(ids[i]); continue; }
+      mk = true;
+      for (j = 0; j < a.length; j += 1) { if (a[j].m && a[j].m === x) k = a[j].k; }
+    }
+    return { k: k, mk: mk, ids: out };
+  }
+  /* 다른 자녀로 바꿈(다시 들어오지 않음): 보던 화면 · 이 자녀 메모리를 거두고 그 자녀 집 정보를 받음
+     서버 나가기 · 알림 구독 풀기는 하지 않음(그 자녀는 이 폰에 그대로) · 밀린 진도 줄은 줄마다 열쇠가 있어 그대로 감
+     fresh = 방금 더한 자녀(첫 로그인처럼) · ids = 알림으로 바꿈(하나 = 그 강의 · 일지 · 공지 · 히즈톡 · 여럿 = 목록에서 칠함) */
+  function kidGo(k, fresh, ids) {
+    var a = kidsAll(), o = kidsAt(a, k), co = S.key ? kidsAt(a, S.key) : null, js = L.lsGet(JRSEEN0, null);
+    if (!o || pvAny()) return false;
+    if (co && co !== o && js && typeof js === 'object' && js.z === 1 && js.h === keyH(S.key) && typeof js.s === 'string' && co.j !== js.s.slice(0, 200)) { co.j = js.s.slice(0, 200); kidsSave(a); }   /* 일지 «읽음»을 앞 자녀 몫으로 맡김 */
+    teardown();
+    feedDrop(); QD = {}; SEEN = null; ADDK = false;
+    if (o.j) L.lsSet(JRSEEN0, { h: keyH(k), z: 1, s: o.j });   /* 그 자녀가 읽은 일지(다시 «새»로 안 보이게 · 동의 전이면 home0Mark 가 지움) */
+    S.key = k; S.name = o.n; S.home = null; S.lectures = []; S.consent = null; S.att = null; S.paper = null; S.pdf = null; S.rng = null; hvSync();
+    S.al = null; S.alFresh = !!fresh && pwaStandalone(); S.nIds = null; S.set = null; S.setDirty = false; S.setMore = false; S.hi = 0; S.loginErr = '';
+    spkFresh();
+    L.lsSet(LS.key, k); L.lsDel(LS.sess);
+    if (ids && ids.length === 1) { clearHash('#v=' + encodeURIComponent(ids[0])); if (!/^00000000-/i.test(ids[0])) viaSet(ids[0], 'push'); }
+    else { S.nIds = ids && ids.length ? ids : null; clearHash(); }
+    kpGo(0);
+    app.innerHTML = '<div class="wrap">' + wmTopHTML() + '</div>';
+    loadHome(false, null, !!fresh);
+    snapDraw(k);
+    return true;
+  }
+  /* «자녀 더하기»: 들어오기 화면을 더하기 꼴로(지금 자녀는 그대로 · «돌아가기» = 보던 자녀) */
+  function kidAddOpen() {
+    if (pvAny() || kidsAll().length >= KIDS_MAX) return;
+    ADDK = true;
+    clearHash();
+    showLogin('');
+  }
+  function kidBack() {
+    var a = kidsAll();
+    ADDK = false;
+    if (S.key && S.home && kidsAt(a, S.key)) { clearHash(); route(); return; }
+    if (a.length && kidGo(a[0].k)) return;
+    showLogin('');
+  }
+  /* «이 폰에서 빼기»(자녀가 둘 이상): 지금 자녀만 거둠 = 이 자녀 알림 줄 · 열쇠를 서버에서 지움(폰의 구독은 다른 자녀가 쓰므로 그대로) → 다음 자녀로
+     이 자녀의 보내는 중 · 밀린 진도는 logout 과 같이 먼저 보낸 뒤 나가기를 알림(4초 상한) */
+  function kidOut() {
+    var k = S.key, rest = kidsDrop(k), a, w, keep = [], i, n, sent = false;
+    if (!rest.length) { logout(); return; }
+    teardown();
+    w = fly.slice();
+    if (PBUSY) w.push(PBUSY);
+    a = pendRows();
+    for (i = 0; i < a.length; i += 1) {
+      if (a[i] && a[i].key === k) { if (!a[i].n || a[i].n !== PCUR) w.push(L.beat(lateRow(a[i]))); }
+      else if (a[i]) keep.push(a[i]);
+    }
+    if (keep.length) L.lsSet(LS.pend, keep); else L.lsDel(LS.pend);
+    L.pushOff(k);   /* 이 자녀 알림 줄만(열쇠를 지우면 서버도 같이 지우지만 먼저 · 다른 자녀 줄 · 폰의 구독은 그대로) */
+    kidGo(rest[0].k);
+    FR.n += 1;
+    function bye() {
+      if (sent) return;
+      sent = true;
+      FR.n -= 1;
+      L.logout(k).then(null, function () { /* 없음 */ });
+    }
+    function one() { n -= 1; if (n <= 0) bye(); }
+    n = w.length;
+    for (i = 0; i < w.length; i += 1) w[i].then(one, one);
+    if (!n) bye();
+    setTimeout(bye, 4000);
+  }
+  /* 알림: 이 폰의 구독을 다른 자녀 열쇠에도 저장(이 실행에서 같은 주소로 한 번 · 열쇠가 무효 = 그 자녀만 목록에서 뺌) */
+  function kidsPush(sub) {
+    var a = kidsAll(), ep = String((sub && sub.endpoint) || ''), i;
+    if (!ep || window.__lecPvIn) return;
+    for (i = 0; i < a.length; i += 1) {
+      (function (o) {
+        if (o.k === S.key || KPS[o.k] === ep) return;
+        KPS[o.k] = ep;
+        L.pushSave(o.k, sub).then(function (r) {
+          if (r && r.ok) { if (r.cm) kidsMark(o.k, r.cm); return; }
+          if (r && r.err === 'key' && o.k !== S.key) kidsDrop(o.k);
+          if (!r || r.err === 'network') delete KPS[o.k];   /* 끊김 = 다음 기회에 다시 · 그 밖의 거절(꺼짐 · 깨진 구독) = 이 실행에서는 다시 안 함 */
+        }, function () { delete KPS[o.k]; });
+      })(a[i]);
+    }
+  }
+  /* 알림을 막음 = 다른 자녀 줄도 서버에서 지움 */
+  function kidsPushOff() {
+    var a = kidsAll(), i;
+    for (i = 0; i < a.length; i += 1) { if (a[i].k !== S.key) { delete KPS[a[i].k]; L.pushOff(a[i].k); } }
   }
   /* Z2(11-21 · 검수): 칸에 때 t(마지막으로 진짜 답을 받아 적은 때) · 14일 지남 · 때 없음 · 시계가 크게 뒤로 감 = 읽지 않고 지움 */
   var HOME0_DD = 14;   /* 이 기기에 두는 날 수 */
@@ -3787,6 +3956,7 @@ window.__lecStart = function () {
       S.home = r;
       S.homeAt = Date.now();
       S.name = (r.me && r.me.name) || S.name;
+      kidsMine();   /* SIB1: 이 폰이 기억하는 자녀에 지금 열쇠 · 이름 */
       S.lectures = r.lectures || [];
       hvSync();
       S.consent = r.consent || null;
@@ -3839,7 +4009,7 @@ window.__lecStart = function () {
       sd.alp = true; /* 설치 흐름(11-18): 알림 답을 기다리는 중 · 알림 단계 자리면 sideWait 가 0.6초 뒤에도 이 답을 기다림 */
       L.pushOn(k).then(function (r) {
         var late = S.view === 'list';
-        if (k === S.key) { S.al = r; if (sd.home) alNoSave(r); }
+        if (k === S.key) { S.al = r; if (sd.home) alNoSave(r); if (r && r.cm) kidsMark(k, r.cm); }   /* SIB1: 저장된 줄이 있으면 서버가 이 자녀 표식(cm)도 줌 */
         sd.alp = false;
         one();
         alHeld(sd);
@@ -4290,6 +4460,7 @@ window.__lecStart = function () {
     KP.st = null;
     if (window.__hisDoor && window.__hisDoor.need()) { teardown(); pwaClose(false); S.view = 'door'; window.__hisDoor.show(app, { out: kakaoOut, wm: WM_SVG }); silkTheme(hvOn()); return; } /* 설치 흐름(11-18): 앱으로 가는 문 · 12-01 silk: 맨 위 색 = 서랍 바탕 */
     if (!S.key) { showLogin(S.loginErr); return; }
+    ADDK = false;   /* SIB1: 열쇠가 있는 채 길을 찾음 = 자녀 더하기 화면을 떠남(기기 «뒤로» 따위) */
     if (!S.home) { loadHome(); return; }
     if (S.view === 'login' && kpY() > 0) Promise.resolve().then(function () { if (S.view !== 'login' && !app.querySelector('.row.flash')) kpGo(0); });   /* 10: 로그인을 내려 둔 채(자판 · 낮은 창) 들어와도 다음 화면은 맨 위부터(그린 뒤 · 칠하기 전) */
     if (recMode() === 'pending') { teardown(); showConsent(false); return; }
@@ -5976,8 +6147,8 @@ window.__lecStart = function () {
   function doneDrawn(c) { return function () { c.removeAttribute('stroke'); c.removeAttribute('stroke-width'); c.removeAttribute('stroke-dasharray'); c.removeAttribute('transform'); }; }
   /* 2차(11-18) 머리: 목록 = 큰 이름 «HIS CLASS»(글자 그림 · 화면 읽기 «히즈클래스») + 이름 동그라미(누르면 이름 시트 · «나가기» · «기록 안내»는 시트 안)
      PC 보기(pch) = 왼쪽 위 작은 이름 · 미리 보기 = 동그라미 누름 없음(나가기 없음) */
-  function avTxt() {
-    var n = String(S.name || '').replace(/\s+/g, '');
+  function avTxt(x) {
+    var n = String((arguments.length ? x : S.name) || '').replace(/\s+/g, '');   /* SIB1: \uC774\uB984 \uC2DC\uD2B8\uC758 \uB2E4\uB978 \uC790\uB140 \uB3D9\uADF8\uB77C\uBBF8\uB3C4 \uAC19\uC740 \uADDC\uCE59 */
     return /^[\uAC00-\uD7A3]{3,4}$/.test(n) ? n.slice(1, 3) : n.slice(0, 2);
   }
   function avHTML(sm) {
@@ -6063,16 +6234,26 @@ window.__lecStart = function () {
     bs = document.querySelectorAll('[data-act="mescm"]');
     for (i = 0; i < bs.length; i += 1) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-v') === v ? 'true' : 'false');
   }
+  /* SIB1(12-13 · §8-274) 형제 · 자매: 자녀가 둘 이상 = 이름 아래 다른 자녀 줄(누르면 바로 바꿈) + «자녀 더하기»(넷이면 없음) · 빨간 칸 = «이 폰에서 빼기»(지금 자녀만)
+     자녀가 하나 = 예전 시트 그대로 + 빨간 칸 바로 위에 «자녀 더하기» 한 줄만 */
   function meSheetHTML() {
-    var ch = icon('chev', 16).replace('<svg ', '<svg class="chev" '), c1 = '';
+    var ch = icon('chev', 16).replace('<svg ', '<svg class="chev" '), c1 = '', ka = pvAny() ? [] : kidsAll(), kc = '', kadd = '', many, i;
     if (pwaBtnHTML('l')) c1 += '<button class="cell" type="button" data-act="mepwa">' + icon('phone', 22) + '<span class="ct">홈 화면에 앱으로 추가</span>' + ch + '</button>';
     if (alHowRowHTML()) c1 += '<button class="cell" type="button" data-act="meal">' + icon('bell', 22) + '<span class="ct">' + esc(alTx('how')) + '</span>' + ch + '</button>';
+    for (i = 0; i < ka.length; i += 1) {
+      if (ka[i].k !== S.key) kc += '<button class="cell" type="button" data-act="kid" data-i="' + i + '"><span class="kav" aria-hidden="true">' + esc(avTxt(ka[i].n)) + '</span><span class="ct">' + esc(ka[i].n || '자녀') + '</span>' + ch + '</button>';
+    }
+    if (!pvAny() && ka.length < KIDS_MAX) kadd = '<button class="cell" type="button" data-act="kidadd">' + icon('sqplus', 22) + '<span class="ct">자녀 더하기</span></button>';
+    many = !!kc;
     return '<span class="grab" aria-hidden="true"></span><button class="xbtn" type="button" data-act="pwaclose" aria-label="닫기"><span>' + icon('x', 16) + '</span></button>' +
       '<div class="me1"><span class="mav" aria-hidden="true">' + esc(avTxt()) + '</span><h2 id="pwaH">' + esc(S.name) + '</h2></div>' +
+      (many ? '<div class="cells" role="group" aria-label="자녀">' + kc + kadd + '</div>' : '') +
       schemeRowHTML() +
       (c1 ? '<div class="cells">' + c1 + '</div>' : '') +
       '<div class="cells"><a class="cell" href="#rec" data-act="merec">' + icon('doc', 22) + '<span class="ct">기록 안내</span>' + ch + '</a></div>' +
-      '<div class="cells"><button class="cell red" type="button" data-act="logout">' + icon('out', 22) + '<span class="ct">나가기</span></button></div>';
+      (!many && kadd ? '<div class="cells">' + kadd + '</div>' : '') +
+      (many ? '<div class="cells"><button class="cell red" type="button" data-act="kidout">' + icon('out', 22) + '<span class="ct">이 폰에서 빼기</span></button></div>' :
+        '<div class="cells"><button class="cell red" type="button" data-act="logout">' + icon('out', 22) + '<span class="ct">나가기</span></button></div>');
   }
   /* 결석한 날 수업 카드에 올릴 강의: 결석 · 아직 열림 · 다 보지 않음(선생님 확인 = 끝남) · 결석한 날이 오늘~13일 전 ·
      최근 결석한 날 → 많이 본 것 → id 차례 */
@@ -11284,6 +11465,7 @@ window.__lecStart = function () {
     if (PBUSY) w.push(PBUSY);   /* F5(11-21): 다시 보내는 중인 밀린 줄도 열쇠를 거두기 전에 기다림 */
     if (S.al && alCan()) alDrop(k); /* N1: 이 폰 알림 구독 풀기 */
     L.lsDel(LS.key); L.lsDel(LS.sess); L.lsDel(LS.pend); L.lsDel(LS.rate); L.lsDel(LS.seen);
+    kidsSave([]); KPS = {}; ADDK = false;   /* SIB1: «나가기»는 자녀가 하나일 때만 보임 = 기억한 자녀 목록도 비움 */
     sqDrop();   /* F5: 못 보낸 외우기 · 따라 말하기 표시(localStorage)도 지움 */
     L.lsDel(HOME0); /* P2 ③ · P5(11-21 · S2): 이 기기의 지난 집 정보 · 지난 목록 */
     feedDrop(); /* JN1: 일지 보관 · 메모리(다음 학생이 한 순간도 안 봄) */
@@ -11348,7 +11530,7 @@ window.__lecStart = function () {
     } else if (act === 'dgone') { demoGone(); }
     else if (act === 'dreset') {
       if (window.LecMock) window.LecMock.reset();
-      L.lsDel(LS.key); L.lsDel(LS.sess); L.lsDel(LS.pend);
+      L.lsDel(LS.key); L.lsDel(LS.sess); L.lsDel(LS.pend); kidsSave([]); KPS = {}; ADDK = false;   /* SIB1 */
       S.lectures = []; hvSync();   /* 12-01 silk: 로그인 = 그대로 */
       showLogin('');
     } else if (act === 'agree') { choose('agree', el); }
@@ -11359,6 +11541,11 @@ window.__lecStart = function () {
     else if (act === 'mepwa') { pwaSwap($('pwaBtn'), ''); }
     else if (act === 'meal') { pwaSwap($('alHow'), 'al'); }
     else if (act === 'merec') { pwaClose(false, true); goHash('#rec'); } /* <a> 기본 이동은 위에서 막힘 → 주소를 직접 #rec 로(hashchange → 기록 안내 판) · 미리 보기는 기록 없이 바꿔치기(바깥 «닫기» = 뒤로 한 번 · §8-220) · F2: 이름 판 «#me» 기록도 #rec 로 바꿔치기 */
+    else if (act === 'kid') { var kq = kidsAll()[+attr(el, 'data-i')]; pwaClose(false, true); if (kq) kidGo(kq.k); }   /* SIB1 이름 시트의 다른 자녀 = 바로 바꿈 */
+    else if (act === 'kidadd') { pwaClose(false, true); kidAddOpen(); }
+    else if (act === 'kidout') { pwaClose(false, true); kidOut(); }
+    else if (act === 'kidback') { kidBack(); }
+    else if (act === 'out' && kidsDrop(S.key).length && kidsAll().length && kidGo(kidsAll()[0].k)) { /* SIB1: 명단에서 빠진 자녀 = 그 자녀만 빼고 남은 자녀로 */ }
     else if (act === 'out') { QD = {}; L.lsDel(LS.key); L.lsDel(LS.sess); S.key = '';   /* X3(11-21): 이어 셈 표시도(다음 학생이 이어받지 않게) */ S.home = null; S.att = null; S.paper = null; S.pdf = null; S.rng = null; S.set = null; S.hi = 0; S.lectures = []; hvSync();   /* 12-01 silk: 로그인 = 그대로 */ spkFresh(); clearHash(); showLogin(''); }
     else if (act === 'retry') { loadHome(); }
     else if (act === 'list') { mphBack(); goList(); }
@@ -11623,7 +11810,11 @@ window.__lecStart = function () {
     if (!window.__lecPvIn && navigator.serviceWorker && typeof navigator.serviceWorker.addEventListener === 'function') {
       navigator.serviceWorker.addEventListener('message', function (e) {
         var d = e && e.data;
-        if (d && d.type === 'lec-open') { var ai = alIds(d.ids); if (ai.length === 1) viaSet(ai[0], 'push'); alOpen(ai); }   /* Q5: 알림으로 연 강의 = push */
+        if (d && d.type === 'lec-open') {
+          var kp = kidPick(alIds(d.ids)), ai = kp.ids;   /* SIB1: 다른 자녀 표식 = 그 자녀로 바꿔 엶 */
+          if (kp.k && kp.k !== S.key && kidGo(kp.k, false, ai)) return;
+          if (ai.length === 1) viaSet(ai[0], 'push'); alOpen(ai);   /* Q5: 알림으로 연 강의 = push */
+        }
       });
     }
   } catch (eSw) { /* 없음 */ }
@@ -11667,10 +11858,11 @@ window.__lecStart = function () {
       clearHash();
     }
     /* N1: 강의 여럿을 알린 알림을 눌러 앱이 새로 열림 = #n=id,id → 목록에서 그 줄을 잠깐 칠함 */
-    var nm = String(location.hash || '').match(/^#n=([0-9a-f,-]+)$/);
+    var nm = String(location.hash || '').match(/^#n=([0-9a-f,-]+)$/), kp = null;
     if (nm) {
-      if (!window.__lecPvIn) S.nIds = alIds(nm[1].split(','));
+      if (!window.__lecPvIn) { kp = kidPick(alIds(nm[1].split(','))); S.nIds = kp.ids; }   /* SIB1: 자녀 표식(00000000-0009-…)은 빼고 그 자녀로 엶 */
       clearHash();
+      if (kp && kp.ids.length === 1 && kp.mk) { clearHash('#v=' + encodeURIComponent(kp.ids[0])); S.nIds = null; }   /* SIB1: 표식을 빼니 하나 = 예전 #v= 와 같은 길(강의 · 일지 · 공지 · 히즈톡) */
     }
     if (hk) {
       S.key = hk;
@@ -11679,6 +11871,7 @@ window.__lecStart = function () {
     } else {
       var k = L.lsGet(LS.key, '');
       S.key = typeof k === 'string' ? k : '';
+      if (kp && kp.k && kp.k !== S.key) { S.key = kp.k; L.lsSet(LS.key, S.key); L.lsDel(LS.sess); }   /* SIB1: 알림의 자녀가 지금 자녀가 아님 = 그 자녀로 */
     }
     S.alFresh = !!S.key && pwaStandalone(); /* 설치 흐름(11-18): 이미 들어온 채 열린 홈 화면 앱(갤럭시 = 크롬과 저장소가 같음)도 알림 단계 자리 · 학생마다 한 번은 route 가 셈 */
     var vv = String(location.hash || '').match(/^#v=([^&]+)/);   /* Q5: 주소로 바로 연 강의 = link · 알림이 새로 연 창(?n=1) = push */
