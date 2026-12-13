@@ -16,6 +16,18 @@ function lecIds(v) {
   return o;
 }
 
+/* FIX421(12-14 · §8-276): 형제 폰 = 자녀 표식(ids 둘째 칸부터의 '00000000-0009-' UUID · 서버 lec__push_kid)이 있으면
+   꼬리표에 그 자녀 표식 8자를 섞음(첫 강의가 같은 형제 알림이 서로 덮지 않게) · 표식이 없으면 예전 꼬리표 그대로 */
+var LEC_CM = /^00000000-0009-/;
+
+function lecTag(ids) {
+  var t = 'lec-' + (ids[0] || 'new');
+  for (var i = 1; i < ids.length; i++) {
+    if (LEC_CM.test(ids[i])) return t + '-' + ids[i].slice(14).replace(/-/g, '').slice(0, 8);
+  }
+  return t;
+}
+
 self.addEventListener('install', function () {
   self.skipWaiting();
 });
@@ -40,7 +52,7 @@ self.addEventListener('push', function (e) {
     body: b,
     icon: 'app-icon-192.png',
     badge: 'class-badge.png',
-    tag: 'lec-' + (ids[0] || 'new'),
+    tag: lecTag(ids),
     lang: 'ko',
     data: { ids: ids }
   }));

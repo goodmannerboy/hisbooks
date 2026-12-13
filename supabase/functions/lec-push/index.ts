@@ -127,6 +127,18 @@ async function rpc(fn, args) {
   return await r.json();
 }
 
+// Topic(RFC 8030 · URL-safe base64 글자 · 32자 이하): 첫 id 의 글자 32자 = 예전 그대로
+//   FIX421(12-14 · §8-276): 형제 폰 = ids 둘째 칸부터 자녀 표식('00000000-0009-' · lec__push_kid)이 있으면 첫 id 앞 24자 + 표식 8자
+//   (첫 강의가 같은 형제 알림이 꺼진 폰의 푸시 서버에서 서로 갈아 끼워지지 않게 · 표식이 없으면 바이트 같음)
+function lecTopic(ids) {
+  const t = String(ids[0] || 'new').replace(/[^A-Za-z0-9_]/g, '').slice(0, 32);
+  for (let i = 1; i < ids.length; i++) {
+    const m = String(ids[i]);
+    if (/^00000000-0009-/.test(m)) return t.slice(0, 24) + m.slice(14).replace(/[^A-Za-z0-9_]/g, '').slice(0, 8);
+  }
+  return t;
+}
+
 // 폰 하나에 알림 하나: 돌려줌 = 푸시 서버의 상태 번호(201 · 404 · 410 …) · 못 보냄 · ms 안에 대답 없음 = 0
 async function sendOne(it, k, jwt, changed, ms) {
   try {
@@ -149,7 +161,7 @@ async function sendOne(it, k, jwt, changed, ms) {
       headers: {
         TTL: '86400',
         Urgency: 'high', // 11-17 «안 떴어»: normal 은 잠든 폰(안드로이드 절전 · 아이폰 우선순위 5)에서 늦게 옴 → high = 바로
-        Topic: String(ids[0] || 'new').replace(/[^A-Za-z0-9_]/g, '').slice(0, 32),
+        Topic: lecTopic(ids),
         'Content-Encoding': 'aes128gcm',
         'Content-Type': 'application/octet-stream',
         Authorization: 'vapid t=' + c.t + ', k=' + k.pub,
@@ -226,7 +238,7 @@ async function handler(req) {
 }
 
 if (typeof Deno === 'undefined') {
-  globalThis.LecPush = { b64u: b64u, unb64u: unb64u, cat: cat, hmac: hmac, encrypt: encrypt, vapidJwt: vapidJwt, makeKeys: makeKeys, sendOne: sendOne, handler: handler, HOSTS: HOSTS, LIM: LIM };
+  globalThis.LecPush = { b64u: b64u, unb64u: unb64u, cat: cat, hmac: hmac, encrypt: encrypt, vapidJwt: vapidJwt, makeKeys: makeKeys, sendOne: sendOne, lecTopic: lecTopic, handler: handler, HOSTS: HOSTS, LIM: LIM };
 } else {
   Deno.serve(handler);
 }
