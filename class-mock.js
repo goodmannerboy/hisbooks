@@ -7600,6 +7600,65 @@
   w.LecMock.voCalls = function (clear) { var o = clone(VOCALLS); if (clear) VOCALLS = []; return o; };
   w.LecMock.voReset = function () { var d = load(); d.voice = []; save(d); VOCALLS = []; VOFAIL = ''; VOCFG = { tel: '054-231-2302', mute: {}, tn: null }; return true; };
 
+  // DH1 장면 담기
+  /* ======================================================= DH1 장면 담기(12-13) 학생 쪽 흉내 — lec_mark_me · lec_mark_set(class-setup.sql DH1 절과 같은 규칙)
+     줄 = d.mark[{sid, l, t, at}] · 같은 곳 = ±15초 · 한 강의 12곳 · 담기만 공개 끝 · 동의를 봄(빼기는 늘 됨) · 길이(dur)보다 뒤 = 길이로
+     스위치: ?oldsql=1 · ?nomark=1 · LecMock.markOff(1) = 함수 없는 서버(404 → 앱은 담기 단추를 안 그림) · 손잡이: markRows() · markReset() · markFail(err | null) */
+  var MKOFF = false, MKFAIL = '';
+  try { MKOFF = /[?&]nomark=1(&|$)/.test(w.location.search); } catch (e) { MKOFF = false; }
+  function mkArr(d) { if (!isArr(d.mark)) d.mark = []; return d.mark; }
+  function mkGone(fn) { if (OLD || MKOFF) throw httpErr(404, 'PGRST202', 'Could not find the function public.' + fn); }
+  function mkOf(d, sid, lid) { return mkArr(d).filter(function (x) { return x.sid === sid && x.l === lid; }).map(function (x) { return x.t; }).sort(function (a, b) { return a - b; }); }
+  function lec_mark_me(d, a) {
+    var k, out;
+    mkGone('lec_mark_me');
+    k = findKey(d, a.p_key);
+    if (!k) return { ok: false, err: 'key' };
+    if (MKFAIL === 'net') throw httpErr(503, '', 'Service Unavailable');
+    out = mkArr(d).filter(function (x) { return x.sid === k.sid && isOpen(findLecture(d, x.l), k.cls, k.sch); });
+    out.sort(function (x, y) { return tms(y.at) - tms(x.at) || (x.l < y.l ? -1 : (x.l > y.l ? 1 : x.t - y.t)); });
+    return { ok: true, items: out.slice(0, 200).map(function (x) { return { l: x.l, t: x.t, at: x.at }; }) };
+  }
+  function lec_mark_set(d, a) {
+    var k, l, at, rows, hit = null, bd = Infinity, i, x, dd;
+    mkGone('lec_mark_set');
+    k = findKey(d, a.p_key);
+    if (!k) return { ok: false, err: 'key' };
+    l = findLecture(d, a.p_lecture);
+    if (!l || !isOpen(l, k.cls, k.sch)) return { ok: false, err: 'lecture' };
+    if (a.p_at == null || a.p_at < 0 || a.p_on == null) return { ok: false, err: 'input' };
+    if (MKFAIL === 'net') throw httpErr(503, '', 'Service Unavailable');
+    if (MKFAIL) return { ok: false, err: MKFAIL };
+    at = Math.min(a.p_at, +l.dur > 0 ? +l.dur : 86400);
+    rows = mkArr(d);
+    for (i = 0; i < rows.length; i += 1) {
+      x = rows[i];
+      if (x.sid !== k.sid || x.l !== l.id) continue;
+      dd = Math.abs(x.t - at);
+      if (dd <= 15 && (dd < bd || (dd === bd && x.t < hit))) { bd = dd; hit = x.t; }
+    }
+    if (a.p_on) {
+      if (endedK(d, l, k)) return { ok: false, err: 'ended' };
+      if (!agreed(d, k.sid)) return { ok: false, err: 'no_consent' };
+      if (hit == null) {
+        if (mkOf(d, k.sid, l.id).length >= 12) return { ok: false, err: 'many' };
+        rows.push({ sid: k.sid, l: l.id, t: at, at: pgts(nowMs()) });
+        hit = at;
+      }
+    } else if (hit != null) {
+      d.mark = rows.filter(function (y) { return !(y.sid === k.sid && y.l === l.id && y.t === hit); });
+    }
+    return { ok: true, at: hit, marks: mkOf(d, k.sid, l.id) };
+  }
+  IMPL.lec_mark_me = lec_mark_me;
+  IMPL.lec_mark_set = lec_mark_set;
+  SIG.lec_mark_me = { p_key: 'text' };
+  SIG.lec_mark_set = { p_key: 'text', p_lecture: 'uuid', p_at: 'int', p_on: 'bool' };
+  w.LecMock.markOff = function (on) { if (on !== undefined) MKOFF = !!on; return MKOFF; };
+  w.LecMock.markFail = function (e) { if (e !== undefined) MKFAIL = e || ''; return MKFAIL; };
+  w.LecMock.markRows = function () { return clone(mkArr(load())); };
+  w.LecMock.markReset = function () { var d = load(); d.mark = []; save(d); MKFAIL = ''; return true; };
+
   /* 시험용 손잡이 */
   w.LecMock.oldSrv = function (v) { if (v !== undefined) OLDSRV = v === 2 ? 2 : (v ? 1 : 0); return OLDSRV; };
   w.LecMock.goalSeed = function (on) { if (on !== undefined) { GOAL = !!on; load(); } return GOAL; };

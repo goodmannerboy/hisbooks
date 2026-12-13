@@ -2183,6 +2183,42 @@ a.blc:active{background:#FAF6EC}
 .bl-t{display:-webkit-box;font-size:15px;line-height:22px;font-weight:700;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
 .bl-s{margin:2px 0 0;font-size:13px;line-height:18px;font-weight:600;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bl-g{margin:6px 0 0;font-size:12px;line-height:18px;font-weight:600;color:#0C4631}
+/* ── DH1(12-13 · 원장님 고르심 1 · 3번) · 영상 있는 반(html.hv)만 · 영상 없는 반은 한 줄도 안 먹음 ──
+   1 장면 담기: 무대 «지금» 줄 오른쪽 끝 책갈피 단추(누를 곳 44 · 그림 22 · 선 1.5 · 담은 곳 = 샴페인 채움) · 띠 위 7px 점 · 목차 제목 끝 12px 책갈피 · 이름 시트 칸 · 모아 보는 판 · 범위 화면 글 단추
+   3 넘기며 외우기: 카드 touch-action pan-y · 미는 동안 «알아요» 1.04 · «다시» 테 2px */
+html.hv.stg .g3st .g3mk{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:44px;height:44px;margin:0 -11px 0 6px;padding:0;border:0;border-radius:22px;background:none;color:rgba(242,236,223,.72);cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.hv.stg .g3st .g3mk[hidden]{display:none}
+html.hv.stg .g3st .g3mk.on{color:var(--g3-hi)}
+html.hv.stg .g3st .g3mk:focus-visible{outline:2px solid var(--g3-hi);outline-offset:-4px}
+html.hv.stg .g3st .resume .mkt{display:flex;align-items:center;min-height:42px;margin-top:2px;padding:0 10px 2px 0;color:var(--g3-nink2)}
+html.hv.stg .band .mkd{position:absolute;top:6px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#F2ECDF;pointer-events:none}
+html.hv.stg .toc .g3bm{display:inline-flex;vertical-align:-1px;margin-left:6px;color:var(--g3-hi)}
+html.hv .toc .g3bm svg{display:block}
+html.hv .msh .cell.mkc svg{color:var(--acc)}
+html.hv .msh .mkh{margin:14px 52px 0;font-size:20px;line-height:26px;font-weight:700;letter-spacing:-.01em;text-align:center}
+html.hv .msh .mkbk{position:absolute;left:8px;top:8px;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--ink);font-size:28px;line-height:1}
+html.hv .msh .mke{margin:28px 0 8px;font-size:15px;line-height:22px;color:var(--ink2);text-align:center}
+html.hv .msh .mkls{margin-top:16px;max-height:min(62vh,560px);overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge)}
+html.hv .msh .mkr{position:relative;display:flex;align-items:center;min-height:72px}
+html.hv .msh .mkr + .mkr:before{content:"";position:absolute;left:124px;right:0;top:0;border-top:1px solid var(--line)}
+html.hv .msh .mkg{display:flex;flex:1 1 auto;align-items:center;gap:12px;min-width:0;min-height:72px;padding:0 0 0 14px;color:var(--ink);text-decoration:none}
+html.hv .msh .mkth{flex:0 0 auto;width:96px;height:54px;border-radius:8px;overflow:hidden;background:var(--fill)}
+html.hv .msh .mkth{background-position:center;background-size:cover;background-repeat:no-repeat}
+html.hv .msh .mkx{display:flex;flex-direction:column;min-width:0}
+html.hv .msh .mkx b{display:flex;min-width:0;font-size:15px;line-height:20px;font-weight:600;white-space:nowrap}
+html.hv .msh .mkx .mkl{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.hv .msh .mkx .mkn{flex:0 0 auto;margin-left:5px}
+html.hv .msh .mkx small{margin-top:3px;font-size:13px;line-height:18px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
+html.hv .msh .mkdl{display:flex;flex:0 0 auto;align-items:center;justify-content:center;width:44px;height:44px;margin:0 6px 0 4px;padding:0;border:0;border-radius:22px;background:none;color:var(--acc)}
+html.hv .rmk{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:44px;margin:6px 0 0;padding:0 12px;border:0;background:none;color:var(--g3-acc);font:inherit;font-size:15px;line-height:20px;font-weight:600;cursor:pointer}
+html.hv .rmk[hidden]{display:none}
+html.hv .rmk .ch{font-size:18px;line-height:20px}
+html.hv .vcard.vsw{touch-action:pan-y}
+html.hv .vhint.vswh{margin-top:-4px}
+html.hv .vbtns .btn-fill{transition:transform 120ms}
+html.hv .vbtns .btn-fill.swy{transform:scale(1.04)}
+html.hv .vbtns .btn-line.swn{box-shadow:inset 0 0 0 1px var(--sl)}
+@media (prefers-reduced-motion:reduce){html.hv .vbtns .btn-fill{transition:none}}
 /* ── DK 다크 먹빛 «D2s»(2026-12-09 · §8-264 · 원장님 «다크 모드 결론안») ── 폰이 다크 모드(또는 «화면 · 어둡게»)면 머리 스크립트가 <html class="dk"> 를 붙임
    모든 줄은 html.dk 아래(밝은 폰 = 한 줄도 안 먹음 · 픽셀 그대로) · 보기 화면(html.stg)은 :not(.stg) 로 빼서 그대로
    바탕 #0E1311 · 카드 #161C19(불투명) · 글 #F2ECDF · 보조 글 #B9B3A5 · 선 rgba(242,236,223,.10/.14)
@@ -2620,6 +2656,7 @@ window.__lecStart = function () {
     contLab: '이어서 보기',
     nextLab: '다음', /* P1(11-21) 시험 카드 안 줄 «다음 · 제목» */
     newLab: '새 강의', /* Q2(11-21) 큰 카드 라벨 · 아래 줄 «새 강의 · 제목» */
+    againLab: '한 번 더', /* DH1-7(12-13) 목표 횟수가 남은 강의 큰 카드 라벨 */
     qmany: '한 시간에 질문은 20개까지 올릴 수 있어요.',
     qinput: '내용을 1~1000자로 써 주세요.',
     qparent: '답을 달 수 없는 질문이에요.',
@@ -2833,6 +2870,7 @@ window.__lecStart = function () {
     if (pwa.kind === 'jz') return '<div class="jzi" data-act="jzoff"></div>';   /* JN4 리포트 크게 보기 = 카드는 jzOpen 이 옮겨 담음 */
     if (pwa.kind === 'al') return alHowHTML();
     if (pwa.kind === 'me') return meSheetHTML();
+    if (pwa.kind === 'mk') return mkSheetHTML();   /* DH1-1 */
     if (pwa.ok) {
       return '<div class="pwdone" role="status"><img src="app-icon-192.png" width="64" height="64" alt="">' +
         '<h2 id="pwaH">홈 화면에 추가했어요</h2><p>이제 홈 화면의 히즈클래스를 누르세요</p>' +
@@ -2854,11 +2892,11 @@ window.__lecStart = function () {
     pwa.hm = false;
     pwa.kind = kind || ''; /* 'al' = 새 영상 알림 켜는 법(같은 판 모양) */
     var d = document.createElement('div');
-    d.className = kind === 'me' ? 'pwa pwme' : kind === 'jz' ? 'pwa pwjz' : 'pwa';
+    d.className = kind === 'me' || kind === 'mk' ? 'pwa pwme' : kind === 'jz' ? 'pwa pwjz' : 'pwa';   /* DH1-1 담아 둔 장면 판 = 이름 시트 틀 */
     d.id = 'pwaSheet';
     d.innerHTML = '<div class="pwbg" data-act="pwaclose"></div>' +
       (kind === 'jz' ? '<div class="pwc jzs" id="pwaCard" role="dialog" aria-modal="true" aria-label="성장일지 리포트 크게 보기" tabindex="-1">' :   /* JN4 */
-      '<div class="' + (kind === 'me' ? 'pwc msh' : 'card cons pwc') + '" id="pwaCard" role="dialog" aria-modal="true" aria-labelledby="pwaH" tabindex="-1">') +
+      '<div class="' + (kind === 'me' || kind === 'mk' ? 'pwc msh' : 'card cons pwc') + '" id="pwaCard" role="dialog" aria-modal="true" aria-labelledby="pwaH" tabindex="-1">') +
       pwaCardHTML() + '</div>' +
       (kind === 'jz' ? '<button class="jzx" type="button" data-act="pwaclose" aria-label="작게 보기">' + icon('x', 22) + '</button>' : '');
     document.body.appendChild(d);
@@ -2866,9 +2904,9 @@ window.__lecStart = function () {
     pwaHtmlCls(true);
     app.setAttribute('aria-hidden', 'true');
     try { $('pwaCard').focus(); } catch (e) { /* 없음 */ }
-    if (kind === 'me') meIn(d);   /* 초점 뒤에(화면 밖 판에 초점을 주면 쪽이 밀릴 수 있음) */
+    if (kind === 'me' || kind === 'mk') meIn(d);   /* 초점 뒤에(화면 밖 판에 초점을 주면 쪽이 밀릴 수 있음) */
     /* F2(11-21): 이름 판 = 기록 «#me» 하나를 쌓음(#v= 와 같은 꼴) → 갤럭시 «뒤로» = 판만 닫음(앱이 안 닫힘) · 미리 보기는 이름 판 없음 */
-    if (kind === 'me' && !PV && String(location.hash || '') !== '#me') { pwa.hm = true; pwa.hb = String(location.hash || ''); location.hash = '#me'; }
+    if ((kind === 'me' || kind === 'mk') && !PV && String(location.hash || '') !== '#me') { pwa.hm = true; pwa.hb = String(location.hash || ''); location.hash = '#me'; }
     /* JN4: 리포트 크게 보기도 같은 꼴로 «#jz» 하나(#j 에서만 · 기기 «뒤로» = 크게 보기만 닫음) */
     if (kind === 'jz' && !PV && String(location.hash || '') === '#j') { pwa.hm = true; pwa.hb = '#j'; location.hash = '#jz'; }
   }
@@ -2921,7 +2959,7 @@ window.__lecStart = function () {
     var hm = pwa.hm, jz = pwa.kind === 'jz', h0;
     if (jz) JZ.t1 = jzNow();   /* 검수 A1: 닫은 바로 뒤 누름은 밑 화면에 닿지 않게(누름 들머리에서 삼킴) */
     pwa.hm = false;
-    if (pwa.kind === 'me' && back && meOut(pwa.el)) { /* 이름 시트 = 160ms 에 사라진 뒤 스스로 치움 */ }
+    if ((pwa.kind === 'me' || pwa.kind === 'mk') && back && meOut(pwa.el)) { /* 이름 시트 = 160ms 에 사라진 뒤 스스로 치움 */ }
     else if (jz && jzOut(pwa.el, pwa.from)) { /* JN4 크게 보기 = 줄인 카드 자리로 줄어든 뒤 스스로 치움 */ }
     else if (pwa.el.parentNode) pwa.el.parentNode.removeChild(pwa.el);
     pwa.el = null;
@@ -3265,6 +3303,24 @@ window.__lecStart = function () {
       for (var j = 0; j < hit.length; j += 1) hit[j].className = hit[j].className.replace(/(^|\s)flash(?=\s|$)/g, '');
     }, 1600);
   }
+  /* DH1-8(12-13 · 원장님 고르심 8번) «질문에 답이 왔어요» 알림 → 답이 새로 달린 강의(목록 차례 = «새 답변» 줄과 같음 · 공개 끝 뺌 · 없으면 null) */
+  function dhQaLec() {
+    var a = listBase().reverse(), i;
+    for (i = 0; i < a.length; i += 1) { if (+a[i].ans_new > 0 && !a[i].ended) return a[i]; }
+    return null;
+  }
+  var DHQ5 = false;   /* 알림이 여럿을 담아 새로 연 창(#n=)에 질문 답 표식이 있었음 → 첫 route 한 번 */
+  var DHQ = 0;   /* 표식 주소(#v=00000000-0005-…)를 강의 주소로 바꿔치기한 때(기록이 늘지 않음 → «뒤로» 갈래를 켜지 않음 · 0001 의 FD.nx 와 같은 꼴) */
+  function dhQaGo(l, cold) {
+    if (S.view === 'player' && T && T.lec.id === l.id) {   /* 이미 보는 강의 = «질문» 쪽으로만(다시 받음) */
+      S.q.items = null;
+      if (S.tab !== 'qna') { S.tab = 'qna'; drawTabs(); openQna(); } else loadQna();
+      return;
+    }
+    S.wantTab = 'qna';
+    if (cold) { DHQ = Date.now(); location.replace('#v=' + encodeURIComponent(l.id)); return; }
+    goHash('#v=' + encodeURIComponent(l.id));
+  }
   /* 앱이 열려 있을 때 알림을 누름(일꾼이 알려 줌): 집 정보를 다시 받고 · 강의 하나 = 그 강의 · 여럿 = 목록에서 칠함 */
   function alOpen(ids) {
     if (window.__lecPvIn) return;
@@ -3276,10 +3332,13 @@ window.__lecStart = function () {
     if (jn) { VIA = null; FR.no = 0; feedTop(k); if (pwa.el && pwa.kind === 'jz' && pwa.hm) pwaClose(false); else if (String(location.hash || '') !== '#j') goHash('#j'); return; }   /* JN4: 크게 보던 중 = 판만 닫고 «#jz» 를 뒤로 걷음(리포트 화면 그대로 · 기록 안 늘림) */
     for (ji = 0; ji < ids.length; ji += 1) { if (/^00000000-0002-/i.test(ids[ji])) { VIA = null; FR.no = 0; NW.via = 1; feedStart(k, true); if (String(location.hash || '') !== '#news') goHash('#news'); return; } }   /* JN2(2판 NW.via = 새로 온 글 펼침): 0002 = 공지 → 바로 받고 소식함(일지 표식이 같이 오면 위 줄이 이김) */
     for (ji = 0; ji < ids.length; ji += 1) { if (/^00000000-0004-/i.test(ids[ji])) { VIA = null; FR.no = 0; VO.from = ''; feedStart(k, true); if (S.view === 'say') voLoad(true); else goHash('#say'); return; } }   /* VC1 2차(12-10): 0004 = 히즈톡 답장 → 바로 받고 히즈톡(보던 중이면 다시 받기만) */
+    var qa5 = false;
+    for (ji = 0; ji < ids.length; ji += 1) { if (/^00000000-0005-/i.test(ids[ji])) qa5 = true; }   /* DH1-8(12-13): 0005 = 질문 답 → 집 정보를 다시 받고 답이 새로 온 강의의 «질문» 쪽(없으면 목록) */
     ids = lc;
     function go() {
       if (k !== S.key) return;
       var l = ids.length === 1 ? findLec(ids[0]) : null;
+      if (qa5 && dhQaLec()) { VIA = null; dhQaGo(dhQaLec(), false); return; }
       if (l && !l.ended) {
         if (S.view === 'player' && T && T.lec.id === l.id) { VIA = null; return; }   /* X4(11-21 · 검수): 이미 보는 강의 = 기록을 새로 시작하지 않음 → «알림» 표시를 비움(뒤에 «앞으로»로 열 때 붙지 않게) */
         goHash('#v=' + encodeURIComponent(l.id));   /* F2: 세트 화면이면 그 기록을 바꿔치기(영상에서 뒤로 = 목록) */
@@ -4462,6 +4521,7 @@ window.__lecStart = function () {
     if (!S.key) { showLogin(S.loginErr); return; }
     ADDK = false;   /* SIB1: 열쇠가 있는 채 길을 찾음 = 자녀 더하기 화면을 떠남(기기 «뒤로» 따위) */
     if (!S.home) { loadHome(); return; }
+    if (DHQ5) { DHQ5 = false; if (!hs) hs = 'v=00000000-0005-0000-0000-000000000000'; }   /* DH1-8 */
     if (S.view === 'login' && kpY() > 0) Promise.resolve().then(function () { if (S.view !== 'login' && !app.querySelector('.row.flash')) kpGo(0); });   /* 10: 로그인을 내려 둔 채(자판 · 낮은 창) 들어와도 다음 화면은 맨 위부터(그린 뒤 · 칠하기 전) */
     if (recMode() === 'pending') { teardown(); showConsent(false); return; }
     if (S.alFresh) { /* N1: 홈 화면 앱 첫 로그인 · 옛 «기록 없이» 학생의 다시 동의(둘 다 동의 바로 뒤) · 알림을 띄울 수 있고 아직 안 물었을 때만 · 기기당 한 번 */
@@ -4483,7 +4543,8 @@ window.__lecStart = function () {
       VIA = null;
       if (/^v=00000000-0001-/i.test(hs)) { feedTop(S.key); FD.nx = Date.now(); location.replace('#j'); return; }   /* 바꿔치기(기록이 늘지 않음 · 뒤로 = 목록) → hashchange 가 리포트 화면을 그림(S.nav 는 그대로) */
       if (/^v=00000000-0002-/i.test(hs)) { NW.via = 1; feedStart(S.key, true); FD.nx = Date.now(); location.replace('#news'); return; }
-      if (/^v=00000000-0004-/i.test(hs)) { VO.from = ''; feedStart(S.key, true); FD.nx = Date.now(); location.replace('#say'); return; }   /* VC1 2차(12-10): 0004 = 히즈톡 답장 → 바로 받고 히즈톡(0001 · 0002 와 같은 꼴) */   /* JN2: 0002 = 공지 → 바로 받고 소식함(0001 과 같은 꼴) */
+      if (/^v=00000000-0004-/i.test(hs)) { VO.from = ''; feedStart(S.key, true); FD.nx = Date.now(); location.replace('#say'); return; }
+      if (/^v=00000000-0005-/i.test(hs) && dhQaLec()) { teardown(); dhQaGo(dhQaLec(), true); return; }   /* DH1-8: 0005 = 질문 답 → 답이 새로 온 강의 «질문» 쪽(없으면 아래 목록) */   /* VC1 2차(12-10): 0004 = 히즈톡 답장 → 바로 받고 히즈톡(0001 · 0002 와 같은 꼴) */   /* JN2: 0002 = 공지 → 바로 받고 소식함(0001 과 같은 꼴) */
       clearHash(); teardown(); showList(); return;
     }
     if (hs === 'say' || /^say=/.test(hs)) {   /* VC1 히즈톡(탭 아님) · 입구가 꺼졌으면(미리 보기 · 동의 전 · vo 칸 없음) 목록 · 일지를 받는 중이면 머리만 그리고 답을 기다림 */
@@ -4766,7 +4827,7 @@ window.__lecStart = function () {
     var i = hvOn() ? lab.indexOf(' · ') : -1;
     return i > 0 ? '<span><b>' + esc(lab.slice(0, i)) + '</b>' + esc(lab.slice(i)) + '</span>' : esc(lab);   /* 한 덩어리(flex 칸 하나 = 예전과 같은 간격) */
   }
-  function cardBody(l, rec, lab, cls, tip, a) {
+  function cardBody(l, rec, lab, cls, tip, a, tl) {
     var mt = [], h, pc;
     h = artHTML(l, rec, 1) + '<span class="hx"><span class="lab eb' + (cls ? ' ' + cls : '') + '">' + (cls ? '<i class="edot" aria-hidden="true"></i>' : '') + labHTML(lab) + '</span>' +
       '<span class="tt">' + esc(l.title) + '</span>';
@@ -4779,6 +4840,7 @@ window.__lecStart = function () {
       mt.push(statusOf(l).txt);
       if (l.last_at) mt.push('마지막 ' + L.fmtDay(l.last_at));
     }
+    if (tl) mt.push(tl);   /* DH1-7: 목표 꼬리 «1/3회»(글자만 · 새 모양 없음) */
     if (mt.length) h += '<span class="cr">' + esc(mt.join(' · ')) + '</span>';
     h += '<span class="hact"><span class="btn-fill">' + playF(14) + '<b>' + esc(resumeTx(l, rec)) + '</b></span>' +
       (tip ? '<span class="tip">' + esc(tip) + '</span>' : '') + '</span></span>';
@@ -5990,6 +6052,7 @@ window.__lecStart = function () {
     if (S.hi === 2 && S.view !== 'list') S.hi = 0;   /* cdl-15 첫날 인사 = 동의 바로 뒤 목록에서만(목록을 떠났다 오면 없음) */
     S.view = 'list';
     var m = recMode(), rec = m === 'agree';
+    if (rec && hvOn() && !SNAPPING) mkLoad(false);   /* DH1-1 장면 담기(이름 시트 칸 · 무대 단추가 쓸 목록) */
     var arr = listBase().reverse(); /* 서버는 오래된 차례 → 새것부터 · 미리 보기: 학생에게 아직 안 보이는 강의는 목록에 없음 */
     PYN = pyeonMap(listBase()); /* 단원 타일 «N / 편» 차례(서버 차례 = 오래된 것부터) */
     var today = L.isoDay();
@@ -6039,7 +6102,12 @@ window.__lecStart = function () {
     if (ex) h += examCardHTML(ex, rec, nextInRange(ex, rec, top));
     h += heroH;
     if (hv) h += ntrHTML(false);   /* JN2: «오늘» 카드 바로 아래 «꼭 확인» 한 줄(없으면 '') · JN5 부터 일지 한 줄은 맨 위 카드가 대신함 */
-    if (hv && rec && !abH && !heroH) h += allDoneHTML(arr);   /* cdl-15 다 본 날 = 큰 카드 자리에 글 두 줄 */
+    var ag = hv && rec && !abH && !heroH ? againBest(arr) : null;   /* DH1-7(12-13): 목표 횟수가 남은 강의 = 글 두 줄 대신 큰 카드 «한 번 더»(목표가 남은 날만 · 다 채운 날 · 목표 없는 반 = 지금 그대로) */
+    if (ag) {
+      h += '<a class="cont tc hero" href="#v=' + encodeURIComponent(ag.id) + '" data-act="go" data-play="1" data-top="again">' +
+        cardBody(ag, rec, M.againLab, '', '', am['i' + ag.id], againTail(ag)) + '</a>';
+      top['i' + ag.id] = 1;
+    } else if (hv && rec && !abH && !heroH) h += allDoneHTML(arr);   /* cdl-15 다 본 날 = 큰 카드 자리에 글 두 줄 */
     h += ans;
     if (hv) h += '</div>';
     h += alCardHTML(); /* N1 새 영상 알림 카드(홈 화면 앱 · 폰 허락 전에만) */
@@ -6071,6 +6139,21 @@ window.__lecStart = function () {
     var n = cdlNm('comma');
     return '<p class="cdl15">' + (n ? '<b>' + esc(n) + '반가워요.</b><br>' : '') + '선생님이 올린 수업 영상이 여기에 모여요.</p>';
   }
+  /* DH1-7(12-13 · 원장님 고르심 7번): 목표 횟수가 남은 강의 하나 = 영상 있는 반 · 기록 동의 · 1 ≤ 본 횟수 < 목표 · 오늘 아직 안 셈 · 공개 끝 아님 ·
+     마지막 본 지 오래된 것부터(같으면 목록 차례) · 서버가 같은 날 1회만 세므로 «세 번 = 서로 다른 세 날» → 하루 한 번 맨 위에 다시 올라옴 · 옛 서버(S.vw 없음) = null */
+  function againBest(arr) {
+    var best = null, bt = Infinity, i, l, w, t;
+    for (i = 0; i < arr.length; i += 1) {
+      l = arr[i];
+      if (l.ended) continue;
+      w = cdlVw(l);
+      if (!w || !(w.laps >= 1) || !(w.laps < w.goal) || w.today) continue;
+      t = l.last_at ? L.ts(l.last_at) : 0;
+      if (t < bt) { bt = t; best = l; }
+    }
+    return best;
+  }
+  function againTail(l) { var w = cdlVw(l); return w ? w.laps + '/' + w.goal + '회' : ''; }
   function allDoneHTML(arr) {
     var i, any = 0;
     for (i = 0; i < arr.length; i += 1) {
@@ -6248,6 +6331,7 @@ window.__lecStart = function () {
     return '<span class="grab" aria-hidden="true"></span><button class="xbtn" type="button" data-act="pwaclose" aria-label="닫기"><span>' + icon('x', 16) + '</span></button>' +
       '<div class="me1"><span class="mav" aria-hidden="true">' + esc(avTxt()) + '</span><h2 id="pwaH">' + esc(S.name) + '</h2></div>' +
       (many ? '<div class="cells" role="group" aria-label="자녀">' + kc + kadd + '</div>' : '') +
+      (mkCnt(null) ? '<div class="cells"><button class="cell mkc" type="button" data-act="memk">' + mkSvg(22, false) + '<span class="ct">담아 둔 장면 ' + mkCnt(null) + '</span>' + ch + '</button></div>' : '') +   /* DH1-1 담은 것이 있을 때만 */
       schemeRowHTML() +
       (c1 ? '<div class="cells">' + c1 + '</div>' : '') +
       '<div class="cells"><a class="cell" href="#rec" data-act="merec">' + icon('doc', 22) + '<span class="ct">기록 안내</span>' + ch + '</a></div>' +
@@ -6488,6 +6572,7 @@ window.__lecStart = function () {
       '<div class="rxm">' + examRing(ex.c, rec) + '<span class="ex"><span class="ex-t' + (/\S{7}/.test(xp.t) ? ' l' : '') + '">' + esc(xp.t) + '</span>' +
       (xp.d ? '<span class="ex-d">' + esc(xp.d) + '</span>' : '') + (go.head === M.rngAll ? '<b class="ex-b">' + esc(go.head) + '</b>' : '') + '</span></div>' +
       (go.l ? '<button id="rngGo" class="rgo" type="button">' + HV_PL + '<span>' + esc(go.btn) + '</span></button>' : '') +
+      (hvOn() && rec && !PV ? '<button id="rngMk" class="rmk" type="button" data-act="rngmk"' + (mkCnt(rngIds()) ? '' : ' hidden') + '><span>범위에서 담은 장면 ' + mkCnt(rngIds()) + '</span><span class="ch" aria-hidden="true">›</span></button>' : '') +   /* DH1-1 범위 강의에 담은 것이 있을 때만 */
       '<label class="rsr">' + HV_SR + '<input id="rngQ" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="go" placeholder="' +
       esc(M.rngQ) + '" aria-label="' + esc(M.rngQa) + '"></label>' +
       '<div class="rlcs">';
@@ -6511,6 +6596,7 @@ window.__lecStart = function () {
         if (String(inp.value || '').length) hvFind(inp.value, ls, inp, false);
       });
     }
+    if (hvOn() && rec) mkLoad(false);   /* DH1-1 */
     if (!was && !(KP.rng && KP.rng.k === S.key)) HV_CS = {}; /* 범위 화면에 새로 들어옴 = 다음 볼 단추 자리부터 · 강의를 보고 돌아오면 손으로 민 자리 그대로(가) */
     hvChipScroll();
     try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (S.view === 'rng') hvChipScroll(); }); } catch (e) { /* 없음 */ }
@@ -7294,7 +7380,7 @@ window.__lecStart = function () {
     if (W.busy) return;
     if (a === 'mem') memLoad();
     else if (a === 'test' || a === 'retake') tStart();
-    else if (a === 'flip') memFlip();
+    else if (a === 'flip') { if (!MSW || mswNow() - MSW > 400) memFlip(); }   /* DH1-3 */
     else if (a === 'say') memSay();
     else if (a === 'sayauto') memAutoTog();
     else if (a === 'yes') memMark(true);
@@ -7405,12 +7491,88 @@ window.__lecStart = function () {
       /* 11-18: 소리 단추는 영어 목소리가 «확실히 없음»일 때만 숨김(목록이 늦게 오거나 빈 폰은 보임 · 누르면 en-US 로 말함) */
       '<button class="vsay" id="vSay" type="button" data-act="s1say" aria-label="발음 듣기"' + (no ? ' hidden' : '') + '>' + icon('vol', 22) + '</button>' +
       memAutoHTML(no) +
-      '<span class="vf' + fs + '" aria-hidden="true"><span class="vw">' + esc(w) + '</span>' + (W.nth < 3 ? '<span class="vhint">눌러서 뜻 보기</span>' : '') + '</span>' +
+      '<span class="vf' + fs + '" aria-hidden="true"><span class="vw">' + esc(w) + '</span>' + (W.nth < 3 ? '<span class="vhint">눌러서 뜻 보기</span>' + (memSwOn() ? '<span class="vhint vswh">옆으로 밀어도 돼요</span>' : '') : '') + '</span>' +   /* DH1-3 처음 세 장 */
       '<span class="vb" aria-hidden="true"><span class="ve">' + esc(w) + '</span><span class="vm' + (m.length > 36 ? ' s18' : '') + '">' + esc(m) + '</span></span></div>' +
       '<div class="vbtns"><button class="btn-line" type="button" data-act="s1no">다시</button><button class="btn-fill" type="button" data-act="s1yes">알아요</button></div>', hvOn() ? 'vfull' : '');
     memFit();   /* 11 하이엔드: 그리자마자 글 크기를 고름(영상 있는 반만 · 깜빡임 없음) */
+    memSwipe();   /* DH1-3 */
     W.at = Date.now();   /* ①b */
     memAutoSay(tap);
+  }
+  /* ------------------------------------------------------------ DH1-3(12-13 · 원장님 고르심 3번) 넘기며 외우기
+     영상 있는 반의 단어 카드(한 낱말이 화면 가득)만 · 움직임 줄이기 켠 폰 = 단추만 · 단추 «다시 / 알아요»는 그대로(같은 길 memMark)
+     오른쪽 = 알아요 · 왼쪽 = 다시 · 88px 넘기거나 0.6px/ms 로 튕기면 확정(220ms 에 화면 밖) · 덜 밀면 240ms 에 돌아옴
+     화면 좌우 끝 24px 에서 시작한 밀기는 받지 않음(뒤로 손짓) · 가로가 세로의 1.5배를 넘어야 밀기(세로는 쪽 스크롤) · 민 뒤의 누름(뒤집기)은 삼킴 */
+  var MSW = 0;
+  function mswNow() { try { if (window.performance && performance.now) return performance.now(); } catch (e) { /* 없음 */ } return Date.now(); }
+  function memSwOn() { return hvOn() && !noMo() && !!window.PointerEvent; }
+  function memSwipe() {
+    var c = $('vCard'), st = null, bt = app.querySelectorAll('.vbtns button'), bNo = bt[0], bYes = bt[1];
+    if (!c || !memSwOn()) return;
+    c.classList.add('vsw');
+    function fb(dx) {
+      if (bYes) bYes.classList.toggle('swy', dx > 24);
+      if (bNo) bNo.classList.toggle('swn', dx < -24);
+    }
+    function put(dx) { c.style.transform = dx ? 'translateX(' + dx + 'px) rotate(' + Math.max(-8, Math.min(8, dx / 360 * 8)).toFixed(2) + 'deg)' : ''; }
+    function back() {
+      var dx = st ? st.dx : 0, a;
+      fb(0);
+      if (!dx) { put(0); return; }
+      a = anim(c, [{ transform: c.style.transform }, { transform: 'none' }], { duration: 240, easing: E_OUT });
+      put(0);
+      if (!a) c.style.transform = '';
+    }
+    function fly(ok) {
+      var r, g, dx = st.dx, vw = window.innerWidth || document.documentElement.clientWidth || 390, tf = c.style.transform, ga;
+      c.style.transform = ''; r = c.getBoundingClientRect();
+      g = c.cloneNode(true);
+      g.removeAttribute('id'); g.removeAttribute('data-act'); g.removeAttribute('tabindex'); g.removeAttribute('role'); g.removeAttribute('aria-pressed'); g.removeAttribute('aria-label');
+      var a = g.querySelectorAll('[id],[data-act]'), i;
+      for (i = 0; i < a.length; i += 1) { a[i].removeAttribute('id'); a[i].removeAttribute('data-act'); }
+      g.setAttribute('aria-hidden', 'true'); g.classList.add('vghost'); g.classList.remove('vsw');
+      g.style.left = r.left + 'px'; g.style.top = r.top + 'px'; g.style.width = r.width + 'px'; g.style.height = r.height + 'px'; g.style.transform = tf;
+      document.body.appendChild(g);
+      ga = anim(g, [{ transform: tf, opacity: 1 }, { transform: 'translateX(' + (dx > 0 ? 1 : -1) * (vw + r.width * .2) + 'px) rotate(' + (dx > 0 ? 8 : -8) + 'deg)', opacity: 1 }], { duration: 220, easing: E_OUT, fill: 'forwards' });
+      if (ga) ga.onfinish = function () { rmEl(g); }; else rmEl(g);
+      try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) { /* 없음 */ }
+      fb(0); st = null;
+      memMark(ok, true);
+    }
+    c.addEventListener('pointerdown', function (e) {
+      var vw;
+      if (st || !W || W.busy || W.mode !== 'mem' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (e.target && e.target.closest && e.target.closest('button')) return;   /* 발음 · 자동 발음 단추 */
+      vw = window.innerWidth || document.documentElement.clientWidth || 0;
+      if (e.clientX < 24 || (vw && e.clientX > vw - 24)) return;
+      st = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, on: false, pt: [[e.clientX, e.timeStamp || Date.now()]] };
+    });
+    c.addEventListener('pointermove', function (e) {
+      var dx, dy;
+      if (!st || e.pointerId !== st.id) return;
+      dx = e.clientX - st.x; dy = e.clientY - st.y;
+      if (!st.on) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (Math.abs(dx) > Math.abs(dy) * 1.5) { st.on = true; try { c.setPointerCapture(e.pointerId); } catch (x) { /* 없음 */ } }
+        else { st = null; return; }   /* 세로 = 쪽 스크롤 */
+      }
+      if (e.cancelable) e.preventDefault();
+      st.dx = dx; put(dx); fb(dx);
+      st.pt.push([e.clientX, e.timeStamp || Date.now()]);
+      if (st.pt.length > 6) st.pt.shift();
+    });
+    function up(e) {
+      var p0, v = 0, dx;
+      if (!st || e.pointerId !== st.id) return;
+      if (!st.on) { st = null; return; }
+      MSW = mswNow();   /* 민 뒤의 누름(뒤집기)은 setClick 에서 삼킴(누름 받기가 문서 캡처라 여기서 못 막음) */
+      dx = st.dx; p0 = st.pt[0];
+      if (e.type === 'pointerup' && p0 && (e.timeStamp || Date.now()) - p0[1] > 0) v = (e.clientX - p0[0]) / ((e.timeStamp || Date.now()) - p0[1]);
+      if (e.type === 'pointerup' && (Math.abs(dx) >= 88 || (Math.abs(v) >= 0.6 && (v > 0) === (dx > 0) && Math.abs(dx) >= 24))) { fly(dx > 0); return; }
+      back(); st = null;
+    }
+    c.addEventListener('pointerup', up);
+    c.addEventListener('pointercancel', up);
   }
   /* 자동 발음(11-18 원장님 «어휘 외우기 할 때 발음 소리가 안 나고»): 카드가 나올 때(앞면 = 영어 단어) 단어를 한 번 읽음 · 🔊 = 다시 읽기
      누름 안(다음 · 다시 · 한 번 더)은 그 자리에서 바로 speak(아이폰이 막지 않음) · 누름 밖(서버를 기다린 첫 카드)은 해 보고
@@ -7488,7 +7650,7 @@ window.__lecStart = function () {
     if (!W || W.mode !== 'mem' || !c) return;
     W.flip = !W.flip;
     it = W.byK[W.q[0]] || {};
-    c.className = 'vcard' + (W.flip ? ' on' : '');
+    c.classList.toggle('on', !!W.flip);   /* DH1-3: 다른 이름(vsw)은 그대로 */
     c.setAttribute('aria-pressed', W.flip ? 'true' : 'false');
     c.setAttribute('aria-label', W.flip ? String(it.w || '') + ' ' + String(it.m || '') : String(it.w || ''));
   }
@@ -7498,7 +7660,7 @@ window.__lecStart = function () {
     sayStop();
     sayOne(String(it.w || ''), null); /* 누를 때 · 빠르기 = 구문 ① 에서 고른 것(없으면 보통 0.9) */
   }
-  function memMark(ok) {
+  function memMark(ok, sw) {
     var k, nx;
     if (W.mode !== 'mem' || !W.q || !W.q.length) return;
     k = W.q[0];
@@ -7511,8 +7673,9 @@ window.__lecStart = function () {
     W.flip = false; W.nth += 1;
     sayStop();
     if (!W.q.length) { memEnd(); return; }
-    var g = cardGhost();
+    var g = sw ? null : cardGhost();   /* DH1-3 밀어 넘김 = 카드는 이미 손가락을 따라 화면 밖으로 나가는 중 */
     memDraw(true);
+    if (sw) { anim($('vCard'), [{ transform: 'translateY(8px) scale(.96)' }, { transform: 'none' }], { duration: 200, easing: E_OUT }); return; }
     /* S5(11-19) 지금 카드는 왼쪽으로 24px 빠지며 사라지고(160ms) 새 카드는 8px 아래에서 올라옴(200ms) */
     if (g) { var ga = anim(g, [{ transform: 'none', opacity: 1 }, { transform: 'translateX(-24px)', opacity: 0 }], { duration: 160, easing: E_OUT, fill: 'forwards' }); if (ga) ga.onfinish = function () { rmEl(g); }; else rmEl(g); }
     anim($('vCard'), [{ transform: 'translateY(8px)' }, { transform: 'none' }], { duration: 200, easing: E_OUT });
@@ -9158,6 +9321,8 @@ window.__lecStart = function () {
     drawTabs();
     paperPaint();
     if (S.tab === 'qna') openQna(); else drawToc(true);
+    if (hv && !PV && S.tab !== 'qna' && !(+l.ans_new > 0)) dhQnPre(l.id);   /* DH1-5 */
+    if (hv && rec) { mkLoad(false); mkBtnSync(); }   /* DH1-1 */
     bandDraw();
     if (hv) g3Open(l, ug); else mphIn(l);
   }
@@ -9633,7 +9798,8 @@ window.__lecStart = function () {
       '<div class="card verr" id="verr" hidden><p id="verrT"></p><button class="btn-line" type="button" data-act="list">목록으로</button></div>' +
       '<div class="band" id="band" role="group" aria-label="지문" data-act="band" hidden></div>' +   /* cdl-17 띠 전체 = 누를 줄 하나(누르기 → bandPick) */
       '<div class="g3nw" id="g3Nw"><div class="g3nwi" id="g3Nwi"><b id="nowCh"></b><small id="g3Sm"></small></div>' +
-      '<div class="g3st" id="g3St"><div class="resume" id="resume" hidden></div>' + (rec ? '<span class="ms" id="mySt"></span>' : '') + '</div>' +
+      '<div class="g3st" id="g3St"><div class="resume" id="resume" hidden></div>' + (rec ? '<span class="ms" id="mySt"></span>' : '') +
+      (rec && !PV ? '<button type="button" class="g3mk" id="g3Mk" data-act="mark" aria-label="이 장면 담기" aria-pressed="false" hidden>' + mkSvg(22, false) + '</button>' : '') + '</div>' +   /* DH1-1 장면 담기(서버가 받을 때 보임) */
       '<span class="sr" id="g3Sr" role="status"></span></div>' +
       '<div class="g3ctl" id="g3Ctl"><div class="g3c1"><button class="b10" type="button" data-act="back10" aria-label="10초 뒤로">' + icon('back', 18) + '10초</button>' +
       '<div class="spd" role="group" aria-label="배속">';
@@ -10528,6 +10694,212 @@ window.__lecStart = function () {
     }
     return out;
   }
+  /* ------------------------------------------------------------ DH1-1(12-13 · 원장님 고르심 1번) 장면 담기
+     영상 있는 반 · 기록 동의 · 미리 보기 아님 · 서버가 받을 때(lec_mark_me 404 = 단추 · 칸 없음) · 운영 표 lec_mark(아이폰 홈 화면 앱 · 사파리 저장소가 따로라 기기 저장 안 씀)
+     담는 곳 = 누른 시각 5초 앞(유튜브가 2초쯤 앞에서 서는 것 감안) · 같은 곳 ±15초 = 켜고 끔 · 한 강의 12곳
+     MK.st: 0 모름 · 1 받는 중 · 2 받음 · 3 서버에 없음 */
+  var MK = { key: '', st: 0, items: [], seq: {}, last: null, tk: 0 };
+  M.mkMany = '한 강의에 12개까지 담을 수 있어요.';
+  M.mkAgree = '기록에 동의해야 장면을 담을 수 있어요.';
+  function mkSvg(n, on) {
+    return '<svg width="' + n + '" height="' + n + '" viewBox="0 0 24 24" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+      '<path d="M7 3.5h10a1 1 0 0 1 1 1V20l-6-4.2L6 20V4.5a1 1 0 0 1 1-1z"/></svg>';
+  }
+  function mkOk() { return MK.st === 2 && MK.key === S.key && !!S.key && hvOn() && recMode() === 'agree' && !pvAny(); }
+  function mkLoad(force) {
+    var k = S.key;
+    if (!k || pvAny() || !hvOn() || recMode() !== 'agree') return;
+    if (typeof L.markMe !== 'function') { MK.key = k; MK.st = 3; return; }   /* 옛 class-api.js(캐시) = 없음과 같음 */
+    if (MK.key === k && (MK.st === 1 || MK.st === 3 || (MK.st === 2 && !force))) return;
+    if (MK.key !== k) { MK.items = []; MK.seq = {}; MK.last = null; MK.st = 0; }
+    MK.key = k;
+    if (MK.st !== 2) MK.st = 1;
+    L.markMe(k).then(function (r) {
+      if (MK.key !== k) return;
+      if (r && r.ok) { MK.st = 2; MK.items = r.items || []; }
+      else if (r && r.err === 'old') { MK.st = 3; MK.items = []; }
+      else { if (MK.st === 1) MK.st = 0; return; }   /* 인터넷 · 서버 멈춤 = 다음 화면에서 다시 */
+      mkRepaint();
+    }, function () { if (MK.key === k && MK.st === 1) MK.st = 0; });
+  }
+  function mkOf(lid) {
+    var o = [], i;
+    for (i = 0; i < MK.items.length; i += 1) { if (MK.items[i].l === lid) o.push(MK.items[i].t); }
+    return o.sort(function (a, b) { return a - b; });
+  }
+  function mkNear(lid, t) {
+    var a = mkOf(lid), best = null, bd = 16, i, d;
+    for (i = 0; i < a.length; i += 1) { d = Math.abs(a[i] - t); if (d <= 15 && d < bd) { bd = d; best = a[i]; } }
+    return best;
+  }
+  /* 목록에 보이는 강의(공개 끝 · 안 보이는 강의 = 뺌) 가운데 ids(없으면 전부)의 담은 장면 · 새것부터 */
+  function mkList(ids) {
+    var o = [], i, x, l;
+    for (i = 0; i < MK.items.length; i += 1) {
+      x = MK.items[i]; l = findLec(x.l);
+      if (!l || l.ended || (PV && l.__pv) || (ids && ids.indexOf(x.l) < 0)) continue;
+      o.push(x);
+    }
+    o.sort(function (a, b) { return (L.ts(b.at) || 0) - (L.ts(a.at) || 0) || (a.l < b.l ? -1 : (a.l > b.l ? 1 : a.t - b.t)); });
+    return o;
+  }
+  function mkCnt(ids) { return mkOk() ? mkList(ids).length : 0; }
+  function mkLocal(lid, t, on) {
+    var i;
+    for (i = MK.items.length - 1; i >= 0; i -= 1) { if (MK.items[i].l === lid && MK.items[i].t === t) MK.items.splice(i, 1); }
+    if (on) MK.items.unshift({ l: lid, t: t, at: nowIso() });
+  }
+  function mkSetLec(lid, marks) {
+    var keep = {}, i, x, o = [];
+    for (i = 0; i < MK.items.length; i += 1) { x = MK.items[i]; if (x.l === lid) keep[x.t] = x.at; else o.push(x); }
+    for (i = 0; i < marks.length; i += 1) o.push({ l: lid, t: marks[i], at: keep[marks[i]] || nowIso() });
+    MK.items = o;
+  }
+  /* 장면 이름 «02번»(목차가 없으면 '') · 시각 «12:26» */
+  function mkName(l, t) { var ch = (l && l.chapters) || [], i = L.chapterAt(ch, t); return i >= 0 ? nowName(ch[i]) : ''; }
+  function mkNowT() {
+    var D = T ? (T.durL > 0 ? T.durL : (+T.lec.dur || 0)) : 0, t = Math.max(0, Math.floor(lecTime()) - 5);
+    return D > 0 ? Math.min(t, Math.floor(D)) : t;
+  }
+  /* 무대 단추: 지금 자리(5초 앞) ±15초에 담은 곳이 있으면 채움 · 서버가 받을 때만 보임 */
+  function mkBtnSync() {
+    var b = $('g3Mk'), ok, on;
+    if (!b || !T) return;
+    ok = mkOk() && !T.err;
+    if (b.hidden === ok) b.hidden = !ok;
+    on = ok && mkNear(T.lec.id, mkNowT()) != null;
+    if (b.__on === on) return;
+    b.__on = on;
+    b.className = 'g3mk' + (on ? ' on' : '');
+    b.innerHTML = mkSvg(22, on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', on ? '담은 장면 빼기' : '이 장면 담기');
+  }
+  function mkRepaint() {
+    var r = $('rngMk'), n;
+    if (S.view === 'player' && T && T.hv) {
+      mkBtnSync();
+      bandDraw();
+      if (S.tab === 'toc') drawToc(true);
+    }
+    if (r) { n = mkCnt(rngIds()); r.hidden = !n; r.innerHTML = '<span>범위에서 담은 장면 ' + n + '</span><span class="ch" aria-hidden="true">›</span>'; }
+    if (pwa.el && pwa.kind === 'mk') pwaPaint();
+  }
+  /* 무대 «지금» 줄 오른쪽 #resume 자리에 한 줄(6초 · 새 칸 없음) · 끝나면 그 전 줄로(되돌리기 줄 · «처음부터» 30초 안이면) */
+  function mkToast(tx, undo, vis) {
+    var rs = $('resume'), tk, me = T;
+    if (!rs || !T) return;
+    if (!rs.getAttribute('data-mk')) T.mkSnap = { h: rs.innerHTML, hid: rs.hidden, mv: rs.getAttribute('data-mv') || '' };
+    MK.tk += 1; tk = String(MK.tk);
+    rs.innerHTML = '<span class="sr" role="status">' + esc(tx) + '</span><span class="mkt" aria-hidden="true">' + esc(vis || tx) + '</span>' + (undo ? '<button type="button" data-act="mkundo" class="hit g3re" aria-label="담기 취소"><span>취소</span></button>' : '');   /* 보이는 글은 짧게(«지금 02번» 이름이 줄지 않게) · 화면 읽기는 온 글 */
+    rs.setAttribute('data-mk', tk);
+    rs.hidden = false;
+    setTimeout(function () {
+      var x = $('resume'), sn;
+      if (T !== me || !x || x.getAttribute('data-mk') !== tk) return;
+      x.removeAttribute('data-mk');
+      if (!x.querySelector('.mkt')) return;   /* 그새 다른 줄(옮겼어요 · 이어서)이 자리를 씀 */
+      sn = T.mkSnap; T.mkSnap = null;
+      if (sn && !sn.hid && (sn.mv ? x.getAttribute('data-mv') === sn.mv : !T.g3reOff)) { x.innerHTML = sn.h; x.hidden = false; }
+      else x.hidden = true;
+    }, 6000);
+  }
+  function mkErrVis(e) { return e === 'many' ? '12개까지예요' : '담지 못했어요'; }
+  function mkErrTx(e) {
+    if (e === 'many') return M.mkMany;
+    if (e === 'ended') return M.ended;
+    if (e === 'no_consent') return M.mkAgree;
+    return netTx();
+  }
+  /* 담기 · 빼기(먼저 화면을 바꾸고 서버 답으로 맞춤 · 실패 = 되돌리고 글) · undo = «‹ 취소» 로 부름 */
+  function mkApply(lid, t, on, undo) {
+    var k = S.key, l = findLec(lid) || (T && T.lec.id === lid ? T.lec : null), nm = mkName(l, t), sq;
+    if (on && mkNear(lid, t) == null && mkOf(lid).length >= 12) { mkToast(M.mkMany, false, mkErrVis('many')); return; }
+    mkLocal(lid, t, on);
+    MK.seq[lid] = sq = (MK.seq[lid] || 0) + 1;
+    MK.last = undo ? null : { l: lid, t: t, on: on };
+    mkRepaint();
+    if (S.view === 'player' && T && T.lec.id === lid) mkToast((nm ? nm + ' ' : '') + L.fmtDur(t) + (on ? ' 담았어요' : ' 뺐어요'), !undo, on ? '담았어요' : '뺐어요');
+    L.markSet(k, lid, t, on).then(function (r) {
+      if (k !== S.key) return;
+      if (r && r.ok) { if (MK.seq[lid] === sq) { mkSetLec(lid, r.marks || []); mkRepaint(); } return; }
+      if (MK.seq[lid] === sq) mkLocal(lid, t, !on);
+      if (r && r.err === 'old') { MK.st = 3; MK.items = []; }
+      if (r && r.err === 'key') { reLogin(); return; }
+      mkRepaint();
+      if (S.view === 'player' && T && T.lec.id === lid) mkToast(mkErrTx(r && r.err), false, mkErrVis(r && r.err));
+    });
+  }
+  function mkTap(btn) {
+    var t, hit, sv;
+    if (!T || !mkOk() || T.err) return;
+    t = mkNowT(); hit = mkNear(T.lec.id, t);
+    if (hit == null && mkOf(T.lec.id).length >= 12) { mkToast(M.mkMany, false, mkErrVis('many')); return; }
+    sv = btn && btn.querySelector('svg');
+    if (sv) anim(sv, [{ transform: 'scale(1)' }, { transform: 'scale(1.16)' }, { transform: 'scale(1)' }], { duration: 240, easing: E_MOVE });
+    if (hit == null) { try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) { /* 없음 */ } }
+    mkApply(T.lec.id, hit == null ? t : hit, hit == null, false);
+  }
+  /* 시험 범위의 강의 id(범위 화면 · 단추 글) */
+  function rngIds() {
+    var ex = examTop(recMode() === 'agree'), o = [], i;
+    if (!ex || ex.only) return [];
+    for (i = 0; i < ex.ls.length; i += 1) o.push(ex.ls[i].id);
+    return o;
+  }
+  /* 모아 보는 판(이름 시트와 같은 틀 · 새 탭 · 새 화면 아님) · pwa.mkf = 범위 강의만 · pwa.mkb = 이름 시트에서 옴(«‹» = 이름 시트) */
+  function mkLecName(l) { var t = String(l.title || ''), m = t.match(/^(\d+\s*(?:강|과|회|단원))(?=\s|$)/); return m ? m[1] : t; }   /* «14강 ANALYSIS~06번» = «14강» · 번호 꼴이 아니면 제목 그대로 */
+  function mkSwapIn() {
+    var c = $('pwaCard');
+    pwaPaint();
+    if (c) { anim(c, [{ opacity: 0.4 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' }); try { c.focus(); } catch (e) { /* 없음 */ } }
+  }
+  function mkDay(at) { var d = L.isoDay(at), m = d && d.match(/^\d{4}-(\d{2})-(\d{2})$/); return m ? (+m[1]) + '.' + (+m[2]) : ''; }
+  function mkSheetHTML() {
+    var a = mkList(pwa.mkf || null), h = '', i, x, l, nm, src, dy;
+    h = '<span class="grab" aria-hidden="true"></span>' +
+      (pwa.mkb ? '<button class="mkbk" type="button" data-act="mkback" aria-label="뒤로"><span aria-hidden="true">‹</span></button>' : '') +
+      '<button class="xbtn" type="button" data-act="pwaclose" aria-label="닫기"><span>' + icon('x', 16) + '</span></button>' +
+      '<h2 id="pwaH" class="mkh">' + esc(pwa.mkf ? '범위에서 담은 장면' : '담아 둔 장면') + '</h2>';
+    if (!a.length) return h + '<p class="mke">담아 둔 장면이 없어요.</p>';
+    h += '<div class="mkls">';
+    for (i = 0; i < a.length; i += 1) {
+      x = a[i]; l = findLec(x.l); nm = mkName(l, x.t); src = L.ytThumb(l.yt, 'mqdefault'); dy = mkDay(x.at);
+      h += '<div class="mkr"><a class="mkg" href="#v=' + encodeURIComponent(l.id) + '" data-act="mkgo" data-id="' + esc(l.id) + '" data-t="' + x.t + '">' +
+        '<span class="mkth" aria-hidden="true"' + (src ? ' style="background-image:url(&quot;' + esc(src) + '&quot;)"' : '') + '></span>' +   /* 배경 그림(못 받으면 빈 칸 · 깨진 그림 표 없음) */
+        '<span class="mkx"><b><span class="mkl">' + esc(mkLecName(l)) + '</span>' + (nm ? '<span class="mkn">· ' + esc(nm) + '</span>' : '') + '</b>' +
+        '<small>' + esc(L.fmtDur(x.t) + (dy ? ' · ' + dy + ' 담음' : '')) + '</small></span></a>' +
+        '<button class="mkdl" type="button" data-act="mkdel" data-id="' + esc(l.id) + '" data-t="' + x.t + '" aria-label="' + esc((nm ? nm + ' ' : '') + L.fmtDur(x.t) + ' 빼기') + '">' + mkSvg(22, true) + '</button></div>';
+    }
+    return h + '</div>';
+  }
+  /* DH1-5(12-13 · 원장님 고르심 5번) 질문 나온 장면: 지문마다 질문 수(받아 둔 질문 목록 = 학생이 이미 받는 자료만 · 숫자만 · 이름 · 글은 안 씀) ·
+     처음 질문 · 내용 질문 · 시각 있는 것만(영상·진도 문제 · 덧붙인 글 · 선생님 답은 안 셈) · 목록 전이면 null */
+  function dhQn(ch) {
+    var out = [], a = S.q && S.q.items, i, j;
+    if (!a) return null;
+    for (i = 0; i < ch.length; i += 1) out.push(0);
+    for (i = 0; i < a.length; i += 1) {
+      if (!a[i] || a[i].parent != null || a[i].teacher || a[i].kind === 'tech' || a[i].at_s == null) continue;
+      j = L.chapterAt(ch, +a[i].at_s);
+      if (j >= 0 && j < out.length) out[j] += 1;
+    }
+    return out;
+  }
+  /* DH1-5 무대를 열 때 질문 목록을 한 번 미리 받음(영상 있는 반 · 새 답변 없음 · 질문 탭이 아닐 때만 · 실패 = 조용히 · 화면은 그대로) ·
+     받는 사이 처음 읽는 답이 왔으면 «새 답변 N» 꼬리표를 그대로 살림(질문 탭을 열면 지금처럼 위 칸에) */
+  function dhQnPre(lid) {
+    var k = S.key;
+    L.qna(k, lid).then(function (r) {
+      var un = 0, i;
+      if (k !== S.key || !T || T.lec.id !== lid || !S.q || S.q.items || !r || !r.ok) return;
+      S.q.items = r.items || [];
+      for (i = 0; i < S.q.items.length; i += 1) { if (S.q.items[i] && S.q.items[i].unread && S.q.items[i].mine) un += 1; }
+      if (un > 0) T.lec.ans_new = un;
+      drawTabs();
+      if (S.tab === 'qna') drawQList(); else drawToc();
+    }, function () { /* 조용히 */ });
+  }
   /* cdl-5 진도 답의 본 횟수(새 서버) → S.vw · 무대(이 화면 기록으로 올랐으면 끝 장면 글 · 이번 바퀴 끝) */
   function cdlGot(tr, o, n) {
     var id = String(o.lecture), w = S.vw ? S.vw[id] : null, up, base = false;
@@ -10901,7 +11273,7 @@ window.__lecStart = function () {
       var D = T.durL > 0 ? T.durL : (+T.lec.dur || 0), tt = L.fmtDur(Math.min(t, D > 0 ? D : t)) + (D > 0 ? ' / ' + L.fmtDur(D) : ''), ne = $('nowT');
       if (ne && ne.textContent !== tt) ne.textContent = tt;
     }
-    if (T.hv) { g3StPaint(); g3Fit(); g3DimSync(); g3CvPre(); }
+    if (T.hv) { g3StPaint(); g3Fit(); g3DimSync(); g3CvPre(); mkBtnSync(); }
     else if (T.rec) {
       var p = pctNow(), done = isDone(T.lec, p), txt;
       if (T.lec.confirmed) txt = '학습 완료 · 선생님 확인';
@@ -10968,8 +11340,10 @@ window.__lecStart = function () {
       var v = seen[i] || 0;
       marks.push(v >= 0.9 ? 'full' : (so && so[i] >= 0.9 ? 'full dp' : (v >= 0.1 ? 'half' : '')));
     }
-    var tags = paperTags(), qt = cdlQt(ch);
-    var sig = cur + '|' + marks.join(',') + '|' + T.rec + '|' + tags.join(',') + '|' + T.paperTx + '|' + (T.foldOpen === true) + (fin ? '|f' : '') + (T.lap ? '|q' + qt.join(',') : '');
+    var tags = paperTags(), qt = cdlQt(ch), qn = T.hv ? dhQn(ch) : null;   /* DH1-5 지문마다 질문 수(영상 있는 반) */
+    var mkc = T.hv && mkOk() ? mkOf(T.lec.id) : [], mkh = null, mj;   /* DH1-1 담은 장면이 있는 지문 */
+    if (mkc.length) { mkh = []; for (i = 0; i < ch.length; i += 1) mkh.push(false); for (i = 0; i < mkc.length; i += 1) { mj = L.chapterAt(ch, mkc[i]); if (mj >= 0) mkh[mj] = true; } }
+    var sig = cur + '|' + marks.join(',') + '|' + T.rec + '|' + tags.join(',') + '|' + T.paperTx + '|' + (T.foldOpen === true) + (fin ? '|f' : '') + (T.lap ? '|q' + qt.join(',') : '') + (qn ? '|n' + qn.join(',') : '') + (mkh ? '|m' + mkh.join(',') : '');
     if (!force && sig === T.tocSig) return;
     T.tocSig = sig;
     /* 결론안 K 목차 줄: 점(본 곳 채움 · 지금은 금 테두리) · 제목(보통 굵기) · 시작 시각 · 지금 줄만 바탕 + 굵게 + «보는 중» */
@@ -10978,7 +11352,7 @@ window.__lecStart = function () {
     if (T.rec) { while (fk < ch.length && (fin || fk < cur) && marks[fk] === 'full') fk += 1; }
     if (fk < 2) fk = 0;
     var fo = fk > 0 && T.foldOpen === true;
-    if (T.hv) { box.innerHTML = pp + g3TocHTML(ch, cur, marks, tags, fk, fo, qt); return; }
+    if (T.hv) { box.innerHTML = pp + g3TocHTML(ch, cur, marks, tags, fk, fo, qt, qn, mkh); return; }
     var h = pp + (fk ? '<button type="button" class="fold" data-act="fold" aria-expanded="' + (fo ? 'true' : 'false') + '"><span class="dot full" aria-hidden="true"></span>' +
       '<span class="fl">다 본 지문 ' + fk + '</span><span class="fchev" aria-hidden="true">\u203A</span></button>' : '') + '<ul class="toc' + (T.rec ? '' : ' nodot') + '">';
     for (i = 0; i < ch.length; i += 1) {
@@ -10998,7 +11372,7 @@ window.__lecStart = function () {
     var s = String((c && c.title) || ''), m = s.match(/^\s*\d{1,3}(?:\s*[~\-]\s*\d{1,3})?\s*번(?=$|[\s·•|:])[\s·•|:]*(.*)$/), no = m && L.chapterTag ? L.chapterTag(s) : '';
     return no ? [no + '번', m[1]] : ['', s];
   }
-  function g3TocHTML(ch, cur, marks, tags, fk, fo, qt) {
+  function g3TocHTML(ch, cur, marks, tags, fk, fo, qt, qn, mkh) {
     var a = [], nw = '', nl = 0, tw = '', h = '', i, x, t;
     for (i = 0; i < ch.length; i += 1) {
       x = g3Split(ch[i]); t = L.fmtDur(ch[i].t);
@@ -11016,9 +11390,10 @@ window.__lecStart = function () {
       x = a[i];
       h += '<li' + (i < fk ? ' class="fd"' + (fo ? '' : ' hidden') : '') + '><button type="button" data-act="seek" data-t="' + (+ch[i].t || 0) + '"' + (i === cur ? ' class="cur" aria-current="true"' : '') + '>' +
         (x[0] ? '<span class="gn" data-w="' + esc(nw) + '">' + esc(x[0]) + '</span>' : '') +
-        '<span class="tt' + (x[1] ? '' : ' n0') + '">' + esc(x[1]) + (i === cur ? '<small class="now">보는 중</small>' : '') +
+        '<span class="tt' + (x[1] ? '' : ' n0') + '">' + esc(x[1]) + (mkh && mkh[i] ? '<i class="g3bm" aria-hidden="true">' + mkSvg(12, true) + '</i><span class="sr">담은 장면 있음</span>' : '') + (i === cur ? '<small class="now">보는 중</small>' : '') +   /* DH1-1 담은 장면이 있는 지문 = 제목 끝 책갈피 12 */
         (tags[i] ? '<span class="tag wb">' + esc(tags[i]) + '</span>' : '') +
-        (qt && qt[i] ? '<span class="tag wb g3q">질문</span>' : '') + '</span>' +   /* cdl-7 질문했던 지문 */
+        (qn && qn[i] > 0 ? '<span class="tag wb g3q">질문 ' + qn[i] + '</span>' : (qt && qt[i] ? '<span class="tag wb g3q">질문</span>' : '')) +   /* DH1-5 질문 나온 지문 «질문 N»(숫자만) · cdl-7 질문했던 지문 */
+        '</span>' +
         (T.rec && marks[i] ? '<span class="dot ' + marks[i] + '" aria-hidden="true"></span>' : '') +
         '<span class="tm" data-w="' + esc(tw) + '">' + esc(x[2]) + '</span>' +
         (T.rec ? '<span class="sr">' + (marks[i] === 'full' ? '다 봄' : (marks[i] === 'full dp' ? '지난번에 다 봄' : (marks[i] === 'half' ? '반쯤 봄' : '안 봄'))) + '</span>' : '') + '</button></li>';
@@ -11056,6 +11431,7 @@ window.__lecStart = function () {
     if (D > 0 && !sg.length) sg = [{ t: 0, from: 0, to: D, w: D, no: '', title: '', parts: [] }];
     T.segs = sg; T.bandSig = ''; T.fitSig = ''; T.g3done = null;
     if (!sg.length) { box.innerHTML = ''; box.hidden = true; if (T.hv) g3StPaint(); return; }
+    var mkA = T.hv ? mkOf(T.lec.id) : [];
     for (i = 0; i < sg.length; i += 1) {
       s = sg[i];
       h += '<button type="button" data-act="seek" data-t="' + s.t + '" style="flex:' + s.w + ' 1 0" aria-label="' + esc((s.no ? s.no + '번' : (s.title || '처음')) + ' 처음으로') + '">' +
@@ -11063,6 +11439,10 @@ window.__lecStart = function () {
       for (j = 0; j < st.length; j += 1) {
         x = st[j].stop;
         if (x > s.from && x <= s.to && s.to > s.from) h += '<em style="left:' + ((x - s.from) / (s.to - s.from) * 100).toFixed(2) + '%"></em>';
+      }
+      for (j = 0; T.hv && mkOk() && j < mkA.length; j += 1) {   /* DH1-1 담은 장면 = 막대 위 점(누를 곳 따로 없음) */
+        x = mkA[j];
+        if (x >= s.from && (x < s.to || (i === sg.length - 1 && x <= s.to)) && s.to > s.from) h += '<i class="mkd" style="left:' + ((x - s.from) / (s.to - s.from) * 100).toFixed(2) + '%"></i>';
       }
       h += '<span class="bl" aria-hidden="true"></span></button>';
     }
@@ -11265,7 +11645,7 @@ window.__lecStart = function () {
       S.q.items = r.items || [];
       T.lec.ans_new = 0;
       drawTabs();
-      if (S.tab === 'qna') drawQList();
+      if (S.tab === 'qna') drawQList(); else if (T.hv) drawToc();   /* DH1-5 목차 «질문 N» */
     }, function () {
       if (k !== S.key) return;
       if (S.tab === 'qna') setHTML('qList', '<div class="empty">' + esc(netTx()) + '</div>');
@@ -11540,6 +11920,11 @@ window.__lecStart = function () {
     else if (act === 'mescm') { schemeSet(attr(el, 'data-v')); }   /* 다크 먹빛(12-09) «화면» */
     else if (act === 'mepwa') { pwaSwap($('pwaBtn'), ''); }
     else if (act === 'meal') { pwaSwap($('alHow'), 'al'); }
+    else if (act === 'memk') { if (pwa.el && pwa.kind === 'me') { pwa.mkf = null; pwa.mkb = true; pwa.kind = 'mk'; mkSwapIn(); } }   /* DH1-1 이름 시트 안에서 판 글만 바꿈(같은 «#me» 기록 · 시트 그대로) */
+    else if (act === 'mkback') { if (pwa.el && pwa.kind === 'mk') { pwa.kind = 'me'; mkSwapIn(); } }
+    else if (act === 'rngmk') { pwa.mkf = rngIds(); pwa.mkb = false; pwaOpen(el, 'mk'); }
+    else if (act === 'mkgo') { var mkI = attr(el, 'data-id'), mkT = +attr(el, 'data-t') || 0; pwaClose(false, true); openAt(mkI, mkT, null); }
+    else if (act === 'mkdel') { mkApply(attr(el, 'data-id'), +attr(el, 'data-t') || 0, false, true); }
     else if (act === 'merec') { pwaClose(false, true); goHash('#rec'); } /* <a> 기본 이동은 위에서 막힘 → 주소를 직접 #rec 로(hashchange → 기록 안내 판) · 미리 보기는 기록 없이 바꿔치기(바깥 «닫기» = 뒤로 한 번 · §8-220) · F2: 이름 판 «#me» 기록도 #rec 로 바꿔치기 */
     else if (act === 'kid') { var kq = kidsAll()[+attr(el, 'data-i')]; pwaClose(false, true); if (kq) kidGo(kq.k); }   /* SIB1 이름 시트의 다른 자녀 = 바로 바꿈 */
     else if (act === 'kidadd') { pwaClose(false, true); kidAddOpen(); }
@@ -11617,11 +12002,15 @@ window.__lecStart = function () {
         mvR = $('resume'), mvB = +attr(el, 'data-t'),
         mvK = mvOn && !!T && !!T.mv && !!mvR && !mvR.hidden && !!mvR.getAttribute('data-mv'),   /* 되돌리기 줄이 떠 있음 = 처음 자리 · 처음 줄을 그대로 물려받음 */
         mvA = !mvOn ? -1 : (mvK ? T.mv.back : mvFrom()),
-        mvS = !mvOn ? '' : (mvK ? T.mv.snap : (mvR && !mvR.hidden && !mvR.getAttribute('data-mv') ? mvR.innerHTML : ''));
+        mvS = !mvOn ? '' : (mvK ? T.mv.snap : (mvR && !mvR.hidden && !mvR.getAttribute('data-mv') && !mvR.getAttribute('data-mk') ? mvR.innerHTML : ''));   /* DH1-1 담기 알림 줄은 되돌릴 줄로 안 잡음 */
       seekL(mvB);
       if (mvOn) mvShow(mvA, mvB, mvS);
     } else if (act === 'mvback') {
       mvBack();
+    } else if (act === 'mark') {   /* DH1-1 */
+      mkTap(el);
+    } else if (act === 'mkundo') {
+      if (MK.last) mkApply(MK.last.l, MK.last.t, !MK.last.on, true);
     } else if (act === 'fold') {
       if (!T) return;
       T.foldOpen = T.foldOpen !== true;
@@ -11789,6 +12178,7 @@ window.__lecStart = function () {
   window.addEventListener('hashchange', function () {
     var h = String(location.hash || ''), t;
     if (FD.nx) { t = FD.nx; FD.nx = 0; if ((h === '#j' || h === '#news' || h === '#say') && Date.now() - t < 3000) { pwaClose(false); route(); return; } }   /* JN2: #news 도 같은 길   /* JN1: 알림 표식(#v=00000000-0001-…)을 #j 로 바꿔치기 한 것 = 기록이 늘지 않았으므로 «뒤로» 갈래(S.nav)를 켜지 않음 */
+    if (DHQ) { t = DHQ; DHQ = 0; if (/^#v=/.test(h) && Date.now() - t < 3000) { pwaClose(false); route(); return; } }   /* DH1-8: 질문 답 표식을 강의 주소로 바꿔치기한 것 = «뒤로» 갈래를 켜지 않음 */
     if (pwa.pop) { t = pwa.pop; pwa.pop = 0; if (h !== '#me' && Date.now() - t < 3000) return; }   /* 판을 닫으며 걷은 «#me» = 보던 화면 그대로 */
     if ((h === '#me' || h === '#jz') && pwa.el && pwa.hm) return;   /* 이름 판(JN4 리포트 크게 보기)을 열며 쌓음 */
     if (pwa.el && pwa.hm) { t = pwa.hb; pwaClose(false, true); if (h === t) return; }   /* 기기 «뒤로» = 이름 판만 닫음 */
@@ -11861,6 +12251,7 @@ window.__lecStart = function () {
     var nm = String(location.hash || '').match(/^#n=([0-9a-f,-]+)$/), kp = null;
     if (nm) {
       if (!window.__lecPvIn) { kp = kidPick(alIds(nm[1].split(','))); S.nIds = kp.ids; }   /* SIB1: 자녀 표식(00000000-0009-…)은 빼고 그 자녀로 엶 */
+      if ((S.nIds || []).some(function (x) { return /^00000000-0005-/i.test(x); })) { S.nIds = null; DHQ5 = true; }   /* DH1-8: 여럿 가운데 질문 답 표식 = route 가 그 표식처럼(답이 온 강의로) */
       clearHash();
       if (kp && kp.ids.length === 1 && kp.mk) { clearHash('#v=' + encodeURIComponent(kp.ids[0])); S.nIds = null; }   /* SIB1: 표식을 빼니 하나 = 예전 #v= 와 같은 길(강의 · 일지 · 공지 · 히즈톡) */
     }

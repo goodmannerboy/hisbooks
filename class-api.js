@@ -4112,3 +4112,64 @@
   Lec.VOICE_ERR = VOICE_ERR;
   Lec.voiceReset = function () { gone = false; noCid = false; };
 })(window);
+
+/* ======================================================= DH1 장면 담기 (12-13 · 원장님 고르심 1번) — 학생 앱이 부르는 둘 lec_mark_me · lec_mark_set
+   - markMe(key) → {ok:true, items:[{l, t, at}]}(보이는 강의만 · 새것부터) · 실패 {ok:false, err}
+   - markSet(key, lecture, at, on) → {ok:true, at, marks:[초…]} · {ok:false, err:'key'|'lecture'|'input'|'ended'|'no_consent'|'many'}
+   - 거절하지 않고 값으로: 서버에 함수 없음(404 · 401 · 403 · PGRST202 · 42883) = {ok:false, err:'old'}(이 쪽이 열려 있는 동안 다시 부르지 않음 · 화면은 담기 단추를 안 그림) · 그 밖 = {ok:false, err:'net'} */
+(function (w) {
+  'use strict';
+
+  var Lec = w.Lec;
+  if (!Lec) return;
+
+  var gone = false, UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  function isObj(v) { return !!v && typeof v === 'object' && Object.prototype.toString.call(v) !== '[object Array]'; }
+  function isArr(v) { return Object.prototype.toString.call(v) === '[object Array]'; }
+  function goneErr(e) {
+    return !!e && (e.status === 404 || e.status === 401 || e.status === 403 ||
+      e.code === 'PGRST202' || e.code === '42883');
+  }
+  function call(fn, a) {
+    if (gone) return Promise.resolve({ ok: false, err: 'old' });
+    var p;
+    try { p = Promise.resolve(Lec.rpc(fn, a)); } catch (e0) { p = Promise.reject(e0); }
+    return p.then(function (r) {
+      if (isObj(r) && r.ok === true) return r;
+      if (isObj(r) && r.ok === false && typeof r.err === 'string' && r.err) return { ok: false, err: r.err };
+      return { ok: false, err: 'net' };
+    }, function (e) {
+      if (goneErr(e)) { gone = true; return { ok: false, err: 'old' }; }
+      return { ok: false, err: 'net' };
+    });
+  }
+  function secs(v) { var n = Math.floor(+v); return isFinite(n) && n >= 0 && n <= 86400 ? n : null; }
+  function markMe(key) {
+    return call('lec_mark_me', { p_key: key == null ? null : String(key) }).then(function (r) {
+      var out = [], a, i, x, t;
+      if (!r.ok) return r;
+      a = isArr(r.items) ? r.items : [];
+      for (i = 0; i < a.length; i += 1) {
+        x = a[i];
+        t = isObj(x) ? secs(x.t) : null;
+        if (t == null || typeof x.l !== 'string' || !UUID.test(x.l)) continue;
+        out.push({ l: x.l, t: t, at: typeof x.at === 'string' ? x.at : '' });
+      }
+      return { ok: true, items: out };
+    });
+  }
+  function markSet(key, lecture, at, on) {
+    var t = secs(at);
+    if (typeof lecture !== 'string' || !UUID.test(lecture) || t == null) return Promise.resolve({ ok: false, err: 'input' });
+    return call('lec_mark_set', { p_key: key == null ? null : String(key), p_lecture: lecture, p_at: t, p_on: !!on }).then(function (r) {
+      var m = [], i, v;
+      if (!r.ok) return r;
+      for (i = 0; isArr(r.marks) && i < r.marks.length; i += 1) { v = secs(r.marks[i]); if (v != null) m.push(v); }
+      return { ok: true, at: secs(r.at), marks: m };
+    });
+  }
+
+  Lec.markMe = markMe;
+  Lec.markSet = markSet;
+  Lec.markReset = function () { gone = false; };
+})(window);

@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 24/24 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 25/25 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -47,6 +47,9 @@
 --        그 대화를 쓴 기기 한 대의 폰에만 · 제목 «히즈톡에 답장이 왔어요» 한 줄 · 새벽엔 8시에)
 --   (SIB1) lec_push_sub.endpoint = 폰 주소 + '#k' + 열쇠 해시 앞 16자(형제·자매가 한 폰에서 자녀를 바꿔 볼 때 자녀마다 한 줄 ·
 --        보낼 때는 '#' 앞만 · 같은 폰에 같은 알림은 한 번 · 자녀 둘 이상인 폰은 알림 ids 끝에 자녀 표식 · 새 표 · 칸 없음)
+--   (DH1) lec_mark = 장면 담기(학생 lec_mark_me · lec_mark_set · 한 강의 12곳 · 표로는 아무도 못 읽음 · 이름 바뀜 = 옮김 · 지움 = 지움) ·
+--        lec_push_cfg.qa = 질문 답 알림 끄개(처음은 켬 · 선생님 답이 lec_qna 에 들어오면 일지 알림 대기열 'j' 한 줄 · ref 'qa|' ·
+--        그 학생 폰에만 · 제목 «질문에 답이 왔어요» + 교재 · 강의 제목 · 안 나간 줄이 있으면 묶어 한 번 · 다 읽으면 안 보냄 · 새벽엔 8시에)
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -24515,10 +24518,500 @@ begin
 end
 $$;
 
+-- ---------------------------------------------------------------- DH1 (12-13) 매일 들어오기 · 장면 담기 · 답이 왔어요 알림 · 스물다섯째 스스로 점검
+-- 원장님 12-13 «매일 들어오기» 결론안에서 고르신 1 · 3 · 5 · 7 · 8 가운데 서버가 필요한 둘(1 장면 담기 · 8 답이 왔어요 알림) · 앞 절은 하나도 다시 적지 않음
+--   (SIB1 절 다음 · 답 알림은 SIB1 이 다시 적은 lec__push_claim → lec__msg_take 길로 나감 = 형제 폰은 그 자녀 줄 하나 · 자녀 표식)
+--   가) 장면 담기: 표 lec_mark(학생 sid · 강의 · 장면 초 at_s · 담은 때) · 학생 함수 lec_mark_me(p_key) · lec_mark_set(p_key, p_lecture, p_at, p_on)
+--       한 강의 12곳까지 · 같은 자리 ±15초 = 한 곳(다시 담으면 있던 곳 그대로 · 빼기 = ±15초 안 가장 가까운 한 곳) · 기록 동의(지금 판)일 때만 담음 ·
+--       열린 강의만(공개 끝 · 안 보이는 강의 = 담기 안 됨 · 목록에도 안 나옴) · 표로는 아무도 못 읽음(선생님도 · 함수로만)
+--       이름 바뀜(열쇠 · 동의 줄 sid 바뀜) = 새 sid 로 옮김 · 동의 줄 지움(lec_forget · 옛 이름 줄) = 그 sid 의 담은 장면 지움(목표 줄 lec__goal_mv · lec__goal_gone 과 같은 꼴)
+--   나) 답이 왔어요 알림: lec_push_cfg.qa = 끄개(처음 켬) · lec_qna 에 선생님 답이 들어오면 트리거가 대기열에 한 줄
+--       = 등하원 알림(CK1)처럼 일지 대기열 종류 'j' 를 그대로 씀(ref 'qa|<답 id>' · 알림 id 앞머리 lec__msg_id(5) = 학생 앱 0005) →
+--       lec__msg_take · kind check 제약 · lec_forget 은 하나도 안 고침(받는 폰 = 일지와 같은 길 = 그 학생 열쇠의 알림 켠 폰 모두 · 시험 이름 · 24시간 규칙 그대로)
+--       그 학생에게 아직 안 나간 'qa|' 줄이 있으면 새 줄 없이 묶음(같은 답 두 번 없음 = unique(kind, ref)) · 묶인 답이 다른 강의면 둘째 줄을 비움
+--       글 = 제목 «질문에 답이 왔어요» + 둘째 줄 «{교재} {강의 제목}»(질문 · 답 본문 · 학생 · 선생님 이름 안 실음) · 때 = lec_push_due(새벽 1~8시 = 8시에)
+--       나가기 전에 그 학생이 답을 다 읽었거나(stu_seen) 답 · 질문이 지워지면 기다리던 줄 = skip(트리거) · qa 를 끄면 기다리던 줄도 skip
+--       나가는 조건 = 알림 mode 가 off 아님 · news 켬(일지 대기열) · qa 켬 · 그 학생 폰이 알림을 켜 둠 · 시험(mode test)은 시험 이름 학생 폰에만
+--       끄기: update public.lec_push_cfg set qa = false where id = 1;   (기다리던 'qa|' 줄도 skip · 다른 알림은 그대로)
+--   다) 권한 · 라) 스물다섯째 스스로 점검
+
+-- 가) 장면 담기
+create table if not exists public.lec_mark (
+  sid         text        not null,
+  lecture_id  uuid        not null references public.lec_lecture(id) on delete cascade,
+  at_s        integer     not null check (at_s >= 0 and at_s <= 86400),
+  created_at  timestamptz not null default now(),
+  primary key (sid, lecture_id, at_s)
+);
+create index if not exists lec_mark_lecture on public.lec_mark (lecture_id);
+revoke all on public.lec_mark from public, anon, authenticated;
+alter table public.lec_mark enable row level security;
+
+-- 내 담은 장면(보이는 강의만 · 새것부터 · 200곳까지): {ok, items:[{l: 강의 id, t: 초, at: 담은 때}]}
+drop function if exists public.lec_mark_me(text);
+create or replace function public.lec_mark_me(p_key text)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  k  public.lec_key;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  return jsonb_build_object('ok', true, 'items', coalesce((
+    select jsonb_agg(jsonb_build_object('l', z.lecture_id, 't', z.at_s, 'at', z.created_at) order by z.created_at desc, z.lecture_id, z.at_s)
+      from (select m.lecture_id, m.at_s, m.created_at
+              from public.lec_mark m
+              join public.lec_lecture l on l.id = m.lecture_id
+             where m.sid = k.sid and public.lec__open_s(l, k.cls, k.sch)
+             order by m.created_at desc, m.lecture_id, m.at_s
+             limit 200) z), '[]'::jsonb));
+end
+$$;
+
+-- 담기 · 빼기: p_on 참 = 담기(±15초 안에 있으면 그곳 · 없으면 새로 · 12곳 넘으면 many) · 거짓 = ±15초 안 가장 가까운 한 곳을 뺌
+--   답 {ok, at(담은 · 뺀 곳 · 없으면 null), marks:[이 강의 초 차례]} · 오류 key · lecture · ended · no_consent · input · many
+drop function if exists public.lec_mark_set(text, uuid, integer, boolean);
+create or replace function public.lec_mark_set(p_key text, p_lecture uuid, p_at integer, p_on boolean)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k     public.lec_key;
+  l     public.lec_lecture;
+  v_at  integer;
+  v_hit integer;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  select * into l from public.lec_lecture x where x.id = p_lecture and public.lec__open_s(x, k.cls, k.sch);
+  if not found then return jsonb_build_object('ok', false, 'err', 'lecture'); end if;
+  if p_at is null or p_at < 0 or p_on is null then return jsonb_build_object('ok', false, 'err', 'input'); end if;
+  v_at := least(p_at, case when coalesce(l.dur, 0) > 0 then l.dur else 86400 end);
+  perform pg_advisory_xact_lock(hashtext('lec_mark|' || k.sid || '|' || l.id::text));
+  select m.at_s into v_hit from public.lec_mark m
+   where m.sid = k.sid and m.lecture_id = l.id and abs(m.at_s - v_at) <= 15
+   order by abs(m.at_s - v_at), m.at_s limit 1;
+  if p_on then
+    if public.lec__ended_k(l, k) then return jsonb_build_object('ok', false, 'err', 'ended'); end if;
+    if not public.lec__agreed(k.sid) then return jsonb_build_object('ok', false, 'err', 'no_consent'); end if;
+    if v_hit is null then
+      if (select count(*) from public.lec_mark m where m.sid = k.sid and m.lecture_id = l.id) >= 12 then
+        return jsonb_build_object('ok', false, 'err', 'many');
+      end if;
+      insert into public.lec_mark (sid, lecture_id, at_s) values (k.sid, l.id, v_at);
+      v_hit := v_at;
+    end if;
+  elsif v_hit is not null then
+    delete from public.lec_mark m where m.sid = k.sid and m.lecture_id = l.id and m.at_s = v_hit;
+  end if;
+  return jsonb_build_object('ok', true, 'at', v_hit, 'marks', coalesce((
+    select jsonb_agg(m.at_s order by m.at_s) from public.lec_mark m where m.sid = k.sid and m.lecture_id = l.id), '[]'::jsonb));
+end
+$$;
+
+-- 이름 바뀜 = 옮김(새 sid 에 같은 자리가 있으면 그것을 둠) · 동의 줄 지움 = 그 sid 의 담은 장면 지움
+create or replace function public.lec__mark_mv() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if old.sid is distinct from new.sid and coalesce(old.sid, '') not in ('', '*') and coalesce(new.sid, '') not in ('', '*') then
+    insert into public.lec_mark (sid, lecture_id, at_s, created_at)
+    select new.sid, m.lecture_id, m.at_s, m.created_at from public.lec_mark m where m.sid = old.sid
+    on conflict (sid, lecture_id, at_s) do nothing;
+    delete from public.lec_mark m where m.sid = old.sid;
+  end if;
+  return null;
+end
+$$;
+
+create or replace function public.lec__mark_gone() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(old.sid, '') not in ('', '*') then
+    delete from public.lec_mark m where m.sid = old.sid;
+  end if;
+  return null;
+end
+$$;
+
+create or replace trigger lec_key_mark_mv after update of sid on public.lec_key
+  for each row execute function public.lec__mark_mv();
+create or replace trigger lec_consent_mark_mv after update of sid on public.lec_consent
+  for each row execute function public.lec__mark_mv();
+create or replace trigger lec_consent_mark_gone after delete on public.lec_consent
+  for each row execute function public.lec__mark_gone();
+
+-- 나) 답이 왔어요 알림
+alter table public.lec_push_cfg add column if not exists qa boolean not null default true;
+
+-- 그 학생(sid)에게 아직 안 읽은 선생님 답(지우지 않은 질문 · 답)이 없으면 기다리던 'qa|' 줄 = skip
+drop function if exists public.lec__qa_sync(text);
+create or replace function public.lec__qa_sync(p_sid text) returns void
+language plpgsql volatile security definer set search_path = public as $$
+begin
+  if coalesce(p_sid, '') = '' then return; end if;
+  if not exists (select 1 from public.lec_qna a
+                   join public.lec_qna q on q.id = a.parent
+                  where q.sid = p_sid and q.parent is null and not q.deleted
+                    and a.teacher is not null and not a.deleted and not a.stu_seen) then
+    update public.lec_msg_queue m set status = 'skip', sent_at = now()
+     where m.kind = 'j' and m.status = 'wait' and m.ref like 'qa|%'
+       and m.rid = split_part(p_sid, '|', 1) and m.nn = substr(p_sid, char_length(split_part(p_sid, '|', 1)) + 2);
+  end if;
+end
+$$;
+
+-- 선생님 답이 들어옴 → 대기열 한 줄(묶음) · 이 함수에서 무엇이 틀려도 답 저장은 막지 않음(경고 한 줄)
+create or replace function public.lec__qa_ans() returns trigger
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  cf    public.lec_push_cfg;
+  q     public.lec_qna;
+  l     public.lec_lecture;
+  v_rid text;
+  v_nn  text;
+  v_b   text;
+  v_id  uuid;
+  v_ol  uuid;
+begin
+  begin
+    if new.teacher is null or new.parent is null or new.sid is not null or new.deleted then return null; end if;
+    select * into cf from public.lec_push_cfg where id = 1;
+    if not found or cf.mode = 'off' or cf.vapid_pub is null or not coalesce(cf.news, false) or not coalesce(cf.qa, false) then return null; end if;
+    select * into q from public.lec_qna x where x.id = new.parent and x.parent is null;
+    if not found or q.deleted or coalesce(q.sid, '') = '' then return null; end if;
+    select * into l from public.lec_lecture x where x.id = q.lecture_id;
+    v_rid := split_part(q.sid, '|', 1);
+    v_nn := substr(q.sid, char_length(v_rid) + 2);
+    v_b := btrim(coalesce(l.book, '') || ' ' || coalesce(l.title, ''));
+    perform pg_advisory_xact_lock(hashtext('lec_qa_q|' || q.sid));
+    select m.id, a.lecture_id into v_id, v_ol
+      from public.lec_msg_queue m
+      left join public.lec_qna a on a.id::text = substr(m.ref, 4)
+     where m.kind = 'j' and m.status = 'wait' and m.ref like 'qa|%' and m.rid = v_rid and m.nn = v_nn
+     order by m.made_at limit 1;
+    if v_id is not null then
+      if v_ol is distinct from q.lecture_id then
+        update public.lec_msg_queue set b = '' where id = v_id and b <> '';
+      end if;
+      return null;
+    end if;
+    insert into public.lec_msg_queue (id, kind, ref, rid, nn, t, b, due_at, made_at)
+    values (public.lec__msg_id(5), 'j', 'qa|' || new.id::text, v_rid, v_nn, '질문에 답이 왔어요', left(v_b, 120),
+            public.lec_push_due(now(), null, cf.night_from, cf.morning_at), now())
+    on conflict (kind, ref) do nothing;
+  exception when others then
+    raise warning 'lec__qa_ans: % %', sqlstate, sqlerrm;
+  end;
+  return null;
+end
+$$;
+
+-- 읽음(stu_seen) · 지움(deleted)이 바뀌면 그 학생의 기다리던 줄을 다시 봄
+create or replace function public.lec__qa_seen() returns trigger
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_sid text;
+begin
+  begin
+    if new.stu_seen is not distinct from old.stu_seen and new.deleted is not distinct from old.deleted then return null; end if;
+    if new.parent is null then v_sid := new.sid;
+    else select x.sid into v_sid from public.lec_qna x where x.id = new.parent;
+    end if;
+    perform public.lec__qa_sync(v_sid);
+  exception when others then
+    raise warning 'lec__qa_seen: % %', sqlstate, sqlerrm;
+  end;
+  return null;
+end
+$$;
+
+-- 끄개 qa 를 끄면 기다리던 'qa|' 줄 = skip
+create or replace function public.lec__qa_cfg() returns trigger
+language plpgsql volatile security definer set search_path = public as $$
+begin
+  if coalesce(old.qa, true) and not coalesce(new.qa, true) then
+    update public.lec_msg_queue m set status = 'skip', sent_at = now()
+     where m.kind = 'j' and m.status = 'wait' and m.ref like 'qa|%';
+  end if;
+  return null;
+end
+$$;
+
+create or replace trigger lec_qna_qa_ans after insert on public.lec_qna
+  for each row execute function public.lec__qa_ans();
+create or replace trigger lec_qna_qa_seen after update of stu_seen, deleted on public.lec_qna
+  for each row execute function public.lec__qa_seen();
+create or replace trigger lec_push_cfg_qa after update of qa on public.lec_push_cfg
+  for each row execute function public.lec__qa_cfg();
+
+-- 다) 권한(학생 함수 둘 = 열쇠로만 · 속 함수는 밖에서 못 부름)
+revoke all on function public.lec_mark_me(text) from public;
+revoke all on function public.lec_mark_set(text, uuid, integer, boolean) from public;
+grant execute on function public.lec_mark_me(text) to anon, authenticated;
+grant execute on function public.lec_mark_set(text, uuid, integer, boolean) to anon, authenticated;
+revoke all on function public.lec__mark_mv(), public.lec__mark_gone(), public.lec__qa_sync(text), public.lec__qa_ans(),
+                       public.lec__qa_seen(), public.lec__qa_cfg()
+  from public, anon, authenticated;
+
+-- 라) 스물다섯째 스스로 점검(DH1): 꼴 · 권한 · 담기(동의 · ±15초 · 12곳 · 빼기 · 열린 강의 · 끝난 강의 · 길이) · 목록 · 옮김 · 지움 ·
+--   답 알림(넣기 · 글 · 앞머리 0005 · 묶음 · 다른 강의 = 둘째 줄 비움 · 학생 질문 · 덧붙인 글 = 없음 · 일지 길로 그 학생 폰에만 · 읽음 = skip ·
+--   지운 답 = skip · qa 끔 = 새 줄 없음 · 기다리던 줄 skip · mode 꺼짐 = 없음 · 새벽 = 8시) · 진짜 줄 그대로 · 끝에 모두 되돌림
+do $$
+declare
+  r       jsonb;
+  r2      jsonb;
+  v_sfx   text := substr(replace(gen_random_uuid()::text, '-', ''), 1, 10);
+  v_t0    timestamptz := timestamptz '2000-01-01 03:00:00+00';
+  v_c1    text;
+  v_ra    text;
+  v_rb    text;
+  v_main  jsonb;
+  v_sa    text;
+  v_sb    text;
+  v_ka    text;
+  v_kb    text;
+  v_l1    uuid;
+  v_l2    uuid;
+  v_l3    uuid;
+  v_q1    uuid;
+  v_q2    uuid;
+  v_a1    uuid;
+  v_a2    uuid;
+  i       integer;
+  v_real  text;
+  v_realq text;
+begin
+  begin
+    v_c1 := 'c-selftest-dh1a-' || v_sfx;
+    v_ra := 'selftest-dh1a-' || v_sfx;
+    v_rb := 'selftest-dh1b-' || v_sfx;
+    v_ka := 'selftest-dh1-ka-' || v_sfx;
+    v_kb := 'selftest-dh1-kb-' || v_sfx;
+    v_main := jsonb_build_object('classes', jsonb_build_array(
+                jsonb_build_object('id', v_c1, 'name', '점검 조이반', 'owner', 'Joey', 'students', jsonb_build_array(
+                  jsonb_build_object('id', v_ra, 'name', '김자민'), jsonb_build_object('id', v_rb, 'name', '이안')))));
+    select ro.skey into v_sa from public.lec__ros(v_main) ro where ro.rid = v_ra;
+    select ro.skey into v_sb from public.lec__ros(v_main) ro where ro.rid = v_rb;
+    select count(*)::text || ':' || md5(coalesce(string_agg(m.sid || m.lecture_id::text || m.at_s::text, ',' order by m.sid, m.lecture_id, m.at_s), '')) into v_real
+      from public.lec_mark m;
+    -- (qa 끔 점검이 진짜 'qa|' 기다리던 줄도 skip 으로 바꾸므로 그 줄은 id 만 봄 · 끝에 모두 되돌려짐)
+    select count(*)::text || ':' || md5(coalesce(string_agg(m.id::text || case when m.ref like 'qa|%' then '' else m.kind || m.status || m.t || m.b || m.due_at::text || coalesce(m.sent_at::text, '') end, ',' order by m.id), '')) into v_realq
+      from public.lec_msg_queue m;
+
+    -- 1) 꼴 · 권한
+    if (select string_agg(a.attname || ' ' || format_type(a.atttypid, a.atttypmod) || case when a.attnotnull then ' nn' else '' end, ',' order by a.attnum)
+          from pg_attribute a where a.attrelid = 'public.lec_mark'::regclass and a.attnum > 0 and not a.attisdropped)
+         is distinct from 'sid text nn,lecture_id uuid nn,at_s integer nn,created_at timestamp with time zone nn'
+       or has_table_privilege('anon', 'public.lec_mark', 'select') or has_table_privilege('authenticated', 'public.lec_mark', 'select')
+       or has_table_privilege('authenticated', 'public.lec_mark', 'insert')
+       or not has_function_privilege('anon', 'public.lec_mark_me(text)', 'execute')
+       or not has_function_privilege('anon', 'public.lec_mark_set(text, uuid, integer, boolean)', 'execute')
+       or has_function_privilege('anon', 'public.lec__qa_sync(text)', 'execute')
+       or has_function_privilege('authenticated', 'public.lec__qa_sync(text)', 'execute')
+       or has_function_privilege('authenticated', 'public.lec__qa_ans()', 'execute')
+       or (select format_type(a.atttypid, a.atttypmod) || case when a.attnotnull then ' not null' else '' end || coalesce(' default ' || pg_get_expr(d.adbin, d.adrelid), '')
+             from pg_attribute a left join pg_attrdef d on d.adrelid = a.attrelid and d.adnum = a.attnum
+            where a.attrelid = 'public.lec_push_cfg'::regclass and a.attname = 'qa' and not a.attisdropped) is distinct from 'boolean not null default true'
+       or (select count(*) from pg_trigger t where not t.tgisinternal and t.tgname in
+            ('lec_key_mark_mv', 'lec_consent_mark_mv', 'lec_consent_mark_gone', 'lec_qna_qa_ans', 'lec_qna_qa_seen', 'lec_push_cfg_qa')) <> 6 then
+      raise exception '점검 실패(DH1 · 꼴 · 권한)';
+    end if;
+
+    -- 점검 학생 · 열쇠 · 동의(A = 동의 · B = 동의 없음) · 강의 셋(L1 · L2 = 반 · L3 = 다른 반) · 알림 켠 폰(A 둘 · B 하나)
+    insert into public.lec_key (kh, sid, rid, sname, cls, dev) values
+      (public.lec__kh(v_ka), v_sa, v_ra, '김자민', array[v_c1], 'iPhone'),
+      (public.lec__kh(v_kb), v_sb, v_rb, '이안',   array[v_c1], 'Galaxy');
+    insert into public.lec_consent (sid, choice, ver) values (v_sa, 'agree', public.lec__consent_ver());
+    insert into public.lec_lecture (title, book, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-dh1 1강', '점검책', 'selftest000', 600, array[v_c1], current_date, current_date) returning id into v_l1;
+    insert into public.lec_lecture (title, book, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-dh1 2강', '점검책', 'selftest001', 0, array[v_c1], current_date, current_date) returning id into v_l2;
+    insert into public.lec_lecture (title, book, yt, dur, class_ids, lesson_on, posted_on)
+    values ('selftest-dh1 3강', '점검책', 'selftest002', 600, array['c-selftest-dh1-other-' || v_sfx], current_date, current_date) returning id into v_l3;
+    insert into public.lec_push_sub (kh, endpoint, p256dh, auth) values
+      (public.lec__kh(v_ka), 'https://selftest-dh1-a1-' || v_sfx, 'p', 'a'),
+      (public.lec__kh(v_kb), 'https://selftest-dh1-b1-' || v_sfx, 'p', 'a');
+    update public.lec_push_cfg
+       set mode = 'on', news = true, qa = true, test_names = '{}', night_from = '01:00', morning_at = '08:00',
+           vapid_pub = coalesce(vapid_pub, 'selftest-dh1')
+     where id = 1;
+
+    -- 2) 담기: 열쇠 · 강의 · 동의 · 값
+    if public.lec_mark_set('selftest-dh1-nokey-' || v_sfx, v_l1, 100, true) ->> 'err' is distinct from 'key'
+       or public.lec_mark_set(v_ka, v_l3, 100, true) ->> 'err' is distinct from 'lecture'
+       or public.lec_mark_set(v_kb, v_l1, 100, true) ->> 'err' is distinct from 'no_consent'
+       or public.lec_mark_set(v_ka, v_l1, null, true) ->> 'err' is distinct from 'input'
+       or public.lec_mark_set(v_ka, v_l1, -1, true) ->> 'err' is distinct from 'input'
+       or public.lec_mark_set(v_ka, v_l1, 100, null) ->> 'err' is distinct from 'input'
+       or exists (select 1 from public.lec_mark m where m.sid in (v_sa, v_sb)) then
+      raise exception '점검 실패(DH1 · 담기 오류)';
+    end if;
+    r := public.lec_mark_set(v_ka, v_l1, 100, true);
+    r2 := public.lec_mark_set(v_ka, v_l1, 112, true);
+    if r is distinct from '{"ok": true, "at": 100, "marks": [100]}'::jsonb
+       or r2 is distinct from '{"ok": true, "at": 100, "marks": [100]}'::jsonb then
+      raise exception '점검 실패(DH1 · 담기 · ±15초): % %', r, r2;
+    end if;
+    r := public.lec_mark_set(v_ka, v_l1, 116, true);
+    r2 := public.lec_mark_set(v_ka, v_l1, 9999, true);
+    if r is distinct from '{"ok": true, "at": 116, "marks": [100, 116]}'::jsonb
+       or r2 is distinct from '{"ok": true, "at": 600, "marks": [100, 116, 600]}'::jsonb
+       or (public.lec_mark_set(v_ka, v_l2, 9999, true) ->> 'at') is distinct from '9999' then
+      raise exception '점검 실패(DH1 · 담기 · 새 곳 · 길이): % %', r, r2;
+    end if;
+    -- 빼기: ±15초 안 가장 가까운 한 곳 · 없으면 그대로
+    r := public.lec_mark_set(v_ka, v_l1, 110, false);
+    r2 := public.lec_mark_set(v_ka, v_l1, 300, false);
+    if r is distinct from '{"ok": true, "at": 116, "marks": [100, 600]}'::jsonb
+       or r2 is distinct from '{"ok": true, "at": null, "marks": [100, 600]}'::jsonb then
+      raise exception '점검 실패(DH1 · 빼기): % %', r, r2;
+    end if;
+    -- 12곳까지
+    for i in 1..10 loop
+      r := public.lec_mark_set(v_ka, v_l1, 120 + i * 30, true);
+    end loop;
+    r2 := public.lec_mark_set(v_ka, v_l1, 560, true);
+    if jsonb_array_length(r -> 'marks') <> 12 or r2 ->> 'err' is distinct from 'many'
+       or (public.lec_mark_set(v_ka, v_l1, 595, true) -> 'marks') is distinct from (r -> 'marks') then
+      raise exception '점검 실패(DH1 · 12곳): % %', r, r2;
+    end if;
+    -- 끝난 강의 = 담기 안 됨 · 빼기는 됨
+    update public.lec_lecture set until = current_date - 2 where id = v_l2;
+    if public.lec_mark_set(v_ka, v_l2, 50, true) ->> 'err' is distinct from 'ended'
+       or (public.lec_mark_set(v_ka, v_l2, 9999, false) -> 'marks') is distinct from '[]'::jsonb then
+      raise exception '점검 실패(DH1 · 끝난 강의)';
+    end if;
+    update public.lec_lecture set until = null where id = v_l2;
+
+    -- 3) 목록: 내 것 · 보이는 강의만 · 새것부터
+    update public.lec_mark set created_at = now() - interval '1 day' where sid = v_sa and lecture_id = v_l1 and at_s = 100;
+    r := public.lec_mark_me(v_ka);
+    if public.lec_mark_me('selftest-dh1-nokey-' || v_sfx) ->> 'err' is distinct from 'key'
+       or not coalesce((r ->> 'ok')::boolean, false) or jsonb_array_length(r -> 'items') <> 12
+       or (r -> 'items' -> 11 ->> 't') is distinct from '100' or (r -> 'items' -> 0 ->> 'l') is distinct from v_l1::text
+       or (public.lec_mark_me(v_kb) -> 'items') is distinct from '[]'::jsonb then
+      raise exception '점검 실패(DH1 · 목록): %', r;
+    end if;
+    update public.lec_key set cls = array['c-selftest-dh1-none-' || v_sfx] where kh = public.lec__kh(v_ka);
+    if (public.lec_mark_me(v_ka) -> 'items') is distinct from '[]'::jsonb then
+      raise exception '점검 실패(DH1 · 목록 · 안 보이는 강의)';
+    end if;
+    update public.lec_key set cls = array[v_c1] where kh = public.lec__kh(v_ka);
+
+    -- 4) 이름 바뀜 = 옮김 · 동의 줄 지움 = 지움
+    update public.lec_consent set sid = v_sa || '-new' where sid = v_sa;
+    if exists (select 1 from public.lec_mark m where m.sid = v_sa)
+       or (select count(*) from public.lec_mark m where m.sid = v_sa || '-new') <> 12 then
+      raise exception '점검 실패(DH1 · 옮김)';
+    end if;
+    delete from public.lec_consent where sid = v_sa || '-new';
+    if exists (select 1 from public.lec_mark m where m.sid = v_sa || '-new') then
+      raise exception '점검 실패(DH1 · 지움)';
+    end if;
+    insert into public.lec_consent (sid, choice, ver) values (v_sa, 'agree', public.lec__consent_ver());
+
+    -- 5) 답 알림 넣기: 학생 질문 · 덧붙인 글 = 없음 · 선생님 답 = 'j' 한 줄(ref qa| · 앞머리 0005 · 제목 · 둘째 줄 · 때)
+    insert into public.lec_qna (lecture_id, sid, sname, at_s, body) values (v_l1, v_sa, '김자민', 130, '점검 질문 하나') returning id into v_q1;
+    insert into public.lec_qna (lecture_id, parent, sid, sname, body) values (v_l1, v_q1, v_sa, '김자민', '점검 덧붙임');
+    if exists (select 1 from public.lec_msg_queue m where m.ref like 'qa|%' and m.rid = v_ra) then
+      raise exception '점검 실패(DH1 · 학생 글 = 알림 없음)';
+    end if;
+    insert into public.lec_qna (lecture_id, parent, teacher, body) values (v_l1, v_q1, 'Joey', '점검 답 하나') returning id into v_a1;
+    if (select count(*) from public.lec_msg_queue m
+         where m.kind = 'j' and m.ref = 'qa|' || v_a1::text and m.status = 'wait' and m.t = '질문에 답이 왔어요' and m.b = '점검책 selftest-dh1 1강'
+           and m.id::text like '00000000-0005-%' and m.rid = v_ra and m.nn = '김자민' and m.made_at = now()
+           and m.due_at = public.lec_push_due(m.made_at, null, '01:00', '08:00')) <> 1 then
+      raise exception '점검 실패(DH1 · 답 넣기)';
+    end if;
+    -- 묶음: 같은 강의 둘째 답 = 새 줄 없음 · 둘째 줄 그대로 / 다른 강의 답 = 새 줄 없음 · 둘째 줄 비움
+    insert into public.lec_qna (lecture_id, parent, teacher, body) values (v_l1, v_q1, 'Joey', '점검 답 둘');
+    if (select count(*) from public.lec_msg_queue m where m.ref like 'qa|%' and m.rid = v_ra) <> 1
+       or (select m.b from public.lec_msg_queue m where m.ref = 'qa|' || v_a1::text) is distinct from '점검책 selftest-dh1 1강' then
+      raise exception '점검 실패(DH1 · 묶음 · 같은 강의)';
+    end if;
+    insert into public.lec_qna (lecture_id, sid, sname, at_s, body, private) values (v_l2, v_sa, '김자민', 10, '점검 질문 둘', true) returning id into v_q2;
+    insert into public.lec_qna (lecture_id, parent, teacher, body, private) values (v_l2, v_q2, 'Benjamin', '점검 답 셋', true) returning id into v_a2;
+    if (select count(*) from public.lec_msg_queue m where m.ref like 'qa|%' and m.rid = v_ra) <> 1
+       or (select m.b from public.lec_msg_queue m where m.ref = 'qa|' || v_a1::text) is distinct from '' then
+      raise exception '점검 실패(DH1 · 묶음 · 다른 강의)';
+    end if;
+
+    -- 6) 나감: 일지 길(lec__msg_take 'j') = 그 학생 폰에만 · sent
+    update public.lec_msg_queue m set due_at = v_t0, made_at = v_t0 where m.ref like 'qa|%' and m.rid = v_ra;
+    r := public.lec__msg_take(v_main, v_t0 + interval '30 seconds');
+    if (select m.status from public.lec_msg_queue m where m.ref = 'qa|' || v_a1::text) is distinct from 'sent'
+       or (select count(*) from jsonb_array_elements(r -> 'items') e
+            where e ->> 'endpoint' = 'https://selftest-dh1-a1-' || v_sfx and e ->> 't' = '질문에 답이 왔어요'
+              and (e -> 'ids' ->> 0) like '00000000-0005-%') <> 1
+       or exists (select 1 from jsonb_array_elements(r -> 'items') e where e ->> 'endpoint' = 'https://selftest-dh1-b1-' || v_sfx) then
+      raise exception '점검 실패(DH1 · 나감): %', r;
+    end if;
+
+    -- 7) 나간 뒤 새 답 = 새 줄 · 그 학생이 다 읽으면 skip(읽은 답이 하나라도 남아 안 읽었으면 그대로)
+    insert into public.lec_qna (lecture_id, parent, teacher, body) values (v_l1, v_q1, 'Joey', '점검 답 넷') returning id into v_a1;
+    update public.lec_qna set stu_seen = true where parent = v_q2;
+    if (select m.status from public.lec_msg_queue m where m.ref = 'qa|' || v_a1::text) is distinct from 'wait' then
+      raise exception '점검 실패(DH1 · 읽음 · 남은 답)';
+    end if;
+    update public.lec_qna set stu_seen = true where parent = v_q1 and teacher is not null;
+    if (select m.status from public.lec_msg_queue m where m.ref = 'qa|' || v_a1::text) is distinct from 'skip' then
+      raise exception '점검 실패(DH1 · 읽음 = skip)';
+    end if;
+
+    -- 8) 지운 답 = skip
+    insert into public.lec_qna (lecture_id, parent, teacher, body) values (v_l1, v_q1, 'Joey', '점검 답 다섯') returning id into v_a1;
+    update public.lec_qna set deleted = true where id = v_a1;
+    if (select m.status from public.lec_msg_queue m where m.ref = 'qa|' || v_a1::text) is distinct from 'skip' then
+      raise exception '점검 실패(DH1 · 지운 답 = skip)';
+    end if;
+
+    -- 9) qa 끔 = 기다리던 줄 skip · 새 줄 없음 / mode 꺼짐 = 새 줄 없음
+    insert into public.lec_qna (lecture_id, parent, teacher, body) values (v_l1, v_q1, 'Joey', '점검 답 여섯') returning id into v_a1;
+    update public.lec_push_cfg set qa = false where id = 1;
+    insert into public.lec_qna (lecture_id, parent, teacher, body) values (v_l2, v_q2, 'Joey', '점검 답 일곱') returning id into v_a2;
+    if (select m.status from public.lec_msg_queue m where m.ref = 'qa|' || v_a1::text) is distinct from 'skip'
+       or exists (select 1 from public.lec_msg_queue m where m.ref = 'qa|' || v_a2::text) then
+      raise exception '점검 실패(DH1 · qa 끔)';
+    end if;
+    update public.lec_push_cfg set qa = true, mode = 'off' where id = 1;
+    insert into public.lec_qna (lecture_id, parent, teacher, body) values (v_l2, v_q2, 'Joey', '점검 답 여덟') returning id into v_a2;
+    if exists (select 1 from public.lec_msg_queue m where m.ref = 'qa|' || v_a2::text) then
+      raise exception '점검 실패(DH1 · mode 꺼짐)';
+    end if;
+    update public.lec_push_cfg set mode = 'on' where id = 1;
+
+    -- 10) 새벽(한국 01:00 ~ 08:00) = 아침 8시에 나감(일지 길의 새벽 붙잡음)
+    insert into public.lec_qna (lecture_id, parent, teacher, body) values (v_l2, v_q2, 'Joey', '점검 새벽 답') returning id into v_a2;
+    update public.lec_msg_queue m set due_at = timestamptz '2000-01-01 01:00:00+09', made_at = timestamptz '2000-01-01 01:00:00+09'
+     where m.ref = 'qa|' || v_a2::text;
+    r := public.lec__msg_take(v_main, timestamptz '2000-01-01 01:30:00+09');
+    r2 := public.lec__msg_take(v_main, timestamptz '2000-01-01 08:00:30+09');
+    if (select count(*) from jsonb_array_elements(r -> 'items') e where e ->> 'endpoint' = 'https://selftest-dh1-a1-' || v_sfx) <> 0
+       or (select count(*) from jsonb_array_elements(r2 -> 'items') e where e ->> 'endpoint' = 'https://selftest-dh1-a1-' || v_sfx) <> 1
+       or (select m.status from public.lec_msg_queue m where m.ref = 'qa|' || v_a2::text) is distinct from 'sent' then
+      raise exception '점검 실패(DH1 · 새벽): % %', r, r2;
+    end if;
+
+    -- 11) 진짜 줄 그대로(담은 장면 · 대기열 = 점검 학생 줄 · 이 점검이 2000년으로 옮긴 줄 빼고)
+    if (select count(*)::text || ':' || md5(coalesce(string_agg(m.sid || m.lecture_id::text || m.at_s::text, ',' order by m.sid, m.lecture_id, m.at_s), ''))
+          from public.lec_mark m where m.sid not like 'selftest-dh1%') is distinct from v_real
+       or (select count(*)::text || ':' || md5(coalesce(string_agg(m.id::text || case when m.ref like 'qa|%' then '' else m.kind || m.status || m.t || m.b || m.due_at::text || coalesce(m.sent_at::text, '') end, ',' order by m.id), ''))
+             from public.lec_msg_queue m where m.rid not like 'selftest-dh1%') is distinct from v_realq then
+      raise exception '점검 실패(DH1 · 진짜 줄이 바뀜)';
+    end if;
+
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 24/24 통과' as "점검",
+       '점검 25/25 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",

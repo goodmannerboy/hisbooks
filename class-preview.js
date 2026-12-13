@@ -1062,6 +1062,9 @@
     A.pdf = function () { return ok(json(P.pdf)); };
     A.qna = function () { return ok({ ok: true, items: [] }); };
     A.ask = no; A.qdel = no; A.beat = no; A.login = no; A.consent = no;
+    /* DH1 장면 담기(12-13): 미리 보기 = 서버 없음과 같음(담기 단추 · 담아 둔 장면 칸 없음 · 보내지 않음) */
+    A.markMe = function () { return ok({ ok: false, err: 'old' }); };
+    A.markSet = function () { return ok({ ok: false, err: 'old' }); };
     /* 새 영상 알림(§8-205): pushOn = null(서버 없음과 같음 → 단계 · 카드 · 켜는 법 줄 없음) · 저장 · 끄기 = 보내지 않음 */
     A.pushOn = function () { return ok(null); };
     A.pushSave = no; A.pushOff = no;
