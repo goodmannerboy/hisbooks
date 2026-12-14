@@ -12,14 +12,16 @@
 글자 수 상한(sessionStorage '__cap') · «본 데이터만 못 씀»('__capdk')을 걸어 흉내 낸다. 실제 클라우드에는 아무것도 보내지 않는다.
 
 보는 것
-  1 켠 뒤 한 번 정리: 14일 지난 임시본 중 «저장된 일지 있음 · 넣은 값 없음(빈 v2 · 빈 옛 꼴 · 깨진 글)»만 지움,
-    넣은 값 있는 저장 안 된 것 · 다른 반 · 14일 안의 것은 남김
+  1 켠 뒤 한 번 정리: 14일 지난 임시본 중 «되살릴 입력 없음(저장이 다 담은 v2 · 빈 v2 · 빈 옛 꼴 · 깨진 글)»만 지움,
+    넣은 값 있는 저장 안 된 것 · 한 학생만 개별 입력으로 저장된 날의 다른 학생 입력 · 옛 꼴 시험 끈 것 · 다른 반 · 14일 안은 남김
+    · 정리한 뒤 70% 밑이면 이미 뜬 «N% 찼습니다» 띠를 내림
   2 열어 보기만 하면 임시본이 안 생김 · 3 고치면 생김 · 4 다른 반 갔다 오면 이어 쓰기 · 다시 열어도 이어 쓰기
   5 저장하면 사라지고 다시 안 생김
   6 가득 참 — 지울 수 있는 옛 임시본을 지워 자리를 내고 이 기기에 저장(남길 임시본은 그대로)
   7 더 지울 것이 없이 가득 참 — 이 기기엔 못 써도 클라우드에는 올라감 · 이 기기의 읽기는 최신 값 · «본 줄» 기록 지움
   8 가득 찬 채 다른 기기가 고친 것을 받아도 되덮지 않음 · 9 가만히 두면 보내기 0
  10 가득 찬 채 다시 열어도 클라우드의 최신 값으로 뜨고 되덮지 않음 · 11 자리가 나면 다시 이 기기에 씀
+ 12 옛 판이 «본 줄» 기록만 남기고 본 데이터는 못 쓴 기기(사파리) — 다른 기기가 다 꺼진 채 새 판으로 열어도 클라우드를 안 비움
 """
 import importlib.util
 
@@ -57,6 +59,8 @@ def seed(old):
     d = ST.seed()
     d["records"].append({"id": "rOld", "classId": "C1", "studentId": "s1", "date": old["a"], "lesson": "옛 수업",
                          "attendance": "출석", "homework": "완료", "editT": 1758000000000})
+    d["records"].append({"id": "rOne", "classId": "C1", "studentId": "s1", "date": old["g"], "lesson": "개별 입력",
+                         "attendance": "출석", "homework": "완료", "editT": 1758000000001})
     return d
 
 
@@ -64,33 +68,38 @@ def drafts(old):
     T = 1765000000000
     a, b, c, dd, e, r = old["a"], old["b"], old["c"], old["d"], old["e"], old["r"]
 
-    def v2(cid, date, ft, rows=None, lesson=""):
+    def v2(cid, date, ft, rows=None, lesson="", sv=None):
         return json.dumps({"date": date, "rows": rows or {}, "lesson": lesson, "nextPrep": "", "session": "3",
-                           "skip": {"g": False, "st": False, "r": False, "h": False}, "_t": T, "_v": 2, "_ft": ft, "_cut": 0, "_sv": None},
+                           "skip": {"g": False, "st": False, "r": False, "h": False}, "_t": T, "_v": 2, "_ft": ft, "_cut": 0, "_sv": sv},
                           ensure_ascii=False)
     return {
         # 지울 것
-        "hizsys_draft_C1_" + a: v2("C1", a, {"s1|" + a: {"comment": T}}, {"s1|" + a: {"comment": "저장된 날"}}),      # 저장된 일지 있음
+        "hizsys_draft_C1_" + a: v2("C1", a, {"s1|" + a: {"comment": T}}, {"s1|" + a: {"comment": "저장된 날"}},
+                                    sv={"s1|" + a: {"comment": T}}),                                                # 저장이 담은 칸뿐(되살릴 칸 없음)
         "hizsys_draft_C1_" + b: v2("C1", b, {"_c": {}, "_k": {}, "s2|" + b: {"comment": 0}}, {"s2|" + b: {"comment": ""}}),  # 넣은 값 없음(기본값만)
         "hizsys_draft_C1_" + e: json.dumps({"date": e, "rows": {}, "lesson": "", "nextPrep": "", "session": "2", "skip": {}}),  # 옛 꼴 · 빈 것
         "hizsys_draft_C1_" + old["f"]: "{깨진",                                                                       # 깨진 글
+        "hizsys_draft_C1_" + old["i"]: v2("C1", old["i"], {"_c": {}, "_k": {}}, {"pad|" + old["i"]: {"comment": "x" * 4250000}}),  # 큰 빈 것(켤 때 80% 넘김)
         # 남길 것
         "hizsys_draft_C1_" + c: v2("C1", c, {"s2|" + c: {"comment": T}}, {"s2|" + c: {"comment": "남길 입력"}}),       # 넣은 값 · 저장 안 됨
         "hizsys_draft_C1_" + r: v2("C1", r, {"_c": {}, "_k": {}}),                                                     # 14일 안
         "hizsys_draft_C1_" + dd: json.dumps({"date": dd, "rows": {"s1|" + dd: {"comment": "옛 꼴 입력"}}, "lesson": "", "skip": {}}, ensure_ascii=False),  # 옛 꼴 · 넣은 값
         "hizsys_draft_C2_" + a: v2("C2", a, {"s4|" + a: {"comment": T}}, {"s4|" + a: {"comment": "다른 반"}}),        # 같은 날 저장은 C1 만
+        "hizsys_draft_C1_" + old["g"]: v2("C1", old["g"], {"s2|" + old["g"]: {"comment": T}}, {"s2|" + old["g"]: {"comment": "개별 입력 날 다른 학생"}}),  # 그날 s1 만 개별 입력으로 저장됨
+        "hizsys_draft_C1_" + old["h"]: json.dumps({"date": old["h"], "rows": {}, "lesson": "", "nextPrep": "", "session": "4", "skip": {"s1": {"g": True}}}),  # 옛 꼴 · 시험 끈 것만
     }
 
 
-GONE = ["a", "b", "e", "f"]
-KEEP = ["c", "r", "d"]
+GONE = ["a", "b", "e", "f", "i"]
+KEEP = ["c", "r", "d", "g", "h"]
 
 
 def device(br, port, label, data, extra):
     ctx = br.new_context(viewport={"width": 1440, "height": 900}, service_workers="block")
     ls = {"__DEV": label, "his-user-v1": "관리자", "__cloud_at": ST.SEED_TS, "__his_remember": "1",
-          "sb-test-auth-token": json.dumps({"user": {"email": "benjamin@his.kr", "user_metadata": {}}}),
-          "his-sys-v4": json.dumps(data, ensure_ascii=False)}
+          "sb-test-auth-token": json.dumps({"user": {"email": "benjamin@his.kr", "user_metadata": {}}})}
+    if data is not None:
+        ls["his-sys-v4"] = json.dumps(data, ensure_ascii=False)
     ls.update(extra or {})
     ctx.add_init_script(CAP_JS)
     ctx.add_init_script("(function(){try{if(localStorage.getItem('__seeded')==='1')return;var m=%s;for(var k in m){localStorage.setItem(k,m[k]);}localStorage.setItem('__seeded','1');}catch(e){}})();"
@@ -122,7 +131,7 @@ def boot(pg):
 
 
 def main():
-    old = {"a": ymd(30), "b": ymd(31), "c": ymd(32), "d": ymd(33), "e": ymd(34), "f": ymd(35), "r": ymd(5)}
+    old = {"a": ymd(30), "b": ymd(31), "c": ymd(32), "d": ymd(33), "e": ymd(34), "f": ymd(35), "g": ymd(36), "h": ymd(37), "i": ymd(38), "r": ymd(5)}
     today = ymd(0)
     cloud = ST.Cloud()
     data = seed(old)
@@ -164,6 +173,7 @@ def main():
             br.close()
             return 2
         # 1 켠 뒤 한 번 정리(앱은 켠 뒤 약 25초에 정리한다)
+        ban0 = ST.until(a, "() => { var b = document.getElementById('__his_store_banner'); return !!b && b.getAttribute('data-kind') === 'warn'; }", 15)
         keys = lambda: a.evaluate("() => { var o=[]; for (var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if (k.indexOf('hizsys_draft_')===0) o.push(k); } return o.sort(); }")
         ST.until(a, "() => !localStorage.getItem('hizsys_draft_C1_%s')" % old["b"], 45)
         a.wait_for_timeout(1500)
@@ -172,6 +182,10 @@ def main():
         keep = [x for x in KEEP if ("hizsys_draft_C1_" + old[x]) not in ks] + ([] if ("hizsys_draft_C2_" + old["a"]) in ks else ["C2"])
         ck("켠 뒤 정리 — 저장된 날 · 넣은 값 없음 · 빈 옛 꼴 · 깨진 글 지움", not gone, ("남음 %s" % gone) if gone else "")
         ck("켠 뒤 정리 — 넣은 값 있는 저장 안 된 것 · 옛 꼴 입력 · 다른 반 · 14일 안은 남김", not keep, ("지워짐 %s" % keep) if keep else "")
+        ck("켠 뒤 정리 — 한 학생만 개별 입력으로 저장된 날의 다른 학생 입력 · 옛 꼴 시험 끈 것은 남김",
+           ("hizsys_draft_C1_" + old["g"]) in ks and ("hizsys_draft_C1_" + old["h"]) in ks)
+        ck("정리한 뒤 70% 밑이면 이미 뜬 «N% 찼습니다» 띠를 내림", ban0 and a.evaluate("() => !document.getElementById('__his_store_banner')"),
+           "켤 때 띠 %s · 정리 뒤 띠 %s" % (ban0, a.evaluate("() => { var b = document.getElementById('__his_store_banner'); return b ? b.getAttribute('data-kind') : '없음'; }")))
 
         # 2~5 임시본 쓰기
         tk = "hizsys_draft_C1_" + today
@@ -302,7 +316,28 @@ def main():
         while time.time() < t11 + 40 and cloud_note() != "여유 5":
             ST.spin([a, b], 1)
         ck("그것도 클라우드에 올라감", cloud_note() == "여유 5")
+
+        # 12 옛 판이 «본 줄» 기록만 남긴 기기(본 데이터는 못 씀 · 사파리) — 새 판으로 열어도 클라우드를 비우지 않음
+        #    다른 기기는 모두 꺼 둔다(되살려 줄 기기가 없는 때). 본 데이터 없음 · 옛 작은 본 데이터 두 가지.
+        rows12 = a.evaluate("() => window.__ogGet('__his_rows')")
         errs = a._errs + b._errs
+        ca.close(); cb.close()
+        _, c0 = cloud_data()
+        n0 = len(c0.get("records") or [])
+        for tag, d12 in (("본 데이터 없음", None), ("옛 작은 본 데이터", seed(old))):
+            cc, c = device(br, port, "IP", d12, {"__his_rows": rows12 or "{}"})
+            seen12, t12 = set(), time.time()
+            while time.time() < t12 + 40:
+                _, cd = cloud_data()
+                seen12.add((len(cd.get("records") or []), (cd.get("kioskNote") or "")[:4], cloud_tn()))
+                ST.spin([c], 0.5)
+            boot(c)
+            ok12 = c.evaluate("() => !!(window.__L && window.__L.state.data.kioskNote === '여유 5')")
+            bad = sorted(x for x in seen12 if x != (n0, "여유 5", "다른 기기 이름"))
+            ck("«본 줄» 기록만 남은 기기(%s)를 새 판으로 열어도 클라우드를 비우거나 되덮지 않음 · 최신 값으로 뜸" % tag,
+               bool(rows12) and not bad and ok12, "기록 %s · 클라우드가 거친 값 %s · 기기 %s" % (bool(rows12), bad[:3], ok12))
+            errs += c._errs
+            cc.close()
         ck("JS 오류 없음", not errs, errs[:2])
         br.close()
     httpd.shutdown()
