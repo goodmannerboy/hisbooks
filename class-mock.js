@@ -1754,6 +1754,7 @@
     if (!cdlOn() && (fn === 'lec_views_me' || fn === 'lec_goal_set')) sig = null;   /* CDL 이 없는 서버(아래 CDL 절) */
     if (!cdlOn() && fn === 'lec_beat2' && sig) sig = SIG_B2_OLD;   /* CDL 전 lec_beat2 = p_mine 없음(붙이면 404) */
     if ((OLD || NOJN) && fn === 'lec_feed_me') sig = null;   /* JN1 을 아직 안 넣은 서버(아래 JN1 절 · ?nojn=1) */
+    if ((OLD || NOJN || NOPV) && fn === 'lec_feed_pv') sig = null;   /* PVN 을 아직 안 넣은 서버(아래 PVN 절 · ?nopv=1) */
     if (!sig) throw httpErr(404, 'PGRST202', 'Could not find the function public.' + fn);
     args = args && typeof args === 'object' && !isArr(args) ? args : {};
     for (k in args) {
@@ -7433,6 +7434,34 @@
   w.LecMock.blMake = function (m) { return blMake(m); };
   IMPL.lec_feed_seen = lec_feed_seen;
   SIG.lec_feed_seen = { p_key: 'text', p_ids: 'uuidarr' };
+
+  /* ======================================================= PVN (12-14 · §8-277) lec_feed_pv — 학생 화면 미리 보기의 소식(흉내 · 선생님 함수)
+     답 꼴 = class-setup.sql PVN 절 lec_feed_pv 그대로: 선생님 아님 {ok:false, err:'auth'} · {ok, v, n, nid, un, np 0, b}
+       미리 보는 반(p_cls)의 가짜 학생 한 명 = 그 반 공지 + 전체 공지 · 읽음 없음(nid 둘째 = 0 · un = 14일 안 꼭 확인 수) · 꺼짐(?nont=1) = n · nid null
+       블로그 = 학생 흉내(blAdd)와 같은 줄(?bl= · 학교 거름은 흉내에 없음 · 학생 흉내와 같음) · 쓰지 않음(읽음 · 대기열 0)
+     ?nopv=1 / LecMock.noPv(true) = PVN 을 안 넣은 서버(404 · 미리 보기는 전처럼 소식 없음) */
+  var NOPV = false, PVCALLS = [];
+  try { NOPV = /[?&]nopv=1(&|$)/.test(w.location.search); } catch (e) { NOPV = false; }
+  function lec_feed_pv(d, a) {
+    var cls = str(a.p_cls).replace(/^\s+|\s+$/g, '').slice(0, 80), v, nid = [], n = [], un = 0, lim14 = nowMs() - 14 * 86400000, i, x, b;
+    PVCALLS.push({ cls: a.p_cls, sch: a.p_sch });
+    if (!ME) return { ok: false, err: 'auth' };
+    ntInit();
+    b = BLROWS ? clone(BLROWS) : blMake(BL);
+    if (NONT) return { ok: true, v: 1, n: null, nid: null, un: 0, np: 0, b: b };
+    v = ntVis({ cls: cls ? [cls] : [] });
+    for (i = 0; i < v.length; i += 1) {
+      x = v[i];
+      nid.push([x.id, 0]);
+      n.push(ntOut(x));
+      if (x.kind === 'must' && x.made > lim14) un += 1;
+    }
+    return { ok: true, v: 1, n: n, nid: nid, un: un, np: 0, b: b };
+  }
+  STAFF.lec_feed_pv = lec_feed_pv;
+  SIG.lec_feed_pv = { p_cls: 'text?', p_sch: 'text?' };
+  w.LecMock.noPv = function (on) { if (on !== undefined) NOPV = !!on; return NOPV; };
+  w.LecMock.pvCalls = function (clear) { var o = clone(PVCALLS); if (clear) PVCALLS = []; return o; };
   function ntFind(id) { var i; ntInit(); for (i = 0; i < NTL.length; i += 1) { if (NTL[i].id === id) return NTL[i]; } return null; }
   /* 공지 쪽 속 오류 흉내: n = 다음 n 번 답을 n:null 로(-1 = 풀 때까지 늘) · 0 = 풂 */
   w.LecMock.ntErr = function (n) { if (n !== undefined) NTERR = n === true ? -1 : (n | 0); return NTERR; };

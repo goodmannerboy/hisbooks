@@ -5278,8 +5278,8 @@ window.__lecStart = function () {
   var NW = { non: 0, n: [], nid: [], rd: {}, un: 0, np: 0, seen: 0, seen0: 0, nre: false, miss: false, open: {}, more: false, wait: false, sent: {}, ack: {}, via: 0, vw: 0, ids: {}, scr: '', nn: 0, n0t: 0, bon: 0, b: [] }, NW_OFF = 5 * 60000;
   function nwReset() { NW.nn = 0; NW.n0t = 0; NW.non = 0; NW.n = []; NW.nid = []; NW.rd = {}; NW.un = 0; NW.np = 0; NW.seen = 0; NW.seen0 = 0; NW.nre = false; NW.miss = false; NW.open = {}; NW.more = false; NW.wait = false; NW.sent = {}; NW.ack = {}; NW.via = 0; NW.vw = 0; NW.ids = {}; NW.scr = ''; NW.bon = 0; NW.b = []; }
   function nwDrop() { nwReset(); L.lsDel(NEWS0); }
-  function nwOn() { return !!S.feed && NW.non === 1 && !pvAny(); }
-  function nbOn() { return !!S.feed && NW.bon === 1 && NW.b.length > 0 && !pvAny(); }   /* JN3: 블로그 켜짐 · 보일 글 1장 이상 */
+  function nwOn() { return !!S.feed && NW.non === 1; }   /* PVN(12-14 · §8-277): 미리 보기도 학생과 같이 그림(소식 = 바깥이 선생님 함수 lec_feed_pv 로 받은 것 · 열어 봄 · 보관은 아래 pvAny 문턱 그대로) */
+  function nbOn() { return !!S.feed && NW.bon === 1 && NW.b.length > 0; }   /* JN3: 블로그 켜짐 · 보일 글 1장 이상 · PVN: 미리 보기도 */
   function nxOn() { return nwOn() || nbOn(); }   /* JN3: 소식함이 열리는가(머리 단추 · #news 문턱) — 공지 꺼짐 + 블로그 글 있음도 열림 */
   function nwNp() { return nwOn() && NW.np === 1; }
   function nwMs(v) { var t = L.ts(v); return isFinite(t) ? t : NaN; }

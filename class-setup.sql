@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 25/25 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 26/26 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -50,6 +50,8 @@
 --   (DH1) lec_mark = 장면 담기(학생 lec_mark_me · lec_mark_set · 한 강의 12곳 · 표로는 아무도 못 읽음 · 이름 바뀜 = 옮김 · 지움 = 지움) ·
 --        lec_push_cfg.qa = 질문 답 알림 끄개(처음은 켬 · 선생님 답이 lec_qna 에 들어오면 일지 알림 대기열 'j' 한 줄 · ref 'qa|' ·
 --        그 학생 폰에만 · 제목 «질문에 답이 왔어요» + 교재 · 강의 제목 · 안 나간 줄이 있으면 묶어 한 번 · 다 읽으면 안 보냄 · 새벽엔 8시에)
+--   (PVN) lec_feed_pv = 관리 앱 «학생 화면 미리 보기»의 소식(선생님만 · 읽기만 · 미리 보는 반 · 학교의 가짜 학생 한 명이 받을 공지 · 블로그 글 ·
+--        읽음 줄 · 대기열 · 열쇠 · 끄개 하나도 안 씀 · 학생 열쇠를 만들거나 빌리지 않음 · 꺼짐이면 학생과 같은 null)
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -25053,10 +25055,317 @@ begin
 end
 $$;
 
+-- ---------------------------------------------------------------- PVN (12-14) 학생 화면 미리 보기의 소식 · 스물여섯째 스스로 점검
+-- 원장님 12-14 «네, 보이게»: 관리 앱 «학생 화면 미리 보기»에서도 학생과 같은 소식(첫 화면 머리 «소식» · 소식함 · 공지 카드 · 블로그 글)
+--   선생님(lec__staff)만 · 읽기만(공지 · 읽음 줄 · 대기열 · 열쇠 · 끄개 하나도 안 씀) · 학생 열쇠를 만들거나 빌리지 않음 · 앞 절은 하나도 다시 적지 않음
+--   보이는 범위 = 미리 보는 반(p_cls = 강의의 첫 반) · 학교(p_sch = 강의가 고른 첫 학교)의 «가짜 학생 한 명»이 받을 것:
+--     main 명단 사본의 반 목록 끝에 그 반 id 로 가짜 학생(id 'pv~preview' · 이름 «미리보기»)을 넣고 학생 함수 lec__ntc_feed · lec__blog_feed 에 그대로 넘김
+--     가짜 학생의 학교 = p_sch 가 있으면 그 학교 하나 · 없으면 그 반 명단(퇴원 · 대기 뺌) 학생들의 학교 모두(강의 «반 전체 = 학교 거름 없음»과 같은 뜻) ·
+--     반이 없으면(«전체» 강의) 반 · 학교 없음 = 전체 공지와 «전부» 분류 블로그 글만
+--   가짜 학생은 열어 본 가정 줄이 없으므로 꼭 확인은 늘 «안 읽음»(un = 14일 안 꼭 확인 수) · np = 0(미리 보기에는 알림 카드 없음) ·
+--   꺼짐(notice_on · blog_on)이면 학생 답과 같은 null
+--   가) 속 함수 lec__feed_pv(p_main, p_cls, p_sch) · 나) 선생님 함수 lec_feed_pv(p_cls, p_sch) · 다) 권한 · 라) 스물여섯째 스스로 점검
+
+-- 가) 속 함수(받은 main · 스스로 점검이 가짜 main 으로 돌림): {ok, v, n, nid, un, np 0, b} = lec_feed_me 의 공지 · 블로그 칸과 같은 꼴
+drop function if exists public.lec__feed_pv(jsonb, text, text);
+create or replace function public.lec__feed_pv(p_main jsonb, p_cls text, p_sch text)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_cls  text := left(btrim(coalesce(p_cls, '')), 80);
+  v_sch  text := left(btrim(coalesce(p_sch, '')), 80);
+  v_cs   jsonb := case when jsonb_typeof(p_main -> 'classes') = 'array' then p_main -> 'classes' else '[]'::jsonb end;
+  v_raw  text[];
+  v_st   jsonb;
+  v_m    jsonb;
+  v_sid  text := 'pv~preview|' || public.lec__norm('미리보기');
+begin
+  if v_sch <> '' then
+    v_raw := array[v_sch];   -- 강의의 학교 칸 = lec__skey 꼴(다시 줄여도 같은 열쇠)
+  elsif v_cls <> '' then
+    select coalesce(array_agg(distinct public.lec__stu_school(s)) filter (where public.lec__skey(public.lec__stu_school(s)) <> ''), '{}'::text[])
+      into v_raw
+      from jsonb_array_elements(v_cs) as c
+     cross join lateral jsonb_array_elements(case when jsonb_typeof(c -> 'students') = 'array' then c -> 'students' else '[]'::jsonb end) as s
+     where jsonb_typeof(c) = 'object' and c ->> 'id' = v_cls
+       and jsonb_typeof(s) = 'object'
+       and coalesce(s ->> 'id', '') <> ''
+       and public.lec__norm(s ->> 'name') <> ''
+       and not public.lec__truthy(s -> 'withdrawn')
+       and not public.lec__truthy(s -> 'pending');
+  else
+    v_raw := '{}'::text[];
+  end if;
+  if cardinality(v_raw) = 0 then
+    v_st := jsonb_build_array(jsonb_build_object('id', 'pv~preview', 'name', '미리보기'));
+  else
+    select jsonb_agg(jsonb_build_object('id', 'pv~preview', 'name', '미리보기', 'school', x.k) order by x.k)
+      into v_st
+      from unnest(v_raw) as x(k);
+  end if;
+  v_m := jsonb_build_object('classes', v_cs || jsonb_build_array(jsonb_build_object('id', coalesce(nullif(v_cls, ''), 'pv~preview'), 'name', '', 'students', v_st)));
+  return jsonb_build_object('ok', true, 'v', 1)
+         || coalesce(public.lec__ntc_feed(v_m, v_sid, null, now()), jsonb_build_object('n', null, 'nid', null, 'un', 0))
+         || jsonb_build_object('np', 0)
+         || coalesce(public.lec__blog_feed(v_m, v_sid, now()), jsonb_build_object('b', null));
+end
+$$;
+
+-- 나) 선생님 함수: 선생님이 아니면 {ok:false, err:'auth'} · 속 오류 = {ok:false, err:'fail'}(예외를 던지지 않음) · main 은 한 번 읽음
+drop function if exists public.lec_feed_pv(text, text);
+create or replace function public.lec_feed_pv(p_cls text default null, p_sch text default null)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_name  text;
+  v_main  jsonb;
+begin
+  select s.name into v_name from public.lec__staff() s;
+  if v_name is null then
+    return jsonb_build_object('ok', false, 'err', 'auth');
+  end if;
+  begin
+    select a.data into v_main from public.app_state a where a.id = 'main';
+    return public.lec__feed_pv(coalesce(v_main, '{}'::jsonb), p_cls, p_sch);
+  exception when others then
+    return jsonb_build_object('ok', false, 'err', 'fail');
+  end;
+end
+$$;
+
+-- 다) 권한(선생님 함수 = 로그인한 선생님만 · 속 함수는 밖에서 못 부름)
+revoke all on function public.lec__feed_pv(jsonb, text, text) from public, anon, authenticated;
+revoke all on function public.lec_feed_pv(text, text) from public, anon;
+grant execute on function public.lec_feed_pv(text, text) to authenticated;
+
+-- 라) 스물여섯째 스스로 점검(PVN): 꼴 · 권한 · 꺼짐 · 반마다 공지 범위(전체 · 학교급 · 반 · 내림 · 90일) · 읽음 안 섞임 · 섞인 반 · 학교 고름 · 반 없음 · 없는 반 ·
+--   블로그 범위(전부 · 내 학교 · 숨김) · 공지만 · 블로그만 · 학생 함수와 같은 답 · 밖 함수(로그인 없음 · 선생님 아님 · 선생님) · 길이 · 쓰지 않음 · 끝에 모두 되돌림
+do $$
+declare
+  r       jsonb;
+  r2      jsonb;
+  v_sfx   text := substr(replace(gen_random_uuid()::text, '-', ''), 1, 10);
+  v_ca    text;
+  v_cb    text;
+  v_cc    text;
+  v_cd    text;
+  v_s1    text;
+  v_s6    text;
+  v_main  jsonb;
+  v_na    uuid;
+  v_nm    uuid;
+  v_nh    uuid;
+  v_nca   uuid;
+  v_ncb   uuid;
+  v_ndel  uuid;
+  v_nold  uuid;
+  v_bn    text;
+  v_ra    text;
+  v_rs    text;
+  v_w0    text;
+  v_w1    text;
+begin
+  begin
+    -- 1) 꼴 · 권한
+    if to_regprocedure('public.lec_feed_pv(text, text)') is null or to_regprocedure('public.lec__feed_pv(jsonb, text, text)') is null
+       or (select p.provolatile::text || p.prosecdef::text from pg_proc p where p.oid = 'public.lec_feed_pv(text, text)'::regprocedure) <> 'strue'
+       or (select p.provolatile::text || p.prosecdef::text from pg_proc p where p.oid = 'public.lec__feed_pv(jsonb, text, text)'::regprocedure) <> 'strue'
+       or has_function_privilege('anon', 'public.lec_feed_pv(text, text)', 'execute')
+       or not has_function_privilege('authenticated', 'public.lec_feed_pv(text, text)', 'execute')
+       or has_function_privilege('anon', 'public.lec__feed_pv(jsonb, text, text)', 'execute')
+       or has_function_privilege('authenticated', 'public.lec__feed_pv(jsonb, text, text)', 'execute') then
+      raise exception '점검 실패(PVN · 꼴 · 권한)';
+    end if;
+
+    -- 가짜 명단(반 A = 가나다중 · 반 B = 라마바고 · 섞인 반 C = 사아자중 + 라마바고 · 반 D = 가나다중 학생 하나뿐) · 퇴원 학생 학교는 안 셈
+    v_ca := 'selftest-pvn-a-' || v_sfx; v_cb := 'selftest-pvn-b-' || v_sfx; v_cc := 'selftest-pvn-c-' || v_sfx; v_cd := 'selftest-pvn-d-' || v_sfx;
+    v_s1 := 'selftest-pvn-s1-' || v_sfx; v_s6 := 'selftest-pvn-s6-' || v_sfx;
+    v_main := jsonb_build_object('classes', jsonb_build_array(
+      jsonb_build_object('id', v_ca, 'name', '점검A', 'students', jsonb_build_array(
+        jsonb_build_object('id', v_s1, 'name', '점검일', 'school', '가나다중학교'),
+        jsonb_build_object('id', 'selftest-pvn-s2-' || v_sfx, 'name', '점검이', 'school', '타파하고등학교', 'withdrawn', true))),
+      jsonb_build_object('id', v_cb, 'name', '점검B', 'students', jsonb_build_array(
+        jsonb_build_object('id', 'selftest-pvn-s3-' || v_sfx, 'name', '점검삼', 'school', '라마바고등학교'))),
+      jsonb_build_object('id', v_cc, 'name', '점검C', 'students', jsonb_build_array(
+        jsonb_build_object('id', 'selftest-pvn-s4-' || v_sfx, 'name', '점검사', 'school', '사아자중학교'),
+        jsonb_build_object('id', 'selftest-pvn-s5-' || v_sfx, 'name', '점검오', 'school', '라마바고등학교'))),
+      jsonb_build_object('id', v_cd, 'name', '점검D', 'students', jsonb_build_array(
+        jsonb_build_object('id', v_s6, 'name', '점검육', 'school', '가나다중학교')))));
+
+    -- 가짜 공지(앞으로의 시각 = 진짜 공지보다 위) · 반 A 학생 하나가 전체 공지를 열어 봄(미리 보기에는 안 섞여야 함)
+    insert into public.lec_notice (kind, title, scope, lv, cls, by_name, made_at, upd_at)
+    values ('must', '점검 전체', 'all', '{}', '{}', 'selftest-pvn', now() + interval '5 minutes', now() + interval '5 minutes') returning id into v_na;
+    insert into public.lec_notice (kind, title, scope, lv, cls, by_name, made_at, upd_at)
+    values ('info', '점검 중등', 'lv', '{m}', '{}', 'selftest-pvn', now() + interval '4 minutes', now() + interval '4 minutes') returning id into v_nm;
+    insert into public.lec_notice (kind, title, scope, lv, cls, by_name, made_at, upd_at)
+    values ('news', '점검 고등', 'lv', '{h}', '{}', 'selftest-pvn', now() + interval '3 minutes', now() + interval '3 minutes') returning id into v_nh;
+    insert into public.lec_notice (kind, title, scope, lv, cls, by_name, made_at, upd_at)
+    values ('must', '점검 반A', 'cls', '{}', array[v_ca], 'selftest-pvn', now() + interval '2 minutes', now() + interval '2 minutes') returning id into v_nca;
+    insert into public.lec_notice (kind, title, scope, lv, cls, by_name, made_at, upd_at)
+    values ('info', '점검 반B', 'cls', '{}', array[v_cb], 'selftest-pvn', now() + interval '1 minute', now() + interval '1 minute') returning id into v_ncb;
+    insert into public.lec_notice (kind, title, scope, lv, cls, by_name, made_at, upd_at, del_at)
+    values ('info', '점검 내림', 'all', '{}', '{}', 'selftest-pvn', now() + interval '6 minutes', now() + interval '6 minutes', now()) returning id into v_ndel;
+    insert into public.lec_notice (kind, title, scope, lv, cls, by_name, made_at, upd_at)
+    values ('info', '점검 옛 공지', 'all', '{}', '{}', 'selftest-pvn', now() - interval '100 days', now() - interval '100 days') returning id into v_nold;
+    insert into public.lec_notice_read (nid, sid) values (v_na, v_s1 || '|' || public.lec__norm('점검일'));
+
+    -- 가짜 블로그 글 · 분류 규칙(전부 · 내 학교) · 숨긴 글
+    v_ra := 'PVNA' || upper(v_sfx); v_rs := 'PVNS' || upper(v_sfx);
+    insert into public.lec_blog_rule (ck, mode) values (v_ra, 'all'), (v_rs, 'sch');
+    v_bn := '9' || lpad((floor(random() * 1e12))::bigint::text, 12, '0');
+    insert into public.lec_blog (no, cat, title, tn, sum, pub_at, hide)
+    select v_bn || x.d, 'HIS ' || x.c, x.t, public.lec__blog_norm(x.t), '', now() + (x.h || ' hours')::interval, x.hd
+      from (values ('1', v_ra, '점검 학원 소식', 1, false), ('2', v_rs, '가나다중 2학기 기말 영어 분석', 2, false),
+                   ('3', v_rs, '라마바고 2학기 기말 영어 분석', 3, false), ('4', v_rs, '사아자중 2학기 기말 영어 분석', 4, false),
+                   ('5', v_ra, '점검 숨긴 글', 5, true)) as x(d, c, t, h, hd);
+
+    v_w0 := (select count(*)::text || ':' || md5(coalesce(string_agg(x.nid::text || x.sid || x.at::text, ',' order by x.nid, x.sid), '')) from public.lec_notice_read x)
+         || '/' || (select count(*)::text || ':' || md5(coalesce(string_agg(m.id::text || m.status, ',' order by m.id), '')) from public.lec_msg_queue m)
+         || '/' || (select count(*)::text from public.lec_key)
+         || '/' || (select count(*)::text || ':' || md5(coalesce(string_agg(n.id::text || n.upd_at::text, ',' order by n.id), '')) from public.lec_notice n);
+
+    -- 2) 꺼짐(공지 · 블로그 둘 다) = 학생 답과 같은 null
+    update public.lec_news_cfg set notice_on = false, blog_on = false where id = 1;
+    r := public.lec__feed_pv(v_main, v_ca, '');
+    if r ->> 'ok' is distinct from 'true' or not (r ? 'n') or r -> 'n' <> 'null'::jsonb or not (r ? 'nid') or r -> 'nid' <> 'null'::jsonb
+       or r -> 'b' <> 'null'::jsonb or (r ->> 'un')::int <> 0 or (r ->> 'np')::int <> 0 then
+      raise exception '점검 실패(PVN · 꺼짐): %', r;
+    end if;
+
+    update public.lec_news_cfg set notice_on = true, notice_push = true, blog_on = true where id = 1;
+    update public.lec_push_cfg set news = true, mode = case when mode = 'off' then 'test' else mode end, vapid_pub = coalesce(vapid_pub, 'selftest-pvn')
+     where id = 1;   -- 학생이면 np = 1 이 되는 때(켜져 있던 mode 는 그대로 · 끝에 모두 되돌림)
+    -- 3) 반 A(가나다중): 전체 · 중등 · 반 A / 고등 · 반 B · 내림 · 90일 지난 것 없음 · 블로그 = 전부 + 가나다중 글
+    r := public.lec__feed_pv(v_main, v_ca, '');
+    if not (r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_na)) and r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_nm))
+            and r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_nca)))
+       or r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_nh)) or r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_ncb))
+       or r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_ndel)) or r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_nold))
+       or jsonb_array_length(r -> 'n') <> jsonb_array_length(r -> 'nid') then
+      raise exception '점검 실패(PVN · 반 A 공지): %', r -> 'n';
+    end if;
+    if not (r -> 'b' @> jsonb_build_array(jsonb_build_object('no', v_bn || '1')) and r -> 'b' @> jsonb_build_array(jsonb_build_object('no', v_bn || '2')))
+       or r -> 'b' @> jsonb_build_array(jsonb_build_object('no', v_bn || '3')) or r -> 'b' @> jsonb_build_array(jsonb_build_object('no', v_bn || '4'))
+       or r -> 'b' @> jsonb_build_array(jsonb_build_object('no', v_bn || '5')) then
+      raise exception '점검 실패(PVN · 반 A 블로그): %', r -> 'b';
+    end if;
+
+    -- 4) 읽음 안 섞임(반 A 학생이 연 전체 공지도 0 · 모두 0) · un = 14일 안 꼭 확인 수 · np 0(같은 때 학생은 1)
+    if not (r -> 'nid' @> jsonb_build_array(jsonb_build_array(v_na, 0)))
+       or exists (select 1 from jsonb_array_elements(r -> 'nid') e where (e ->> 1)::int <> 0)
+       or (r ->> 'un')::int <> (select count(*) from jsonb_array_elements(r -> 'n') e where e ->> 'k' = 'must' and (e ->> 'at')::timestamptz > now() - interval '14 days')
+       or (r ->> 'un')::int < 2 or (r ->> 'np')::int <> 0
+       or (public.lec__ntc_feed(v_main, v_s1 || '|' || public.lec__norm('점검일'), null, now()) ->> 'np')::int <> 1 then
+      raise exception '점검 실패(PVN · 읽음 안 섞임): % %', r -> 'nid', r -> 'un';
+    end if;
+
+    -- 5) 반 B(라마바고): 전체 · 고등 · 반 B / 중등 · 반 A 없음 · 블로그 = 라마바고 글
+    r := public.lec__feed_pv(v_main, v_cb, '');
+    if not (r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_na)) and r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_nh))
+            and r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_ncb)))
+       or r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_nm)) or r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_nca))
+       or not (r -> 'b' @> jsonb_build_array(jsonb_build_object('no', v_bn || '3')))
+       or r -> 'b' @> jsonb_build_array(jsonb_build_object('no', v_bn || '2')) then
+      raise exception '점검 실패(PVN · 반 B): % %', r -> 'n', r -> 'b';
+    end if;
+
+    -- 6) 섞인 반 C(사아자중 + 라마바고 · 학교 거름 없음): 중등 · 고등 둘 다 · 반 공지 없음 · 블로그 = 사아자중 · 라마바고 글 · 가나다중 글 없음
+    r := public.lec__feed_pv(v_main, v_cc, '');
+    if not (r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_nm)) and r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_nh)))
+       or r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_nca)) or r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_ncb))
+       or not (r -> 'b' @> jsonb_build_array(jsonb_build_object('no', v_bn || '3')) and r -> 'b' @> jsonb_build_array(jsonb_build_object('no', v_bn || '4')))
+       or r -> 'b' @> jsonb_build_array(jsonb_build_object('no', v_bn || '2')) then
+      raise exception '점검 실패(PVN · 섞인 반): % %', r -> 'n', r -> 'b';
+    end if;
+
+    -- 7) 학교 고름(반 C · 사아자중): 중등만 · 사아자중 글만
+    r := public.lec__feed_pv(v_main, v_cc, public.lec__skey('사아자중학교'));
+    if not (r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_nm))) or r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_nh))
+       or not (r -> 'b' @> jsonb_build_array(jsonb_build_object('no', v_bn || '4')))
+       or r -> 'b' @> jsonb_build_array(jsonb_build_object('no', v_bn || '3')) then
+      raise exception '점검 실패(PVN · 학교 고름): % %', r -> 'n', r -> 'b';
+    end if;
+
+    -- 8) 반 없음(«전체» 강의) · 9) 없는 반: 전체 공지 · «전부» 분류 글만
+    r := public.lec__feed_pv(v_main, '', '');
+    r2 := public.lec__feed_pv(v_main, 'selftest-pvn-zz-' || v_sfx, null);
+    if not (r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_na)))
+       or r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_nm)) or r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_nh))
+       or r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_nca)) or r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_ncb))
+       or not (r -> 'b' @> jsonb_build_array(jsonb_build_object('no', v_bn || '1')))
+       or r -> 'b' @> jsonb_build_array(jsonb_build_object('no', v_bn || '2')) or r -> 'b' @> jsonb_build_array(jsonb_build_object('no', v_bn || '3'))
+       or r -> 'b' @> jsonb_build_array(jsonb_build_object('no', v_bn || '4')) then
+      raise exception '점검 실패(PVN · 반 없음): % %', r -> 'n', r -> 'b';
+    end if;
+    if r2 -> 'n' <> r -> 'n' or r2 -> 'b' <> r -> 'b' then
+      raise exception '점검 실패(PVN · 없는 반): % %', r2 -> 'n', r2 -> 'b';
+    end if;
+
+    -- 10) 학생 함수와 같은 답(반 D = 가나다중 학생 하나뿐 · 그 학생은 열어 본 줄 없음): n · nid · un · b 가 학생 함수 답과 같음
+    r := public.lec__feed_pv(v_main, v_cd, '');
+    r2 := public.lec__ntc_feed(v_main, v_s6 || '|' || public.lec__norm('점검육'), null, now()) || public.lec__blog_feed(v_main, v_s6 || '|' || public.lec__norm('점검육'), now());
+    if r -> 'n' <> r2 -> 'n' or r -> 'nid' <> r2 -> 'nid' or r -> 'un' <> r2 -> 'un' or r -> 'b' <> r2 -> 'b' then
+      raise exception '점검 실패(PVN · 학생과 같음): % / %', r, r2;
+    end if;
+
+    -- 11) 공지만 켬 · 12) 블로그만 켬
+    update public.lec_news_cfg set blog_on = false where id = 1;
+    r := public.lec__feed_pv(v_main, v_ca, '');
+    if jsonb_typeof(r -> 'n') <> 'array' or r -> 'b' <> 'null'::jsonb then
+      raise exception '점검 실패(PVN · 공지만): %', r;
+    end if;
+    update public.lec_news_cfg set notice_on = false, blog_on = true where id = 1;
+    r := public.lec__feed_pv(v_main, v_ca, '');
+    if r -> 'n' <> 'null'::jsonb or r -> 'nid' <> 'null'::jsonb or jsonb_typeof(r -> 'b') <> 'array' then
+      raise exception '점검 실패(PVN · 블로그만): %', r;
+    end if;
+    update public.lec_news_cfg set notice_on = true where id = 1;
+
+    -- 13) 밖 함수: 로그인 없음 · 선생님 아님 = auth · 선생님 = ok(진짜 main)
+    perform set_config('request.jwt.claims', '', true);
+    r := public.lec_feed_pv(v_ca, '');
+    if r is distinct from jsonb_build_object('ok', false, 'err', 'auth') then
+      raise exception '점검 실패(PVN · 밖 함수 · 로그인 없음): %', r;
+    end if;
+    perform set_config('request.jwt.claims', '{"role":"authenticated","email":"someone@example.com"}', true);
+    r := public.lec_feed_pv(v_ca, '');
+    if r is distinct from jsonb_build_object('ok', false, 'err', 'auth') then
+      raise exception '점검 실패(PVN · 밖 함수 · 선생님 아님): %', r;
+    end if;
+    perform set_config('request.jwt.claims', '{"role":"authenticated","email":"joey@his.kr"}', true);
+    r := public.lec_feed_pv(null, null);
+    if r ->> 'ok' is distinct from 'true' or not (r ? 'n') or not (r ? 'b') or (r ->> 'np')::int <> 0
+       or not (r -> 'n' @> jsonb_build_array(jsonb_build_object('id', v_na))) then
+      raise exception '점검 실패(PVN · 밖 함수 · 선생님): %', r;
+    end if;
+
+    -- 14) 길이(반 · 학교 글 300자 = 앞 80자만 · 오류 없음)
+    r := public.lec_feed_pv(repeat('가', 300), repeat('나', 300));
+    perform set_config('request.jwt.claims', '', true);
+    if r ->> 'ok' is distinct from 'true' then
+      raise exception '점검 실패(PVN · 길이): %', r;
+    end if;
+
+    -- 15) 쓰지 않음(읽음 줄 · 대기열 · 열쇠 · 공지가 부르기 전과 같음 · 끄개는 이 점검이 스스로 바꾸므로 셈에서 뺌)
+    v_w1 := (select count(*)::text || ':' || md5(coalesce(string_agg(x.nid::text || x.sid || x.at::text, ',' order by x.nid, x.sid), '')) from public.lec_notice_read x)
+         || '/' || (select count(*)::text || ':' || md5(coalesce(string_agg(m.id::text || m.status, ',' order by m.id), '')) from public.lec_msg_queue m)
+         || '/' || (select count(*)::text from public.lec_key)
+         || '/' || (select count(*)::text || ':' || md5(coalesce(string_agg(n.id::text || n.upd_at::text, ',' order by n.id), '')) from public.lec_notice n);
+    if v_w1 is distinct from v_w0 then
+      raise exception '점검 실패(PVN · 쓰지 않음): % / %', v_w0, v_w1;
+    end if;
+
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 25/25 통과' as "점검",
+       '점검 26/26 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",

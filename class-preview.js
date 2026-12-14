@@ -203,7 +203,9 @@
       ok: true, id: id, title: str(tgt.title), cname: cname,
       chip: !open(tgt) ? '학생에게 아직 안 보여요' : (ended(tgt) ? '공개 끝' : ''),
       lectures: out, paper: { ok: true, items: paper }, pdf: { ok: true, items: pdf }, rng: rng,
-      jr: { cls: cid || 'pv-all', cn: cid && has(known, cid) ? str(known[cid].name) : (star ? '전체 반' : '') }   /* 예시 성장일지의 반(아래 pjRows) */
+      jr: { cls: cid || 'pv-all', cn: cid && has(known, cid) ? str(known[cid].name) : (star ? '전체 반' : '') },   /* 예시 성장일지의 반(아래 pjRows) */
+      nq: { cls: cid, sch: sch.length ? sch[0] : '' },   /* PVN(12-14): 소식을 받을 반 · 학교(아래 nwTake · 서버 lec_feed_pv 의 가짜 학생 한 명) */
+      nw: null   /* PVN: 받은 소식(n · nid · un · b) · 못 받음 · 옛 서버 = null(전처럼 소식 없음) */
     };
   }
 
@@ -715,6 +717,8 @@
           if (isObj(a)) rows.push({ id: k, es: nz(a.examSchool), eg: nz(a.examSchoolG), nat: nz(a.examNat), sn: nz(a.suneung), dd: nz(a.examDday) });
         });
         cb({ lectures: db.lecture || [], classes: db.classes || [], ex: { rows: rows, range: isArr(db.range) ? db.range : [] } });
+      }, function (q, cb) {   /* PVN: 연습 서버의 선생님 함수(서버 답과 같은 꼴) */
+        nwTake(M && M.staff && typeof M.staff.rpc === 'function' ? function () { return M.staff.rpc('lec_feed_pv', { p_cls: q.cls, p_sch: q.sch }); } : null, cb);
       });
       return;
     }
@@ -724,8 +728,24 @@
     sb.auth.getSession().then(function (r) {
       var ses = r && r.data ? r.data.session : null, em = ses && ses.user ? str(ses.user.email).toLowerCase() : '';
       if (!/@his\.kr$/.test(em)) { bye(); return; }   /* 선생님 세션이 아님 = 미리 보기 흔적 없이 보통 학생 화면 */
-      shell(id, false, isSet ? setLoad : function (cb) { realLoad(sb, cb); });
+      shell(id, false, isSet ? setLoad : function (cb) { realLoad(sb, cb); }, isSet ? null : function (q, cb) {
+        nwTake(function () { return sb.rpc('lec_feed_pv', { p_cls: q.cls, p_sch: q.sch }, { get: true }).then(function (r) { return r && !r.error ? r.data : null; }); }, cb);
+      });
     }, bye);
+  }
+  /* PVN(12-14 · §8-277): 미리 보기 소식 = 선생님 함수 lec_feed_pv 한 번(읽기만 · GET) · 학원이 올린 공지 · 블로그 글 가운데 미리 보는 반 · 학교 학생이 받을 것
+     답이 {ok:true} 가 아니거나(옛 서버 404 · 권한 · 속 오류) 4초 안에 안 오면 null = 전처럼 소식 없음(학생 화면 코드는 그대로 꺼짐으로 그림)
+     n · nid · b 칸은 서버 답 그대로 넘김(꺼짐 = null 그대로 · 학생 lec_feed_me 와 같은 뜻) · np 는 늘 0(알림 카드 없음) */
+  function nwTake(call, cb) {
+    var done = false, t = 0;
+    function end(v) { if (done) return; done = true; if (t) clearTimeout(t); cb(v); }
+    function pick(d) {
+      if (!isObj(d) || d.ok !== true || !has(d, 'n') || !has(d, 'b')) { end(null); return; }
+      end({ n: isArr(d.n) ? d.n : null, nid: isArr(d.nid) ? d.nid : null, un: d.un > 0 ? d.un | 0 : 0, b: isArr(d.b) ? d.b : null });
+    }
+    if (!call) { end(null); return; }
+    t = setTimeout(function () { end(null); }, 4000);
+    try { call().then(pick, function () { end(null); }); } catch (e) { end(null); }
   }
   /* lec_lecture 전부(1000줄씩 · 선생님 화면과 같음) + 히즈북스 반 이름 · 읽기만(GET)
      D1(11-19) 학생 홈 시험 카드: 반 학생(명단 거름 · 학교 · 학년 칸만 남김) · 학교 시험 일정 두 줄(main · pt-etc) · 범위 줄(lec_range_staff) ·
@@ -781,7 +801,7 @@
     page(0);
   }
 
-  function shell(id, demo, load) {
+  function shell(id, demo, load, news) {
     var L = w.Lec, cur = 'phone', fr = null, P = null, isSet = /^set-/.test(id);
     /* 폰 · 홈 화면 앱(11-18 · §8-220): 선생님 화면이 새 창 대신 같은 창으로 엶(&same=1) → «닫기» = 뒤로 한 번(H0 = 들어올 때 기록 길이 · 앞 기록이 있나만 봄) */
     var same = flag('same'), H0 = 0;
@@ -902,17 +922,22 @@
         chip.className = 'pvc' + (P.chip === '공개 끝' ? ' end' : '');
         w.__lecPv = P;
         if (fr) return;
-        fr = d.createElement('iframe');
-        fr.className = 'pvf';
-        fr.title = '학생 화면 미리 보기';
-        /* 세트: 마이크 허용(녹음을 해 보게 · 올리지 않음) · 첫 화면 = 목록(학생 화면이 그 세트를 바로 엶) */
-        fr.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write' + (isSet ? '; microphone' : ''));
-        fr.setAttribute('allowfullscreen', '');
-        fr.src = 'class.html?preview=' + encodeURIComponent(id) + '&in=1' + (demo ? '&demo=1' : '') +
-          (flag('fake') ? '&fake=1' : '') + (flag('t') ? '&t=1' : '') + (isSet ? '' : '#v=' + encodeURIComponent(id));
-        st.appendChild(fr);
-        lay();
+        if (!isSet && news && P.nq) { msg('불러오는 중이에요.'); var p0 = P; news(P.nq, function (v) { if (fr || w.__lecPv !== p0) return; p0.nw = v; msg(''); frame(); }); return; }   /* PVN: 소식을 받은 뒤 학생 화면을 엶(안쪽이 열 때 한 번 복사해 감 · 4초 넘으면 소식 없이) */
+        frame();
       });
+    }
+    function frame() {
+      if (fr) return;
+      fr = d.createElement('iframe');
+      fr.className = 'pvf';
+      fr.title = '학생 화면 미리 보기';
+      /* 세트: 마이크 허용(녹음을 해 보게 · 올리지 않음) · 첫 화면 = 목록(학생 화면이 그 세트를 바로 엶) */
+      fr.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write' + (isSet ? '; microphone' : ''));
+      fr.setAttribute('allowfullscreen', '');
+      fr.src = 'class.html?preview=' + encodeURIComponent(id) + '&in=1' + (demo ? '&demo=1' : '') +
+        (flag('fake') ? '&fake=1' : '') + (flag('t') ? '&t=1' : '') + (isSet ? '' : '#v=' + encodeURIComponent(id));
+      st.appendChild(fr);
+      lay();
     }
     paintBand();
     lay();
@@ -1089,7 +1114,11 @@
       w.__lecPvSet = P.sets[0].id;   /* 학생 화면이 첫 목록에서 이 세트를 바로 엶 */
     }
     /* 성장일지(JN1 · 12-08): 강의 미리 보기 = 예시 일지(위 pjRows · 서버 답 꼴 그대로 · p_after 뒤 up 만 · p_pick 한 장) ·
-       띠(c) · 공지(n) · 블로그(b) 는 빈 칸(전과 같음) · 세트 미리 보기 = null(서버 없음과 같음 → 부품 0) */
+       띠(c) 는 빈 칸 · 세트 미리 보기 = null(서버 없음과 같음 → 부품 0)
+       PVN(12-14 · §8-277): 공지(n · nid · un) · 블로그(b) = 바깥이 lec_feed_pv 로 받아 둔 것(P.nw · 학원이 올린 글 그대로) · np 0 ·
+       못 받음 · 옛 서버 = n · b null(전과 같음) · «열어 봄»(feedSeen)은 보내지 않음 · 보관(lec-news0)은 학생 화면이 미리 보기에서 안 씀 */
+    var NWP = isObj(P.nw) ? P.nw : null;
+    A.feedSeen = no;
     var PJ = null;
     try { PJ = !SV && P.jr ? pjRows(L0, str(P.jr.cls), str(P.jr.cn)) : null; } catch (e5) { PJ = null; }
     A.feedMe = function (key, after, pick) {
@@ -1107,7 +1136,9 @@
         if (x.kind === 'd') dd.push([x.dk, x.cls]); else if (x.kind === 'm') mm.push([x.dk, x.cls]);
         if (!isFinite(a) || L0.ts(x.up) > a) sel.push(x);
       }
-      return ok({ ok: true, v: 1, now: now, j: json(sel), gone: [], dd: dd, mm: mm, x: 1, c: [], n: null, b: null, un: 0, vo: PVO ? { un: PVO.un } : null });
+      return ok({ ok: true, v: 1, now: now, j: json(sel), gone: [], dd: dd, mm: mm, x: 1, c: [], vo: PVO ? { un: PVO.un } : null,
+        n: NWP && isArr(NWP.n) ? json(NWP.n) : null, nid: NWP && isArr(NWP.nid) ? json(NWP.nid) : null, un: NWP && NWP.un > 0 ? NWP.un | 0 : 0, np: 0,
+        b: NWP && isArr(NWP.b) ? json(NWP.b) : null });
     };
     A.logout = function () { return ok({ ok: true }); };
     /* VC1 히즈톡(12-10 2차 · 원장님 «선생님 미리보기용에서도»): 예시 대화(성장일지처럼 «자민» · 지어낸 값) · 서버 0 ·
