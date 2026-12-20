@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 26/26 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 27/27 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -52,6 +52,9 @@
 --        그 학생 폰에만 · 제목 «질문에 답이 왔어요» + 교재 · 강의 제목 · 안 나간 줄이 있으면 묶어 한 번 · 다 읽으면 안 보냄 · 새벽엔 8시에)
 --   (PVN) lec_feed_pv = 관리 앱 «학생 화면 미리 보기»의 소식(선생님만 · 읽기만 · 미리 보는 반 · 학교의 가짜 학생 한 명이 받을 공지 · 블로그 글 ·
 --        읽음 줄 · 대기열 · 열쇠 · 끄개 하나도 안 씀 · 학생 열쇠를 만들거나 빌리지 않음 · 꺼짐이면 학생과 같은 null)
+--   (HK1) lec_hk = 과제 줄마다 학생이 누른 시작 · 완료 시각(학생 lec_hk_me · lec_hk_tap · 선생님 lec_hk_cls · 표로는 아무도 못 읽음 · 120일 뒤 지움) ·
+--        lec_hk_cfg.on_all · eve · names = 끄개 둘(처음은 꺼짐) · 먼저 켜 볼 학생 이름 · lec_hk_rate = 1분에 60번 넘는 누름 막기 ·
+--        cron his-hk-eve 가 매일 20:00 에 내일 수업인데 완료 안 한 과제가 있는 학생에게 한 번(일지 알림 대기열 · ref 'hk|')
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -25362,10 +25365,781 @@ begin
 end
 $$;
 
+-- ---------------------------------------------------------------- HK1 (12-20) 과제 칸 «시작 · 완료» · 전날 과제 알림 · 스물일곱째 스스로 점검
+-- 원장님 12-20 «전체 반 · 간결하게 · 시작 · 완료 시각 표시» · 앞 절은 그대로 두고 맨 끝에 더함(§8-HK1)
+--   학생이 성장일지의 «다음 수업 과제» 줄마다 시작 · 완료를 누름(시각은 늘 서버가 찍음) → 선생님 학생일지 «이전 과제 확인» 줄에 보임 ·
+--   수업 전날 20:00 에 완료 안 한 줄이 있으면 알림 한 번 · 일지(lec__jr_put · lec_feed_me …) · app_state · Edge Function · 다른 cron 일은 안 건드림
+--   끈 채로 넣음 · 켜기(원장님 허락 뒤): update public.lec_hk_cfg set on_all = true, eve = true where id = 1;
+--   가) 표 셋: lec_hk_cfg(끄개 둘 on_all · eve + 먼저 켜 볼 학생 이름 names) · lec_hk(학생 · 반 · 일지 날 · 과제 글마다 한 줄) ·
+--       lec_hk_rate(학생마다 한 줄 · 1분에 60번 넘는 누름 막기) — 셋 다 함수로만
+--   나) 과제 줄 규칙(학생 앱 · 선생님 앱과 글자까지 같음 · 시험 벡터 vectors.json): lec__hk_norm · lec__hk_lines ·
+--       앞뒤 공백 뗌 → 맨 앞 «숫자.» 번호와 뒤 공백을 한 번 뗌 → 이어진 공백 하나로 → 400자 · 빈 글 · 첫 글자 - = * # ※ — 인 줄은 단추 없음 ·
+--       같은 글은 첫 것만 · 12줄까지 · 공백 = 자바스크립트와 같은 25가지(빈칸 · 탭 · 줄바꿈 · NBSP · 전각 빈칸 …)
+--   다) 학생: lec_hk_me(p_key) · lec_hk_tap(p_key, p_cls, p_dk, p_t, p_v) · 선생님: lec_hk_cls(p_cls, p_dk) ·
+--       누를 수 있는 것 = 그 반의 가장 최근 일간 일지(내림 아님)의 줄뿐 → 다음 일지가 올라오면 저절로 닫힘(수업 시작 시각으로는 안 잠금)
+--   라) 전날 알림 lec__hk_eve · cron his-hk-eve(매일 20:00 KST = 0 11 * * * UTC) · 일지 알림 대기열 줄(kind 'j' · ref 'hk|' · id 앞 lec__msg_id(6))을
+--       넣기만 함 → 보내는 길 · 받는 폰 · 시험 이름 거름은 일지 알림 그대로(lec__msg_take · lec_push_tick 안 고침) ·
+--       늦은 알림 막기: 줄의 made_at 을 «지금 − 23시간 50분»으로 적음 → lec__msg_take 의 «만든 지 24시간 넘은 wait = skip» 이 10분 뒤에 닫아 줌
+--   마) 다시 적는 하나 lec_forget(학생 지움) = 바탕(VC2) 글 그대로 + «-- HK1» 줄만
+--   바) 권한 · 사) cron 일 · 아) 스물일곱째 스스로 점검(가짜 main · 2000년 날짜 · 끝에 모두 되돌림)
+
+-- 가) 표
+create table if not exists public.lec_hk_cfg (
+  id      integer  primary key check (id = 1),
+  on_all  boolean  not null default false,
+  eve     boolean  not null default false,
+  names   text[]   not null default '{}'
+);
+insert into public.lec_hk_cfg (id) values (1) on conflict (id) do nothing;
+
+create table if not exists public.lec_hk (
+  rid     text         not null,
+  nn      text         not null,
+  cls     text         not null,
+  dk      text         not null,
+  t       text         not null,
+  s_at    timestamptz,
+  e_at    timestamptz,
+  upd_at  timestamptz  not null default now(),
+  primary key (rid, nn, cls, dk, t)
+);
+
+create table if not exists public.lec_hk_rate (
+  sid  text         primary key,
+  at   timestamptz  not null default now(),
+  n    integer      not null default 1
+);
+
+revoke all on public.lec_hk_cfg, public.lec_hk, public.lec_hk_rate from public, anon, authenticated;
+alter table public.lec_hk_cfg enable row level security;
+alter table public.lec_hk enable row level security;
+alter table public.lec_hk_rate enable row level security;
+
+-- 나) 과제 줄 규칙
+-- 한 줄 다듬기(공백 24가지를 빈칸으로 바꾼 뒤 · 400자 = 글자 수 · 자른 끝의 빈칸은 그대로 둠)
+drop function if exists public.lec__hk_norm(text);
+create or replace function public.lec__hk_norm(p_t text) returns text
+language sql immutable set search_path = public as $$
+  select left(regexp_replace(regexp_replace(btrim(translate(coalesce(p_t, ''),
+           chr(9) || chr(10) || chr(11) || chr(12) || chr(13) || chr(160) || chr(5760) || chr(8192) || chr(8193) || chr(8194) || chr(8195)
+           || chr(8196) || chr(8197) || chr(8198) || chr(8199) || chr(8200) || chr(8201) || chr(8202) || chr(8232) || chr(8233) || chr(8239)
+           || chr(8287) || chr(12288) || chr(65279), repeat(' ', 24)), ' '), '^[0-9]+[.] *', ''), ' +', ' ', 'g'), 400)
+$$;
+
+-- 일지 body.prepLines(원소 = {t: 글} 또는 글) → 단추가 서는 줄(차례대로 · 없으면 빈 목록)
+drop function if exists public.lec__hk_lines(jsonb);
+create or replace function public.lec__hk_lines(p_prep jsonb) returns text[]
+language sql immutable set search_path = public as $$
+  select coalesce(array(
+    select y.t
+      from (select x.t, min(x.n) as n
+              from (select public.lec__hk_norm(case jsonb_typeof(e.v) when 'string' then e.v #>> '{}'
+                                                 when 'object' then case when jsonb_typeof(e.v -> 't') = 'string' then e.v ->> 't' end end) as t, e.n
+                      from jsonb_array_elements(case when jsonb_typeof(p_prep) = 'array' then p_prep else '[]'::jsonb end) with ordinality as e(v, n)) x
+             where x.t <> '' and strpos('-=*#※—', left(x.t, 1)) = 0
+             group by x.t) y
+     order by y.n
+     limit 12), '{}'::text[])
+$$;
+
+-- 켜졌나(그 학생 · 맞춘 이름) · 이름이 null 이면 «누구라도 켜졌나»
+drop function if exists public.lec__hk_on(text);
+create or replace function public.lec__hk_on(p_nn text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select c.on_all or case when p_nn is null then cardinality(public.lec__push_names(c.names)) > 0
+                                           else p_nn = any (public.lec__push_names(c.names)) end
+                     from public.lec_hk_cfg c where c.id = 1), false)
+$$;
+
+-- 그 학생(명단 글 · 하나뿐인가): lec__feed 와 같은 규칙 = 열쇠 이름이 명단에 있거나 그 id 의 이름이 하나뿐(이름 바뀜) · 아니면 줄 없음
+drop function if exists public.lec__hk_who(jsonb, text, text);
+create or replace function public.lec__hk_who(p_main jsonb, p_rid text, p_nn text)
+returns table (nn text, one boolean)
+language sql stable security definer set search_path = public as $$
+  select case when z.hit then p_nn else z.m end, z.c = 1
+    from (select count(*) as c, coalesce(bool_or(r.skey = p_rid || '|' || p_nn), false) as hit, min(substr(r.skey, length(p_rid) + 2)) as m
+            from public.lec__ros(p_main) r where r.rid = p_rid) z
+   where z.hit or z.c = 1
+$$;
+
+-- 그 학생의 반마다 가장 최근 일간 일지 한 장(내림 빼고 · 한 장 고르기 = lec__feed 와 같음) + 단추 줄(ln) + 지금 줄에 맞는 표시(m)
+--   p_cls = 그 반만 · p_before = 그 날(YYYY-MM-DD)보다 앞선 것만 · 글(body)은 고른 한 장만 풂
+drop function if exists public.lec__hk_last(text, text, boolean, text, text);
+create or replace function public.lec__hk_last(p_rid text, p_nn text, p_one boolean, p_cls text, p_before text)
+returns table (cls text, dk text, sent_at timestamptz, wk jsonb, ln text[], m jsonb)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  return query
+  with l as (
+    select distinct on (j.k) j.nn, j.k, j.cls, j.dk, j.off, j.sent_at
+      from public.lec_journal j
+     where j.rid = p_rid and j.kind = 'd' and (j.nn = p_nn or p_one)
+       and (p_cls is null or j.cls = p_cls) and (p_before is null or (j.dk collate "C") < p_before)
+     order by j.k, j.upd_at desc
+  ), z as (
+    select distinct on (l.cls) l.* from l where not l.off order by l.cls, l.dk collate "C" desc
+  ), b as materialized (
+    select z.cls, z.dk, z.sent_at, j.body -> 'wk' as wk, public.lec__hk_lines(j.body -> 'prepLines') as ln
+      from z join public.lec_journal j on j.rid = p_rid and j.nn = z.nn and j.kind = 'd' and j.k = z.k
+  )
+  select b.cls, b.dk, b.sent_at, b.wk, b.ln,
+         coalesce((select jsonb_agg(jsonb_build_object('t', x.t, 's', x.s_at, 'e', x.e_at) order by array_position(b.ln, x.t))
+                     from (select distinct on (h.t) h.t, h.s_at, h.e_at
+                             from public.lec_hk h
+                            where h.rid = p_rid and (h.nn = p_nn or p_one) and h.cls = b.cls and h.dk = b.dk and h.t = any (b.ln)
+                            order by h.t, h.upd_at desc) x), '[]'::jsonb)
+    from b
+   order by b.cls collate "C";
+end
+$$;
+
+-- 다) 학생 · 선생님 함수
+-- 학생 읽기 속(받은 main · 스스로 점검이 가짜 main 으로 돌림)
+drop function if exists public.lec__hk_rd(jsonb, text, text);
+create or replace function public.lec__hk_rd(p_main jsonb, p_rid text, p_nn text)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  w  record;
+begin
+  select * into w from public.lec__hk_who(p_main, p_rid, p_nn);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  if not public.lec__hk_on(w.nn) then
+    return jsonb_build_object('ok', true, 'on', false, 'rows', '[]'::jsonb);
+  end if;
+  return jsonb_build_object('ok', true, 'on', true, 'rows', coalesce((
+    select jsonb_agg(jsonb_build_object('cls', z.cls, 'dk', z.dk) || e.v order by z.cls collate "C", e.n)
+      from public.lec__hk_last(p_rid, w.nn, w.one, null, null) z
+     cross join lateral jsonb_array_elements(z.m) with ordinality as e(v, n)), '[]'::jsonb));
+end
+$$;
+
+-- 학생: 내 표시 {ok, on, rows:[{cls, dk, t, s, e}]} = 누른 줄만(안 누른 줄은 안 옴) · 반마다 가장 최근 일간 일지의 지금 줄만 ·
+--   꺼짐 = on 거짓 · rows 빈 목록(main 도 안 읽음) · 오류 key · fail(그 밖의 오류)
+drop function if exists public.lec_hk_me(text);
+create or replace function public.lec_hk_me(p_key text)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  k       public.lec_key;
+  v_rid   text;
+  v_main  jsonb;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  if not public.lec__hk_on(null) then
+    return jsonb_build_object('ok', true, 'on', false, 'rows', '[]'::jsonb);
+  end if;
+  v_rid := coalesce(nullif(k.rid, ''), split_part(k.sid, '|', 1));
+  begin
+    select a.data into v_main from public.app_state a where a.id = 'main';
+    return public.lec__hk_rd(coalesce(v_main, '{}'::jsonb), v_rid, substr(k.sid, length(v_rid) + 2));
+  exception when others then
+    raise warning 'lec_hk_me: % %', sqlstate, sqlerrm;
+    return jsonb_build_object('ok', false, 'err', 'fail');
+  end;
+end
+$$;
+
+-- 누름 속(받은 main · 때): 2 = 완료(이미 완료면 그 시각 그대로 · 시작 시각은 안 건드림) · 1 = 진행 중(완료 시각 지움 · 시작 시각은 처음 것) · 0 = 줄 지움
+--   오류 key · off · old(그 반의 가장 최근 일간 일지가 아님 · 내려감) · line(그 일지에 없는 줄) · 이름이 바뀐 학생의 옛 줄은 지금 이름으로 옮겨 이어 씀
+drop function if exists public.lec__hk_put(jsonb, text, text, text, text, text, integer, timestamptz);
+create or replace function public.lec__hk_put(p_main jsonb, p_rid text, p_nn text, p_cls text, p_dk text, p_t text, p_v integer, p_now timestamptz)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  w    record;
+  z    record;
+  v_s  timestamptz;
+  v_e  timestamptz;
+begin
+  select * into w from public.lec__hk_who(p_main, p_rid, p_nn);
+  if not found then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  if not public.lec__hk_on(w.nn) then return jsonb_build_object('ok', false, 'err', 'off'); end if;
+  select * into z from public.lec__hk_last(p_rid, w.nn, w.one, p_cls, null);
+  if not found or z.dk <> p_dk then return jsonb_build_object('ok', false, 'err', 'old'); end if;
+  if not (p_t = any (z.ln)) then return jsonb_build_object('ok', false, 'err', 'line'); end if;
+  if w.one then
+    update public.lec_hk h set nn = w.nn
+     where h.rid = p_rid and h.nn <> w.nn and h.cls = p_cls and h.dk = p_dk and h.t = p_t
+       and h.upd_at = (select max(x.upd_at) from public.lec_hk x where x.rid = p_rid and x.cls = p_cls and x.dk = p_dk and x.t = p_t)
+       and not exists (select 1 from public.lec_hk x where x.rid = p_rid and x.nn = w.nn and x.cls = p_cls and x.dk = p_dk and x.t = p_t);
+    delete from public.lec_hk h where h.rid = p_rid and h.nn <> w.nn and h.cls = p_cls and h.dk = p_dk and h.t = p_t;
+  end if;
+  if p_v = 0 then
+    delete from public.lec_hk h where h.rid = p_rid and h.nn = w.nn and h.cls = p_cls and h.dk = p_dk and h.t = p_t;
+  else
+    insert into public.lec_hk as h (rid, nn, cls, dk, t, s_at, e_at, upd_at)
+    values (p_rid, w.nn, p_cls, p_dk, p_t, case when p_v = 1 then p_now end, case when p_v = 2 then p_now end, now())
+    on conflict (rid, nn, cls, dk, t) do update
+       set s_at = case when p_v = 1 then coalesce(h.s_at, p_now) else h.s_at end,
+           e_at = case when p_v = 2 then coalesce(h.e_at, p_now) end,
+           upd_at = now()
+    returning h.s_at, h.e_at into v_s, v_e;
+  end if;
+  return jsonb_build_object('ok', true, 's', v_s, 'e', v_e);
+end
+$$;
+
+-- 학생: 과제 한 줄을 p_v(0 처음 · 1 진행 중 · 2 완료) 상태로 · 답 {ok, s, e} · p_t = 다듬은 글 그대로(서버는 다시 다듬지 않음)
+--   오류 key · input · off · busy(한 학생이 1분에 60번 넘음) · old · line · fail · 같은 요청이 두 번 와도 결과 같음
+drop function if exists public.lec_hk_tap(text, text, text, text, integer);
+create or replace function public.lec_hk_tap(p_key text, p_cls text, p_dk text, p_t text, p_v integer)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k       public.lec_key;
+  v_rid   text;
+  v_main  jsonb;
+  v_n     integer;
+  v_now   timestamptz;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  if p_v is null or p_v not in (0, 1, 2) or char_length(coalesce(p_cls, '')) not between 1 and 80
+     or coalesce(p_dk, '') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' or char_length(coalesce(p_t, '')) not between 1 and 400 then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  if not public.lec__hk_on(null) then return jsonb_build_object('ok', false, 'err', 'off'); end if;
+  -- 이 줄이 그 학생의 다음 누름을 이 거래가 끝날 때까지 세움(폰 두 대 · 겹친 요청도 차례대로)
+  insert into public.lec_hk_rate as r (sid, at, n) values (k.sid, clock_timestamp(), 1)
+  on conflict (sid) do update
+     set n = case when r.at < clock_timestamp() - interval '1 minute' then 1 else r.n + 1 end,
+         at = case when r.at < clock_timestamp() - interval '1 minute' then clock_timestamp() else r.at end
+  returning r.n into v_n;
+  if v_n > 60 then return jsonb_build_object('ok', false, 'err', 'busy'); end if;
+  v_now := clock_timestamp();
+  v_rid := coalesce(nullif(k.rid, ''), split_part(k.sid, '|', 1));
+  begin
+    select a.data into v_main from public.app_state a where a.id = 'main';
+    return public.lec__hk_put(coalesce(v_main, '{}'::jsonb), v_rid, substr(k.sid, length(v_rid) + 2), p_cls, p_dk, p_t, p_v, v_now);
+  exception when others then
+    raise warning 'lec_hk_tap: % %', sqlstate, sqlerrm;
+    return jsonb_build_object('ok', false, 'err', 'fail');
+  end;
+end
+$$;
+
+-- 선생님 읽기 속(받은 main): 그 반 명단 학생마다 p_dk 보다 앞선 가장 최근 일간 일지의 표시(누른 줄만) · 켜진 학생만
+drop function if exists public.lec__hk_tch(jsonb, text, text);
+create or replace function public.lec__hk_tch(p_main jsonb, p_cls text, p_dk text)
+returns jsonb
+language sql stable security definer set search_path = public as $$
+  with cf as materialized (
+    select c.on_all, public.lec__push_names(c.names) as ns from public.lec_hk_cfg c where c.id = 1
+  ), ro as (
+    select r.rid, substr(r.skey, length(r.rid) + 2) as nn, r.cls, count(*) over (partition by r.rid) = 1 as one
+      from public.lec__ros(p_main) r
+  ), st as materialized (
+    select ro.rid, ro.nn, ro.one from ro cross join cf where p_cls = any (ro.cls) and (cf.on_all or ro.nn = any (cf.ns))
+  )
+  select jsonb_build_object('ok', true,
+           'on', coalesce((select cf.on_all from cf), false) or exists (select 1 from st),
+           'rows', coalesce((select jsonb_agg(jsonb_build_object('rid', st.rid, 'nn', st.nn, 'dk', z.dk) || e.v order by st.rid collate "C", st.nn collate "C", e.n)
+                               from st
+                              cross join lateral public.lec__hk_last(st.rid, st.nn, st.one, p_cls, p_dk) z
+                              cross join lateral jsonb_array_elements(z.m) with ordinality as e(v, n)), '[]'::jsonb))
+$$;
+
+-- 선생님: {ok, on, rows:[{rid, nn, dk, t, s, e}]} · 로그인한 선생님만(lec_journal_state 와 같은 길) · 오류 forbidden · input
+drop function if exists public.lec_hk_cls(text, text);
+create or replace function public.lec_hk_cls(p_cls text, p_dk text)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_name  text;
+  v_main  jsonb;
+begin
+  select s.name into v_name from public.lec__staff() s;
+  if v_name is null then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if char_length(coalesce(p_cls, '')) not between 1 and 80 or coalesce(p_dk, '') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  if not public.lec__hk_on(null) then
+    return jsonb_build_object('ok', true, 'on', false, 'rows', '[]'::jsonb);
+  end if;
+  select a.data into v_main from public.app_state a where a.id = 'main';
+  return public.lec__hk_tch(coalesce(v_main, '{}'::jsonb), p_cls, p_dk);
+end
+$$;
+
+-- 라) 전날 알림
+-- 일지의 «다음 수업 날»(body.wk.nD = «12.22(화)» 또는 YYYY-MM-DD)이 p_day 인가 · 해가 없으므로 일지 날이 p_day 의 1~42일 앞일 때만(12.30 일지 → 1.2 수업)
+drop function if exists public.lec__hk_is(text, text, date);
+create or replace function public.lec__hk_is(p_nd text, p_dk text, p_day date) returns boolean
+language sql immutable set search_path = public as $$
+  select coalesce((p_dk collate "C") between to_char(p_day - 42, 'YYYY-MM-DD') and to_char(p_day - 1, 'YYYY-MM-DD')
+                  and (btrim(p_nd) = to_char(p_day, 'YYYY-MM-DD')
+                       or substring(btrim(p_nd) from '^([0-9]{1,2}[.][0-9]{1,2})([^0-9.]|$)') = to_char(p_day, 'FMMM.FMDD')), false)
+$$;
+
+-- 매일 20:00(cron his-hk-eve): 켜진 학생의 반마다 가장 최근 일간 일지 가운데 다음 수업이 내일이고 완료 안 한 줄이 있는 것 → 학생마다 알림 한 줄
+--   끄개: lec_hk_cfg.eve · (on_all 또는 names) · lec_push_cfg mode off 아님 · 열쇠 있음 · news 켬 — 하나라도 꺼졌으면 아무것도 안 함 ·
+--   안 보냄: 명단에 없음 · 지금 그 반이 아님 · 일지를 오늘 올림(일지 알림이 오늘 감) · 내일이 휴원(보강으로 여는 반은 보냄) · 휴강 · 옮김 ·
+--     취소한 보강 · 번호 하나에 이름이 둘 이상인데 지금 명단엔 하나(퇴원생 집 폰에 갈 수 있음 · lec__ck_scan 과 같은 거름) ·
+--   시각: 개인 보강(main 의 mkup)이면 그 시각(휴원 · 휴강 검사 안 함) · 아니면 지금 시간표 · 날짜별 수업(lec__ctime · 바뀐 시각) ·
+--     일지는 보강(nMk)인데 main 에 보강 줄도 그날 날짜별 수업 줄도 없으면 일지의 시각(nT) ·
+--   글 = 제목 «자민이 내일 18:00 수업 과제»(시각 모르면 «자민이 내일 수업 과제») · 둘째 줄 = 첫 미완료 줄(40자 넘으면 …) + « 외 N개» ·
+--     두 반이면 시각이 이른 반의 시각 · 첫 줄 + 합친 수 · 한 번만(ref 'hk|학생 id|이름|내일 날짜') ·
+--   끝에 늘 120일 지난 표시 줄 · 하루 지난 누름 셈 줄을 지움(끄개와 상관없이) · 무엇이 틀려도 오류를 밖으로 던지지 않음(경고 한 줄)
+drop function if exists public.lec__hk_eve(jsonb, timestamptz);
+create or replace function public.lec__hk_eve(p_main jsonb default null, p_now timestamptz default now())
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  cf      public.lec_push_cfg;
+  hc      public.lec_hk_cfg;
+  r       record;
+  z       record;
+  v_main  jsonb := p_main;
+  v_cls   jsonb;
+  v_tm    jsonb;
+  v_shut  boolean;
+  v_day   date := (p_now at time zone 'Asia/Seoul')::date + 1;
+  v_dot   text;
+  v_names text[];
+  v_idn   text[];
+  v_ses   jsonb;
+  v_mks   jsonb;
+  v_mk    jsonb;
+  v_hm    text;
+  v_best  text;
+  v_first text;
+  v_l     text[];
+  v_cnt   integer;
+  v_i     integer;
+  v_n     integer := 0;
+  v_out   jsonb;
+begin
+  begin
+    select * into hc from public.lec_hk_cfg where id = 1;
+    select * into cf from public.lec_push_cfg where id = 1;
+    v_names := public.lec__push_names(hc.names);
+    if not coalesce(hc.eve, false) or not (coalesce(hc.on_all, false) or cardinality(v_names) > 0)
+       or coalesce(cf.mode, 'off') = 'off' or cf.vapid_pub is null or not coalesce(cf.news, false) then
+      v_out := jsonb_build_object('ok', true, 'did', 'off', 'n', 0);
+    else
+      if v_main is null then
+        select a.data into v_main from public.app_state a where a.id = 'main';
+      end if;
+      -- main 은 크므로 쓰는 네 칸만 한 번 꺼내 둠
+      v_cls := case when jsonb_typeof(v_main -> 'classes') = 'array' then v_main -> 'classes' else '[]'::jsonb end;
+      v_ses := v_main -> 'sessions';
+      v_mks := v_main -> 'mkup';
+      v_dot := to_char(v_day, 'YYYY.MM.DD');
+      v_shut := public.lec__closed(v_main -> 'closedDays', v_dot);
+      -- 반마다 내일 수업 시작 시각(휴원 · 휴강 · 옮김 · 수업 없는 요일 = 없음 · 같은 id 반이 둘이면 마지막 것)
+      select coalesce(jsonb_object_agg(c.v ->> 'id', public.lec__ctime(c.v, extract(dow from v_day)::int, v_dot, v_ses, false) order by c.n), '{}'::jsonb) into v_tm
+        from jsonb_array_elements(v_cls) with ordinality as c(v, n)
+       where jsonb_typeof(c.v) = 'object' and coalesce(c.v ->> 'id', '') <> ''
+         and (not v_shut or public.lec__held(v_ses, c.v ->> 'id', v_dot));
+      -- 번호 하나에 이름이 둘 이상(모든 반 · 퇴원 · 접수 대기 포함)
+      v_idn := array(select s.v ->> 'id'
+                       from jsonb_array_elements(v_cls) as c(v)
+                      cross join lateral jsonb_array_elements(case when jsonb_typeof(c.v -> 'students') = 'array' then c.v -> 'students' else '[]'::jsonb end) as s(v)
+                      where jsonb_typeof(s.v) = 'object' and coalesce(s.v ->> 'id', '') <> '' and public.lec__norm(s.v ->> 'name') <> ''
+                      group by s.v ->> 'id'
+                     having count(distinct public.lec__norm(s.v ->> 'name')) >= 2);
+      for r in
+        select x.* from (select ro.rid, substr(ro.skey, length(ro.rid) + 2) as nn, ro.sname, ro.cls, count(*) over (partition by ro.rid) = 1 as one
+                           from public.lec__ros(jsonb_build_object('classes', v_cls)) ro) x
+         where (hc.on_all or x.nn = any (v_names)) and not (x.one and x.rid = any (v_idn))
+         order by x.rid, x.nn
+      loop
+        v_best := null;
+        v_first := null;
+        v_cnt := 0;
+        for z in select * from public.lec__hk_last(r.rid, r.nn, r.one, null, null) loop
+          continue when not (z.cls = any (r.cls)) or (z.sent_at at time zone 'Asia/Seoul')::date = v_day - 1
+                     or not public.lec__hk_is(z.wk ->> 'nD', z.dk, v_day);
+          v_l := array(select t.t from unnest(z.ln) with ordinality as t(t, n)
+                        where not exists (select 1 from jsonb_array_elements(z.m) as m(v) where m.v ->> 't' = t.t and m.v ->> 'e' is not null)
+                        order by t.n);
+          continue when cardinality(v_l) = 0;
+          v_mk := v_mks -> (r.rid || '|' || v_dot);
+          if jsonb_typeof(v_mk) = 'object' and not public.lec__truthy(v_mk -> 'del') then
+            v_hm := coalesce(nullif(v_mk ->> 'start', ''), z.wk ->> 'nT');
+          elsif public.lec__truthy(z.wk -> 'nMk') and v_mk is null and (v_ses -> (z.cls || '|' || v_dot)) is null then
+            v_hm := z.wk ->> 'nT';
+          else
+            v_hm := v_tm ->> z.cls;
+            continue when coalesce(v_hm, '') = '';
+          end if;
+          v_hm := coalesce(public.lec__ck_hm(btrim(v_hm)), '');
+          if v_first is null or (v_hm <> '' and (v_best = '' or (v_hm collate "C") < v_best)) then
+            v_best := v_hm;
+            v_first := v_l[1];
+          end if;
+          v_cnt := v_cnt + cardinality(v_l);
+        end loop;
+        continue when v_first is null;
+        insert into public.lec_msg_queue (id, kind, ref, rid, nn, cls, t, b, due_at, made_at)
+        values (public.lec__msg_id(6), 'j', 'hk|' || r.rid || '|' || r.nn || '|' || to_char(v_day, 'YYYY-MM-DD'), r.rid, r.nn, r.cls,
+                public.lec__ck_call(r.sname) || ' 내일 ' || case when v_best <> '' then v_best || ' ' else '' end || '수업 과제',
+                case when char_length(v_first) > 40 then left(v_first, 40) || '…' else v_first end
+                  || case when v_cnt > 1 then ' 외 ' || (v_cnt - 1)::text || '개' else '' end,
+                p_now, p_now - interval '23 hours 50 minutes')
+        on conflict (kind, ref) do nothing;
+        get diagnostics v_i = row_count;
+        v_n := v_n + v_i;
+      end loop;
+      v_out := jsonb_build_object('ok', true, 'did', 'eve', 'n', v_n);
+    end if;
+  exception when others then
+    raise warning 'lec__hk_eve: % %', sqlstate, sqlerrm;
+    v_out := jsonb_build_object('ok', false, 'err', sqlstate);
+  end;
+  begin
+    delete from public.lec_hk h where h.upd_at < now() - interval '120 days';
+    delete from public.lec_hk_rate q where q.at < now() - interval '1 day';
+  exception when others then
+    raise warning 'lec__hk_eve(치우기): % %', sqlstate, sqlerrm;
+  end;
+  return v_out;
+end
+$$;
+
+-- 마) 학생 지움: VC2 글 그대로 + (HK1) 일지와 같은 규칙으로 과제 표시 줄 · 누름 셈 줄 지움
+create or replace function public.lec_forget(p_skey text)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_name  text;
+  v_admin boolean;
+  v_n     integer;
+  v_m     integer;
+begin
+  select s.name, s.admin into v_name, v_admin from public.lec__staff() s;
+  if v_name is null or not v_admin then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if coalesce(btrim(p_skey), '') = '' then return jsonb_build_object('ok', false, 'err', 'input'); end if;
+  perform pg_advisory_xact_lock(hashtext('lec_move|' || p_skey));
+  with d as (delete from public.lec_progress where sid = p_skey returning 1)
+  select count(*) into v_n from d;
+  delete from public.lec_session where sid = p_skey;
+  delete from public.lec_consent where sid = p_skey;
+  delete from public.lec_goal where sid = p_skey and p_skey <> '*';
+  select count(*) into v_m from public.lec_qna where sid = p_skey and parent is null;
+  delete from public.lec_qna where sid = p_skey;
+  delete from public.lec_fail where who = 'k:' || p_skey;
+  delete from public.lec_notice_read where sid = p_skey;   -- JN2
+  delete from public.lec_journal j   -- JN1
+   where j.rid = split_part(p_skey, '|', 1)   -- JN1
+     and (j.nn = substr(p_skey, length(split_part(p_skey, '|', 1)) + 2)   -- JN1
+          or not exists (select 1 from public.lec__roster() r where r.rid = j.rid and r.skey <> p_skey));   -- JN1
+  delete from public.lec_msg_queue m   -- JN1
+   where m.kind = 'j' and m.rid = split_part(p_skey, '|', 1)   -- JN1
+     and (m.nn = substr(p_skey, length(split_part(p_skey, '|', 1)) + 2)   -- JN1
+          or not exists (select 1 from public.lec__roster() r where r.rid = m.rid and r.skey <> p_skey));   -- JN1
+  delete from public.lec_hk h   -- HK1
+   where h.rid = split_part(p_skey, '|', 1)   -- HK1
+     and (h.nn = substr(p_skey, length(split_part(p_skey, '|', 1)) + 2)   -- HK1
+          or not exists (select 1 from public.lec__roster() r where r.rid = h.rid and r.skey <> p_skey));   -- HK1
+  delete from public.lec_hk_rate q where q.sid = p_skey;   -- HK1
+  delete from public.lec_voice v   -- VC1
+   where v.parent is null   -- VC1
+     and (v.sid = p_skey or v.kh in (select k.kh from public.lec_key k where k.sid = p_skey));   -- VC1
+  delete from public.lec_msg_queue m   -- VC2
+   where m.kind = 'v' and m.status = 'wait'   -- VC2
+     and not exists (select 1 from public.lec_voice c where c.id::text = m.ref);   -- VC2
+  if not exists (select 1 from public.lec__roster() r where r.skey = p_skey) then
+    delete from public.lec_key where sid = p_skey;
+  end if;
+  return jsonb_build_object('ok', true, 'progress', v_n, 'questions', v_m);
+end
+$$;
+
+-- 바) 권한(표로는 아무도 못 읽음 · 학생 함수 둘 = 열쇠로만 · 선생님 함수 = 로그인한 사람(안에서 선생님만) · 속 함수 = 아무도)
+revoke all on function public.lec_hk_me(text) from public;
+revoke all on function public.lec_hk_tap(text, text, text, text, integer) from public;
+revoke all on function public.lec_hk_cls(text, text) from public, anon;
+grant execute on function public.lec_hk_me(text) to anon, authenticated;
+grant execute on function public.lec_hk_tap(text, text, text, text, integer) to anon, authenticated;
+grant execute on function public.lec_hk_cls(text, text) to authenticated;
+revoke all on function public.lec__hk_norm(text), public.lec__hk_lines(jsonb), public.lec__hk_on(text), public.lec__hk_who(jsonb, text, text),
+                       public.lec__hk_last(text, text, boolean, text, text), public.lec__hk_rd(jsonb, text, text),
+                       public.lec__hk_put(jsonb, text, text, text, text, text, integer, timestamptz), public.lec__hk_tch(jsonb, text, text),
+                       public.lec__hk_is(text, text, date), public.lec__hk_eve(jsonb, timestamptz)
+  from public, anon, authenticated;
+revoke all on function public.lec_forget(text) from public, anon;
+grant execute on function public.lec_forget(text) to authenticated;
+
+-- 사) cron 일 his-hk-eve(매일 20:00 KST 한 번 · pg_cron 이 있을 때만 · 이미 있으면 지우고 다시 걺 · 시험 실행(hk1.dry = 1)은 건너뜀 ·
+--   다른 cron 일은 안 건드림 · 등록 못 해도 이 파일은 그대로)
+do $$
+declare
+  v_n  integer;
+begin
+  if current_setting('hk1.dry', true) = '1' then
+    raise notice 'HK1: 시험 실행이라 his-hk-eve 일은 등록하지 않음';
+    return;
+  end if;
+  if to_regnamespace('cron') is null then
+    raise notice 'HK1: pg_cron 이 없어 his-hk-eve 일을 등록하지 못함(전날 알림만 안 나감 · 나머지는 그대로)';
+    return;
+  end if;
+  begin
+    execute 'select count(*)::int from cron.job where jobname = $1' into v_n using 'his-hk-eve';
+    if v_n > 0 then
+      execute 'select cron.unschedule(j.jobid) from cron.job j where j.jobname = $1' using 'his-hk-eve';
+    end if;
+    execute 'select cron.schedule($1, $2, $3)' using 'his-hk-eve', '0 11 * * *', 'select public.lec__hk_eve()';
+  exception when others then
+    raise notice 'HK1: his-hk-eve 일 등록 못 함: %', sqlerrm;
+  end;
+end
+$$;
+
+-- 아) 스물일곱째 스스로 점검(HK1): 꼴 · 권한 · 줄 규칙 · 끄개 · 이름 거름 · 누름(완료 · 진행 중 · 처음 · 두 번) · 옛 일지 · 없는 줄 · 내림 ·
+--   이름 바뀜 · 선생님 읽기 · 전날 알림(글 · 때 · 한 번만 · 오늘 올린 일지 · 다 한 줄 · 휴원 · 휴강 · 시각 바뀜 · 보강 · 보강 취소 · 두 반 · 해 넘김) ·
+--   10분 안 = 감 · 10분 뒤 = skip · 학생 지움 · 치우기 · 진짜 줄 그대로 · 2000년 날짜 · 끝에 모두 되돌림
+do $$
+declare
+  r       jsonb;
+  r2      jsonb;
+  v_sfx   text := substr(replace(gen_random_uuid()::text, '-', ''), 1, 10);
+  v_c1    text;
+  v_c2    text;
+  v_ra    text;
+  v_rb    text;
+  v_rc    text;
+  v_ka    text;
+  v_main  jsonb;
+  v_m2    jsonb;
+  v_body  jsonb;
+  v_now   timestamptz := timestamptz '2000-12-21 20:00:00+09';
+  v_t     timestamptz := timestamptz '2000-12-20 20:10:00+09';
+  v_w     text;
+  v_real  text;
+  v_realq text;
+begin
+  begin
+    v_c1 := 'c-selftest-hk1a-' || v_sfx;
+    v_c2 := 'c-selftest-hk1b-' || v_sfx;
+    v_ra := 'selftest-hk1a-' || v_sfx;
+    v_rb := 'selftest-hk1b-' || v_sfx;
+    v_rc := 'selftest-hk1c-' || v_sfx;
+    v_ka := 'selftest-hk1-ka-' || v_sfx;
+    -- 2000-12-22 = 금요일
+    v_main := jsonb_build_object('classes', jsonb_build_array(
+                jsonb_build_object('id', v_c1, 'name', '점검 가반', 'schedule', '{"days":["금"],"times":{"금":{"start":"18:00"}}}'::jsonb, 'students', jsonb_build_array(
+                  jsonb_build_object('id', v_ra, 'name', '김자민'), jsonb_build_object('id', v_rb, 'name', '이안'))),
+                jsonb_build_object('id', v_c2, 'name', '점검 나반', 'schedule', '{"days":["금"],"times":{"금":{"start":"16:30"}}}'::jsonb, 'students', jsonb_build_array(
+                  jsonb_build_object('id', v_rc, 'name', '박민서')))));
+    v_body := '{"prepLines":[{"t":"1. 문법  4단원"},{"t":"2. 단어 13일차"},{"t":"- 준비물"},{"t":"3. 문법 4단원"}],"wk":{"nD":"12.22(금)","nT":"18:00","nMk":false}}'::jsonb;
+    select count(*)::text || ':' || md5(coalesce(string_agg(h::text, ',' order by h.rid, h.nn, h.cls, h.dk, h.t), '')) into v_real
+      from public.lec_hk h where h.upd_at >= now() - interval '120 days';
+    select count(*)::text || ':' || md5(coalesce(string_agg(m.id::text || m.kind || m.status || m.t || m.b || m.due_at::text, ',' order by m.id), '')) into v_realq
+      from public.lec_msg_queue m;
+
+    -- 1) 꼴 · 권한
+    if (select string_agg(a.attname || ' ' || format_type(a.atttypid, a.atttypmod) || case when a.attnotnull then ' nn' else '' end, ',' order by a.attnum)
+          from pg_attribute a where a.attrelid = 'public.lec_hk'::regclass and a.attnum > 0 and not a.attisdropped)
+         is distinct from 'rid text nn,nn text nn,cls text nn,dk text nn,t text nn,s_at timestamp with time zone,e_at timestamp with time zone,upd_at timestamp with time zone nn'
+       or exists (select 1 from unnest(array['public.lec_hk', 'public.lec_hk_cfg', 'public.lec_hk_rate']) as t(tb)
+                   cross join unnest(array['anon', 'authenticated']) as o(ro) cross join unnest(array['select', 'insert', 'update', 'delete']) as p(pr)
+                   where has_table_privilege(o.ro, t.tb, p.pr))
+       or (select count(*) from pg_class c where c.oid in ('public.lec_hk'::regclass, 'public.lec_hk_cfg'::regclass, 'public.lec_hk_rate'::regclass) and c.relrowsecurity) <> 3
+       or not has_function_privilege('anon', 'public.lec_hk_me(text)', 'execute')
+       or not has_function_privilege('anon', 'public.lec_hk_tap(text, text, text, text, integer)', 'execute')
+       or has_function_privilege('anon', 'public.lec_hk_cls(text, text)', 'execute')
+       or not has_function_privilege('authenticated', 'public.lec_hk_cls(text, text)', 'execute') then
+      raise exception '점검 실패(HK1 · 꼴 · 권한)';
+    end if;
+    select string_agg(p.proname, ',' order by p.proname) into v_w
+      from pg_proc p where p.pronamespace = 'public'::regnamespace and left(p.proname, 8) = 'lec__hk_'
+       and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'));
+    if v_w is not null then raise exception '점검 실패(HK1 · 속 함수를 밖에서 부를 수 있음): %', v_w; end if;
+
+    -- 2) 줄 규칙(자세한 벡터는 vectors.json)
+    if public.lec__hk_lines(v_body -> 'prepLines') is distinct from array['문법 4단원', '단어 13일차']
+       or public.lec__hk_lines(jsonb_build_array('1.문법', jsonb_build_object('t', chr(12288) || '2.' || chr(160) || '가' || chr(9) || chr(10) || '나 '), '1. 2. 다', '1) 라', '1.', ' ', 5, null,
+                                                 '= 안내', '* 안내', '# 안내', '※ 안내', '—', '3. - 안내', '· 마', '1.5배속'))
+            is distinct from array['문법', '가 나', '2. 다', '1) 라', '· 마', '5배속']
+       or public.lec__hk_lines('[]'::jsonb) is distinct from '{}'::text[] or public.lec__hk_lines(null) is distinct from '{}'::text[]
+       or public.lec__hk_lines('{"t":"가"}'::jsonb) is distinct from '{}'::text[]
+       or cardinality(public.lec__hk_lines((select jsonb_agg('과제 ' || chr(64 + g)) from generate_series(1, 15) g))) <> 12
+       or char_length(public.lec__hk_norm('1. ' || repeat('가', 500))) <> 400 then
+      raise exception '점검 실패(HK1 · 줄 규칙)';
+    end if;
+
+    -- 일지: 자민 = 12.18(옛) · 12.20 / 이안 = 12.20 / 민서(나반) = 12.20
+    insert into public.lec_journal (rid, nn, kind, k, cls, dk, body, sent_at, upd_at)
+    select x.rid, x.nn, 'd', x.cls || '|' || x.dk, x.cls, x.dk, v_body, (x.dk || ' 21:00:00+09')::timestamptz, (x.dk || ' 21:00:00+09')::timestamptz
+      from (values (v_ra, '김자민', v_c1, '2000-12-18'), (v_ra, '김자민', v_c1, '2000-12-20'), (v_rb, '이안', v_c1, '2000-12-20'), (v_rc, '박민서', v_c2, '2000-12-20')) as x(rid, nn, cls, dk);
+    insert into public.lec_key (kh, sid, rid, sname, cls, dev) values (public.lec__kh(v_ka), v_ra || '|김자민', v_ra, '김자민', array[v_c1], 'iPhone');
+    insert into public.lec_push_sub (kh, endpoint, p256dh, auth) values (public.lec__kh(v_ka), 'https://selftest-hk1-' || v_sfx, 'p', 'a');
+
+    -- 3) 끄개 · 이름 거름
+    update public.lec_hk_cfg set on_all = false, eve = false, names = '{}' where id = 1;
+    if public.lec_hk_me(v_ka) is distinct from '{"ok": true, "on": false, "rows": []}'::jsonb
+       or public.lec_hk_me('selftest-hk1-none-' || v_sfx) ->> 'err' is distinct from 'key'
+       or public.lec_hk_tap(v_ka, v_c1, '2000-12-20', '단어 13일차', 2) ->> 'err' is distinct from 'off'
+       or public.lec_hk_tap(v_ka, v_c1, '2000-12-20', '단어 13일차', 3) ->> 'err' is distinct from 'input'
+       or (public.lec__hk_tch(v_main, v_c1, '2000-12-22') ->> 'on') is distinct from 'false' then
+      raise exception '점검 실패(HK1 · 끄개)';
+    end if;
+    update public.lec_hk_cfg set names = array['김 자민'] where id = 1;
+    if (public.lec__hk_rd(v_main, v_ra, '김자민') ->> 'on') is distinct from 'true' or (public.lec__hk_rd(v_main, v_rb, '이안') ->> 'on') is distinct from 'false'
+       or public.lec__hk_put(v_main, v_rb, '이안', v_c1, '2000-12-20', '단어 13일차', 2, v_t) ->> 'err' is distinct from 'off'
+       or (public.lec__hk_tch(v_main, v_c1, '2000-12-22') ->> 'on') is distinct from 'true' or (public.lec__hk_tch(v_main, v_c2, '2000-12-22') ->> 'on') is distinct from 'false' then
+      raise exception '점검 실패(HK1 · 이름 거름)';
+    end if;
+
+    -- 4) 누름: 진행 중 → 완료 → (두 번) → 진행 중 → 처음 · 바로 완료 · 옛 일지 · 없는 줄 · 안 다듬은 글 · 다른 반 · 명단 밖
+    update public.lec_hk_cfg set on_all = true, names = '{}' where id = 1;
+    r := public.lec__hk_put(v_main, v_ra, '김자민', v_c1, '2000-12-20', '문법 4단원', 1, v_t);
+    r2 := public.lec__hk_put(v_main, v_ra, '김자민', v_c1, '2000-12-20', '문법 4단원', 1, v_t + interval '5 minutes');
+    if r is distinct from jsonb_build_object('ok', true, 's', v_t, 'e', null) or r2 is distinct from r then raise exception '점검 실패(HK1 · 진행 중): % %', r, r2; end if;
+    r := public.lec__hk_put(v_main, v_ra, '김자민', v_c1, '2000-12-20', '문법 4단원', 2, v_t + interval '40 minutes');
+    r2 := public.lec__hk_put(v_main, v_ra, '김자민', v_c1, '2000-12-20', '문법 4단원', 2, v_t + interval '50 minutes');
+    if r is distinct from jsonb_build_object('ok', true, 's', v_t, 'e', v_t + interval '40 minutes') or r2 is distinct from r then raise exception '점검 실패(HK1 · 완료): % %', r, r2; end if;
+    r := public.lec__hk_put(v_main, v_ra, '김자민', v_c1, '2000-12-20', '문법 4단원', 1, v_t + interval '60 minutes');
+    r2 := public.lec__hk_put(v_main, v_ra, '김자민', v_c1, '2000-12-20', '문법 4단원', 0, v_t + interval '70 minutes');
+    if r is distinct from jsonb_build_object('ok', true, 's', v_t, 'e', null) or r2 is distinct from '{"ok": true, "s": null, "e": null}'::jsonb
+       or exists (select 1 from public.lec_hk h where h.rid = v_ra) then
+      raise exception '점검 실패(HK1 · 되돌림): % %', r, r2;
+    end if;
+    r := public.lec__hk_put(v_main, v_ra, '김자민', v_c1, '2000-12-20', '단어 13일차', 2, v_t);
+    if r is distinct from jsonb_build_object('ok', true, 's', null, 'e', v_t)
+       or public.lec__hk_put(v_main, v_ra, '김자민', v_c1, '2000-12-18', '단어 13일차', 2, v_t) ->> 'err' is distinct from 'old'
+       or public.lec__hk_put(v_main, v_ra, '김자민', v_c2, '2000-12-20', '단어 13일차', 2, v_t) ->> 'err' is distinct from 'old'
+       or public.lec__hk_put(v_main, v_ra, '김자민', v_c1, '2000-12-20', '2. 단어 13일차', 2, v_t) ->> 'err' is distinct from 'line'
+       or public.lec__hk_put(v_main, v_ra, '김자민', v_c1, '2000-12-20', '- 준비물', 2, v_t) ->> 'err' is distinct from 'line'
+       or public.lec__hk_put(v_main, 'selftest-hk1-no-' || v_sfx, '김자민', v_c1, '2000-12-20', '단어 13일차', 2, v_t) ->> 'err' is distinct from 'key' then
+      raise exception '점검 실패(HK1 · 바로 완료 · 오류 꼴): %', r;
+    end if;
+
+    -- 5) 읽기: 학생 · 선생님(앞선 날만) · 이름 바뀜 · 내린 일지
+    r := public.lec__hk_rd(v_main, v_ra, '김자민');
+    r2 := public.lec__hk_tch(v_main, v_c1, '2000-12-22');
+    if r is distinct from jsonb_build_object('ok', true, 'on', true, 'rows', jsonb_build_array(jsonb_build_object('cls', v_c1, 'dk', '2000-12-20', 't', '단어 13일차', 's', null, 'e', v_t)))
+       or r2 is distinct from jsonb_build_object('ok', true, 'on', true, 'rows', jsonb_build_array(jsonb_build_object('rid', v_ra, 'nn', '김자민', 'dk', '2000-12-20', 't', '단어 13일차', 's', null, 'e', v_t)))
+       or (public.lec__hk_tch(v_main, v_c1, '2000-12-20') -> 'rows') is distinct from '[]'::jsonb then
+      raise exception '점검 실패(HK1 · 읽기): % %', r, r2;
+    end if;
+    v_m2 := replace(v_main::text, '김자민', '김새민')::jsonb;
+    r := public.lec__hk_rd(v_m2, v_ra, '김자민');
+    r2 := public.lec__hk_put(v_m2, v_ra, '김새민', v_c1, '2000-12-20', '단어 13일차', 1, v_t + interval '1 hour');
+    if jsonb_array_length(r -> 'rows') <> 1 or r2 is distinct from jsonb_build_object('ok', true, 's', v_t + interval '1 hour', 'e', null)
+       or (select string_agg(h.nn, ',') from public.lec_hk h where h.rid = v_ra) is distinct from '김새민' then
+      raise exception '점검 실패(HK1 · 이름 바뀜): % %', r, r2;
+    end if;
+    update public.lec_hk set nn = '김자민' where rid = v_ra;
+    update public.lec_journal set off = true where rid = v_ra and dk = '2000-12-20';
+    if (public.lec__hk_rd(v_main, v_ra, '김자민') -> 'rows') is distinct from '[]'::jsonb
+       or public.lec__hk_put(v_main, v_ra, '김자민', v_c1, '2000-12-20', '단어 13일차', 2, v_t) ->> 'err' is distinct from 'old' then
+      raise exception '점검 실패(HK1 · 내린 일지)';
+    end if;
+    update public.lec_journal set off = false where rid = v_ra and dk = '2000-12-20';
+    perform public.lec__hk_put(v_main, v_ra, '김자민', v_c1, '2000-12-20', '단어 13일차', 2, v_t);
+
+    -- 6) 전날 알림: 끄개 · 글 · 때 · 한 번만
+    update public.lec_push_cfg set mode = 'on', news = true, vapid_pub = coalesce(vapid_pub, 'selftest-hk1'), night_from = '01:00', morning_at = '08:00' where id = 1;
+    r := public.lec__hk_eve(v_main, v_now);
+    if (r ->> 'did') is distinct from 'off' then raise exception '점검 실패(HK1 · 알림 끄개): %', r; end if;
+    update public.lec_hk_cfg set eve = true where id = 1;
+    r := public.lec__hk_eve(v_main, v_now);
+    r2 := public.lec__hk_eve(v_main, v_now + interval '1 minute');
+    select string_agg(m.t || '/' || m.b || '/' || m.status || '/' || (m.id::text like '00000000-0006-%')::text || '/' || (m.due_at = v_now)::text, ' ' order by m.t collate "C") into v_w
+      from public.lec_msg_queue m where m.kind = 'j' and m.ref in ('hk|' || v_ra || '|김자민|2000-12-22', 'hk|' || v_rb || '|이안|2000-12-22', 'hk|' || v_rc || '|박민서|2000-12-22');
+    if (r ->> 'n') is distinct from '3' or (r2 ->> 'n') is distinct from '0'
+       or v_w is distinct from '민서 내일 16:30 수업 과제/문법 4단원 외 1개/wait/true/true 이안 내일 18:00 수업 과제/문법 4단원 외 1개/wait/true/true 자민이 내일 18:00 수업 과제/문법 4단원/wait/true/true' then
+      raise exception '점검 실패(HK1 · 전날 알림): % % %', r, r2, v_w;
+    end if;
+    -- 나감(9분 뒤 = 그 학생 폰에) · 늦음(11분 뒤 = skip)
+    r := public.lec__msg_take(v_main, v_now + interval '9 minutes');
+    if jsonb_array_length(r -> 'items') <> 1 or (r -> 'items' -> 0 ->> 't') is distinct from '자민이 내일 18:00 수업 과제' then
+      raise exception '점검 실패(HK1 · 나감): %', r;
+    end if;
+    update public.lec_msg_queue set status = 'wait' where rid = v_ra;
+    r := public.lec__msg_take(v_main, v_now + interval '11 minutes');
+    if jsonb_array_length(r -> 'items') <> 0 or (select m.status from public.lec_msg_queue m where m.rid = v_ra) is distinct from 'skip' then
+      raise exception '점검 실패(HK1 · 늦은 알림): %', r;
+    end if;
+
+    -- 7) 안 보냄 · 시각: 오늘 올린 일지(자민) · 다 함(이안) · 휴강 · 휴원 · 휴원인데 수업 · 개인 보강 · 보강 취소 · 이름만 켬
+    delete from public.lec_msg_queue where rid in (v_ra, v_rb, v_rc);
+    update public.lec_journal set sent_at = v_now - interval '1 hour' where rid = v_ra and dk = '2000-12-20';
+    perform public.lec__hk_put(v_main, v_rb, '이안', v_c1, '2000-12-20', x.t, 2, v_t) from unnest(array['문법 4단원', '단어 13일차']) as x(t);
+    r := public.lec__hk_eve(v_main || jsonb_build_object('sessions', jsonb_build_object(v_c2 || '|2000.12.22', '{"off":1}'::jsonb)), v_now);
+    r2 := public.lec__hk_eve(v_main || '{"closedDays":{"2000.12.22":{"v":1}}}'::jsonb, v_now);
+    if (r ->> 'n') is distinct from '0' or (r2 ->> 'n') is distinct from '0' then raise exception '점검 실패(HK1 · 안 보냄): % %', r, r2; end if;
+    r := public.lec__hk_eve(v_main || jsonb_build_object('closedDays', '{"2000.12.22":{"v":1}}'::jsonb,
+                                                         'sessions', jsonb_build_object(v_c2 || '|2000.12.22', '{"start":"9:30","chg":1}'::jsonb)), v_now);
+    if (r ->> 'n') is distinct from '1' or (select m.t from public.lec_msg_queue m where m.rid = v_rc) is distinct from '민서 내일 09:30 수업 과제' then
+      raise exception '점검 실패(HK1 · 시각 바뀜): %', r;
+    end if;
+    delete from public.lec_msg_queue where rid = v_rc;
+    r := public.lec__hk_eve(v_main || jsonb_build_object('closedDays', '{"2000.12.22":{"v":1}}'::jsonb, 'mkup', jsonb_build_object(v_rc || '|2000.12.22', '{"start":"14:00"}'::jsonb)), v_now);
+    if (r ->> 'n') is distinct from '1' or (select m.t from public.lec_msg_queue m where m.rid = v_rc) is distinct from '민서 내일 14:00 수업 과제' then
+      raise exception '점검 실패(HK1 · 개인 보강): %', r;
+    end if;
+    delete from public.lec_msg_queue where rid = v_rc;
+    update public.lec_journal set body = jsonb_set(body, '{wk}', '{"nD":"12.22(금)","nT":"14:00","nMk":true}'::jsonb) where rid = v_rc;
+    r := public.lec__hk_eve(v_main || jsonb_build_object('closedDays', '{"2000.12.22":{"v":1}}'::jsonb, 'mkup', jsonb_build_object(v_rc || '|2000.12.22', '{"del":1}'::jsonb)), v_now);
+    if (r ->> 'n') is distinct from '0' then raise exception '점검 실패(HK1 · 보강 취소): %', r; end if;
+    update public.lec_hk_cfg set on_all = false, names = array['이안'] where id = 1;
+    r := public.lec__hk_eve(v_main, v_now);
+    if (r ->> 'n') is distinct from '0' then raise exception '점검 실패(HK1 · 이름만 켬): %', r; end if;
+    update public.lec_hk_cfg set on_all = true, names = '{}' where id = 1;
+
+    -- 8) 두 반(한 개 · 이른 시각 · 합친 수) · 해 넘김 · 날 꼴
+    v_m2 := jsonb_set(v_main, '{classes,1,students}', jsonb_build_array(jsonb_build_object('id', v_ra, 'name', '김자민')));
+    update public.lec_journal set sent_at = v_t where rid = v_ra;
+    insert into public.lec_journal (rid, nn, kind, k, cls, dk, body, sent_at) values (v_ra, '김자민', 'd', v_c2 || '|2000-12-20', v_c2, '2000-12-20',
+      jsonb_build_object('prepLines', jsonb_build_array(repeat('나', 41)), 'wk', '{"nD":"2000-12-22"}'::jsonb), v_t);
+    r := public.lec__hk_eve(v_m2, v_now);
+    if (select string_agg(m.t || '/' || m.b, ' ') from public.lec_msg_queue m where m.rid = v_ra) is distinct from '자민이 내일 16:30 수업 과제/' || repeat('나', 40) || '… 외 1개' then
+      raise exception '점검 실패(HK1 · 두 반): % %', r, (select string_agg(m.t || '/' || m.b, ' ') from public.lec_msg_queue m where m.rid = v_ra);
+    end if;
+    if not public.lec__hk_is('1.2(화)', '2000-12-30', date '2001-01-02') or not public.lec__hk_is('2001-01-02', '2000-12-30', date '2001-01-02')
+       or public.lec__hk_is('1.2(화)', '2000-11-01', date '2001-01-02') or public.lec__hk_is('1.2(화)', '2001-01-02', date '2001-01-02')
+       or public.lec__hk_is('1.22(월)', '2000-12-30', date '2001-01-02') or public.lec__hk_is('', '2000-12-30', date '2001-01-02')
+       or public.lec__hk_is(null, '2000-12-30', date '2001-01-02') then
+      raise exception '점검 실패(HK1 · 해 넘김)';
+    end if;
+
+    -- 9) 치우기(120일 · 하루 · 끄개가 꺼져도) · 10) 학생 지움 · 선생님 확인
+    update public.lec_hk set upd_at = now() - interval '121 days' where rid = v_rb;
+    update public.lec_hk set upd_at = now() where rid = v_ra;
+    insert into public.lec_hk_rate (sid, at) values ('selftest-hk1-old-' || v_sfx, now() - interval '25 hours');
+    update public.lec_hk_cfg set eve = false where id = 1;
+    r := public.lec__hk_eve(v_main, v_now);
+    if exists (select 1 from public.lec_hk h where h.rid = v_rb) or exists (select 1 from public.lec_hk_rate q where q.sid = 'selftest-hk1-old-' || v_sfx)
+       or not exists (select 1 from public.lec_hk h where h.rid = v_ra) then
+      raise exception '점검 실패(HK1 · 치우기): %', r;
+    end if;
+    if public.lec_hk_cls(v_c1, '2000-12-22') ->> 'err' is distinct from 'forbidden' then raise exception '점검 실패(HK1 · 선생님 확인)'; end if;
+    perform set_config('request.jwt.claims', '{"role":"authenticated","email":"benjamin@his.kr"}', true);
+    r := public.lec_forget(v_ra || '|김자민');
+    r2 := public.lec_hk_cls(v_c1, '2000-12-22');
+    perform set_config('request.jwt.claims', '', true);
+    if (r ->> 'ok') is distinct from 'true' or exists (select 1 from public.lec_hk h where h.rid = v_ra) then raise exception '점검 실패(HK1 · 학생 지움): %', r; end if;
+    if r2 is distinct from '{"ok": true, "on": true, "rows": []}'::jsonb then raise exception '점검 실패(HK1 · 선생님 함수): %', r2; end if;
+
+    -- 11) 진짜 줄 그대로
+    if (select count(*)::text || ':' || md5(coalesce(string_agg(h::text, ',' order by h.rid, h.nn, h.cls, h.dk, h.t), ''))
+          from public.lec_hk h where h.upd_at >= now() - interval '120 days') is distinct from v_real
+       or (select count(*)::text || ':' || md5(coalesce(string_agg(m.id::text || m.kind || m.status || m.t || m.b || m.due_at::text, ',' order by m.id), ''))
+             from public.lec_msg_queue m where m.rid not in (v_ra, v_rb, v_rc)) is distinct from v_realq then
+      raise exception '점검 실패(HK1 · 진짜 줄이 바뀜)';
+    end if;
+
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 26/26 통과' as "점검",
+       '점검 27/27 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",
