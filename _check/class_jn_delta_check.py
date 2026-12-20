@@ -26,7 +26,17 @@ WHO = {'main': '최새봄'}
 FIXED = datetime.datetime(2026, 12, 8, 19, 20, 0)   # 화요일 저녁(서울) · 두 쪽 같음
 
 
+PORTS = []
+
+
 def free_port():
+    n = int(os.environ.get('HIS_CLASS_PORT') or 0)   # 12-21 «한 집»: 여럿이 나눠 돌릴 때 쓸 포트 자리(그 수부터 빈 것 · 없으면 예전처럼 아무 포트)
+    while n:
+        with socket.socket() as t:
+            if n not in PORTS and t.connect_ex(('127.0.0.1', n)):
+                PORTS.append(n)
+                return n
+        n += 1
     s = socket.socket()
     s.bind(('127.0.0.1', 0))
     p = s.getsockname()[1]
@@ -43,6 +53,34 @@ def extract_base(rev, dst):
         b = subprocess.check_output(['git', '-C', REPO, 'show', '%s:%s' % (rev, n)])
         io.open(os.path.join(dst, n), 'wb').write(b)
     return len(keep)
+
+
+ONEHOUSE = ('/* ── D1 과제를 아는 카드', '/* ── E1 끝 ── */')
+
+
+def onehouse_css(dst):
+    """12-21 «한 집»: 새 판 class.html 의 D1 · E1 CSS 덩어리(모서리 · 단추 글 · 누름 · 틈)를 바탕 사본 class.html 의 같은 자리(VC1 끝 뒤)에 넣음.
+    바탕 ↔ 새 판 «안 바뀜» 픽셀 견줌에서 일부러 바꾼 겉모양은 두 쪽 같게 하고, 그 밖(그리는 글 · 자리)이 같은지만 보게 함.
+    바탕이 이미 한 집 판이면 그대로 둠. 돌려줌 = 넣었나"""
+    p = os.path.join(dst, 'class.html')
+    b = io.open(p, encoding='utf-8', newline='').read()
+    if ONEHOUSE[0] in b:
+        return False
+    n = io.open(os.path.join(REPO, 'class.html'), encoding='utf-8', newline='').read()
+    i, j = n.index(ONEHOUSE[0]), n.index(ONEHOUSE[1]) + len(ONEHOUSE[1])
+    k = b.rindex('</style>', 0, b.index('</head>'))   # 새 판과 같은 자리 = 머리의 마지막 style 끝(VC1 앞 판도 됨)
+    b = b[:k] + n[i:j] + ('\r\n' if '\r\n' in b else '\n') + b[k:]
+    io.open(p, 'w', encoding='utf-8', newline='').write(b)
+    return True
+
+
+def copy_top(src, dst):
+    """바탕 폴더(작업 사본)에서 extract_base 와 같은 파일 + assets 만 dst 로 복사"""
+    for n in os.listdir(src):
+        if os.path.isfile(os.path.join(src, n)) and (n.startswith('class') or n.startswith('vendor-') or n.endswith(('.png', '.svg', '.ico', '.webmanifest', '.json'))):
+            shutil.copyfile(os.path.join(src, n), os.path.join(dst, n))
+    if os.path.isdir(os.path.join(src, 'assets')):
+        shutil.copytree(os.path.join(src, 'assets'), os.path.join(dst, 'assets'), dirs_exist_ok=True)
 
 
 def novid_src(root):

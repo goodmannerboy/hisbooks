@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
 """HK1(12-20) 학생 앱 «과제 칸» 시험 — 연습 서버 class-mock.js 만 · 운영 DB 0 · 헤드리스 Chromium
 Usage:
-  py -3 _check/class_hk1_e2e.py [--part a,b,c,d] [--base <손대기 전 사본 뿌리>] [--shots <폴더>] [--vec <vectors.json>]
+  py -3 _check/class_hk1_e2e.py [--engine chromium|webkit] [--part a,b,c,d,e,f] [--base <손대기 전 사본 뿌리>] [--shots <폴더>] [--vec <vectors.json>]
 
 a 규칙 벡터 · 누름(세 상태 · 되돌림 · 두 번 누름 · 늦은 답 중 여러 번 · 실패 · 답만 잃음 · old · line · off · 404)
 b 그리는 때(꺼짐 · 404 = 바탕과 DOM 같음 · 보관 · 첫 화면에서 안 부름 · 늦게 끼움 · 스크롤 · 자녀 바꾸기 · 나가기 · 두 반 · 옛 날 · 월간)
 c 폭 · 먹빛 · 큰 글씨 · 긴 글 · 12줄 · 누르는 자리 · 대비 · 키보드 · 초점 · 움직임 줄임
+e 첫 화면 일지 카드의 과제(12-21 «한 집») · f 새 리포트 점 · 빈 상자 · 크게 보기 두 자리 · 다시 해 보기
 d 미리 보기(켜짐 · 꺼짐 · 404 = 안 보냄) · 알림으로 열기(0006) · 기록 안내 글
 """
 import argparse, functools, http.server, json, os, socketserver, sys, threading, traceback
@@ -16,6 +17,8 @@ from playwright.sync_api import sync_playwright   # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import class_jn_delta_check as D   # noqa: E402  (영상 없는 반 학생 «나빈칸»을 더한 흉내 자료)
 T0 = '2026-12-20T20:10:20+09:00'
 R = []
 
@@ -38,7 +41,10 @@ def serve(root):
     class S(socketserver.ThreadingTCPServer):
         daemon_threads = True
         request_queue_size = 64
-    s = S(('127.0.0.1', 0), functools.partial(Q, directory=root))
+    n = int(os.environ.get('HIS_CLASS_PORT') or 0)   # 12-21 «한 집»: 나눠 돌릴 때 쓸 포트 자리(없으면 아무 포트)
+    if n:
+        os.environ['HIS_CLASS_PORT'] = str(n + 1)
+    s = S(('127.0.0.1', n), functools.partial(Q, directory=root))
     threading.Thread(target=s.serve_forever, daemon=True).start()
     return s, 'http://127.0.0.1:%d/' % s.server_address[1]
 
@@ -134,11 +140,11 @@ def part_a(br, url, o):
     c, p = home(br, url)
     bad = p.evaluate("(v) => v.filter(x => JSON.stringify(Lec.hkLines(x.in)) !== JSON.stringify(x.out)).map(x => x.name)", vec)
     ok('벡터 %d개 = class-api.js hkLines' % len(vec), len(vec) >= 20 and not bad, bad)
-    ok('첫 화면 · 앱 시작 때 부름 0', not p.evaluate('() => LecMock.hkCalls()'))
+    ok('첫 화면 = 읽기 한 번뿐(누름 0)', [x['fn'] for x in p.evaluate('() => LecMock.hkCalls()')] == ['me'], p.evaluate('() => LecMock.hkCalls()'))   # 12-21 «한 집»: 첫 화면 카드가 과제를 알아야 해서 앱을 연 뒤 한 번 부름(옛 기대 = 0)
     opn(p)
     s = st(p)
     ok('처음 세 줄 · 글(번호 뗌) · 모두 처음 · «시작»', [x[0] for x in s] == ['문법 4단원 1~20번 풀기', '단어 13일차 외우기', '워크북 08번 쓰기 칸 채우기'] and all(x[1:] == [0, '', '시작'] for x in s), s)
-    ok('열 때 읽기 한 번', len(calls(p, 'me')) == 1, calls(p, 'me'))
+    ok('열 때 읽기 한 번(첫 화면 몫 하나 + 이번 하나)', len(calls(p, 'me')) == 2, calls(p, 'me'))
     ok('제목 «12.22(화) 18:00까지»', p.inner_text('.hwk-h') == '과제12.22(화) 18:00까지' or p.text_content('.hwk-h') == '과제12.22(화) 18:00까지', p.text_content('.hwk-h'))
     ok('아무 줄도 안 눌렀을 때 «선생님께도 보여요»', p.is_visible('.hwk-f') and p.text_content('.hwk-f') == '선생님께도 보여요')
     ok('자리 = 날 알약 바로 아래 · 리포트 바로 앞', p.evaluate("() => { const e = document.querySelector('.hwk'); return e.previousElementSibling.className + '|' + e.nextElementSibling.className; }") == 'jr-days|jr-rep')
@@ -147,7 +153,7 @@ def part_a(br, url, o):
     p.evaluate("() => { window.__t = []; const b = document.querySelector('.hwk-p[data-hk=\"0\"]'); b.click(); window.__t.push(document.querySelector('.hwk-r small').textContent, b.textContent); }")
     ok('시작 누름 = 그 자리에서 바로 «진행 중» · 서울 시각(폰 시간대와 상관없음)', p.evaluate('() => window.__t') == ['12.20 20:10 시작', '진행 중'], p.evaluate('() => window.__t'))
     p.wait_for_timeout(700)
-    ok('«선생님께도 보여요» 사라짐', not p.is_visible('.hwk-f'))
+    ok('누른 뒤에도 «선생님께도 보여요» 그대로', p.is_visible('.hwk-f') and p.text_content('.hwk-f') == '선생님께도 보여요')   # 12-21 «한 집» 3번: 늘 보임(옛 기대 = 하나라도 누르면 사라짐)
     p.clock.run_for(48 * 60000)
     tap(p, 0)
     ok('완료 = «12.20 20:10 – 20:58» · 오른쪽 비움', st(p)[0][1:3] == [2, '12.20 20:10 – 20:58'] and st(p)[0][3] == '', st(p)[0])
@@ -319,7 +325,10 @@ SEQ = r'''() => { window.__seen = 0; new MutationObserver(() => { if (document.q
 def part_b(br, url, o):
     # 꺼짐 · 404 = 바탕과 같음(그리는 동안 한 순간도 안 나타남)
     if o.base:
-        sb, ub = serve(o.base)
+        import tempfile, shutil
+        bt = tempfile.mkdtemp(prefix='hk1_base_')   # 12-21 «한 집»: 바탕을 옮겨 일부러 바꾼 겉모양(CSS 덩어리)만 입힘 · DOM 은 «.top.jr-top»(PC «‹ 목록» 맞춤 이름)만 바탕 꼴로 읽음
+        D.copy_top(o.base, bt); D.onehouse_css(bt)
+        sb, ub = serve(bt)
         doms = {}
         for tag, u, q in (('바탕', ub, ''), ('꺼짐', url, ''), ('404', url, 'nohk=1'), ('옛 SQL 아님 · 꺼짐 두 번째', url, '')):
             c, p = home(br, u, q)
@@ -331,6 +340,7 @@ def part_b(br, url, o):
             p.click('.jr-days button >> nth=1'); p.wait_for_timeout(500); a.append(p.evaluate(DOM))
             p.click('[data-k="m"]'); p.wait_for_timeout(500); a.append(p.evaluate(DOM))
             p.click('[data-k="x"]'); p.wait_for_timeout(500); a.append(p.evaluate(DOM))
+            a = [x.replace('class="top jr-top"', 'class="top"') for x in a]
             doms[tag] = (a, p.evaluate('() => window.__seen'))
             p.click('[data-k="d"]'); p.wait_for_timeout(500)
             doms[tag + ' 그림'] = p.screenshot(full_page=True)
@@ -339,17 +349,16 @@ def part_b(br, url, o):
             ok('%s = 첫 화면 · 일간 · 지난 날 · 월간 · 성적 DOM 이 바탕과 글자까지 같음 · 칸이 한 번도 안 나타남' % tag, doms[tag][0] == doms['바탕'][0] and doms[tag][1] == 0,
                [i for i in range(5) if doms[tag][0][i] != doms['바탕'][0][i]])
             ok('%s = 리포트 그림도 바탕과 픽셀까지 같음' % tag, doms[tag + ' 그림'] == doms['바탕 그림'])
-        sb.shutdown()
+        sb.shutdown(); shutil.rmtree(bt, ignore_errors=True)
     else:
         print('  (--base 없음 = 바탕 대조 건너뜀)')
 
     # 처음 여는 폰 · 느린 답 = 답 뒤에 한 번 끼움
-    c, p = home(br, url)
-    p.evaluate("() => { window.__lecSlow = {lec_hk_me: 1200}; }")
+    c, p = home(br, url, pre="() => { window.__lecSlow = {lec_hk_me: 3200}; }")   # 12-21 «한 집»: 첫 화면이 먼저 읽으니 들어오기 전부터 늦춤
     opn(p, 300)
     y0 = p.evaluate("() => document.querySelector('.jr-rep').getBoundingClientRect().top")
     ok('처음(켜짐을 모름) · 답 전 = 칸 없음', p.query_selector('.hwk') is None)
-    p.wait_for_timeout(1600)
+    p.wait_for_selector('.hwk', timeout=6000); p.wait_for_timeout(600)
     y1 = p.evaluate("() => document.querySelector('.jr-rep').getBoundingClientRect().top")
     ok('답 뒤 끼워짐 · 단추 살아 있음', len(st(p)) == 3 and not p.evaluate("() => document.querySelector('.hwk button').disabled") and y1 > y0, [y0, y1])
     tap(p, 0); tap(p, 1, 'p')
@@ -358,7 +367,7 @@ def part_b(br, url, o):
     # 다시 켬 = 보관으로 바로
     p.click('[data-act="list"]'); p.wait_for_timeout(500); p.evaluate('() => LecMock.hkCalls(true)')
     p.reload(wait_until='load'); p.wait_for_timeout(1800)
-    ok('다시 켠 첫 화면 = 읽기 0', not calls(p, 'me'))
+    ok('60초 안에 다시 켠 첫 화면 = 읽기 0(보관을 씀)', not calls(p, 'me'))   # 12-21 «한 집»: 60초가 지났으면 한 번(묶음 e)
     p.evaluate("() => { window.__lecSlow = {lec_hk_me: 2500}; }")
     p.click('[data-act="jr"]'); p.wait_for_selector('.hwk', timeout=1500)
     a = [v(p), p.evaluate("() => document.querySelector('.hwk button').disabled")]
@@ -393,12 +402,11 @@ def part_b(br, url, o):
     clean(p, 'b2'); c.close()
 
     # 늦게 끼울 때 이미 아래를 보던 중 = 보던 자리 그대로
-    c, p = home(br, url, h=560)   # 낮은 화면 = 리포트 머리가 위로 넘어간 자리
-    p.evaluate("() => { window.__lecSlow = {lec_hk_me: 1500}; }")
+    c, p = home(br, url, h=560, pre="() => { window.__lecSlow = {lec_hk_me: 3200}; }")   # 낮은 화면 = 리포트 머리가 위로 넘어간 자리 · 12-21 «한 집»: 들어오기 전부터 늦춤
     opn(p, 200)
     p.evaluate("() => window.scrollTo(0, 420)"); p.wait_for_timeout(200)
     y0 = p.evaluate("() => document.querySelector('.jr-rep').getBoundingClientRect().top")
-    p.wait_for_timeout(1900)
+    p.wait_for_selector('.hwk', timeout=6000); p.wait_for_timeout(600)
     y1 = p.evaluate("() => document.querySelector('.jr-rep').getBoundingClientRect().top")
     ok('아래를 보던 중 끼움 = 보던 자리 그대로(±1px)', p.query_selector('.hwk') is not None and y0 < 0 and abs(y1 - y0) <= 1, [y0, y1])
     clean(p, 'b3'); c.close()
@@ -411,7 +419,8 @@ def part_b(br, url, o):
     tap(p, 0)
     r = p.evaluate('() => LecMock.hkRows()')
     ok('두 반에 같은 과제 글 = 누른 반만', sorted(v(p)) == [0, 0, 0, 2] and len(r) == 1 and v(p)[0] == 2, [st(p), r])
-    ok('«선생님께도 보여요» 한 번만 · 하나라도 누르면 없음', p.evaluate("() => document.querySelectorAll('.hwk-f').length") == 1 and not p.is_visible('.hwk-f'))
+    ok('«선생님께도 보여요» 한 번만 · 누른 뒤에도 보임', p.evaluate("() => document.querySelectorAll('.hwk-f').length") == 1 and p.is_visible('.hwk-f'))   # 12-21 «한 집» 3번: 늘 보임
+    ok('두 반 = 수 · 띠도 반마다 따로', p.evaluate("() => [...document.querySelectorAll('.hwk-s')].map(s => s.querySelector('.hwk-n').textContent + [...s.querySelectorAll('.hwk-b i')].map(i => i.className || '-').join(''))") == ['1/2d-', '2개--'], p.evaluate("() => [...document.querySelectorAll('.hwk-s')].map(s => s.querySelector('.hwk-n').textContent)"))
     if o.shots:
         p.screenshot(path=os.path.join(o.shots, 'two_390.png'))
     # 단추 설 줄이 없는 일지 = 칸 없음 · 특수 글자 그대로
@@ -427,14 +436,16 @@ def part_b(br, url, o):
     tap(p, 0); tap(p, 1, 'p')
     p.click('[data-act="list"]'); p.wait_for_timeout(500)
     p.click('.top [data-act="me"]'); p.wait_for_timeout(600); p.click('[data-act="kidadd"]'); p.wait_for_timeout(300)
+    # 12-21 «한 집»: 첫 화면이 먼저 읽으니 둘째로 들어가기 전부터 늦추고 봄
+    p.evaluate("() => { window.__lecSlow = {lec_hk_me: 3200}; window.__bad = 0; new MutationObserver(() => { if (document.querySelector('.hwk-o.ok,.hwk-p.go,.hwk-b .d,.hwk-b .g')) window.__bad += 1; }).observe(document.getElementById('app'), {childList: true, subtree: true, attributes: true}); }")
     login(p, '최새봄', '4567')
-    ok('둘째 자녀로 바뀌면 앞 자녀 보관이 남지 않음', p.evaluate("() => localStorage.getItem('lec-hk0')") is None)
-    p.evaluate("() => { window.__lecSlow = {lec_hk_me: 1500}; window.__bad = 0; new MutationObserver(() => { if (document.querySelector('.hwk-o.ok,.hwk-p.go')) window.__bad += 1; }).observe(document.getElementById('app'), {childList: true, subtree: true, attributes: true}); }")
+    k = p.evaluate("() => JSON.parse(localStorage.getItem('lec-hk0'))")
+    ok('둘째 자녀로 바뀌면 앞 자녀 보관이 남지 않음', k is None or not k['r'], k)
     opn(p, 200)
     a = [v(p), p.evaluate("() => { const b = document.querySelector('.hwk button'); return b && b.disabled; }")]
     ok('둘째 자녀 · 답 전 = 일지 글만(단추는 아직 쉼)', a == [[0, 0, 0], True], a)
     p.evaluate("() => document.querySelector('.hwk-o').click()")
-    p.wait_for_timeout(2000)
+    p.wait_for_selector('.hwk button:enabled', timeout=6000); p.wait_for_timeout(400)
     ok('답 뒤 = 단추 살아남 · 앞 자녀 표시가 한 순간도 안 보임', v(p) == [0, 0, 0] and p.evaluate('() => window.__bad') == 0 and not p.evaluate("() => document.querySelector('.hwk button').disabled"), v(p))
     p.evaluate("() => { window.__lecSlow = {lec_hk_tap: 1500}; }")
     p.click('.hwk-o[data-hk="2"]')
@@ -499,7 +510,7 @@ def part_c(br, url, o):
         shot(p, 'done_%d%s' % (w, '_dk' if dark else ''))
         ok('%s 세 상태 · 가로 넘침 0 · 누르는 자리 44 이상 · 겹침 0' % tag, all(x['sw'] <= x['W'] and not x['small'] and not x['cut'] and not x['hit'] for x in g), g)
         one = p.evaluate("() => [...document.querySelectorAll('.hwk-r')].filter(r => r.querySelector('span').getBoundingClientRect().height < 30).map(r => r.getBoundingClientRect().height)")
-        ok('%s 한 줄 과제 = 눌러도 줄 높이 56 그대로' % tag, len(one) > 0 and set(one) == {56}, [one, h0, h1])
+        ok('%s 한 줄 과제 = 시각이 붙어도 줄 높이 48 그대로' % tag, len(one) > 0 and set(one) == {48}, [one, h0, h1])   # 12-21 «한 집» 3번: 56 → 48
         ok('%s 시각은 늘 한 줄' % tag, p.evaluate("() => [...document.querySelectorAll('.hwk-r small')].every(x => x.hidden || x.getBoundingClientRect().height < 20)"))
         ok('%s 글 대비 4.5 이상' % tag, not con, con)
         setlines(p, LONG)
@@ -549,29 +560,277 @@ def part_c(br, url, o):
     ok('일지가 고쳐져 화면이 다시 그려져도 초점 · 스크롤 · 표시 그대로', a == ['hkg', '1', 40, True] and v(p) == [2, 1, 0], [a, v(p)])
     ok('제목 차례 h1 → h2 · 칸 이름', p.evaluate("() => document.querySelector('.hwk section').getAttribute('aria-label') + document.querySelector('.hwk-h').tagName") == '다음 수업 과제H2')
     clean(p, '키보드'); c.close()
+    def warm(slow, **kw):   # 12-21 «한 집»: 켜진 것을 본 폰을 보름 뒤 다시 켬(보관 14일 지남 = «켜진 적 있음»만 남고 줄 표시는 모름) → 답(늦춤)을 기다리는 동안 칸 단추가 쉼
+        c, p = home(br, url, **kw)   # 옛 꼴 = 들어온 뒤 다른 열쇠의 보관을 끼움 · 이제는 첫 화면이 그 전에 보관을 읽어 그 길이 없음
+        p.clock.run_for(15 * 86400000)
+        c.add_init_script('window.__lecSlow = {lec_hk_me: %d};' % slow)
+        p.reload(wait_until='load'); p.wait_for_selector('.jrc')
+        return c, p
     # 쉬는 단추(답 기다림) = 잠깐 뒤 흐림 · 짧은 기다림은 그대로 · 밝게 · 먹빛 · 움직임 줄임
     for tag, kw in (('밝게', {}), ('먹빛', {'dark': True}), ('움직임 줄임', {'reduce': True})):
-        c, p = home(br, url, **kw)
-        p.evaluate("() => { localStorage.setItem('lec-hk0', JSON.stringify({z: 1, on: true, h: 'x', t: Date.now(), r: []})); window.__lecSlow = {lec_hk_me: 1800}; }")
+        c, p = warm(3600, **kw)
         p.click('[data-act="jr"]'); p.wait_for_selector('.hwk button:disabled')
         a = [p.evaluate(OPA)]; p.wait_for_timeout(800); a.append(p.evaluate(OPA))
         cr = p.evaluate(DIM)
         if tag != '움직임 줄임':
             shot(p, 'wait_390%s' % ('_dk' if kw else ''))
-        p.wait_for_timeout(1800); a.append(p.evaluate(OPA))
+        p.wait_for_selector('.hwk button:enabled', timeout=6000); p.wait_for_timeout(500); a.append(p.evaluate(OPA))
         ok('%s · 답 기다림 = 처음엔 그대로 → 0.6 → 켜지면 1' % tag, len(a[0]) == 6 and min(a[0]) > .95 and set(a[1]) == {.6} and set(a[2]) == {1}, a)
         ok('%s · 흐릴 때 글 대비 3.0 이상' % tag, cr >= 3.0, cr)
         clean(p, '흐림 ' + tag); c.close()
-    c, p = home(br, url)
-    p.evaluate("() => { localStorage.setItem('lec-hk0', JSON.stringify({z: 1, on: true, h: 'x', t: Date.now(), r: []})); window.__lecSlow = {lec_hk_me: 150}; window.__mn = 1; window.__dis = 0; (function f() { document.querySelectorAll('.hwk button').forEach(b => { if (b.disabled) window.__dis += 1; window.__mn = Math.min(window.__mn, +getComputedStyle(b).opacity); }); requestAnimationFrame(f); })(); }")
+    # 12-21 «한 집»: 다시 켠 폰에서 답이 0.15초 걸림(옛 꼴 = 처음 여는 폰에 보관을 끼워 넣음 · 이제는 첫 화면이 먼저 읽어 그 길이 없음)
+    c, p = warm(150)
+    p.evaluate("() => { window.__mn = 1; window.__dis = 0; (function f() { document.querySelectorAll('.hwk button').forEach(b => { if (b.disabled) window.__dis += 1; window.__mn = Math.min(window.__mn, +getComputedStyle(b).opacity); }); requestAnimationFrame(f); })(); }")
     opn(p, 900)
     ok('답이 0.15초에 오면 한 순간도 안 흐려짐', p.evaluate('() => window.__dis') > 0 and p.evaluate('() => window.__mn') == 1, p.evaluate('() => [window.__dis, window.__mn]'))
     c.close()
-    c, p = home(br, url, reduce=True)
-    p.evaluate("() => { window.__lecSlow = {lec_hk_me: 1200}; window.__an = 0; const f = Element.prototype.animate; Element.prototype.animate = function () { window.__an += 1; return f.apply(this, arguments); }; }")
-    opn(p, 2200)
-    ok('움직임 줄임 = 끼울 때 · 누를 때 움직임 0', len(st(p)) == 3 and p.evaluate('() => window.__an') == 0 and p.evaluate("() => getComputedStyle(document.querySelector('.hwk-o b')).transitionDuration") in ('0s', '0s, 0s, 0s'), p.evaluate("() => [window.__an, getComputedStyle(document.querySelector('.hwk-o b')).transitionDuration]"))
+    c, p = home(br, url, reduce=True, pre="() => { window.__lecSlow = {lec_hk_me: 3200}; }")   # 12-21 «한 집»: 들어오기 전부터 늦춤
+    p.evaluate("() => { window.__an = 0; const f = Element.prototype.animate; Element.prototype.animate = function () { window.__an += 1; return f.apply(this, arguments); }; }")
+    opn(p, 200); a = p.query_selector('.hwk') is None
+    p.wait_for_selector('.hwk', timeout=6000); tap(p, 0); tap(p, 1); tap(p, 2); tap(p, 2)   # 모두 했어요로 바뀌고 되돌아오는 것까지
+    ok('움직임 줄임 = 끼울 때 · 누를 때 움직임 0', a and len(st(p)) == 3 and p.evaluate('() => window.__an') == 0 and p.evaluate("() => getComputedStyle(document.querySelector('.hwk-o b')).transitionDuration") in ('0s', '0s, 0s, 0s'), p.evaluate("() => [window.__an, getComputedStyle(document.querySelector('.hwk-o b')).transitionDuration]"))
     c.close()
+
+
+# ---------------------------------------------------------------- e  12-21 «한 집»: 첫 화면 일지 카드가 과제를 앎(카드 높이 · 수 · 띠 · 안 밀림 · hkMe 한 번)
+CARD = r'''() => { const c = document.querySelector('.jrc'); if (!c) return null; const q = s => { const e = c.querySelector(s); return e ? e.textContent : null; }, n = c.nextElementSibling;
+  return {rd: c.classList.contains('rd'), k: !!c.querySelector('.jrc-k'), n: q('.jrc-kh b'), due: q('.jrc-kh span'), so: !!c.querySelector('.jrc-kh .so,.jrc-s b'), bar: [...c.querySelectorAll('.hwk-b i')].map(i => i.className), p: q('.jrc-pt'), s: q('.jrc-s'), l: q('.jrc-l'),
+    h: Math.round(c.getBoundingClientRect().height * 100) / 100, nx: n ? Math.round((n.getBoundingClientRect().top + scrollY) * 100) / 100 : 0, t: c.innerText.replace(/\n/g, ' / ')}; }'''
+# 카드가 처음 보인 때부터 화면을 그릴 때마다 카드 높이 · 바로 아래 것의 자리를 적음(한 번이라도 달라지면 = 밀림)
+WATCH = r'''() => { window.__w = []; (function f() { const c = document.querySelector('.jrc'); if (c && c.nextElementSibling && window.__won) { const s = c.getBoundingClientRect().height.toFixed(2) + '|' + (c.nextElementSibling.getBoundingClientRect().top + scrollY).toFixed(2); if (window.__w[window.__w.length - 1] !== s) window.__w.push(s); } requestAnimationFrame(f); })(); }'''
+FIT = r'''() => { const W = document.documentElement.clientWidth, c = document.querySelector('.jrc'), r = c.getBoundingClientRect(), o = [];
+  if (document.documentElement.scrollWidth > W) o.push('쪽 넘침');
+  c.querySelectorAll('.jrc-kh,.jrc-kh b,.jrc-kh > span,.hwk-b,.hwk-b i').forEach(e => { const q = e.getBoundingClientRect(); if (q.width <= 0 || q.right > r.right - 4 || q.left < r.left) o.push((e.className || e.tagName) + ' ' + Math.round(q.left) + '~' + Math.round(q.right)); });
+  const a = c.querySelector('.jrc-kh b'), b = c.querySelector('.jrc-kh > span'); if (a && b && b.getBoundingClientRect().left < a.getBoundingClientRect().right + 4) o.push('수와 기한이 겹침');
+  return o; }'''
+
+
+def back(p, ms=600):
+    p.click('[data-act="list"]'); p.wait_for_selector('.jrc'); p.wait_for_timeout(ms)
+
+
+def touch(p, body='{}', feed=True):   # 선생님이 최근 일간을 고쳐 올림 = 카드가 다시 «새» 모양
+    p.evaluate("(b) => { const r = LecMock.jnRows().find(x => x.kind === 'd'); LecMock.jnTouch({kind: 'd', dk: r.dk}, {body: JSON.parse(b)}); window.__jnFeed(); }", body)
+    p.wait_for_timeout(900)
+
+
+def part_e(br, url, o):
+    SLOW = "() => { window.__lecSlow = {lec_hk_me: 6000}; }"
+    # 느린 답: 처음 = 지금 글 → 답 = 과제 글 · 카드 높이 · 아래 자리 그대로(다섯 폭 · 먹빛)
+    for w, dark in ((320, False), (360, False), (390, False), (390, True), (412, False), (1280, False)):
+        tag = '첫 화면 %d%s' % (w, ' 먹빛' if dark else '')
+        hh = 173 if w < 700 else 154   # PC 는 한마디가 두 줄이라 154(과제 글이 없는 판도 같은 154)
+        c, p = home(br, url, pre=SLOW, w=w, dark=dark, h=844 if w < 700 else 900, fonts=True)
+        p.evaluate(WATCH); p.evaluate('() => document.fonts.ready.then(() => { window.__won = true; })')
+        a = p.evaluate(CARD)
+        ok(tag + ' 답 전 = 지금 글(«다음 수업 …까지» · «외 2개») · 과제 수 · 띠 없음', a and not a['rd'] and not a['k'] and a['l'] == '다음 수업 12.22(화)까지' and not a['bar'] and '외 2개' in a['t'], a)
+        p.wait_for_selector('.jrc-k', timeout=15000); p.wait_for_timeout(400)
+        b = p.evaluate(CARD)
+        ok(tag + ' 답 뒤 = «과제 3개»(0/3 이라 안 씀) · 기한 · 띠 세 조각 모두 빈 것 · 첫 과제 글(번호 뗌)', b['n'] == '과제 3개' and b['due'] in ('12.22(화) 18:00까지',) and b['bar'] == ['', '', ''] and b['p'] == '문법 4단원 1~20번 풀기' and not b['so'], b)
+        ok(tag + ' 카드 높이 %d · 답이 와도 안 밀림(그린 모든 순간 한 자리)' % hh, a['h'] == b['h'] == hh and a['nx'] == b['nx'] and p.evaluate('() => window.__w.length') == 1, [a['h'], b['h'], a['nx'], b['nx'], p.evaluate('() => window.__w')])
+        ok(tag + ' 수 · 기한 · 띠가 카드 안 · 안 겹침 · 쪽 넘침 0', not p.evaluate(FIT), p.evaluate(FIT))
+        ok(tag + ' 과제 표시 읽기 = 한 번', len(calls(p, 'me')) == 1 and not calls(p), p.evaluate('() => LecMock.hkCalls()'))
+        clean(p, tag); c.close()
+
+    # 누른 것이 첫 화면에 · 읽은 카드(낮은 것)와 새 카드 · 모두 했어요
+    c, p = home(br, url); opn(p)
+    hd = lambda: p.evaluate("() => [document.querySelector('.hwk-n').textContent, [...document.querySelectorAll('.hwk-d + .hwk-b i')].map(i => i.className), document.querySelector('.hwk-f').textContent, Math.round(document.querySelector('.jr-rep').getBoundingClientRect().top * 100) / 100]")
+    a = hd()
+    ok('과제 칸 머리 = «3개» · 띠 · «선생님께도 보여요»', a[:3] == ['3개', ['', '', ''], '선생님께도 보여요'], a)
+    tap(p, 0); tap(p, 1, 'p'); b = hd()
+    ok('완료 1 · 진행 중 1 = «1/3» · 띠 d g · 리포트 자리 그대로', b[:3] == ['1/3', ['d', 'g', ''], '선생님께도 보여요'] and b[3] == a[3], [a, b])
+    back(p); x = p.evaluate(CARD)
+    ok('읽은 카드 = «과제 1/3 · 12.22(화) 18:00까지» + 띠 · 높이 74', x['rd'] and x['s'] == '과제 1/3 · 12.22(화) 18:00까지' and x['bar'] == ['d', 'g', ''] and x['h'] == 74, x)
+    touch(p); x = p.evaluate(CARD)
+    ok('새 카드 = «과제 1/3» · 아직 안 끝낸 첫 과제(진행 중인 줄) · 높이 173', not x['rd'] and x['n'] == '과제 1/3' and x['bar'] == ['d', 'g', ''] and x['p'] == '단어 13일차 외우기' and x['h'] == 173, x)
+    opn(p); tap(p, 1)
+    p.evaluate("() => { const f = document.querySelector('.hwk-f'); window.__fm = []; new MutationObserver(() => window.__fm.push([f.textContent, +getComputedStyle(f).opacity])).observe(f, {childList: true, characterData: true, subtree: true}); }")
+    tap(p, 2, wait=0); p.wait_for_timeout(800); b = hd(); m = p.evaluate('() => window.__fm')
+    ok('마지막 하나 = «모두 했어요 · 선생님께도 보여요»(옛 글이 다 흐려진 뒤 바뀜 · 한 번) · «3/3» · 띠 모두 d · 리포트 안 밀림', len(m) == 1 and m[0][0] == '모두 했어요 · 선생님께도 보여요' and m[0][1] < 0.05 and b[:3] == ['3/3', ['d', 'd', 'd'], '모두 했어요 · 선생님께도 보여요'] and b[3] == a[3], [m, b])
+    ok('맨 아래 한 줄 = 화면 읽기에 조용히 알림(polite) · 늘 보임', p.get_attribute('.hwk-f', 'aria-live') == 'polite' and p.is_visible('.hwk-f') and p.evaluate("() => getComputedStyle(document.querySelector('.hwk-f')).opacity") == '1')
+    back(p); x = p.evaluate(CARD)
+    ok('읽은 카드 = «과제 3/3 · 모두 했어요» · 띠 모두 d', x['rd'] and x['s'] == '과제 3/3 · 모두 했어요' and x['bar'] == ['d', 'd', 'd'], x)
+    touch(p); x = p.evaluate(CARD)
+    ok('새 카드 = «과제 3/3» · «모두 했어요» · 높이 173', x['n'] == '과제 3/3' and x['p'] == '모두 했어요' and x['h'] == 173, x)
+    opn(p); tap(p, 2); p.wait_for_timeout(500); b = hd()
+    ok('되돌리면 «선생님께도 보여요» · «2/3»', b[:3] == ['2/3', ['d', 'd', ''], '선생님께도 보여요'] and b[3] == a[3], b)
+    # 느린 누름을 안고 첫 화면으로 → 실패하면 카드 글만 되돌아옴(높이 그대로)
+    p.evaluate("() => { window.__lecSlow = {lec_hk_tap: 1500}; LecMock.hkNext(['net']); }"); tap(p, 2, wait=0); back(p, 300)
+    x = p.evaluate(CARD); p.wait_for_timeout(2200); y = p.evaluate(CARD)
+    ok('보내는 중 첫 화면 = «3/3» → 실패 = 카드 글만 «2/3» · 높이 · 아래 자리 그대로', '과제 3/3' in x['s'] and '과제 2/3' in y['s'] and y['bar'] == ['d', 'd', ''] and x['h'] == y['h'] and x['nx'] == y['nx'], [x, y])
+    p.evaluate('() => { window.__lecSlow = null; }')
+    # 기한이 내일 · 오늘 · 지남
+    p.clock.run_for(5 * 3600000); touch(p); x = p.evaluate(CARD)
+    ok('다음 수업이 내일(서울 날짜) = «내일 18:00까지» 진하게', x['due'] == '내일 18:00까지' and x['so'], x)
+    opn(p); back(p); x = p.evaluate(CARD)
+    ok('읽은 카드도 «과제 2/3 · 내일 18:00까지»', x['s'] == '과제 2/3 · 내일 18:00까지' and x['so'], x)
+    p.clock.run_for(24 * 3600000); touch(p); x = p.evaluate(CARD)
+    ok('당일 = «오늘 18:00까지»', x['due'] == '오늘 18:00까지' and x['so'], x)
+    p.clock.run_for(17 * 3600000); touch(p); x = p.evaluate(CARD)
+    ok('기한(18:00)이 지나면 = 지금 글로 · 과제 수 · 띠 없음', not x['k'] and not x['bar'] and x['l'] == '다음 수업 12.22(화)까지', x)
+    clean(p, 'e2'); c.close()
+
+    # hkMe = 앱을 연 뒤 한 번
+    c, p = home(br, url)
+    ok('앱을 연 첫 화면 = 읽기 한 번', len(calls(p, 'me')) == 1)
+    for _ in range(2):
+        opn(p, 500); back(p)
+    ok('일지에 들어갈 때마다 한 번씩(HK1 그대로) · 첫 화면으로 돌아와서는 더 안 부름', len(calls(p, 'me')) == 3, calls(p, 'me'))
+    p.evaluate("() => { location.hash = '#rec'; }"); p.wait_for_timeout(500); p.evaluate("() => { location.hash = ''; }"); p.wait_for_selector('.jrc'); p.wait_for_timeout(900)
+    touch(p); touch(p)
+    ok('다른 화면 · 새 일지 답으로 첫 화면을 다시 그려도 더 안 부름', len(calls(p, 'me')) == 3, calls(p, 'me'))
+    p.reload(wait_until='load'); p.wait_for_selector('.jrc-k'); p.wait_for_timeout(1200)
+    ok('60초 안에 다시 켬 = 보관으로 바로 «과제 3개» · 읽기 0', not calls(p, 'me'), calls(p, 'me'))
+    p.clock.run_for(61000); p.reload(wait_until='load'); p.wait_for_selector('.jrc-k'); p.wait_for_timeout(1200)
+    ok('60초가 지나 다시 켬 = 보관으로 바로 그리고 읽기 한 번', len(calls(p, 'me')) == 1 and p.evaluate(CARD)['n'] == '과제 3개', calls(p, 'me'))
+    # 다른 폰에서 누른 것 = 첫 화면 읽기로 맞음
+    opn(p); tap(p, 0); back(p); p.evaluate("() => { const o = JSON.parse(localStorage.getItem('lec-hk0')); o.r = []; window.__o = o; }")
+    p.evaluate("() => { localStorage.setItem('lec-hk0', JSON.stringify(window.__o)); }")
+    p.clock.run_for(61000); p.reload(wait_until='load'); p.wait_for_selector('.jrc-x .hwk-b'); p.wait_for_timeout(1200); x = p.evaluate(CARD)
+    ok('다른 폰에서 완료한 것(이 폰 보관엔 없음) = 첫 화면 읽기 뒤 «1/3» · 일지를 안 열어도', '1/3' in (x['s'] or x['n']) and x['bar'] == ['d', '', ''], x)
+    clean(p, 'e3'); c.close()
+    # 답 오는 중에 일지를 열면 그 답을 씀(두 번 안 부름)
+    c, p = home(br, url, pre=SLOW); n = len(calls(p, 'me')) ; p.click('[data-act="jr"]'); p.wait_for_selector('.hwk', timeout=15000); p.wait_for_timeout(300)
+    ok('첫 화면이 부른 답이 오는 중에 일지를 엶 = 그 답으로 칸을 그림 · 읽기 한 번뿐', len(calls(p, 'me')) == 1 and len(st(p)) == 3, [n, calls(p, 'me')])
+    clean(p, 'e4'); c.close()
+
+    # 꺼진 학생 · 없는 서버 · 못 받음 · 과제 없음
+    c, p = home(br, url, q='', name='이바다', pin='2345', pre="() => LecMock.hkNames(['김하늘'])"); p.wait_for_timeout(600)
+    x = p.evaluate(CARD)
+    ok('꺼진 학생(이름에 없음) = 처음 한 번만 물음 · 지금 글 그대로', len(calls(p, 'me')) == 1 and not x['k'] and not x['bar'] and x['l'] is not None, [x, calls(p, 'me')])
+    p.clock.run_for(3 * 86400000); p.evaluate("() => { window.__x = 1; }"); p.reload(wait_until='load'); p.wait_for_selector('.jrc'); p.wait_for_timeout(1300)
+    ok('꺼진 학생이 다시 켬(사흘 뒤) = 안 부름 · 지금 글 그대로', not calls(p, 'me') and not p.evaluate(CARD)['bar'], calls(p, 'me'))
+    clean(p, 'e5'); c.close()
+    for tag, q, pre, n in (('함수 없는 서버(404)', 'nohk=1', None, 1), ('읽기 실패', 'hk=1', '() => LecMock.hkMeFail(true)', 1)):
+        c, p = home(br, url, q=q, pre=pre); p.wait_for_timeout(600)
+        if tag == '읽기 실패':
+            opn(p); back(p)
+        x = p.evaluate(CARD); me = calls(p, 'me')
+        ok('%s = 지금 글 그대로 · 오류 글 없음 · 첫 화면에서 되풀이해 안 부름' % tag, not x['k'] and not x['bar'] and toast(p) == '' and len(me) <= n + (tag == '읽기 실패'), [x, me])
+        clean(p, 'e6 ' + tag); c.close()
+    none = "() => { const f = Lec.feedMe; Lec.feedMe = (...a) => f(...a).then(r => { ((r && r.j) || []).forEach(x => { if (x.body) x.body.prepLines = []; }); return r; }); }"
+    c, p = home(br, url, pre=none); p.wait_for_timeout(600)
+    ok('과제가 없는 일지 = 안 부름 · «리포트 보기 ›»', not calls(p, 'me') and not p.evaluate(CARD)['bar'] and '리포트 보기' in p.evaluate(CARD)['t'], [calls(p, 'me'), p.evaluate(CARD)])
+    clean(p, 'e7'); c.close()
+    # 자녀 바꾸기 = 앞 자녀 수가 안 비침
+    c, p = home(br, url, name='이바다', pin='2345'); opn(p); tap(p, 0); tap(p, 1); back(p)
+    p.click('.top [data-act="me"]'); p.wait_for_timeout(600); p.click('[data-act="kidadd"]'); p.wait_for_selector('#lgName')
+    p.evaluate("() => { window.__lecSlow = {lec_hk_me: 1500}; window.__bad = 0; new MutationObserver(() => { if (document.querySelector('.jrc .hwk-b .d')) window.__bad += 1; }).observe(document.getElementById('app'), {childList: true, subtree: true}); }")
+    login(p, '최새봄', '4567'); p.wait_for_timeout(2600); x = p.evaluate(CARD)
+    ok('둘째 자녀 첫 화면 = «과제 3개» · 앞 자녀 «2/3»이 한 순간도 안 보임', x['n'] == '과제 3개' and x['bar'] == ['', '', ''] and p.evaluate('() => window.__bad || 0') == 0, [x, p.evaluate('() => window.__bad')])
+    clean(p, 'e8'); c.close()
+
+
+# ---------------------------------------------------------------- f  12-21 «한 집»: 새 리포트 점 · 빈 상자 · 크게 보기 두 자리 · 다시 해 보기 · 자리
+TAG = "() => { const r = document.querySelector('.jrc-rp'), t = document.querySelector('.jrc-t'); return r ? r.textContent : t ? t.textContent : ''; }"
+DOT = "() => [...document.querySelectorAll('.jr-seg button')].filter(b => b.querySelector('.jr-nd i')).map(b => b.getAttribute('data-k'))"
+
+
+def part_f(br, url, o):
+    c, p = home(br, url)
+    ok('이 판을 처음 받은 때 올라와 있던 월간 · 성적 = 본 것(카드 글 없음)', '리포트' not in p.evaluate(TAG), p.evaluate(TAG))
+    opn(p); a = p.evaluate(DOT)
+    ok('탭에도 점 없음', a == [] and p.evaluate("() => document.querySelectorAll('.jr-seg button').length") == 3, a)
+    back(p)
+    p.evaluate("() => { LecMock.jnAdd({kind: 'm', dk: '2026-12'}); window.__jnFeed(); }"); p.wait_for_timeout(900)
+    x = p.evaluate(TAG)
+    ok('새 월간이 올라옴 = 읽은 카드 머리에 «· 월간 리포트»', x.endswith(' · 월간 리포트') and '성장일지' in x, x)
+    touch(p); x = p.evaluate(TAG)
+    g = p.evaluate("() => { const h = document.querySelector('.jrc-h').getBoundingClientRect(), r = document.querySelector('.jrc-rp').getBoundingClientRect(); return [r.right <= h.right + .5, r.bottom <= h.bottom + 1, r.width > 20, document.querySelector('.jrc').offsetHeight]; }")
+    ok('새 카드 머리에도 «· 월간 리포트» · 안 잘림 · 높이 그대로', x == '· 월간 리포트' and g == [True, True, True, 173], [x, g])
+    opn(p); d = p.evaluate("() => { const i = document.querySelector('.jr-nd i'); if (!i) return null; const s = getComputedStyle(i), n = getComputedStyle(document.documentElement).getPropertyValue('--dd-ring').trim(), t = document.createElement('i'); t.style.color = n; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return [s.width, s.height, s.backgroundColor === c, i.closest('button').textContent]; }")
+    ok('월간 탭에만 6px 점(안 읽음 점 색) · 화면 읽기 «새 리포트»', p.evaluate(DOT) == ['m'] and d == ['6px', '6px', True, '월간 새 리포트'], [p.evaluate(DOT), d])
+    # 다시 켜도 기억: 흉내 서버는 다시 켜면 처음 자료라, 기억 쪽을 «옛것을 본 것»으로 바꿔 «고쳐 올라온 뒤 아직 안 엶»을 만듦
+    SET = "(m) => { const o = JSON.parse(localStorage.getItem('lec-jrrep0')); if (m) o.m = m; localStorage.setItem('lec-jrrep0', JSON.stringify(o)); location.hash = ''; }"
+    p.evaluate(SET, 'c-g1a|2026-11@옛것'); p.reload(wait_until='load'); p.wait_for_selector('.jrc'); p.wait_for_timeout(900); a = p.evaluate(TAG); opn(p); b = p.evaluate(DOT)
+    ok('안 연 채 앱을 다시 켜도 카드 글 · 점이 남음', '월간 리포트' in a and b == ['m'], [a, b])
+    p.click('[data-k="m"]'); p.wait_for_timeout(500); p.evaluate("() => { location.hash = ''; }"); p.reload(wait_until='load'); p.wait_for_selector('.jrc'); p.wait_for_timeout(900); a = p.evaluate(TAG); opn(p)
+    ok('연 뒤에는 다시 켜도 없음', '리포트' not in a and p.evaluate(DOT) == [], [a, p.evaluate(DOT)])
+    clean(p, 'f0')
+    c.close()
+    c, p = home(br, url); opn(p, 500)
+    p.evaluate("() => { LecMock.jnAdd({kind: 'm', dk: '2026-12'}); const x = LecMock.jnRows().find(r => r.kind === 'x'); LecMock.jnTouch({kind: 'x', dk: x.dk}, {body: {}}); window.__jnFeed(); }"); p.wait_for_timeout(1000)
+    ok('보고 있는 동안 새 월간 + 고쳐 올린 성적 = 두 탭에 점', p.evaluate(DOT) == ['m', 'x'], p.evaluate(DOT))
+    p.click('[data-k="m"]'); p.wait_for_timeout(600); a = p.evaluate(DOT)
+    p.click('[data-k="d"]'); p.wait_for_timeout(500); b = p.evaluate(DOT)
+    ok('월간을 열면 월간 점만 사라짐(일간으로 돌아와도) · 성적 점은 남음', a == ['x'] and b == ['x'], [a, b])
+    back(p); a = p.evaluate(TAG)
+    opn(p, 500); p.click('[data-k="x"]'); p.wait_for_timeout(600); p.click('[data-k="d"]'); p.wait_for_timeout(400); b = p.evaluate(DOT); back(p); x = p.evaluate(TAG)
+    ok('첫 화면 카드 «· 성적 리포트» → 성적을 열면 점 · 카드 글 모두 사라짐', a.endswith('· 성적 리포트') and b == [] and '리포트' not in x, [a, b, x])
+    k = p.evaluate("() => JSON.parse(localStorage.getItem('lec-jrrep0'))")
+    ok('기억 = 기기(열쇠 글 없음)', k and k['z'] == 1 and 'm' in k and 'x' in k and p.evaluate("() => JSON.parse(localStorage.getItem('lec-key'))") not in json.dumps(k), k)
+    p.click('.top [data-act="me"]'); p.wait_for_timeout(600); p.click('[data-act="logout"]'); p.wait_for_timeout(400)
+    ok('나가기 = 리포트 기억도 지움', p.evaluate("() => localStorage.getItem('lec-jrrep0')") is None)
+    clean(p, 'f1'); c.close()
+
+    # 빈 상자: 영상 없는 반 학생 «나빈칸»
+    src = D.novid_src(REPO)
+    def nv(q):
+        c, p = ctx(br)
+        c.route('**/class-mock.js*', lambda r: r.fulfill(status=200, body=src, headers={'content-type': 'application/javascript; charset=utf-8'}))
+        p.goto(url + 'class.html?demo=1&fake=1&t=1' + q, wait_until='load')
+        p.wait_for_selector('#lgName'); p.fill('#lgName', '나빈칸'); p.fill('#lgPin', '9090'); p.wait_for_timeout(100); p.click('#lgBtn'); p.wait_for_timeout(1800)
+        if p.query_selector('[data-act="agree"]'):
+            p.click('[data-act="agree"]'); p.wait_for_timeout(900)
+        p.wait_for_timeout(700)
+        return c, p
+    E = "() => [document.querySelectorAll('.empty').length, document.querySelectorAll('.jrc').length, document.querySelectorAll('.sgrp').length, document.documentElement.classList.contains('hv'), (document.querySelector('.empty') || {}).textContent || '']"
+    c, p = nv('&jn=1&hk=1'); a = p.evaluate(E)
+    ok('영상 없는 반 + 일지 = «아직 올라온 강의가 없어요» 빈 상자 없음 · 일지 카드는 있음', a[0] == 0 and a[1] == 1 and not a[3], a)
+    clean(p, 'f2'); c.close()
+    c, p = nv(''); a = p.evaluate(E)
+    ok('영상도 일지도 세트도 없는 학생 = 지금 글을 남김', a[:4] == [1, 0, 0, False] and a[4].startswith('아직 올라온 강의가 없어요'), a)
+    clean(p, 'f3'); c.close()
+
+    # 크게 보기 = 두 자리(왼쪽 단 · 오른쪽 단) · 누른 쪽 단이 가운데
+    # 멈추는 칸(.jzn) = 두 단 자리(일간 = 실제 .jr-g2 두 단 · 성적 · 월간 = 일간과 같은 두 자리)
+    Z = r'''() => { const sc = document.getElementById('pwaCard'), k = document.querySelector('.jzi > .jr-card'), g = k.querySelector('.jr-g2'), W = sc.clientWidth, z = [...document.querySelectorAll('.jzi .jzn')].map(e => e.getBoundingClientRect()), a = g && g.children.length === 2 ? [...g.children].map(e => e.getBoundingClientRect()) : z;
+      return {end: sc.scrollLeft <= 0 || sc.scrollLeft >= sc.scrollWidth - W - 1, g2: g ? [...g.children].map(e => Math.round(e.getBoundingClientRect().left * 10) / 10) : [], zl: a.map(r => Math.round(r.left * 10) / 10), snap: getComputedStyle(sc).scrollSnapType, jzn: document.querySelectorAll('.jzi .jzn').length, W, sl: sc.scrollLeft, on: a.map(r => r.left >= -0.5 && r.right <= W + 0.5), mid: a.map(r => Math.round((r.left + r.width / 2 - W / 2) * 10) / 10)}; }'''
+    for w in (320, 360, 390, 412):
+        for kind in ('d', 'm', 'x'):
+            c, p = home(br, url, w=w); opn(p, 700)
+            if kind != 'd':
+                p.click('[data-k="%s"]' % kind); p.wait_for_timeout(700)
+            out = []
+            for side, fx in ((0, .2), (1, .8)):
+                b = p.evaluate("(fx) => { const r = document.querySelector('.jr-fit > .jr-card').getBoundingClientRect(); return [r.left + r.width * fx, Math.min(r.top + 120, innerHeight - 60)]; }", fx)
+                p.mouse.click(b[0], b[1]); p.wait_for_selector('.pwjz .jzi > .jr-card'); p.wait_for_timeout(500)
+                z = p.evaluate(Z)
+                # 중간 어정쩡한 자리로 밀면 두 자리 가운데 한 곳에만 섬
+                p.evaluate("() => { const s = document.getElementById('pwaCard'); s.scrollTo({left: s.scrollLeft + (%d), behavior: 'instant'}); }" % (40 if side == 0 else -40)); p.wait_for_timeout(700)
+                z2 = p.evaluate(Z)
+                p.evaluate("() => { const s = document.getElementById('pwaCard'); s.scrollTo({left: %d, top: 300, behavior: 'instant'}); }" % (9999 if side == 0 else 0)); p.wait_for_timeout(700)
+                z3 = p.evaluate(Z)
+                out.append([z, z2, z3])
+                p.keyboard.press('Escape'); p.wait_for_timeout(600)
+            two = p.evaluate("() => { const g = document.querySelector('.jr-fit .jr-g2'); return g ? g.children.length : 0; }")
+            # 단 = 실제 두 단(.jr-g2 · 없으면 멈추는 칸) · 가운데(±1.5)이거나 판 끝이라 더 못 감 · 어느 쪽이든 단 전체가 화면 안
+            cen = lambda z, i: z['on'][i] and (abs(z['mid'][i]) <= 1.5 or z['end'])
+            good = all(q[0]['snap'] == 'x mandatory' and q[0]['jzn'] == 2 and cen(q[0], i) and cen(q[1], i) and cen(q[2], 1 - i) and q[0]['zl'] == (q[0]['g2'] or q[0]['zl']) for i, q in enumerate(out))
+            ok('크게 보기 %d %s = 누른 쪽 단이 온전히 가운데 · 옆으로 밀면 두 자리에서만 섬' % (w, {'d': '일간', 'm': '월간', 'x': '성적'}[kind]), good, [two, out])
+            clean(p, 'f4'); c.close()
+
+    # 못 받은 리포트 = 그 자리에서 «다시 해 보기»
+    c, p = home(br, url)
+    p.evaluate("() => { window.__f0 = Lec.feedMe; }")
+    opn(p, 500)
+    far = p.evaluate("() => { const b = [...document.querySelectorAll('.jr-days button')]; return b[b.length - 1].getAttribute('data-dk'); }")
+    p.evaluate("() => { Lec.feedMe = () => Promise.resolve({ok: false, err: 'net'}); }")
+    p.click('[data-dk="%s"]' % far); p.wait_for_timeout(900)
+    a = p.evaluate("() => [(document.querySelector('.jr-rep .jr-msg') || {}).textContent, (document.querySelector('[data-act=\"jrre\"]') || {}).textContent, document.querySelectorAll('.jr-rep .jr-card').length]")
+    p.evaluate('() => { Lec.feedMe = window.__f0; }')
+    r = p.query_selector('[data-act="jrre"]')
+    bb = r.bounding_box() if r else None
+    if r:
+        r.click(); p.wait_for_timeout(1200)
+    ok('못 받은 날 = «리포트를 불러오지 못했어요.» + «다시 해 보기»(44 이상) → 누르면 그 자리에서 그려짐', a == ['리포트를 불러오지 못했어요.', '다시 해 보기', 0] and bb and bb['height'] >= 44 and p.evaluate("() => document.querySelectorAll('.jr-rep .jr-card').length") == 1 and p.query_selector('[data-act="jrre"]') is None, [far, a, bb])
+    clean(p, 'f5'); c.close()
+
+    # PC «‹ 목록» = 제목과 왼쪽 맞춤(성장일지) · 줄어든 자리 없음
+    c, p = home(br, url, w=1280, h=900); opn(p)
+    a = p.evaluate("() => { const q = s => document.querySelector(s).getBoundingClientRect().left; return [q('.jr-top .backb'), q('.jr-ttl'), q('.jr-rep .jr-card')]; }")
+    ok('1280 성장일지 «‹ 목록» 왼쪽 = 제목 왼쪽(24px 어긋남 없앰)', abs(a[0] - a[1]) <= 8, a)
+    clean(p, 'f6'); c.close()
 
 
 # ---------------------------------------------------------------- d
@@ -642,7 +901,8 @@ def part_d(br, url, o):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--part', default='a,b,c,d')
+    ap.add_argument('--part', default='a,b,c,d,e,f')
+    ap.add_argument('--engine', default='chromium')
     ap.add_argument('--base', default='')
     ap.add_argument('--shots', default='')
     ap.add_argument('--vec', default=os.path.join(os.path.dirname(REPO), 'vectors.json'))
@@ -651,12 +911,12 @@ def main():
         os.makedirs(o.shots, exist_ok=True)
     s, url = serve(REPO)
     with sync_playwright() as pw:
-        br = pw.chromium.launch()
+        br = getattr(pw, o.engine).launch()
         for k in o.part.split(','):
             try:
-                {'a': part_a, 'b': part_b, 'c': part_c, 'd': part_d}[k](br, url, o)
+                {'a': part_a, 'b': part_b, 'c': part_c, 'd': part_d, 'e': part_e, 'f': part_f}[k](br, url, o)
             except Exception:
-                ok('묶음 %s 끝까지' % k, False, traceback.format_exc()[-2500:])
+                ok('묶음 %s 끝까지' % k, False, traceback.format_exc()[-390:])
         br.close()
     bad = [n for t, n in R if not t]
     print('합계 %d · 통과 %d · 실패 %d' % (len(R), len(R) - len(bad), len(bad)))

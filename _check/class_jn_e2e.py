@@ -97,6 +97,7 @@ def calls(pg):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--shots', default='')
+    ap.add_argument('--engine', default='chromium')   # 12-21 «한 집»: 아이폰 쪽(webkit)도 같은 줄로
     o = ap.parse_args()
     from playwright.sync_api import sync_playwright
     port = D.free_port()
@@ -111,7 +112,7 @@ def main():
             pg.screenshot(path=os.path.join(o.shots, nm + '.png'), full_page=True, animations='disabled')
     try:
         with sync_playwright() as pw:
-            br = pw.chromium.launch(args=D.FLAGS)
+            br = getattr(pw, o.engine).launch(args=D.FLAGS if o.engine == 'chromium' else [])
             try:
                 # ── 1. 영상 없는 학생 · 일지 · 360
                 c, pg, _, pr, errs, reqs = login(br, base, 360, 'novid', 'demo=1&fake=1&jn=1', mock)
