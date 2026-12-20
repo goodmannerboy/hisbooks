@@ -2568,21 +2568,23 @@ html.dk .g3u .vo-er,html.dk .g3u .vo-be,html.dk .g3u .vo-fx,html.dk .g3u .vo-fx 
 .hwk-b i.g{background:rgba(12,70,49,.45)}
 .hwk-b i.d{background:#0C4631}
 /* 1 첫 화면 카드 */
-.jrc-f.jrc-k{padding-top:10px}
+.jrc-f.jrc-k{padding-top:8px}   /* 이 칸 높이 55 = 지금 글(«다음 수업 …까지» 두 줄)과 같음 → 답이 와서 글이 바뀌어도 카드 높이 그대로 */
 .jrc-f.jrc-k::before{content:none}
 .jrc-kh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;line-height:18px;font-weight:500;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .jrc-kh b{font-weight:600;color:#0C4631}
 .jrc-kh .so,.jrc-s b{font-weight:600;color:var(--ink)}
 .jrc .hwk-b{margin:6px 0 0}
-.jrc-k .jrc-p{margin-top:6px}
+.jrc .jrc-k .hwk-b{margin-top:4px}
+.jrc-k .jrc-p{margin-top:3px;line-height:18px}
 /* 3 과제 칸 */
 .hwk-d{display:flex;align-items:baseline;gap:12px}
 .hwk-d .hwk-h{flex:1 1 auto;min-width:0;margin:0}
 .hwk-n{flex:none;font-size:13px;line-height:18px;font-weight:600;color:#0C4631;font-variant-numeric:tabular-nums}
-.hwk-s>.hwk-b{margin:6px 0 8px}
+.hwk-s>.hwk-b{margin:6px 0 10px}
 .hwk-c{padding:2px 16px}
-.hwk-r{min-height:48px;padding:3px 0}
-.hwk-r .hwk-o,.hwk-r .hwk-p{margin-top:-1px;margin-bottom:-1px}
+.hwk-r{min-height:48px;padding:6px 0}   /* 한 줄 글 = 48(시각이 붙어도) · 두 줄부터 = 글 + 위아래 6 */
+.hwk-r .hwk-o,.hwk-r .hwk-p{margin-top:-4px;margin-bottom:-4px}
+.hwk-t small{line-height:15px}
 .hwk-f{margin-top:6px}
 /* 7 틈 · 누를 자리 · PC 맞춤 */
 .exam1.card.only,html.hv .exam1.card.only{border-color:var(--edge);box-shadow:none}
@@ -4662,7 +4664,7 @@ window.__lecStart = function () {
       hs = 'j';
     }
     if (hs === 'j') {   /* JN1 리포트 화면 */
-      if (S.view !== 'jr') { FD.ask = false; HK.sig = ''; hkAgain(); teardown(); }
+      if (S.view !== 'jr') { FD.ask = false; if (!HK.fly) HK.sig = ''; hkAgain(); teardown(); }   /* D1: 첫 화면이 부른 답이 오는 중이면 그것을 씀 */
       showJr();
       return;
     }
@@ -5097,6 +5099,18 @@ window.__lecStart = function () {
     for (i = 0; i < v.length; i += 1) h += '<i' + (v[i] ? ' class="' + (v[i] === 2 ? 'd' : 'g') + '"' : '') + '></i>';
     return h + '</span>';
   }
+  /* 첫 화면을 다 그린 뒤 과제 표시를 한 번 읽음(앱을 연 뒤 한 번 · 일지 화면에서 이미 읽었으면 안 부름) = 새 일지를 아직 안 연 폰도 수가 맞음
+     과제가 있고 기한이 안 지난 일지일 때만 · 지난 답이 «꺼짐»(보관 on false)이면 안 부름 · 60초 안에 받은 답이 있으면 그것을 씀 · 실패 = 지금 글 그대로 */
+  var HKQ = {};
+  function hkAsk() {
+    var k = S.key, x, o;
+    if (S.view !== 'list' || !k || HKQ['k' + k] || pvAny() || recMode() !== 'agree' || typeof L.hkMe !== 'function' || typeof L.hkLines !== 'function') return;
+    x = jrLatest();
+    if (!x || x.kind !== 'd' || !L.hkLines(x.body.prepLines).length || hkTops()['c' + x.cls] !== x.dk || hkDue(x).past) return;
+    o = L.lsGet(HK0, null);
+    if (o && typeof o === 'object' && o.z === 1 && o.h === keyH(k) && (Math.abs(Date.now() - o.t) < 60000 || (o.on === false && Date.now() - o.t < HOME0_DD * 86400000))) return;
+    hkLoad();
+  }
   /* 첫 화면을 보는 사이 값이 바뀜(늦은 답 · 저장 실패) = 카드의 글 칸만 갈음 · 카드 높이는 줄지 않게(아래가 안 밀림) */
   function hkCard() {
     var c = S.view === 'list' ? app.querySelector('.jrc') : null, t, n, o;
@@ -5241,7 +5255,7 @@ window.__lecStart = function () {
   var HK_LN = '과제가 바뀌었어요', HK_NG = '저장하지 못했어요. 다시 눌러 주세요', HK_CL = '다음 수업 일지가 올라와 닫혔어요';
   var HK_FT = '선생님께도 보여요', HK_FA = '모두 했어요 · 선생님께도 보여요';   /* D1 맨 아래 한 줄 */
   var HK_CK = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg>';
-  function hkReset() { HK.k = ''; HK.on = null; HK.live = false; HK.sig = ''; HK.sq += 1; HK.m = {}; HK.cl = {}; HK.l = []; }
+  function hkReset() { HK.k = ''; HK.on = null; HK.live = false; HK.sig = ''; HK.sq += 1; HK.fly = false; HK.m = {}; HK.cl = {}; HK.l = []; }
   function hkDrop() { hkReset(); L.lsDel(HK0); }
   function hkNew(s, e) { return { s: s, e: e, cs: s, ce: e, b: false, w: null, at: 0, n: 0 }; }
   function hkPre(k) {
@@ -5427,10 +5441,12 @@ window.__lecStart = function () {
     o = hkTops();
     sg = Object.keys(o).sort().map(function (c) { return c + '|' + o[c]; }).join('\n');
     if (!sg || sg === HK.sig) return;
-    HK.sig = sg; HK.sq += 1; q = HK.sq; n0 = HK.n;
+    HK.sig = sg; HK.sq += 1; q = HK.sq; n0 = HK.n; HK.fly = true; HKQ['k' + k] = 1;
     L.hkMe(k).then(function (r) {
       var m, i, x, ky, ks;
-      if (k !== S.key || q !== HK.sq || !r) return;
+      if (k !== S.key || q !== HK.sq) return;
+      HK.fly = false;
+      if (!r) return;
       if (r.ok === true && r.on) {
         HK.on = HK.dev = HK.live = true;
         m = {};
@@ -6572,6 +6588,7 @@ window.__lecStart = function () {
     if (S.nIds) alFlash();
     ytPre(arr);
     snapSave();
+    if (S.key && !HKQ['k' + S.key]) setTimeout(hkAsk, 300);   /* D1: 첫 화면을 그린 뒤 과제 표시 한 번 */
     if (snapOn) setTimeout(snapTapGo, 0); /* P5 ③ 지난 목록에서 누른 것 */
   }
   /* cdl-15(12-01 · 고객감동 결론안 · 영상 있는 반 · 기록 동의만): 빈 순간 글 · 표지 · 축하 · 단추 없음 */
