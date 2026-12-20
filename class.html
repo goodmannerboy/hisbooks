@@ -2144,13 +2144,14 @@ html.hv.stg .toc button.cur:focus-visible::before{outline:2px solid var(--focus)
 .hwk-p.go i{background:#F6E9C4;color:#664608}
 .hwk-r.d .hwk-p{visibility:hidden}   /* 완료 = 오른쪽 비움 · 자리는 남김(긴 글의 줄 나눔이 누를 때마다 바뀌지 않게) */
 .hwk-o:active b,.hwk-p:active i{transform:scale(.94)}
-.hwk button:disabled{cursor:default}
+.hwk button:disabled{cursor:default;animation:hwkDim .12s linear .25s both}   /* 쉬는 단추(답 기다림 · 닫힌 일지) = 흐리게 · 짧은 기다림에는 안 흐려짐 */
+@keyframes hwkDim{from{opacity:1}to{opacity:.6}}
 .hwk button:disabled b,.hwk button:disabled i{transform:none}
 .hwk button:focus-visible{outline:0}
 .hwk-o:focus-visible b,.hwk-p:focus-visible i{outline:2px solid var(--focus);outline-offset:2px}
 .hwk-f{margin:8px 0 0;font-size:12px;line-height:18px;color:var(--ink2)}
 @media (min-width:720px){.hwk{max-width:680px;margin-left:auto;margin-right:auto}}
-@media (prefers-reduced-motion:reduce){.hwk-o b,.hwk-o svg,.hwk-p i{transition:none}.hwk-o:active b,.hwk-p:active i{transform:none}}
+@media (prefers-reduced-motion:reduce){.hwk-o b,.hwk-o svg,.hwk-p i{transition:none}.hwk button:disabled{animation:hwkDim .01ms linear .25s both !important}.hwk-o:active b,.hwk-p:active i{transform:none}}
 .jr-rep{margin:16px 0 0}
 .jr-one + .jr-one{margin-top:16px}
 .jr-cn{margin:0 0 8px;font-size:13px;line-height:18px;font-weight:600;color:#0C4631}
@@ -4616,7 +4617,7 @@ window.__lecStart = function () {
       hs = 'j';
     }
     if (hs === 'j') {   /* JN1 리포트 화면 */
-      if (S.view !== 'jr') { FD.ask = false; HK.sig = ''; HK.cl = {}; teardown(); }
+      if (S.view !== 'jr') { FD.ask = false; HK.sig = ''; hkAgain(); teardown(); }
       showJr();
       return;
     }
@@ -5106,13 +5107,13 @@ window.__lecStart = function () {
   }
   /* ------------------------------------------------------------ HK1(12-20 · §8-HK1) 과제 칸 = 리포트 화면 · 일간 · 날 알약 바로 아래 · 보는 날이 그 반의 가장 최근 일간 일지일 때만
      과제 글 = 올라간 일지(body.prepLines · L.hkLines) · 학생 표시(시작 · 완료 시각) = 서버 lec_hk_me · 누름 = lec_hk_tap(시각은 서버가 찍음)
-     HK = {k 열쇠, on 켜짐(null 모름), dev 이 폰에서 켜진 것을 봤음, live 단추를 쓸 수 있음, sig 부른 때의 반|날, sq 부른 차례, n 바뀐 차례, m 표시, cl 닫힌 일지, l 그린 줄, dt 그린 때}
+     HK = {k 열쇠, on 켜짐(null 모름), dev 이 폰에서 켜진 것을 봤음, live 단추를 쓸 수 있음, sig 부른 때의 반|날, sq 부른 차례, n 바뀐 차례, m 표시, cl 닫힌 일지(닫힌 때), l 그린 줄, dt 그린 때}
      m[cls|dk|t] = {s, e 화면에 보이는 값 · cs, ce 서버가 받은 값 · b 보내는 중 · w 그 사이 마지막 누름 · at 누른 때 · n}
      그리는 때: 켜진 것을 알면 보관(lec-hk0)으로 바로 · 이 폰에서 켜진 적만 알면(자녀를 바꿈) 일지 글로 그리고 단추는 답 뒤 · 처음이라 모르면 답이 온 뒤 끼움
        (꺼진 서버에서 칸이 번쩍였다 사라지지 않게 = 꺼짐 · 함수 없음은 첫 그림부터 지금 화면 그대로)
      누를 때는 그 줄만 바꿈(리포트 · 스크롤 · 초점 그대로) · 보관 = lec-feed0 과 같은 조건(동의함 · 미리 보기 아님 · 14일) · 나가기 · 자녀 바꾸기 = feedDrop 이 지움 */
   var HK0 = 'lec-hk0', HK = { k: '', on: null, dev: false, live: false, sig: '', sq: 0, n: 0, m: {}, cl: {}, l: [], dt: 0, pv: false };
-  var HK_NG = '저장하지 못했어요. 다시 눌러 주세요', HK_CL = '다음 수업 일지가 올라와 닫혔어요';
+  var HK_LN = '과제가 바뀌었어요', HK_NG = '저장하지 못했어요. 다시 눌러 주세요', HK_CL = '다음 수업 일지가 올라와 닫혔어요';
   var HK_CK = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg>';
   function hkReset() { HK.k = ''; HK.on = null; HK.live = false; HK.sig = ''; HK.sq += 1; HK.m = {}; HK.cl = {}; HK.l = []; }
   function hkDrop() { hkReset(); L.lsDel(HK0); }
@@ -5159,13 +5160,14 @@ window.__lecStart = function () {
     var t = new Date(L.ts(v) + 32400000), z = function (n) { return (n < 10 ? '0' : '') + n; };
     return [(t.getUTCMonth() + 1) + '.' + t.getUTCDate(), z(t.getUTCHours()) + ':' + z(t.getUTCMinutes())];
   }
-  function hkTime(r) {   /* «12.20 20:10 시작» · «12.20 19:20 – 19:58» · 날이 다르면 둘 다 날짜 · 바로 완료 «12.19 21:05 완료» */
+  function hkTime(r) {   /* «12.20 20:10 시작» · «12.20 19:20 – 19:58» · 날이 다르면 둘 다 날짜 · 바로 완료 · 시작과 같은 분 «12.19 21:05 완료» */
     var v = hkV(r), a, b;
     if (!v) return '';
     if (v === 1) return hkAt(r.s).join(' ') + ' 시작';
     b = hkAt(r.e);
     if (!r.s) return b.join(' ') + ' 완료';
     a = hkAt(r.s);
+    if (a.join(' ') === b.join(' ')) return b.join(' ') + ' 완료';
     return a.join(' ') + ' – ' + (a[0] === b[0] ? b[1] : b.join(' '));
   }
   /* 칸 글(그릴 것이 없으면 '') · HK.l 도 새로 */
@@ -5175,10 +5177,10 @@ window.__lecStart = function () {
     if (typeof L.hkLines !== 'function' || !cur || cur.kind !== 'd') return '';
     hkPre(S.key);
     if (!(HK.on === true || (HK.on === null && HK.dev))) return '';
-    rs = jrRows('d', cur.dk); o = hkTops(); many = rs.rows.length + rs.miss.length > 1; dis = HK.live ? '' : ' disabled';
+    rs = jrRows('d', cur.dk); o = hkTops(); many = rs.rows.length + rs.miss.length > 1;
     for (i = 0; i < rs.rows.length; i += 1) {
       x = rs.rows[i];
-      if (o['c' + x.cls] !== x.dk || HK.cl[x.cls + '|' + x.dk]) continue;
+      if (o['c' + x.cls] !== x.dk || hkCl(x.cls, x.dk)) continue;
       a = L.hkLines(x.body.prepLines);
       if (!a.length) continue;
       nx = jrNext(x.body);
@@ -5188,11 +5190,12 @@ window.__lecStart = function () {
       h += '<section class="hwk-s" aria-label="' + esc('다음 수업 과제' + (many && x.cn ? ' · ' + x.cn : '')) + '"><h2 class="hwk-h">과제' + (t ? '<small>' + esc(t) + '</small>' : '') + '</h2><div class="hwk-c">';
       for (j = 0; j < a.length; j += 1) {
         ky = x.cls + '|' + x.dk + '|' + a[j];
+        dis = HK.live && !hkClK(hkLn({ ky: ky, up: x.up })) ? '' : ' disabled';
         if (hkV(HK.m[ky])) any = true;
         h += '<div class="hwk-r"><button type="button" class="hwk-o" data-act="hkc" data-hk="' + HK.l.length + '" role="checkbox"' + dis + '><b>' + HK_CK + '</b></button>' +
           '<div class="hwk-t"><span>' + esc(a[j]) + '</span><small hidden></small></div>' +
           '<button type="button" class="hwk-p" data-act="hkg" data-hk="' + HK.l.length + '"' + dis + '><i>시작</i></button></div>';
-        HK.l.push({ ky: ky, cls: x.cls, dk: x.dk, t: a[j] });
+        HK.l.push({ ky: ky, cls: x.cls, dk: x.dk, t: a[j], up: x.up });
       }
       h += '</div></section>';
     }
@@ -5210,7 +5213,7 @@ window.__lecStart = function () {
     row.className = 'hwk-r' + (v === 2 ? ' d' : '');
     b.className = 'hwk-o' + (v === 2 ? ' ok' : '');
     b.setAttribute('aria-checked', v === 2 ? 'true' : 'false');
-    b.setAttribute('aria-label', x.t + (v === 2 ? ' · 완료' : v === 1 ? ' · 진행 중' : ''));
+    b.setAttribute('aria-label', x.t);   /* 상태는 aria-checked 가 읽어 줌(«완료, 선택됨» 겹침 없게) */
     p.className = 'hwk-p' + (v === 1 ? ' go' : '');
     p.setAttribute('aria-label', x.t + (v === 1 ? ' · 진행 중 · 누르면 처음으로' : ' · 시작'));
     if (v !== 2 && p.firstChild.textContent !== (v === 1 ? '진행 중' : '시작')) p.firstChild.textContent = v === 1 ? '진행 중' : '시작';
@@ -5227,7 +5230,7 @@ window.__lecStart = function () {
   function hkKeys() { return HK.l.map(function (x) { return x.ky; }).join('\n'); }
   /* 답이 온 뒤: 칸이 그대로면 줄만 · 생기거나 없어지면 리포트 앞에서 끼우고 뺌(아래를 보던 중이면 보던 자리 그대로) */
   function hkSync() {
-    var rep, old, ks0, h, i, y0, y1, n, hf, de = document.documentElement;
+    var a, rep, old, ks0, h, i, y0, y1, n, hf, de = document.documentElement;
     if (S.view !== 'jr') return;
     rep = app.querySelector('.jr-rep'); old = app.querySelector('.hwk');
     if (!rep) return;
@@ -5236,7 +5239,7 @@ window.__lecStart = function () {
     if (!old && !h) return;
     if (old && h && ks0 === hkKeys()) {
       n = old.querySelectorAll('button');
-      for (i = 0; i < n.length; i += 1) { if (n[i].disabled !== !HK.live) n[i].disabled = !HK.live; }
+      for (i = 0; i < n.length; i += 1) { a = !HK.live || hkClK(hkLn(HK.l[+attr(n[i], 'data-hk')])); if (n[i].disabled !== a) n[i].disabled = a; }
       hkShow('');
       return;
     }
@@ -5295,7 +5298,7 @@ window.__lecStart = function () {
   /* 누름: 화면이 먼저 · 동그라미 = 완료(다시 누르면 시작 시각이 있으면 진행 중 · 없으면 처음) · 오른쪽 = 시작 ↔ 처음 */
   function hkTap(el, act) {
     var x = HK.l[+attr(el, 'data-hk')], n = jzNow(), r, v, to, t;
-    if (!x || !HK.live || HK.cl[x.cls + '|' + x.dk]) return;
+    if (!x || !HK.live || hkCl(x.cls, x.dk) || hkClK(hkLn(x))) return;
     r = HK.m[x.ky] || (HK.m[x.ky] = hkNew(null, null));
     if (r.at && n - r.at < 600) return;   /* 두 번 톡톡 = 한 번 */
     r.at = n; v = hkV(r); t = nowIso();
@@ -5322,16 +5325,27 @@ window.__lecStart = function () {
       if (er === 'off' || er === 'gone') { hkOff(); hkSync(); return; }
       hkShow(x.ky);
       if (ok) return;
-      alToast(er === 'old' ? HK_CL : HK_NG);
+      alToast(er === 'old' ? HK_CL : er === 'line' ? HK_LN : HK_NG);
       if (er === 'old') hkShut(x.cls, x.dk);
+      if (er === 'line') hkShut(x.cls, x.dk, x);   /* 그 줄만 */
       if (er === 'old' || er === 'line') { HK.sig = ''; feedStart(k, true); }   /* 새 일지 · 고친 일지를 받음(바뀌었으면 화면이 스스로 다시 그려짐) */
+      if (er === 'line' && FD.pk['d|' + x.cls + '|' + x.dk] && S.view === 'jr' && S.jr && S.jr.kind === 'd' && S.jr.dk === x.dk) jrFetch('d', x.dk, [{ kind: 'd', cls: x.cls, dk: x.dk }]);   /* 한 장씩 받아 둔 일지(메모리)는 목록 답으로 안 바뀜 → 그 장도 새로 */
     });
   }
-  function hkShut(cls, dk) {   /* 닫힌 일지 = 단추만 잠금(눈앞에서 밀리지 않게) · 다음에 그릴 때 빠짐 */
+  /* 'old' 를 받은 일지 = 10분 동안 닫아 둠(화면을 다시 열어도 · 목록을 못 받았어도 같은 «닫혔어요»가 되풀이되지 않게) · 그 뒤엔 다시 물음(새 일지를 내렸을 수도 있음) */
+  function hkCl(cls, dk) { return hkClK(cls + '|' + dk); }
+  function hkLn(x) { return x.ky + '|' + x.up; }   /* 'line' 을 받은 줄 = 그 일지(고친 때 up)의 그 줄만 닫음 · 일지가 다시 고쳐지면 풀림 */
+  function hkClK(c) { var t = HK.cl[c]; return !!t && Math.abs(Date.now() - t) < 600000; }
+  function hkAgain() {   /* 일지 화면에 들어올 때: 닫힌 일지가 아직 맨 앞 · 닫힌 줄이 아직 있음 = 새 목록을 못 받은 것 → 한 번 더 받음 */
+    var o = hkTops(), ks = Object.keys(o), i;
+    for (i = 0; i < ks.length; i += 1) { if (hkCl(ks[i].slice(1), o[ks[i]])) { feedStart(S.key, true); return; } }
+    for (i = 0; i < HK.l.length; i += 1) { if (hkClK(hkLn(HK.l[i]))) { feedStart(S.key, true); return; } }
+  }
+  function hkShut(cls, dk, x) {   /* 닫힌 일지 = 단추만 잠금(눈앞에서 밀리지 않게) · 다음에 그릴 때 빠짐 */
     var i, a, j;
-    HK.cl[cls + '|' + dk] = 1;
+    HK.cl[x ? hkLn(x) : cls + '|' + dk] = Date.now();
     for (i = 0; S.view === 'jr' && i < HK.l.length; i += 1) {
-      if (HK.l[i].cls !== cls || HK.l[i].dk !== dk) continue;
+      if (HK.l[i].cls !== cls || HK.l[i].dk !== dk || (x && HK.l[i].ky !== x.ky)) continue;
       a = app.querySelectorAll('.hwk [data-hk="' + i + '"]');
       for (j = 0; j < a.length; j += 1) a[j].disabled = true;
     }
