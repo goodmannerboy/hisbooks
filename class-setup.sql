@@ -25373,7 +25373,7 @@ $$;
 --   가) 표 셋: lec_hk_cfg(끄개 둘 on_all · eve + 먼저 켜 볼 학생 이름 names) · lec_hk(학생 · 반 · 일지 날 · 과제 글마다 한 줄) ·
 --       lec_hk_rate(학생마다 한 줄 · 1분에 60번 넘는 누름 막기) — 셋 다 함수로만
 --   나) 과제 줄 규칙(학생 앱 · 선생님 앱과 글자까지 같음 · 시험 벡터 vectors.json): lec__hk_norm · lec__hk_lines ·
---       앞뒤 공백 뗌 → 맨 앞 «숫자.» 번호와 뒤 공백을 한 번 뗌 → 이어진 공백 하나로 → 400자 · 빈 글 · 첫 글자 - = * # ※ — 인 줄은 단추 없음 ·
+--       앞뒤 공백 뗌 → 맨 앞 «숫자.» 번호와 뒤 공백을 한 번 뗌(점 바로 뒤가 숫자면 번호 아님 = «1.5배속» 그대로) → 이어진 공백 하나로 → 400자 · 빈 글 · 첫 글자 - = * # ※ — 인 줄은 단추 없음 ·
 --       같은 글은 첫 것만 · 12줄까지 · 공백 = 자바스크립트와 같은 25가지(빈칸 · 탭 · 줄바꿈 · NBSP · 전각 빈칸 …)
 --   다) 학생: lec_hk_me(p_key) · lec_hk_tap(p_key, p_cls, p_dk, p_t, p_v) · 선생님: lec_hk_cls(p_cls, p_dk) ·
 --       누를 수 있는 것 = 그 반의 가장 최근 일간 일지(내림 아님)의 줄뿐 → 다음 일지가 올라오면 저절로 닫힘(수업 시작 시각으로는 안 잠금)
@@ -25423,7 +25423,7 @@ language sql immutable set search_path = public as $$
   select left(regexp_replace(regexp_replace(btrim(translate(coalesce(p_t, ''),
            chr(9) || chr(10) || chr(11) || chr(12) || chr(13) || chr(160) || chr(5760) || chr(8192) || chr(8193) || chr(8194) || chr(8195)
            || chr(8196) || chr(8197) || chr(8198) || chr(8199) || chr(8200) || chr(8201) || chr(8202) || chr(8232) || chr(8233) || chr(8239)
-           || chr(8287) || chr(12288) || chr(65279), repeat(' ', 24)), ' '), '^[0-9]+[.] *', ''), ' +', ' ', 'g'), 400)
+           || chr(8287) || chr(12288) || chr(65279), repeat(' ', 24)), ' '), '^[0-9]+[.](?![0-9]) *', ''), ' +', ' ', 'g'), 400)
 $$;
 
 -- 일지 body.prepLines(원소 = {t: 글} 또는 글) → 단추가 서는 줄(차례대로 · 없으면 빈 목록)
@@ -25957,8 +25957,8 @@ begin
     -- 2) 줄 규칙(자세한 벡터는 vectors.json)
     if public.lec__hk_lines(v_body -> 'prepLines') is distinct from array['문법 4단원', '단어 13일차']
        or public.lec__hk_lines(jsonb_build_array('1.문법', jsonb_build_object('t', chr(12288) || '2.' || chr(160) || '가' || chr(9) || chr(10) || '나 '), '1. 2. 다', '1) 라', '1.', ' ', 5, null,
-                                                 '= 안내', '* 안내', '# 안내', '※ 안내', '—', '3. - 안내', '· 마', '1.5배속'))
-            is distinct from array['문법', '가 나', '2. 다', '1) 라', '· 마', '5배속']
+                                                 '= 안내', '* 안내', '# 안내', '※ 안내', '—', '3. - 안내', '· 마', '1.5배속', '2.10쪽'))
+            is distinct from array['문법', '가 나', '2. 다', '1) 라', '· 마', '1.5배속', '2.10쪽']
        or public.lec__hk_lines('[]'::jsonb) is distinct from '{}'::text[] or public.lec__hk_lines(null) is distinct from '{}'::text[]
        or public.lec__hk_lines('{"t":"가"}'::jsonb) is distinct from '{}'::text[]
        or cardinality(public.lec__hk_lines((select jsonb_agg('과제 ' || chr(64 + g)) from generate_series(1, 15) g))) <> 12
