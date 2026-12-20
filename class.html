@@ -2561,6 +2561,114 @@ html.dk:not(.stg) .vo-bar,html.dk .g3u .vo-bar{background:rgba(14,19,17,.96);bor
 html.dk:not(.stg) .vo-er,html.dk:not(.stg) .vo-be,html.dk:not(.stg) .vo-fx,html.dk:not(.stg) .vo-fx button,
 html.dk .g3u .vo-er,html.dk .g3u .vo-be,html.dk .g3u .vo-fx,html.dk .g3u .vo-fx button{color:#F5CBD3}
 /* ── VC1 끝 ── */
+/* ── E1(2026-12-21 · 결론안 «한 집» 2 · 4 · 5 · 6번) ── 새 색 0(있는 토큰만) · 소리 · 축하 없음 · 움직임 줄이기 = 움직임 0(맨 위 전역 줄이 전환 · 애니메이션을 끔 · 아래 끝줄이 누름 줄어듦을 끔)
+   6 단추 · 고른 표시 · 제목 · 모서리 한 벌 */
+:root{--e1-sh:0 1px 3px rgba(70,52,12,.10);--e1-pr:rgba(234,225,200,.6)}   /* 가는 그림자 하나 · 크림 바탕 위 누름색(--press 는 크림과 거의 같은 색이라 안 보임 → 있는 --fill #EAE1C8 을 60% 로) */
+html.dk:not(.stg),html.dk .g3u,html.stg{--e1-pr:var(--press)}
+html.stg:not(.dk) .g3u{--e1-pr:rgba(234,225,200,.6)}
+/* 주 단추 셋: 흐름 48/12 · 문과 바닥 56/12 · 줄 안 알약 44/999 · 글 17/600(줄 높이 22 = 테 있는 단추도 48 그대로) */
+.btn-fill,.btn-line{font-size:17px;line-height:22px;font-weight:600}
+html.stg .btn-fill{border-radius:12px}
+.cons.ob .btn-fill,.alst .btn-fill,.alft .btn-fill,.pwc .btn-fill,.pwc .btn-line{min-height:56px;border-radius:12px}
+.btn-gray{height:56px;border-radius:12px}
+.login.cv .btn-fill,.login .lgback{min-height:56px}
+html.hv:not(.dk):not(.stg) .login.cv .btn-fill{background-image:none;box-shadow:none}   /* 자녀 더하기 «들어가기» = 로그인과 같은 납작한 딥그린 */
+.alb .btn-fill{min-height:44px;border-radius:999px;font-size:17px}
+.tc .btn-fill{border-radius:999px}
+html.hv .rgo{height:48px;border-radius:12px;font-size:17px;line-height:22px}
+.vo-go1,.vo-nw{height:48px;font-size:17px;line-height:22px;font-weight:600}
+.vo-go1,.vo-go{color:#FAF6EC}
+html.hv.stg .g3nx:not(.g3nc){border-radius:12px;font-size:17px;font-weight:600}
+html.hv.stg .g3ctl.wk .g3c2 .g3cg{border-radius:999px}
+.schip,.btn-sm,.srl{font-weight:600}
+.srate .schip{font-size:14px}
+/* 고른 표시 한 꼴: 밝게 = 딥그린 채움 + 크림 글 600 · 먹빛 = 샴페인 테(안쪽 2px 로 보임) · 무대는 그대로 */
+.msh .mscm .seg button[aria-pressed="true"]{background:#0C4631;box-shadow:none;color:#FAF6EC}
+html.dk:not(.stg) .msh .mscm .seg button[aria-pressed="true"],html.dk .g3u .msh .mscm .seg button[aria-pressed="true"]{background:transparent;box-shadow:inset 0 0 0 2px #E7D3A0;color:#F2ECDF}
+.srate .schip.on{color:#FAF6EC}
+html.dk:not(.stg) .srate .schip.on,html.dk .g3u .srate .schip.on{border-color:#E7D3A0;background:transparent;box-shadow:inset 0 0 0 1px #E7D3A0;color:#F2ECDF}
+.vo-who,.vo-cats,.vo-wc{gap:8px}
+.vo-chip{height:44px;margin:0}
+.vo-chip:after{top:0;bottom:0}
+.vo-chip[aria-pressed="true"]{color:#FAF6EC}
+/* 제목: 공부 화면 머리 가운데 17/600 잉크(.sht) = 히즈톡 제목과 같은 꼴 · 첫 장 제목 = 성장일지 · 소식 제목과 같은 22/700 딥그린 */
+.shd.t{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.shd.t .backb{justify-self:start}
+.shd.t .sc{justify-self:end}
+.sht,.vo-h{margin:0;font-size:17px;line-height:22px;font-weight:600;color:var(--ink);text-align:center;white-space:nowrap}
+.sh1{font-size:22px;line-height:30px;color:var(--acc)}
+/* 모서리: 누르는 것 12 · 카드 16 · 10 → 12 */
+button.s1t,html.hv .rsr,.vo-ta,.sx,.pcq-qr,.fnt img{border-radius:12px}
+.sth{border-radius:12px}
+.art,html.hv .cdlnb,.ntr.vo-rp,.vo-mu,.vo-c{border-radius:16px}
+.jr-fit.on{border-radius:16px}
+.vo-m .vo-b{border-radius:16px 16px 4px 16px}
+.vo-a .vo-b{border-radius:16px 16px 16px 4px}
+/* 히즈톡의 혼자 다른 색 → 있는 토큰(먹빛 값은 위 VC1 줄이 그대로 이김) */
+.ntr.vo-rp,.vo-c,.vo-mu,.vo-a .vo-b{border-color:var(--edge)}
+.vo-tel,.vo-bar{border-color:var(--line)}
+.ntr.vo-rp .ntr-m,.vo-chip:not([aria-pressed="true"]),.vo-ta,.vo-in,.vo-mu,.vo-tl,.vo-c,.vo-a .vo-b{color:var(--ink)}
+.vo-lb,.vo-wl,.vo-n,.vo-tel,.vo-lhn,.vo-st,.vo-d,.vo-l,.vo-meta,.vo-sg,.vo-fr,.vo-sys,.vo-dl,.vo-bn{color:var(--ink2)}
+.vo-st.ans{color:#0C4631}
+.vo-st.fail{color:var(--err)}
+.vo-ta::placeholder,.vo-in::placeholder{color:var(--ink3)}
+/* 가는 그림자 하나(실크 유리 · 떠 있는 판 · 단추 값은 그대로) */
+.lth.vo-hd .vo-hb,.lth.vo-hd .nwb,.hwk-c,.art-paper{box-shadow:var(--e1-sh)}
+/* 4 손끝 반응: 카드 · 채운 단추 = .97(90ms · 뗄 때 220ms) / 줄 · 글 단추 · 무대 단추 = 바탕색(눌릴 때 바로 · 뗄 때 220ms) */
+.lth.vo-hd .vo-hb,.lth.vo-hd .nwb,.lth.vo-hd .av,.jrc,.exam1.card,.btn-gray,.vo-go1,.vo-go,.vo-chip,.schip,.jr-seg button,.jr-days button,.msh .mscm .seg button,.msh .xbtn span,.jzx,html.hv.stg .g3nx,.stopw .go,.qrow .go,html.stg .scn,html.stg .q .scb{transition:transform 220ms cubic-bezier(.3,1.25,.5,1)}
+.lth.vo-hd .vo-hb:active,.lth.vo-hd .nwb:active,.lth.vo-hd .av:active,.jrc:active,a.exam1.card:active,.btn-gray:active,.vo-go1:active,.vo-go:active,.vo-chip:active,.schip:active,.jr-seg button:active,.jr-days button:active,.msh .mscm .seg button:active,.msh .xbtn:active span,.jzx:active,html.hv.stg .g3nx:active,.stopw .go:active,.qrow .go:active,html.stg .scn:active,html.stg .q .scb:active{transform:scale(.97);transition:transform 90ms var(--e-out)}
+.vo-go1[disabled]:active,.vo-go[disabled]:active,.schip[disabled]:active,.btn-fill[disabled]:active{transform:none}
+.tc.hasln:active .art{transform:none}   /* 카드 안 아랫줄을 누를 때 큰 그림이 같이 줄지 않게 = 누른 것만 */
+.tc.hasln .absgo:active .art{transform:scale(.97)}
+.backb,.ntr,.absln,.exw a.exam1,.jr-v,.nwh,.nwm,.vo-tr,.vo-lk,.vo-tl,.vo-nw,.vo-dl,.vo-bn button,.btn-line,.btn-sm,.pwab,.stxt,.nx .nx2,.vsay,.vauto,.msh .cell,html.hv .msh .mkg,html.hv .msh .mkbk,html.hv .msh .mkdl,.lo,.cbar .nwb,.cbar .av,.alhc{transition:background-color 220ms ease-out,box-shadow 220ms ease-out}
+.backb:active,.ntr:active,.absln:active,.exw a.exam1:active,.jr-v:active,.nwh:active,.nwm:active,.vo-tr:active,.vo-lk:active,.vo-tl:active,.vo-nw:active,.vo-dl:active,.vo-bn button:active,.btn-line:active,.btn-sm:active,.pwab:active,.stxt:active,.nx .nx2:active,.vsay:active,.vauto:active,.msh .cell:active,html.hv .msh .mkg:active,html.hv .msh .mkbk:active,html.hv .msh .mkdl:active,.lo:active,.cbar .nwb:active,.cbar .av:active,.alhc:active{transition:none}
+/* 크림 바탕 위 글 단추 */
+.backb:active,.vo-tr:active,.vo-lk:active,.vo-tl:active,.vo-dl:active,.vo-bn button:active,.lo:active,.cbar .nwb:active{border-radius:8px;background:var(--e1-pr);box-shadow:0 0 0 4px var(--e1-pr)}
+.nwm:active,.vo-nw:active,.btn-line:active,.btn-sm:active,.pwab:active,.stxt:active,.nx .nx2:active,.alhc:active,.cbar .av:active{background:var(--e1-pr);border-radius:12px}
+.cbar .av:active{border-radius:50%}
+/* 크림 바탕 위 줄(양옆 8px 더) · 흰 카드 안 줄 */
+.ntr:active,.jr-v:active{background:var(--e1-pr);box-shadow:-8px 0 0 var(--e1-pr),8px 0 0 var(--e1-pr)}
+.tc .absln:active,.nans:active{background:var(--e1-pr);box-shadow:-8px 0 0 var(--e1-pr),8px 0 0 var(--e1-pr)}
+.exw .absln:active{background:var(--press);box-shadow:-8px 0 0 var(--press),8px 0 0 var(--press)}
+.ntr.solo:active,.ntr.vo-rp:active{background:var(--press);box-shadow:none}
+.exw a.exam1:active{border-radius:15px 15px 0 0;background:var(--press)}
+.sgrp button.absln:active,.sgrp a.absln:active,html.hv .sgrp button.absln:active,html.hv .sgrp a.absln:active{background:var(--press)}
+.nwh:active{border-radius:4px;background:var(--press);box-shadow:0 0 0 8px var(--press)}
+.msh .cell:active,html.hv .msh .mkg:active,.vsay:active,.vauto:active{background:var(--press)}
+.vauto:active{border-radius:12px}
+html.hv .msh .mkbk:active,html.hv .msh .mkdl:active{border-radius:22px;background:var(--e1-pr)}
+/* 먹빛: 카드 바탕이 굳어 있어 안 바뀌던 누름(세트 타일 · 강의 줄 · 그 밖 카드 안 줄) = 카드색 위에 옅은 켜 한 겹 */
+html.dk:not(.stg) button.s1t:active,html.dk .g3u button.s1t:active,
+html.dk:not(.stg) .wrap.hl a.row.hvr:active,html.dk .g3u .wrap.hl a.row.hvr:active,
+html.dk:not(.stg) .sgrp button.absln:active,html.dk:not(.stg) .sgrp a.absln:active,
+html.dk:not(.stg) .ntr.solo:active,html.dk:not(.stg) .ntr.vo-rp:active{background:linear-gradient(rgba(242,236,223,.08),rgba(242,236,223,.08)),#161C19}
+/* 무대 단추(머리 · 담기 · 10초 · 배속 · 계속/나중에 · 탭 · 목차 · 접기 · 되돌리기 · 필기 · 질문 칸) = 바탕 --press */
+html.hv.stg .g3mk,html.hv.stg .g3c1 .b10,html.hv.stg .g3c1 .spd button span,html.hv.stg .g3c2 button,html.hv.stg .g3nl,html.hv.stg .toc button,html.hv.stg .fold,html.hv.stg .ptop .pdfb{transition:background-color 220ms ease-out,box-shadow 220ms ease-out}
+html.hv.stg .g3mk:active,html.hv.stg .g3nl:active,html.hv.stg .ptop .pdfb:active{border-radius:12px;background:var(--press);transition:none}
+html.hv.stg .g3c1 .b10:active,html.hv.stg .g3c2 button:active,html.hv.stg .g3st .resume button:active{border-radius:8px;background:var(--press);box-shadow:-8px 0 0 var(--press);transition:none}
+html.hv.stg .g3ctl.wk .g3c2 .g3cg:active{border-radius:999px;background:var(--g3-nink);box-shadow:none;transform:scale(.97)}
+html.hv.stg .g3c1 .spd button:active span{background:var(--press);transition:none}
+html.hv.stg .g3st .g3re:active{box-shadow:none;background:none}
+html.hv.stg .g3re:active span{background:var(--press)}
+html.hv.stg .tabs button:active{border-radius:8px 8px 0 0;background:var(--press)}
+html.hv.stg .toc button:active,html.hv.stg .fold:active{border-radius:8px;background:var(--press);box-shadow:0 0 0 0 var(--press),-8px 0 0 var(--press),8px 0 0 var(--press);transition:none}
+html.hv.stg .band:active{border-radius:8px;background:var(--press)}   /* 띠 전체 = 누를 줄 하나(cdl-17) */
+html.stg .kc:not(.on):active{background:var(--press)}
+/* 5 방과 방: 오래 걸릴 때만(0.4초 뒤) 종이 자리에 카드색 한 칸 · 실패 글 아래 글 단추 */
+.e1ph,.sload{border-radius:16px;background:var(--card);animation:e1ph 120ms linear 400ms both}
+.e1ph{min-height:min(56vh,420px);margin:16px 0 0}
+.e1ph.w{max-width:680px;margin-left:auto;margin-right:auto}
+@keyframes e1ph{from{opacity:0}}
+.e1re{display:flex;margin:4px auto 0}
+@media (prefers-reduced-motion:reduce){
+  .e1ph,.sload{animation:e1ph .01ms linear 400ms both !important}
+  .lth.vo-hd .vo-hb:active,.lth.vo-hd .nwb:active,.lth.vo-hd .av:active,.jrc:active,a.exam1.card:active,.btn-gray:active,.vo-go1:active,.vo-go:active,.vo-chip:active,.schip:active,.jr-seg button:active,.jr-days button:active,.msh .mscm .seg button:active,.msh .xbtn:active span,.jzx:active,html.hv.stg .g3nx:active,.stopw .go:active,.qrow .go:active,html.stg .scn:active,html.stg .q .scb:active,.tc.hasln .absgo:active .art,html.hv.stg .g3ctl.wk .g3c2 .g3cg:active{transform:none}
+}
+/* 2 리포트 크게 보기 = 한 단씩 온전히: 옆으로 밀면 왼쪽 단 · 오른쪽 단 두 자리에서만 섬(멈추는 자리 = jzOpen 이 두 단 자리에 맞춰 까는 빈 칸 .jzn · 위아래 어디를 보고 있어도 있음) · 세로는 그대로 */
+.pwa.pwjz .pwc.jzs{scroll-snap-type:x mandatory}
+.jzi{position:relative}
+.jzn{position:absolute;top:0;bottom:0;pointer-events:none;scroll-snap-align:none center}
+/* ── E1 끝 ── */
 </style>
 </head>
 <body>
@@ -3632,13 +3740,14 @@ window.__lecStart = function () {
     var name = L.btrim(String(nEl.value || '').replace(/^\s+|\s+$/g, ''));
     var pin = String(pEl.value || '').replace(/[^0-9]/g, '');
     if (!name || pin.length !== 4) { setHTML('lgErr', esc(M.input)); return; }
-    b.disabled = true;
+    b.disabled = true; b.textContent = '들어가는 중';   /* E1-5: 들어가면 화면이 바뀔 때까지 이 글 · 못 들어가면 제 글로 */
     setHTML('lgErr', '');
     L.login(name, pin, DEV).then(function (r) {
       b.disabled = false;
+      if (!r || !r.ok) b.textContent = '들어가기';
       if (r && r.ok) {
         var kt = kidsTake(r.key, r.name || name);   /* SIB1: 이 폰이 기억하는 자녀에 넣음 · 다른 자녀가 있으면 그 자리에서 이 자녀로 바꿈(지금 자녀는 그대로 남음) */
-        if (kt === 'full') { L.logout(r.key).then(null, function () { /* 없음 */ }); setHTML('lgErr', esc('이 폰에는 네 명까지 기억해요. 한 명을 뺀 뒤 더해 주세요.')); return; }
+        if (kt === 'full') { b.textContent = '들어가기'; L.logout(r.key).then(null, function () { /* 없음 */ }); setHTML('lgErr', esc('이 폰에는 네 명까지 기억해요. 한 명을 뺀 뒤 더해 주세요.')); return; }
         if (kt === 'other' && kidGo(r.key, true)) return;
         S.key = r.key; S.name = r.name || name; S.att = null; S.paper = null; S.pdf = null; S.rng = null; S.set = null;
         spkFresh();
@@ -3654,7 +3763,7 @@ window.__lecStart = function () {
       else if (e === 'locked') m = L.lockMsg(r);
       setHTML('lgErr', esc(m));
     }, function () {
-      b.disabled = false;
+      b.disabled = false; b.textContent = '들어가기';
       setHTML('lgErr', esc(netTx()));   /* F6(11-21 · 합친 뒤): 끊김 / 서버 · 기다림 끝 */
     });
   }
@@ -4559,6 +4668,30 @@ window.__lecStart = function () {
     cbarNow();
   }
 
+  /* ------------------------------------------------------------ E1-5(12-21) 방과 방이 이어짐
+     목록(히즈톡은 소식에서도)에서 성장일지 · 소식 · 히즈톡 · 세트 첫 장에 들어갈 때만: 새 화면이 240ms 에 나타나며 8px 올라옴(시험 범위 화면과 같은 꼴 · E_OUT) · 나올 때 · 기기 «뒤로»로 돌아올 때는 없음
+     옛 화면과 겹치지 않음(바탕은 화면에 붙은 채 그대로) · 머리(.top · .shd · 제목)와 내용은 저마다 처음 그려진 때부터 잼 → 그사이 다시 그려도(답이 옴) 이어짐 · 화면에 붙은 칸(.vo-bar)과 기다림 칸은 안 움직임
+     일지 종류 · 날을 바꿈 = 리포트만 120ms */
+  var E1 = { v: '', h: 0, c: 0, rep: false };
+  function e1Go(v, pv) { E1.rep = false; E1.c = 0; if (pv === 'list' || (v === 'say' && pv === 'news')) { E1.v = v; E1.h = jzNow(); } else E1.v = ''; }
+  function e1Run() {
+    var w, a, i, x, n = jzNow(), hd, t, m;
+    if (!E1.v) return;
+    if (E1.v !== S.view || (E1.c && n - E1.c >= 240)) { E1.v = ''; return; }
+    w = app.querySelector('.sw') || app.querySelector('.wrap');
+    a = w ? w.children : [];
+    for (i = 0; i < a.length; i += 1) {
+      x = a[i];
+      if (/(^| )(sload|e1ph)( |$)/.test(x.className)) continue;
+      hd = /(^| )(top|shd|jr-ttl)( |$)/.test(x.className);
+      if (!hd && !E1.c) E1.c = n;
+      t = n - (hd ? E1.h : E1.c);
+      if (t >= 240) continue;
+      m = anim(x, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: E_OUT });
+      if (m && t > 0) { try { m.currentTime = t; } catch (e) { /* 없음 */ } }
+    }
+  }
+
   /* ------------------------------------------------------------ 길 찾기 */
   function route() {
     var hs = String(location.hash || '').replace(/^#/, '');
@@ -5250,6 +5383,7 @@ window.__lecStart = function () {
     hkFocBack(hf);
     y1 = rep.getBoundingClientRect().top;
     if (y0 < 0) window.scrollBy(0, y1 - y0);
+    else if (h && !old && E1.v === 'jr' && E1.c && jzNow() - E1.c < 240) e1Run();   /* E1-5: 들어오는 240ms 안에 답이 옴 = 종이를 따로 밀지 않고 같이 나타남(글이 겹치지 않게) */
     else if (h && !old && jzNow() - HK.dt > 100) {   /* 이미 보이는 화면에 끼움 = 리포트가 부드럽게 내려감 · 그리자마자면 그냥 */
       anim(rep, [{ transform: 'translateY(' + (y0 - y1) + 'px)' }, { transform: 'none' }], { duration: 240, easing: E_OUT });
       anim(n, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
@@ -5350,10 +5484,19 @@ window.__lecStart = function () {
       for (j = 0; j < a.length; j += 1) a[j].disabled = true;
     }
   }
+  var E1_PH = '<div class="e1ph w" aria-hidden="true"></div>',
+    JR_NG = '<p class="jr-msg">리포트를 불러오지 못했어요.</p><button class="stxt e1re" type="button" data-act="jrre">다시 해 보기</button>';   /* E1-5: 나갔다 들어오지 않고 그 자리에서 */
+  function jrRe() {   /* «다시 해 보기» = 못 받은 표시를 지우고 다시 그림(없는 종이는 showJr 가 다시 받음) */
+    var c = S.jr;
+    if (S.view !== 'jr') return;
+    if (c) delete FD.bad[c.kind + '|' + c.dk];
+    E1.rep = JRS.s === 2;
+    showJr();
+  }
   function showJr() {
     var ks, cur, h, i, ds, lb, rs, many, ls, el, gx, xs, tok, nz = 0, lx, sn, hf = hkFoc();
     hvSync();
-    if (S.view !== 'jr') kpGo(0);
+    if (S.view !== 'jr') { kpGo(0); e1Go('jr', S.view); }   /* E1-5 */
     S.view = 'jr';
     h = '<div class="wrap"><div class="top"><button class="backb" type="button" data-act="list"><span class="ar" aria-hidden="true">‹</span>목록</button><span class="sp"></span></div>' +
       '<h1 class="jr-ttl">성장일지</h1>';
@@ -5361,15 +5504,17 @@ window.__lecStart = function () {
     if (!ks.length) {
       if (!FD.ask) { FD.ask = true; feedStart(S.key, true); }   /* 알림을 눌렀는데 아직 못 받음 = 한 번 바로 부름(답이 오면 다시 그림) */
       app.innerHTML = h + '<p class="jr-msg">아직 도착한 일지가 없어요.</p></div>';
+      e1Run();
       return;
     }
     hkLoad();   /* HK1: 과제 표시 = 화면을 열 때 한 번(class-jr.js 를 읽는 동안 나란히) */
     if (JRS.s !== 2) {   /* 읽는 동안 = 머리와 빈 바탕 */
-      app.innerHTML = h + '</div>';
+      app.innerHTML = h + E1_PH + '</div>';   /* E1-5: 0.4초 넘게 걸릴 때만 보이는 종이 자리 */
+      e1Run();
       jrGet(function (ok) {
         if (S.view !== 'jr') return;
         if (ok) showJr();
-        else app.innerHTML = h + '<p class="jr-msg">리포트를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p></div>';
+        else app.innerHTML = h + JR_NG + '</div>';
       });
       return;
     }
@@ -5401,7 +5546,8 @@ window.__lecStart = function () {
       h += '<div class="jr-one">' + (many ? '<p class="jr-cn">' + esc(rs.rows[i].cn || '') + '</p>' : '') + '<div class="jr-fit">' + xs + '</div></div>';   /* JN4 감싼 상자 = 폭 맞춤 */
       nz += 1;
     }
-    if (!rs.rows.length && (FD.bad[tok] || !rs.miss.length)) h += '<p class="jr-msg">리포트를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>';
+    if (!rs.rows.length && (FD.bad[tok] || !rs.miss.length)) h += JR_NG;
+    else if (!nz) h += E1_PH;   /* E1-5 한 장 받는 중 */
     if (nz) h += '<p class="jr-zh" hidden>리포트를 누르면 크게 보여요</p>';   /* JN4: 줄였을 때만 보임(jrFit) */
     h += '</div>';
     if (cur.kind === 'd') {
@@ -5415,6 +5561,8 @@ window.__lecStart = function () {
     app.innerHTML = h + '</div>';
     HK.dt = jzNow(); hkFocBack(hf);   /* HK1: 다시 그려도 과제 칸의 초점은 그대로 */
     if (sn) jrSeenMark(lx);   /* JN5: «새 일지» 기억(기기 보관 · 돌아가면 첫 화면 카드가 읽은 모양) */
+    if (E1.rep && (nz || FD.bad[tok])) { E1.rep = false; anim(app.querySelector('.jr-rep'), [{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: 'ease-out' }); }   /* E1-5 종류 · 날 바꿈 = 리포트만 */
+    else e1Run();
     jrFit(true);   /* JN4: 그린 바로 뒤(칠하기 전) 폭 맞춤 · 카드 높이가 바뀌면(글꼴 · 그림) 다시 */
     gx = app.querySelectorAll('.jr-gx');
     for (i = 0; i < gx.length; i += 1) { try { gx[i].scrollLeft = gx[i].scrollWidth; } catch (e) { /* 없음 */ } }   /* 그래프 = 가장 최근(오른쪽 끝)부터 */
@@ -5483,13 +5631,27 @@ window.__lecStart = function () {
     cl.style.transform = '';
     box.appendChild(cl);
     nr = cl.getBoundingClientRect();
-    sc.scrollLeft = nr.left + (px - r.left) / s - px;
+    sc.scrollLeft = jzSnap(box, cl, sc, (px - r.left) / s);   /* E1-2: 누른 자리가 든 단이 화면 가운데 */
     sc.scrollTop = nr.top + (py - r.top) / s - py;
     nr = cl.getBoundingClientRect();
     cl.style.transformOrigin = '0 0';
     if (!anim(cl, [{ transform: 'translate(' + (r.left - nr.left) + 'px,' + (r.top - nr.top) + 'px) scale(' + s + ')' }, { transform: 'none' }], { duration: 260, easing: E_OUT })) return;
     anim(d.querySelector('.pwbg'), [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
     anim(d.querySelector('.jzx'), [{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 120, easing: 'ease-out', fill: 'backwards' });
+  }
+  /* E1-2(12-21) 두 단 자리에 멈추는 칸(.jzn) 둘을 깔고 · 누른 쪽 단이 가운데 오는 가로 자리를 돌려줌(두 단이 없는 성적 · 월간 = 일간과 같은 두 자리) */
+  function jzSnap(box, cl, sc, x) {
+    var g = cl.querySelector('.jr-g2'), a = g && g.children.length === 2 ? g.children : null, bl = box.getBoundingClientRect().left, cx = cl.getBoundingClientRect().left - bl, i, q, n, m = [];
+    for (i = 0; i < 2; i += 1) {
+      q = a ? a[i].getBoundingClientRect() : null;
+      q = q && q.width > 200 && q.width < 340 ? { l: q.left - bl, w: q.width } : { l: cx + (i ? 345 : 28), w: 307 };
+      n = document.createElement('i');
+      n.className = 'jzn'; n.setAttribute('aria-hidden', 'true');
+      n.style.left = q.l + 'px'; n.style.width = q.w + 'px';
+      box.appendChild(n);
+      m.push(q.l + q.w / 2);
+    }
+    return Math.max(0, m[x > JZ.w / 2 ? 1 : 0] - sc.clientWidth / 2);
   }
   /* 닫을 때 = 줄인 카드 자리로 줄어든 뒤 스스로 치움(움직임 줄임 · 줄인 카드가 없어졌으면 false = 바로 치움) */
   function jzOut(d, f) {
@@ -5547,6 +5709,7 @@ window.__lecStart = function () {
     if (dk == null) dk = kind === 'x' ? '' : (jrDays(kind)[0] || '');
     rs = jrRows(kind, dk);
     tok = kind + '|' + dk;
+    E1.rep = !S.jr || kind !== S.jr.kind || dk !== S.jr.dk;   /* E1-5 */
     if (!rs.miss.length) { S.jr = { kind: kind, dk: dk }; FD.pw = ''; showJr(); return; }
     delete FD.bad[tok];   /* 못 받았던 날을 다시 누름 = 다시 받기 */
     sg = !S.jr || kind !== S.jr.kind;
@@ -5766,11 +5929,11 @@ window.__lecStart = function () {
     return '<button class="vo-hb" type="button" data-act="say" data-from="home" aria-label="대화(히즈톡)' + (voUn() > 0 ? ' · 새 답장 있음' : '') + '">대화' + (voUn() > 0 ? '<i class="vo-nbd" aria-hidden="true"></i>' : '') + '</button>';
   }
   /* 알림 · 주소로 들어왔는데 아직 받는 중(보관 없음) = 머리만 · 답이 오면 nwAfter 가 그림 */
-  function nwWait() { hvSync(); if (S.view !== 'news') kpGo(0); S.view = 'news'; NW.wait = true; app.innerHTML = nwHead() + '</div>'; }
+  function nwWait() { hvSync(); if (S.view !== 'news') { kpGo(0); e1Go('news', S.view); } S.view = 'news'; NW.wait = true; app.innerHTML = nwHead() + E1_PH + '</div>'; e1Run(); }
   function showNews() {
     var first = S.view !== 'news' || NW.wait, a = NW.n, h = nwHead(), lim, i, x, c = 0, bh;
     hvSync();
-    if (S.view !== 'news') kpGo(0);
+    if (S.view !== 'news') { kpGo(0); e1Go('news', S.view); }   /* E1-5 */
     S.view = 'news';
     NW.wait = false;
     if (first) {   /* 들어온 때: 옛 seen 으로 «새 글»을 정하고 · 안 읽은 꼭 확인은 모두 펼침(없으면 새 글 가운데 맨 위 하나) */
@@ -5793,6 +5956,7 @@ window.__lecStart = function () {
       h += '</div>';
     }
     app.innerHTML = h + bh + '</div>';
+    e1Run();
     if (bh) blImgs();   /* JN3: 그림 실패 = 종이색 칸 */
     NW.scr = nwScr();
     NW.seen = L.now();
@@ -6000,12 +6164,12 @@ window.__lecStart = function () {
     return '<div class="top vo-top"><button class="backb" type="button" data-act="voback"><span class="ar" aria-hidden="true">‹</span>' + (VO.from === 'news' && nxOn() ? '소식' : '목록') + '</button>' +
       '<h1 class="vo-h">히즈톡</h1>' + (nw ? '<button class="vo-tr" type="button" data-act="vonew">새로 쓰기</button>' : '<span class="vo-tr0" aria-hidden="true"></span>') + '</div>';
   }
-  function voWait() { if (S.view !== 'say') { VO.nav = S.nav; kpGo(0); } hvSync(); S.view = 'say'; VO.wait = true; voStop(); app.innerHTML = '<div class="wrap">' + voHead(false) + '</div>'; }
+  function voWait() { if (S.view !== 'say') { VO.nav = S.nav; kpGo(0); e1Go('say', S.view); } hvSync(); S.view = 'say'; VO.wait = true; voStop(); app.innerHTML = '<div class="wrap">' + voHead(false) + E1_PH + '</div>'; e1Run(); }
   function showSay() {
     var first = S.view !== 'say' || VO.wait, id = voHash();
     if (S.view !== 'say') VO.nav = S.nav;
     hvSync();
-    if (S.view !== 'say') kpGo(0);
+    if (S.view !== 'say') { kpGo(0); e1Go('say', S.view); }   /* E1-5 */
     if (first) { VO.top = voUn() > 0; VO.n = -1; }   /* 안 읽은 답을 안고 들어옴 = 목록을 쓰는 칸 위에(들어온 동안 그대로) */
     S.view = 'say'; VO.wait = false; VO.bar = ''; VO.berr = '';
     voPendLoad();
@@ -6013,6 +6177,7 @@ window.__lecStart = function () {
     VO.cur = id;
     if (id && /^c:/.test(id) && !voPendFind(id.slice(2)) && VO.cmap[id.slice(2)]) { location.replace('#say=' + VO.cmap[id.slice(2)]); return; }
     voDraw();
+    e1Run();
     if (first || !VO.at || Date.now() - VO.at > 10000) voLoad(true);
     voPoll();
   }
@@ -7565,7 +7730,7 @@ window.__lecStart = function () {
     /* 따라 말하기 도중 = 그 문장 처음으로(«듣기»를 다시 누를 수 있게 · 쉼 타이머도 끊음) */
     if (g && W.mode === 'gu' && g.busy) { g.run += 1; g.busy = false; g.wait = false; g.hl = -1; g.cue = ''; guDraw(); }
   }
-  function setPage(h, x) { if (LN) h = LN.pg(h); app.innerHTML = '<div class="wrap' + (x ? ' ' + x : '') + '"><div class="sw">' + h + '</div></div>'; barSlide(); }   /* x = .wrap 에 더할 이름(11 하이엔드 단어 카드 vfull) */
+  function setPage(h, x) { if (LN) h = LN.pg(h); app.innerHTML = '<div class="wrap' + (x ? ' ' + x : '') + '"><div class="sw">' + h + '</div></div>'; barSlide(); e1Run(); }   /* x = .wrap 에 더할 이름(11 하이엔드 단어 카드 vfull) */
   /* S5(11-19) 진행 막대: 지난 폭으로 그린 뒤 두 프레임 뒤 새 폭(240ms var(--e-out)) · 같은 판 안에서만(W.barW) · 줄임 설정이면 바로 */
   function barSlide() {
     var b = app.querySelector('.sbar b'), w, o;
@@ -7575,16 +7740,20 @@ window.__lecStart = function () {
     b.style.width = o;
     window.requestAnimationFrame(function () { window.requestAnimationFrame(function () { if (b.parentNode) b.style.width = w; }); });
   }
+  /* E1-6(12-21): 머리 가운데 = 지금 어느 방인지(구문 연습 · 문법 연습 · 단어 시험) · 단어 세트 첫 장 · 카드 · 쌓인 오답은 전처럼 없음 */
+  function setTtl() { var k = W ? W.kind : '', m = W ? W.mode : ''; return k === 'gu' ? '구문 연습' : k === 'gram' ? '문법 연습' : k === 'voc' && (m === 't' || m === 'tload' || m === 'res') ? '단어 시험' : ''; }
   function setHead(back, cnt, pct) {
-    return '<div class="shd"><button class="backb" type="button" data-act="s1back"><span class="ar" aria-hidden="true">‹</span>' + back + '</button><span class="sp"></span>' +
+    var t = setTtl();
+    return '<div class="shd' + (t ? ' t' : '') + '"><button class="backb" type="button" data-act="s1back"><span class="ar" aria-hidden="true">‹</span>' + back + '</button>' + (t ? '<h1 class="sht">' + t + '</h1>' : '<span class="sp"></span>') +
       (cnt ? '<span class="sc">' + cnt + '</span>' : '') + '</div>' +
       (typeof pct === 'number' ? '<div class="sbar" aria-hidden="true"><b style="width:' + Math.max(0, Math.min(100, pct)) + '%"></b></div>' : '');
   }
-  function setInfo(title, msg) {
+  /* re = 못 받음(다시 해 볼 만한 실패) → 글 아래 «다시 해 보기»(E1-5) · «아직 없어요» · «내일»은 전처럼 */
+  function setInfo(title, msg, re) {
     if (!W) return;
     W.mode = 'info';
     setPage(setHead('목록') + (title ? '<h1 class="sh1">' + esc(title) + '</h1>' : '') +
-      '<div class="sres"><p class="sr2">' + esc(msg) + '</p><button class="btn-fill" type="button" data-act="s1back">목록으로</button></div>');
+      '<div class="sres"><p class="sr2">' + esc(msg) + '</p>' + (re ? '<button class="stxt e1re" type="button" data-act="s1re">다시 해 보기</button>' : '') + '<button class="btn-fill" type="button" data-act="s1back">목록으로</button></div>');
   }
   /* 실패 공통: key = 다시 들어오기 · consent = 기록 안내 · old(옛 서버) = 묶음 없앰 → true(이 화면을 떠남) */
   function setGoneBy(r) {
@@ -7612,6 +7781,7 @@ window.__lecStart = function () {
     S.setY = window.pageYOffset || (document.documentElement && document.documentElement.scrollTop) || 0;
     teardown();
     W = { id: s ? s.id : '', kind: s ? s.kind : 'due', s: s, mode: '', busy: false };
+    e1Go('set', S.view);   /* E1-5 */
     S.view = 'set';
     if (!PV) { var sh = '#s=' + setHid(); if (String(location.hash || '') !== sh) goHash(sh); }   /* F2: 목록에서 열면 쌓고 · 세트 안에서 다음 판이면 바꿔치기 */
     try { window.scrollTo(0, 0); } catch (e) { /* 없음 */ }
@@ -7672,6 +7842,7 @@ window.__lecStart = function () {
     if (a === 'rate') { saySetRate(attr(el, 'data-r')); ratePaint(); return; } /* 말 빠르기(다음 말소리부터) */
     if (W.busy) return;
     if (a === 'mem') memLoad();
+    else if (a === 're') { if (W.mode === 'info') { if (W.kind === 'gu') guLoad(); else tStart(); } }   /* E1-5 */
     else if (a === 'test' || a === 'retake') tStart();
     else if (a === 'flip') { if (!MSW || mswNow() - MSW > 400) memFlip(); }   /* DH1-3 */
     else if (a === 'say') memSay();
@@ -8143,7 +8314,7 @@ window.__lecStart = function () {
       if (!r || !r.ok) {
         if (setGoneBy(r)) return;
         if (W.kind === 'voc') s2Draw(setTx(r && r.err, 'open'));
-        else setInfo(due ? '쌓인 오답' : W.s.title, setTx(r && r.err, 'open'));
+        else setInfo(due ? '쌓인 오답' : W.s.title, setTx(r && r.err, 'open'), true);
         return;
       }
       if (!r['try'] || !r.q || !r.q.length) { setInfo(due ? '쌓인 오답' : W.s.title, setTx(due ? 'tomorrow' : 'none')); return; }
@@ -8151,7 +8322,7 @@ window.__lecStart = function () {
     }, function () {
       if (my !== WRUN || !W) return;
       W.busy = false;
-      if (W.kind === 'voc') s2Draw(netTx()); else setInfo(due ? '쌓인 오답' : W.s.title, netTx());   /* F6 */
+      if (W.kind === 'voc') s2Draw(netTx()); else setInfo(due ? '쌓인 오답' : W.s.title, netTx(), true);   /* F6 */
     });
   }
   function tBegin(r) {
@@ -8729,7 +8900,7 @@ window.__lecStart = function () {
       var g, rc, j, again = false, cd, i0 = -1;
       if (my !== WRUN || !W) return;
       W.busy = false;
-      if (!r || !r.ok) { if (setGoneBy(r)) return; setInfo(W.s.title, setTx(r && r.err, 'open')); return; }
+      if (!r || !r.ok) { if (setGoneBy(r)) return; setInfo(W.s.title, setTx(r && r.err, 'open'), true); return; }
       g = { items: r.items || [], pick: r.pick || [], recs: {}, byK: {}, i: 0, ph: 'a', hl: -1, busy: false, done: false, show: false, cue: '',
             marks: {}, run: 0, R: null, direct: false, wait: false, j: 0, man: false };
       rc = r.recs || [];
@@ -8750,7 +8921,7 @@ window.__lecStart = function () {
     }, function () {
       if (my !== WRUN || !W) return;
       W.busy = false;
-      setInfo(W.s.title, netTx());   /* F6 */
+      setInfo(W.s.title, netTx(), true);   /* F6 */
     });
   }
   function guDraw() {
@@ -12234,6 +12405,7 @@ window.__lecStart = function () {
     else if (act === 'list') { mphBack(); goList(); }
     else if (act === 'jr') { var jx = jrLatest(); FD.top = 0; S.jr = jx ? { kind: jx.kind, dk: jx.kind === 'x' ? '' : jx.dk } : null; goHash('#j'); }   /* JN1 일지 한 장 · 한 줄 = 리포트 화면(그 일지) */
     else if (act === 'jrk') { jrGo(attr(el, 'data-k'), null); }   /* JN1 가름 */
+    else if (act === 'jrre') { jrRe(); }   /* E1-5 */
     else if (act === 'jrd') { jrGo(S.jr ? S.jr.kind : 'd', attr(el, 'data-dk')); }   /* JN1 날 알약 */
     else if (act === 'hkc' || act === 'hkg') { hkTap(el, act); }   /* HK1 과제 칸: 동그라미(완료) · 오른쪽(시작) */
     else if (act === 'jrz') { jzOpen(el, e); }   /* JN4 줄인 리포트 = 실제 크기로 */
