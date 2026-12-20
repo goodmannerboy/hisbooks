@@ -719,6 +719,8 @@
         cb({ lectures: db.lecture || [], classes: db.classes || [], ex: { rows: rows, range: isArr(db.range) ? db.range : [] } });
       }, function (q, cb) {   /* PVN: 연습 서버의 선생님 함수(서버 답과 같은 꼴) */
         nwTake(M && M.staff && typeof M.staff.rpc === 'function' ? function () { return M.staff.rpc('lec_feed_pv', { p_cls: q.cls, p_sch: q.sch }); } : null, cb);
+      }, function (q, cb) {
+        hkAsk(M && M.staff && typeof M.staff.rpc === 'function' ? function () { return M.staff.rpc('lec_hk_cls', { p_cls: q.cls, p_dk: L.isoDay() }); } : null, cb);
       });
       return;
     }
@@ -730,6 +732,8 @@
       if (!/@his\.kr$/.test(em)) { bye(); return; }   /* 선생님 세션이 아님 = 미리 보기 흔적 없이 보통 학생 화면 */
       shell(id, false, isSet ? setLoad : function (cb) { realLoad(sb, cb); }, isSet ? null : function (q, cb) {
         nwTake(function () { return sb.rpc('lec_feed_pv', { p_cls: q.cls, p_sch: q.sch }, { get: true }).then(function (r) { return r && !r.error ? r.data : null; }); }, cb);
+      }, isSet ? null : function (q, cb) {
+        hkAsk(function () { return sb.rpc('lec_hk_cls', { p_cls: q.cls, p_dk: L.isoDay() }).then(function (r) { return r && !r.error ? r.data : null; }); }, cb);
       });
     }, bye);
   }
@@ -746,6 +750,14 @@
     if (!call) { end(null); return; }
     t = setTimeout(function () { end(null); }, 4000);
     try { call().then(pick, function () { end(null); }); } catch (e) { end(null); }
+  }
+  /* HK1(12-20): 과제 칸이 이 반에 켜졌나 = 선생님 함수 lec_hk_cls 의 on(읽기만) · 답 없음 · 옛 서버 · 4초 = 꺼짐(미리 보기에도 칸 없음) */
+  function hkAsk(call, cb) {
+    var done = false, t = 0;
+    function end(d0) { if (done) return; done = true; if (t) clearTimeout(t); cb(isObj(d0) && d0.ok === true && d0.on === true ? 1 : 0); }
+    if (!call) { end(null); return; }
+    t = setTimeout(function () { end(null); }, 4000);
+    try { call().then(end, function () { end(null); }); } catch (e) { end(null); }
   }
   /* lec_lecture 전부(1000줄씩 · 선생님 화면과 같음) + 히즈북스 반 이름 · 읽기만(GET)
      D1(11-19) 학생 홈 시험 카드: 반 학생(명단 거름 · 학교 · 학년 칸만 남김) · 학교 시험 일정 두 줄(main · pt-etc) · 범위 줄(lec_range_staff) ·
@@ -801,7 +813,7 @@
     page(0);
   }
 
-  function shell(id, demo, load, news) {
+  function shell(id, demo, load, news, hkq) {
     var L = w.Lec, cur = 'phone', fr = null, P = null, isSet = /^set-/.test(id);
     /* 폰 · 홈 화면 앱(11-18 · §8-220): 선생님 화면이 새 창 대신 같은 창으로 엶(&same=1) → «닫기» = 뒤로 한 번(H0 = 들어올 때 기록 길이 · 앞 기록이 있나만 봄) */
     var same = flag('same'), H0 = 0;
@@ -922,7 +934,13 @@
         chip.className = 'pvc' + (P.chip === '공개 끝' ? ' end' : '');
         w.__lecPv = P;
         if (fr) return;
-        if (!isSet && news && P.nq) { msg('불러오는 중이에요.'); var p0 = P; news(P.nq, function (v) { if (fr || w.__lecPv !== p0) return; p0.nw = v; msg(''); frame(); }); return; }   /* PVN: 소식을 받은 뒤 학생 화면을 엶(안쪽이 열 때 한 번 복사해 감 · 4초 넘으면 소식 없이) */
+        if (!isSet && news && P.nq) {
+          msg('불러오는 중이에요.');
+          var p0 = P, nn = hkq ? 2 : 1, one = function () { nn -= 1; if (nn > 0 || fr || w.__lecPv !== p0) return; msg(''); frame(); };
+          news(P.nq, function (v) { p0.nw = v; one(); });
+          if (hkq) hkq(P.nq, function (v) { p0.hk = v; one(); });   /* HK1: 과제 칸 켜짐을 소식과 나란히 물음 */
+          return;
+        }   /* PVN: 소식을 받은 뒤 학생 화면을 엶(안쪽이 열 때 한 번 복사해 감 · 4초 넘으면 소식 없이) */
         frame();
       });
     }
@@ -1119,6 +1137,17 @@
        못 받음 · 옛 서버 = n · b null(전과 같음) · «열어 봄»(feedSeen)은 보내지 않음 · 보관(lec-news0)은 학생 화면이 미리 보기에서 안 씀 */
     var NWP = isObj(P.nw) ? P.nw : null;
     A.feedSeen = no;
+    /* HK1 과제 칸(12-20): 이 반에 켜져 있으면(P.hk = 바깥이 물어 둔 lec_hk_cls 의 on) 예시 일지의 과제로 그림 · 누르면 이 화면 메모리에서만 바뀜(서버 0) ·
+       꺼짐 · 옛 서버 · 세트 미리 보기 = 함수 없음과 같음(칸 없음) */
+    var PHK = {}, PHON = P.hk === 1 && !SV;
+    A.hkMe = function () { return ok(PHON ? { ok: true, on: true, rows: [] } : { ok: false, err: 'gone' }); };
+    A.hkTap = function (key, cls, dk, t, v) {
+      var q = cls + '|' + dk + '|' + t, r = PHK[q] || { s: null, e: null };
+      if (!PHON) return ok({ ok: false, err: 'gone' });
+      r = v === 2 ? { s: r.s, e: r.e || nowIso() } : v === 1 ? { s: r.s || nowIso(), e: null } : { s: null, e: null };
+      PHK[q] = r;
+      return ok({ ok: true, s: r.s, e: r.e });
+    };
     var PJ = null;
     try { PJ = !SV && P.jr ? pjRows(L0, str(P.jr.cls), str(P.jr.cn)) : null; } catch (e5) { PJ = null; }
     A.feedMe = function (key, after, pick) {

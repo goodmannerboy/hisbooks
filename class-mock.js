@@ -1755,6 +1755,7 @@
     if (!cdlOn() && fn === 'lec_beat2' && sig) sig = SIG_B2_OLD;   /* CDL 전 lec_beat2 = p_mine 없음(붙이면 404) */
     if ((OLD || NOJN) && fn === 'lec_feed_me') sig = null;   /* JN1 을 아직 안 넣은 서버(아래 JN1 절 · ?nojn=1) */
     if ((OLD || NOJN || NOPV) && fn === 'lec_feed_pv') sig = null;   /* PVN 을 아직 안 넣은 서버(아래 PVN 절 · ?nopv=1) */
+    if ((OLD || HKGONE) && /^lec_hk_/.test(fn)) sig = null;   /* HK1 을 아직 안 넣은 서버(아래 HK1 절 · ?nohk=1) */
     if (!sig) throw httpErr(404, 'PGRST202', 'Could not find the function public.' + fn);
     args = args && typeof args === 'object' && !isArr(args) ? args : {};
     for (k in args) {
@@ -7719,6 +7720,99 @@
   w.LecMock.markFail = function (e) { if (e !== undefined) MKFAIL = e || ''; return MKFAIL; };
   w.LecMock.markRows = function () { return clone(mkArr(load())); };
   w.LecMock.markReset = function () { var d = load(); d.mark = []; save(d); MKFAIL = ''; return true; };
+
+  // HK1 과제 칸
+  /* ======================================================= HK1 과제 칸(12-20) 흉내 — 학생 lec_hk_me · lec_hk_tap · 선생님 lec_hk_cls(hisbooks-hk spec §2 와 같은 규칙)
+     기본 = 함수는 있고 꺼짐(on false · 지금 화면 그대로) · ?hk=1 / LecMock.hk(true) 켬 · ?nohk=1 / LecMock.hkGone(true) 함수 없는 서버(404)
+     손잡이: hkNames([이름…]) 이름만 켬 · hkFail('net'|'lose'|err|null) 누름이 계속 실패('lose' = 저장은 되고 답만 잃음) · hkNext([…]) 누름마다 하나씩 차례로 ·
+       hkMeFail(참) 읽기만 실패 · hkSeed([{cls, dk, t, s, e}]) · hkRows() · hkCalls(clear) · hkClear() · 늦은 답 = window.__lecSlow = {lec_hk_tap: ms, lec_hk_me: ms} */
+  var HKON = false, HKGONE = false, HKNM = [], HKFAIL = '', HKNEXT = [], HKCALLS = [], HKMEF = false;
+  try { HKON = /[?&]hk=1(&|$)/.test(w.location.search); HKGONE = /[?&]nohk=1(&|$)/.test(w.location.search); } catch (e) { HKON = false; }
+  function hkArr(d) { if (!isArr(d.hk)) d.hk = []; return d.hk; }
+  function hkNormM(t) {
+    var s = String(t).replace(/^\s+|\s+$/g, '').replace(/^[0-9]+\.(?![0-9])\s*/, '').replace(/\s+/g, ' ');
+    return (s.match(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\s\S]/g) || []).slice(0, 400).join('');
+  }
+  function hkLinesM(p) {
+    var out = [];
+    (isArr(p) ? p : []).forEach(function (x) {
+      var t = x && typeof x === 'object' ? x.t : x;
+      if (typeof t !== 'string') return;
+      t = hkNormM(t);
+      if (t && '-=*#※—'.indexOf(t.charAt(0)) < 0 && out.indexOf(t) < 0 && out.length < 12) out.push(t);
+    });
+    return out;
+  }
+  function hkOnM(k) { return HKON || HKNM.indexOf(k.sname) >= 0; }
+  /* 반마다 가장 최근 일간 일지 {반: 줄} */
+  function hkTopM(d, k) {
+    var o = {};
+    jnRowsOf(d, k).forEach(function (r) { if (r && !r.off && r.kind === 'd' && (!o[r.cls] || r.dk > o[r.cls].dk)) o[r.cls] = r; });
+    return o;
+  }
+  function lec_hk_me(d, a) {
+    var k, top;
+    HKCALLS.push({ fn: 'me' });
+    if (HKMEF) throw httpErr(503, '', 'Service Unavailable');
+    k = findKey(d, a.p_key);
+    if (!k) return { ok: false, err: 'key' };
+    if (!hkOnM(k)) return { ok: true, on: false, rows: [] };
+    top = hkTopM(d, k);
+    return { ok: true, on: true, rows: hkArr(d).filter(function (x) { return x.sid === k.sid && top[x.cls] && top[x.cls].dk === x.dk; }).map(function (x) { return { cls: x.cls, dk: x.dk, t: x.t, s: x.s, e: x.e }; }) };
+  }
+  function lec_hk_tap(d, a) {
+    var k, top, rows, r = null, f, i, now = pgts(nowMs());
+    HKCALLS.push({ fn: 'tap', cls: a.p_cls, dk: a.p_dk, t: a.p_t, v: a.p_v });
+    f = HKNEXT.length ? HKNEXT.shift() || '' : HKFAIL;
+    if (f === 'net') throw httpErr(503, '', 'Service Unavailable');
+    k = findKey(d, a.p_key);
+    if (!k) return { ok: false, err: 'key' };
+    if ([0, 1, 2].indexOf(a.p_v) < 0 || !a.p_cls || String(a.p_cls).length > 80 || !/^\d{4}-\d{2}-\d{2}$/.test(a.p_dk || '') || !a.p_t) return { ok: false, err: 'input' };
+    if (!hkOnM(k)) return { ok: false, err: 'off' };
+    if (f && f !== 'lose') return { ok: false, err: f };
+    top = hkTopM(d, k)[a.p_cls];
+    if (!top || top.dk !== a.p_dk) return { ok: false, err: 'old' };
+    if (hkLinesM(top.body.prepLines).indexOf(a.p_t) < 0) return { ok: false, err: 'line' };
+    rows = hkArr(d);
+    for (i = 0; i < rows.length; i += 1) { if (rows[i].sid === k.sid && rows[i].cls === a.p_cls && rows[i].dk === a.p_dk && rows[i].t === a.p_t) r = rows[i]; }
+    if (a.p_v === 0) { if (r) rows.splice(rows.indexOf(r), 1); r = { s: null, e: null }; } else {
+      if (!r) { r = { sid: k.sid, cls: a.p_cls, dk: a.p_dk, t: a.p_t, s: null, e: null }; rows.push(r); }
+      if (a.p_v === 2) r.e = r.e || now; else { r.e = null; r.s = r.s || now; }
+    }
+    if (f === 'lose') { save(d); throw httpErr(504, '', 'response lost'); }
+    return { ok: true, s: r.s, e: r.e };
+  }
+  function lec_hk_cls(d, a) {
+    var out = [], on = HKON;
+    HKCALLS.push({ fn: 'cls', cls: a.p_cls, dk: a.p_dk });
+    if (!ME) return { ok: false, err: 'forbidden' };
+    if (!a.p_cls || !/^\d{4}-\d{2}-\d{2}$/.test(a.p_dk || '')) return { ok: false, err: 'input' };
+    d.key.forEach(function (k) {
+      var best = null;
+      if ((k.cls || []).indexOf(a.p_cls) < 0) return;
+      if (HKNM.indexOf(k.sname) >= 0) on = true;
+      if (!hkOnM(k)) return;
+      jnRowsOf(d, k).forEach(function (r) { if (r && !r.off && r.kind === 'd' && r.cls === a.p_cls && r.dk < a.p_dk && (!best || r.dk > best.dk)) best = r; });
+      if (best) hkArr(d).forEach(function (x) { if (x.sid === k.sid && x.cls === a.p_cls && x.dk === best.dk) out.push({ rid: k.rid, nn: k.sname, dk: x.dk, t: x.t, s: x.s, e: x.e }); });
+    });
+    return { ok: true, on: on, rows: out };
+  }
+  IMPL.lec_hk_me = lec_hk_me;
+  IMPL.lec_hk_tap = lec_hk_tap;
+  STAFF.lec_hk_cls = lec_hk_cls;
+  SIG.lec_hk_me = { p_key: 'text' };
+  SIG.lec_hk_tap = { p_key: 'text', p_cls: 'text', p_dk: 'text', p_t: 'text', p_v: 'int' };
+  SIG.lec_hk_cls = { p_cls: 'text', p_dk: 'text' };
+  w.LecMock.hk = function (on) { if (on !== undefined) HKON = !!on; return HKON; };
+  w.LecMock.hkGone = function (on) { if (on !== undefined) HKGONE = !!on; return HKGONE; };
+  w.LecMock.hkNames = function (a) { if (isArr(a)) HKNM = a.slice(0); return HKNM.slice(0); };
+  w.LecMock.hkFail = function (e) { if (e !== undefined) HKFAIL = e || ''; return HKFAIL; };
+  w.LecMock.hkNext = function (a) { if (isArr(a)) HKNEXT = a.slice(0); return HKNEXT.slice(0); };
+  w.LecMock.hkMeFail = function (on) { if (on !== undefined) HKMEF = !!on; return HKMEF; };
+  w.LecMock.hkCalls = function (clear) { var o = clone(HKCALLS); if (clear) HKCALLS = []; return o; };
+  w.LecMock.hkRows = function () { return clone(hkArr(load())); };
+  w.LecMock.hkClear = function () { var d = load(); d.hk = []; save(d); return true; };
+  w.LecMock.hkSeed = function (a) { var d = load(); (a || []).forEach(function (x) { hkArr(d).push({ sid: x.sid, cls: x.cls, dk: x.dk, t: x.t, s: x.s || null, e: x.e || null }); }); save(d); return hkArr(d).length; };
 
   /* 시험용 손잡이 */
   w.LecMock.oldSrv = function (v) { if (v !== undefined) OLDSRV = v === 2 ? 2 : (v ? 1 : 0); return OLDSRV; };

@@ -4193,3 +4193,90 @@
   Lec.qnPeek = qnPeek;
   Lec.markReset = function () { gone = false; pgone = false; };
 })(window);
+
+/* ======================================================= HK1 (12-20 · §8-HK1) 성장일지 «과제 칸» — 학생 앱이 부르는 둘 lec_hk_me · lec_hk_tap
+   - hkLines(body.prepLines) → 단추가 서는 과제 글 목록(서버 · 선생님 앱과 글자까지 같은 규칙 · 많아야 12)
+   - hkMe(key) → {ok:true, on, rows:[{cls, dk, t, s, e}]}(누른 줄만 · s · e = 시각 글 또는 null) · 실패 {ok:false, err}
+   - hkTap(key, cls, dk, t, v) → {ok:true, s, e} · {ok:false, err:'key'|'off'|'old'|'line'|'input'|'busy'|'fail'} · v = 2 완료 · 1 진행 중 · 0 처음으로
+   - 거절하지 않고 값으로: 서버에 함수 없음(404 · 401 · 403 · PGRST202 · 42883) = {ok:false, err:'gone'}(이 쪽이 열려 있는 동안 다시 부르지 않음) · 그 밖 = {ok:false, err:'net'}
+     (다른 묶음은 함수 없음을 'old' 로 쓰지만 여기서 'old' 는 서버가 주는 «지난 일지» 라 'gone')
+   - hkTap 은 keepalive(누르고 바로 앱을 닫아도 감) · 12초 안에 답이 없으면 'net' */
+(function (w) {
+  'use strict';
+
+  var Lec = w.Lec;
+  if (!Lec) return;
+
+  var gone = false;
+  function isObj(v) { return !!v && typeof v === 'object' && Object.prototype.toString.call(v) !== '[object Array]'; }
+  function isArr(v) { return Object.prototype.toString.call(v) === '[object Array]'; }
+  function goneErr(e) {
+    return !!e && (e.status === 404 || e.status === 401 || e.status === 403 ||
+      e.code === 'PGRST202' || e.code === '42883');
+  }
+  /* 한 줄 다듬기: 앞뒤 공백 → 맨 앞 «숫자.» 한 번(점 바로 뒤가 숫자면 번호가 아님 = «1.5배속으로 듣기» 그대로) → 이어진 공백 하나로 → 400자(코드 포인트) */
+  function hkNorm(t) {
+    var s = String(t == null ? '' : t).replace(/^\s+|\s+$/g, '').replace(/^[0-9]+\.(?![0-9])\s*/, '').replace(/\s+/g, ' '), i = 0, n = 0, c;
+    while (i < s.length && n < 400) {
+      c = s.charCodeAt(i);
+      i += c >= 0xD800 && c <= 0xDBFF && i + 1 < s.length && s.charCodeAt(i + 1) >= 0xDC00 && s.charCodeAt(i + 1) <= 0xDFFF ? 2 : 1;
+      n += 1;
+    }
+    return s.slice(0, i);
+  }
+  function hkLines(prep) {
+    var out = [], i, x, t;
+    if (!isArr(prep)) return out;
+    for (i = 0; i < prep.length && out.length < 12; i += 1) {
+      x = prep[i];
+      if (x && typeof x === 'object') x = x.t;
+      if (typeof x !== 'string') continue;
+      t = hkNorm(x);
+      if (!t || '-=*#※—'.indexOf(t.charAt(0)) >= 0 || out.indexOf(t) >= 0) continue;
+      out.push(t);
+    }
+    return out;
+  }
+  function at(v) { return typeof v === 'string' && isFinite(Lec.ts(v)) ? v : null; }
+  function call(fn, a, opt, ms) {
+    var p;
+    if (gone) return Promise.resolve({ ok: false, err: 'gone' });
+    try { p = Promise.resolve(Lec.rpc(fn, a, opt)); } catch (e0) { p = Promise.reject(e0); }
+    p = p.then(function (r) {
+      if (isObj(r) && r.ok === true) return r;
+      if (isObj(r) && r.ok === false && typeof r.err === 'string' && r.err) return { ok: false, err: r.err };
+      return { ok: false, err: 'net' };
+    }, function (e) {
+      if (goneErr(e)) { gone = true; return { ok: false, err: 'gone' }; }
+      return { ok: false, err: 'net' };
+    });
+    if (!ms) return p;
+    return new Promise(function (res) {
+      var t = setTimeout(function () { res({ ok: false, err: 'net' }); }, ms);
+      p.then(function (r) { clearTimeout(t); res(r); });
+    });
+  }
+  function hkMe(key) {
+    return call('lec_hk_me', { p_key: key == null ? null : String(key) }).then(function (r) {
+      var out = [], a, i, x;
+      if (!r.ok) return r;
+      a = isArr(r.rows) ? r.rows : [];
+      for (i = 0; i < a.length && out.length < 200; i += 1) {
+        x = a[i];
+        if (!isObj(x) || typeof x.cls !== 'string' || typeof x.dk !== 'string' || typeof x.t !== 'string' || !x.t) continue;
+        out.push({ cls: x.cls, dk: x.dk, t: x.t, s: at(x.s), e: at(x.e) });
+      }
+      return { ok: true, on: r.on === true, rows: out };
+    });
+  }
+  function hkTap(key, cls, dk, t, v) {
+    return call('lec_hk_tap', { p_key: key == null ? null : String(key), p_cls: String(cls), p_dk: String(dk), p_t: String(t), p_v: v }, { keepalive: true }, 12000)
+      .then(function (r) { return r.ok ? { ok: true, s: at(r.s), e: at(r.e) } : r; });
+  }
+
+  Lec.hkNorm = hkNorm;
+  Lec.hkLines = hkLines;
+  Lec.hkMe = hkMe;
+  Lec.hkTap = hkTap;
+  Lec.hkReset = function () { gone = false; };   /* 시험용: 옛 서버 표시를 처음으로 */
+})(window);
