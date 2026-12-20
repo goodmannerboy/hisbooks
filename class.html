@@ -2561,6 +2561,51 @@ html.dk:not(.stg) .vo-bar,html.dk .g3u .vo-bar{background:rgba(14,19,17,.96);bor
 html.dk:not(.stg) .vo-er,html.dk:not(.stg) .vo-be,html.dk:not(.stg) .vo-fx,html.dk:not(.stg) .vo-fx button,
 html.dk .g3u .vo-er,html.dk .g3u .vo-be,html.dk .g3u .vo-fx,html.dk .g3u .vo-fx button{color:#F5CBD3}
 /* ── VC1 끝 ── */
+/* ── D1 과제를 아는 카드 · 과제 칸 정돈 · 빈 상자 · 새 리포트 표시(2026-12-21 · 제안 사본) ──
+   과제 띠 .hwk-b = 첫 화면 카드와 과제 칸이 같이 씀(완료 = 딥그린 · 진행 중 = 같은 색 45% · 아직 = 선 색) · 새 색 0 */
+.hwk-b{display:flex;gap:3px;height:4px}
+.hwk-b i{flex:1 1 0;min-width:0;border-radius:2px;background:var(--line);transition:background-color .18s ease-out}
+.hwk-b i.g{background:rgba(12,70,49,.45)}
+.hwk-b i.d{background:#0C4631}
+/* 1 첫 화면 카드 */
+.jrc-f.jrc-k{padding-top:10px}
+.jrc-f.jrc-k::before{content:none}
+.jrc-kh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;line-height:18px;font-weight:500;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.jrc-kh b{font-weight:600;color:#0C4631}
+.jrc-kh .so,.jrc-s b{font-weight:600;color:var(--ink)}
+.jrc .hwk-b{margin:6px 0 0}
+.jrc-k .jrc-p{margin-top:6px}
+/* 3 과제 칸 */
+.hwk-d{display:flex;align-items:baseline;gap:12px}
+.hwk-d .hwk-h{flex:1 1 auto;min-width:0;margin:0}
+.hwk-n{flex:none;font-size:13px;line-height:18px;font-weight:600;color:#0C4631;font-variant-numeric:tabular-nums}
+.hwk-s>.hwk-b{margin:6px 0 8px}
+.hwk-c{padding:2px 16px}
+.hwk-r{min-height:48px;padding:3px 0}
+.hwk-r .hwk-o,.hwk-r .hwk-p{margin-top:-1px;margin-bottom:-1px}
+.hwk-f{margin-top:6px}
+/* 7 틈 · 누를 자리 · PC 맞춤 */
+.exam1.card.only,html.hv .exam1.card.only{border-color:var(--edge);box-shadow:none}
+html.dk:not(.stg) .exam1.card.only,html.dk .g3u .exam1.card.only{border-color:rgba(242,236,223,.14);box-shadow:none}
+.nts + .cdl15,html.hv .nts + .cdl15{margin-top:16px}
+.lth.vo-hd .vo-hb::after,.lth.vo-hd .nwb::after{top:-3px;bottom:-3px}
+.msh .mscm .seg button{position:relative;min-width:44px}
+.msh .mscm .seg button::after{content:"";position:absolute;top:-4px;right:0;bottom:-4px;left:0}
+@media (min-width:720px){.top.jr-top{max-width:680px;margin-left:auto;margin-right:auto}}
+/* 8 안 연 월간 · 성적 리포트 */
+.jr-nd{position:relative}
+.jr-nd i{position:absolute;left:100%;top:50%;width:6px;height:6px;margin:-3px 0 0 5px;border-radius:50%;background:var(--dd-ring)}
+.jrc-rp{flex:none;font-weight:600;color:#0C4631}
+.jrc-rd{flex:none;font-weight:500;color:var(--ink2)}
+.jrc-t .jrc-rd{font-weight:600;color:inherit}
+@media (max-width:389px){.jrc-rd{display:none}}
+@media (max-width:419px){.jrc-h .jrc-rd{display:none}}
+html.dk:not(.stg) .hwk-b i.g,html.dk .g3u .hwk-b i.g{background:rgba(231,211,160,.45)}
+html.dk:not(.stg) .hwk-b i.d,html.dk .g3u .hwk-b i.d{background:#E7D3A0}
+html.dk:not(.stg) .jrc-kh b,html.dk:not(.stg) .hwk-n,html.dk:not(.stg) .jrc-rp,
+html.dk .g3u .jrc-kh b,html.dk .g3u .hwk-n,html.dk .g3u .jrc-rp{color:#F2ECDF}
+@media (prefers-reduced-motion:reduce){.hwk-b i{transition:none}}
+/* ── D1 끝 ── */
 </style>
 </head>
 <body>
@@ -4164,7 +4209,7 @@ window.__lecStart = function () {
     nwLoad(k);   /* JN2: 공지 보관(lec-news0 · 따로 둠) */
     return o.f;
   }
-  function feedDrop() { S.feed = null; S.jr = null; FD.k = ''; FD.at = 0; FD.fly = ''; FD.dirty = false; FD.ask = false; FD.pk = {}; FD.pw = ''; FD.bad = {}; FD.top = 0; L.lsDel(FEED0); nwDrop(); JRN.k = null; JRN.s = ''; L.lsDel(JRSEEN0); JRT.s = ''; JRT.h = ''; voDrop(); hkDrop(); }   /* VC1: 히즈톡 쓰던 글 · 못 보낸 글도 · JN2: 공지 보관 · 메모리도 · JN5: 일지 «읽음» 보관도 · 썸네일 재사용(JRT)도(검수 A: 나가기 뒤 같은 반 다른 학생에게 앞 학생 썸네일이 남던 것) */
+  function feedDrop() { S.feed = null; S.jr = null; FD.k = ''; FD.at = 0; FD.fly = ''; FD.dirty = false; FD.ask = false; FD.pk = {}; FD.pw = ''; FD.bad = {}; FD.top = 0; L.lsDel(FEED0); nwDrop(); JRN.k = null; JRN.s = ''; L.lsDel(JRSEEN0); JRT.s = ''; JRT.h = ''; JRP.k = null; JRP.o = null; L.lsDel(JRREP0); voDrop(); hkDrop(); }   /* VC1: 히즈톡 쓰던 글 · 못 보낸 글도 · JN2: 공지 보관 · 메모리도 · JN5: 일지 «읽음» 보관도 · 썸네일 재사용(JRT)도(검수 A: 나가기 뒤 같은 반 다른 학생에게 앞 학생 썸네일이 남던 것) */
   /* JN5: 앱 켤 때 «지난 목록»(snapDraw)도 일지 보관을 먼저 읽음 = 카드가 처음부터 제자리(feedStart 첫 줄과 같은 일 · 이미 읽었으면 그대로) */
   function feedPre(k) { if (k && FD.k !== k) { FD.k = k; FD.at = 0; FD.fly = ''; FD.ask = false; FD.pk = {}; FD.pw = ''; FD.bad = {}; S.jr = null; S.feed = feedLoad(k); } }
   /* 보관: 동의함 · 집 정보를 받은 뒤만(먼저 오면 집 정보 뒤에) · 60KB 넘으면 늦은 날 body 부터 뺌
@@ -4289,7 +4334,7 @@ window.__lecStart = function () {
   /* 목록 지문(이것이 바뀔 때만 늦은 답이 목록을 다시 그림) = 가장 최근 일지의 열쇠 + up · 띠 첫 사건 · 사건 수 · 반 이름 붙임 */
   function feedSig() {
     var x = jrLatest(), v = ntsVis();
-    return (x ? feedKey(x) + '@' + String(x.up || '') : '') + '|' + (v.length ? v[0].k + '|' + v[0].dk + '|' + (v[0].to || '') : '') + '|' + v.length + '|' + (jrMany() ? 1 : 0) + nwSig() + voSig();   /* JN2: 머리 점 · 한 줄 · VC1: 히즈톡 답장 줄 · 점 */
+    return (x ? feedKey(x) + '@' + String(x.up || '') : '') + '|' + (v.length ? v[0].k + '|' + v[0].dk + '|' + (v[0].to || '') : '') + '|' + v.length + '|' + (jrMany() ? 1 : 0) + jrpSig1() + nwSig() + voSig();   /* JN2: 머리 점 · 한 줄 · VC1: 히즈톡 답장 줄 · 점 */
   }
   /* 리포트 화면 지문 = 보관 통째(2판: 받은 때 now 는 뺌 — 내용이 그대로인 답에 다시 그리지 않게) */
   function jrSig() { var f = S.feed; try { return f ? JSON.stringify([f.j, f.dd, f.mm, f.x, f.c]) : 'null'; } catch (e) { return String(Math.random()); } }
@@ -4985,23 +5030,103 @@ window.__lecStart = function () {
     for (i = 0; i < a.length && i < 30; i += 1) { t = a[i] && typeof a[i] === 'object' ? a[i].t : a[i]; t = typeof t === 'string' ? t.replace(/^\s+|\s+$/g, '') : ''; if (t) return t.slice(0, 400); }
     return '';
   }
+  /* D1(12-21) 안 연 월간 · 성적 리포트: 기억 = 기기 lec-jrrep0 {h 열쇠 지문, z 1, m 가장 최근 달 지문, x 성적 지문}(lec-jrseen0 과 같은 조건)
+     이 판을 처음 받은 때 올라와 있던 것 = 본 것으로 침 · 그 뒤 새로 오거나 고쳐 올린 것 = 안 엶 · 리포트 화면에서 그려지면 봄 */
+  var JRREP0 = 'lec-jrrep0', JRP = { k: null, o: null };
+  function jrpSig(kind) {
+    var f = S.feed, d, a, i, x, o = [];
+    if (!f) return '';
+    if (kind === 'x') return f.j.x ? 'x@' + String(f.j.x.up || '') : '';
+    d = jrDays('m')[0];
+    a = d ? jrClsOf('m', d) : [];
+    for (i = 0; i < a.length; i += 1) { x = f.j['m|' + a[i] + '|' + d]; if (x) o.push(a[i] + '|' + d + '@' + String(x.up || '')); }
+    return o.sort().join(' ').slice(0, 400);
+  }
+  function jrpSave() { if (!pvAny() && recMode() === 'agree') L.lsSet(JRREP0, { h: keyH(S.key), z: 1, m: JRP.o.m, x: JRP.o.x }); }
+  function jrpOld() {
+    var o;
+    if (!S.key || !S.feed) return null;
+    if (JRP.k !== S.key) {
+      JRP.k = S.key;
+      o = pvAny() ? null : L.lsGet(JRREP0, null);
+      JRP.o = o && typeof o === 'object' && o.z === 1 && o.h === keyH(S.key) && typeof o.m === 'string' && typeof o.x === 'string' ? { m: o.m, x: o.x } : null;
+    }
+    if (!JRP.o) { JRP.o = { m: jrpSig('m'), x: jrpSig('x') }; jrpSave(); }
+    return JRP.o;
+  }
+  function jrpNew(kind) { var o = jrpOld(), s = o ? jrpSig(kind) : ''; return !!s && s !== o[kind]; }
+  function jrpSig1() { return (jrpNew('m') ? '|m' : '') + (jrpNew('x') ? '|x' : ''); }
+  function jrpMark(kind) { if (jrpNew(kind)) { JRP.o[kind] = jrpSig(kind); jrpSave(); } }
+  function jrpTag(x) {   /* 첫 화면 카드 머리에 붙일 이름(둘 다면 나중에 올라온 것) · 카드가 바로 그 리포트면 없음 */
+    var f = S.feed, m = x.kind !== 'm' && jrpNew('m'), s = x.kind !== 'x' && jrpNew('x'), d, a;
+    if (m && s) { d = jrDays('m')[0]; a = jrClsOf('m', d); m = feedUp(f.j['m|' + a[0] + '|' + d]) > feedUp(f.j.x); s = !m; }
+    return m ? '월간 리포트' : s ? '성적 리포트' : '';
+  }
+  function jrpWhen(x) { return '<span class="jrc-rd"> · ' + esc(jrWhen(x).replace(/\(.\)$/, '')) + '</span>'; }   /* 이름이 붙은 날 = 날짜는 자리가 될 때만(요일 없이) */
+  /* D1(12-21) 첫 화면 카드의 과제: 값 = 기기 보관(lec-hk0) · 메모리(HK.m)만 = 첫 화면에서 서버를 더 부르지 않음
+     과제 칸이 안 나오는 일지(꺼짐 · 모름 · 과제 없음 · 닫힘) · 기한 지남 = null(지금 글 그대로) */
+  function hkDue(x) {   /* 기한 {h 글(esc 함), soon 오늘 · 내일, past 지남} */
+    var nx = jrNext(x.body), t = x.body.wk ? jrHm(x.body.wk.nT) : '', m = nx.match(/^(\d{1,2})\.(\d{1,2})(\(.\))?$/), td = L.isoDay(), z = function (v) { return (String(v).length < 2 ? '0' : '') + v; }, ds, a = '';
+    if (!nx) return { h: '', soon: false, past: false };
+    t = t ? ' ' + t : '';
+    if (!m) return { h: esc(nx + t) + '까지', soon: false, past: false };
+    ds = x.dk.slice(0, 4) + '-' + z(m[1]) + '-' + z(m[2]);
+    if (ds < x.dk) ds = (+x.dk.slice(0, 4) + 1) + ds.slice(4);   /* 해를 넘긴 다음 수업 */
+    if (ds === td) a = '오늘'; else if (ds === L.addDays(td, 1)) a = '내일';
+    return { h: (a || esc(m[1] + '.' + m[2]) + (m[3] ? '<span class="jrc-w">' + esc(m[3]) + '</span>' : '')) + t + '까지', soon: !!a, past: ds < td || (ds === td && !!t && ('0' + t.slice(1)).slice(-5) <= hkAt(nowIso())[1]) };
+  }
+  function hkTk(x) {
+    var a, i, v, o;
+    if (!x || x.kind !== 'd' || typeof L.hkLines !== 'function') return null;
+    if (HK.k !== S.key) {   /* 이 학생의 보관일 때만 읽음(다른 자녀 것 · 없음 = 여기서는 건드리지 않고 지금 글 · 일지 화면의 hkPre 가 예전 그대로 다룸) */
+      o = pvAny() ? null : L.lsGet(HK0, null);
+      if (!o || typeof o !== 'object' || o.h !== keyH(S.key)) return null;
+      hkPre(S.key);
+    }
+    if (HK.on !== true || hkTops()['c' + x.cls] !== x.dk || hkCl(x.cls, x.dk)) return null;
+    a = L.hkLines(x.body.prepLines);
+    o = hkDue(x);
+    if (!a.length || o.past) return null;
+    o.v = []; o.d = 0; o.t = '';
+    for (i = 0; i < a.length; i += 1) { v = hkV(HK.m[x.cls + '|' + x.dk + '|' + a[i]]); o.v.push(v); if (v === 2) o.d += 1; else if (!o.t) o.t = a[i]; }
+    return o;
+  }
+  function hkCnt(d, n) { return d ? d + '/' + n : n + '개'; }
+  function hkBar(v) {   /* 과제 띠 = 줄 수만큼의 조각(완료 d · 진행 중 g · 아직) · 꾸밈(수는 글이 말함) */
+    var h = '<span class="hwk-b" aria-hidden="true">', i;
+    for (i = 0; i < v.length; i += 1) h += '<i' + (v[i] ? ' class="' + (v[i] === 2 ? 'd' : 'g') + '"' : '') + '></i>';
+    return h + '</span>';
+  }
+  /* 첫 화면을 보는 사이 값이 바뀜(늦은 답 · 저장 실패) = 카드의 글 칸만 갈음 · 카드 높이는 줄지 않게(아래가 안 밀림) */
+  function hkCard() {
+    var c = S.view === 'list' ? app.querySelector('.jrc') : null, t, n, o;
+    if (!c) return;
+    t = document.createElement('div'); t.innerHTML = jrcHTML();
+    n = t.querySelector('.jrc-x'); o = c.querySelector('.jrc-x');
+    if (!n || !o || n.innerHTML === o.innerHTML) return;
+    c.style.minHeight = c.offsetHeight + 'px';
+    o.innerHTML = n.innerHTML;
+  }
   function jrcHTML() {
-    var x = jrLatest(), b, cm, pl, nx, lb, cn, h, rd;
+    var x = jrLatest(), b, cm, pl, nx, lb, cn, h, rd, tk, rp;
     if (!x) return '';
     b = x.body; cm = jrCmt(b); pl = x.kind === 'd' ? jrPrep(b) : []; nx = x.kind === 'd' ? jrNext(b) : '';
     lb = nx ? '다음 수업 ' + nx + '까지' : '다음 수업 과제';
     cn = jrMany() && x.cn ? '<span class="jrc-c">· ' + esc(x.cn) + '</span>' : '';   /* 날짜 뒤 따로 한 칸 = 통째로 들어갈 때만 보임(.jrc-h 한 줄 높이 · 이름 · 날짜는 늘 남음) */
-    rd = !jrIsNew(x);
+    rd = !jrIsNew(x); tk = hkTk(x); rp = jrpTag(x);
     h = '<button class="jrc' + (rd ? ' rd' : '') + '" type="button" data-act="jr" data-top="jr">' + jrTbHTML(x) + '<span class="jrc-x">';
     if (rd) {
-      h += '<span class="jrc-t">' + esc(jrHead(x)) + (jrMany() && x.cn ? ' · ' + esc(x.cn) : '') + '</span>' +
-        '<span class="jrc-s">' + esc(pl.length ? lb + ' · ' + pl[0] : (cm.split(/\r?\n/)[0] || '리포트 보기')) + '</span></span><span class="jrc-a" aria-hidden="true">›</span></button>';
+      h += '<span class="jrc-t">' + (rp ? esc(jrTitle(x)) + jrpWhen(x) + ' · ' + rp : esc(jrHead(x)) + (jrMany() && x.cn ? ' · ' + esc(x.cn) : '')) + '</span>' +
+        (tk ? '<span class="jrc-s">과제 ' + hkCnt(tk.d, tk.v.length) + (tk.t ? (tk.h ? ' · ' + (tk.soon ? '<b>' + tk.h + '</b>' : tk.h) : '') : ' · 모두 했어요') + '</span>' + hkBar(tk.v) :
+        '<span class="jrc-s">' + esc(pl.length ? lb + ' · ' + pl[0] : (cm.split(/\r?\n/)[0] || '리포트 보기')) + '</span>') + '</span><span class="jrc-a" aria-hidden="true">›</span></button>';
       return h;
     }
     cm = cm || (x.kind === 'd' ? jrLes1(b) : '');   /* 12-08 운영: 성적 리포트(x)는 한마디가 비어 «리포트 보기»가 두 번 나왔음 → 글이 없으면 이 칸을 빼고 아래 «리포트 보기 ›» 하나만 */
-    h += '<span class="jrc-h"><span class="sr">새 </span><i class="jrc-o" aria-hidden="true"></i><span class="jrc-n">' + esc(jrTitle(x)) + '</span><span class="jrc-d">· ' + jrWhenH(x) + '</span>' + cn + '</span>' +
+    h += '<span class="jrc-h"><span class="sr">새 </span><i class="jrc-o" aria-hidden="true"></i><span class="jrc-n">' + esc(jrTitle(x)) + '</span>' + (rp ? jrpWhen(x) + '<span class="jrc-rp">· ' + rp.replace(' 리포트', '<span class="jrc-w"> 리포트</span>') + '</span>' : '<span class="jrc-d">· ' + jrWhenH(x) + '</span>') + cn + '</span>' +
       (cm ? '<span class="jrc-m">' + esc(cm) + '</span>' : '');
-    if (pl.length) h += '<span class="jrc-f"><span class="jrc-l">' + esc(lb) + '</span><span class="jrc-p"><span class="jrc-pt">' + esc(pl[0]) + '</span>' + (pl.length > 1 ? '<span class="jrc-pm"> 외 ' + (pl.length - 1) + '개</span>' : '') + '</span></span>';
+    if (tk) h += '<span class="jrc-f jrc-k"><span class="jrc-kh"><b>과제 ' + hkCnt(tk.d, tk.v.length) + '</b>' + (tk.h ? '<span' + (tk.soon ? ' class="so"' : '') + '>' + tk.h + '</span>' : '') + '</span>' + hkBar(tk.v) +
+      '<span class="jrc-p"><span class="jrc-pt">' + (tk.t ? esc(tk.t) : '모두 했어요') + '</span></span></span>';
+    else if (pl.length) h += '<span class="jrc-f"><span class="jrc-l">' + esc(lb) + '</span><span class="jrc-p"><span class="jrc-pt">' + esc(pl[0]) + '</span>' + (pl.length > 1 ? '<span class="jrc-pm"> 외 ' + (pl.length - 1) + '개</span>' : '') + '</span></span>';
     else h += '<span class="jrc-go">리포트 보기 ›</span>';
     return h + '</span></button>';
   }
@@ -5114,6 +5239,7 @@ window.__lecStart = function () {
      누를 때는 그 줄만 바꿈(리포트 · 스크롤 · 초점 그대로) · 보관 = lec-feed0 과 같은 조건(동의함 · 미리 보기 아님 · 14일) · 나가기 · 자녀 바꾸기 = feedDrop 이 지움 */
   var HK0 = 'lec-hk0', HK = { k: '', on: null, dev: false, live: false, sig: '', sq: 0, n: 0, m: {}, cl: {}, l: [], dt: 0, pv: false };
   var HK_LN = '과제가 바뀌었어요', HK_NG = '저장하지 못했어요. 다시 눌러 주세요', HK_CL = '다음 수업 일지가 올라와 닫혔어요';
+  var HK_FT = '선생님께도 보여요', HK_FA = '모두 했어요 · 선생님께도 보여요';   /* D1 맨 아래 한 줄 */
   var HK_CK = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7"/></svg>';
   function hkReset() { HK.k = ''; HK.on = null; HK.live = false; HK.sig = ''; HK.sq += 1; HK.m = {}; HK.cl = {}; HK.l = []; }
   function hkDrop() { hkReset(); L.lsDel(HK0); }
@@ -5172,7 +5298,7 @@ window.__lecStart = function () {
   }
   /* 칸 글(그릴 것이 없으면 '') · HK.l 도 새로 */
   function hkHTML(cur) {
-    var h = '', rs, o, i, j, x, a, nx, t, many, dis, any = false, ky;
+    var h = '', rs, o, i, j, x, a, nx, t, many, dis, g = 0, ky;
     HK.l = [];
     if (typeof L.hkLines !== 'function' || !cur || cur.kind !== 'd') return '';
     hkPre(S.key);
@@ -5187,28 +5313,49 @@ window.__lecStart = function () {
       if (nx) { t = x.body.wk ? jrHm(x.body.wk.nT) : ''; nx += (t ? ' ' + t : '') + '까지'; }
       t = many ? String(x.cn || '').replace(/^\s+|\s+$/g, '') : '';
       t = t + (t && nx ? ' · ' : '') + nx;
-      h += '<section class="hwk-s" aria-label="' + esc('다음 수업 과제' + (many && x.cn ? ' · ' + x.cn : '')) + '"><h2 class="hwk-h">과제' + (t ? '<small>' + esc(t) + '</small>' : '') + '</h2><div class="hwk-c">';
+      h += '<section class="hwk-s" aria-label="' + esc('다음 수업 과제' + (many && x.cn ? ' · ' + x.cn : '')) + '"><div class="hwk-d"><h2 class="hwk-h">과제' + (t ? '<small>' + esc(t) + '</small>' : '') + '</h2><span class="hwk-n"></span></div>' + hkBar(a.map(function () { return 0; })) + '<div class="hwk-c">';
       for (j = 0; j < a.length; j += 1) {
         ky = x.cls + '|' + x.dk + '|' + a[j];
         dis = HK.live && !hkClK(hkLn({ ky: ky, up: x.up })) ? '' : ' disabled';
-        if (hkV(HK.m[ky])) any = true;
         h += '<div class="hwk-r"><button type="button" class="hwk-o" data-act="hkc" data-hk="' + HK.l.length + '" role="checkbox"' + dis + '><b>' + HK_CK + '</b></button>' +
           '<div class="hwk-t"><span>' + esc(a[j]) + '</span><small hidden></small></div>' +
           '<button type="button" class="hwk-p" data-act="hkg" data-hk="' + HK.l.length + '"' + dis + '><i>시작</i></button></div>';
-        HK.l.push({ ky: ky, cls: x.cls, dk: x.dk, t: a[j], up: x.up });
+        HK.l.push({ ky: ky, cls: x.cls, dk: x.dk, t: a[j], up: x.up, g: g, j: j });
       }
-      h += '</div></section>';
+      h += '</div></section>'; g += 1;
     }
     if (!h) return '';
     t = document.createElement('div');   /* 그릴 때와 누를 때가 같은 함수(hkPaint)로 모양을 냄 */
-    t.innerHTML = '<div class="hwk">' + h + '<p class="hwk-f"' + (any ? ' hidden' : '') + '>선생님께도 보여요</p></div>';
+    t.innerHTML = '<div class="hwk">' + h + '<p class="hwk-f" aria-live="polite">' + HK_FT + '</p></div>';
     for (i = 0; i < HK.l.length; i += 1) hkPaint(i, t);
+    hkHead(t);
     return t.innerHTML;
   }
-  /* 한 줄의 모양만 바꿈(바뀐 것만) · 초점 · 스크롤 · 리포트는 그대로 */
+  /* D1(12-21): 머리의 수 · 과제 띠 · 맨 아래 한 줄(모두 끝내면 글이 바뀜 · 늘 자리를 지켜 리포트가 안 밀림) */
+  function hkHead(root) {
+    var a = (root || app).querySelectorAll('.hwk-s'), s = [], i, v, k, n = 0, b, f, t;
+    for (i = 0; i < a.length; i += 1) s.push({ n: 0, d: 0, b: a[i].querySelectorAll('.hwk-b i') });
+    for (i = 0; i < HK.l.length; i += 1) {
+      k = s[HK.l[i].g];
+      if (!k) continue;
+      v = hkV(HK.m[HK.l[i].ky]); k.n += 1; if (v === 2) { k.d += 1; n += 1; }
+      b = k.b[HK.l[i].j]; t = v === 2 ? 'd' : v ? 'g' : '';
+      if (b && b.className !== t) b.className = t;
+    }
+    for (i = 0; i < a.length; i += 1) { b = a[i].querySelector('.hwk-n'); t = hkCnt(s[i].d, s[i].n); if (b.textContent !== t) b.textContent = t; }
+    f = (root || app).querySelector('.hwk-f'); t = HK.l.length && n === HK.l.length ? HK_FA : HK_FT;
+    if (!f || f.getAttribute('data-f') === t) return;
+    f.setAttribute('data-f', t);
+    if (root) { f.textContent = t; return; }
+    b = anim(f, [{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: 'ease-in', fill: 'forwards' });
+    v = function () { f.textContent = f.getAttribute('data-f'); if (b) { b.cancel(); anim(f, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' }); } };
+    if (b) b.onfinish = v; else v();
+  }
+  /* 한 줄의 모양만 바꿈(바뀐 것만) · 초점 · 스크롤 · 리포트는 그대로 · D1: 시각 글로 줄 높이가 바뀌면(긴 글 줄만) 180ms 에 부드럽게 */
   function hkPaint(i, root) {
-    var x = HK.l[i], b = (root || app).querySelector('.hwk-o[data-hk="' + i + '"]'), row = b ? b.parentNode : null, r, v, p, m, tm;
+    var x = HK.l[i], b = (root || app).querySelector('.hwk-o[data-hk="' + i + '"]'), row = b ? b.parentNode : null, r, v, p, m, tm, y0, y1;
     if (!x || !row) return;
+    if (!root) { y0 = row.offsetHeight; if (x.an) { x.an.cancel(); x.an = null; } }
     r = HK.m[x.ky]; v = hkV(r); tm = hkTime(r); p = row.querySelector('.hwk-p'); m = row.querySelector('small');
     row.className = 'hwk-r' + (v === 2 ? ' d' : '');
     b.className = 'hwk-o' + (v === 2 ? ' ok' : '');
@@ -5218,20 +5365,23 @@ window.__lecStart = function () {
     p.setAttribute('aria-label', x.t + (v === 1 ? ' · 진행 중 · 누르면 처음으로' : ' · 시작'));
     if (v !== 2 && p.firstChild.textContent !== (v === 1 ? '진행 중' : '시작')) p.firstChild.textContent = v === 1 ? '진행 중' : '시작';
     if (m.textContent !== tm) m.textContent = tm;
-    if (m.hidden !== !tm) m.hidden = !tm;
+    if (m.hidden !== !tm) {
+      m.hidden = !tm;
+      y1 = root ? 0 : row.offsetHeight;
+      if (!root && y1 !== y0) { x.an = anim(row, [{ height: y0 + 'px' }, { height: y1 + 'px' }], { duration: 180, easing: E_OUT }); if (tm) anim(m, [{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }); }
+    }
   }
   function hkShow(ky) {
-    var i, f, any = false;
-    if (S.view !== 'jr') return;
-    for (i = 0; i < HK.l.length; i += 1) { if (!ky || HK.l[i].ky === ky) hkPaint(i); if (hkV(HK.m[HK.l[i].ky])) any = true; }
-    f = app.querySelector('.hwk-f');
-    if (f && f.hidden !== any) f.hidden = any;
+    var i;
+    if (S.view !== 'jr') { hkCard(); return; }   /* D1: 첫 화면으로 돌아온 뒤 온 답 = 카드 글만 */
+    for (i = 0; i < HK.l.length; i += 1) { if (!ky || HK.l[i].ky === ky) hkPaint(i); }
+    hkHead();
   }
   function hkKeys() { return HK.l.map(function (x) { return x.ky; }).join('\n'); }
   /* 답이 온 뒤: 칸이 그대로면 줄만 · 생기거나 없어지면 리포트 앞에서 끼우고 뺌(아래를 보던 중이면 보던 자리 그대로) */
   function hkSync() {
     var a, rep, old, ks0, h, i, y0, y1, n, hf, de = document.documentElement;
-    if (S.view !== 'jr') return;
+    if (S.view !== 'jr') { hkCard(); return; }
     rep = app.querySelector('.jr-rep'); old = app.querySelector('.hwk');
     if (!rep) return;
     hf = hkFoc(); ks0 = hkKeys();
@@ -5355,7 +5505,7 @@ window.__lecStart = function () {
     hvSync();
     if (S.view !== 'jr') kpGo(0);
     S.view = 'jr';
-    h = '<div class="wrap"><div class="top"><button class="backb" type="button" data-act="list"><span class="ar" aria-hidden="true">‹</span>목록</button><span class="sp"></span></div>' +
+    h = '<div class="wrap"><div class="top jr-top"><button class="backb" type="button" data-act="list"><span class="ar" aria-hidden="true">‹</span>목록</button><span class="sp"></span></div>' +
       '<h1 class="jr-ttl">성장일지</h1>';
     ks = jrKinds();
     if (!ks.length) {
@@ -5377,7 +5527,7 @@ window.__lecStart = function () {
     if (FD.top === 1) FD.top = 0;   /* 답은 이미 옴 = 이번에 고른 것으로 끝 */
     if (ks.length > 1) {
       h += '<div class="jr-seg" role="group" aria-label="일지 종류">';
-      for (i = 0; i < ks.length; i += 1) h += '<button type="button" data-act="jrk" data-k="' + ks[i] + '" aria-pressed="' + (ks[i] === cur.kind ? 'true' : 'false') + '">' + ({ d: '일간', m: '월간', x: '성적' })[ks[i]] + '</button>';
+      for (i = 0; i < ks.length; i += 1) h += '<button type="button" data-act="jrk" data-k="' + ks[i] + '" aria-pressed="' + (ks[i] === cur.kind ? 'true' : 'false') + '">' + (ks[i] !== 'd' && ks[i] !== cur.kind && jrpNew(ks[i]) ? '<span class="jr-nd">' + ({ m: '월간', x: '성적' })[ks[i]] + '<i aria-hidden="true"></i></span><span class="sr"> 새 리포트</span>' : ({ d: '일간', m: '월간', x: '성적' })[ks[i]]) + '</button>';
       h += '</div>';
     }
     if (cur.kind !== 'x') {
@@ -5414,6 +5564,7 @@ window.__lecStart = function () {
     }
     app.innerHTML = h + '</div>';
     HK.dt = jzNow(); hkFocBack(hf);   /* HK1: 다시 그려도 과제 칸의 초점은 그대로 */
+    if (nz && (cur.kind === 'x' || (cur.kind === 'm' && cur.dk === jrDays('m')[0]))) jrpMark(cur.kind);   /* D1: 새 월간 · 성적을 엶 */
     if (sn) jrSeenMark(lx);   /* JN5: «새 일지» 기억(기기 보관 · 돌아가면 첫 화면 카드가 읽은 모양) */
     jrFit(true);   /* JN4: 그린 바로 뒤(칠하기 전) 폭 맞춤 · 카드 높이가 바뀌면(글꼴 · 그림) 다시 */
     gx = app.querySelectorAll('.jr-gx');
@@ -5759,7 +5910,7 @@ window.__lecStart = function () {
   }
   /* 소식함 지문(열려 있는 동안 새 답이 오면 이것이 바뀔 때만 다시 그림) */
   function nwScr() { var o = [], i; for (i = 0; i < NW.n.length; i += 1) o.push(NW.n[i].id + '@' + NW.n[i].up + '.' + (NW.rd['i' + NW.n[i].id] ? 1 : 0)); return NW.nid.join(',') + '|' + o.join(',') + '|' + blSig() + voSig(); }   /* JN3: 블로그 묶음이 바뀌면 다시 그림 */
-  function nwHead() { return '<div class="wrap"><div class="top"><button class="backb" type="button" data-act="list"><span class="ar" aria-hidden="true">‹</span>목록</button><span class="sp"></span></div><h1 class="jr-ttl">소식</h1>'; }   /* 12-10 v33.414: 소식 머리 «히즈톡» 캡슐 뺌(머리 «대화»로 들어감) = 히즈톡 넣기 전 모양 */
+  function nwHead() { return '<div class="wrap"><div class="top jr-top"><button class="backb" type="button" data-act="list"><span class="ar" aria-hidden="true">‹</span>목록</button><span class="sp"></span></div><h1 class="jr-ttl">소식</h1>'; }   /* 12-10 v33.414: 소식 머리 «히즈톡» 캡슐 뺌(머리 «대화»로 들어감) = 히즈톡 넣기 전 모양 */
   /* 12-10 W2: 첫 화면 머리 «대화» 흰 알약(«소식» 왼쪽 · 새 답장 = 7px 점 · 숫자 배지 없음) · 꺼짐 = '' · 누르면 #say(뒤로 = 첫 화면 · 들어간 화면 제목은 «히즈톡» 그대로) */
   function voHbHTML() {
     if (!voOn()) return '';
@@ -6404,9 +6555,10 @@ window.__lecStart = function () {
     h += ans;
     if (hv) h += '</div>';
     h += alCardHTML(); /* N1 새 영상 알림 카드(홈 화면 앱 · 폰 허락 전에만) */
-    h += setGrpHTML(); /* S1 단어 · 구문 · 문법 묶음(없으면 '' = 픽셀 0) */
+    var sg = setGrpHTML();
+    h += sg; /* S1 단어 · 구문 · 문법 묶음(없으면 '' = 픽셀 0) */
     if (!arr.length) {
-      if (!PVS) h += '<div class="rows"><div class="empty">아직 올라온 강의가 없어요.<br>수업 영상이 올라오면 여기에 보여요.</div></div>';   /* 세트 미리 보기 = 세트만 */
+      if (!PVS && (hv || (!sg && !jrLatest()))) h += '<div class="rows"><div class="empty">아직 올라온 강의가 없어요.<br>수업 영상이 올라오면 여기에 보여요.</div></div>';   /* 세트 미리 보기 = 세트만 */
     } else {
       h += grpHTML(arr, rec, today, am);
     }
