@@ -101,6 +101,8 @@ class Srv:
             b = {'ok': True, 'on': True, 'rows': [row('t1', '서다온', G, k(20, '12:00'))]}
         if self.mode == 'off':
             b = {'ok': True, 'on': False, 'rows': []}
+        if self.mode == 'big':
+            b = {'ok': True, 'on': True, 'rows': ROWS + [row('z%d' % i, '없음', G, k(20, '12:00')) for i in range(2500 - len(ROWS))]}
         if self.mode == '404':
             return r.fulfill(status=404, headers=CORS, body=json.dumps({'code': 'PGRST202', 'message': 'Could not find the function public.lec_hk_cls'}))
         if self.mode == '500':
@@ -246,7 +248,7 @@ def s2(b, port):
     cdp.send('Input.insertText', {'text': '한'}); p.keyboard.type('a'); p.wait_for_timeout(700)
     st = p.evaluate("()=>({v:window.__EL.value,a:document.activeElement===window.__EL,b:window.__BL,d:window.__L.getDraftBulk('s1','hwCheck').map(x=>x.text)})")
     ck('이어서 조합을 끝내도 글이 온전함 · 저장될 글도 같음', st['v'] == '워크북한a 08번 쓰기 칸 채우기' and st['a'] and st['b'] == 0 and st['d'][1] == st['v'], st)
-    x = p.evaluate(XJS)['s1']; ck('글을 고쳐 달라진 줄은 표시가 사라지고 제목 줄에 남음(단어 + 외 1)', rowmap(p)['s1'][1]['pl'] == '' and (x['t'], x['m']) == (V, '외 1'), x)
+    x = p.evaluate(XJS)['s1']; ck('글을 고쳐 달라진 줄은 표시가 사라지고 제목 줄에 남음(진행 중인 그 줄이 앞 + 외 1)', rowmap(p)['s1'][1]['pl'] == '' and (x['t'], x['m'], x['p']) == (W, '외 1', '학생 진행 중'), x)
     ck('오류 0(늦은 답)', not p.errs, p.errs); p.context.close()
     # 표시가 설 바로 그 줄의 칸에 초점만 둔 채 답이 옴 → 그다음 글자도 이어짐
     s = Srv(); s.hold = True; p = boot(b, port, s)
@@ -272,7 +274,11 @@ def s3(b, port):
     ck('B반 답은 B반에', p.evaluate(CHIP) == '학생 표시 완료 0 · 진행 중 1', p.evaluate(CHIP))
     p.evaluate(GO, 'C1'); p.wait_for_timeout(500)
     ck('A반으로 돌아가면 아까 온 A반 답이 보임(다시 안 물음)', p.evaluate(CHIP) == '학생 표시 완료 2 · 진행 중 5' and len(s.calls) == 2, [p.evaluate(CHIP), s.calls])
-    p.evaluate("()=>{const L=window.__L;L.setState({bulk:Object.assign({},L.state.bulk,{date:'2026.12.18',rows:{},skip:{}})});}"); p.wait_for_timeout(500)
+    p.evaluate("()=>{const L=window.__L;L.setState({bulk:Object.assign({},L.state.bulk,{date:'2026.12.18',rows:{},skip:{}})});}")
+    for _ in range(40):   # PC 가 바쁘면 0.5초로는 늦을 때가 있음 → 물음이 올 때까지(최대 4초)
+        p.wait_for_timeout(100)
+        if len(s.calls) > 2:
+            break
     ck('날짜를 바꾸면 그 날짜로 물음', s.calls[-1] == {'p_cls': 'C1', 'p_dk': '2026-12-18'}, s.calls); p.context.close()
 
 
@@ -400,6 +406,8 @@ def s8(b, port):
     p.evaluate("()=>{const e=document.querySelector('[data-bulk-sid=\"s1\"] [data-hk-pill]');e.scrollIntoView({block:'center'});document.activeElement.blur();}"); p.wait_for_timeout(200)
     q = p.evaluate("()=>{const r=document.querySelector('[data-bulk-sid=\"s1\"] [data-hk-pill]').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}"); p.mouse.click(*q)
     ck('알약 자리를 눌러도 그 글 칸에 초점 · 칸에 시간 설명(title)', p.evaluate("()=>{const e=document.activeElement,t=e.closest('[title]');return [e.value,t&&t.title];}") == [G, '학생이 히즈클래스에서 누름 · 12.20 19:20 – 19:58'])
+    put([row('s1', '김자민', V, k(20, '20:00'), k(20, '20:30')), row('s1', '김자민', '숙어 외우기', k(20, '21:00'))]); x = p.evaluate(XJS)['s1']
+    ck('상태가 섞이면 진행 중인 줄이 맨 앞(알약 «학생 진행 중») · title 은 전체 그대로', (x['t'], x['m'], x['p']) == ('숙어 외우기', '외 1', '학생 진행 중') and V + ' (학생 완료' in x['tip'], x)
     # 짝 없는 표시가 여럿 · 긴 글
     lg = '영단어 숙어 어휘 ' + '하나 둘 셋 ' * 14 + '외우기'
     put([row('s1', '김자민', V, k(20, '20:00')), row('s1', '김자민', lg, None, k(20, '21:00'))])
@@ -419,6 +427,8 @@ def s8(b, port):
     p.evaluate("()=>window.__L.confirmMileage()"); p.wait_for_timeout(600); z = get(rowmap(p), 's1', W)
     ck('확정 앞(저장만 함) = 크림 · 적립 확정한 기록 = 보통 바탕(알약은 그대로)', [c0, c1, z['bg'], z['pl']] == [CREAM, CREAM, WHITE, '학생 진행 중'], [c0, c1, z])
     ck('오류 0(검수 줄)', not p.errs, p.errs); p.context.close()
+    s = Srv(); s.mode = 'big'; p = boot(b, port, s)
+    n = p.evaluate("()=>(window.__hisHk.get('C1|2026-12-22')||[]).length"); ck('서버 답이 2,500줄이어도 2,000줄까지만 받음 · 앞줄 표시는 그대로', n == 2000 and p.evaluate(NMARK) > 0, n); p.context.close()
     # 묻는 간격
     for mode, cap, nm in (('on', 3, '켜짐'), ('500', 2, '실패가 이어짐'), ('off', 1, '꺼짐'), ('404', 1, '함수 없음')):
         s = Srv(); s.mode = mode; p = boot(b, port, s)
