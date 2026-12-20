@@ -18,7 +18,7 @@ ROOT = os.path.dirname(HERE)
 from playwright.sync_api import sync_playwright
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--base'); ap.add_argument('--shots'); ap.add_argument('--vec'); ap.add_argument('--only', default='1,2,3,4,5,6,7')
+ap.add_argument('--base'); ap.add_argument('--shots'); ap.add_argument('--vec'); ap.add_argument('--only', default='1,2,3,4,5,6,7,8,9,10')
 A = ap.parse_args()
 ONLY = set(A.only.split(','))
 if A.shots:
@@ -81,10 +81,12 @@ ROWS = [
     row('s3', '박서준', '3.5 단원 개념 정리', k(19, '23:50'), k(20, '00:10')), row('s3', '박서준', G, None, k(21, '00:00')), row('s3', '박서준', W, None, k(21, '09:03')),   # 셋 다 → 완료
     row('s4', '최지우', V, k(20, '18:00'), k(20, '18:30')),                              # 단어 줄만 → 맞는 줄 없음 · 셈에 안 듦
     row('s5', '정하윤', G, k(20, '20:10')), row('s5', '정하윤', LONG, k(20, '21:10'), k(20, '22:40')),
-    row('s6', '강도현', G, None, k(20, '10:00')), row('s6', '강도현', W, None, k(20, '10:01')),                                    # 완료
+    row('s6', '강도현', G, None, k(20, '10:00')), row('s6', '강도현', W, None, k(20, '10:01')), row('s6', '강도현', V, None, k(20, '10:02')), row('s3', '박서준', V, None, k(21, '09:04')),                                    # 완료
     row('s8', '임시우', '1.5배속으로 본문 듣기 제출', k(20, '15:00')),                # 칸 글은 «5배속으로 …»
 ]
 OK = {'ok': True, 'on': True, 'rows': ROWS}
+XJS = """()=>Object.fromEntries([...document.querySelectorAll('[data-bulk-sid]')].map(c=>{const e=c.querySelector('[data-hk-x]');if(!e)return [c.dataset.bulkSid,null];const t=e.children[0],b=e.children[2],P=e.parentElement.getBoundingClientRect(),r=b.getBoundingClientRect(),nx=e.nextElementSibling.getBoundingClientRect();
+  return [c.dataset.bulkSid,{t:t.textContent,m:e.children[1].textContent,p:b.textContent,tip:e.title,cut:t.scrollWidth>t.clientWidth,ok:t.clientWidth>30&&r.right<=nx.left-6&&t.getBoundingClientRect().left>=e.previousElementSibling.getBoundingClientRect().right+6}];}))"""
 CORS = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'content-type': 'application/json'}
 
 
@@ -158,7 +160,7 @@ ROWSJS = r"""()=>[...document.querySelectorAll('[data-bulk-sid]')].map(c=>({sid:
       const ib=i.getBoundingClientRect(); if(!tv&&b.getBoundingClientRect().bottom<=ib.top+(ib.height-13)/2)ov=-1; /* 폰: 알약이 글 위 테두리에 걸침 */}
     return {t:i.value,tm:tm,pl:pl,tv:tv,bg:cs.backgroundColor,bd:cs.borderTopColor,over:ov,sw:i.scrollWidth-i.clientWidth};})}))"""
 CHIP = "()=>{const e=document.querySelector('[data-hk-chip]');return e?e.textContent:null;}"
-NMARK = "()=>document.querySelectorAll('[data-hk-row],[data-hk-chip]').length"
+NMARK = "()=>document.querySelectorAll('[data-hk-row],[data-hk-chip],[data-hk-x]').length"
 FOCUS = "()=>window.dispatchEvent(new Event('focus'))"
 STATE = """()=>{const L=window.__L,rv=L.renderVals();return (rv.bulkRows||[]).map(r=>({h:r.homework,m:r.mileDelta,c:(r.hwCheckItems||[]).map(x=>[x.text,x.doneBg,x.partialBg,x.noneBg])}));}"""
 RECS = """()=>(window.__L.state.data.records||[]).filter(r=>r.date==='2026.12.22').map(r=>{const c=Object.assign({},r);delete c.id;delete c.editT;return c;})"""
@@ -167,13 +169,13 @@ CAP2 = """()=>new Promise(async(res)=>{const L=window.__L,P=HTMLCanvasElement.pr
   const keep=(c)=>{if(c.width<600)return;const u=U0.call(c,'image/png');let h=0;for(let i=0;i<u.length;i++)h=(h*31+u.charCodeAt(i))|0;got=[c.width,c.height,h,u.length];};
   P.toBlob=function(f,...a){keep(this);return T0.call(this,f,...a);};P.toDataURL=function(...a){keep(this);return U0.apply(this,a);};
   try{L.captureEl('cap-s5','save','t');}catch(e){res('x '+e);return;} for(let i=0;i<100;i++){await new Promise(r=>setTimeout(r,150));if(got)break;} res(got);})"""
-BAR = """()=>{const v=[...document.querySelectorAll('[data-hk-chip],[data-hk-chip2]')].filter(e=>getComputedStyle(e).visibility==='visible');const r=v[0]&&v[0].getBoundingClientRect();
+BAR = """()=>{const v=[...document.querySelectorAll('[data-hk-chip],[data-hk-chip2]')].filter(e=>e.offsetWidth>0&&getComputedStyle(e).visibility==='visible');const r=v[0]&&v[0].getBoundingClientRect();
   return {n:v.length,at:v[0]?(v[0].hasAttribute('data-hk-chip')?'막대 안':'막대 아래'):'',in:!r||(r.left>=0&&r.right<=innerWidth),y:Math.round(document.querySelector('[data-bulk-sid]').getBoundingClientRect().top+scrollY)};}"""
 HIT = """([sid,t,lb])=>{const i=[...document.querySelectorAll('[data-bulk-sid="'+sid+'"] input[placeholder="과제 항목"]')].find(x=>x.value===t);let r=i;while(r&&!r.querySelector('button.hwp'))r=r.parentElement;[...r.querySelectorAll('button.hwp')].find(x=>x.textContent.trim()===lb).click();}"""
 PAIR = r"""(V)=>{const L=window.__L,J=window.__hisHk,g0=J.get;const bad=[];let n=0,amb=0;const NL=String.fromCharCode(10);
   V.concat([{in:['1. 1.5배속으로 듣기','2. 2.10쪽 풀기','3. 5 단원 복습','3.5 단원 복습','1.5배속으로 읽기','2.10쪽 쓰기']}]).forEach(v=>{const raw=(Array.isArray(v.in)?v.in:[]).map(x=>(x&&typeof x==='object')?x.t:x).filter(x=>typeof x==='string'&&!/[\n\r]/.test(x));
-    L._hkI=null;L._hkPrev=()=>({nextPrep:raw.join(NL)});const cells=raw.map(x=>({t:L._hkNorm(x),c:L._prepItems(x)[0]})).filter(x=>x.c&&!'-=*#※—'.includes(x.t[0]));
-    [...new Set(cells.map(x=>x.t))].forEach(t=>{const a=[{rid:'z',nn:'z',t:t,s:'2026-12-20T10:00:00+00:00',e:null}];J.get=()=>a;L._hkC=null;n++;
+    L._hkI=null;L._hkPrev=()=>({date:'2026.12.18',nextPrep:raw.join(NL)});const cells=raw.map(x=>({t:L._hkNorm(x),c:L._prepItems(x)[0]})).filter(x=>x.c&&!'-=*#※—'.includes(x.t[0]));
+    [...new Set(cells.map(x=>x.t))].forEach(t=>{const a=[{rid:'z',nn:'z',dk:'2026-12-18',t:t,s:'2026-12-20T10:00:00+00:00',e:null}];J.get=()=>a;L._hkC=null;n++;
       cells.forEach(y=>{const h=L._hkHit('z',y.c);const twin=cells.some(w=>L._hkSq(w.c)===L._hkSq(y.c)&&w.t!==y.t);if(twin){if(h)bad.push(['twin',y.c]);else if(y.t===t)amb++;return;}if(!!h!==(y.t===t))bad.push([t.slice(0,20),y.c.slice(0,20),!!h]);});});});
   J.get=g0;L._hkC=null;L._hkI=null;delete L._hkPrev;return [bad,n,amb];}"""
 WHITE, CREAM = 'rgb(255, 255, 255)', 'rgb(255, 251, 240)'
@@ -197,7 +199,10 @@ def s1(b, port):
     ck('안쪽 공백이 다른 글(«문법  4단원»)도 맞음', any(y['t'] == '문법  4단원 1~20번 풀기' and y['pl'] == '학생 진행 중' for y in rows['s5']), rows['s5'])
     ck('«1.5배속»(칸 글 «5배속») 줄에 표시가 서고 다른 줄엔 안 섬', [(y['t'], y['pl']) for y in rows['s8']] == [('5배속으로 본문 듣기 제출', '학생 진행 중'), ('5 단원 복습 풀이', ''), ('5 단원 복습 풀이', '')], rows['s8'])
     ck('진행 중이 아닌 줄은 보통 바탕', g('s1', G)['bg'] == WHITE and g('s2', W)['bg'] == WHITE)
-    ck('맨 위 알약 = 완료 2 · 진행 중 4 (단어 줄만 누른 학생은 셈에 없음)', p.evaluate(CHIP) == '학생 표시 완료 2 · 진행 중 4', p.evaluate(CHIP))
+    ck('맨 위 알약 = 완료 2 · 진행 중 5 (단어 줄까지 모두 완료해야 완료 · 단어만 누른 학생도 진행 중)', p.evaluate(CHIP) == '학생 표시 완료 2 · 진행 중 5', p.evaluate(CHIP))
+    X = p.evaluate(XJS)
+    ck('단어 줄 표시 = 제목 줄 가운데에 글 + 알약 · title 에 시각', X['s1'] and (X['s1']['t'], X['s1']['m'], X['s1']['p'], X['s1']['tip']) == (V, '', '학생 완료', '학생이 히즈클래스에서 누름 · 단어 13일차 외우기 (학생 완료 · 12.19 21:05 완료)') and X['s4']['t'] == V, X['s1'])
+    ck('줄에 짝이 있는 표시는 제목 줄에 안 나옴 · 안 누른 학생도 없음', all(X[i] is None for i in ('s2', 's5', 's7', 's8')), X)
     if A.shots:
         p.screenshot(path=os.path.join(A.shots, 'on_1500.png'))
         p.evaluate("()=>document.querySelector('[data-bulk-sid=\"s3\"]').scrollIntoView({block:'center'})"); p.wait_for_timeout(300)
@@ -208,7 +213,7 @@ def s1(b, port):
     p.evaluate(HIT, ['s5', '문법  4단원 1~20번 풀기', '미완']); p.wait_for_timeout(500); rows = rowmap(p)
     ck('«미완»을 눌러도 보통 바탕', g('s5', '문법  4단원 1~20번 풀기')['bg'] == WHITE)
     p.evaluate("()=>{const L=window.__L;const c=L.getDraftBulk('s6','hwCheck').concat([{text:'프린트 한 장 풀기',status:'미완'}]);L.setBulk('s6','hwCheck',c);}"); p.wait_for_timeout(300)
-    ck('선생님이 손으로 더한 줄은 셈을 안 바꿈(완료 2 그대로)', p.evaluate(CHIP) == '학생 표시 완료 2 · 진행 중 4', p.evaluate(CHIP))
+    ck('선생님이 손으로 더한 줄은 셈을 안 바꿈(완료 2 그대로)', p.evaluate(CHIP) == '학생 표시 완료 2 · 진행 중 5', p.evaluate(CHIP))
     n0 = len(s.calls)
     p.evaluate("()=>{const L=window.__L;L.setState({status:'a'});L.setState({status:''});}"); p.wait_for_timeout(300)
     p.evaluate(GO, 'C2'); p.wait_for_timeout(700); r2 = rowmap(p); c2 = p.evaluate(CHIP)
@@ -216,11 +221,11 @@ def s1(b, port):
         p.evaluate(GO, c); p.wait_for_timeout(500)
     ck('같은 반 · 날짜는 2분 안 다시 안 물음(왔다 갔다 해도 새 반 한 번만)', len(s.calls) == n0 + 1, s.calls)
     ck('B반은 B반 표시만', r2['t1'][0]['pl'] == '학생 진행 중' and all(y['pl'] == '' for y in r2['t2']) and c2 == '학생 표시 완료 0 · 진행 중 1', [r2, c2])
-    p.clock.run_for(8000); n1 = len(s.calls); p.evaluate(FOCUS); p.wait_for_timeout(500)
+    p.clock.run_for(61000); n1 = len(s.calls); p.evaluate(FOCUS); p.wait_for_timeout(500)
     ck('창에 돌아오면 새로 물음', len(s.calls) == n1 + 1 and s.calls[-1]['p_cls'] == 'C1', s.calls[n1:])
-    s.mode = '500'; p.clock.run_for(8000); p.evaluate(FOCUS); p.wait_for_timeout(700)
+    s.mode = '500'; p.clock.run_for(61000); p.evaluate(FOCUS); p.wait_for_timeout(700)
     ck('한 번 실패해도 보이던 표시는 그대로', p.evaluate(NMARK) > 0)
-    s.mode = 'off'; p.clock.run_for(8000); p.evaluate(FOCUS); p.wait_for_timeout(700)
+    s.mode = 'off'; p.clock.run_for(121000); p.evaluate(FOCUS); p.wait_for_timeout(700)
     ck('쓰는 중에 꺼지면 조용히 사라짐', p.evaluate(NMARK) == 0)
     ck('저장소에 학생 표시를 안 씀', p.evaluate("()=>{let n=0;for(let i=0;i<localStorage.length;i++){const v=localStorage.getItem(localStorage.key(i))||'';if(v.indexOf('lec_hk')>=0||v.indexOf('2026-12-20T1')>=0||v.indexOf('hkV')>=0)n++;}return n;}") == 0)
     ck('오류 0', not p.errs, p.errs); p.context.close()
@@ -241,7 +246,7 @@ def s2(b, port):
     cdp.send('Input.insertText', {'text': '한'}); p.keyboard.type('a'); p.wait_for_timeout(700)
     st = p.evaluate("()=>({v:window.__EL.value,a:document.activeElement===window.__EL,b:window.__BL,d:window.__L.getDraftBulk('s1','hwCheck').map(x=>x.text)})")
     ck('이어서 조합을 끝내도 글이 온전함 · 저장될 글도 같음', st['v'] == '워크북한a 08번 쓰기 칸 채우기' and st['a'] and st['b'] == 0 and st['d'][1] == st['v'], st)
-    ck('글을 고쳐 달라진 줄은 표시가 사라짐', rowmap(p)['s1'][1]['pl'] == '')
+    x = p.evaluate(XJS)['s1']; ck('글을 고쳐 달라진 줄은 표시가 사라지고 제목 줄에 남음(단어 + 외 1)', rowmap(p)['s1'][1]['pl'] == '' and (x['t'], x['m']) == (V, '외 1'), x)
     ck('오류 0(늦은 답)', not p.errs, p.errs); p.context.close()
     # 표시가 설 바로 그 줄의 칸에 초점만 둔 채 답이 옴 → 그다음 글자도 이어짐
     s = Srv(); s.hold = True; p = boot(b, port, s)
@@ -266,7 +271,7 @@ def s3(b, port):
     s.release('C2'); p.wait_for_timeout(400)
     ck('B반 답은 B반에', p.evaluate(CHIP) == '학생 표시 완료 0 · 진행 중 1', p.evaluate(CHIP))
     p.evaluate(GO, 'C1'); p.wait_for_timeout(500)
-    ck('A반으로 돌아가면 아까 온 A반 답이 보임(다시 안 물음)', p.evaluate(CHIP) == '학생 표시 완료 2 · 진행 중 4' and len(s.calls) == 2, [p.evaluate(CHIP), s.calls])
+    ck('A반으로 돌아가면 아까 온 A반 답이 보임(다시 안 물음)', p.evaluate(CHIP) == '학생 표시 완료 2 · 진행 중 5' and len(s.calls) == 2, [p.evaluate(CHIP), s.calls])
     p.evaluate("()=>{const L=window.__L;L.setState({bulk:Object.assign({},L.state.bulk,{date:'2026.12.18',rows:{},skip:{}})});}"); p.wait_for_timeout(500)
     ck('날짜를 바꾸면 그 날짜로 물음', s.calls[-1] == {'p_cls': 'C1', 'p_dk': '2026-12-18'}, s.calls); p.context.close()
 
@@ -353,17 +358,16 @@ def s7(b, port):
             p.evaluate("()=>window.scrollTo(0,0)"); p.screenshot(path=os.path.join(A.shots, 'w%d.png' % w))
             for sid in ('s1', 's5'):
                 p.locator('[data-bulk-sid="%s"]' % sid).screenshot(path=os.path.join(A.shots, 'w%d_%s.png' % (w, sid)))
-        c = p.evaluate(BAR); s.mode = 'off'; p.clock.run_for(8000); p.evaluate(FOCUS); p.wait_for_timeout(600); z = p.evaluate(BAR)
-        s.mode = 'on'; p.clock.run_for(8000); p.evaluate(FOCUS); p.wait_for_timeout(600); c2 = p.evaluate(BAR)
+        c = p.evaluate(BAR); s.mode = 'off'; p.clock.run_for(61000); p.evaluate(FOCUS); p.wait_for_timeout(600); z = p.evaluate(BAR)
+        s.mode = 'on'; p.clock.run_for(601000); p.evaluate(FOCUS); p.wait_for_timeout(600); c2 = p.evaluate(BAR)
         ck('폭 %d: 맨 위 알약은 하나만 보임(%s)' % (w, c['at']), c['n'] == 1 and z['n'] == 0 and c2['n'] == 1 and c['in'], [c, z, c2])
-        if w > 760:
-            ck('폭 %d: 알약이 서고 사라져도 카드 자리 그대로' % w, c['y'] == z['y'] == c2['y'], [c, z, c2])
+        ck('폭 %d: 알약이 서고 사라져도 카드 자리 그대로' % w, c['y'] == z['y'] == c2['y'], [c, z, c2])
         if w == 1500 and A.vec:
             V8 = json.load(io.open(A.vec, encoding='utf-8'))
             r = p.evaluate("""(V)=>{const L=window.__L;return V.filter(v=>{const o=[];const a=Array.isArray(v.in)?v.in:[];for(const x0 of a){if(o.length>=12)break;const x=(x0&&typeof x0==='object')?x0.t:x0;if(typeof x!=='string')continue;const t=L._hkNorm(x);if(!t||'-=*#※—'.includes(t[0])||o.includes(t))continue;o.push(t);}return JSON.stringify(o)!==JSON.stringify(v.out);}).map(v=>v.name);}""", V8)
             ck('§1 줄 규칙 벡터 %d개' % len(V8), not r, r)
             # 과제 확인 줄(_prepItems)이 만든 글을 서버 글에 맞춰 봄 — 진짜 맞추기 함수(_hkHit)로
-            r = p.evaluate(r"""(V)=>{const L=window.__L,J=window.__hisHk,g0=J.get;const bad=[];let n=0;V.forEach(v=>{const a=(v.out||[]).map(t=>({rid:'z',nn:'z',t:t,s:'2026-12-20T10:00:00+00:00',e:null}));J.get=()=>a;L._hkC=null;L._hkItems=()=>new Map();
+            r = p.evaluate(r"""(V)=>{const L=window.__L,J=window.__hisHk,g0=J.get;const bad=[];let n=0;V.forEach(v=>{const a=(v.out||[]).map(t=>({rid:'z',nn:'z',t:t,s:'2026-12-20T10:00:00+00:00',e:null}));J.get=()=>a;L._hkC=null;L._hkItems=()=>({dk:'',m:new Map()});
               (Array.isArray(v.in)?v.in:[]).map(x=>(x&&typeof x==='object')?x.t:x).filter(x=>typeof x==='string'&&x.indexOf('\n')<0).forEach(x=>{const t=L._hkNorm(x);if(!(v.out||[]).includes(t)||v.in.map(w=>(w&&typeof w==='object')?w.t:w).some(w=>typeof w==='string'&&L._hkNorm(w)!==t&&L._hkSq(L._prepItems(w)[0])===L._hkSq(L._prepItems(x)[0])))return;L._prepItems(x).forEach(y=>{n++;const h=L._hkHit('z',y);if(!h||h.t!==t)bad.push([y.slice(0,30),h&&h.t.slice(0,30)]);});});});J.get=g0;L._hkC=null;delete L._hkItems;return [bad,n];}""", V8)
             ck('과제 확인 줄(_prepItems) %d개가 서버 글과 맞음(글만 보고)' % r[1], not r[0] and r[1] > 15, r)
             # 바로 앞 일지를 알 때 — 벡터의 줄마다 «그 줄 하나만 누름» → 그 줄의 칸에만 서고 다른 칸엔 안 섬
@@ -371,12 +375,103 @@ def s7(b, port):
         p.context.close()
 
 
+BARS = """()=>{const bar=document.querySelector('.bulk-actions').parentElement;const q=bar.querySelector('[data-wq-fit]');const Q=q&&q.getBoundingClientRect();const out=[];
+  bar.querySelectorAll('button').forEach(b=>{const r=b.getBoundingClientRect();if(!r.width)return;let v=true;if(q&&q.contains(b))v=r.top>=Q.top-1&&r.bottom<=Q.bottom+1&&r.right<=Q.right+1;if(v)out.push([b.innerText.trim(),Math.round(r.width),Math.round(r.top-bar.getBoundingClientRect().top)]);});
+  return {b:out,h:Math.round(bar.getBoundingClientRect().height),cards:[...document.querySelectorAll('[data-bulk-sid]')].map(c=>c.getBoundingClientRect().height),y:Math.round(document.querySelector('[data-bulk-sid]').getBoundingClientRect().top+scrollY)};}"""
+WQ = """()=>{const L=window.__L;L._wqStu=(d,sid)=>(['s1','s2','s3'].includes(sid)?{on:true,mode:'print',es:{id:'e1',name:'12월 모의'}}:null);L.setState({status:L.state.status||''});}"""
+STUB = """(rows)=>{const J=window.__hisHk,L=window.__L;if(!window.__G0)window.__G0=J.get;J.get=(rows===1)?window.__G0:()=>rows;L._hkC=null;L.setState({hkV:Math.random()});}"""
+
+
+def s8(b, port):
+    """독립 검수에서 나온 것(12-21) — 줄 · 묻는 간격"""
+    s = Srv(); p = boot(b, port, s)
+    def put(rows):
+        p.evaluate(STUB, rows); p.wait_for_timeout(250); return rowmap(p)
+    old = [dict(x, dk='2026-12-15') for x in ROWS]
+    put(old); ck('앞 일지 날(dk)이 다른 줄은 버림', p.evaluate(NMARK) == 0, p.evaluate(NMARK))
+    r = put(old + ROWS); ck('다른 날 줄이 섞여 와도 바로 앞 일지 것만', get(r, 's1', G)['tm'] == '12.20 19:20 – 19:58' and p.evaluate(CHIP) == '학생 표시 완료 2 · 진행 중 5', [r['s1'], p.evaluate(CHIP)])
+    T = lambda **o: put([dict(row('s1', '김자민', G), **o)])
+    for nm, o in (('완료가 읽히지 않는 글', dict(s=k(20, '10:00'), e='엉뚱')), ('시작이 숫자', dict(s=5)), ('완료가 시작보다 앞', dict(s=k(20, '10:00'), e=k(19, '10:00')))):
+        T(**o); ck('깨진 시각(%s) = 표시 없음' % nm, p.evaluate(NMARK) == 0, p.evaluate(ROWSJS)[:1])
+    r = T(s='2026-12-20T12:04:05+00:00', e='2026-12-20T12:04:50+00:00'); ck('시작과 완료가 같은 분 = «12.20 21:04 완료»', get(r, 's1', G)['tm'] == '12.20 21:04 완료', r['s1'])
+    x, y = row('s1', '옛이름', G, k(20, '19:20')), row('s1', '김자민', G, k(20, '19:00'), k(20, '19:58'))
+    a = [get(put(v), 's1', G)['pl'] for v in ([x, y], [y, x])]; ck('같은 줄이 둘이면 차례와 상관없이 완료가 있는 쪽', a == ['학생 완료'] * 2, a)
+    put(1)
+    p.evaluate("()=>{const e=document.querySelector('[data-bulk-sid=\"s1\"] [data-hk-pill]');e.scrollIntoView({block:'center'});document.activeElement.blur();}"); p.wait_for_timeout(200)
+    q = p.evaluate("()=>{const r=document.querySelector('[data-bulk-sid=\"s1\"] [data-hk-pill]').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}"); p.mouse.click(*q)
+    ck('알약 자리를 눌러도 그 글 칸에 초점 · 칸에 시간 설명(title)', p.evaluate("()=>{const e=document.activeElement,t=e.closest('[title]');return [e.value,t&&t.title];}") == [G, '학생이 히즈클래스에서 누름 · 12.20 19:20 – 19:58'])
+    # 짝 없는 표시가 여럿 · 긴 글
+    lg = '영단어 숙어 어휘 ' + '하나 둘 셋 ' * 14 + '외우기'
+    put([row('s1', '김자민', V, k(20, '20:00')), row('s1', '김자민', lg, None, k(20, '21:00'))])
+    for w in (1500, 1280, 1024, 390):
+        p.set_viewport_size({'width': w, 'height': 900}); p.wait_for_timeout(350); x = p.evaluate(XJS)['s1']
+        ck('폭 %d: 짝 없는 표시 둘 = 첫 것 + «외 1» · 단추와 안 겹침' % w, (x['t'], x['m'], x['p'], x['ok']) == (V, '외 1', '학생 진행 중', True) and '학생 완료 · 12.20 21:00 완료' in x['tip'], x)
+        put([row('s1', '김자민', lg.strip(), None, k(20, '21:00'))]); x = p.evaluate(XJS)['s1']
+        ck('폭 %d: 긴 글은 …로 줄고 알약은 남음' % w, x['cut'] and x['ok'] and x['p'] == '학생 완료', x)
+        if A.shots:
+            p.locator('[data-bulk-sid="s1"]').screenshot(path=os.path.join(A.shots, 'x%d_long.png' % w))
+        put([row('s1', '김자민', V, k(20, '20:00')), row('s1', '김자민', lg, None, k(20, '21:00'))])
+        if A.shots:
+            p.locator('[data-bulk-sid="s1"]').screenshot(path=os.path.join(A.shots, 'x%d.png' % w))
+    p.set_viewport_size({'width': 1500, 'height': 1000}); put(1)
+    # 확정한 기록 = 크림 없음
+    c0 = get(rowmap(p), 's1', W)['bg']; p.evaluate("()=>window.__L.saveBulk(false)"); p.wait_for_timeout(1000); c1 = get(rowmap(p), 's1', W)['bg']
+    p.evaluate("()=>window.__L.confirmMileage()"); p.wait_for_timeout(600); z = get(rowmap(p), 's1', W)
+    ck('확정 앞(저장만 함) = 크림 · 적립 확정한 기록 = 보통 바탕(알약은 그대로)', [c0, c1, z['bg'], z['pl']] == [CREAM, CREAM, WHITE, '학생 진행 중'], [c0, c1, z])
+    ck('오류 0(검수 줄)', not p.errs, p.errs); p.context.close()
+    # 묻는 간격
+    for mode, cap, nm in (('on', 3, '켜짐'), ('500', 2, '실패가 이어짐'), ('off', 1, '꺼짐'), ('404', 1, '함수 없음')):
+        s = Srv(); s.mode = mode; p = boot(b, port, s)
+        for _ in range(25):
+            p.clock.run_for(6000); p.evaluate(FOCUS); p.evaluate("()=>document.dispatchEvent(new Event('visibilitychange'))"); p.wait_for_timeout(30)
+        n = len(s.calls); ck('6초마다 창에 25번 돌아와도(2분 반) %s = 물음 %d번 이하' % (nm, cap), 1 <= n <= cap, n)
+        if mode == 'off':
+            s.mode = 'on'; p.clock.run_for(480000); p.evaluate(FOCUS); p.wait_for_timeout(500)
+            ck('꺼짐 답 뒤 10분이 지나면 다시 물어 켜짐을 앎', len(s.calls) == 2 and p.evaluate(NMARK) > 0, len(s.calls))
+        p.context.close()
+
+
+def s9(b, port):
+    """켜짐/꺼짐에 막대 단추 · 막대 높이 · 카드 자리가 같은가 (오답 단추 있을 때/없을 때 · 저장 전/확정 뒤)"""
+    for grp in ((1500, 1366, 1280, 1100, 1024), (900, 820, 768, 390)):
+        s = Srv(); p = boot(b, port, s, w=grp[0], h=900)
+        for st in ('저장 전', '저장 전 · 오답 단추', '확정 뒤 · 오답 단추'):
+            if '오답' in st:
+                p.evaluate(WQ)
+            if '확정' in st:
+                p.evaluate("()=>window.__L.saveBulk(false)"); p.wait_for_timeout(1000); p.evaluate("()=>window.__L.confirmMileage()")
+            for w in grp:
+                p.set_viewport_size({'width': w, 'height': 900}); p.evaluate(STUB, 1); p.wait_for_timeout(350)
+                on = p.evaluate(BARS); c = p.evaluate(BAR)
+                if A.shots and '오답' in st:
+                    p.evaluate("()=>window.scrollTo(0,0)"); p.screenshot(path=os.path.join(A.shots, 'bar_%d_%s.png' % (w, '2' if '확정' in st else '1')), clip={'x': 0, 'y': 0, 'width': w, 'height': min(900, 420 if w > 900 else 620)})
+                p.evaluate(STUB, None); p.wait_for_timeout(350); off = p.evaluate(BARS)
+                ck('폭 %d · %s: 막대 단추 %d개 · 높이 · 카드 자리 · 카드 높이가 꺼짐과 같음 (알약 %s)' % (w, st, len(on['b']), c['at'] or '숨김(상태 글과 겹침)'), on == off and c['in'] and (c['n'] == 1 or (w <= 900 and '확정' in st)), [on, off, c])
+                if '오답' in st and w > 900:
+                    ck('폭 %d · %s: 오답 단추가 보임' % (w, st), any('오답' in x[0] for x in on['b']) == any('오답' in x[0] for x in off['b']) and (w != 1280 or '확정' in st or any('오답' in x[0] for x in on['b'])), on)
+        ck('오류 0(막대 %d~%d)' % (grp[0], grp[-1]), not p.errs, p.errs); p.context.close()
+
+
+GROW = """()=>{const L=window.__L,d=JSON.parse(JSON.stringify(L.state.data)),base=d.records[0];
+ for(let i=0;i<20000;i++){const day=String(1+(i%28)).padStart(2,'0'),mo=String(3+(i%8)).padStart(2,'0');d.records.push(Object.assign({},base,{id:'x'+i,classId:(i%40===0)?'C1':'Z'+(i%30),studentId:(i%40===0)?('s'+(1+(i%10))):('z'+(i%300)),date:'2026.'+mo+'.'+day}));}
+ L.persist(d);L.setState({data:d});return d.records.length;}"""
+MEAS = """()=>{const L=window.__L,f=L.loadDraft;let n=0;L.loadDraft=function(){n++;return f.apply(this,arguments);};L.renderVals();const c=n;L.loadDraft=f;const a=[];for(let i=0;i<30;i++){const t=performance.now();L.renderVals();a.push(performance.now()-t);}a.sort((x,y)=>x-y);return [c,a[15]];}"""
+
+
+def s10(b, port):
+    s = Srv(); p = boot(b, port, s); n = p.evaluate(GROW); p.wait_for_timeout(1500); on, off = [], []
+    for _ in range(5):
+        p.evaluate(STUB, 1); p.wait_for_timeout(250); on.append(p.evaluate(MEAS)); p.evaluate(STUB, None); p.wait_for_timeout(250); off.append(p.evaluate(MEAS))
+    m = lambda a: sorted(x[1] for x in a)[2]
+    ck('기록 %d줄: 그릴 때 loadDraft 부름 수가 켜짐 = 꺼짐(%d번) · 그리기 켜짐 %.1fms ↔ 꺼짐 %.1fms' % (n, on[0][0], m(on), m(off)), on[0][0] == off[0][0] and m(on) < m(off) + 5, [on, off]); p.context.close()
+
+
 def run():
     port = serve(ROOT); bport = serve(A.base) if A.base else None
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         try:
-            for n, f in (('1', s1), ('2', s2), ('3', s3), ('4', s4), ('5', s5), ('7', s7)):
+            for n, f in (('1', s1), ('2', s2), ('3', s3), ('4', s4), ('5', s5), ('7', s7), ('8', s8), ('9', s9), ('10', s10)):
                 if n in ONLY:
                     f(b, port)
             if '6' in ONLY and bport:

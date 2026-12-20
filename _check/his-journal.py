@@ -285,7 +285,7 @@ def run():
         pg.wait_for_timeout(1800)
         st = pg.evaluate("()=>window.__L.state.status")
         conf = pg.evaluate("(t)=>window.__L.state.data.records.filter((r)=>r.classId==='C1'&&r.date===t).map((r)=>[r.studentId,r.attendance,r.mileageConfirmed])", td)
-        ck('«2 적립 확정» 누름 → 토스트 그대로(«✓ 5명 마일리지 적립 완료»)', ok and st == '✓ 5명 마일리지 적립 완료', st)
+        ck('«2 적립 확정» 누름 → 토스트가 «✓ 5명 마일리지 적립 완료»로 시작(뒤에 «다음 과제가 지난번과 같은 학생» 한 줄이 붙을 수 있음 · HK1)', ok and str(st).startswith('✓ 5명 마일리지 적립 완료'), st)
         ck('확정은 지금처럼 출석 학생만(결석 2명은 확정 안 됨)', sorted([x[0] for x in conf if x[2]]) == ['s1', 's2', 's3'], conf)
         ck('올리기 한 번', len(M.puts) == 1, len(M.puts))
         rows = M.puts[-1]['body'].get('p_rows', []) if M.puts else []
