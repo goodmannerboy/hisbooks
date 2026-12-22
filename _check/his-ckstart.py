@@ -93,6 +93,7 @@ def run():
         pg = ctx.new_page()
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.clock.install(time='2026-12-22T17:10:00+09:00')   # 새벽·아침에 돌려도 수업 시간으로
         pg.goto('http://127.0.0.1:%d/index.html' % port, wait_until='networkidle')
         pg.wait_for_timeout(2400)
         for _ in range(10):

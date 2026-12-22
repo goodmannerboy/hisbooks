@@ -299,8 +299,8 @@ def e3(b, port):
     ck('E3 화면 오류 0(나간 뒤 16초까지)', not p.errs, p.errs); p.context.close()
     tx = []
     for page in ('index.html', 'index.base.html'):
-        p = kiosk(b, port, page); tx.append(re.sub(r'[\d.:]+', '#', p.evaluate("()=>document.body.innerText"))); p.context.close()
-    ck('E3 대기 화면 글은 바탕과 같음', tx[0] == tx[1] and len(tx[0]) > 20, [tx[0][:150], tx[1][:150]])
+        p = kiosk(b, port, page); tx.append(re.sub(r'[\d.:]+', '#', p.evaluate("()=>{ let e=document.querySelector('[data-kk]'); while(e&&getComputedStyle(e).position!=='fixed') e=e.parentElement; return e?e.innerText:''; }"))); p.context.close()   # 키오스크 덮개만(뒤에 깔린 관리 화면 글은 판마다 다름)
+    ck('E3 대기 화면 글은 바탕과 같음', tx[0] == tx[1] and len(tx[0]) > 20, [(u, v) for u, v in zip(tx[0].split('\n'), tx[1].split('\n')) if u != v][:4] or [len(t) for t in tx])
 
 
 CARD = r"""()=>{ const e=document.getElementById('cap-s1'); return e?e.outerHTML.replace(/ data-(scp|dc-tpl|cardfont)="[^"]*"/g,''):''; }"""

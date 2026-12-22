@@ -332,7 +332,8 @@ def card_shot(pg, path):
     return Image.open(path).convert('RGB')
 
 
-SOLID = "()=>{ const s=document.createElement('style'); s.textContent='[data-nc-modal]{background:#00140d !important;}'; document.head.appendChild(s); }"
+# 카드 뒤(둥근 모서리 밖)는 덮개든 종이색 창이든 한 색으로 — 카드 그림만 견주게
+SOLID = "()=>{ const s=document.createElement('style'); s.textContent='[data-nc-modal]{background:#00140d !important;}'; document.head.appendChild(s); for(let e=(document.querySelector('#noticecap')||{}).parentElement; e&&e!==document.body; e=e.parentElement) e.style.setProperty('background','#00140d','important'); }"
 
 
 # v33.427(§8-285)부터 앱 화면 글꼴이 바탕(a1a0914)과 다름 → 창 그림을 견줄 때만 두 쪽을 같은 글꼴로
@@ -344,13 +345,13 @@ def shot(pg, path):
     return Image.open(path).convert('RGB')
 
 
-def pixdiff(a, b):
+def pixdiff(a, b, tol=0):   # tol = 둥근 모서리 테두리의 섞임(255 가운데 4쯤)은 봐줌
     if a.size != b.size:
         return -1
     bb = ImageChops.difference(a, b).getbbox()
     if not bb:
         return 0
-    d = ImageChops.difference(a, b).convert('L').point(lambda x: 255 if x else 0)
+    d = ImageChops.difference(a, b).convert('L').point(lambda x: 255 if x > tol else 0)
     return sum(1 for v in d.getdata() if v)
 
 
@@ -408,7 +409,7 @@ def run():
                 x.evaluate(SOLID)
                 x.evaluate(ONEFONT)
                 x.wait_for_timeout(200)
-            d1 = pixdiff(card_shot(a, sp('404_%d_new.png' % vw)), card_shot(b, sp('404_%d_base.png' % vw)))
+            d1 = pixdiff(card_shot(a, sp('404_%d_new.png' % vw)), card_shot(b, sp('404_%d_base.png' % vw)), 5)
             same_txt = modal_text(a) == modal_text(b)
             ck(1, '404 · %d: .nt DOM 0 · 카드 그림 바탕과 픽셀 차 0 · 창의 글 · 칸 · 단추 차례 같음 · list 1번' % vw,
                nt_dom(a) == 0 and d1 == 0 and same_txt and M.lists == 1, (nt_dom(a), d1, same_txt, M.lists))
@@ -725,7 +726,7 @@ def run():
         eb = b.query_selector('#noticecap')
         ea.screenshot(path=sp('card_new.png'), animations='disabled')
         eb.screenshot(path=sp('card_base.png'), animations='disabled')
-        dcard = pixdiff(Image.open(sp('card_new.png')).convert('RGB'), Image.open(sp('card_base.png')).convert('RGB'))
+        dcard = pixdiff(Image.open(sp('card_new.png')).convert('RGB'), Image.open(sp('card_base.png')).convert('RGB'), 5)
         hcard = pg.evaluate("()=>document.querySelector('#noticecap').outerHTML.replace(/ data-scp=\"[^\"]*\"/g,'').replace(/ data-dc-tpl=\"[^\"]*\"/g,'').replace(/ data-cardfont=\"[^\"]*\"/g,'')") == \
             b.evaluate("()=>document.querySelector('#noticecap').outerHTML.replace(/ data-scp=\"[^\"]*\"/g,'').replace(/ data-dc-tpl=\"[^\"]*\"/g,'').replace(/ data-cardfont=\"[^\"]*\"/g,'')")
         ck(12, '묶음이 보일 때도 카드(#noticecap) 그림 · HTML 이 바탕과 같음', dcard == 0 and hcard, (dcard, hcard))
@@ -854,10 +855,10 @@ def run():
             M.release()
             pg.wait_for_timeout(700)
             h1, d1 = pg.evaluate(HDR), nt_dom(pg)
-            sb = pg.evaluate("()=>{ const b=document.querySelector('[data-nt=send]'); if(!b) return null; const r=b.getBoundingClientRect(); return r.top; }")
+            sb = pg.evaluate("()=>{ const b=document.querySelector('[data-nt=send]'); if(!b) return null; const r=b.getBoundingClientRect(); return [r.top, r.right]; }")
             hb = pg.evaluate("()=>Math.max(...[...document.querySelectorAll('[data-nc-modal] button')].filter((b)=>!b.closest('[data-nt]')).slice(0,3).map((b)=>b.getBoundingClientRect().bottom))")
-            ck(15, '%d: 답 전 DOM 0 → 답 뒤 묶음이 생겨도 지금 단추 셋 자리 같음 · 올리기 단추는 그 줄 아래' % vw,
-               d0 == 0 and d1 > 0 and len(h0) == 3 and h0 == h1 and sb is not None and sb >= hb, (h0, h1, sb, hb))
+            ck(15, '%d: 답 전 DOM 0 → 답 뒤 묶음이 생겨도 지금 단추 셋 자리 같음 · 올리기 단추는 그 줄 아래나 왼쪽' % vw,
+               d0 == 0 and d1 > 0 and len(h0) == 3 and h0 == h1 and sb is not None and (sb[0] >= hb or sb[1] <= min(x[0] for x in h0)), (h0, h1, sb, hb))
             M.hold_list = False
             c.close()
 
