@@ -10737,7 +10737,7 @@ window.__lecStart = function () {
     else {
       b = i >= 0 ? M.g3Now + nowName(ch[i]) : T.lec.title;
       if (i >= 0) k = 'now';
-      if (T.stopOn && T.g3stopB) { b = T.g3stopB; s = M.g3Wk; k = ''; }
+      if (T.stopOn && T.g3stopB) { b = T.g3stopB; s = T.g3stopS || M.g3Wk; k = ''; }
       else if (T.stopOn && T.g3stopTx) s = T.g3stopTx;
       else if (g3Pzd()) s = M.g3Stop + L.fmtDur(t);
       else s = (i >= 0 ? g3ChTitle(ch[i]) : '') || T.lec.book || '';
@@ -10797,8 +10797,24 @@ window.__lecStart = function () {
   function g3Pzd() { return T.played && g3St() === 2 && !(T.g3goT && Date.now() - T.g3goT < 1000); }
   /* 11-30: 자동 멈춤의 큰 글 = 그 지문의 실제 워크북 번호가 있을 때만 «02번 워크북» · 번호가 지문과 다르면 목차 표와 같은 «워크북 5~6번» · 없으면 '' */
   function g3WbName(x) {
+    var e = L.examStop ? L.examStop(x) : null;   /* 12-23 시험지 수업 «시험지 30번» · «시험지 초록 밑줄 13문장» */
+    if (e) return e.b;
     var w = /\S/.test(String((x && x.wb) || '')) ? L.noLabel(x.wb) : '';
     return !w ? '' : (L.wbDiff(x.no, x.wb) ? M.g3Wb + ' ' + w : L.noLabel(x.no) + ' ' + M.g3Wb);
+  }
+  /* 12-23 시험지 수업의 멈춤 글 {b, s}: 하나면 그 글 · 가로로 보며 지나간 것이 여럿이면 문항만 «시험지 30 · 31번» · 시험지 줄이 없으면 null(지금 글 그대로) */
+  function g3Exam(xs) {
+    var a = [], one = null, e, i, k = true;
+    for (i = 0; L.examStop && i < xs.length; i += 1) {
+      e = L.examStop(xs[i]);
+      if (!e) continue;
+      if (!one || !e.green || one.green) one = e;
+      if (!e.green) a.push(L.noLabel(xs[i].no));
+    }
+    if (a.length < 2) return one;
+    for (i = 0; i < a.length; i += 1) { if (!/번$/.test(a[i])) k = false; }
+    if (k) { for (i = 0; i < a.length; i += 1) a[i] = a[i].replace(/\s*번$/, ''); }
+    return { b: '시험지 ' + a.join(' · ') + (k ? '번' : ''), s: one.s };
   }
   /* 멈추면(자동 멈춤 포함) «10초 · 속도» 줄 ↔ «계속 보기 | 나중에» · 워크북 번호로 멈춘 때(.wk) = 10초는 그대로 + «계속 보기» 하나 */
   function g3PzSync() {
@@ -11070,6 +11086,7 @@ window.__lecStart = function () {
     var tx = L.paperLine(lecPaper(T.lec.id) || []);
     if (!tx) return '';
     if (tx === '종이: 판서') return '판서를 펴 두고 보세요.';
+    if (tx === '종이: 시험지') return '시험지를 펴 두고 보세요.';   /* 12-23 시험지 수업 */
     if (tx === '종이: 판서 · 워크북(지문 번호 그대로)') return '판서와 워크북을 펴 두고 보세요. 워크북 번호는 지문과 같아요.';
     return '판서와 워크북을 펴 두고 보세요.';
   }
@@ -11184,10 +11201,12 @@ window.__lecStart = function () {
     if (t.g3wl) { try { var p = t.g3wl.release(); if (p && p.then) p.then(null, function () { /* 없음 */ }); } catch (e) { /* 없음 */ } t.g3wl = null; }
   }
   function stopShow(x, atEnd, xs) {
-    var hv = !!(T && T.hv), wn;
+    var hv = !!(T && T.hv), wn, ex;
     if (hv) {
-      wn = !atEnd && xs && xs.length > 1 ? g3WbNames(xs) : '';
-      T.g3stopTx = wn ? wn + ' ' + M.g3Wk : L.stopText(x);   /* 화면 읽기 글도 모은 판이면 «02 · 03번 워크북 풀어 보고 계속 봐요» */
+      ex = g3Exam(!atEnd && xs && xs.length ? xs : [x]);   /* 12-23 시험지 수업 */
+      wn = ex ? ex.b : !atEnd && xs && xs.length > 1 ? g3WbNames(xs) : '';
+      T.g3stopS = ex ? ex.s : '';
+      T.g3stopTx = wn ? wn + ' ' + (T.g3stopS || M.g3Wk) : L.stopText(x);   /* 화면 읽기 글도 모은 판이면 «02 · 03번 워크북 풀어 보고 계속 봐요» */
       T.g3stopB = atEnd ? '' : (wn || g3WbName(x));
       setHTML('g3Sr', atEnd ? '' : esc(T.g3stopTx));
       if (T.g3hold && T.g3nPend && !atEnd) g3NowSet(T.g3nPend.b, T.g3stopTx, T.g3nPend.ok, T.g3nPend.k);   /* 지문 판 깨기가 «지금» 줄을 붙잡는 동안(1.6초) = 굵은 줄 그대로 · 작은 글만 멈춤 글 */
@@ -11223,7 +11242,7 @@ window.__lecStart = function () {
   function stopHide() {
     var ids = ['stopM', 'stopW'], i, e;
     for (i = 0; i < ids.length; i += 1) { e = $(ids[i]); if (e) { e.hidden = true; e.innerHTML = ''; } }
-    if (T) { T.stopOn = false; T.stopEnd = false; T.g3stopTx = ''; T.g3stopB = ''; g3WlOff(T); }   /* cdl-11 판이 닫히면 화면 켜 둠을 바로 놓음 */
+    if (T) { T.stopOn = false; T.stopEnd = false; T.g3stopTx = ''; T.g3stopB = ''; T.g3stopS = ''; g3WlOff(T); }   /* cdl-11 판이 닫히면 화면 켜 둠을 바로 놓음 */
     if (T && T.hv) setHTML('g3Sr', '');
     if (T && T.hv && !T.err) paint();
   }

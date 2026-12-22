@@ -512,7 +512,9 @@
        녹화 시작 | 19:02
        01 | 시작 0:25 | 멈춤 10:25 | 판서 2 | 워크북 01   (칸은 빠져도 됨 · 번호 자리에 ANALYSIS 같은 글도)
      items = [{no, at, stop, board, wb}] · at · stop = 초(m:ss · h:mm:ss) · board = 판서 PDF 쪽(1부터 · 그대로) ·
-     wb = 워크북 글자 그대로(«5-6» · «3,5» · «ANALYSIS») · 못 읽은 칸은 null('') */
+     wb = 워크북 글자 그대로(«5-6» · «3,5» · «ANALYSIS») · 못 읽은 칸은 null('')
+     시험지 수업(만들기 1.9.19 · 원장님 12-23)은 워크북 칸 대신 «종이 시험지» · «종이 초록 밑줄 13문장» → wb = '시험지' · '시험지 초록 밑줄 13문장'
+     (lec_paper 가 돌려주는 칸이 wb 뿐이라 여기 담음 · examStop 이 다시 읽음) */
   function parseOnline(txt) {
     var out = { has: false, days: [], start: '', items: [] };
     var s = str(txt);
@@ -561,6 +563,8 @@
           if (/^\d{1,4}$/.test(val) && +val >= 1) it.board = +val;
         } else if (key === '워크북') {
           it.wb = val;
+        } else if (key === '종이' && !it.wb && /^(?:시험지|초록 밑줄 \d{1,4}(?:문장|곳))$/.test(nfc(val))) {
+          it.wb = nfc(val) === '시험지' ? '시험지' : '시험지 ' + nfc(val);
         }
       }
       out.items.push(it);
@@ -659,14 +663,23 @@
     }
     return out;
   }
-  /* 목차 줄의 회색 표: 워크북 번호가 다를 때만 '워크북 5~6번' · 같으면 '' */
-  function paperTag(it) { return it && wbDiff(it.no, it.wb) ? '워크북 ' + noLabel(it.wb) : ''; }
+  /* 시험지 수업의 멈춤 줄(12-23): wb 가 '시험지' = 문항 풀이 끝 · '시험지 초록 밑줄 13문장' = 주요 구문 끝
+     → {b: 굵은 줄, s: 작은 줄, green: 주요 구문 끝인가} · 글은 영상 카드와 같음(«시험지 30번 답과 근거 말해 보기») · 시험지 줄이 아니면 null */
+  function examStop(it) {
+    var m = it ? nfc(str(it.wb)).replace(/^\s+|\s+$/g, '').match(/^시험지(?:\s+(초록 밑줄 \d{1,4}(?:문장|곳)))?$/) : null;
+    if (!m) return null;
+    return m[1] ? { b: '시험지 ' + m[1], s: '해석해 보고 계속 봐요', green: true } :
+      { b: '시험지 ' + noLabel(it.no), s: '답과 근거 말해 보고 계속 봐요', green: false };
+  }
+  /* 목차 줄의 회색 표: 워크북 번호가 다를 때만 '워크북 5~6번' · 같으면 '' · 시험지 수업은 '' */
+  function paperTag(it) { return it && !examStop(it) && wbDiff(it.no, it.wb) ? '워크북 ' + noLabel(it.wb) : ''; }
   /* 영상 위 한 줄(검수 A M2): 워크북이 있는 지문이 없으면 '종이: 판서' · 빈 워크북이나 다른 번호가 하나라도 있으면 괄호 없이
-     · 모두 워크북이 있고 번호가 같을 때만 '(지문 번호 그대로)' */
+     · 모두 워크북이 있고 번호가 같을 때만 '(지문 번호 그대로)' · 시험지 수업은 '종이: 시험지'(12-23) */
   function paperLine(items) {
     var i, has = 0, odd = 0;
     if (!isArr(items) || !items.length) return '';
     for (i = 0; i < items.length; i += 1) {
+      if (examStop(items[i])) return '종이: 시험지';
       if (!nows(items[i].wb)) odd = 1;
       else { has = 1; if (wbDiff(items[i].no, items[i].wb)) odd = 1; }
     }
@@ -675,24 +688,32 @@
   }
   /* 멈춤 판이 서는 지문: 시작 · 멈춤이 다 있고 멈춤 - 시작이 60초 이상 · 워크북이 있는 지문만(빈 워크북 = 워크북 없음 · 검수 A M2) */
   function canStop(it) { return !!it && it.at != null && it.stop != null && it.stop - it.at >= 60 && !!nows(it.wb); }
-  /* 옆 판 글: '04번 워크북 풀어 보고 계속 봐요' · 다르면 '04번 · 워크북 5~6번 풀어 보고 계속 봐요' · 워크북이 비면 '04번 풀어 보고 계속 봐요' */
+  /* 옆 판 글: '04번 워크북 풀어 보고 계속 봐요' · 다르면 '04번 · 워크북 5~6번 풀어 보고 계속 봐요' · 워크북이 비면 '04번 풀어 보고 계속 봐요'
+     시험지 수업: '시험지 30번 답과 근거 말해 보고 계속 봐요' · '시험지 초록 밑줄 13문장 해석해 보고 계속 봐요' */
   function stopText(it) {
+    var ex;
     if (!it) return '';
+    ex = examStop(it);
+    if (ex) return ex.b + ' ' + ex.s;
     if (!nows(it.wb)) return noLabel(it.no) + ' 풀어 보고 계속 봐요';
     return noLabel(it.no) + (wbDiff(it.no, it.wb) ? ' · 워크북 ' + noLabel(it.wb) : ' 워크북') + ' 풀어 보고 계속 봐요';
   }
   /* 멈춤 판 «계속 보기» 뒤 이어 볼 자리(강의 초) · -1 = 멈춘 자리에서 그대로(12-22 원장님 · 누르면 바로 정답)
      수업 영상(만들기 1.9.18부터)은 멈춤 카드 8~9초의 끝 3초에 낱말 셋의 정답이 나옴 → 멈춰 풀고 온 학생에게 남은 질문 5초를 다시 보이지 않음
      그 카드가 분명할 때만: 지금 자리가 카드 안 · 다음 지문이 멈춤 7~10초 뒤(만든 영상 76곳 모두 8~9초) ·
-     마지막 지문은 영상 끝이 멈춤 15~19초 뒤(카드 8초 + 맺음 8.1초) */
+     마지막 지문은 영상 끝이 멈춤 15~19초 뒤(카드 8초 + 맺음 8.1초)
+     시험지 수업(만들기 1.9.19 · 12-23)은 카드가 10초이고 뒤 5초가 노란 형광 문장 → 그 5초부터 · 주요 구문 끝 카드에는 답이 없어 바로 다음 문항 */
   function stopTo(items, x, now, dur) {
-    var nx = null, to = -1, i, a;
+    var nx = null, to = -1, i, a, ex = examStop(x);
     if (!x || x.stop == null || !isArr(items)) return -1;
     for (i = 0; i < items.length; i += 1) {
       a = items[i] ? items[i].at : null;
       if (a != null && a > x.stop && (nx === null || a < nx)) nx = a;
     }
-    if (nx !== null) { if (nx - x.stop >= 7 && nx - x.stop <= 10) to = nx - 3; }
+    if (ex) {
+      if (nx !== null) { if (nx - x.stop >= 9 && nx - x.stop <= 13) to = ex.green ? nx : nx - 5; }
+      else if (!ex.green && dur > 0 && dur - x.stop >= 17 && dur - x.stop <= 21) to = x.stop + 5;
+    } else if (nx !== null) { if (nx - x.stop >= 7 && nx - x.stop <= 10) to = nx - 3; }
     else if (dur > 0 && dur - x.stop >= 15 && dur - x.stop <= 19) to = x.stop + 5;
     return to > 0 && now >= x.stop - 1 && now < to - 0.5 ? to : -1;
   }
@@ -702,7 +723,7 @@
     items = paperItems(items);
     for (i = 0; i < items.length; i += 1) {
       it = items[i];
-      if (wbDiff(it.no, it.wb)) out.push(noLabel(it.no) + ' → ' + noLabel(it.wb));
+      if (!examStop(it) && wbDiff(it.no, it.wb)) out.push(noLabel(it.no) + ' → ' + noLabel(it.wb));
     }
     return out.length ? '워크북: ' + out.join(' · ') : '';
   }
@@ -1463,6 +1484,7 @@
     canStop: canStop,
     stopText: stopText,
     stopTo: stopTo,
+    examStop: examStop,
     paperNotice: paperNotice,
     paperMatch: paperMatch,
     pdfOk: pdfOk,

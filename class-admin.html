@@ -4494,10 +4494,12 @@ window.__lecAdminStart = function () {
     return a + '\n' + c + '\n히즈클래스 주소 ' + STU_URL + (lid ? '#v=' + lid : '') + '\n홈 화면에 히즈클래스를 추가했다면 이 링크 말고 아이콘으로 여세요.';   /* 설치 안내 결론안(11-16): 끝 한 줄 · 쿼리는 안 붙임(?i=1 없음) */
   }
   /* 둘째 줄: 워크북이 있는 지문이 없으면 «판서를 펴 두고 보세요.» · 번호가 다 같으면 «워크북 번호는 지문과 같아요.»
-     · 다른 곳만 «워크북 번호가 다른 곳: 05번은 워크북 5~6번 · …»(빈 워크북은 적지 않음) */
+     · 다른 곳만 «워크북 번호가 다른 곳: 05번은 워크북 5~6번 · …»(빈 워크북은 적지 않음)
+     · 시험지 수업(12-23)은 «시험지를 펴 두고 보세요.»만(문항이 번호 차례가 아니라 범위 줄은 제목이 맡음) */
   function noticePaper(l) {
     var it = l && l.runner && isArr(l.runner.items) ? L.paperItems(l.runner.items) : [], i, has = 0, df = [], lab, rg;
     if (!it.length) return '';
+    if (L.paperLine(it) === '종이: 시험지') return '시험지를 펴 두고 보세요.';
     for (i = 0; i < it.length; i += 1) {
       if (!trim(it[i].wb)) continue;
       has = 1;
@@ -5235,7 +5237,7 @@ window.__lecAdminStart = function () {
       '<p id="ed-cherr" class="cherr" role="status"></p>' +
       (S.ed.can ? '<button type="button" class="btn sm" data-act="edChAdd">목차 줄 더하기</button>' : '') +
       '<p id="ed-run" class="msg mut sm">' + esc(edRunText()) + '</p>' +
-      (runOn() ? '<p class="mut sm">멈춤 = 학생 영상이 잠깐 서고 «워크북 풀어 보고 계속 봐요»가 뜨는 시각 · 시작에서 1분이 안 되면 멈추지 않아요</p>' : '') + '</div></div>';   /* 검수 A L10 · M2 */
+      (runOn() ? '<p class="mut sm">멈춤 = 학생 영상이 잠깐 서고 «워크북 풀어 보고 계속 봐요»가 뜨는 시각 · 시작에서 1분이 안 되면 멈추지 않아요 · 시험지 수업은 워크북 칸이 «시험지»예요</p>' : '') + '</div></div>';   /* 검수 A L10 · M2 */
     h += '</div><div class="edfoot"><p id="ed-msg" class="msg bad" role="alert"></p><div class="edrow" id="ed-foot">' + edFootHtml() + '</div></div>';
     return h;
   }
