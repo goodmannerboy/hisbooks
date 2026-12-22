@@ -2024,14 +2024,14 @@ html.hv .vcard .vb.z22 .vm{font-size:22px;line-height:31px}
 /* [11 끝] */
 /* ── A8(2026-12-22 · 전수 검수 결론안 1~8 · 원장님 «모두 넣기») ── 새 색 0
    1 «한 문제가 화면 하나»(영상 있는 반만): 고르기 문항 · 구문 연습 = 단어 카드(위 [11])와 같은 틀 · 카드(.sq)가 남는 높이를 채우고 보기 · «다음»은 늘 엄지 자리
-     카드 안 = 세 칸(위 = 안내 · 가운데 = 낱말이나 문장 · 아래 = 첫 문항 안내나 해설) · 글 크기는 tqFit 이 고름 · 새 평가 판(W.ev)과 쓰기 문항은 전 그대로
+     카드 안 = 세 칸(위 = 안내 · 가운데 = 낱말이나 문장 · 아래 = 첫 문항 안내나 해설 · 위아래가 같은 높이 = 가운데 글이 안 움직임 · 자리가 모자라면 빈 위 칸부터 줄어듦) · 글 크기는 tqFit 이 고름 · 새 평가 판(W.ev)과 쓰기 문항은 전 그대로
      높이 채움은 100svh 를 아는 브라우저만(모르면 카드 최소 높이만) · 폭 768 이상은 한 덩어리 760 까지 */
-html.hv .tq .sq{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto 1fr;min-height:clamp(180px,32vh,320px);padding:18px 20px;text-align:center}
-html.hv .tq .tqt{align-self:end}
+html.hv .tq .sq{display:flex;flex-direction:column;min-height:clamp(180px,32vh,320px);padding:18px 20px;text-align:center}
+html.hv .tq .tqt{display:flex;flex:1 1 0px;flex-direction:column;justify-content:flex-end}
 html.hv .tq .tqt p{margin:0 0 12px;font-size:13px;line-height:18px;font-weight:400;color:var(--ink2);text-align:center}
 html.hv .tq .tqt .slab{font-weight:600;color:var(--ink)}
 html.hv .tq .tqt p + p{margin-top:-6px}
-html.hv .tq .tqb{display:flex;flex-direction:column}
+html.hv .tq .tqb{display:flex;flex:1 1 0px;flex-direction:column}
 html.hv .tq .sqw{padding:0;font-size:40px;line-height:48px;letter-spacing:-.01em;overflow-wrap:normal}
 html.hv .tq .z1 .sqw{font-size:34px;line-height:42px}
 html.hv .tq .z2 .sqw{font-size:28px;line-height:36px}
@@ -2050,6 +2050,11 @@ html.hv .tq .tft .sfb{min-height:0;margin:0;font-size:17px;line-height:22px;text
 html.hv .tq .tft .sfb.er{font-size:14px;line-height:20px}
 html.hv .tq .tft .sfb:empty{display:none}
 html.hv .tq .tft .btn-fill{margin:0}
+html.hv .tq .gft{display:flex;flex-direction:column}
+html.hv .tq .gft.r{min-height:130px}
+html.hv .tq .gft .s2b{margin-top:0}
+html.hv .tq .gft .s2b:not(:last-child){margin:8px 0}
+html.hv .tq .gft>:last-child{margin-top:auto}
 html.hv .tq .gq{position:relative;display:flex;flex-direction:column;justify-content:center;padding:52px 20px 20px;text-align:left}
 html.hv .tq .gq .gtags{position:absolute;left:16px;right:16px;top:16px;margin:0}
 html.hv .tq .gq .ge{font-size:24px;line-height:1.65}
@@ -2800,6 +2805,7 @@ html.dk:not(.stg) .jr-big,html.dk .g3u .jr-big{color:#E7D3A0}
 .nts-h[aria-expanded="true"] .nts-c{transform:rotate(180deg)}
 .ntsg + .cdl15,html.hv .ntsg + .cdl15{margin-top:16px}
 @media (min-width:720px){.ntsg .nts{min-height:54px}}
+@media (max-width:719.98px){.nts-h{position:relative}.nts-h .nts-c{position:absolute;right:14px;top:15px}.nts-h .nts-t{padding-right:22px}}   /* 화살표가 아래 글의 너비를 줄이지 않게(320 에서 한 줄 늘던 것) */
 html.dk:not(.stg) .ntsg,html.dk .g3u .ntsg{background:#161C19;border-color:rgba(242,236,223,.14)}
 html.dk:not(.stg) .ntsg .nts,html.dk .g3u .ntsg .nts{background:none}
 @media (prefers-reduced-motion:reduce){.nts-c{transition:none}}
@@ -6654,6 +6660,7 @@ window.__lecStart = function () {
   function voVV(e) {
     var b = $('voBar'), vv = window.visualViewport, off = 0, w = $('voTw');
     if (!b) { voKb(e); return; }
+    if (VO.kb) { VO.kb = 0; app.style.paddingBottom = ''; }   /* 새로 쓰기에서 보내고 대화로 넘어옴 = 자판 자리 걷음(A8-8) */
     if (vv) off = Math.max(0, Math.round((window.innerHeight || 0) - vv.height - vv.offsetTop));
     if (off < 2) off = 0;
     b.style.bottom = off ? off + 'px' : '';
@@ -8171,6 +8178,7 @@ window.__lecStart = function () {
     else if (a === 'aq') { if (W.ev === 'ev' && W.t && W.t.ph === 'res') { W.mode = 't'; tAfter(); } }   /* ①b */
     else if (W.g) {
       g = W.g;
+      if (guFresh(g, a)) return;   /* A8-1 */
       if (a === 'play' || a === 'again') { if (W.mode === 'gu' && g.ph === 'a' && !g.busy) { g.cue = ''; guPlay(); } }
       else if (a === 'gnext') { if (W.mode === 'gu' && g.ph === 'a' && g.busy && g.wait) { g.wait = false; guStep(g.run); } }
       else if (a === 'toB') { sayStop(); spkKill(g); g.sp = null; g.run += 1; g.ph = 'b'; g.show = false; g.busy = false; g.hl = -1; g.cue = '먼저 소리 내어 말해 봐요'; guDraw(); }
@@ -8770,7 +8778,7 @@ window.__lecStart = function () {
       t.at = Date.now();
       return;
     }
-    if (!ag && (W.ev === 'ev' ? L.v2u.first(t) : t.first && t.pos === 0) && !fb) nt = tNote(t);   /* 디자인 1차 A3 평가 = 이번에 연 뒤 첫 문항 */
+    if (!ag && (W.ev === 'ev' ? L.v2u.first(t) : t.first && t.pos === 0) && (!fb || fr)) nt = tNote(t);   /* 디자인 1차 A3 평가 = 이번에 연 뒤 첫 문항 · A8-1: 한 화면 꼴은 답한 뒤에도 그대로 둠(낱말이 안 움직임) */
     if (t.kind === 'due' && q.t) cap = (fr ? cap : '') + '<p class="sqt">' + esc(q.t) + '</p>'; else if (!fr) cap = '';
     h += fr ? '<div class="sq"><div class="tqt">' + cap + (gram ? '<p class="sqs">알맞은 말을 골라요</p>' : '') + '</div>' : nt + cap + '<div class="sq">';
     if (gram) {
@@ -8854,8 +8862,18 @@ window.__lecStart = function () {
     gu = !!c.querySelector('.ge');
     z = gu ? ['', 'z1', 'z2', 'zo'] : ['', 'z1', 'z2'];
     i = !gu && t && t.fb ? t.fz || 0 : 0;
-    for (; i < z.length; i += 1) { set(z[i]); if (!high()) break; }
+    for (; i < z.length; i += 1) { set(z[i]); if (!gu && t) tqSlot(c, tOpts(t, t.q[tIdx(t)] || {})); if (!high()) break; }
     if (!gu && t) t.fz = Math.min(i, z.length - 1);
+  }
+  /* 문법 빈칸 = 보기 가운데 가장 넓은 말이 들어갈 자리를 미리 비움(답이 들어가도 줄이 안 바뀜 · 보기 전체에서 재므로 폭으로 답을 짐작할 수 없음) */
+  function tqSlot(c, o) {
+    var e = c.querySelector('.sslot'), k, h, i, w = 0, g = 0;
+    if (!e || !o.length) return;
+    k = e.className; h = e.innerHTML;
+    e.className = 'sslot ok'; e.style.minWidth = e.style.minHeight = '';
+    for (i = 0; i < o.length; i += 1) { e.textContent = o[i]; w = Math.max(w, Math.ceil(e.getBoundingClientRect().width)); g = Math.max(g, e.offsetHeight); }
+    e.className = k; e.innerHTML = h;
+    e.style.boxSizing = 'border-box'; e.style.maxWidth = '100%'; e.style.minWidth = w + 'px'; e.style.minHeight = g + 'px';
   }
   /* 두 번 누름 막기(검수 11-17): 문항 · 정답 표시를 그린 뒤 0.35초 안의 누름은 버림 → «다음» 두 번째 누름이 다음 문항의 첫 답이 되지 않게 */
   var T_GAP = 350;
@@ -9303,7 +9321,8 @@ window.__lecStart = function () {
   }
   function guDraw() {
     var g = W.g, it = g.items[g.i] || {}, b = g.ph === 'b', n = g.items.length, parts = L.sayParts(String(it.e || '')) || [], eng = '', j, h,
-        sp = b && spkUse(g) ? (spkOf(g) || { st: '', fails: 0, msg2: '' }) : null, res = sp && sp.st === 'res' ? sp.res : null, nov = !b && (g.nov || sayNone());
+        sp = b && spkUse(g) ? (spkOf(g) || { st: '', fails: 0, msg2: '' }) : null, res = sp && sp.st === 'res' ? sp.res : null, nov = !b && (g.nov || sayNone()),
+        hv = hvOn(), cue, mg = '', mn = '', lk = '';   /* 안내 줄 · 큰 단추(mn) · 작은 길(lk) */
     if (res) {
       for (j = 0; j < res.words.length; j += 1) eng += (j ? ' ' : '') + (res.wm[j] ? esc(res.words[j]) : '<span class="miss">' + esc(res.words[j]) + '</span>');
     } else if (b && !g.show) eng = '<span class="gbar" style="width:92%"></span><span class="gbar" style="width:58%"></span>';
@@ -9314,39 +9333,45 @@ window.__lecStart = function () {
       '<p class="slab">' + (b ? '② 해석 보고 영어로 말해요' : '① 듣고 따라 말해요 · 덩어리마다') + '</p>' +
       (!b && !nov ? rateHTML() : '') +
       '<div class="sq gq"><div class="gtags"><span class="tag gno">' + esc(two(it.n || g.i + 1)) + '번</span>' + (it.p ? '<span class="tag sky">' + esc(it.p) + '</span>' : '') + '</div>' +
-      '<p class="ge">' + eng + '</p><p class="gt' + (b ? ' b' : '') + '">' + esc(it.t || '') + '</p></div>' +
-      '<p class="scue' + (res && res.pass ? ' ok' : '') + '" id="gCue" role="status">' + esc(g.cue) + '</p>';
+      '<p class="ge">' + eng + '</p><p class="gt' + (b ? ' b' : '') + '">' + esc(it.t || '') + '</p></div>';
+    cue = '<p class="scue' + (res && res.pass ? ' ok' : '') + '" id="gCue" role="status">' + esc(g.cue) + '</p>';
     if (!b) {
-      if (nov) h += '<p class="smsg2 snov">' + esc(spkTx('nov')) + '</p>';
-      if (g.done) h += '<div class="s2b"><button class="btn-line" type="button" data-act="s1again">한 번 더</button><button class="btn-fill" type="button" data-act="s1toB">다음 단계</button></div>';
-      else if (g.busy && g.wait) h += '<button class="btn-fill" type="button" data-act="s1gnext">' + (g.nov ? '다음' : '다음 듣기') + '</button>';
-      else h += '<button class="btn-fill" type="button" data-act="s1play"' + (g.busy ? ' aria-disabled="true"' : '') + (g.busy && g.vw ? ' aria-busy="true"' : '') + '>' + (g.busy && !g.vw ? '듣는 중' : (nov ? '시작' : '듣기')) + '</button>';
+      if (nov) mg = '<p class="smsg2 snov">' + esc(spkTx('nov')) + '</p>';
+      if (g.done) mn = '<div class="s2b"><button class="btn-line" type="button" data-act="s1again">한 번 더</button><button class="btn-fill" type="button" data-act="s1toB">다음 단계</button></div>';
+      else if (g.busy && g.wait) mn = '<button class="btn-fill" type="button" data-act="s1gnext">' + (g.nov ? '다음' : '다음 듣기') + '</button>';
+      else mn = '<button class="btn-fill" type="button" data-act="s1play"' + (g.busy ? ' aria-disabled="true"' : '') + (g.busy && g.vw ? ' aria-busy="true"' : '') + '>' + (g.busy && !g.vw ? '듣는 중' : (nov ? '시작' : '듣기')) + '</button>';
     } else if (sp) {
       /* 말하기 확인(폰 음성 인식 · 영어는 말한 뒤에 보임) */
-      if (sp.msg2) h += '<p class="smsg2 snov">' + esc(sp.msg2) + '</p>';
+      if (sp.msg2) mg = '<p class="smsg2 snov">' + esc(sp.msg2) + '</p>';
       if (sp.st === 'listen') {
-        h += '<p class="spkh" id="gHear">' + esc(sp.interim || '') + '</p><button class="btn-fill" type="button" data-act="s1spkend">다 말했어요</button>';
+        mg += '<p class="spkh" id="gHear">' + esc(sp.interim || '') + '</p>'; mn = '<button class="btn-fill" type="button" data-act="s1spkend">다 말했어요</button>';
       } else if (res) {
-        h += '<p class="spkh">' + esc(SPK_TX.heard + (res.heard || '')) + '</p>';
-        if (res.pass) h += '<button class="btn-fill" type="button" data-act="s1spknext">다음</button>';
+        mg += '<p class="spkh">' + esc(SPK_TX.heard + (res.heard || '')) + '</p>';
+        if (res.pass) mn = '<button class="btn-fill" type="button" data-act="s1spknext">다음</button>';
         else {
-          h += '<div class="s2b">' + (sayV() ? '<button class="btn-line" type="button" data-act="s1spkhear">들어 보기</button>' : '') +
+          mn = '<div class="s2b">' + (sayV() ? '<button class="btn-line" type="button" data-act="s1spkhear">들어 보기</button>' : '') +
             '<button class="btn-fill" type="button" data-act="s1spk">다시 말하기</button></div>';
-          if (sp.fails >= 2) h += '<div class="s2b"><button class="btn-line" type="button" data-act="s1redo">다시</button><button class="btn-line" type="button" data-act="s1know">알아요</button></div>';
+          if (sp.fails >= 2) lk = '<div class="s2b"><button class="btn-line" type="button" data-act="s1redo">다시</button><button class="btn-line" type="button" data-act="s1know">알아요</button></div>';
         }
       } else {
-        h += '<button class="btn-fill" type="button" data-act="s1spk">말하기</button>' +
-          '<div class="stxtw"><button class="stxt" type="button" data-act="s1reveal">말해 본 뒤 영어 보기</button></div>';
+        mn = '<button class="btn-fill" type="button" data-act="s1spk">말하기</button>';
+        lk = '<div class="stxtw"><button class="stxt" type="button" data-act="s1reveal">말해 본 뒤 영어 보기</button></div>';
       }
     } else {
-      if (g.sp && g.sp.msg2 && g.sp.k === it.k) h += '<p class="smsg2 snov">' + esc(g.sp.msg2) + '</p>';
-      h += g.show ? '<div class="s2b"><button class="btn-line" type="button" data-act="s1redo">다시</button><button class="btn-fill" type="button" data-act="s1know">알아요</button></div>' :
+      if (g.sp && g.sp.msg2 && g.sp.k === it.k) mg = '<p class="smsg2 snov">' + esc(g.sp.msg2) + '</p>';
+      mn = g.show ? '<div class="s2b"><button class="btn-line" type="button" data-act="s1redo">다시</button><button class="btn-fill" type="button" data-act="s1know">알아요</button></div>' :
         '<button class="btn-fill" type="button" data-act="s1reveal">말해 본 뒤 영어 보기</button>';
     }
+    /* A8-1: 영상 있는 반 = 큰 단추가 맨 아래(작은 길은 그 위) · 말하기 확인이 되는 기기의 ②는 가운데 줄 자리를 늘 비움(.r) → 문장도 큰 단추도 안 움직임 */
+    h += hv ? '<div class="gft' + (sp || (b && g.show && !(g.sp && g.sp.k === it.k && g.sp.self) && spkOk()) ? ' r' : '') + '">' + cue + mg + lk + mn + '</div>' : cue + mg + mn + lk;
+    mn = (b ? 'b' : 'a') + g.i + (g.show ? 's' : '') + (sp ? sp.st : '');
+    if (g.bk !== mn) { g.bk = mn; g.bat = Date.now(); }   /* 단추가 바뀐 때(guFresh) */
     if (guRecLink()) h += '<div class="stxtw"><button class="stxt" type="button" data-act="s1torec">녹음으로</button></div>';
-    setPage(h, hvOn() ? 'vfull tq' : '');   /* A8-1: 구문도 문장 하나가 화면 하나 · 단추는 늘 아래 */
+    setPage(h, hv ? 'vfull tq' : '');   /* A8-1: 구문도 문장 하나가 화면 하나 · 단추는 늘 아래 */
     tqFit();
   }
+  /* 큰 단추가 늘 같은 자리 = 단추가 바뀐 뒤 0.35초 안의 누름은 버림(두 번 누름이 «알아요»로 이어져 영어를 못 보고 넘어가지 않게 · ② 만 · 영상 있는 반만) */
+  function guFresh(g, a) { return hvOn() && W.mode === 'gu' && g.ph === 'b' && /^(reveal|know|redo|spk|spkhear|spknext)$/.test(a) && Date.now() - (g.bat || 0) < T_GAP; }
   /* ------- 말하기 확인(11-18 · 구문 ②): 폰 브라우저의 음성 인식(돈 0 · 서버 안 거침) · 낱말 맞추기는 Lec.spkScore
      안 되는 폰(앱 안 브라우저 · 아이폰 홈 화면 앱 · 기능 없음 · 이 탭에서 실패함)은 예전처럼 «말해 본 뒤 영어 보기»(스스로 확인) */
   function spkOffGet() {
