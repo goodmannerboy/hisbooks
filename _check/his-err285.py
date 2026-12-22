@@ -65,7 +65,7 @@ def static():
     tot = re.search(r'<input[^>]*value="\{\{ col\.tot \}\}"[^>]*>', t).group(0)
     sc = re.search(r'<input[^>]*id="\{\{ c\.id \}\}"[^>]*>', t).group(0)
     ck('E1 만점 칸은 창이 열릴 때 커서를 받지 않음', 'data-ovl-skip' in tot and "hasAttribute('data-ovl-skip')" in t, tot[:120])
-    ck('E1 만점 · 점수 칸 = 초점이 오면 전체 선택 · .sx-in 테', all('.onFocus }}"' in x and 'class="sx-in"' in x for x in (tot, sc)) and t.count('=> this._selOnFocus(e)') == 2)
+    ck('E1 만점 · 점수 칸 = 초점이 오면 전체 선택 · .sx-in 테', all('.onFocus }}"' in x and 'class="sx-in"' in x for x in (tot, sc)) and t.count('=> this._selOnFocus(e)') >= 2)   # v33.428 은 일간 카드 점수 칸도 씀(3곳)
     ck('E1 · E2 전체 선택은 한 번만(떠나거나 치면 뗌) · 손가락 기기에서는 안 함', "['click', 'blur', 'input', 'keydown']" in t and "|| this._coarse()) return; t.select()" in t and "if (!this._coarse()) i.select()" in t)
     ck('E1 치는 학생 줄이 보임(data-qs-row)', '<div data-qs-row="1">' in t and '[data-qs-row]:focus-within{' in t)
     # E2

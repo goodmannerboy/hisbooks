@@ -353,13 +353,13 @@ def main():
         ck('오늘 결석한 학생은 그다음 수업에 뜸',
            [x['text'] for x in (c2.get('t4') or {}).get('carry', [])] == ['문법 노트 정리'], str(c2.get('t4')))
 
-        # «전체 적용» · 지난 날짜
+        # «반 전체에 넣기»(v33.428 전 «전체 적용») · 지난 날짜
         pg.evaluate(CARRY_APPLY)
         pg.wait_for_timeout(900)
         pg.evaluate(CARRY_APPLY2)
         pg.wait_for_timeout(700)
         ap = pg.evaluate(CARRY_APPLY3)
-        ck('«전체 적용»을 눌러도 다른 학생에게 지난 과제가 옮겨 붙지 않음',
+        ck('«반 전체에 넣기»를 눌러도 다른 학생에게 지난 과제가 옮겨 붙지 않음',
            ap['t2'] is None and ap['t3'] == ['듣기 3회'], str(ap))
         past = pg.evaluate(CARRY_PAST, seed2['B'])
         ck('이미 저장된 지난 날짜 기록엔 새로 끼워 넣지 않음',

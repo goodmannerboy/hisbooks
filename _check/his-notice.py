@@ -322,6 +322,16 @@ def modal_html(pg):   # data-dc-tpl = 런타임이 매기는 틀 번호(덧댄 �
     return pg.evaluate("()=>{ const e=document.querySelector('[data-nc-modal]'); return e ? e.outerHTML.replace(/ data-scp=\"[^\"]*\"/g,'').replace(/ data-dc-tpl=\"[^\"]*\"/g,'').replace(/ data-cardfont=\"[^\"]*\"/g,'') : ''; }")
 
 
+# v33.428(§8-286)부터 창 머리 · 단추 · 덮개 모양이 바탕(a1a0914)과 다름 → 창은 «글 · 칸 · 단추 차례»로, 그림은 카드(#noticecap)로 견줌
+def modal_text(pg):
+    return pg.evaluate("()=>{ const e=document.querySelector('[data-nc-modal]'); if(!e) return ''; return JSON.stringify([...e.querySelectorAll('button,input,textarea,label')].map((x)=>[x.tagName,(x.innerText||'').trim(),x.getAttribute('placeholder')||'',x.value||'']))+'|'+e.innerText.replace(/\\s+/g,' ').trim(); }")
+
+
+def card_shot(pg, path):
+    pg.query_selector('#noticecap').screenshot(path=path, animations='disabled', caret='hide')
+    return Image.open(path).convert('RGB')
+
+
 SOLID = "()=>{ const s=document.createElement('style'); s.textContent='[data-nc-modal]{background:#00140d !important;}'; document.head.appendChild(s); }"
 
 
@@ -386,7 +396,7 @@ def run():
     with sync_playwright() as p:
         br = p.chromium.launch(args=['--disable-audio-output'])
 
-        # ── 1. 404 · off · 반 0개 → 묶음 DOM 0 · 바탕과 픽셀 차 0 ──
+        # ── 1. 404 · off · 반 0개 → 묶음 DOM 0 · 카드 그림은 바탕과 픽셀 차 0 ──
         for vw, vh in ((1280, 900), (360, 780)):
             M = Mock('404')
             Mb = Mock('404')
@@ -398,15 +408,10 @@ def run():
                 x.evaluate(SOLID)
                 x.evaluate(ONEFONT)
                 x.wait_for_timeout(200)
-            ia, ib = shot(a, sp('404_%d_new.png' % vw)), shot(b, sp('404_%d_base.png' % vw))
-            d1 = pixdiff(ia, ib)
-            a.evaluate("()=>{ const m=document.querySelector('[data-nc-modal]'); if(m) m.scrollTop=m.scrollHeight; }")
-            b.evaluate("()=>{ const m=document.querySelector('[data-nc-modal]'); if(m) m.scrollTop=m.scrollHeight; }")
-            a.wait_for_timeout(200)
-            d2 = pixdiff(shot(a, sp('404_%d_new2.png' % vw)), shot(b, sp('404_%d_base2.png' % vw)))
-            same_html = modal_html(a) == modal_html(b)
-            ck(1, '404 · %d: .nt DOM 0 · 창 그림 바탕과 픽셀 차 0(위 · 아래) · 창 HTML 같음 · list 1번' % vw,
-               nt_dom(a) == 0 and d1 == 0 and d2 == 0 and same_html and M.lists == 1, (nt_dom(a), d1, d2, same_html, M.lists))
+            d1 = pixdiff(card_shot(a, sp('404_%d_new.png' % vw)), card_shot(b, sp('404_%d_base.png' % vw)))
+            same_txt = modal_text(a) == modal_text(b)
+            ck(1, '404 · %d: .nt DOM 0 · 카드 그림 바탕과 픽셀 차 0 · 창의 글 · 칸 · 단추 차례 같음 · list 1번' % vw,
+               nt_dom(a) == 0 and d1 == 0 and same_txt and M.lists == 1, (nt_dom(a), d1, same_txt, M.lists))
             if vw == 1280:
                 close_nc(a)
                 open_nc(a)
