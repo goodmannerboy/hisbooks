@@ -84,6 +84,7 @@ def static():
     caps = re.findall(r'<div id="([^"]*cap[^"]*)"([^>]*)>', t)
     miss = [i for i, a in caps if 'data-cardfont="1"' not in a]
     ck('E4 그림으로 나가는 카드 틀 %d곳 모두 data-cardfont (새 카드도 꼭 넣을 것)' % len(caps), len(caps) >= 13 and not miss, miss)
+    ck('E4 «오늘» 반 줄 메모 · 휴원 안내는 낱말 사이에서만 끊김', 'word-break:keep-all;overflow-wrap:anywhere;">{{ bf.tx }}' in t and 'word-break:keep-all;">{{ closedTodayHint }}' in t)
 
     # E5
     w = re.search(r'<div data-ovl="1" data-attask="1".*?data-attask-go="1".*?</button>', t, re.S).group(0)
@@ -237,8 +238,8 @@ def e2(b, port):
     ck('E2 화면 오류 0', not p.errs, p.errs); p.context.close()
 
 
-KS = """()=>{ const L=window.__L,S=L.state,m=document.querySelector('[data-kmsg]'); return {d:S.checkinDigits||'',msg:S.checkinMsg||'',res:!!S.checkinResult,same:/본인을 눌러주세요/.test(document.body.innerText),
-  ck:Object.keys(S.data.checkins||{}).map(k=>k.split('|')[0]), fs:m?parseFloat(getComputedStyle(m).fontSize):0, y:Math.round(document.querySelector('[data-kk="1"]').getBoundingClientRect().top)}; }"""
+KS = """()=>{ const L=window.__L,S=L.state,m=document.querySelector('[data-kmsg]'), k1=document.querySelector('[data-kk="1"]'); return {d:S.checkinDigits||'',msg:S.checkinMsg||'',res:!!S.checkinResult,same:/본인을 눌러주세요/.test(document.body.innerText),
+  ck:Object.keys(S.data.checkins||{}).map(k=>k.split('|')[0]), fs:m?parseFloat(getComputedStyle(m).fontSize):0, y:k1?Math.round(k1.getBoundingClientRect().top):0}; }"""
 
 
 def kiosk(b, port, page='index.html'):
@@ -307,6 +308,8 @@ CAP = """()=>new Promise(async(res)=>{const L=window.__L,P=HTMLCanvasElement.pro
   const keep=(c)=>{if(c.width<600)return;const u=U0.call(c,'image/png');let h=0;for(let i=0;i<u.length;i++)h=(h*31+u.charCodeAt(i))|0;got=[c.width,c.height,h,u.length];};
   P.toBlob=function(f,...a){keep(this);return T0.call(this,f,...a);};P.toDataURL=function(...a){keep(this);return U0.apply(this,a);};
   try{L.captureEl('cap-s1','save','t');}catch(e){res('x '+e);return;} for(let i=0;i<100;i++){await new Promise(r=>setTimeout(r,150));if(got)break;} res(got);})"""
+# 미리보기 창이 카드를 가리므로 카드를 맨 위에 옮겨 놓고 찍음(보낼 때처럼 body 바로 아래)
+TOP = """()=>{ const c=document.getElementById('cap-s1').cloneNode(true); c.removeAttribute('id'); const w=document.createElement('div'); w.id='e4-card'; w.style.cssText='position:fixed;inset:0;padding:30px;background:#fff;z-index:2147483647;'; w.appendChild(c); document.body.appendChild(w); }"""
 # 카드 틀과 같은 꼴의 글 판 — 굵기 다섯 · 로마자 · 숫자 · 한글 · 명조 자리
 PANEL = """()=>{ const d=document.createElement('div'); d.id='e4-panel'; d.setAttribute('data-cardfont','1');
   d.style.cssText='position:fixed;left:0;top:0;width:900px;padding:20px;background:#fff;color:#111;z-index:2147483647;font-family:var(--font-sans);';
@@ -325,7 +328,8 @@ def e4(b, port):
         p.evaluate("()=>{const L=window.__L;L.setBulkTotalAll('gT','20');L.setBulk('s1','gS','17');L.setBulk('s1','lesson','Unit 7 Reading A · 본문 1~2');}"); p.wait_for_timeout(500)
         p.evaluate("()=>window.__L.saveBulk(false)"); p.wait_for_timeout(1500)
         p.evaluate("()=>window.__L.setState({previewStudentId:'s1',previewStudentName:''})"); p.wait_for_timeout(1800)
-        html = p.evaluate(CARD); png = p.locator('#cap-s1').first.screenshot(animations='disabled'); cap = p.evaluate(CAP)
+        html = p.evaluate(CARD); cap = p.evaluate(CAP)
+        p.evaluate(TOP); p.wait_for_timeout(300); png = p.locator('#e4-card').screenshot(animations='disabled'); p.evaluate("()=>document.getElementById('e4-card').remove()")
         p.evaluate("()=>window.__L.setState({previewStudentId:null})"); p.wait_for_timeout(400)
         p.evaluate(PANEL); p.wait_for_timeout(900); pan = p.locator('#e4-panel').screenshot(animations='disabled')
         o.append((f, html, png, cap, pan, p.errs)); p.context.close()
@@ -354,6 +358,16 @@ ASK = """()=>[...document.querySelectorAll('[data-attask-row]')].reduce((o,r)=>{
 SAVED = "()=>(window.__L.state.data.records||[]).filter(r=>r.date===window.__L.today()&&r.classId==='C1').reduce((o,r)=>{o[r.studentId]=r.attendance;return o;},{})"
 
 
+# 폰(390) «오늘» 반 줄 메모가 한 줄인가 — 학생 기록에 작은 메모를 넣고 줄 수를 셈
+MEMO = r"""()=>{ const L=window.__L; L._smallNotesFor=()=>[{t:'가짜'}]; L.setState({view:'home',activeClassId:'C1'}); return new Promise(r=>setTimeout(()=>{ const o=[];
+  document.querySelectorAll('.home-cls-row span').forEach(e=>{ if(e.children.length&&e.firstElementChild.tagName!=='SPAN')return; if(!/이야기 메모 있음$/.test(e.textContent.trim())||!e.checkVisibility())return; const g=document.createRange(); g.selectNodeContents(e); o.push(new Set([...g.getClientRects()].map(x=>Math.round(x.top/6))).size); }); r(o); },900)); }"""
+
+
+def e4m(b, port):
+    p = boot(b, port, w=390, h=844, bulk=None, touch=True); x = p.evaluate(MEMO)
+    ck('E4 폰(390) «오늘» 메모 글이 한 줄', len(x) >= 3 and max(x) == 1, x); p.context.close()
+
+
 def e5(b, port):
     for pick in (None, 's2'):
         p = boot(b, port); p.evaluate("()=>window.__L.setBulk('s1','gS','17')"); p.wait_for_timeout(400)
@@ -380,7 +394,7 @@ def run():
         with sync_playwright() as pw:
             b = pw.chromium.launch(args=['--disable-audio-output'])
             try:
-                for k, f in (('e1', e1), ('e2', e2), ('e2w', e2w), ('e3', e3), ('e4', e4), ('e5', e5)):
+                for k, f in (('e1', e1), ('e2', e2), ('e2w', e2w), ('e3', e3), ('e4', e4), ('e4', e4m), ('e5', e5)):
                     if k in A.only.split(','):
                         try:
                             f(b, srv.server_address[1])
