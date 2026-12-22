@@ -11200,6 +11200,7 @@ window.__lecStart = function () {
       for (i = 0; i < ids.length; i += 1) { e = $(ids[i]); if (e) { e.innerHTML = h; e.hidden = false; } }
     }
     T.stopOn = true;
+    T.stopX = x;   /* 12-22 «계속 보기»가 정답부터 틀 지문 */
     T.stopEnd = !!atEnd;
     T.stopT = Date.now();
     if (hv && !atEnd) g3WlOn();   /* cdl-11 */
@@ -11212,6 +11213,12 @@ window.__lecStart = function () {
       if (d.fullscreenElement && d.exitFullscreen) { pr = d.exitFullscreen(); if (pr && pr.then) pr.then(null, function () { /* 없음 */ }); }
       else if (d.webkitFullscreenElement && d.webkitExitFullscreen) d.webkitExitFullscreen();
     } catch (e2) { /* 없음 */ }
+  }
+  /* 12-22 멈춤 카드의 남은 질문을 건너뛰고 정답(끝 3초)부터 · 건너뛴 몇 초(멈춘 그림)는 본 것으로 셈(지문마다 10초 칸 하나가 비지 않게) */
+  function stopSkip(to) {
+    if (T.rec && !T.stopped && T.ready) { credit(lecTime(), to); T.dirty = true; }
+    T.P.seek(to / T.S);
+    T.prevT = null;
   }
   function stopHide() {
     var ids = ['stopM', 'stopW'], i, e;
@@ -12908,9 +12915,11 @@ window.__lecStart = function () {
          영상 끝에서 선 판(검수 B2 L-2)은 닫기만(다시 틀지 않음)
          11-27 무대: 그냥 멈춘 때(자동 멈춤 아님)의 «나중에» = 목록으로(결론안 위젯) */
       if (act === 'stopLater' && T && T.hv && !T.stopOn) { mphBack(); goList(); return; }
-      var endOn = !!(T && T.stopEnd);
+      var endOn = !!(T && T.stopEnd), goTo = -1;
+      if (act === 'stopGo' && T && T.P && !T.err && !endOn && T.stopOn && L.stopTo) goTo = L.stopTo(lecPaper(T.lec.id), T.stopX, lecTime(), T.durL);   /* 12-22 바로 정답(옛 class-api.js 면 전처럼 멈춘 자리에서) */
       if (T && T.hv && !T.err && !endOn) T.g3goT = Date.now();
       stopHide();
+      if (goTo > 0) stopSkip(goTo);
       if (T && T.P && !T.err && !endOn) T.P.play();
     } else if (act === 'tab') {
       S.thTap = Date.now();

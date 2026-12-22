@@ -681,6 +681,21 @@
     if (!nows(it.wb)) return noLabel(it.no) + ' 풀어 보고 계속 봐요';
     return noLabel(it.no) + (wbDiff(it.no, it.wb) ? ' · 워크북 ' + noLabel(it.wb) : ' 워크북') + ' 풀어 보고 계속 봐요';
   }
+  /* 멈춤 판 «계속 보기» 뒤 이어 볼 자리(강의 초) · -1 = 멈춘 자리에서 그대로(12-22 원장님 · 누르면 바로 정답)
+     수업 영상(만들기 1.9.18부터)은 멈춤 카드 8~9초의 끝 3초에 낱말 셋의 정답이 나옴 → 멈춰 풀고 온 학생에게 남은 질문 5초를 다시 보이지 않음
+     그 카드가 분명할 때만: 지금 자리가 카드 안 · 다음 지문이 멈춤 7~10초 뒤(만든 영상 76곳 모두 8~9초) ·
+     마지막 지문은 영상 끝이 멈춤 15~19초 뒤(카드 8초 + 맺음 8.1초) */
+  function stopTo(items, x, now, dur) {
+    var nx = null, to = -1, i, a;
+    if (!x || x.stop == null || !isArr(items)) return -1;
+    for (i = 0; i < items.length; i += 1) {
+      a = items[i] ? items[i].at : null;
+      if (a != null && a > x.stop && (nx === null || a < nx)) nx = a;
+    }
+    if (nx !== null) { if (nx - x.stop >= 7 && nx - x.stop <= 10) to = nx - 3; }
+    else if (dur > 0 && dur - x.stop >= 15 && dur - x.stop <= 19) to = x.stop + 5;
+    return to > 0 && now >= x.stop - 1 && now < to - 0.5 ? to : -1;
+  }
   /* 반 공지에 붙는 한 줄(검수 A M1): 워크북 번호가 다른 지문만 '워크북: 03번 → 5~6번 · 07번 → 9번' · 다른 지문이 없으면 '' */
   function paperNotice(items) {
     var out = [], i, it;
@@ -1447,6 +1462,7 @@
     paperLine: paperLine,
     canStop: canStop,
     stopText: stopText,
+    stopTo: stopTo,
     paperNotice: paperNotice,
     paperMatch: paperMatch,
     pdfOk: pdfOk,
