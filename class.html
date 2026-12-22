@@ -2022,6 +2022,70 @@ html.hv .vcard .vb:not(.zo) .vm{margin-bottom:32px;font-size:34px;line-height:44
 html.hv .vcard .vb.z28 .vm{font-size:28px;line-height:36px}
 html.hv .vcard .vb.z22 .vm{font-size:22px;line-height:31px}
 /* [11 끝] */
+/* ── A8(2026-12-22 · 전수 검수 결론안 1~8 · 원장님 «모두 넣기») ── 새 색 0
+   1 «한 문제가 화면 하나»(영상 있는 반만): 고르기 문항 · 구문 연습 = 단어 카드(위 [11])와 같은 틀 · 카드(.sq)가 남는 높이를 채우고 보기 · «다음»은 늘 엄지 자리
+     카드 안 = 세 칸(위 = 안내 · 가운데 = 낱말이나 문장 · 아래 = 첫 문항 안내나 해설) · 글 크기는 tqFit 이 고름 · 새 평가 판(W.ev)과 쓰기 문항은 전 그대로
+     높이 채움은 100svh 를 아는 브라우저만(모르면 카드 최소 높이만) · 폭 768 이상은 한 덩어리 760 까지 */
+html.hv .tq .sq{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto 1fr;min-height:clamp(180px,32vh,320px);padding:18px 20px;text-align:center}
+html.hv .tq .tqt{align-self:end}
+html.hv .tq .tqt p{margin:0 0 12px;font-size:13px;line-height:18px;font-weight:400;color:var(--ink2);text-align:center}
+html.hv .tq .tqt .slab{font-weight:600;color:var(--ink)}
+html.hv .tq .tqt p + p{margin-top:-6px}
+html.hv .tq .tqb{display:flex;flex-direction:column}
+html.hv .tq .sqw{padding:0;font-size:40px;line-height:48px;letter-spacing:-.01em;overflow-wrap:normal}
+html.hv .tq .z1 .sqw{font-size:34px;line-height:42px}
+html.hv .tq .z2 .sqw{font-size:28px;line-height:36px}
+html.hv .tq .zo .sqw{font-size:26px;line-height:33px;overflow-wrap:break-word}
+html.hv .tq .sqg{font-size:23px;line-height:1.7;text-align:center}
+html.hv .tq .z1 .sqg{font-size:20px}
+html.hv .tq .z2 .sqg{font-size:18px}
+html.hv .tq .tqb .snote{margin:auto 0 0;padding-top:12px;text-align:center}
+html.hv .tq .tqb .sx{margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--line);border-radius:0;background:none;font-size:15px}
+html.hv .tq .z2 .tqb .sx{font-size:14px}
+html.hv .tq .tqb .sx p{margin:8px 0 0;text-align:justify;text-align-last:center}
+html.hv .tq .sopts{margin:4px 0 0}
+html.hv .tq .sopt{font-size:17px}
+html.hv .tq .tft{display:flex;flex-direction:column;justify-content:center;min-height:48px;margin-top:12px}
+html.hv .tq .tft .sfb{min-height:0;margin:0;font-size:17px;line-height:22px;text-align:center}
+html.hv .tq .tft .sfb.er{font-size:14px;line-height:20px}
+html.hv .tq .tft .sfb:empty{display:none}
+html.hv .tq .tft .btn-fill{margin:0}
+html.hv .tq .gq{position:relative;display:flex;flex-direction:column;justify-content:center;padding:52px 20px 20px;text-align:left}
+html.hv .tq .gq .gtags{position:absolute;left:16px;right:16px;top:16px;margin:0}
+html.hv .tq .gq .ge{font-size:24px;line-height:1.65}
+html.hv .tq .gq .gt{margin-top:14px;font-size:17px}
+html.hv .tq .gq.z1 .ge{font-size:21px}
+html.hv .tq .gq.z1 .gt{font-size:16px}
+html.hv .tq .gq.z2 .ge{font-size:18px}
+html.hv .tq .gq.z2 .gt{font-size:15px}
+html.hv .tq .gq.zo .ge{font-size:16px}
+html.hv .tq .gq.zo .gt{font-size:14px}
+html.hv .tres .sres,html.hv .mend .sres{margin:20px 0 0;border:0;background:none}
+@supports (height:100svh){
+html.hv .tq .sq{flex:1 0 auto;min-height:0}
+html.hv .tq .sopt{min-height:clamp(48px,8.4svh,56px)}
+@media (max-width:767.98px){
+html.hv .s2v .err{margin-top:auto}
+html.hv .mend .sres{flex:1 0 auto;margin:0;padding:0}
+html.hv .mend .sres>:first-child{margin-top:auto}
+html.hv .mend .sres>p:last-of-type{margin-bottom:24px}
+html.hv .mend .sres>p:last-of-type + .btn-fill{margin-top:auto}
+}
+@media (min-width:768px){html.hv .wrap.tq .sw{min-height:min(760px,calc(100svh - 16px - env(safe-area-inset-bottom)))}}
+}
+/* 2 결과 아래 «틀린 것»(모든 반) */
+.rw{margin:12px 0 0;padding:16px 16px 4px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.rw h2{margin:0 0 8px;font-size:15px;font-weight:700;line-height:1.4}
+.rw ol{margin:0;padding:0;list-style:none}
+.rw li{display:flex;align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.rw .w{flex:0 0 42%;min-width:0;font-size:17px;font-weight:700;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.rw .m{flex:1 1 auto;min-width:0;margin:0;font-size:15px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.rw .v{display:block;margin-top:2px;font-size:13px;line-height:1.5;color:var(--ink2);overflow-wrap:anywhere}
+.rw li.g{display:block}
+.rw li.g .m{font-size:16px;line-height:1.6;text-align:justify}
+.rw li.g .v{margin-top:4px}
+.rw li.g .x{margin:6px 0 0;font-size:14px;line-height:1.6;color:var(--ink2);text-align:justify;word-break:keep-all;overflow-wrap:break-word}
+/* A8 끝 */
 /* ── silk: 유리 코팅 실크 · 밝은 화면(2026-12-01) ── 원장님 «결론안대로 넣기» → «보기화면 기존 으로 하고 유리칸만 제안» → 유리 칸 «결론안대로»: 영상 있는 반(html.hv)의 밝은 화면 + 보기 화면 «지금» 줄 한 칸 · 보기 화면의 바탕 · 글 색 · 영상 없는 반 · 로그인 = 그대로 · 배치 · 글 · 움직임 그대로(색 · 그러데이션 · 테 · 그림자만)
    밝은 화면 = 아이보리 실크(화면에 붙은 층 html.hv::before 하나 · body 바탕은 비움) + 유리 카드 · 무대에서는 층을 끄고 body 의 먹빛이 그대로 깔림
    전환 사본(.g3u.g3fx · 닫는 동안의 #app.g3u::before)은 같은 그림을 화면 기준 같은 자리(크기 100% × --silk-h · 0 0)에 그려 닫힌 뒤에 빛이 툭 바뀌지 않게 */
@@ -8023,7 +8087,7 @@ window.__lecStart = function () {
     else if (a === 'opt') tPick(+attr(el, 'data-i'));
     else if (a === 'chk') { tKbKeep(); tChk(); }
     else if (a === 'next') { if (W.t && W.t.fb && !tFresh(W.t)) { tNext(); tKbKeep(); } }
-    else if (a === 'kb') { if (W.mode === 't' && W.t && W.t.gate) { W.t.kb = true; tDraw(); } } /* «시작»: 누름 안에서 쓰기 칸에 focus(아이폰 자판) */
+    else if (a === 'kb') { if (W.mode === 't' && W.t && W.t.gate && !tFresh(W.t)) { W.t.kb = true; tDraw(); } } /* «시작»: 누름 안에서 쓰기 칸에 focus(아이폰 자판) · A8-1: «다음»과 같은 자리라 두 번 누름을 막음 */
     else if (a === 'aq') { if (W.ev === 'ev' && W.t && W.t.ph === 'res') { W.mode = 't'; tAfter(); } }   /* ①b */
     else if (W.g) {
       g = W.g;
@@ -8076,7 +8140,7 @@ window.__lecStart = function () {
       ring(n ? Math.floor(seen * 100 / n) : 0, n > 0 && seen >= n) + '</button>' +
       '<button class="row s2r" type="button" data-act="s1test"><span class="mn"><span class="tt">② 시험</span></span>' + right + '</button></div>' +
       '<p class="err" id="sErr" role="alert">' + esc(err || '') + '</p>' +
-      '<button class="btn-fill" type="button" data-act="s1' + act + '">' + btn + '</button>');
+      '<button class="btn-fill" type="button" data-act="s1' + act + '">' + btn + '</button>', hvOn() ? 'vfull s2v' : '');   /* A8-1: 큰 단추 = 엄지 자리 */
   }
   function setBusyBtns(on) {
     var bs = app.querySelectorAll('.sw button'), i;
@@ -8105,9 +8169,16 @@ window.__lecStart = function () {
       s2Draw(netTx());   /* F6 */
     });
   }
+  /* A8-3(12-22): 판 고르기 = 아직 모르는 것부터(Lec.setLeft: 처음 보는 것 → 오늘 «알아요»가 없는 것) · 다 알면 처음부터 20장씩 이어서(W.rot)
+     W.mag = 이번에 연 동안 «다시»로 끝난 것 → 다음 판에 다시 나옴 · 날 = memSave 가 적는 날과 같음 · 새 평가 판의 외우기(W.ev 'mem' · 서버가 셈)는 전 그대로 */
+  function memDay() { return (S.set && S.set.today) || L.isoDay(); }
+  function memNew() { return W.ev !== 'mem' && typeof L.setLeft === 'function'; }
+  function memLeft() { return L.setLeft(W.items, W.cards, memDay(), W.mag).length; }
   function memRound(tap) {
+    var n = memNew(), r = W.rot || 0, l = n ? memLeft() : 0;
     W.mode = 'mem';
-    W.q = (L.setDeck(W.items, W.cards, 20) || []).slice();
+    W.q = ((n ? L.setDeck(W.items, W.cards, 20, memDay(), W.mag, r) : L.setDeck(W.items, W.cards, 20)) || []).slice();
+    if (n && !l) W.rot = r + W.q.length < W.items.length ? r + W.q.length : 0;
     W.tot = W.q.length; W.times = {}; W.marks = {}; W.rm = {}; W.flip = false;
     if (W.nth == null) W.nth = 0;
     if (!W.tot) { setInfo(W.s.title, setTx('none')); return; }
@@ -8333,11 +8404,11 @@ window.__lecStart = function () {
   }
   /* 이 판 표시(알아요 1 · 다시만 0)를 한 번 보냄 · 다음 판을 고르려고 들고 있는 카드에도 같은 셈을 함(Lec.setMark) */
   function memSave(then, ka) {
-    var mk = W.marks || {}, ks = Object.keys(mk), day = (S.set && S.set.today) || L.isoDay(), i;
+    var mk = W.marks || {}, ks = Object.keys(mk), day = memDay(), i;
     W.marks = {};
     if (W.vb && !W.ev && W.mode === 'memsave') L.v2End(S.key, W.vb);   /* ①b */
-    if (!ks.length || setPv()) { then(null); return; }
     for (i = 0; i < ks.length; i += 1) W.cards[ks[i]] = L.setMark(W.cards[ks[i]] || {}, mk[ks[i]] === 1, 'card', day);
+    if (!ks.length || setPv()) { then(null); return; }   /* 미리 보기 = 들고 있는 카드만 바뀜(다음 판 고르기 · 보내지 않음) */
     S.setDirty = true;
     if (W.ev) { L.v2u.end(then); return; }   /* ①b */
     setCardQ(W.id, mk, then, false, ka);
@@ -8454,20 +8525,26 @@ window.__lecStart = function () {
      고리 64 + «이번 판 알아요 n / m» · 규칙 한 줄 · «다시 볼 단어 6» · % 와 별 없음 · 알아요 0 이면 숫자 줄 대신 «다시 볼 단어 m»(검수 11-17)
      세는 것은 판 전체 표시(W.rm) · 보내는 것은 아직 안 보낸 표시(W.marks · 숨을 때 먼저 보냈을 수 있음) */
   function memEnd() {
-    var my = WRUN, mk = W.rm || W.marks || {}, again = 0, kn = 0, m = W.tot || 0, kk;
-    for (kk in mk) { if (mk.hasOwnProperty(kk)) { if (mk[kk] === 1) kn += 1; else again += 1; } }
+    var my = WRUN, mk = W.rm || W.marks || {}, again = 0, kn = 0, m = W.tot || 0, kk, nu = memNew(), ag = W.mag || (W.mag = {});
+    for (kk in mk) { if (mk.hasOwnProperty(kk)) { if (mk[kk] === 1) { kn += 1; delete ag[kk]; } else { again += 1; ag[kk] = 1; } } }
     W.mode = 'memsave';
     setPage(setHead('목록') + '<div class="sload"></div>');
     memSave(function () {
+      var left, ps, b;
       if (my !== WRUN || !W) return;
       W.mode = 'memend';
+      /* A8-3: 남은 것이 있으면 «이어서 외우기 · n개» · 다 알면 «시험 보기»가 큰 단추 · 통과한 세트는 시험을 다시 볼 수 없어 «목록으로» */
+      left = nu ? memLeft() : -1;
+      ps = nu && !!(W.s && W.s.me && W.s.me.test === 'pass');
+      b = left < 0 ? '<button class="btn-fill" type="button" data-act="s1mem">이어서 외우기</button><button class="btn-line" type="button" data-act="s1test">시험 보기</button>' :
+        left ? '<button class="btn-fill" type="button" data-act="s1mem">이어서 외우기 · ' + left + '개</button>' + (ps ? '' : '<button class="btn-line" type="button" data-act="s1test">시험 보기</button>') :
+          (ps ? '<button class="btn-fill" type="button" data-act="s1back">목록으로</button>' : '<button class="btn-fill" type="button" data-act="s1test">시험 보기</button>') +
+          '<button class="btn-line" type="button" data-act="s1mem">' + (W.rot ? '이어서' : '처음부터') + ' 한 번 더</button>';
       setPage(setHead('목록') + '<div class="sres"><div class="rg64">' + ring(m ? Math.floor(kn * 100 / m) : 0, m > 0 && kn >= m) + '</div>' +
-        (kn > 0 ? '<p class="sr1">이번 판 알아요 ' + kn + ' / ' + m + '</p>' : '<p class="sr1">다시 볼 단어 ' + again + '</p>') +
+        (!left ? '<p class="sr1">' + W.items.length + '개 모두 알아요</p>' : kn > 0 ? '<p class="sr1">이번 판 알아요 ' + kn + ' / ' + m + '</p>' : '<p class="sr1">다시 볼 단어 ' + again + '</p>') +
         '<p class="sr3">시험 포함, 다른 날 두 번 맞히면 외운 단어예요.</p>' + /* 360 · 390 한 줄 */
-        (again && kn > 0 ? '<p class="sr2 am">다시 볼 단어 ' + again + '</p>' : '') +
-        '<button class="btn-fill" type="button" data-act="s1mem">이어서 외우기</button>' +
-        '<button class="btn-line" type="button" data-act="s1test">시험 보기</button>' +
-        '<button class="stxt" type="button" data-act="s1back">목록으로</button></div>');
+        (again && kn > 0 ? '<p class="sr2 am">다시 볼 단어 ' + again + '</p>' : '') + b +
+        (ps && !left ? '' : '<button class="stxt" type="button" data-act="s1back">목록으로</button>') + '</div>', nu && hvOn() ? 'vfull mend' : '');
     });
   }
 
@@ -8590,27 +8667,29 @@ window.__lecStart = function () {
   function tDraw() {
     var t = W.t, ag = t.ph === 'aq' || t.ph === 'as', idx = tIdx(t), q = t.q[idx] || {}, gram = tGram(t, q), fb = t.fb,
         pos = ag ? t.agDone : t.pos, of = ag ? t.agN : t.n, wr = q.f !== 'c', h, hb, gp, o, i, cls, el, inp, a, b, lab,
-        ve = W.ev === 'ev' && !ag ? ' v2e' : '';   /* 디자인 1차 A1: 평가 처음 풀기 = 피드백 자리 0(class-v2.js CSS) */
+        ve = W.ev === 'ev' && !ag ? ' v2e' : '',   /* 디자인 1차 A1: 평가 처음 풀기 = 피드백 자리 0(class-v2.js CSS) */
+        fr = !wr && !W.ev && hvOn(), cap = '', nt = '';   /* A8-1(12-22): 영상 있는 반의 고르기 문항 = 한 문제가 화면 하나 · 안내 · 해설은 카드 안(보기 · «다음» 자리가 안 움직임) */
     h = setHead('그만', (t.kind === 'due' ? '쌓인 오답 · ' : '') + Math.min(pos + 1, of) + ' / ' + of, of ? Math.round(pos * 100 / of) : 0);
-    if (ag) h += '<p class="slab">틀린 문제 한 번 더 · 점수에는 안 들어가요</p>';
-    else if (t.kind === 'test' && t.round > 1 && !t.draw) h += '<p class="slab">다시 보기 · 틀린 것은 직접 써요</p>';
+    if (ag) cap = '<p class="slab">틀린 문제 한 번 더 · 점수에는 안 들어가요</p>';
+    else if (t.kind === 'test' && t.round > 1 && !t.draw) cap = '<p class="slab">다시 보기 · 틀린 것은 직접 써요</p>';
+    if (!fr) h += cap;
     /* 고르기로 돌아감 = 다음 쓰기 묶음에서 다시 «시작» · 끝 «한 번 더»(ag)에서는 «시작» 장을 한 판에 한 번만(t.agGate · 그 뒤 자판이 닫혔으면 쓰기 칸을 누름) */
     if (!wr && !(ag && t.agGate)) t.kb = false;
     t.gate = wr && !fb && !t.kb && tTouch();
     if (t.gate && ag) t.agGate = true;
     if (t.gate) { /* 손가락 화면 · 쓰기 묶음 첫 문항: «시작»을 누르면 그 누름 안에서 자판이 열림 */
       setPage(h + '<div class="sres"><p class="sr1">' + (t.kind === 'due' ? '이제 써요' : (gram ? '이제 고쳐 써요' : '이제 영어로 써요')) + '</p>' +
-        '<button class="btn-fill" type="button" data-act="s1kb">시작</button></div>');
+        '<button class="btn-fill" type="button" data-act="s1kb">시작</button></div>', !W.ev && hvOn() ? 'vfull mend' : '');
       t.at = Date.now();
       return;
     }
-    if (!ag && (W.ev === 'ev' ? L.v2u.first(t) : t.first && t.pos === 0) && !fb) h += tNote(t);   /* 디자인 1차 A3 평가 = 이번에 연 뒤 첫 문항 */
-    if (t.kind === 'due' && q.t) h += '<p class="sqt">' + esc(q.t) + '</p>';
-    h += '<div class="sq">';
+    if (!ag && (W.ev === 'ev' ? L.v2u.first(t) : t.first && t.pos === 0) && !fb) nt = tNote(t);   /* 디자인 1차 A3 평가 = 이번에 연 뒤 첫 문항 */
+    if (t.kind === 'due' && q.t) cap = (fr ? cap : '') + '<p class="sqt">' + esc(q.t) + '</p>'; else if (!fr) cap = '';
+    h += fr ? '<div class="sq"><div class="tqt">' + cap + (gram ? '<p class="sqs">알맞은 말을 골라요</p>' : '') + '</div>' : nt + cap + '<div class="sq">';
     if (gram) {
       gp = L.gramParts(String(q.p || '')) || {};
       if (q.f === 'c') {
-        h += '<p class="sqs">알맞은 말을 골라요</p><p class="sqg">' + gEsc(gp.pre, 1) + '<span class="sslot' + (fb ? ' ok' : '') + '">' + (fb ? esc(fb.a) : '?') + '</span>' + gEsc(gp.post, 0) + '</p>';
+        h += (fr ? '' : '<p class="sqs">알맞은 말을 골라요</p>') + '<p class="sqg">' + gEsc(gp.pre, 1) + '<span class="sslot' + (fb ? ' ok' : '') + '">' + (fb ? esc(fb.a) : '?') + '</span>' + gEsc(gp.post, 0) + '</p>';
       } else {
         h += '<p class="sqs">밑줄 친 말을 바르게 고쳐 써요</p><p class="sqg">' + gEsc(gp.pre, 1) + '<span class="sund">' + esc(gp.mid || '') + '</span>' +
           (fb ? ' <span class="sfix">' + esc(fb.a) + '</span>' : '') + gEsc(gp.post, 0) + '</p>';
@@ -8620,6 +8699,7 @@ window.__lecStart = function () {
     } else {
       h += '<p class="sqs">뜻을 보고 영어로 써요</p><p class="sqm">' + esc(q.p || '') + '</p>';
     }
+    if (fr) h += '<div class="tqb" id="sWhy">' + (fb && !fb.ok && gram ? xBoxHTML(fb.pt, fb.x) : nt) + '</div>';
     h += '</div>';
     if (q.f === 'c') {
       o = tOpts(t, q);
@@ -8630,10 +8710,11 @@ window.__lecStart = function () {
         h += '<button class="sopt' + cls + '" type="button" data-act="s1opt" data-i="' + i + '"' + (fb ? ' disabled' : '') + '>' + esc(o[i]) + (cls ? MK_SVG[cls] : '') + '</button>';
       }
       t.fbNew = false;
-      h += '</div><p class="sfb' + (fb && fb.ok ? ' ok' : '') + ve + '" id="sFb" role="status">' + (fb && fb.ok ? '맞아요' : '') + '</p>';
-      if (fb && !fb.ok && gram) h += xBoxHTML(fb.pt, fb.x);
-      if (fb && !fb.ok && gram) h += '<button class="btn-fill" type="button" data-act="s1next">다음</button>';
-      setPage(h);
+      h += '</div>' + (fr ? '<div class="tft">' : '') + '<p class="sfb' + (fb && fb.ok ? ' ok' : '') + ve + '" id="sFb" role="status">' + (fb && fb.ok ? '맞아요' : '') + '</p>';
+      if (fb && !fb.ok && gram && !fr) h += xBoxHTML(fb.pt, fb.x);
+      if (fb && !fb.ok && gram) h += '<button class="btn-fill" type="button" data-act="s1next"' + (fr && (fb.pt || fb.x) ? ' aria-describedby="sWhy"' : '') + '>다음</button>';
+      setPage(h + (fr ? '</div>' : ''), fr ? 'vfull tq' : '');
+      tqFit();
       if (ve) L.v2u.fq(t);   /* A4 답한 뒤 고르기 문항 = 문항 칸에 초점 */
       t.at = Date.now();
       el = fb && !fb.ok ? app.querySelector('[data-act=s1next]') : null;
@@ -8666,6 +8747,28 @@ window.__lecStart = function () {
     if (!fb || tTouch()) el = inp;
     else el = !fb.ok ? app.querySelector('[data-act=s1next]') : null;
     if (el && document.activeElement !== el) { try { el.focus(); } catch (e2) { /* 없음 */ } }
+  }
+  /* A8-1(12-22 · 영상 있는 반만) 글 크기 고르기: 큰 것부터 넣어 보고 화면 높이를 넘지 않는 첫 크기(넘으면 보기 · «다음»이 아래로 밀림)
+     낱말 = 40 → 34 → 28 한 줄 · 띄어 쓴 구는 34 → 28 에서 띄어 쓴 곳에서 나눔 · 안 되면 26(끊김) · 문장 = 23 → 20 → 18 · 구문 = 24 → 21 → 18 → 16
+     해설이 붙은 뒤에는 문항 때 고른 크기부터(답했다고 글이 커지지 않음) · 부르는 곳 = 그린 바로 뒤 · 글꼴이 늦게 옴 · 화면 크기 */
+  function tqFit() {
+    var c = W && hvOn() ? app.querySelector('.tq .sq') : null, sw = app.querySelector('.tq .sw'), t = W && W.t, w, gu, z, i, ok;
+    if (!c || !sw) return;
+    function set(k) { c.className = c.className.replace(/ z\w/g, '') + (k ? ' ' + k : ''); }
+    function high() { var m = parseFloat(getComputedStyle(sw).minHeight); return m > 0 && sw.offsetHeight > m + 1; }
+    w = c.querySelector('.sqw');
+    if (w) {
+      z = ['', 'z1', 'z2'];
+      for (i = 0; i < 3 && !ok; i += 1) { set(z[i]); ok = w.scrollWidth <= w.clientWidth + 1 && w.offsetHeight < parseFloat(getComputedStyle(w).lineHeight) * 1.5 && !high(); }
+      for (i = 1; i < 3 && !ok && /\s/.test(w.textContent); i += 1) { set(z[i]); ok = w.scrollWidth <= w.clientWidth + 1 && !high(); }
+      if (!ok) set('zo');
+      return;
+    }
+    gu = !!c.querySelector('.ge');
+    z = gu ? ['', 'z1', 'z2', 'zo'] : ['', 'z1', 'z2'];
+    i = !gu && t && t.fb ? t.fz || 0 : 0;
+    for (; i < z.length; i += 1) { set(z[i]); if (!high()) break; }
+    if (!gu && t) t.fz = Math.min(i, z.length - 1);
   }
   /* 두 번 누름 막기(검수 11-17): 문항 · 정답 표시를 그린 뒤 0.35초 안의 누름은 버림 → «다음» 두 번째 누름이 다음 문항의 첫 답이 되지 않게 */
   var T_GAP = 350;
@@ -8820,8 +8923,24 @@ window.__lecStart = function () {
       h += '<button class="btn-fill" type="button" data-act="s1retake">틀린 ' + wr + '개 다시 보기 · ' + (wr + Math.min(wr, got)) + '문제</button>' +
         '<button class="stxt" type="button" data-act="s1back">목록으로</button>';
     } else h += '<p class="sr3">내일 다시 볼 수 있어요.</p><button class="btn-fill" type="button" data-act="s1back">목록으로</button>';
-    setPage((W.ev === 'ev' ? L.v2u.res(t, h) : h) + '</div>' + (W.ev === 'ev' ? L.v2u.wrong(t) : ''));   /* ①b · 디자인 1차: 틀린 것 «한 번 더»가 먼저(res) */
+    setPage((W.ev === 'ev' ? L.v2u.res(t, h) : h) + '</div>' + (W.ev === 'ev' ? L.v2u.wrong(t) : resWrong(t)), W.ev ? '' : 'tres');   /* ①b · 디자인 1차: 틀린 것 «한 번 더»가 먼저(res) · A8-2 */
     resAnim(pass);
+  }
+  /* A8-2(12-22 · 모든 반): 결과 바로 아래 «틀린 것 n» = 이 판의 첫 답에서 틀린 문항(화면 차례) · 이미 받은 답(t.ans)만 씀(서버 0)
+     단어 = 낱말 · 뜻 · 내 답 / 문법 = 바르게 고친 문장 · 내 답 · 까닭 */
+  function resWrong(t) {
+    var h = '', n = 0, j, i, q, a, gp, c;
+    for (j = 0; j < t.n; j += 1) {
+      i = t.ord[j]; a = t.ans[i]; q = t.q[i] || {};
+      if (!a || a.r) continue;
+      n += 1; c = q.f === 'c';
+      if (tGram(t, q)) {
+        gp = L.gramParts(String(q.p || '')) || {};
+        h += '<li class="g"><p class="m">' + gEsc(gp.pre, 1) + '<span class="sfix">' + esc(a.a) + '</span>' + gEsc(gp.post, 0) + '</p><span class="v">내 답 ' + esc(a.v) + '</span>' +
+          (a.x || a.pt ? '<p class="x">' + esc(a.x || a.pt) + '</p>' : '') + '</li>';
+      } else h += '<li><span class="w">' + esc(c ? q.p : a.a) + '</span><span class="m">' + esc(c ? a.a : q.p) + '<span class="v">내 답 ' + esc(a.v) + '</span></span></li>';
+    }
+    return n ? '<section class="rw" aria-labelledby="rwH"><h2 id="rwH">틀린 것 ' + n + '</h2><ol>' + h + '</ol></section>' : '';
   }
   /* S5(11-19) 조용한 완성: 링이 0.7초에 차오름(var(--e-soft)) · 통과면 체크가 0.5초 뒤 0.32초에 그려짐 · «통과»/«아직이에요»가 0.4초 뒤 6px 올라옴 · 합 0.82초
      결과는 시험이 막 끝났을 때만 그려짐(다시 들어오면 새 판) · 단추는 처음부터 누를 수 있음 */
@@ -8877,7 +8996,7 @@ window.__lecStart = function () {
         if (out > 0) h += '<p class="sr1">오늘 ' + out + '개가 빠졌어요' + (left > 0 ? ' · 남은 ' + left + '개' : '') + '</p>' + (left > 0 ? '' : '<p class="sr3">쌓인 오답을 다 비웠어요</p>');
         else h += left > 0 ? '<p class="sr1">쌓인 오답 ' + left + '개</p><p class="sr3">두 번 맞히면 빠져요</p>' : '<p class="sr1">쌓인 오답을 다 비웠어요</p>';
       }
-      setPage(h + '<button class="btn-fill" type="button" data-act="s1back">목록으로</button></div>');
+      setPage(h + '<button class="btn-fill" type="button" data-act="s1back">목록으로</button></div>' + (W.ev ? '' : resWrong(t)), W.ev ? '' : 'tres');   /* A8-2 */
     }
     if (e && e.out != null && e.due != null) { draw(Math.max(0, +e.out || 0), Math.max(0, +e.due || 0)); return; }
     if (setPv()) { draw(0, null); return; }
@@ -9138,7 +9257,8 @@ window.__lecStart = function () {
         '<button class="btn-fill" type="button" data-act="s1reveal">말해 본 뒤 영어 보기</button>';
     }
     if (guRecLink()) h += '<div class="stxtw"><button class="stxt" type="button" data-act="s1torec">녹음으로</button></div>';
-    setPage(h);
+    setPage(h, hvOn() ? 'vfull tq' : '');   /* A8-1: 구문도 문장 하나가 화면 하나 · 단추는 늘 아래 */
+    tqFit();
   }
   /* ------- 말하기 확인(11-18 · 구문 ②): 폰 브라우저의 음성 인식(돈 0 · 서버 안 거침) · 낱말 맞추기는 Lec.spkScore
      안 되는 폰(앱 안 브라우저 · 아이폰 홈 화면 앱 · 기능 없음 · 이 탭에서 실패함)은 예전처럼 «말해 본 뒤 영어 보기»(스스로 확인) */
@@ -9332,7 +9452,7 @@ window.__lecStart = function () {
       setPage(setHead('목록', g.i + ' / ' + g.items.length, Math.round(g.i * 100 / g.items.length)) +
         '<div class="sres">' + icon('check', 36) + '<p class="sr1">따라 말하기 ' + g.i + ' / ' + g.items.length + '</p>' +
         '<button class="btn-fill" type="button" data-act="s1gumore">이어서</button>' +
-        (guRecLink() ? '<button class="btn-line" type="button" data-act="s1torec">녹음</button>' : '') + '</div>');   /* 다른 결과 화면처럼 넓은 단추를 위아래로 */
+        (guRecLink() ? '<button class="btn-line" type="button" data-act="s1torec">녹음</button>' : '') + '</div>', hvOn() ? 'vfull mend' : '');   /* 다른 결과 화면처럼 넓은 단추를 위아래로 · A8-1 */
     });
   }
   /* «녹음으로»(검수 11-17): 녹음할 문장이 있고 · 따라 말하기를 다 했거나(said ≥ n) 녹음을 시작해 아직 낼 문장이 남았을 때 → 따라 말하기를 처음부터 다시 하지 않고 녹음 칸으로
@@ -9428,7 +9548,7 @@ window.__lecStart = function () {
   }
   function guDoneDraw() {
     W.mode = 'gudone';
-    setPage(setHead('목록') + '<div class="sres">' + icon('check', 36) + '<p class="sr1">다 했어요</p><button class="btn-fill" type="button" data-act="s1back">목록으로</button></div>');
+    setPage(setHead('목록') + '<div class="sres">' + icon('check', 36) + '<p class="sr1">다 했어요</p><button class="btn-fill" type="button" data-act="s1back">목록으로</button></div>', hvOn() ? 'vfull mend' : '');   /* A8-1 */
   }
 
   /* 녹음(T3): 녹음 → 폰에서 먼저 들어 봄 → «원장 선생님께 내기»(recSend) · 모든 학생(S1-b 11-17 원장님 «동의서 필요없어» · 녹음 동의 · 학교급 없음)
@@ -9534,7 +9654,7 @@ window.__lecStart = function () {
   }
   function recDraw() {
     var g = W.g, R = g.R, p = recPick(), need = recNow(), left = recNeed().length, can = recCan(), live = can === 'ok', os = pwaOs(),
-        h = setHead('목록'), no = {}, i, k, it, st, tag, ctl, all, wy;
+        h = setHead('목록'), no = {}, i, k, it, st, tag, ctl, all, wy, nk;
     if (R.sent) {
       /* 남은 문장이 있으면(10문장씩 · §8-252) «남은 문장 m» + 다음 묶음 · 그 사이 녹음할 문장이 바뀌었으면 목록에서 다시 열게(새 문장으로) */
       setPage(h + '<div class="sres">' + icon('check', 36) + '<p class="sr1">냈어요</p>' +
@@ -9542,7 +9662,7 @@ window.__lecStart = function () {
           '<p class="sr3">' + (R.lost ? '녹음할 문장이 바뀌었어요. 목록에서\u00a0다시\u00a0열어\u00a0주세요.' : '남은 문장 ' + left) + '</p>') +
         (PVS ? '<p class="sr3 pvq">미리 보기라 녹음은 올리지 않았어요</p>' : '') +   /* 세트 미리 보기(§8-249): 잔잔한 한 줄 */
         (left && !R.lost ? '<button class="btn-fill" type="button" data-act="s1recn">' + (left < REC_B ? '남은 ' + left : '다음 ' + REC_B) + '문장 녹음</button><button class="btn-line" type="button" data-act="s1back">목록으로</button></div>' :
-          '<button class="btn-fill" type="button" data-act="s1back">목록으로</button></div>'));
+          '<button class="btn-fill" type="button" data-act="s1back">목록으로</button></div>'), hvOn() ? 'vfull mend' : '');   /* A8-1 */
       return;
     }
     h += '<p class="sh2">녹음 ' + p.length + '문장' + (p.length > REC_B && left < p.length ? ' · 낸 문장 ' + (p.length - left) : '') + '</p>';
@@ -9555,6 +9675,7 @@ window.__lecStart = function () {
     h += '<p class="snote">해석을 보고 외워서 말해요</p>';
     for (i = 0; i < g.items.length; i += 1) { if (g.items[i]) no[g.items[i].k] = i + 1; }   /* 번호 글이 없는 문장 = 세트 안 차례(따라 말하기와 같은 번호) */
     if (R.bat) p = R.bat;
+    nk = !!R.on;   /* A8-6(12-22): 채운 «● 녹음»은 지금 할 문장(아직 녹음 안 한 첫 문장) 하나만 · 녹음하는 동안은 없음 */
     for (i = 0; i < p.length; i += 1) {
       k = p[i]; it = g.byK[k] || {}; st = recSt(k); tag = ''; wy = setWhy(g.recs[k] && g.recs[k].why);
       if (st === 'sent') tag = '<span class="tag">냈어요</span>';
@@ -9569,7 +9690,8 @@ window.__lecStart = function () {
             '<button class="schip" type="button" data-act="s1or" data-k="' + esc(k) + '"' + (R.on ? ' disabled' : '') + '>' + playF(12) + '원래 소리</button>' +
             '<button class="schip" type="button" data-act="s1rec" data-k="' + esc(k) + '"' + (R.on || R.busy ? ' disabled' : '') + '>다시</button>';
         } else {
-          ctl = '<button class="schip on" type="button" data-act="s1rec" data-k="' + esc(k) + '"' + (R.on || R.busy ? ' disabled' : '') + '>● 녹음</button>';
+          ctl = '<button class="schip' + (nk ? '' : ' on') + '" type="button" data-act="s1rec" data-k="' + esc(k) + '"' + (R.on || R.busy ? ' disabled' : '') + '>● 녹음</button>';
+          nk = true;
         }
       } else {
         ctl = '<button class="schip" type="button" data-act="s1or" data-k="' + esc(k) + '">' + playF(12) + '원래 소리</button>';
@@ -12806,11 +12928,11 @@ window.__lecStart = function () {
     }
   });
   /* 결론안 K 8절: 전체 화면 · 화면 돌림 · 창 크기 */
-  function onView() { wideSync(); landTop(); if (T) { fsCheck(); bandPaint(); } memFit(); }   /* memFit = 11 하이엔드 단어 카드(영상 있는 반 · 카드 화면일 때만) */
+  function onView() { wideSync(); landTop(); if (T) { fsCheck(); bandPaint(); } memFit(); tqFit(); }   /* memFit = 11 하이엔드 단어 카드(영상 있는 반 · 카드 화면일 때만) */
   /* 11 하이엔드: Pretendard 가 늦게 오면 단어 카드 글 크기를 다시 고름 */
   try {
-    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { memFit(); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { memFit(); });
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { memFit(); tqFit(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { memFit(); tqFit(); });
   } catch (eFt) { /* 없음 */ }
   document.addEventListener('fullscreenchange', onView);
   document.addEventListener('webkitfullscreenchange', onView);

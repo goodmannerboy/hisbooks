@@ -2960,12 +2960,38 @@
 
   /* ------------------------------------------------------------- 외우기 한 판 */
 
-  /* 안 넘긴 것(차례) → 넘겼으나 외움 아님 → 외움 · 앞 size(기본 20) */
-  function setDeck(items, cards, size) {
+  /* 아직 모르는 것(12-22 · 결론안 3번) = 처음 보는 것(차례) → 본 것 가운데 오늘 «알아요»도 외움도 아닌 것(차례)
+     오늘 «알아요»를 눌렀거나 오늘 시험에서 맞힌 것 · 외움은 뺌(카드로 안 넘겼어도) · 판 고르기와 «남은 수»가 같은 셈을 씀
+     ag = 이번에 연 동안 «다시»로 끝난 것({열쇠: 1}) → 오늘 날짜가 이미 있어도 다시 나옴(카드의 날짜는 줄이지 않으므로) */
+  function setLeft(items, cards, day, ag) {
+    var a = [], b = [], i, k, cd;
+    items = isArr(items) ? items : [];
+    cards = isObj(cards) ? cards : {};
+    ag = isObj(ag) ? ag : {};
+    day = str(day);
+    for (i = 0; i < items.length; i += 1) {
+      k = str(items[i] && items[i].k);
+      if (!k) continue;
+      cd = has(cards, k) && isObj(cards[k]) ? cards[k] : {};
+      if (!(has(ag, k) && ag[k]) && (setMemo(cd) || (day && isArr(cd.d) && cd.d.indexOf(day) >= 0))) continue;
+      if (+cd.s !== 1) a.push(k); else b.push(k);
+    }
+    return a.concat(b);
+  }
+  /* 안 넘긴 것(차례) → 넘겼으나 외움 아님 → 외움 · 앞 size(기본 20)
+     day 를 주면(12-22 · 결론안 3번) 아직 모르는 것(setLeft)만 앞에서부터 · 다 알면 처음부터 한 번 더(from = 어디부터 · 20장씩 이어짐) */
+  function setDeck(items, cards, size, day, ag, from) {
     var a = [], b = [], c = [], i, k, cd;
     items = isArr(items) ? items : [];
     cards = isObj(cards) ? cards : {};
     size = size == null ? 20 : Math.max(0, Math.floor(+size || 0));
+    if (day != null) {
+      a = setLeft(items, cards, day, ag);
+      if (a.length) return a.slice(0, size);
+      for (i = 0; i < items.length; i += 1) { k = str(items[i] && items[i].k); if (k) c.push(k); }
+      i = Math.max(0, Math.floor(+from || 0));
+      return c.slice(i < c.length ? i : 0).slice(0, size);
+    }
     for (i = 0; i < items.length; i += 1) {
       k = str(items[i] && items[i].k);
       if (!k) continue;
@@ -3713,7 +3739,7 @@
     setKeys: setKeys, setNeed: setNeed, setNorm: setNorm, setVars: setVars, setAlts: setAlts, setMatch: setMatch,
     setFm: setFm, setFirst: setFirst, setRetake: setRetake, setChoices: setChoices, setTq: setTq, setRk: setRk, setDraw: setDraw, setDrawFirst: setDrawFirst,
     setKeyDiff: setKeyDiff, setKtext: ktext, setMore: setMore, setTriesStaff: setTriesStaff,
-    setMark: setMark, setMemo: setMemo, setInDue: setInDue, setDueOn: setDueOn, setDeck: setDeck, setNextQ: setNextQ,
+    setMark: setMark, setMemo: setMemo, setInDue: setInDue, setDueOn: setDueOn, setLeft: setLeft, setDeck: setDeck, setNextQ: setNextQ,
     setPrint: setPrint, sayParts: sayParts, sayText: sayText, sayVoice: sayVoice,
     recMime: recMime, recBase: recBase,
     spkCan: spkCan, spkWords: spkWords, spkScore: spkScore, spkNeed: spkNeed, setDiff: setDiff, setOrder: setOrder,
