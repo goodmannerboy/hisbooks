@@ -319,10 +319,14 @@ def cnt(pg):
 
 
 def modal_html(pg):   # data-dc-tpl = 런타임이 매기는 틀 번호(덧댄 만큼 밀림) → 빼고 견줌
-    return pg.evaluate("()=>{ const e=document.querySelector('[data-nc-modal]'); return e ? e.outerHTML.replace(/ data-scp=\"[^\"]*\"/g,'').replace(/ data-dc-tpl=\"[^\"]*\"/g,'') : ''; }")
+    return pg.evaluate("()=>{ const e=document.querySelector('[data-nc-modal]'); return e ? e.outerHTML.replace(/ data-scp=\"[^\"]*\"/g,'').replace(/ data-dc-tpl=\"[^\"]*\"/g,'').replace(/ data-cardfont=\"[^\"]*\"/g,'') : ''; }")
 
 
 SOLID = "()=>{ const s=document.createElement('style'); s.textContent='[data-nc-modal]{background:#00140d !important;}'; document.head.appendChild(s); }"
+
+
+# v33.427(§8-285)부터 앱 화면 글꼴이 바탕(a1a0914)과 다름 → 창 그림을 견줄 때만 두 쪽을 같은 글꼴로
+ONEFONT = "()=>{ const s=document.createElement('style'); s.textContent='[data-nc-modal],[data-nc-modal] *{font-family:\"Malgun Gothic\",sans-serif !important;}'; document.head.appendChild(s); }"
 
 
 def shot(pg, path):
@@ -392,6 +396,7 @@ def run():
             open_nc(b)
             for x in (a, b):
                 x.evaluate(SOLID)
+                x.evaluate(ONEFONT)
                 x.wait_for_timeout(200)
             ia, ib = shot(a, sp('404_%d_new.png' % vw)), shot(b, sp('404_%d_base.png' % vw))
             d1 = pixdiff(ia, ib)
@@ -716,8 +721,8 @@ def run():
         ea.screenshot(path=sp('card_new.png'), animations='disabled')
         eb.screenshot(path=sp('card_base.png'), animations='disabled')
         dcard = pixdiff(Image.open(sp('card_new.png')).convert('RGB'), Image.open(sp('card_base.png')).convert('RGB'))
-        hcard = pg.evaluate("()=>document.querySelector('#noticecap').outerHTML.replace(/ data-scp=\"[^\"]*\"/g,'').replace(/ data-dc-tpl=\"[^\"]*\"/g,'')") == \
-            b.evaluate("()=>document.querySelector('#noticecap').outerHTML.replace(/ data-scp=\"[^\"]*\"/g,'').replace(/ data-dc-tpl=\"[^\"]*\"/g,'')")
+        hcard = pg.evaluate("()=>document.querySelector('#noticecap').outerHTML.replace(/ data-scp=\"[^\"]*\"/g,'').replace(/ data-dc-tpl=\"[^\"]*\"/g,'').replace(/ data-cardfont=\"[^\"]*\"/g,'')") == \
+            b.evaluate("()=>document.querySelector('#noticecap').outerHTML.replace(/ data-scp=\"[^\"]*\"/g,'').replace(/ data-dc-tpl=\"[^\"]*\"/g,'').replace(/ data-cardfont=\"[^\"]*\"/g,'')")
         ck(12, '묶음이 보일 때도 카드(#noticecap) 그림 · HTML 이 바탕과 같음', dcard == 0 and hcard, (dcard, hcard))
         if SHOTS:
             pg.screenshot(path=os.path.join(SHOTS, 'admin_1280.png'), animations='disabled', caret='hide')
