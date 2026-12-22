@@ -2780,6 +2780,35 @@ html.stg .kc:not(.on):active{background:var(--press)}
 .jzi{position:relative}
 .jzn{position:absolute;top:0;bottom:0;pointer-events:none;scroll-snap-align:none center}
 /* ── E1 끝 ── */
+/* ── A8(12-22) 첫 화면 · 성장일지 · 세트 첫 장(4 · 5 · 8번) ── */
+/* 4 «리포트 크게 보기» = 방 이름 줄 오른쪽(폰에서 줄였을 때만 · jrFit 이 켬) */
+.jr-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0}
+.jr-hd .jr-ttl{flex:0 1 auto;min-width:0;margin:0}
+.jr-big{display:inline-flex;flex:none;align-items:center;gap:6px;min-height:44px;margin:-7px 0;padding:0 0 0 12px;border:0;background:none;color:#0C4631;font-size:15px;line-height:20px;font-weight:600;white-space:nowrap;transition:background-color 220ms}
+.jr-big svg{flex:none;display:block}
+.jr-big:active{border-radius:8px;background:var(--e1-pr);box-shadow:8px 0 0 var(--e1-pr);transition:none}
+html.dk:not(.stg) .jr-big,html.dk .g3u .jr-big{color:#E7D3A0}
+@media (min-width:720px){.jr-hd{max-width:680px;margin-left:auto;margin-right:auto}}
+/* 5 변경 띠 = 둘 이상이면 누를 줄 하나(.nts-h) + 나머지(#ntsM) · 접힌 모양은 전과 같은 높이 */
+.ntsg{margin:8px 0 0;background:#F7F2E4;border:1px solid var(--edge);border-radius:16px;overflow:hidden}
+.ntsg .nts{width:100%;min-height:62px;margin:0;border:0;border-radius:0;background:none}
+.ntsg .nts + .nts,.ntsg #ntsM{border-top:1px solid var(--line)}
+.nts-h{color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background-color 220ms}
+.nts-h:focus-visible{outline-offset:-2px}
+.nts-h:active,html.dk:not(.stg) .ntsg .nts-h:active{background:var(--e1-pr);transition:none}
+.nts-c{flex:none;align-self:center;display:block;color:var(--ink2);transition:transform 220ms cubic-bezier(.2,0,0,1)}
+.nts-h[aria-expanded="true"] .nts-c{transform:rotate(180deg)}
+.ntsg + .cdl15,html.hv .ntsg + .cdl15{margin-top:16px}
+@media (min-width:720px){.ntsg .nts{min-height:54px}}
+html.dk:not(.stg) .ntsg,html.dk .g3u .ntsg{background:#161C19;border-color:rgba(242,236,223,.14)}
+html.dk:not(.stg) .ntsg .nts,html.dk .g3u .ntsg .nts{background:none}
+@media (prefers-reduced-motion:reduce){.nts-c{transition:none}}
+/* 8 복습하는 날 «쌓인 오답» = 세트 위 · 통과한 단어 세트의 «내일부터» = 단추 자리의 글(누르지 않음) */
+.sgrp .absln.up{margin:0 0 8px}
+.s2q{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0;font-size:16px;line-height:22px;font-weight:600;color:var(--ink2);text-align:center}
+.sst + .err + .s2q{margin-top:4px}
+html.hv .s2v .err + .s2q{margin-top:auto}
+/* ── A8 끝 ── */
 </style>
 </head>
 <body>
@@ -3219,13 +3248,13 @@ window.__lecStart = function () {
     if (jz) JZ.t1 = jzNow();   /* 검수 A1: 닫은 바로 뒤 누름은 밑 화면에 닿지 않게(누름 들머리에서 삼킴) */
     pwa.hm = false;
     if ((pwa.kind === 'me' || pwa.kind === 'mk') && back && meOut(pwa.el)) { /* 이름 시트 = 160ms 에 사라진 뒤 스스로 치움 */ }
-    else if (jz && jzOut(pwa.el, pwa.from)) { /* JN4 크게 보기 = 줄인 카드 자리로 줄어든 뒤 스스로 치움 */ }
+    else if (jz && jzOut(pwa.el, JZ.f || pwa.from)) { /* JN4 크게 보기 = 줄인 카드 자리로 줄어든 뒤 스스로 치움 */ }
     else if (pwa.el.parentNode) pwa.el.parentNode.removeChild(pwa.el);
     pwa.el = null;
     pwaHtmlCls(false);
     app.removeAttribute('aria-hidden');
     if (back) {
-      var b = pwa.from && document.documentElement.contains(pwa.from) ? pwa.from : jz ? null : $('pwaBtn');
+      var b = pwa.from && document.documentElement.contains(pwa.from) ? pwa.from : jz ? app.querySelector('.jr-big') : $('pwaBtn');   /* A8-4: 판 뒤에서 일지를 다시 그렸으면 방 이름 줄 단추로 */
       if (b) { try { if (jz) b.focus({ preventScroll: true }); else b.focus(); } catch (e) { /* 없음 */ } }   /* JN4: 줄인 카드로 · 쪽이 움직이지 않게 */
     }
     pwa.from = null;
@@ -3612,16 +3641,27 @@ window.__lecStart = function () {
     if (!S.home) { S.nIds = ids; loadHome(); return; }
     loadHome(true, go);
   }
-  /* 홈 화면 앱으로 돌아옴: 알림 허락이 바뀌었을 수 있음(설정에서 켬) · 1분이 넘었으면 목록을 조용히 다시 받음 */
+  /* 홈 화면 앱으로 돌아옴: 알림 허락이 바뀌었을 수 있음(설정에서 켬) · 1분이 넘었으면 목록을 조용히 다시 받음
+     A8-7(12-22): 브라우저로 쓰는 학생도 같음 · 성장일지에서도 · 날이 바뀌었으면 들고 있는 것으로 바로 다시 그린 뒤(«오늘» · 지난 과제) 세트도 다시 받음(«내일부터» → 오늘)
+       세트 · 영상 · 글을 쓰는 화면은 건드리지 않음 · 화면에 뜬 때와 창 초점이 거의 같이 와도 한 번만(BK) */
   function alState() { return alOk() ? alPerm() : ''; }
   var alShown = ''; /* 목록을 그릴 때의 알림 상태(돌아왔을 때 달라졌으면 목록을 다시 그림) */
   function alBack() {
     if (window.__lecPvIn) return; /* 미리 보기 = 돌아와도 조용한 다시 구독 · 1분 넘음 다시 받기 없음 */
-    if (!S.key || !S.home || !pwaStandalone()) return;
-    alQuiet();
-    if ((S.view === 'list' || S.view === 'rng') && Date.now() - S.homeAt > 60000) { loadHome(true); return; }
-    if (S.view === 'list' && alShown !== alState()) quietList();
+    if (!S.key || !S.home) return;
+    var st = pwaStandalone(), v = S.view, d = L.isoDay(), nd = !!S.homeDay && S.homeDay !== d;
+    if (st) alQuiet();
+    if ((v === 'list' || v === 'rng' || v === 'jr') && (nd || Date.now() - S.homeAt > 60000) && (nd || Date.now() - BK > 5000)) {
+      BK = Date.now(); S.homeDay = d;
+      if (nd) { if (v === 'jr') showJr(); else quietList(); }
+      if (nd || S.setDirty) setRefresh();
+      if (nd) feedStart(S.key, true);
+      loadHome(true);
+      return;
+    }
+    if (st && v === 'list' && alShown !== alState()) quietList();
   }
+  var BK = 0;
   /* 12-01 §8-255: 뒤에 있다가 돌아옴 = 새 배포가 있는지 한 번 봄(머리의 «새 배포 지킴»은 처음 열 때만 봄 → 켜 둔 앱이 옛 판에 머묾)
      로그인 · 목록에서만(다른 화면 = 서버에 묻지도 않음) · 1분에 한 번(연결이 안 됐으면 다음에 또) · 새것이면 새로 읽음(표시는 머리와 같은 칸 = 같은 배포로 두 번 안 읽음)
      그대로 두는 때(다음에 돌아올 때 다시 봄) = 답이 8초 넘게 걸림 · 돌아온 뒤 화면을 누르거나 움직임 · 로그인 칸을 쓰는 중 · 열린 판 · 알림으로 여는 중 ·
@@ -3886,7 +3926,7 @@ window.__lecStart = function () {
     L.lsDel(HOME0); /* P2 ③ · P5: 이 기기의 지난 집 정보 칸 */
     feedDrop(); /* JN1: 일지 보관 · 메모리 */
     S.key = ''; S.home = null; S.lectures = []; S.consent = null; S.att = null; S.paper = null; S.pdf = null; S.rng = null; hvSync();
-    S.al = null; S.alFresh = false; S.set = null; S.setDirty = false; S.setMore = false;
+    S.al = null; S.alFresh = false; S.set = null; S.setDirty = false; S.setMore = false; S.ntsO = false;
     spkFresh();
     if (!/^#v=/.test(String(location.hash || ''))) clearHash();   /* P6(11-21): 강의 주소(#v= · 반 공지 · 알림)는 다시 들어온 뒤 그 강의로 · 나머지 해시만 걷음 */
     showLogin(M.again);
@@ -4024,7 +4064,7 @@ window.__lecStart = function () {
     feedDrop(); QD = {}; SEEN = null; ADDK = false;
     if (o.j) L.lsSet(JRSEEN0, { h: keyH(k), z: 1, s: o.j });   /* 그 자녀가 읽은 일지(다시 «새»로 안 보이게 · 동의 전이면 home0Mark 가 지움) */
     S.key = k; S.name = o.n; S.home = null; S.lectures = []; S.consent = null; S.att = null; S.paper = null; S.pdf = null; S.rng = null; hvSync();
-    S.al = null; S.alFresh = !!fresh && pwaStandalone(); S.nIds = null; S.set = null; S.setDirty = false; S.setMore = false; S.hi = 0; S.loginErr = '';
+    S.al = null; S.alFresh = !!fresh && pwaStandalone(); S.nIds = null; S.set = null; S.setDirty = false; S.setMore = false; S.ntsO = false; S.hi = 0; S.loginErr = '';
     spkFresh();
     L.lsSet(LS.key, k); L.lsDel(LS.sess);
     if (ids && ids.length === 1) { clearHash('#v=' + encodeURIComponent(ids[0])); if (!/^00000000-/i.test(ids[0])) viaSet(ids[0], 'push'); }
@@ -4278,7 +4318,7 @@ window.__lecStart = function () {
       }
       netBandOff();   /* cdl-10 받음 = 띠 사라짐 */
       S.home = r;
-      S.homeAt = Date.now();
+      S.homeAt = Date.now(); S.homeDay = L.isoDay();   /* A8-7 받은 날 */
       S.name = (r.me && r.me.name) || S.name;
       kidsMine();   /* SIB1: 이 폰이 기억하는 자녀에 지금 열쇠 · 이름 */
       S.lectures = r.lectures || [];
@@ -4794,7 +4834,7 @@ window.__lecStart = function () {
     for (i = 0; i < a.length; i += 1) {
       x = a[i];
       if (/(^| )(sload|e1ph)( |$)/.test(x.className)) continue;
-      hd = /(^| )(top|shd|jr-ttl)( |$)/.test(x.className);
+      hd = /(^| )(top|shd|jr-ttl|jr-hd)( |$)/.test(x.className);
       if (!hd && !E1.c) E1.c = n;
       t = n - (hd ? E1.h : E1.c);
       if (t >= 240) continue;
@@ -5173,10 +5213,27 @@ window.__lecStart = function () {
     o.sort(function (a, b) { return a.d - b.d || a.i - b.i; });
     return o;
   }
+  /* A8-5(12-22): 하나 = 전과 같은 띠 · 둘 이상 = 띠를 누르면 나머지가 펼쳐짐(«외 n건»만 있고 어디서도 못 보던 것 · 편 채로 다시 그려도 그대로 = S.ntsO) */
   function ntsHTML() {
-    var v = ntsVis(), x, e, many, cn, why, st, en, p = '', t = '', b = '', ap;
-    if (!v.length) return '';
-    x = v[0]; e = x.e; many = jrMany();
+    var v = ntsVis(), n = v.length, o = !!S.ntsO, h, i;
+    if (n < 2) return n ? '<div class="nts" role="note">' + ntsOne(v[0], '') + '</div>' : '';
+    h = '<div class="ntsg" role="group" aria-label="수업 변경 ' + n + '건"><button class="nts nts-h" type="button" data-act="ntsx" aria-expanded="' + o + '" aria-controls="ntsM">' +
+      ntsOne(v[0], '<span class="nts-n"' + (o ? ' hidden' : '') + '> 외 ' + (n - 1) + '건</span>') +
+      '<svg class="nts-c" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="ntsM"' + (o ? '' : ' hidden') + '>';
+    for (i = 1; i < n; i += 1) h += '<div class="nts">' + ntsOne(v[i], '') + '</div>';
+    return h + '</div></div>';
+  }
+  function ntsTog(b) {
+    var m = $('ntsM'), n = b.querySelector('.nts-n'), o = b.getAttribute('aria-expanded') !== 'true';
+    if (!m) return;
+    S.ntsO = o;
+    b.setAttribute('aria-expanded', String(o));
+    m.hidden = !o;
+    if (n) n.hidden = o;
+    if (o) anim(m, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+  }
+  function ntsOne(x, tail) {
+    var e = x.e, many = jrMany(), cn, why, st, en, p = '', t = '', b = '', ap;
     cn = many && typeof e.cn === 'string' ? e.cn.replace(/^\s+|\s+$/g, '').slice(0, 40) : '';
     why = typeof e.why === 'string' ? e.why.replace(/^\s+|\s+$/g, '').slice(0, 40) : '';
     st = jrHm(e.st); en = jrHm(e.en);
@@ -5187,8 +5244,7 @@ window.__lecStart = function () {
     else if (e.k === 'move') { p = '변경'; t = L.fmtDay(e.dk) + ' → ' + L.fmtDay(e.to); b = (cn ? cn + ' 수업 날이 바뀌었어요' : '수업 날이 바뀌었어요') + (st ? ' · ' + st + (en ? '~' + en : '') : ''); }
     else if (e.k === 'time') { p = '변경'; b = (cn ? cn + ' 수업 시간이 바뀌었어요' : '수업 시간이 바뀌었어요') + (st ? ' · ' + st + (en ? '~' + en : '') : '') + (jrHm(e.ost) ? ' (원래 ' + jrHm(e.ost) + (jrHm(e.oen) ? '~' + jrHm(e.oen) : '') + ')' : ''); }
     else { p = '안내'; b = why ? why + ' 휴원이지만 ' + (cn ? cn + ' ' : '') + '수업은 해요' : '휴원이지만 수업은 해요'; }
-    if (v.length > 1) t += ' 외 ' + (v.length - 1) + '건';
-    return '<div class="nts" role="note"><span class="nts-p">' + esc(p) + '</span><span class="nts-x"><span class="nts-t">' + esc(t) + '</span><span class="nts-b">' + esc(b) + '</span></span></div>';
+    return '<span class="nts-p">' + esc(p) + '</span><span class="nts-x"><span class="nts-t">' + esc(t) + tail + '</span><span class="nts-b">' + esc(b) + '</span></span>';
   }
   /* JN5(12-08 · 원장님 «성장일지도 영상처럼 썸네일 형태로 같이 주고 누르면 크게» · «썸네일 한 장으로») 두 반 같은 자리 · 같은 부품 = 가장 최근 일지 한 장
      새(안 읽음) = 흰 카드 · 왼쪽 실제 리포트(class-jr.js 같은 함수)를 줄인 썸네일 · 오른쪽 리포트 제목 «자민이의 성장일지 · 날짜»(12-09 jrTitle · 옛 «새 성장일지») · 한마디 3줄 · 다음 수업 과제 / 읽은 뒤 = 종이색 낮은 한 줄
@@ -5729,7 +5785,8 @@ window.__lecStart = function () {
     if (S.view !== 'jr') { kpGo(0); e1Go('jr', S.view); }   /* E1-5 */
     S.view = 'jr';
     h = '<div class="wrap"><div class="top jr-top"><button class="backb" type="button" data-act="list"><span class="ar" aria-hidden="true">‹</span>목록</button><span class="sp"></span></div>' +
-      '<h1 class="jr-ttl">성장일지</h1>';
+      '<div class="jr-hd"><h1 class="jr-ttl">성장일지</h1><button class="jr-big" type="button" data-act="jrz0" hidden>' +   /* A8-4(12-22): 과제가 몇 줄이든 첫 화면 안 · 줄였을 때만 보임(jrFit) */
+      '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M10.5 3H15v4.5M15 3l-5 5M7.5 15H3v-4.5M3 15l5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>리포트 크게 보기</button></div>';
     ks = jrKinds();
     if (!ks.length) {
       if (!FD.ask) { FD.ask = true; feedStart(S.key, true); }   /* 알림을 눌렀는데 아직 못 받음 = 한 번 바로 부름(답이 오면 다시 그림) */
@@ -5841,9 +5898,11 @@ window.__lecStart = function () {
     }
     z = app.querySelector('.jr-zh');
     if (z && z.hidden === any) z.hidden = !any;
+    z = app.querySelector('.jr-big');
+    if (z && z.hidden === any) z.hidden = !any;   /* A8-4 */
   }
   /* 줄인 카드를 누름(키보드 = e 없음 · 보이는 부분 가운데) → 실제 크기 판 · 누른 자리가 손가락 밑에 오게 판을 밀어 둠 */
-  function jzOpen(f, e) {
+  function jzOpen(f, e, b) {   /* A8-4: b = 방 이름 줄 단추로 엶(리포트 맨 위 · 왼쪽 단부터 · 닫으면 초점은 그 단추로 · 밑 화면은 안 움직임) */
     var c = f && f.firstElementChild, r, s, px, py, vh, d, sc, box, cl, nr;
     if (!c || pwa.el || f.getAttribute('data-act') !== 'jrz') return;
     r = c.getBoundingClientRect();
@@ -5854,7 +5913,9 @@ window.__lecStart = function () {
     else { px = r.left + r.width / 2; py = (Math.max(r.top, 0) + Math.min(r.bottom, vh)) / 2; }
     px = Math.min(Math.max(px, r.left), r.right);
     py = Math.min(Math.max(py, r.top), r.bottom);
-    pwaOpen(f, 'jz');
+    if (b) { px = r.left; py = r.top; }
+    pwaOpen(b || f, 'jz');
+    JZ.f = f;
     JZ.t0 = jzNow();
     d = pwa.el; sc = $('pwaCard'); box = d ? d.querySelector('.jzi') : null;
     if (!box || !sc) return;
@@ -5863,7 +5924,7 @@ window.__lecStart = function () {
     box.appendChild(cl);
     nr = cl.getBoundingClientRect();
     sc.scrollLeft = jzSnap(box, cl, sc, (px - r.left) / s);   /* E1-2: 누른 자리가 든 단이 화면 가운데 */
-    sc.scrollTop = nr.top + (py - r.top) / s - py;
+    sc.scrollTop = b ? 0 : nr.top + (py - r.top) / s - py;
     nr = cl.getBoundingClientRect();
     cl.style.transformOrigin = '0 0';
     if (!anim(cl, [{ transform: 'translate(' + (r.left - nr.left) + 'px,' + (r.top - nr.top) + 'px) scale(' + s + ')' }, { transform: 'none' }], { duration: 260, easing: E_OUT })) return;
@@ -6590,13 +6651,24 @@ window.__lecStart = function () {
     try { if (sm && !noMo()) window.scrollTo({ top: y, behavior: 'smooth' }); else window.scrollTo(0, y); } catch (e) { kpGo(y); }
   }
   /* 폰 자판이 올라와도 입력 줄이 가려지지 않게(iOS 사파리는 화면 높이가 그대로라 자판 높이만큼 올림) */
-  function voVV() {
+  function voVV(e) {
     var b = $('voBar'), vv = window.visualViewport, off = 0, w = $('voTw');
-    if (!b) return;
+    if (!b) { voKb(e); return; }
     if (vv) off = Math.max(0, Math.round((window.innerHeight || 0) - vv.height - vv.offsetTop));
     if (off < 2) off = 0;
     b.style.bottom = off ? off + 'px' : '';
     if (w) w.style.paddingBottom = off ? off + 'px' : '';
+  }
+  /* A8-8(12-22): 새로 쓰기 칸에 쓸 때 «보내기»가 자판 바로 위(8px)에 오게 올림 · 자판이 뜨고 바뀔 때만(손으로 민 자리는 안 건드림)
+     밑에 자판만큼 빈자리를 둠 = 짧은 화면에서도 올라갈 자리가 있음 · 자판이 내려가거나 화면을 떠나면 걷음 */
+  function voKb(e) {
+    var t = $('voTx'), v = window.visualViewport, k = 0, b;
+    if (t && v && document.activeElement === t && (v.scale || 1) < 1.05) k = Math.round((window.innerHeight || 0) - v.height);
+    if (k < 100) k = 0;   /* 주소 줄이 줄고 느는 만큼은 자판이 아님 */
+    if (k !== (VO.kb || 0)) { VO.kb = k; app.style.paddingBottom = k ? k + 'px' : ''; }
+    if (!k || (e && e.type === 'scroll')) return;
+    b = app.querySelector('.vo-go1');
+    try { if (b) window.scrollBy(0, b.getBoundingClientRect().bottom - v.offsetTop - v.height + 8); } catch (e1) { /* 없음 */ }
   }
   function voGrow() {
     var t = $('voIn');
@@ -6821,6 +6893,7 @@ window.__lecStart = function () {
     snapSave();
     if (S.key && !HKQ['k' + S.key]) setTimeout(hkAsk, 300);   /* D1: 첫 화면을 그린 뒤 과제 표시 한 번 */
     if (snapOn) setTimeout(snapTapGo, 0); /* P5 ③ 지난 목록에서 누른 것 */
+    if (S.homeDay && S.homeDay !== today) setTimeout(alBack, 700);   /* A8-7: 영상 · 세트 안에서 자정을 넘기고 목록으로 옴 = 닫는 움직임이 끝난 뒤 조용히 다시 받음 */
   }
   /* cdl-15(12-01 · 고객감동 결론안 · 영상 있는 반 · 기록 동의만): 빈 순간 글 · 표지 · 축하 · 단추 없음 */
   function cdlNm(tail) {   /* 부르는 이름(세 글자 = 뒤 두 글자) · 한글로 끝나지 않으면 이름 없이 */
@@ -7029,8 +7102,18 @@ window.__lecStart = function () {
       (c1 ? '<div class="cells">' + c1 + '</div>' : '') +
       '<div class="cells"><a class="cell" href="#rec" data-act="merec">' + icon('doc', 22) + '<span class="ct">기록 안내</span>' + ch + '</a></div>' +
       (!many && kadd ? '<div class="cells">' + kadd + '</div>' : '') +
-      (many ? '<div class="cells"><button class="cell red" type="button" data-act="kidout">' + icon('out', 22) + '<span class="ct">이 폰에서 빼기</span></button></div>' :
-        '<div class="cells"><button class="cell red" type="button" data-act="logout">' + icon('out', 22) + '<span class="ct">나가기</span></button></div>');
+      (many ? '<div class="cells"><button class="cell red" type="button" data-act="kidout">' + icon('out', 22) + '<span class="ct" aria-live="polite">이 폰에서 빼기</span></button></div>' :
+        '<div class="cells"><button class="cell red" type="button" data-act="logout">' + icon('out', 22) + '<span class="ct" aria-live="polite">나가기</span></button></div>');
+  }
+  /* A8-8(12-22): 이름 시트의 «나가기» · «이 폰에서 빼기» = 두 번 눌러야 나감(나가면 이 폰의 알림도 꺼짐) · 4초가 지나거나 시트를 닫으면 처음 글로 · 빠른 두 번 누름은 한 번으로 침 */
+  function outAsk(b) {
+    var t = b.querySelector('.ct'), at = +b.getAttribute('data-ask') || 0, was, now = Date.now();
+    if (at) return now - at > 400;
+    was = t.textContent;
+    b.setAttribute('data-ask', String(now));
+    t.textContent = '한 번 더 누르면 ' + (b.getAttribute('data-act') === 'logout' ? '나가요' : '빠져요');
+    setTimeout(function () { if (b.getAttribute('data-ask') === String(now)) { b.removeAttribute('data-ask'); t.textContent = was; } }, 4000);
+    return false;
   }
   /* 결석한 날 수업 카드에 올릴 강의: 결석 · 아직 열림 · 다 보지 않음(선생님 확인 = 끝남) · 결석한 날이 오늘~13일 전 ·
      최근 결석한 날 → 많이 본 것 → id 차례 */
@@ -7832,17 +7915,14 @@ window.__lecStart = function () {
     if (!rows.length && !due && !x) return '';
     h = '<section class="sgrp" id="setGrp" aria-labelledby="setGrpT"><h2 class="sec" id="setGrpT">단어 · 구문 · 문법</h2>';
     show = S.setMore ? rows.length : Math.min(3, rows.length);
+    if (x === null && due && +due.now > 0) h += '<button class="absln sdue' + (show ? ' up' : '') + '" type="button" data-act="s1due"><span class="k am">쌓인 오답 ' + (+due.n) + '개</span><span class="v">두 번 맞히면 빠져요</span></button>';   /* A8-8(12-22): 오늘 볼 것이 있으면 세트 위 */
     if (show) {
       h += '<div class="s1g">';
       for (i = 0; i < show; i += 1) h += setRowHTML(rows[i], L.isoDay());
       h += '</div>';
     }
     if (x !== null) h += x;
-    else if (due) {
-      h += +due.now > 0 ?
-        '<button class="absln sdue" type="button" data-act="s1due"><span class="k am">쌓인 오답 ' + (+due.n) + '개</span><span class="v">두 번 맞히면 빠져요</span></button>' :
-        '<div class="absln sdue off"><span class="k am">쌓인 오답 ' + (+due.n) + '개</span><span class="v">내일부터 나와요</span></div>';
-    }
+    else if (due && !(+due.now > 0)) h += '<div class="absln sdue off"><span class="k am">쌓인 오답 ' + (+due.n) + '개</span><span class="v">내일부터 나와요</span></div>';
     if (rows.length > show) h += '<button class="absln smore" type="button" data-act="s1more"><span class="k">지난 ' + (rows.length - show) + '개 더</span></button>';
     /* 2판(11-23): 받은 것을 다 펼친 뒤 · 서버에 더 지난 세트가 있을 때(more) 한 줄 · 글은 위 줄과 같은 «지난 n개 더»(«세트»는 선생님 탭 이름 · 학생 앱 0곳 · §8-228 S4) */
     else if (+s.more > 0) h += '<button class="absln smore" type="button" data-act="s1old"><span class="k">지난 ' + (+s.more) + '개 더</span></button>';
@@ -8067,7 +8147,7 @@ window.__lecStart = function () {
     var g, it;
     if (a.charAt(0) === 'L') { if (LN) LN.click(a.slice(1), el); return; }   /* ③b */
     if (a === 'open') { setOpen(attr(el, 'data-id')); return; }
-    if (a === 'due') { setOpen(null); return; }
+    if (a === 'due') { it = S.view === 'set' ? S.setY : -1; setOpen(null); if (it >= 0) S.setY = it; return; }   /* A8-8: 통과한 세트에서 바로 열어도 목록 자리는 그대로 */
     if (a === 'more') { S.setMore = true; showList(); return; }
     if (a === 'old') { setOld(); return; }   /* 2판(11-23) 지난 세트 40개씩 */
     if (a === 'nset') { var y0 = S.setY; setOpen(attr(el, 'data-id')); S.setY = y0; return; }   /* S4 통과 → 다음 판(목록 자리 그대로) */
@@ -8123,7 +8203,7 @@ window.__lecStart = function () {
 
   /* 단어 첫 화면(S2): ① 외우기 › ② 시험 · 잠금 없음 · 둘 다 누름 · 아래 단추 하나 */
   function s2Draw(err) {
-    var s = W.s, m = s.me || {}, n = +s.n || 0, seen = Math.min(n, +m.seen || 0), t = m.test || 'none', right, btn, act;
+    var s = W.s, m = s.me || {}, n = +s.n || 0, seen = Math.min(n, +m.seen || 0), t = m.test || 'none', right, btn, act, q, q0 = '';
     W.mode = 's2';
     if (t === 'pass') right = '<span class="tag grn">통과</span>';
     else if (t === 'open') right = '<span class="st">이어서 보기</span>';
@@ -8133,6 +8213,13 @@ window.__lecStart = function () {
     else if (t === 'fail') { btn = '다시 시험 보기'; act = 'test'; }
     else if (t === 'none' && n > 0 && seen >= n) { btn = '시험 보기'; act = 'test'; }
     else { btn = seen > 0 ? '이어서 외우기' : '외우기 시작'; act = 'mem'; }
+    /* A8-8(12-22): 통과한 세트 = 다음에 할 일을 말함(새 평가 판은 전 그대로): 쌓인 오답이 오늘 나옴 = 그리로 · 내일부터 = 누르지 않는 글 · 없음 = 한 번 더 외우기 */
+    if (t === 'pass' && !(V2.s === 2 && L.v2u.on('eval'))) {
+      q = S.set && S.set.due && +S.set.due.n > 0 ? S.set.due : null;
+      if (q && +q.now > 0) { btn = '쌓인 오답 ' + (+q.n) + '개'; act = 'due'; }
+      else if (q) q0 = '<p class="s2q">쌓인 오답 ' + (+q.n) + '개 · 내일부터</p>';
+      else if (n > 0 && seen >= n) btn = '한 번 더 외우기';
+    }
     setPage(setHead('목록') + '<h1 class="sh1">' + esc(s.title) + '</h1>' +
       '<p class="smt">' + n + '개' + (+s.test_n > 0 ? ' · 시험 ' + (+s.test_n) + '문제' : '') + (s.on ? ' · ' + esc(L.fmtDay(L.isoDay(s.on))) : '') + '</p>' +
       '<div class="rows sst">' +
@@ -8140,7 +8227,7 @@ window.__lecStart = function () {
       ring(n ? Math.floor(seen * 100 / n) : 0, n > 0 && seen >= n) + '</button>' +
       '<button class="row s2r" type="button" data-act="s1test"><span class="mn"><span class="tt">② 시험</span></span>' + right + '</button></div>' +
       '<p class="err" id="sErr" role="alert">' + esc(err || '') + '</p>' +
-      '<button class="btn-fill" type="button" data-act="s1' + act + '">' + btn + '</button>', hvOn() ? 'vfull s2v' : '');   /* A8-1: 큰 단추 = 엄지 자리 */
+      (q0 || '<button class="btn-fill" type="button" data-act="s1' + act + '">' + btn + '</button>'), hvOn() ? 'vfull s2v' : '');   /* A8-1: 큰 단추 = 엄지 자리 */
   }
   function setBusyBtns(on) {
     var bs = app.querySelectorAll('.sw button'), i;
@@ -12614,7 +12701,7 @@ window.__lecStart = function () {
     QD = {};   /* 11-30 (나) 쓰던 질문 */
     SEEN = null;
     S.key = ''; S.name = ''; S.home = null; S.lectures = []; S.consent = null; S.att = null; S.paper = null; S.pdf = null; S.rng = null; hvSync();
-    S.al = null; S.alFresh = false; S.nIds = null; S.set = null; S.setDirty = false; S.setMore = false;
+    S.al = null; S.alFresh = false; S.nIds = null; S.set = null; S.setDirty = false; S.setMore = false; S.ntsO = false;
     S.hi = 0;   /* cdl-15 첫날 인사 표시도(다음 학생이 이어받지 않게) */
     spkFresh();
     clearHash();
@@ -12677,6 +12764,7 @@ window.__lecStart = function () {
       showLogin('');
     } else if (act === 'agree') { choose('agree', el); }
     else if (act === 'recback') { goList(); }
+    else if ((act === 'logout' || act === 'kidout') && !outAsk(el)) { /* A8-8 한 번 더 */ }
     else if (act === 'logout') { pwaClose(false, true); logout(); }   /* F2: «#me» 기록은 logout 의 clearHash 가 바꿔치기 */
     else if (act === 'me') { pwaOpen(el, 'me'); }
     else if (act === 'mescm') { schemeSet(attr(el, 'data-v')); }   /* 다크 먹빛(12-09) «화면» */
@@ -12701,6 +12789,8 @@ window.__lecStart = function () {
     else if (act === 'jrre') { jrRe(); }   /* E1-5 */
     else if (act === 'jrd') { jrGo(S.jr ? S.jr.kind : 'd', attr(el, 'data-dk')); }   /* JN1 날 알약 */
     else if (act === 'hkc' || act === 'hkg') { hkTap(el, act); }   /* HK1 과제 칸: 동그라미(완료) · 오른쪽(시작) */
+    else if (act === 'jrz0') { jzOpen(app.querySelector('.jr-fit[data-act="jrz"]'), null, el); }   /* A8-4 */
+    else if (act === 'ntsx') { ntsTog(el); }   /* A8-5 */
     else if (act === 'jrz') { jzOpen(el, e); }   /* JN4 줄인 리포트 = 실제 크기로 */
     else if (act === 'jzoff') { if (jzNow() - JZ.t0 >= 400) pwaClose(true); }   /* 검수 A1: 연 바로 뒤 누름(두 번 톡톡)은 닫지 않음 */   /* JN4 크게 본 리포트를 다시 누름 = 폭 맞춤으로 */
     else if (act === 'say') { if (voOn()) { VO.from = attr(el, 'data-from') === 'news' ? 'news' : ''; goHash('#say'); } }   /* VC1 히즈톡 입구(소식함 머리 · 답장 줄) */
@@ -12958,6 +13048,9 @@ window.__lecStart = function () {
     if (document.visibilityState === 'visible') pendKick(); /* F5(11-21): 밀린 진도 다시(대기분이 있을 때만 · 이번 실행 lec_home 답 뒤) */
     if (document.visibilityState === 'visible') frBack(); /* §8-255: 새 배포(밀린 진도를 보내기 시작했으면 답을 기다렸다가) */
   });
+  /* A8-7: 브라우저가 화면째 얼려 두었다가 돌려준 때 · 켜 둔 채 날이 바뀐 PC 창(초점만 돌아옴) = 돌아온 것과 같음 */
+  window.addEventListener('pageshow', function (e) { if (e && e.persisted) alBack(); });
+  window.addEventListener('focus', function () { if (S.homeDay && S.homeDay !== L.isoDay()) alBack(); });
   window.addEventListener('online', pendKick);   /* F5: 인터넷이 다시 됨 = 밀린 진도 다시(같은 조건) */
   /* N1: 앱이 열려 있을 때 알림을 누름 → 일꾼이 {type: 'lec-open', ids} 를 보냄 */
   try {
