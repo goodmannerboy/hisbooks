@@ -397,7 +397,7 @@ def part_b(br, url, o):
     # 나가기 = 지움
     n0 = len(calls(p, 'me'))
     p.evaluate("() => { location.hash = ''; }"); p.wait_for_timeout(600)
-    p.click('.top [data-act="me"]'); p.wait_for_timeout(600); p.click('[data-act="logout"]'); p.wait_for_timeout(400)
+    p.click('.top [data-act="me"]'); p.wait_for_timeout(600); p.click('[data-act="logout"]'); p.wait_for_timeout(450); p.click('[data-act="logout"]'); p.wait_for_timeout(400)
     ok('나가기 = 보관 지움', p.evaluate("() => localStorage.getItem('lec-hk0')") is None)
     clean(p, 'b2'); c.close()
 
@@ -759,7 +759,7 @@ def part_f(br, url, o):
     ok('첫 화면 카드 «· 성적 리포트» → 성적을 열면 점 · 카드 글 모두 사라짐', a.endswith('· 성적 리포트') and b == [] and '리포트' not in x, [a, b, x])
     k = p.evaluate("() => JSON.parse(localStorage.getItem('lec-jrrep0'))")
     ok('기억 = 기기(열쇠 글 없음)', k and k['z'] == 1 and 'm' in k and 'x' in k and p.evaluate("() => JSON.parse(localStorage.getItem('lec-key'))") not in json.dumps(k), k)
-    p.click('.top [data-act="me"]'); p.wait_for_timeout(600); p.click('[data-act="logout"]'); p.wait_for_timeout(400)
+    p.click('.top [data-act="me"]'); p.wait_for_timeout(600); p.click('[data-act="logout"]'); p.wait_for_timeout(450); p.click('[data-act="logout"]'); p.wait_for_timeout(400)
     ok('나가기 = 리포트 기억도 지움', p.evaluate("() => localStorage.getItem('lec-jrrep0')") is None)
     clean(p, 'f1'); c.close()
 

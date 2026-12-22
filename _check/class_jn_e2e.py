@@ -224,9 +224,16 @@ def main():
 
                 # ── 4. 영상 있는 학생 · ?jn=3(띠 + 일지 + 알림 넓힘)
                 c, pg, _, pr, errs, reqs = login(br, base, 360, 'main', 'demo=1&fake=1&jn=3', None)
-                nt = pg.evaluate("[...document.querySelectorAll('.nts')].map(e => e.innerText)")
+                nt = pg.evaluate("[...document.querySelectorAll('.nts')].filter(e => e.getClientRects().length).map(e => e.innerText)")
                 ok('영상 있음 = 한 줄 0 · 요약 카드 1', pr['jrl'] == 0 and pr['jrc'] == 1, pr)   # JN5: 영상 있는 반도 맨 위 썸네일 카드(아래 한 줄 없앰)
                 ok('띠 1 · «외 4건»(나흘째 휴원은 안 셈)', len(nt) == 1 and '외 4건' in nt[0], nt)
+                pg.click('.nts-h')   # 12-22 A8-5: 띠를 누르면 나머지가 펼쳐지고 다시 누르면 접힘
+                pg.wait_for_timeout(300)
+                nx = pg.evaluate("[[...document.querySelectorAll('.nts')].filter(e => e.getClientRects().length).length, document.querySelector('.nts-h').getAttribute('aria-expanded'), document.querySelector('.nts-h').innerText.indexOf('외 ')]")
+                pg.click('.nts-h')
+                pg.wait_for_timeout(300)
+                nc = pg.evaluate("[[...document.querySelectorAll('.nts')].filter(e => e.getClientRects().length).length, document.querySelector('.nts-h').getAttribute('aria-expanded')]")
+                ok('띠 누르면 다섯 줄 · «외 n건» 없어짐 · 다시 누르면 한 줄', nx == [5, 'true', -1] and nc == [1, 'false'], (nx, nc))
                 shot(pg, 'list_360_video')
                 al = pg.evaluate("(document.body.innerText.match(/새 [^\\n]*알림[^\\n]*/g) || []).slice(0, 4)")
                 ok('알림 안내 글 = 영상 · 일지(_VJ) 꼴', not any(s == '새 영상 알림' for s in al), al)
@@ -239,7 +246,7 @@ def main():
 
                 # ── 5. 띠만(?jn=2) · 영상 없는 학생
                 c, pg, _, pr, errs, reqs = login(br, base, 360, 'novid', 'demo=1&fake=1&jn=2', mock)
-                nt = pg.evaluate("[...document.querySelectorAll('.nts')].map(e => e.innerText)")
+                nt = pg.evaluate("[...document.querySelectorAll('.nts')].filter(e => e.getClientRects().length).map(e => e.innerText)")
                 ok('jn=2 띠 1 · 요약 0 · 닫기 단추 없음', len(nt) == 1 and pr['jrc'] == 0 and not pg.query_selector('.nts button'), nt)
                 ok('jn=2 띠 = «외 4건» · 오늘 수업 시간 바뀜', bool(nt) and '외 4건' in nt[0] and '19:00~21:00' in nt[0], nt)
                 c.close()
@@ -256,7 +263,7 @@ def main():
                 ok('속 오류 빈 답 뒤에도 리포트 · 날 7 그대로', ti['cards'] == 1 and ti['days'] == 7, (ti['cards'], ti['days']))
                 pg.evaluate("history.back()")
                 pg.wait_for_timeout(1200)
-                ok('속 오류 빈 답 뒤 목록 요약 · 띠 그대로', pg.evaluate("[document.querySelectorAll('.jrc').length, document.querySelectorAll('.nts').length]") == [1, 1])
+                ok('속 오류 빈 답 뒤 목록 요약 · 띠 그대로', pg.evaluate("[document.querySelectorAll('.jrc').length, [...document.querySelectorAll('.nts')].filter(e => e.getClientRects().length).length]") == [1, 1])
                 alc = pg.evaluate("(document.body.innerText.match(/새 [^\\n]*(알림|알려)[^\\n]*/g) || []).slice(0, 4)")
                 print('   (참고) jn=3 영상 없는 반 알림 글:', alc)
                 c.close()
@@ -272,6 +279,9 @@ def main():
                     lo = lo if lo.is_visible() else None
                 if lo:
                     pg.evaluate("window.confirm = () => true")
+                    lo.click()   # 12-22 A8-8: 나가기 = 두 번 눌러야 나감(시계가 멈춘 시험이라 1초 넘김)
+                    c.clock.set_fixed_time(D.FIXED + datetime.timedelta(seconds=1))
+                    pg.wait_for_timeout(100)
                     lo.click()
                     pg.wait_for_timeout(1200)
                     if pg.query_selector('#lgName'):
@@ -419,7 +429,7 @@ def main():
                                      ('앞당김 +9→+5(창 밖)', [{'k': 'move', 'dk': '2026-12-17', 'to': '2026-12-13', 'cls': 'c-none', 'cn': '중1 C반', 'st': '', 'en': '', 'why': ''}], None),
                                      ('뒤로 +1→+6(1판과 같음)', [{'k': 'move', 'dk': '2026-12-09', 'to': '2026-12-14', 'cls': 'c-none', 'cn': '중1 C반', 'st': '', 'en': '', 'why': ''}], '12.9')):
                     c, pg, _, pr, errs, reqs = login(br, base, 360, 'novid', 'demo=1&fake=1', mock + '\n;window.LecMock.jn(' + json.dumps({'c': ev}, ensure_ascii=False) + ');\n')
-                    nt = pg.evaluate("[...document.querySelectorAll('.nts')].map(e => e.innerText.replace(/\\n/g, ' / '))")
+                    nt = pg.evaluate("[...document.querySelectorAll('.nts')].filter(e => e.getClientRects().length).map(e => e.innerText.replace(/\\n/g, ' / '))")
                     ok('S3 띠 · %s → %s' % (nm, '보임' if want else '안 보임'), (len(nt) == 1 and want in nt[0]) if want else not nt, nt)
                     c.close()
 

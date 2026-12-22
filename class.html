@@ -2039,10 +2039,14 @@ html.hv .tq .zo .sqw{font-size:26px;line-height:33px;overflow-wrap:break-word}
 html.hv .tq .sqg{font-size:23px;line-height:1.7;text-align:center}
 html.hv .tq .z1 .sqg{font-size:20px}
 html.hv .tq .z2 .sqg{font-size:18px}
+html.hv .tq .zo .sqg{font-size:16px;line-height:1.65}
 html.hv .tq .tqb .snote{margin:auto 0 0;padding-top:12px;text-align:center}
 html.hv .tq .tqb .sx{margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--line);border-radius:0;background:none;font-size:15px}
-html.hv .tq .z2 .tqb .sx{font-size:14px}
+html.hv .tq .z2 .tqb .sx,html.hv .tq .zo .tqb .sx{font-size:14px}
 html.hv .tq .tqb .sx p{margin:8px 0 0;text-align:justify;text-align-last:center}
+@supports not (text-align-last:center){html.hv .tq .tqb .sx p{text-align:center}}
+html.hv .tq .sq.lk{flex:0 0 auto;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+html.hv .tq .sq.lk::before{content:"";position:sticky;top:-18px;z-index:1;flex:0 0 18px;margin:-18px -20px 0;background:var(--card);-webkit-mask-image:linear-gradient(#000,rgba(0,0,0,0));mask-image:linear-gradient(#000,rgba(0,0,0,0));pointer-events:none}   /* 위로 더 있음 = 카드 위 끝이 옅어짐 */
 html.hv .tq .sopts{margin:4px 0 0}
 html.hv .tq .sopt{font-size:17px}
 html.hv .tq .tft{display:flex;flex-direction:column;justify-content:center;min-height:48px;margin-top:12px}
@@ -2083,11 +2087,12 @@ html.hv .mend .sres>p:last-of-type + .btn-fill{margin-top:auto}
 .rw h2{margin:0 0 8px;font-size:15px;font-weight:700;line-height:1.4}
 .rw ol{margin:0;padding:0;list-style:none}
 .rw li{display:flex;align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
-.rw .w{flex:0 0 42%;min-width:0;font-size:17px;font-weight:700;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
-.rw .m{flex:1 1 auto;min-width:0;margin:0;font-size:15px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
-.rw .v{display:block;margin-top:2px;font-size:13px;line-height:1.5;color:var(--ink2);overflow-wrap:anywhere}
+.rw .w{flex:0 0 42%;min-width:0;font-size:17px;font-weight:700;line-height:1.35;word-break:keep-all;overflow-wrap:break-word}
+.rw .m{flex:1 1 auto;min-width:0;margin:0;font-size:15px;line-height:1.45;word-break:keep-all;overflow-wrap:break-word}
+.rw .v{display:block;margin-top:2px;font-size:13px;line-height:1.5;color:var(--ink2);overflow-wrap:break-word}
 .rw li.g{display:block}
-.rw li.g .m{font-size:16px;line-height:1.6;text-align:justify}
+.rw li.g .m{font-size:16px;line-height:1.6;text-align:left}   /* 영어 문장 = 구문 문장(.ge)처럼 왼쪽 · 좁은 폭에서 낱말 사이가 안 벌어짐(우리말 까닭 .x 는 양쪽 맞춤) */
+.rw .sfix{display:inline;padding:2px 6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}   /* 긴 정답도 낱말 사이에서 줄이 바뀜 = 앞줄 낱말 사이가 안 벌어짐 */
 .rw li.g .v{margin-top:4px}
 .rw li.g .x{margin:6px 0 0;font-size:14px;line-height:1.6;color:var(--ink2);text-align:justify;word-break:keep-all;overflow-wrap:break-word}
 /* A8 끝 */
@@ -2241,6 +2246,7 @@ html.hv.stg .toc button.cur:focus-visible::before{outline:2px solid var(--focus)
 .pwa.pwjz .pwc.jzs{position:absolute;left:0;top:0;right:0;bottom:0;width:auto;max-width:none;max-height:none;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:manipulation}
 .jzi{box-sizing:border-box;width:max-content;min-width:100%;padding:calc(64px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));cursor:zoom-out;-webkit-tap-highlight-color:transparent}
 .jzi>.jr-card{margin:0}
+.jzi>.jz2{margin:16px 0 0}   /* 그날 두 번째 리포트(두 반) */
 .jzx{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:1;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--edge);border-radius:22px;background:#F7F2E4;color:#0C4631;box-shadow:0 2px 10px rgba(0,31,21,.12)}
 .jzx svg{display:block}
 /* JN2(12-08 · §8-JN2) 머리 «소식» 단추 · 소식함(#news) · 목록 위 «꼭 확인» 한 줄 — 새 선택자는 .nw · .ntr 로만 시작(+ .cbar .nwb 자리 하나)
@@ -3260,8 +3266,9 @@ window.__lecStart = function () {
     pwaHtmlCls(false);
     app.removeAttribute('aria-hidden');
     if (back) {
-      var b = pwa.from && document.documentElement.contains(pwa.from) ? pwa.from : jz ? app.querySelector('.jr-big') : $('pwaBtn');   /* A8-4: 판 뒤에서 일지를 다시 그렸으면 방 이름 줄 단추로 */
-      if (b) { try { if (jz) b.focus({ preventScroll: true }); else b.focus(); } catch (e) { /* 없음 */ } }   /* JN4: 줄인 카드로 · 쪽이 움직이지 않게 */
+      var b = pwa.from, rd = !b || !document.documentElement.contains(b);   /* rd = 판 뒤에서 화면을 다시 그림 → 같은 자리의 새 단추로(A8-4 일지 = 방 이름 줄 단추 · 이름 시트 = 이름 단추) */
+      if (rd) b = jz ? app.querySelector('.jr-big') : (b && b.getAttribute('data-act') === 'me' && app.querySelector('[data-act="me"]')) || $('pwaBtn');
+      if (b) { try { if (jz || rd) b.focus({ preventScroll: true }); else b.focus(); } catch (e) { /* 없음 */ } }   /* JN4: 줄인 카드로 · 쪽이 움직이지 않게 */
     }
     pwa.from = null;
     pwa.kind = '';
@@ -5786,7 +5793,7 @@ window.__lecStart = function () {
     showJr();
   }
   function showJr() {
-    var ks, cur, h, i, ds, lb, rs, many, ls, el, gx, xs, tok, nz = 0, lx, sn, hf = hkFoc();
+    var ks, cur, h, i, ds, lb, rs, many, ls, el, gx, xs, tok, nz = 0, lx, sn, hf = hkFoc(), y0 = S.view === 'jr' ? kpY() : 0;
     hvSync();
     if (S.view !== 'jr') { kpGo(0); e1Go('jr', S.view); }   /* E1-5 */
     S.view = 'jr';
@@ -5862,6 +5869,7 @@ window.__lecStart = function () {
     for (i = 0; i < gx.length; i += 1) { try { gx[i].scrollLeft = gx[i].scrollWidth; } catch (e) { /* 없음 */ } }   /* 그래프 = 가장 최근(오른쪽 끝)부터 */
     el = app.querySelector('.jr-days [aria-pressed="true"]');
     if (el && el.scrollIntoView && el.offsetLeft > el.parentNode.clientWidth) { try { el.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e2) { /* 없음 */ } }
+    if (y0 && kpY() !== y0) kpGo(y0);   /* 보던 화면을 다시 그림(자정 · 새 소식) = 보던 자리 그대로 · 리포트를 줄이기 전 잠깐 짧아진 쪽이 위로 당겨 놓음 */
     if (rs.miss.length && FD.pw !== tok && !FD.bad[tok]) jrFetch(cur.kind, cur.dk, rs.miss);   /* 보관에 body 가 없는 날(드묾) = 한 장 받기 */
   }
   /* ------------------------------------------------------------ JN4(12-08 · 원장님 «그대로 2단으로 보이도록 하는게 어때» · «네, 바꿔 줘») 리포트 폭 맞춤 · 크게 보기
@@ -5928,6 +5936,10 @@ window.__lecStart = function () {
     cl = c.cloneNode(true);   /* 카드 글은 이미 class-jr.js 가 흰 목록으로 만든 것 · 다시 파싱하지 않고 노드째 */
     cl.style.transform = '';
     box.appendChild(cl);
+    if (b) [].forEach.call(app.querySelectorAll('.jr-fit[data-act="jrz"]'), function (x) {   /* 그날 리포트가 둘(두 반)이면 아래로 이어서 */
+      var o = x !== f && x.firstElementChild ? x.firstElementChild.cloneNode(true) : null;
+      if (o) { o.style.transform = ''; o.className += ' jz2'; box.appendChild(o); }
+    });
     nr = cl.getBoundingClientRect();
     sc.scrollLeft = jzSnap(box, cl, sc, (px - r.left) / s);   /* E1-2: 누른 자리가 든 단이 화면 가운데 */
     sc.scrollTop = b ? 0 : nr.top + (py - r.top) / s - py;
@@ -5935,6 +5947,7 @@ window.__lecStart = function () {
     cl.style.transformOrigin = '0 0';
     if (!anim(cl, [{ transform: 'translate(' + (r.left - nr.left) + 'px,' + (r.top - nr.top) + 'px) scale(' + s + ')' }, { transform: 'none' }], { duration: 260, easing: E_OUT })) return;
     anim(d.querySelector('.pwbg'), [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+    [].forEach.call(d.querySelectorAll('.jz2'), function (x) { anim(x, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); });
     anim(d.querySelector('.jzx'), [{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 120, easing: 'ease-out', fill: 'backwards' });
   }
   /* E1-2(12-21) 두 단 자리에 멈추는 칸(.jzn) 둘을 깔고 · 누른 쪽 단이 가운데 오는 가로 자리를 돌려줌(두 단이 없는 성적 · 월간 = 일간과 같은 두 자리) */
@@ -5963,6 +5976,7 @@ window.__lecStart = function () {
     a = anim(cl, [{ transform: 'none' }, { transform: 'translate(' + (r.left - nr.left) + 'px,' + (r.top - nr.top) + 'px) scale(' + (r.width / nr.width) + ')' }], { duration: 200, easing: E_MOVE, fill: 'forwards' });
     if (!a) return false;
     anim(d.querySelector('.pwbg'), [{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-out', fill: 'forwards' });
+    [].forEach.call(d.querySelectorAll('.jz2'), function (x) { anim(x, [{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: 'ease-out', fill: 'forwards' }); });
     anim(d.querySelector('.jzx'), [{ opacity: 1 }, { opacity: 0 }], { duration: 100, easing: 'ease-out', fill: 'forwards' });
     d.removeAttribute('id');
     if (sc) sc.removeAttribute('id');
@@ -6563,6 +6577,7 @@ window.__lecStart = function () {
       h += '<p class="vo-er vo-le" id="voLe" role="status"></p>' + voTelHTML();
     }
     app.innerHTML = h + '</div></div>';
+    voKb();   /* A8-8: 자판 없는 때의 높이를 적어 둠 */
     if ($('voTx')) {
       d = voDraftGet();
       if (d) { if (VO_CAT[d.c] && !VO.cat) VO.cat = d.c; if (VO_WHN[d.w] && !VO.whn) VO.whn = d.w; if (typeof d.t === 'string') $('voTx').value = d.t; }
@@ -6660,20 +6675,24 @@ window.__lecStart = function () {
   function voVV(e) {
     var b = $('voBar'), vv = window.visualViewport, off = 0, w = $('voTw');
     if (!b) { voKb(e); return; }
-    if (VO.kb) { VO.kb = 0; app.style.paddingBottom = ''; }   /* 새로 쓰기에서 보내고 대화로 넘어옴 = 자판 자리 걷음(A8-8) */
+    voKb0();   /* 새로 쓰기에서 보내고 대화로 넘어옴 */
     if (vv) off = Math.max(0, Math.round((window.innerHeight || 0) - vv.height - vv.offsetTop));
     if (off < 2) off = 0;
     b.style.bottom = off ? off + 'px' : '';
     if (w) w.style.paddingBottom = off ? off + 'px' : '';
   }
+  function voKb0() { if (VO.kb) { VO.kb = 0; app.style.paddingBottom = ''; } }   /* A8-8 자판 자리 걷음(대화로 넘어감 · 화면을 떠남) */
   /* A8-8(12-22): 새로 쓰기 칸에 쓸 때 «보내기»가 자판 바로 위(8px)에 오게 올림 · 자판이 뜨고 바뀔 때만(손으로 민 자리는 안 건드림)
-     밑에 자판만큼 빈자리를 둠 = 짧은 화면에서도 올라갈 자리가 있음 · 자판이 내려가거나 화면을 떠나면 걷음 */
+     밑에 자판만큼 빈자리를 둠 = 짧은 화면에서도 올라갈 자리가 있음 · 자판이 내려가거나 화면을 떠나면 걷음
+     안드로이드의 앱 안 화면(네이버 · 카카오톡)은 자판만큼 창 높이도 같이 줄어듦 = 빈자리는 필요 없고 올리기만(VO.h0 = 자판 없는 때의 높이) */
   function voKb(e) {
-    var t = $('voTx'), v = window.visualViewport, k = 0, b;
-    if (t && v && document.activeElement === t && (v.scale || 1) < 1.05) k = Math.round((window.innerHeight || 0) - v.height);
+    var t = $('voTx'), v = window.visualViewport, h = window.innerHeight || 0, k = 0, on, b;
+    on = !!(t && v && document.activeElement === t && (v.scale || 1) < 1.05);
+    if (!on || h > (VO.h0 || 0)) VO.h0 = h;
+    if (on) k = Math.round(h - v.height);
     if (k < 100) k = 0;   /* 주소 줄이 줄고 느는 만큼은 자판이 아님 */
     if (k !== (VO.kb || 0)) { VO.kb = k; app.style.paddingBottom = k ? k + 'px' : ''; }
-    if (!k || (e && e.type === 'scroll')) return;
+    if (!on || VO.h0 - v.height < 100 || (e && e.type === 'scroll')) return;
     b = app.querySelector('.vo-go1');
     try { if (b) window.scrollBy(0, b.getBoundingClientRect().bottom - v.offsetTop - v.height + 8); } catch (e1) { /* 없음 */ }
   }
@@ -7797,7 +7816,7 @@ window.__lecStart = function () {
     };
     document.head.appendChild(el);
   }
-  function setHomeX(k) { return (V2.s === 2 ? L.v2u.home(k).then(lnGet) : L.setHome(k)).then(function (r) { return setOldRe(r, k); }); }
+  function setHomeX(k) { return (V2.s === 2 ? L.v2u.home(k).then(lnGet) : L.setHome(k)).then(function (r) { if (r && r.ok) r.dd = L.isoDay(); return setOldRe(r, k); }); }   /* dd = 이 폰이 받은 날(memDay) */
   /* 2판(11-23) 지난 세트: 서버 목록 40개보다 지난 세트가 있으면 답에 more(그 수 · 옛 서버 = 없음) · «지난 세트 n개»를 누르면 40개씩 받아 목록 뒤에 붙임
      S.setOldN = 이 목록에 붙여 둔 수 · 목록을 새로 받으면(세트에서 돌아옴 · 통과 뒤) 그만큼 다시 받아 붙임(진도가 새 값 · 못 받으면 40개만) */
   function setOldAdd(s, x) {
@@ -8266,7 +8285,7 @@ window.__lecStart = function () {
   }
   /* A8-3(12-22): 판 고르기 = 아직 모르는 것부터(Lec.setLeft: 처음 보는 것 → 오늘 «알아요»가 없는 것) · 다 알면 처음부터 20장씩 이어서(W.rot)
      W.mag = 이번에 연 동안 «다시»로 끝난 것 → 다음 판에 다시 나옴 · 날 = memSave 가 적는 날과 같음 · 새 평가 판의 외우기(W.ev 'mem' · 서버가 셈)는 전 그대로 */
-  function memDay() { return (S.set && S.set.today) || L.isoDay(); }
+  function memDay() { var s = S.set, d = L.isoDay(); return s && s.today && (!s.dd || s.dd === d) ? s.today : d; }   /* 받은 뒤 이 폰의 날이 바뀜(세트 안에서 자정을 넘김) = 새 날 · 어제 «알아요»를 오늘 것으로 세지 않음 */
   function memNew() { return W.ev !== 'mem' && typeof L.setLeft === 'function'; }
   function memLeft() { return L.setLeft(W.items, W.cards, memDay(), W.mag).length; }
   function memRound(tap) {
@@ -8740,7 +8759,7 @@ window.__lecStart = function () {
     return (/^[\s.,!?;:'")\]]/.test(s) ? '' : ' ') + esc(s);
   }
   function tNote(t) {
-    var nc = 0, nw = 0, i;
+    var nc = 0, nw = 0, i, br = hvOn() ? '<br>' : ' · ';
     if (t.kind === 'due') return '<p class="snote">두 번 맞히면 빠져요</p>';
     if (W.ev === 'ev') return L.v2u.note(t);   /* ①b */
     if (W.kind === 'gram') { /* 화면 차례(11-18) = 고르기 먼저 · 쓰기 뒤 */
@@ -8750,10 +8769,10 @@ window.__lecStart = function () {
     }
     /* 시험 문항 수(11-18): 뽑아서 낸 판은 볼 때마다 새로 뽑으니 다시 볼 때도 안내 */
     if (t.draw && t.all > t.n) {
-      return '<p class="snote">' + t.all + '개 가운데 ' + t.n + '문제 · ' + t.need + '개 맞히면 통과<br>틀린 문제는 끝에 한 번 더 나와요 · 점수에는 안 들어가요<br>다시 볼 때는 문제를 새로 뽑아요</p>';
+      return '<p class="snote">' + t.all + '개 가운데 ' + t.n + '문제 · ' + t.need + '개 맞히면 통과<br>틀린 문제는 끝에 한 번 더 나와요' + br + '점수에는 안 들어가요<br>다시 볼 때는 문제를 새로 뽑아요</p>';
     }
     if (t.round > 1) return '';
-    return '<p class="snote">' + t.n + '문제 · ' + t.need + '개 맞히면 통과<br>틀린 문제는 끝에 한 번 더 나와요 · 점수에는 안 들어가요</p>';
+    return '<p class="snote">' + t.n + '문제 · ' + t.need + '개 맞히면 통과<br>틀린 문제는 끝에 한 번 더 나와요' + br + '점수에는 안 들어가요</p>';
   }
   function xBoxHTML(pt, x) {
     if (!pt && !x) return '';
@@ -8844,11 +8863,12 @@ window.__lecStart = function () {
     if (el && document.activeElement !== el) { try { el.focus(); } catch (e2) { /* 없음 */ } }
   }
   /* A8-1(12-22 · 영상 있는 반만) 글 크기 고르기: 큰 것부터 넣어 보고 화면 높이를 넘지 않는 첫 크기(넘으면 보기 · «다음»이 아래로 밀림)
-     낱말 = 40 → 34 → 28 한 줄 · 띄어 쓴 구는 34 → 28 에서 띄어 쓴 곳에서 나눔 · 안 되면 26(끊김) · 문장 = 23 → 20 → 18 · 구문 = 24 → 21 → 18 → 16
+     낱말 = 40 → 34 → 28 한 줄 · 띄어 쓴 구는 34 → 28 에서 띄어 쓴 곳에서 나눔 · 안 되면 26(끊김) · 문장 = 23 → 20 → 18 → 16 · 구문 = 24 → 21 → 18 → 16
      해설이 붙은 뒤에는 문항 때 고른 크기부터(답했다고 글이 커지지 않음) · 부르는 곳 = 그린 바로 뒤 · 글꼴이 늦게 옴 · 화면 크기 */
   function tqFit() {
     var c = W && hvOn() ? app.querySelector('.tq .sq') : null, sw = app.querySelector('.tq .sw'), t = W && W.t, w, gu, z, i, ok;
     if (!c || !sw) return;
+    if (c.style.height) { c.style.height = ''; c.className = c.className.replace(' lk', ''); }
     function set(k) { c.className = c.className.replace(/ z\w/g, '') + (k ? ' ' + k : ''); }
     function high() { var m = parseFloat(getComputedStyle(sw).minHeight); return m > 0 && sw.offsetHeight > m + 1; }
     w = c.querySelector('.sqw');
@@ -8860,10 +8880,28 @@ window.__lecStart = function () {
       return;
     }
     gu = !!c.querySelector('.ge');
-    z = gu ? ['', 'z1', 'z2', 'zo'] : ['', 'z1', 'z2'];
+    z = ['', 'z1', 'z2', 'zo'];
     i = !gu && t && t.fb ? t.fz || 0 : 0;
-    for (; i < z.length; i += 1) { set(z[i]); if (!gu && t) tqSlot(c, tOpts(t, t.q[tIdx(t)] || {})); if (!high()) break; }
-    if (!gu && t) t.fz = Math.min(i, z.length - 1);
+    for (; i < z.length; i += 1) { set(z[i]); if (gu) guBars(c); else if (t) tqSlot(c, tOpts(t, t.q[tIdx(t)] || {})); if (!high()) break; }
+    if (gu || !t) return;
+    t.fz = Math.min(i, z.length - 1);
+    if (t.fb && i === z.length) tqLock(c, sw.offsetHeight - parseFloat(getComputedStyle(sw).minHeight));
+  }
+  /* 긴 문장 + 긴 해설(작은 폰): 답한 뒤 넘치는 만큼은 카드 안에서 밀어 봄 → 머리 줄 · 보기 · «다음»은 그대로 · 해설이 보이는 자리에서 시작 */
+  function tqLock(c, ov) {
+    var h = c.offsetHeight - ov, x = c.querySelector('.sx');
+    if (!(ov > 0) || h < 150) return;
+    c.style.height = h + 'px'; c.className += ' lk';
+    if (x) c.scrollTop = x.getBoundingClientRect().top - c.getBoundingClientRect().top - 48;
+  }
+  /* 구문 ② 가린 영어 = 나올 영어와 같은 줄 수의 막대(영어가 나와도 해석이 안 밀림 · 글 크기도 같음) */
+  function guBars(c) {
+    var e = c.querySelector('.ge'), g = W.g, lh, n, i, m, h = '';
+    if (!e || !g || !g.hid) return;
+    e.innerHTML = g.hid;
+    lh = parseFloat(getComputedStyle(e).lineHeight); n = lh > 12 ? Math.max(1, Math.round(e.offsetHeight / lh)) : 2; m = lh > 12 ? (lh - 12) / 2 : 7;
+    for (i = 0; i < n; i += 1) h += '<span class="gbar" style="width:' + (i && i === n - 1 ? 58 : 92) + '%;margin:' + (i ? m * 2 : m) + 'px 0 ' + (i === n - 1 ? m : 0) + 'px"></span>';
+    e.innerHTML = h;
   }
   /* 문법 빈칸 = 보기 가운데 가장 넓은 말이 들어갈 자리를 미리 비움(답이 들어가도 줄이 안 바뀜 · 보기 전체에서 재므로 폭으로 답을 짐작할 수 없음) */
   function tqSlot(c, o) {
@@ -9323,11 +9361,12 @@ window.__lecStart = function () {
     var g = W.g, it = g.items[g.i] || {}, b = g.ph === 'b', n = g.items.length, parts = L.sayParts(String(it.e || '')) || [], eng = '', j, h,
         sp = b && spkUse(g) ? (spkOf(g) || { st: '', fails: 0, msg2: '' }) : null, res = sp && sp.st === 'res' ? sp.res : null, nov = !b && (g.nov || sayNone()),
         hv = hvOn(), cue, mg = '', mn = '', lk = '';   /* 안내 줄 · 큰 단추(mn) · 작은 길(lk) */
+    g.hid = '';
     if (res) {
       for (j = 0; j < res.words.length; j += 1) eng += (j ? ' ' : '') + (res.wm[j] ? esc(res.words[j]) : '<span class="miss">' + esc(res.words[j]) + '</span>');
-    } else if (b && !g.show) eng = '<span class="gbar" style="width:92%"></span><span class="gbar" style="width:58%"></span>';
-    else {
+    } else {
       for (j = 0; j < parts.length; j += 1) eng += (j ? ' <span class="gs" aria-hidden="true">/</span> ' : '') + '<span class="gc' + (g.hl === j || g.hl === -2 ? ' on' : '') + '">' + esc(parts[j]) + '</span>';
+      if (b && !g.show) { if (hv) g.hid = sp ? esc(parts.join(' ')) : eng; eng = '<span class="gbar" style="width:92%"></span><span class="gbar" style="width:58%"></span>'; }   /* hid = 나올 영어(guBars 가 줄 수를 잼) */
     }
     h = setHead('목록', (g.i + 1) + ' / ' + n, Math.round(g.i * 100 / n)) +
       '<p class="slab">' + (b ? '② 해석 보고 영어로 말해요' : '① 듣고 따라 말해요 · 덩어리마다') + '</p>' +
@@ -12083,6 +12122,7 @@ window.__lecStart = function () {
 
   function teardown() {
     voStop();   /* VC1: 히즈톡 다시 받기 시계 */
+    voKb0();   /* A8-8 */
     var gc = g3CloseWant(); /* 11-27 새 모양 무대를 «목록»으로 닫을 때 = 무대 그림을 잠깐 세워 두고 썸네일 자리로 거꾸로(무대 색은 움직임이 끝날 때 끔) */
     mphClear();
     g3Clean();
