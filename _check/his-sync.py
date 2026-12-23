@@ -52,9 +52,16 @@ def build_js(v):
     merge = v[i0:b + 1]
     i, p, q = balanced(v, '_absorbFresh(fresh){')
     body = v[p + 1:q]
+    ex = ''                                              # 받은 뒤 시험 기록의 «앞 값»을 새로 적는 실제 함수 둘(v33.432 · §8-290)
+    for nm, arg in (('_exSn', 'x'), ('_exBase', 'dd')):
+        kw = '  %s(%s) {' % (nm, arg)
+        if v.count(kw) == 1:
+            _, p1, q1 = balanced(v, kw)
+            ex += ' __T.%s=function(%s)%s;' % (nm, arg, v[p1:q1 + 1])
     absorb = ('const __T={ state:{data:null}, setState:function(f,cb){ const r=f(this.state);'
               ' if(r&&r.data) this.state.data=r.data; } };'
               ' __T._absorbFresh=function(fresh){' + body + '}; window.__T=__T;'
+              + ex +
               ' window.__hisMergeAppData=mergeAppData;')  # 실제 앱처럼 받을 때 합치기 경로(examSets·S1)도 돌게 (v33.271)
     return merge + ';' + absorb
 
