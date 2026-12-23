@@ -514,7 +514,8 @@
      items = [{no, at, stop, board, wb}] · at · stop = 초(m:ss · h:mm:ss) · board = 판서 PDF 쪽(1부터 · 그대로) ·
      wb = 워크북 글자 그대로(«5-6» · «3,5» · «ANALYSIS») · 못 읽은 칸은 null('')
      시험지 수업(만들기 1.9.19 · 원장님 12-23)은 워크북 칸 대신 «종이 시험지» · «종이 초록 밑줄 13문장» → wb = '시험지' · '시험지 초록 밑줄 13문장'
-     (lec_paper 가 돌려주는 칸이 wb 뿐이라 여기 담음 · examStop 이 다시 읽음) */
+     (lec_paper 가 돌려주는 칸이 wb 뿐이라 여기 담음 · examStop 이 다시 읽음)
+     GM1(12-23) … | 낱말 evident=분명히 나타나는;포괄적인;현대의;중추적인 / predation=…   → q = [[영어, 바른 뜻, 틀린 뜻 셋], …] · 없거나 못 읽으면 q 자체가 없음 */
   function parseOnline(txt) {
     var out = { has: false, days: [], start: '', items: [] };
     var s = str(txt);
@@ -565,6 +566,9 @@
           it.wb = val;
         } else if (key === '종이' && !it.wb && /^(?:시험지|초록 밑줄 \d{1,4}(?:문장|곳))$/.test(nfc(val))) {
           it.wb = nfc(val) === '시험지' ? '시험지' : '시험지 ' + nfc(val);
+        } else if (key === '낱말') {   /* GM1(12-23) 지문 끝 세 문제 */
+          kv = quizItems(val.split('/').map(function (w) { var n = w.indexOf('='); return n < 0 ? null : [w.slice(0, n)].concat(w.slice(n + 1).split(';')); }));
+          if (kv.length) it.q = kv;
         }
       }
       out.items.push(it);
@@ -638,9 +642,28 @@
   /* 워크북 번호가 지문 이름과 다른가(워크북이 비면 다르지 않다고 봄 · 빈 워크북 = 워크북 없음) */
   function wbDiff(no, wb) { return !!nows(wb) && noKey(no) !== noKey(wb); }
 
+  /* GM1(12-23) 멈춤에서 묻는 낱말: [[영어, 바른 뜻, 틀린 뜻 1, 2, 3], …] 셋까지 · 다섯 칸이 다 차고 뜻 넷이 서로 다를 때만(아니면 그 낱말만 뺌) */
+  function quizItems(list) {
+    var out = [], i, j, k, x, w, seen;
+    if (!isArr(list)) return out;
+    for (i = 0; i < list.length && out.length < 3; i += 1) {
+      x = list[i];
+      if (!isArr(x) || x.length !== 5) continue;
+      w = []; seen = [];
+      for (j = 0; j < 5; j += 1) {
+        if (typeof x[j] !== 'string') break;
+        w.push(left(x[j].replace(/^\s+|\s+$/g, ''), 40));
+        k = nows(w[j]);
+        if (!k || (j && seen.indexOf(k) >= 0)) break;
+        if (j) seen.push(k);
+      }
+      if (j === 5) out.push(w);
+    }
+    return out;
+  }
   /* 지문 줄 다듬기: [{no, at, stop, wb}] · 이름 없는 줄은 뺌 · 시각은 0 이상 숫자만(아니면 null) · 판서 쪽은 담지 않음 */
   function paperItems(list) {
-    var out = [], i, x, at, st;
+    var out = [], i, x, at, st, q;
     if (!isArr(list)) return out;
     for (i = 0; i < list.length; i += 1) {
       x = list[i];
@@ -648,6 +671,8 @@
       at = typeof x.at === 'number' && isFinite(x.at) && x.at >= 0 ? x.at : null;
       st = typeof x.stop === 'number' && isFinite(x.stop) && x.stop > 0 ? x.stop : null;
       out.push({ no: left(str(x.no).replace(/^\s+|\s+$/g, ''), 40), at: at, stop: st, wb: left(str(x.wb).replace(/^\s+|\s+$/g, ''), 40) });
+      q = quizItems(x.q);
+      if (q.length) out[out.length - 1].q = q;   /* GM1(12-23) 낱말이 있는 지문만 */
     }
     return out;
   }
@@ -2117,6 +2142,22 @@
     var l = examList(sched, today);
     return l.length ? l[0] : null;
   }
+  /* GM1(12-23) «막 끝난 시험»: 끝난 다음 날부터 7일 동안 그 시험 한 칸(examList 의 칸 그대로) · 학교 시험 · 반 D-day 만(모의고사 · 수능 없음) · 없으면 null
+     서버 값(sched)에는 끝난 시험의 날짜가 남아 있음 → k 일 전의 목록에서 그날 끝나는 시험을 찾음(가까운 날부터 · 같은 날이면 학교 시험 먼저) */
+  function examJust(sched, today) {
+    var td = isoOf(today == null ? Lec.isoDay() : today), k, i, l, d, hit;
+    if (!td) return null;
+    for (k = 1; k <= 7; k += 1) {
+      d = addDays(td, -k);
+      l = examList(sched, d);
+      for (hit = null, i = 0; i < l.length; i += 1) {
+        if (l[i].end_on !== d || (l[i].src !== 'school' && l[i].src !== 'class')) continue;
+        if (!hit || (hit.src !== 'school' && l[i].src === 'school')) hit = l[i];
+      }
+      if (hit) return hit;
+    }
+    return null;
+  }
   /* 관리 화면용: 반 목록에서 학생 열쇠(rid|맞춘 이름)의 반 줄(서버 lec__sched 의 me 와 같은 거름 · 같은 꼴) */
   function examSeats(classes, skey) {
     var out = [], i, j, c, s, rid, nn;
@@ -2457,7 +2498,7 @@
     gradeFromClass: gradeFromClass, stuGrade: stuGrade,
     RNG_VER: RNG_VER, grpT: grpT,
     examMerge: examMerge, examPick: examPick, examName: examName, examGroups: examGroups, examMine: examMine, isoOf: isoOf, addDays: addDays,
-    examList: examList, examListOf: examListOf, examSeats: examSeats, natMap: natMap, natG: natG, natLabel: natLabel, hsGrade: hsGrade,
+    examList: examList, examJust: examJust, examListOf: examListOf, examSeats: examSeats, natMap: natMap, natG: natG, natLabel: natLabel, hsGrade: hsGrade,
     rngCands: rngCands, rngBase: rngBase, rngName: rngName, rngBand: rngBand, rngBandText: rngBandText, rngSyncRows: rngSyncRows,
     ddayOf: ddayOf, rngPickItem: rngPickItem, rngCard: rngCard,
     rngGoneErr: rngGoneErr, rngMe: rngMe, rngStaff: rngStaff, rngSave: rngSave, rngSeen: rngSeen, rngSync: rngSync, rngReset: rngReset
@@ -4344,4 +4385,66 @@
   Lec.hkMe = hkMe;
   Lec.hkTap = hkTap;
   Lec.hkReset = function () { goneAt = 0; };   /* 시험용: 옛 서버 표시를 처음으로 */
+})(window);
+
+/* ======================================================= GM1 (12-23) 보호자 한 장 — 학생 앱이 부르는 둘 lec_family · lec_cheer_put
+   - famMe(key, 's') → {ok:true, cheer:{w, day}|null}(가벼움 · 7일 안 가장 새것) · famMe(key, 'p') → {ok:true, from, to, kind, n, ask:[{w, m}], cheer(오늘 것)}
+     kind = 'back' 되찾은 단어 · 'memo' 외운 단어 · 'lec' 끝까지 본 영상 · 'hk' 마친 과제 · '' 없음
+   - cheerPut(key, w) → {ok:true, cheer} · w = 1 애썼어 · 2 고마워 · 3 응원할게 · 0 거둠 · keepalive · 12초
+   - 거절하지 않고 값으로: 함수 없음 = {ok:false, err:'gone'}(10분 동안 다시 부르지 않음) · 끊김 · 모르는 답 = 'net' · 그 밖 = 서버 err 그대로 */
+(function (w) {
+  'use strict';
+
+  var Lec = w.Lec;
+  if (!Lec) return;
+
+  var goneAt = 0, DAY = /^\d{4}-\d{2}-\d{2}$/;
+  function isObj(v) { return !!v && typeof v === 'object' && Object.prototype.toString.call(v) !== '[object Array]'; }
+  function goneErr(e) {
+    return !!e && (e.status === 404 || e.status === 401 || e.status === 403 ||
+      e.code === 'PGRST202' || e.code === '42883');
+  }
+  function call(fn, a, opt, ms) {
+    var p;
+    if (goneAt && Math.abs(Date.now() - goneAt) < 600000) return Promise.resolve({ ok: false, err: 'gone' });
+    goneAt = 0;
+    try { p = Promise.resolve(Lec.rpc(fn, a, opt)); } catch (e0) { p = Promise.reject(e0); }
+    p = p.then(function (r) {
+      if (isObj(r) && r.ok === true) return r;
+      if (isObj(r) && r.ok === false && typeof r.err === 'string' && r.err) return { ok: false, err: r.err };
+      return { ok: false, err: 'net' };
+    }, function (e) {
+      if (goneErr(e)) { goneAt = Date.now(); return { ok: false, err: 'gone' }; }
+      return { ok: false, err: 'net' };
+    });
+    if (!ms) return p;
+    return new Promise(function (res) {
+      var t = setTimeout(function () { res({ ok: false, err: 'net' }); }, ms);
+      p.then(function (r) { clearTimeout(t); res(r); });
+    });
+  }
+  function cheer(c) { return isObj(c) && (c.w === 1 || c.w === 2 || c.w === 3) && DAY.test(c.day) ? { w: c.w, day: c.day } : null; }
+  function famMe(key, who) {
+    return call('lec_family', { p_key: key == null ? null : String(key), p_who: who === 'p' ? 'p' : 's' }).then(function (r) {
+      var o, i, x;
+      if (!r.ok) return r;
+      if (who !== 'p') return { ok: true, cheer: cheer(r.cheer) };
+      o = { ok: true, from: '', to: '', kind: '', n: 0, ask: [], cheer: cheer(r.cheer) };
+      if (!DAY.test(r.from) || !DAY.test(r.to) || !/^(back|memo|lec|hk)$/.test(r.kind) || !(r.n >= 1)) return o;
+      o.from = r.from; o.to = r.to; o.kind = r.kind; o.n = Math.floor(r.n);
+      for (i = 0; r.ask && i < r.ask.length && o.ask.length < 3; i += 1) {
+        x = r.ask[i];
+        if (isObj(x) && typeof x.w === 'string' && x.w && typeof x.m === 'string' && x.m) o.ask.push({ w: x.w, m: x.m });
+      }
+      return o;
+    });
+  }
+  function cheerPut(key, v) {
+    return call('lec_cheer_put', { p_key: key == null ? null : String(key), p_w: v }, { keepalive: true }, 12000)
+      .then(function (r) { return r.ok ? { ok: true, cheer: cheer(r.cheer) } : r; });
+  }
+
+  Lec.famMe = famMe;
+  Lec.cheerPut = cheerPut;
+  Lec.famReset = function () { goneAt = 0; };   /* 시험용: 옛 서버 표시를 처음으로 */
 })(window);

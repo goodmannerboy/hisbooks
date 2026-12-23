@@ -188,15 +188,17 @@ def main():
                     pg.evaluate("history.back()")
                     pg.wait_for_timeout(1200)
                 ok('뒤로 = 목록 · 요약 카드 그대로', pg.evaluate("location.hash") in ('', '#') and pg.evaluate("document.querySelectorAll('.jrc').length") == 1, pg.evaluate("location.hash"))
-                # 나쁜 값
-                pg.evaluate("""LecMock.jn({j:[{kind:'d', cls:'c-none', cn:'<img src=x onerror="window.__xss=1">반', dk:'2026-12-07', v:1, at:'2026-12-07T12:00:00+00:00', up:'2026-12-07T12:00:00+00:00',
-                  body:{comment:'<b>굵게</b><script>window.__xss=2</script>', prepLines:[{t:'<img src=y onerror="window.__xss=3">'}], date:'<i>x</i>', className:'<svg onload="window.__xss=4">'}}]})""")
+                # 나쁜 값(12-23: up 이 12-07 로 굳어 연습 서버가 안 내주던 것 = 빈 확인 → up = 지금 · 카드와 일지 화면에 정말 뜬 것을 먼저 보고 태그를 셈 · 이름 칸도)
+                pg.evaluate("""(() => { const t = new Date(Date.now() + 60000).toISOString(); LecMock.jn({j:[{kind:'d', cls:'c-none', cn:'<img src=x onerror="window.__xss=1">반', dk:'2026-12-07', v:1, at:t, up:t,
+                  body:{comment:'<b>굵게</b><script>window.__xss=2</script>', prepLines:[{t:'<img src=y onerror="window.__xss=3">'}], date:'<i>x</i>', className:'<svg onload="window.__xss=4">', studentTitle:'<img src=z onerror="window.__xss=5">'}}]}); })()""")
                 pg.evaluate("location.hash = '#v=00000000-0001-0000-0000-000000000001'")
                 pg.wait_for_timeout(2500)
+                x = pg.evaluate("[window.__xss || 0, document.querySelectorAll('.jr-hd img, .jr-hd script, .jr-card script, .jr-card [onerror], .jr-card [onload]').length, (document.querySelector('.jr-ttl') || {}).textContent || '', (document.querySelector('.jr-card') || {}).innerText || '']")
+                ok('나쁜 값 · 일지 화면 = 정말 떴고 글로만 보임(제목 · 한마디)', x[0] == 0 and x[1] == 0 and x[2].startswith('<img src=z') and '<b>굵게</b>' in x[3], [x[0], x[1], x[2][:40], x[3][:80]])
                 pg.evaluate("history.back()")
                 pg.wait_for_timeout(1200)
-                x = pg.evaluate("[window.__xss || 0, document.querySelectorAll('.jrc-x img, .jrc-x b, .jrc-x svg[onload], .jrc-x script, .jrc-x i:not(.jrc-o)').length, (document.querySelector('.jrc') || {}).innerText || '']")
-                ok('나쁜 값 = 글로만 보임(실행 0 · 태그 0)', x[0] == 0 and x[1] == 0, x[:2])
+                x = pg.evaluate("[window.__xss || 0, document.querySelectorAll('.jrc-x img, .jrc-x b, .jrc-x svg[onload], .jrc-x script, .jrc-x i:not(.jrc-o)').length, (document.querySelector('.jrc-x') || {}).textContent || '']")
+                ok('나쁜 값 = 글로만 보임(실행 0 · 태그 0)', x[0] == 0 and x[1] == 0 and '<img src=z' in x[2], [x[0], x[1], x[2][:120]])
                 c.close()
 
                 # ── 3. 1280 리포트

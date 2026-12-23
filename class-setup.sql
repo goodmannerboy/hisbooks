@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 28/28 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 30/30 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -57,6 +57,9 @@
 --        cron his-hk-eve 가 매일 20:00 에 내일 수업인데 완료 안 한 과제가 있는 학생에게 한 번(일지 알림 대기열 · ref 'hk|')
 --   (HW1) lec_journal.ck_at · lec_push_cfg.hw = 하원 칸 채우기(새 cron 일 his-hw-sync 가 매분 lec__hw_sync 로 main 의 오늘 checkins 를 보고 그날 일간 일지
 --        body.ck 의 등원 · 하원 다섯 칸만 고침 · upd_at 그대로 = 알림 · «새 일지» 없음 · ck_at = 고친 때 · hw 처음은 켬)
+--   (GM1) lec_cheer = 보호자의 하루 한마디(학생 · 보호자 lec_family · lec_cheer_put · 표로는 아무도 못 읽음 · 60일 뒤 지움 · 이름 바뀜 = 옮김 · 지움 = 지움) ·
+--        lec_family 'p' = 지난 월~일에 된 것 하나(되찾은 단어 → 외운 단어 → 영상 → 과제) + 물어볼 단어 셋까지
+--   (GM1 지문 끝 세 문제) lec_paper 의 지문 줄에 q(낱말 셋까지 = 영어 · 바른 뜻 · 틀린 뜻 셋) · runner 에 그 칸이 있을 때만
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -26653,10 +26656,593 @@ begin
 end
 $$;
 
+-- ---------------------------------------------------------------- GM1 (12-23) 보호자 한 장 · 스물아홉째 스스로 점검
+-- 원장님 12-23 «6번» · 앞 절은 그대로 두고 맨 끝에 더함(더하기만 · 앞 함수 다시 정의 없음)
+--   보호자 폰 첫 화면의 카드 한 장(지난 월~일에 된 것 하나 + 물어볼 단어 셋까지)과 하루 한마디(1 애썼어 · 2 고마워 · 3 응원할게)
+--   가) 표 lec_cheer: 학생(sid) · 날(서울) 한 줄 · w 1~3(null = 거둔 날 · 바꾼 수를 잊지 않으려고 줄은 둠) · n 그날 바꾼 수
+--   나) 속 함수 lec__fam_m(뜻 첫 덩이) · lec__fam_words(그 주에 되찾은 · 외운 단어) · lec__fam_week(그 주의 한 가지)
+--   다) 학생 · 보호자 함수 lec_family(읽기) · lec_cheer_put(한마디) · 열쇠로만
+--   라) 이름 바뀜 · 합침 = 옮김 · 학생 지움(동의 줄 지움) = 지움(DH1 lec_mark 와 같은 길 · 트리거 셋)
+--   마) 권한 · 바) 스스로 점검(가짜 학생 · 끝에 모두 되돌림)
+--   안 보내는 것: 안 한 날 · 틀린 수 · 걸린 시간 · 들어온 시각 · 다른 학생과의 견줌 · 새 알림
+
+-- 가) 표
+create table if not exists public.lec_cheer (
+  sid  text         not null,
+  day  date         not null,
+  w    smallint,
+  n    integer      not null default 0,
+  at   timestamptz  not null default now(),
+  primary key (sid, day),
+  constraint lec_cheer_w_ok check (w between 1 and 3)
+);
+revoke all on public.lec_cheer from public, anon, authenticated;
+alter table public.lec_cheer enable row level security;
+
+-- 나) 속 함수
+-- 뜻 첫 덩이: 앞 번호를 떼고 첫 쉼표 · 쌍반점 · 빗금 · 다음 번호 앞까지 · 24자 넘거나 괄호가 반만 남거나 비면 null(= 그 단어는 묻지 않음)
+drop function if exists public.lec__fam_m(text);
+create or replace function public.lec__fam_m(p_m text) returns text
+language sql immutable set search_path = public as $$
+  select case when char_length(z.t) between 1 and 24
+               and char_length(translate(z.t, '([{〈《', '')) - char_length(translate(z.t, ')]}〉》', '')) = 0 then z.t end
+    from (select btrim(split_part(regexp_replace(
+                   regexp_replace(btrim(translate(coalesce(p_m, ''), chr(9) || chr(10) || chr(13) || chr(160), ' ;  ')), '^([0-9]{1,2}[.)]|[①-⑳]) *', ''),
+                   ' *([,;/，；]|[①-⑳]| [0-9]{1,2}[.)] ).*$', ''), chr(10), 1)) as t) z
+$$;
+
+-- 그 주(p_from ~ p_to)에 되찾은 단어(back) · 외운 단어(memo): 단어 세트만 · 숨긴 세트 빼고 · 180일 기록까지
+--   답 줄 = lec_set_try(판에 남은 답) + lec_set_log(카드에 반영한 줄 · 같은 답은 한 번) · 채점 고침(lec_set_fix)이 있으면 고친 값
+--   마지막으로 틀린 날(ld) 뒤만 봄(틀리면 카드가 맞힌 날을 지우는 것과 같은 규칙 = lec__set_mark)
+--   back = 틀린 날 뒤 시험 · 드릴 · 쌓인 오답에서 맞힌 둘째 날이 그 주 · 지금 카드에 z 없음
+--   memo = 지금도 외움(lec__set_memo) · 맞힌 둘째 날과 시험에서 처음 맞힌 날 가운데 늦은 날이 그 주 · 확실할 때만:
+--     lo(그 주 앞에는 아직 못 외움) = 그 날이 그 주 첫 날 뒤이고, 카드의 맞힌 날이 셋이면(더 옛 날이 밀려났을 수 있음 · 옛 길 «알아요»와
+--        틀린 그날 다시 맞힌 것은 기록 g 에도 없음) 시험 첫 맞힘까지 그 주 첫 날 뒤 · 180일보다 옛 기록이 있을 수 있으면(al 아님 · 틀린 줄도 없음) 모름
+--     hi(그 주 안에 외움) = 그 날이 그 주 끝 앞 · 시험 맞힘(틀린 날 뒤 첫 것이나 카드의 t)도 그 주 끝 앞(틀리기 전 같은 날 맞힌 것으로 앞당겨 읽지 않음)
+--     같은 단어가 다른 세트에서 lo 가 아니면(앞 주에 이미 외웠거나 모름) 세지 않음
+--   모르면 세지 않음: 기록과 카드가 다름 · 같은 단어가 다른 세트에서 아직 쌓인 오답
+drop function if exists public.lec__fam_words(text, date, date);
+create or replace function public.lec__fam_words(p_sid text, p_from date, p_to date)
+returns table (kind text, day date, w text, m text)
+language sql stable security definer set search_path = public as $$
+  with st as materialized (
+    select s.id, u.e ->> 'k' as k, btrim(u.e ->> 'w') as w, u.e ->> 'm' as m, xp.cards -> (u.e ->> 'k') as c,
+           (xp.first_at at time zone 'Asia/Seoul')::date >= p_from - 180 as al
+      from public.lec_set_prog xp
+      join public.lec_set s on s.id = xp.set_id and s.kind = 'voc' and not s.hidden
+     cross join lateral jsonb_array_elements(s.items) as u(e)
+     where xp.sid = p_sid
+  ), ev as materialized (
+    select coalesce(xt.set_id::text, q.e ->> 's') as sid2, q.e ->> 'k' as k, xt.kind as src,
+           coalesce((select fx.ok from public.lec_set_fix fx where fx.try_id = xt.id and fx.i = (q.o - 1)::integer order by fx.id desc limit 1),
+                    (a.e ->> 'r')::boolean, false) as ok,
+           coalesce(((a.e ->> 'at')::timestamptz at time zone 'Asia/Seoul')::date, xt.day) as dd
+      from public.lec_set_try xt
+     cross join lateral jsonb_array_elements(xt.qs) with ordinality as q(e, o)
+      join lateral jsonb_array_elements(xt.ans) with ordinality as a(e, o) on a.o = q.o and jsonb_typeof(a.e) = 'object'
+     where xt.sid = p_sid and xt.day >= p_from - 180
+       and not exists (select 1 from public.lec_set_log y where y.b = xt.id and y.bk = 'ev' and y.i = q.o and y.why in ('', 'late'))
+    union all
+    select xl.set_id::text, xl.k, xl.src,
+           coalesce((select fx.ok from public.lec_set_fix fx where fx.log_id = xl.id order by fx.id desc limit 1), xl.ok), xl.day
+      from public.lec_set_log xl
+     where xl.sid = p_sid and xl.done and xl.day >= p_from - 180
+  ), ew as (
+    select ev.*, max(ev.dd) filter (where ev.src in ('test', 'drill', 'due') and not ev.ok) over (partition by ev.sid2, ev.k) as ld from ev
+  ), ag as (
+    select ew.sid2, ew.k, jsonb_build_object(
+             'b', array_agg(distinct ew.dd order by ew.dd) filter (where ew.ok and ew.src in ('test', 'drill', 'due') and ew.dd > ew.ld),
+             'g', array_agg(distinct ew.dd order by ew.dd) filter (where ew.ok and ew.src <> 'say' and (ew.ld is null or ew.dd > ew.ld)),
+             't', min(ew.dd) filter (where ew.ok and ew.src in ('test', 'drill') and (ew.ld is null or ew.dd >= ew.ld)),
+             's', min(ew.dd) filter (where ew.ok and ew.src in ('test', 'drill') and (ew.ld is null or ew.dd > ew.ld)),
+             'l', max(ew.ld)) as x
+      from ew group by ew.sid2, ew.k
+  ), cd as (   -- 카드 한 장 = 한 줄(답 줄 묶음과 짝 맞춤 · 큰 자료에서도 한 번 훑음)
+    select max(z.w) as w, max(z.m) as m, (array_agg(z.c) filter (where z.c is not null))[1] as c, (array_agg(z.x) filter (where z.x is not null))[1] as x,
+           bool_or(z.al) as al
+      from (select st.id::text as sid2, st.k, st.w, st.m, st.c, null::jsonb as x, st.al from st where jsonb_typeof(st.c) = 'object' and coalesce(st.c ->> 'z', '') = ''
+            union all
+            select ag.sid2, ag.k, null, null, null, ag.x, null from ag) z
+     group by z.sid2, z.k
+    having count(z.c) = 1 and count(z.x) <= 1
+  ), mm as materialized (   -- 지금 외운 카드 모두(기록 줄이 없는 것도 = 다른 세트 견줌에 씀)
+    select cd.w, cd.m, public.lec__set_norm(cd.w) as nw, y.dd,
+           coalesce(y.dd >= p_from and (jsonb_array_length(cd.c -> 'd') < 3
+                                        or ((cd.x ->> 't')::date >= p_from and (cd.al or jsonb_typeof(cd.x -> 'l') = 'string'))), false) as lo,
+           coalesce(jsonb_typeof(cd.x -> 't') = 'string' and y.dd <= p_to and least(cd.x ->> 's', cd.c ->> 't') <= to_char(p_to, 'YYYY-MM-DD'), false) as hi
+      from cd cross join lateral (
+             select greatest((select g.d from (select v.d::date as d from jsonb_array_elements_text(case when jsonb_typeof(cd.x -> 'g') = 'array' then cd.x -> 'g' else '[]'::jsonb end) as v(d)
+                                               union
+                                               select v.d::date from jsonb_array_elements_text(cd.c -> 'd') as v(d) where v.d ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$') g
+                               order by g.d offset 1 limit 1), (cd.x ->> 't')::date) as dd) y
+     where public.lec__set_memo(cd.c) and cd.w <> ''
+  ), hn as materialized (
+    select 'back'::text as kind, (cd.x -> 'b' ->> 1)::date as dd, cd.w, cd.m, public.lec__set_norm(cd.w) as nw from cd
+     where (cd.x -> 'b' ->> 1)::date between p_from and p_to and cd.w <> ''
+    union all
+    select 'memo', mm.dd, mm.w, mm.m, mm.nw from mm
+     where mm.lo and mm.hi and mm.nw not in (select o.nw from mm o where not o.lo)
+  ), zz as materialized (
+    select distinct public.lec__set_norm(st.w) as nw from st where coalesce(st.c ->> 'z', '') <> ''
+  )
+  select distinct on (h.kind, h.nw) h.kind, h.dd, h.w, h.m
+    from hn h
+   where h.nw not in (select zz.nw from zz)
+   order by h.kind, h.nw, h.dd desc
+$$;
+
+-- 그 주의 한 가지: p_today 가 든 주의 바로 앞 월~일 · 되찾은 단어 → 외운 단어 → 끝까지 본 영상 → 마친 과제 차례로 처음 있는 것 하나 ·
+--   ask = 되찾은 것(최근부터) → 모자라면 외운 것 · 뜻이 짧은 것만 셋까지 · 없으면 kind '' · n 0
+drop function if exists public.lec__fam_week(text, date);
+create or replace function public.lec__fam_week(p_sid text, p_today date) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_f    date := date_trunc('week', p_today::timestamp)::date - 7;
+  v_t    date := date_trunc('week', p_today::timestamp)::date - 1;
+  v_a    timestamptz := v_f::timestamp at time zone 'Asia/Seoul';
+  v_b    timestamptz := (v_t + 1)::timestamp at time zone 'Asia/Seoul';
+  v_rid  text := split_part(p_sid, '|', 1);
+  v_nn   text := substr(p_sid, char_length(split_part(p_sid, '|', 1)) + 2);
+  v_k    text := '';
+  v_n    integer := 0;
+  v_bk   integer;
+  v_mm   integer;
+  v_ask  jsonb;
+begin
+  with x as materialized (
+    select y.kind, y.day, y.w, public.lec__fam_m(y.m) as m1, public.lec__set_norm(y.w) as nw, case y.kind when 'back' then 0 else 1 end as g
+      from public.lec__fam_words(p_sid, v_f, v_t) y
+  )
+  select count(*) filter (where x.kind = 'back'), count(*) filter (where x.kind = 'memo'),
+         (select coalesce(jsonb_agg(jsonb_build_object('w', z.w, 'm', z.m1) order by z.g, z.day desc, z.w), '[]'::jsonb)
+            from (select d.* from (select distinct on (y.nw) y.w, y.m1, y.day, y.g
+                                     from x y
+                                    where y.m1 is not null and char_length(y.w) <= 40
+                                    order by y.nw, y.g) d
+                   order by d.g, d.day desc, d.w limit 3) z)
+    into v_bk, v_mm, v_ask
+    from x;
+  if v_bk > 0 then
+    v_k := 'back'; v_n := v_bk;
+  elsif v_mm > 0 then
+    v_k := 'memo'; v_n := v_mm;
+  else
+    select count(*) into v_n from public.lec_progress p where p.sid = p_sid and p.done_at >= v_a and p.done_at < v_b;
+    if v_n > 0 then
+      v_k := 'lec';
+    elsif v_nn <> '' and public.lec__hk_on(v_nn) then
+      select count(*) into v_n from public.lec_hk h where h.rid = v_rid and h.nn = v_nn and h.e_at >= v_a and h.e_at < v_b;
+      if v_n > 0 then v_k := 'hk'; end if;
+    end if;
+  end if;
+  return jsonb_build_object('from', to_char(v_f, 'YYYY-MM-DD'), 'to', to_char(v_t, 'YYYY-MM-DD'), 'kind', v_k, 'n', v_n, 'ask', v_ask);
+end
+$$;
+
+-- 다) 학생 · 보호자 함수
+-- 읽기: p_who 's' = {ok, cheer}(오늘까지 7일 안 가장 새 한마디 · 없으면 null) · 'p' = {ok, from, to, kind, n, ask, cheer(오늘 것)}
+--   오류 key · consent · fail
+drop function if exists public.lec_family(text, text);
+create or replace function public.lec_family(p_key text, p_who text default 's')
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  k      public.lec_key;
+  v_day  date := public.lec__set_today();
+  v_p    boolean := coalesce(p_who, 's') = 'p';
+  v_c    jsonb;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  if not public.lec__agreed(k.sid) then
+    return jsonb_build_object('ok', false, 'err', 'consent');
+  end if;
+  select jsonb_build_object('w', c.w, 'day', to_char(c.day, 'YYYY-MM-DD')) into v_c
+    from public.lec_cheer c
+   where c.sid = k.sid and c.w is not null and c.day <= v_day and c.day > v_day - case when v_p then 1 else 7 end
+   order by c.day desc limit 1;
+  if not v_p then
+    return jsonb_build_object('ok', true, 'cheer', v_c);
+  end if;
+  begin
+    return jsonb_build_object('ok', true, 'cheer', v_c) || public.lec__fam_week(k.sid, v_day);
+  exception when others then
+    raise warning 'lec_family: % %', sqlstate, sqlerrm;
+    return jsonb_build_object('ok', false, 'err', 'fail');
+  end;
+end
+$$;
+
+-- 한마디: 0 = 오늘 것 거둠 · 1~3 = 넣음 · 바꿈(같은 것 = 그대로) · 답 {ok, cheer(오늘 것 · 거두면 null)}
+--   오류 key · consent · input · many(하루에 바꾼 수 30번 넘음) · 60일 지난 그 학생 줄은 이때 지움
+drop function if exists public.lec_cheer_put(text, integer);
+create or replace function public.lec_cheer_put(p_key text, p_w integer)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k      public.lec_key;
+  v_day  date := public.lec__set_today();
+  v_w    smallint;
+  v_o    smallint;
+  v_n    integer;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  if not public.lec__agreed(k.sid) then return jsonb_build_object('ok', false, 'err', 'consent'); end if;
+  if p_w is null or p_w not between 0 and 3 then return jsonb_build_object('ok', false, 'err', 'input'); end if;
+  v_w := nullif(p_w, 0)::smallint;
+  perform pg_advisory_xact_lock(hashtext('lec_cheer|' || k.sid));
+  delete from public.lec_cheer c where c.sid = k.sid and c.day < v_day - 60;
+  select c.w, c.n into v_o, v_n from public.lec_cheer c where c.sid = k.sid and c.day = v_day;
+  if v_o is distinct from v_w then
+    if coalesce(v_n, 0) >= 30 then return jsonb_build_object('ok', false, 'err', 'many'); end if;
+    insert into public.lec_cheer as c (sid, day, w, n, at) values (k.sid, v_day, v_w, 1, now())
+    on conflict (sid, day) do update set w = excluded.w, n = c.n + 1, at = now();
+  end if;
+  return jsonb_build_object('ok', true, 'cheer', case when v_w is not null then jsonb_build_object('w', v_w, 'day', to_char(v_day, 'YYYY-MM-DD')) end);
+end
+$$;
+
+-- 라) 이름 바뀜 · 합침 = 옮김(새 sid 에 같은 날이 있으면 그것을 둠) · 동의 줄 지움 = 그 sid 의 한마디 지움
+create or replace function public.lec__cheer_mv() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if old.sid is distinct from new.sid and coalesce(old.sid, '') not in ('', '*') and coalesce(new.sid, '') not in ('', '*') then
+    insert into public.lec_cheer (sid, day, w, n, at)
+    select new.sid, c.day, c.w, c.n, c.at from public.lec_cheer c where c.sid = old.sid
+    on conflict (sid, day) do nothing;
+    delete from public.lec_cheer c where c.sid = old.sid;
+  end if;
+  return null;
+end
+$$;
+
+create or replace function public.lec__cheer_gone() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(old.sid, '') not in ('', '*') then
+    delete from public.lec_cheer c where c.sid = old.sid;
+  end if;
+  return null;
+end
+$$;
+
+create or replace trigger lec_key_cheer_mv after update of sid on public.lec_key
+  for each row execute function public.lec__cheer_mv();
+create or replace trigger lec_consent_cheer_mv after update of sid on public.lec_consent
+  for each row execute function public.lec__cheer_mv();
+create or replace trigger lec_consent_cheer_gone after delete on public.lec_consent
+  for each row execute function public.lec__cheer_gone();
+
+-- 마) 권한(표로는 아무도 못 읽음 · 두 함수 = 열쇠로만 · 속 함수 = 아무도)
+revoke all on function public.lec_family(text, text), public.lec_cheer_put(text, integer) from public;
+grant execute on function public.lec_family(text, text), public.lec_cheer_put(text, integer) to anon, authenticated;
+revoke all on function public.lec__fam_m(text), public.lec__fam_words(text, date, date), public.lec__fam_week(text, date),
+                       public.lec__cheer_mv(), public.lec__cheer_gone()
+  from public, anon, authenticated;
+
+-- 바) 스물아홉째 스스로 점검(가짜 학생 selftest-gm1… · 끝에 모두 되돌림)
+do $$
+declare
+  v_sfx   text := replace(gen_random_uuid()::text, '-', '');
+  v_ra    text;
+  v_sa    text;
+  v_sb    text;
+  v_sc    text;
+  v_ka    text;
+  v_kb    text;
+  v_s1    uuid;
+  v_s2    uuid;
+  v_s3    uuid;
+  v_l     uuid;
+  v_it    jsonb;
+  v_e     record;
+  v_c     jsonb;
+  v_d0    date := date '2000-12-18';   -- 월요일
+  v_day   date := public.lec__set_today();
+  r       jsonb;
+  i       integer;
+  v_real  text;
+begin
+  begin
+    v_ra := 'selftest-gm1a-' || v_sfx;
+    v_sa := v_ra || '|김하늘';
+    v_sb := 'selftest-gm1b-' || v_sfx || '|이바다';
+    v_sc := v_ra || '|김하는';
+    v_ka := 'selftest-gm1-ka-' || v_sfx;
+    v_kb := 'selftest-gm1-kb-' || v_sfx;
+    select count(*)::text || ':' || md5(coalesce(string_agg(c::text, ',' order by c.sid, c.day), '')) into v_real from public.lec_cheer c;
+
+    -- 1) 꼴 · 권한
+    if (select string_agg(a.attname || ' ' || format_type(a.atttypid, a.atttypmod) || case when a.attnotnull then ' nn' else '' end, ',' order by a.attnum)
+          from pg_attribute a where a.attrelid = 'public.lec_cheer'::regclass and a.attnum > 0 and not a.attisdropped)
+         is distinct from 'sid text nn,day date nn,w smallint,n integer nn,at timestamp with time zone nn'
+       or not (select c.relrowsecurity from pg_class c where c.oid = 'public.lec_cheer'::regclass)
+       or exists (select 1 from unnest(array['anon', 'authenticated']) as o(ro) cross join unnest(array['select', 'insert', 'update', 'delete']) as p(pr)
+                   where has_table_privilege(o.ro, 'public.lec_cheer', p.pr))
+       or not has_function_privilege('anon', 'public.lec_family(text, text)', 'execute')
+       or not has_function_privilege('anon', 'public.lec_cheer_put(text, integer)', 'execute')
+       or exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and (left(p.proname, 9) = 'lec__fam_' or left(p.proname, 11) = 'lec__cheer_')
+                   and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))) then
+      raise exception '점검 실패(GM1 · 꼴 · 권한)';
+    end if;
+
+    -- 2) 뜻 첫 덩이
+    if public.lec__fam_m('포기하다, 버리다') is distinct from '포기하다' or public.lec__fam_m('1. 놓다 2. 두다') is distinct from '놓다'
+       or public.lec__fam_m('① 바람 ② 바램') is distinct from '바람' or public.lec__fam_m('(사람, 물건을) 나르다') is not null
+       or public.lec__fam_m('(물건을) 나르다; 옮기다') is distinct from '(물건을) 나르다' or public.lec__fam_m(repeat('가', 25)) is not null
+       or public.lec__fam_m(repeat('가', 24)) is null or public.lec__fam_m('') is not null or public.lec__fam_m(null) is not null then
+      raise exception '점검 실패(GM1 · 뜻 첫 덩이)';
+    end if;
+
+    -- 단어 세트(k1~k8) · 다른 세트(k1 = 같은 단어) · 답 줄 = 판 하나에 한 문항씩 · 카드 = lec__set_mark 로 같은 차례
+    v_it := '[{"k":"k1","w":"abandon","m":"버리다, 포기하다"},{"k":"k2","w":"breeze","m":"산들바람"},{"k":"k3","w":"coast","m":"해안"},{"k":"k4","w":"drift","m":"떠다니다"},
+              {"k":"k5","w":"eager","m":"열심인"},{"k":"k6","w":"fade","m":"희미해지다"},{"k":"k7","w":"glance","m":"흘끗 보다"},{"k":"k8","w":"harvest","m":"수확"}]'::jsonb;
+    insert into public.lec_set (kind, title, class_ids, items, n) values ('voc', '점검 GM1', array['c-selftest-gm1-' || v_sfx], v_it, 8) returning id into v_s1;
+    insert into public.lec_set (kind, title, class_ids, items, n) values ('voc', '점검 GM1 둘', array['c-selftest-gm1-' || v_sfx], '[{"k":"k1","w":"Coast","m":"해안"}]', 1) returning id into v_s2;
+    insert into public.lec_set_prog (sid, set_id) values (v_sa, v_s1), (v_sb, v_s1);
+    insert into public.lec_key (kh, sid, rid, sname) values (public.lec__kh(v_ka), v_sa, v_ra, '김하늘'), (public.lec__kh(v_kb), v_sb, 'selftest-gm1b-' || v_sfx, '이바다');
+    for v_e in
+      select * from (values
+        ('k1', 'test', 0, false), ('k1', 'due', 1, true), ('k1', 'due', 3, true),                              -- 월 틀림 → 화 → 목 = 셈
+        ('k2', 'test', 0, false), ('k2', 'due', 1, true), ('k2', 'due', 3, true), ('k2', 'test', 4, false),     -- 금에 또 틀림 = 안 셈
+        ('k3', 'test', -7, false), ('k3', 'due', -6, true), ('k3', 'due', -4, true),                            -- 지난주에 이미 빠짐 = 안 셈
+        ('k4', 'test', 0, false), ('k4', 'due', 2, true),                                                      -- 하루만 맞힘 = 안 셈
+        ('k5', 'test', -3, true), ('k5', 'drill', 2, true),                                                    -- 둘째 날이 그 주 = 외움
+        ('k6', 'test', -5, true), ('k6', 'test', -4, true), ('k6', 'test', 2, true),                            -- 지난주에 이미 외움 = 안 셈
+        ('k7', 'test', 5, false), ('k7', 'due', 6, true), ('k7', 'due', 7, true),                               -- 다음 월요일에 빠짐 = 다음 주 것
+        ('k8', 'due', 1, true), ('k8', 'due', 2, true)                                                         -- 시험에서 맞힌 적 없음 = 안 셈
+      ) as x(k, src, o, ok) order by x.o
+    loop
+      insert into public.lec_set_try (sid, set_id, kind, day, n, qs, ans, got, sc, created_at, done_at)
+      values (v_sa, case when v_e.src <> 'due' then v_s1 end, v_e.src, v_d0 + v_e.o, 1,
+              jsonb_build_array(jsonb_build_object('k', v_e.k, 'f', 'w', 'p', '-', 'a', '-') || case when v_e.src = 'due' then jsonb_build_object('s', v_s1) else '{}'::jsonb end),
+              jsonb_build_array(jsonb_build_object('v', '-', 'r', v_e.ok, 'at', ((v_d0 + v_e.o)::text || ' 00:10:00+09')::timestamptz)),
+              1, v_e.ok::integer, ((v_d0 + v_e.o)::text || ' 00:10:00+09')::timestamptz, now());
+      update public.lec_set_prog xp set cards = jsonb_set(xp.cards, array[v_e.k], public.lec__set_mark(xp.cards -> v_e.k, v_e.ok, v_e.src, v_d0 + v_e.o))
+       where xp.sid = v_sa and xp.set_id = v_s1;
+    end loop;
+
+    -- 3) 되찾은 단어 · 물어볼 단어 · 4) 월요일 0시에 주가 바뀜(일요일 = 앞 주 그대로)
+    r := public.lec__fam_week(v_sa, v_d0 + 7);
+    if r is distinct from '{"n": 1, "to": "2000-12-24", "ask": [{"m": "버리다", "w": "abandon"}, {"m": "열심인", "w": "eager"}], "from": "2000-12-18", "kind": "back"}'::jsonb
+       or public.lec__fam_week(v_sa, v_d0 + 13) is distinct from r then
+      raise exception '점검 실패(GM1 · 되찾은 단어): %', r;
+    end if;
+    if public.lec__fam_week(v_sa, v_d0 + 6) ->> 'from' is distinct from '2000-12-11' or public.lec__fam_week(v_sa, v_d0 + 6) ->> 'kind' is distinct from 'back'
+       or public.lec__fam_week(v_sa, v_d0 + 6) -> 'ask' -> 0 ->> 'w' is distinct from 'coast'
+       or public.lec__fam_week(v_sa, v_d0 + 14) -> 'ask' is distinct from '[{"m": "흘끗 보다", "w": "glance"}]'::jsonb then
+      raise exception '점검 실패(GM1 · 주가 바뀜): %', public.lec__fam_week(v_sa, v_d0 + 14);
+    end if;
+    -- 같은 단어가 다른 세트에서 아직 쌓인 오답 = 안 셈
+    insert into public.lec_set_prog (sid, set_id, cards) values (v_sa, v_s2, '{"k1":{"z":"2000-12-20","w":1}}');
+    if public.lec__fam_week(v_sa, v_d0 + 6) ->> 'kind' = 'back' then
+      raise exception '점검 실패(GM1 · 다른 세트의 쌓인 오답)';
+    end if;
+
+    -- 5) 외운 단어(되찾은 것이 없을 때)
+    update public.lec_set_prog xp set cards = xp.cards - 'k1' where xp.sid = v_sa and xp.set_id = v_s1;
+    r := public.lec__fam_week(v_sa, v_d0 + 7);
+    if r ->> 'kind' is distinct from 'memo' or (r ->> 'n')::integer <> 1 or r -> 'ask' is distinct from '[{"m": "열심인", "w": "eager"}]'::jsonb then
+      raise exception '점검 실패(GM1 · 외운 단어): %', r;
+    end if;
+
+    -- 5-2) 외운 단어는 확실한 것만(12-23 검수: 앞 주에 이미 외운 단어를 또 세지 않음) · 답 줄은 앞과 같은 꼴 · 'card' = 옛 길 «알아요»(기록 없음)
+    insert into public.lec_set (kind, title, class_ids, items, n) values ('voc', '점검 GM1 셋', array['c-selftest-gm1-' || v_sfx],
+      '[{"k":"k1","w":"notion","m":"생각"},{"k":"k2","w":"orchard","m":"과수원"},{"k":"k3","w":"pledge","m":"맹세"},{"k":"k4","w":"kindle","m":"불붙이다"},
+        {"k":"k5","w":"lumber","m":"목재"},{"k":"k6","w":"mellow","m":"부드러운"},{"k":"k7","w":"Mellow","m":"부드러운"}]', 7) returning id into v_s3;
+    insert into public.lec_set_prog (sid, set_id) values (v_sa, v_s3);
+    for v_e in
+      select * from (values
+        (1, 'k1', 'card', -5, true), (2, 'k1', 'test', -4, true), (3, 'k1', 'test', 0, true), (4, 'k1', 'drill', 2, true), (5, 'k1', 'test', 4, true),   -- 지난주에 외움(하루는 기록 없음) = 안 셈
+        (6, 'k2', 'test', -6, false), (7, 'k2', 'test', -6, true), (8, 'k2', 'drill', -4, true), (9, 'k2', 'test', 0, true), (10, 'k2', 'drill', 2, true),
+        (11, 'k2', 'test', 4, true),                                                                                                                  -- 틀린 그날 다시 맞혀 지난주에 외움 = 안 셈
+        (12, 'k3', 'test', 1, true), (13, 'k3', 'test', 1, false), (14, 'k3', 'due', 2, true), (15, 'k3', 'due', 3, true), (16, 'k3', 'test', 8, true),   -- 틀린 뒤 시험 맞힘은 다음 주 = 안 셈
+        (17, 'k4', 'test', 0, true), (18, 'k4', 'drill', 2, true), (19, 'k4', 'test', 4, true),                                                        -- 셋 모두 그 주 = 외움
+        (20, 'k5', 'test', -1, false), (21, 'k5', 'test', 0, true), (22, 'k5', 'drill', 2, true), (23, 'k5', 'test', 4, true),                          -- 지난주에 틀린 뒤 그 주에 외움
+        (24, 'k6', 'test', -6, true), (25, 'k6', 'test', -5, true), (26, 'k7', 'test', 0, true), (27, 'k7', 'drill', 2, true)                           -- 같은 단어를 지난주에 다른 칸에서 외움 = 안 셈
+      ) as x(n, k, src, o, ok) order by x.n
+    loop
+      if v_e.src <> 'card' then
+        insert into public.lec_set_try (sid, set_id, kind, day, n, qs, ans, got, sc, created_at, done_at)
+        values (v_sa, case when v_e.src <> 'due' then v_s3 end, v_e.src, v_d0 + v_e.o, 1,
+                jsonb_build_array(jsonb_build_object('k', v_e.k, 'f', 'w', 'p', '-', 'a', '-') || case when v_e.src = 'due' then jsonb_build_object('s', v_s3) else '{}'::jsonb end),
+                jsonb_build_array(jsonb_build_object('v', '-', 'r', v_e.ok, 'at', ((v_d0 + v_e.o)::text || ' 00:10:00+09')::timestamptz)),
+                1, v_e.ok::integer, ((v_d0 + v_e.o)::text || ' 00:10:00+09')::timestamptz, now());
+      end if;
+      update public.lec_set_prog xp set cards = jsonb_set(xp.cards, array[v_e.k], public.lec__set_mark(xp.cards -> v_e.k, v_e.ok, v_e.src, v_d0 + v_e.o))
+       where xp.sid = v_sa and xp.set_id = v_s3;
+    end loop;
+    if (select string_agg(x.w, ',' order by x.w collate "C") from public.lec__fam_words(v_sa, v_d0, v_d0 + 6) x where x.kind = 'memo') is distinct from 'eager,kindle,lumber' then
+      raise exception '점검 실패(GM1 · 외운 단어 · 앞 주): %', (select string_agg(x.w, ',' order by x.w collate "C") from public.lec__fam_words(v_sa, v_d0, v_d0 + 6) x where x.kind = 'memo');
+    end if;
+    -- 180일보다 앞에 연 세트 = 그 앞에 이미 외웠을 수 있음(맞힌 날 셋이 그 주에 다 참 · 틀린 줄 없음) = 안 셈
+    update public.lec_set_prog xp set first_at = '1999-12-01 00:00:00+09' where xp.sid = v_sa and xp.set_id = v_s3;
+    if (select string_agg(x.w, ',' order by x.w collate "C") from public.lec__fam_words(v_sa, v_d0, v_d0 + 6) x where x.kind = 'memo') is distinct from 'eager,lumber' then
+      raise exception '점검 실패(GM1 · 외운 단어 · 180일)';
+    end if;
+
+    -- 6) 영상 → 과제 → 아무것도 없음(둘째 학생 · 월 0시 = 그 주 · 다음 월 0시 = 아님)
+    if public.lec__fam_week(v_sb, v_d0 + 7) is distinct from '{"n": 0, "to": "2000-12-24", "ask": [], "from": "2000-12-18", "kind": ""}'::jsonb then
+      raise exception '점검 실패(GM1 · 아무것도 없음): %', public.lec__fam_week(v_sb, v_d0 + 7);
+    end if;
+    update public.lec_hk_cfg set on_all = true where id = 1;
+    insert into public.lec_hk (rid, nn, cls, dk, t, s_at, e_at)
+    select split_part(v_sb, '|', 1), '이바다', 'c', '2000-12-18', x.t, null, x.e::timestamptz
+      from (values ('가', '2000-12-18 00:00:00+09'), ('나', '2000-12-24 23:59:59+09'), ('다', '2000-12-25 00:00:00+09'), ('라', null)) as x(t, e);
+    r := public.lec__fam_week(v_sb, v_d0 + 7);
+    if r ->> 'kind' is distinct from 'hk' or (r ->> 'n')::integer <> 2 then raise exception '점검 실패(GM1 · 과제): %', r; end if;
+    insert into public.lec_lecture (title, yt, dur, class_ids) values ('점검 GM1', 'selftestgm1', 600, array['c-selftest-gm1-' || v_sfx]) returning id into v_l;
+    insert into public.lec_progress (sid, lecture_id, done_at) values (v_sb, v_l, '2000-12-18 00:00:00+09');
+    r := public.lec__fam_week(v_sb, v_d0 + 7);
+    if r ->> 'kind' is distinct from 'lec' or (r ->> 'n')::integer <> 1 or public.lec__fam_week(v_sb, v_d0) ->> 'kind' <> '' then
+      raise exception '점검 실패(GM1 · 영상): %', r;
+    end if;
+
+    -- 7) 열쇠 틀림 · 동의 전
+    if public.lec_family('selftest-gm1-none-' || v_sfx, 'p') is distinct from '{"ok": false, "err": "key"}'::jsonb
+       or public.lec_cheer_put('selftest-gm1-none-' || v_sfx, 1) ->> 'err' is distinct from 'key'
+       or public.lec_family(v_ka) is distinct from '{"ok": false, "err": "consent"}'::jsonb
+       or public.lec_cheer_put(v_ka, 1) ->> 'err' is distinct from 'consent' then
+      raise exception '점검 실패(GM1 · 열쇠 · 동의)';
+    end if;
+    insert into public.lec_consent (sid, choice, ver) values (v_sa, 'agree', public.lec__consent_ver()), (v_sb, 'agree', public.lec__consent_ver());
+
+    -- 8) 한마디: 넣음 · 같은 것 · 바꿈 · 거둠 · 60일 · 7일 · 남의 것 · 서른한 번째
+    insert into public.lec_cheer (sid, day, w, n) values (v_sa, v_day - 61, 1, 1), (v_sa, v_day - 7, 1, 1);
+    if public.lec_family(v_ka) is distinct from '{"ok": true, "cheer": null}'::jsonb then raise exception '점검 실패(GM1 · 한마디 · 7일)'; end if;
+    insert into public.lec_cheer (sid, day, w, n) values (v_sa, v_day - 6, 2, 1);
+    if (public.lec_family(v_ka) -> 'cheer') is distinct from jsonb_build_object('w', 2, 'day', to_char(v_day - 6, 'YYYY-MM-DD'))
+       or (public.lec_family(v_ka, 'p') -> 'cheer') is distinct from 'null'::jsonb then
+      raise exception '점검 실패(GM1 · 한마디 · 7일): %', public.lec_family(v_ka);
+    end if;
+    r := public.lec_cheer_put(v_ka, 3);
+    if r is distinct from jsonb_build_object('ok', true, 'cheer', jsonb_build_object('w', 3, 'day', to_char(v_day, 'YYYY-MM-DD')))
+       or public.lec_cheer_put(v_ka, 3) is distinct from r or (public.lec_family(v_ka) -> 'cheer') is distinct from (r -> 'cheer')
+       or (public.lec_family(v_ka, 'p') -> 'cheer') is distinct from (r -> 'cheer') or (public.lec_family(v_kb) -> 'cheer') is distinct from 'null'::jsonb
+       or exists (select 1 from public.lec_cheer c where c.sid = v_sa and c.day = v_day - 61)
+       or (select c.n from public.lec_cheer c where c.sid = v_sa and c.day = v_day) <> 1 then
+      raise exception '점검 실패(GM1 · 한마디 · 넣음): %', r;
+    end if;
+    r := public.lec_cheer_put(v_ka, 0);
+    if r is distinct from '{"ok": true, "cheer": null}'::jsonb or public.lec_family(v_ka, 'p') -> 'cheer' is distinct from 'null'::jsonb
+       or public.lec_cheer_put(v_ka, 4) ->> 'err' is distinct from 'input' or public.lec_cheer_put(v_ka, null) ->> 'err' is distinct from 'input' then
+      raise exception '점검 실패(GM1 · 한마디 · 거둠)';
+    end if;
+    for i in 3 .. 30 loop
+      if (public.lec_cheer_put(v_ka, 1 + i % 2) ->> 'ok') is distinct from 'true' then raise exception '점검 실패(GM1 · 한마디 · 바꿈 %)', i; end if;
+    end loop;
+    if public.lec_cheer_put(v_ka, 3) is distinct from '{"ok": false, "err": "many"}'::jsonb or (public.lec_family(v_ka) -> 'cheer' ->> 'w') is distinct from '1' then
+      raise exception '점검 실패(GM1 · 한마디 · 서른한 번째)';
+    end if;
+
+    -- 9) 이름 바뀜 = 옮김 · 합침(같은 날 = 새 것) · 지움 = 줄 없음
+    perform public.lec__move(v_sa, v_sc, '김하는');
+    if exists (select 1 from public.lec_cheer c where c.sid = v_sa) or (select count(*) from public.lec_cheer c where c.sid = v_sc) <> 3 then
+      raise exception '점검 실패(GM1 · 이름 바뀜)';
+    end if;
+    perform public.lec_cheer_put(v_kb, 2);
+    perform public.lec__move(v_sc, v_sb, '이바다');
+    if exists (select 1 from public.lec_cheer c where c.sid = v_sc) or (select c.w from public.lec_cheer c where c.sid = v_sb and c.day = v_day) <> 2 then
+      raise exception '점검 실패(GM1 · 합침)';
+    end if;
+    delete from public.lec_consent c where c.sid = v_sb;
+    if exists (select 1 from public.lec_cheer c where c.sid = v_sb) then raise exception '점검 실패(GM1 · 지움)'; end if;
+
+    if (select count(*)::text || ':' || md5(coalesce(string_agg(c::text, ',' order by c.sid, c.day), '')) from public.lec_cheer c) is distinct from v_real then
+      raise exception '점검 실패(GM1 · 진짜 줄 그대로)';
+    end if;
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
+-- ---------------------------------------------------------------- GM1 (12-23) 지문 끝 세 문제 · 지문 줄에 낱말 한 칸 · 서른째 스스로 점검
+-- 원장님 12-23 «1번» · 앞 절은 그대로 두고 맨 끝에 더함
+--   lec_lecture.runner 의 지문 줄에 q(= [[영어, 바른 뜻, 틀린 뜻 1, 2, 3], …] · 생성기 «낱말» 칸 · 관리 앱이 그대로 저장)가 있으면 학생에게 함께 보냄
+--   다시 적는 하나 lec_paper(앞 정의 그대로 + q 한 칸만) · q 가 없는 줄의 답은 앞과 글자까지 같음 · 표 · 칸 · 권한 그대로
+create or replace function public.lec_paper(p_key text)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  k       public.lec_key;
+  v_items jsonb;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  select coalesce(jsonb_agg(jsonb_build_object('id', x.id, 'p', x.p) order by x.id), '[]'::jsonb)
+    into v_items
+    from (
+      select l.id,
+             (select coalesce(jsonb_agg(jsonb_build_object(
+                        'no',   left(coalesce(e ->> 'no', ''), 40),
+                        'at',   case when jsonb_typeof(e -> 'at') = 'number' then e -> 'at' else 'null'::jsonb end,
+                        'stop', case when jsonb_typeof(e -> 'stop') = 'number' then e -> 'stop' else 'null'::jsonb end,
+                        'wb',   left(coalesce(e ->> 'wb', ''), 40))
+                      || case when jsonb_typeof(e -> 'q') = 'array' then coalesce((   -- GM1(12-23) 멈춤에서 묻는 낱말 [영어, 바른 뜻, 틀린 뜻 셋] · 셋까지 · 글자 다섯 칸짜리만 · 없으면 칸 자체를 안 보냄
+                           select jsonb_build_object('q', jsonb_agg(z.v order by z.o))
+                             from (select u.o, (select jsonb_agg(left(c.v #>> '{}', 40) order by c.o) from jsonb_array_elements(u.v) with ordinality as c(v, o)) as v
+                                     from jsonb_array_elements(e -> 'q') with ordinality as u(v, o)
+                                    where case when jsonb_typeof(u.v) = 'array' then jsonb_array_length(u.v) = 5
+                                                    and not exists (select 1 from jsonb_array_elements(u.v) as d(v) where jsonb_typeof(d.v) <> 'string') else false end
+                                    order by u.o limit 3) z
+                           having count(*) > 0), '{}'::jsonb) else '{}'::jsonb end
+                      order by e_o), '[]'::jsonb)
+                from jsonb_array_elements(case when jsonb_typeof(l.runner -> 'items') = 'array'
+                                               then l.runner -> 'items' else '[]'::jsonb end) with ordinality as t(e, e_o)
+               where jsonb_typeof(e) = 'object') as p
+        from public.lec_lecture l
+       where public.lec__open_s(l, k.cls, k.sch)
+         and not public.lec__ended_k(l.*, k)   -- 끝난 강의는 플레이어를 열지 않으므로 지문 줄도 안 보냄(검수 B2 L-8) · 시험 범위 강의는 끝 날까지(M2)
+         and (case when jsonb_typeof(l.runner -> 'items') = 'array'
+                   then jsonb_array_length(l.runner -> 'items') else 0 end) > 0
+    ) x;
+  return jsonb_build_object('ok', true, 'items', v_items);
+end
+$$;
+
+-- 스스로 점검(q 있음 · 없음 · 이상한 것 · 넷 · 긴 글 · 권한). 넣은 강의 · 열쇠는 끝에 되돌려 남지 않습니다
+do $$
+declare
+  r     jsonb;
+  v_p   jsonb;
+  v_id  uuid;
+  v_key text := 'selftest' || replace(gen_random_uuid()::text, '-', '');
+  v_cls text := 'c-selftest-q3' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 8);
+begin
+  begin
+    insert into public.lec_key (kh, sid, rid, pin, sname, cls)
+    values (public.lec__kh(v_key), 'selftest-q3|점검', 'selftest-q3', '1234', '점검', array[v_cls]);
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on, runner)
+    values ('selftest-q3', 'selftest000', 3000, array[v_cls], (now() at time zone 'Asia/Seoul')::date,
+            jsonb_build_object('items', jsonb_build_array(
+              '{"no":"01","at":25,"stop":625,"board":2,"wb":"01"}'::jsonb,
+              '{"no":"02","at":634,"stop":1082,"board":3,"wb":"02","q":[["evident","분명히 나타나는","포괄적인","현대의","중추적인"],["predation","포식","활용","피난처","착각"]]}'::jsonb,
+              '{"no":"03","at":1091,"stop":1703,"wb":"03","q":[["a","가","나","다"],"x",null,{"a":1},["b","가","나","다",5],["c","가","나","다","라","마"],[],["d","가","나","다","라"]]}'::jsonb,
+              '{"no":"04","at":1712,"stop":2225,"wb":"04","q":"x"}'::jsonb,
+              '{"no":"05","at":2234,"stop":2683,"wb":"05","q":[]}'::jsonb,
+              jsonb_build_object('no', '06', 'at', 2692, 'stop', 3122, 'wb', '06', 'q',
+                (select jsonb_agg(jsonb_build_array(repeat('w', 60), g::text, 'b', 'c', repeat('뜻', 60)) order by g) from generate_series(1, 4) g)))))
+    returning id into v_id;
+
+    r := public.lec_paper(v_key);
+    select x -> 'p' into v_p from jsonb_array_elements(r -> 'items') as t(x) where (x ->> 'id')::uuid = v_id;
+    if v_p is null or jsonb_array_length(v_p) <> 6 then
+      raise exception '점검 실패(지문 끝 문제 · 줄 수): %', left(r::text, 300);
+    end if;
+    if (v_p -> 0)::text is distinct from '{"at":25,"no":"01","wb":"01","stop":625}'::jsonb::text or (v_p -> 3) ? 'q' or (v_p -> 4) ? 'q' then
+      raise exception '점검 실패(지문 끝 문제 · 없는 줄은 그대로): %', left(v_p::text, 300);
+    end if;
+    if (v_p -> 1 -> 'q') is distinct from '[["evident","분명히 나타나는","포괄적인","현대의","중추적인"],["predation","포식","활용","피난처","착각"]]'::jsonb
+       or (v_p -> 2 -> 'q') is distinct from '[["d","가","나","다","라"]]'::jsonb then
+      raise exception '점검 실패(지문 끝 문제 · 낱말): %', left(v_p::text, 600);
+    end if;
+    if (v_p -> 5 -> 'q') is distinct from (select jsonb_agg(jsonb_build_array(repeat('w', 40), g::text, 'b', 'c', repeat('뜻', 40)) order by g) from generate_series(1, 3) g) then
+      raise exception '점검 실패(지문 끝 문제 · 셋까지 · 40자): %', left((v_p -> 5)::text, 600);
+    end if;
+    if r::text like '%"board"%' then raise exception '점검 실패(지문 끝 문제 · 판서 쪽이 나감)'; end if;
+    if not has_function_privilege('anon', 'public.lec_paper(text)', 'execute')
+       or not has_function_privilege('authenticated', 'public.lec_paper(text)', 'execute') then
+      raise exception '점검 실패(지문 끝 문제 · 권한)';
+    end if;
+
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 28/28 통과' as "점검",
+       '점검 30/30 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",

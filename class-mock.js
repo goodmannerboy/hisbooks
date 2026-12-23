@@ -398,10 +398,19 @@
           d.lecture[i].runner = {
             days: [dayStr(-2)], start: '22:52', items: [
               { no: 'ANALYSIS', at: 11, stop: 16, board: 1, wb: 'ANALYSIS' },
-              { no: '01', at: 25, stop: 625, board: 2, wb: '01' },
-              { no: '02', at: 634, stop: 1082, board: 3, wb: '02' },
-              { no: '03', at: 1091, stop: 1703, board: 4, wb: '03' },
-              { no: '04', at: 1712, stop: 2225, board: 5, wb: '04' },
+              { no: '01', at: 25, stop: 625, board: 2, wb: '01', q: [ 
+                ['evident', '분명히 나타나는', '포괄적인', '현대의', '중추적인'],
+                ['predation', '포식', '활용', '피난처', '착각'],
+                ['insecurity', '불안', '주인공', '소음', '결핍']] },
+              { no: '02', at: 634, stop: 1082, board: 3, wb: '02', q: [ 
+                ['glean', '얻다', '넘어서다', '유도하다', '돌리다'],
+                ['comprehensive', '포괄적인', '분명히 나타나는', '재미없는', '청각적인'],
+                ['holistic', '전체적인', '주관식의', '불리한', '근본적인']] },
+              { no: '03', at: 1091, stop: 1703, board: 4, wb: '03', q: [ 
+                ['exceed', '넘어서다', '유도하다', '울림을 주다', '배제시키다'],
+                ['utilization', '활용', '어린 동물', '안도감', '정밀 농업']] },
+              { no: '04', at: 1712, stop: 2225, board: 5, wb: '04', q: [ 
+                ['take advantage of', '이용하다', '참여하다', '설명하다', '돌아가다']] },
               { no: '05', at: 2234, stop: 2683, board: 6, wb: '05' },
               { no: '06', at: 2692, stop: 3122, board: 7, wb: '06' }
             ]
@@ -1474,6 +1483,17 @@
     return { ok: true, today: t, items: items };
   }
 
+  /* GM1(12-23) lec_paper 의 q: 낱말 셋까지 · 글자 다섯 칸짜리만 · 칸마다 40자(SQL 과 같음) */
+  function paperQ(v) {
+    var out = [], i, j, x;
+    for (i = 0; isArr(v) && i < v.length && out.length < 3; i += 1) {
+      x = v[i];
+      if (!isArr(x) || x.length !== 5) continue;
+      for (j = 0; j < 5 && typeof x[j] === 'string'; j += 1) { /* 글자만 */ }
+      if (j === 5) out.push(x.map(function (w) { return L().left(w, 40); }));
+    }
+    return out;
+  }
   /* lec_paper (C3 · C7): 열린 강의마다 실행기 묶음의 지문 줄 [{no, at, stop, wb}] · 판서 쪽은 안 보냄 · 줄 없는 강의는 뺌 */
   function lec_paper(d, a) {
     var k = findKey(d, a.p_key);
@@ -1495,6 +1515,7 @@
           stop: typeof e.stop === 'number' && isFinite(e.stop) ? e.stop : null,
           wb: L().left(e.wb == null ? '' : String(e.wb), 40)
         });
+        if (paperQ(e.q).length) p[p.length - 1].q = paperQ(e.q);   // GM1(12-23) 낱말 문제가 있는 지문만
       }
       items.push({ id: l.id, p: p });
     }
@@ -1756,6 +1777,7 @@
     if ((OLD || NOJN) && fn === 'lec_feed_me') sig = null;   /* JN1 을 아직 안 넣은 서버(아래 JN1 절 · ?nojn=1) */
     if ((OLD || NOJN || NOPV) && fn === 'lec_feed_pv') sig = null;   /* PVN 을 아직 안 넣은 서버(아래 PVN 절 · ?nopv=1) */
     if ((OLD || HKGONE) && /^lec_hk_/.test(fn)) sig = null;   /* HK1 을 아직 안 넣은 서버(아래 HK1 절 · ?nohk=1) */
+    if ((OLD || FAMGONE) && (fn === 'lec_family' || fn === 'lec_cheer_put')) sig = null;   /* GM1 을 아직 안 넣은 서버(아래 GM1 절 · ?nofam=1) */
     if (!sig) throw httpErr(404, 'PGRST202', 'Could not find the function public.' + fn);
     args = args && typeof args === 'object' && !isArr(args) ? args : {};
     for (k in args) {
@@ -2002,6 +2024,7 @@
     var s1c = !!findConsent(d, sk);
     d.consent = (d.consent || []).filter(function (x) { return x.sid !== sk; });
     if (s1c) s1Gone(d, sk);   /* 트리거 lec__set_gone(아래 S1 절) */
+    famMove(d, sk, null);   /* 트리거 lec__cheer_gone(아래 GM1 절) */
     if (cdlOn()) cdlGone(d, sk);   /* CDL: 목표 줄도 지움(동의 줄이 없어도 · '*' 줄은 그대로 · 아래 CDL 절) */
     for (i = 0; i < d.qna.length; i += 1) {
       if (d.qna[i].sid === sk) {
@@ -4859,6 +4882,8 @@
   }
   function s1After(d, oldSid, newSid, b) {
     if (!b) return;
+    if (b.key || (b.oc && !b.nc)) famMove(d, oldSid, newSid);   /* 트리거 lec__cheer_mv(아래 GM1 절) */
+    if (b.oc && b.nc) famMove(d, oldSid, null);   /* 트리거 lec__cheer_gone */
     if (b.key) s1Move(d, oldSid, newSid);
     if (b.oc) { if (b.nc) s1Gone(d, oldSid); else s1Move(d, oldSid, newSid); }
   }
@@ -7813,6 +7838,81 @@
   w.LecMock.hkRows = function () { return clone(hkArr(load())); };
   w.LecMock.hkClear = function () { var d = load(); d.hk = []; save(d); return true; };
   w.LecMock.hkSeed = function (a) { var d = load(); (a || []).forEach(function (x) { hkArr(d).push({ sid: x.sid, cls: x.cls, dk: x.dk, t: x.t, s: x.s || null, e: x.e || null }); }); save(d); return hkArr(d).length; };
+
+  /* ======================================================= GM1 보호자 한 장(12-23) 흉내 — lec_family · lec_cheer_put(class-setup.sql GM1 절과 같은 규칙 · 그 주의 셈만 정해 둔 보기 값)
+     기본 = 김하늘은 되찾은 단어 9개 · 다른 학생은 아무것도 없음(카드 없음) · ?nofam=1 / LecMock.famGone(true) = 함수 없는 서버(404)
+     손잡이: fam(이름, {kind, n, ask}|null) 그 학생의 한 주 · famFail('net'|'lose'|err|null) 한마디가 계속 실패('lose' = 저장은 되고 답만 잃음) · famMeFail(참) 읽기 실패 ·
+       famCalls(clear) · cheerRows() · cheerSeed(이름, w, 날) · 늦은 답 = window.__lecSlow = {lec_family: ms, lec_cheer_put: ms} */
+  var FAMGONE = false, FAMV = { '김하늘': { kind: 'back', n: 9, ask: [{ w: 'evident', m: '분명히 나타나는' }, { w: 'predation', m: '포식' }, { w: 'gaze', m: '응시하다' }] } },
+    FAMFAIL = '', FAMMEF = false, FAMCALLS = [];
+  try { FAMGONE = /[?&]nofam=1(&|$)/.test(w.location.search); } catch (e) { FAMGONE = false; }
+  function chArr(d) { if (!isArr(d.cheer)) d.cheer = []; return d.cheer; }
+  /* 이름 바뀜 · 합침 = 옮김(새 sid 에 같은 날이 있으면 그것을 둠) · to 가 null = 지움 */
+  function famMove(d, from, to) {
+    var a = chArr(d), i, x;
+    if (!from || from === to) return;
+    for (i = a.length - 1; i >= 0; i -= 1) {
+      x = a[i];
+      if (x.sid !== from) continue;
+      if (to && !a.some(function (y) { return y.sid === to && y.day === x.day; })) x.sid = to; else a.splice(i, 1);
+    }
+  }
+  function famStart(d, key) {
+    var k = findKey(d, key), c;
+    if (!k) return { e: { ok: false, err: 'key' } };
+    c = d.consent.filter(function (x) { return x.sid === k.sid; })[0];
+    return c && c.choice === 'agree' ? { k: k } : { e: { ok: false, err: 'consent' } };
+  }
+  function lec_family(d, a) {
+    var s, p = a.p_who === 'p', t = today(), c = null, v, wd, to;
+    FAMCALLS.push({ fn: 'me', who: a.p_who });
+    if (FAMMEF) throw httpErr(503, '', 'Service Unavailable');
+    s = famStart(d, a.p_key);
+    if (s.e) return s.e;
+    chArr(d).forEach(function (x) { if (x.sid === s.k.sid && x.w && x.day <= t && x.day > L().addDays(t, p ? -1 : -7) && (!c || x.day > c.day)) c = x; });
+    c = c ? { w: c.w, day: c.day } : null;
+    if (!p) return { ok: true, cheer: c };
+    wd = new Date(t + 'T00:00:00Z').getUTCDay() || 7;
+    to = L().addDays(t, -wd);
+    v = FAMV[s.k.sname] || { kind: '', n: 0, ask: [] };
+    return { ok: true, cheer: c, from: L().addDays(to, -6), to: to, kind: v.kind, n: v.n, ask: v.ask || [] };
+  }
+  function lec_cheer_put(d, a) {
+    var s, t = today(), r = null, v = a.p_w, rows = chArr(d);
+    FAMCALLS.push({ fn: 'put', w: v });
+    if (FAMFAIL === 'net') throw httpErr(503, '', 'Service Unavailable');
+    s = famStart(d, a.p_key);
+    if (s.e) return s.e;
+    if ([0, 1, 2, 3].indexOf(v) < 0) return { ok: false, err: 'input' };
+    if (FAMFAIL && FAMFAIL !== 'lose') return { ok: false, err: FAMFAIL };
+    d.cheer = rows = rows.filter(function (x) { return x.sid !== s.k.sid || x.day >= L().addDays(t, -60); });
+    rows.forEach(function (x) { if (x.sid === s.k.sid && x.day === t) r = x; });
+    if ((r ? r.w : 0) !== v) {
+      if (r && r.n >= 30) return { ok: false, err: 'many' };
+      if (!r) { r = { sid: s.k.sid, day: t, w: 0, n: 0 }; rows.push(r); }
+      r.w = v; r.n += 1;
+    }
+    if (FAMFAIL === 'lose') { save(d); throw httpErr(504, '', 'response lost'); }
+    return { ok: true, cheer: v ? { w: v, day: t } : null };
+  }
+  IMPL.lec_family = lec_family;
+  IMPL.lec_cheer_put = lec_cheer_put;
+  SIG.lec_family = { p_key: 'text', p_who: 'text' };
+  SIG.lec_cheer_put = { p_key: 'text', p_w: 'int' };
+  w.LecMock.famGone = function (on) { if (on !== undefined) FAMGONE = !!on; return FAMGONE; };
+  w.LecMock.fam = function (n, v) { if (v === null) delete FAMV[n]; else if (v) FAMV[n] = v; return clone(FAMV[n] || null); };
+  w.LecMock.famFail = function (e) { if (e !== undefined) FAMFAIL = e || ''; return FAMFAIL; };
+  w.LecMock.famMeFail = function (on) { if (on !== undefined) FAMMEF = !!on; return FAMMEF; };
+  w.LecMock.famCalls = function (clear) { var o = clone(FAMCALLS); if (clear) FAMCALLS = []; return o; };
+  w.LecMock.cheerRows = function () { return clone(chArr(load())); };
+  w.LecMock.cheerSeed = function (n, v, day) {
+    var d = load(), k = d.key.filter(function (x) { return x.sname === n; })[0];
+    if (!k) return false;
+    d.cheer = chArr(d).filter(function (x) { return x.sid !== k.sid || x.day !== day; });
+    if (v) d.cheer.push({ sid: k.sid, day: day, w: v, n: 1 });
+    save(d);
+    return true;
+  };
 
   /* 시험용 손잡이 */
   w.LecMock.oldSrv = function (v) { if (v !== undefined) OLDSRV = v === 2 ? 2 : (v ? 1 : 0); return OLDSRV; };
