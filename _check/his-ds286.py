@@ -82,7 +82,10 @@ def static():
     ck('새 색 0(앱에 없던 색 값)', not (col(T) - col(TB)), sorted(col(T) - col(TB)))
     ck('금지 문법(?. · ??) · 인라인 화살표 onclick 새로 0', all(len(re.findall(p, T)) <= len(re.findall(p, TB)) for p in (r'\?\.(?![0-9])', r'\?\?', r'onclick="\{\{[^}]*=>')))
     pn = lambda t: {k: t.count(k) for k in ('this.persist(', '_persistSoon(', 'localStorage.setItem(', '.rpc(', 'fetch(')}
-    ck('저장 · 서버를 부르는 자리 수 = 바탕과 같음', pn(T) == pn(TB), (pn(TB), pn(T)))
+    want = pn(TB)
+    if 'var ARC_ON = ' in T and 'var ARC_ON = ' not in TB:   # v33.431 저장 공간 첫 판(§8-287)이 관문에 더한 저장 세 자리(조각 꼴 «본 줄» · __his_mine · 대신 쓰는 rs)
+        want['localStorage.setItem('] += 3
+    ck('저장 · 서버를 부르는 자리 수 = 바탕과 같음(§8-287 이 관문에 더한 셋만 빼고)', pn(T) == want, (want, pn(T)))
     # 1
     ck('1 카드 머리 색은 변수로 · 커서가 든 카드만 딥그린', '.bulk-stu-card:focus-within{' in T and 'background:var(--bh-bg)' in T)
     ck('1 저절로 가는 초점은 «2 적립 확정»에 안 감', '_nxF(' in T and not re.search(r"_nxF\([^)]*(적립|data-hk|mlg|onAccrue)", T))

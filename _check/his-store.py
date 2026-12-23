@@ -6,7 +6,7 @@
 
 왜: 2026-12-14 원장님 PC 에서 «이 기기 저장 공간 80%» 경고. 실측 4,071K자 중 일지 임시본(hizsys_draft_<반>_<날짜>)이
 659개 947K — 열어 보기만 해도 생기고 저장한 뒤에도 다시 쓰였으며 지우는 곳이 없었다. 가득 차면 본 데이터 저장이 실패하고
-클라우드 올리기도 저장 가로채기 뒤에 있어 같이 멈췄다(죽은 __hisCloudPush). 기록: CLAUDE.md §8-278.
+클라우드 올리기도 저장 가로채기 뒤에 있어 같이 멈췄다(죽은 __hisCloudPush). 기록: CLAUDE.md §8-278 · 옛 꼴 임시본 §8-279.
 
 진짜 로그인 관문·동기화 코드를 그대로 돌리고 클라우드만 가짜(his-storm 의 로컬 서버). «가득 참»은 저장 함수 앞에
 글자 수 상한(sessionStorage '__cap') · «본 데이터만 못 씀»('__capdk')을 걸어 흉내 낸다. 실제 클라우드에는 아무것도 보내지 않는다.
@@ -14,6 +14,8 @@
 보는 것
   1 켠 뒤 한 번 정리: 14일 지난 임시본 중 «되살릴 입력 없음(저장이 다 담은 v2 · 빈 v2 · 빈 옛 꼴 · 깨진 글)»만 지움,
     넣은 값 있는 저장 안 된 것 · 한 학생만 개별 입력으로 저장된 날의 다른 학생 입력 · 옛 꼴 시험 끈 것 · 다른 반 · 14일 안은 남김
+    · 옛 꼴(_v 없음)은 저장값 · 기본값(loadDraft)과 칸마다 견줘 열 때 바뀌는 것이 없으면 지움(앞 화면에서 따라온 남의 날짜 줄은 안 봄),
+      저장값과 다른 입력 · 저장 기록 없는 학생의 입력은 남김(§8-279)
     · 정리한 뒤 70% 밑이면 이미 뜬 «N% 찼습니다» 띠를 내림
   2 열어 보기만 하면 임시본이 안 생김 · 3 고치면 생김 · 4 다른 반 갔다 오면 이어 쓰기 · 다시 열어도 이어 쓰기
   5 저장하면 사라지고 다시 안 생김
@@ -61,6 +63,12 @@ def seed(old):
                          "attendance": "출석", "homework": "완료", "editT": 1758000000000})
     d["records"].append({"id": "rOne", "classId": "C1", "studentId": "s1", "date": old["g"], "lesson": "개별 입력",
                          "attendance": "출석", "homework": "완료", "editT": 1758000000001})
+    # 옛 꼴(§8-279) 견줄 저장된 일지 — o1 · o3 · o4 는 s1 만, o2 는 s1 · s2(수업 내용 · 회차 있음), o5 는 없음
+    for i, (k, sids) in enumerate((("o1", ["s1"]), ("o2", ["s1", "s2"]), ("o3", ["s1"]), ("o4", ["s1"]))):
+        for sid in sids:
+            d["records"].append({"id": "rO%d%s" % (i, sid), "classId": "C1", "studentId": sid, "date": old[k], "lesson": "%s 수업" % k,
+                                 "nextPrep": "", "session": "7", "attendance": "출석", "homework": "완료", "comment": "%s 저장된 말" % k,
+                                 "gS": "90", "editT": 1758000000100 + i})
     return d
 
 
@@ -131,7 +139,8 @@ def boot(pg):
 
 
 def main():
-    old = {"a": ymd(30), "b": ymd(31), "c": ymd(32), "d": ymd(33), "e": ymd(34), "f": ymd(35), "g": ymd(36), "h": ymd(37), "i": ymd(38), "r": ymd(5)}
+    old = {"a": ymd(30), "b": ymd(31), "c": ymd(32), "d": ymd(33), "e": ymd(34), "f": ymd(35), "g": ymd(36), "h": ymd(37), "i": ymd(38), "r": ymd(5),
+           "o1": ymd(41), "o2": ymd(42), "o3": ymd(43), "o4": ymd(44), "o5": ymd(45)}
     today = ymd(0)
     cloud = ST.Cloud()
     data = seed(old)
@@ -173,6 +182,15 @@ def main():
             br.close()
             return 2
         # 1 켠 뒤 한 번 정리(앱은 켠 뒤 약 25초에 정리한다)
+        # 옛 꼴(_v 없음 · v33.380 이전) 임시본 — 앱의 loadDraft(저장값 · 기본값)로 만들어 켠 뒤 정리(25초) 전에 넣는다
+        a.evaluate("""(o) => { const L = window.__L, d = L.state.data; const ld = (sid, dt, x) => Object.assign({}, L.loadDraft(d, 'C1', sid, dt), x || {});
+          const put = (dt, obj) => localStorage.setItem('hizsys_draft_C1_' + dt, JSON.stringify(Object.assign({ date: dt, rows: {}, lesson: '', nextPrep: '', session: '', skip: L._bdBaseSkip(d, 'C1', dt), _t: 1760000000000 }, obj)));
+          put(o.o1, { rows: { ['s4|' + o.o2]: { attendance: '출석', comment: '앞 화면에서 따라온 줄' } }, session: String(L._sessionForDate(d, 'C1', o.o1)), skip: { g: false, st: false, r: false, h: false } });
+          put(o.o2, { rows: { ['s1|' + o.o2]: ld('s1', o.o2, { attAuto: 0, attOk: 1 }), ['s2|' + o.o2]: ld('s2', o.o2) }, lesson: 'o2 수업', session: '7' });
+          put(o.o3, { rows: { ['s1|' + o.o3]: ld('s1', o.o3, { comment: '저장 안 한 다른 말' }) } });
+          put(o.o4, { rows: { ['s2|' + o.o4]: ld('s2', o.o4, { gS: '88' }) } });
+          put(o.o5, { rows: { ['s3|' + o.o5]: ld('s3', o.o5) } });
+          return 1; }""", old)
         ban0 = ST.until(a, "() => { var b = document.getElementById('__his_store_banner'); return !!b && b.getAttribute('data-kind') === 'warn'; }", 15)
         keys = lambda: a.evaluate("() => { var o=[]; for (var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if (k.indexOf('hizsys_draft_')===0) o.push(k); } return o.sort(); }")
         ST.until(a, "() => !localStorage.getItem('hizsys_draft_C1_%s')" % old["b"], 45)
@@ -184,6 +202,10 @@ def main():
         ck("켠 뒤 정리 — 넣은 값 있는 저장 안 된 것 · 옛 꼴 입력 · 다른 반 · 14일 안은 남김", not keep, ("지워짐 %s" % keep) if keep else "")
         ck("켠 뒤 정리 — 한 학생만 개별 입력으로 저장된 날의 다른 학생 입력 · 옛 꼴 시험 끈 것은 남김",
            ("hizsys_draft_C1_" + old["g"]) in ks and ("hizsys_draft_C1_" + old["h"]) in ks)
+        og = [x for x in ("o1", "o2", "o5") if ("hizsys_draft_C1_" + old[x]) in ks]
+        ok_ = [x for x in ("o3", "o4") if ("hizsys_draft_C1_" + old[x]) not in ks]
+        ck("옛 꼴 — 열어 보기만(앞 화면에서 따라온 남의 날짜 줄) · 저장값과 같음 · 기록 없는 학생 기본값만은 지움", not og, ("남음 %s" % og) if og else "")
+        ck("옛 꼴 — 저장값과 다른 입력 · 저장 기록 없는 학생의 입력은 남김", not ok_, ("지워짐 %s" % ok_) if ok_ else "")
         ck("정리한 뒤 70% 밑이면 이미 뜬 «N% 찼습니다» 띠를 내림", ban0 and a.evaluate("() => !document.getElementById('__his_store_banner')"),
            "켤 때 띠 %s · 정리 뒤 띠 %s" % (ban0, a.evaluate("() => { var b = document.getElementById('__his_store_banner'); return b ? b.getAttribute('data-kind') : '없음'; }")))
 
@@ -345,7 +367,7 @@ def main():
     if all(res):
         print("  %d항목 전부 통과" % len(res))
         return 0
-    print("  %d항목 중 실패 %d건 — CLAUDE.md §8-278 을 보세요." % (len(res), res.count(False)))
+    print("  %d항목 중 실패 %d건 — CLAUDE.md §8-278 · §8-279 를 보세요." % (len(res), res.count(False)))
     return 1
 
 
