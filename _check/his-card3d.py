@@ -112,7 +112,7 @@ if '--base' in sys.argv:
           'noticecap': ['+⟦sc-for list="{{ nc.titleSeg }}" as="ts"⟧', '-nc.titleOut +ts.t'],                           # 제목을 한글 · 그 밖으로 나눠 굵기를 맞춤(보이는 글은 같음)
           'mileageguide-cap': ['-→']}                                                                                 # 화살표 글자 → 금화 그림   # 원장님 12-24 «히즈어학원은 없애기» · 슬로건 끝까지
     if D3:
-        OK = {}                                         # 바탕이 이미 3D 판(v33.433 부터)이면 글자는 하나도 달라지지 않아야 함
+        OK = {'welcomecap': ['-매일 +수업한 날']} if '일간 성장일지가 매일 저녁' in b else {}   # 바탕이 이미 3D 판(v33.433 부터)이면 글자는 그대로 · 첫 안내의 «매일 저녁» → «수업한 날 저녁»만 허락(원장님 12-25 · v33.435)
     for k, L in B.items():
         if k.startswith('welcomecap') and not D3:
             continue                                    # 첫 안내로 바뀐 창
