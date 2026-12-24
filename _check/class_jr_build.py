@@ -36,7 +36,8 @@ CAPS = {'hwCheckList': 20, 'hwLateList': 20, 'cells': 8, 'lessonLines': 30, 'pre
         'sessions': 31, 'bars': 8, 'trendDots': 31, 'compSeries': 6, 'examRows': 30, 'trendPts': 60, 'weakTypes': 10}
 COLOR_PROPS = ('color', 'background', 'background-color', 'border', 'border-color', 'border-right', 'border-left',
                'border-top', 'border-bottom')
-NOTES = {'font_raise': 0, 'anim_drop': 0, 'grid': 0, 'graph': 0}
+NOTES = {'font_raise': 0, 'anim_drop': 0, 'grid': 0, 'graph': 0, 'k3': 0}
+K3KEEP = ('data-k3', 'data-k3x', 'data-k3p', 'data-k3t', 'data-k3l')   # 카드 3D(§8-292) — 꾸밈 표시만 그대로 옮긴다
 
 
 def payload():
@@ -74,6 +75,23 @@ def tiers(T):
         if '"' in uri or "'" in uri or '\\' in uri or '<' in uri or '>' in uri or '\n' in uri:
             raise SystemExit('엠블럼 주소에 위험 글자: ' + nm)
     return [(nm, uri) for _, nm, uri, _c in out]
+
+
+def k3css(T):
+    """index.html 의 «카드 3D» 꾸밈을 그대로 가져와 .jr-card 안으로 좁힌다."""
+    i = T.index('*/', T.index('/* 카드 3D(')) + 2
+    j = T.index('.ta::placeholder', i)
+    out = []
+    for m in re.finditer(r'([^{}]+)\{([^{}]*)\}', T[i:j]):
+        sel = [x.strip() for x in m.group(1).split(',')]
+        if any('data-pnum' in x for x in sel):     # 보내는 그림(html2canvas) 전용
+            continue
+        if not all(re.match(r'^(\[data-k3|\.k3)', x) for x in sel):
+            raise SystemExit('카드 3D 꾸밈 자리 모름: ' + m.group(1).strip())
+        out.append(','.join('.jr-card ' + x for x in sel) + '{' + m.group(2) + '}')
+    if len(out) < 15:
+        raise SystemExit('카드 3D 꾸밈이 너무 적음: %d' % len(out))
+    return ''.join(out)
 
 
 def js(s):
@@ -248,11 +266,16 @@ class Gen(object):
             # JN4(12-08): 폰도 두 단 680 그대로(학생 앱이 폭에 맞춰 통째로 줄임) — 폰 한 단용 이름표(jr-wk · jr-wr · jr-er)는 뺌
             if nxt == 'svg':
                 cls.append('jr-gi'); pre = '<div class="jr-gx">'; post = '</div>'; NOTES['graph'] += 1
+        if re.match(r'k3', ad.get('class') or ''):
+            cls += ad['class'].split(); NOTES['k3'] += 1
         self.lit(pre)
         self.lit('<' + tag)
         if cls:
             self.lit(' class="' + ' '.join(cls) + '"')
         for k, v in A:
+            if k in K3KEEP:
+                self.lit(' %s="%s"' % (k, v)); NOTES['k3'] += 1
+                continue
             if k in ('id', 'class', 'crossorigin') or k.startswith('data-') or k.startswith('hint-'):
                 continue
             if v is None:
@@ -401,6 +424,8 @@ def build():
         '.jr-card .jr-g4{display:grid;grid-template-columns:repeat(4,1fr)}',
         '.jr-card .jr-g2,.jr-card .jr-g3{overflow-wrap:anywhere}',
         '.jr-card .jr-gx{overflow-x:auto;-webkit-overflow-scrolling:touch}',
+        '.jr-card .jr-gx{margin-left:-14px;padding-left:14px}',   # 월간 «성장 추이»의 세로축 숫자는 그래프 왼쪽 밖에 있음 → 넘침을 자르는 자리만 14px 왼쪽으로(배치는 그대로 · 안 하면 «100»의 앞이 잘림)
+        k3css(T),
     ])
     head = r"""/* JN1(12-08 · §8-JN1): 성장일지 리포트 템플릿(일간 · 월간 · 성적) — 학생 앱(class.html)이 #j 를 처음 열 때만 불러온다.
    만든 곳: _check/class_jr_build.py 가 index.html 선생님 카드 템플릿(cap- · monthcap- · counselcap)을 그대로 옮겨 씀 — 손으로 고치지 말 것.
@@ -472,7 +497,30 @@ def build():
     if (a === '결석' || a === '보강') return 'width:12px;height:12px;background:#fff;border:2px solid ' + c + ';';
     return 'width:12px;height:12px;background:' + c + ';border:2px solid ' + c + ';';
   }
-  function tierBg(nm) { return (typeof nm === 'string' && has(TIER, nm)) ? "url('" + TIER[nm] + "')" : 'none'; }
+  /* 엠블럼 = 3D 그림(assets/k3/t01~t15.webp · 선생님 카드와 같은 파일) · 못 받으면 예전 SVG 로 바꿔 넣음 */
+  var TN = __TN__, TB = {};
+  /* 3D 로고를 못 받으면 예전 로고로 */
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && t.getAttribute('data-k3l') && !t.k3f) { t.k3f = 1; t.style.cssText = 'width:89px;height:45px;flex:none'; t.src = 'assets/his-logo.png'; }
+  }, true);
+  function tierBg(nm) {
+    var i, u, im;
+    if (typeof nm !== 'string' || !has(TIER, nm)) return 'none';
+    i = TN.indexOf(nm) + 1;
+    if (!i || TB[nm] === 2) return "url('" + TIER[nm] + "')";
+    u = 'assets/k3/t' + (i < 10 ? '0' : '') + i + '.webp';
+    if (!TB[nm]) {
+      TB[nm] = 1; im = new Image();
+      im.onerror = function () {
+        var a = document.querySelectorAll('.jr-card [data-k3t]'), k;
+        TB[nm] = 2;
+        for (k = 0; k < a.length; k += 1) if (String(a[k].style.backgroundImage).indexOf(u) >= 0) a[k].style.backgroundImage = "url('" + TIER[nm] + "')";
+      };
+      im.src = u;
+    }
+    return "url('" + u + "')";
+  }
   function bcss(d) {
     var isL = g(d, 'isL') === true || String(g(d, 'r')) === '6.5';
     return isL ? 'font-size:13px;font-weight:900;border-width:2px;padding:2px 10px;' : '';
@@ -495,7 +543,10 @@ __FNS__
   w.LecJr = { html: html, css: CSS, v: 1 };
 })(window);
 """
-    out = (head.replace('__TIER__', tier_js).replace('__VC__', vc_js).replace('__SANS__', js(SANS))
+    tn = ['스프라우트', '루키', '브론즈', '실버', '골드', '플래티넘', '에메랄드', '루비', '다이아', '마스터', '챔피언', '히어로', '레전드', '임모탈', '히즈']
+    if sorted(tn) != sorted(nm for nm, _ in tr):
+        raise SystemExit('엠블럼 이름이 다름')
+    out = (head.replace('__TN__', '[' + ','.join(js(x) for x in tn) + ']').replace('__TIER__', tier_js).replace('__VC__', vc_js).replace('__SANS__', js(SANS))
            .replace('__FNS__', '\n'.join(fns)).replace('__CSS__', js(css)))
     return out, tr
 

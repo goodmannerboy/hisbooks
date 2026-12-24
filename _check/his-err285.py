@@ -83,7 +83,7 @@ def static():
        and len(re.findall(r"@font-face\s*\{[^}]*font-family:\s*'HIS Card Sans'", t)) == 2)
     caps = re.findall(r'<div id="([^"]*cap[^"]*)"([^>]*)>', t)
     miss = [i for i, a in caps if 'data-cardfont="1"' not in a]
-    ck('E4 그림으로 나가는 카드 틀 %d곳 모두 data-cardfont (새 카드도 꼭 넣을 것)' % len(caps), len(caps) >= 13 and not miss, miss)
+    ck('E4 그림으로 나가는 카드 틀 %d곳 모두 data-cardfont (새 카드도 꼭 넣을 것)' % len(caps), len(caps) >= 12 and not miss, miss)      # v33.433 환영 카드 둘 → 하나
     ck('E4 «오늘» 반 줄 메모 · 휴원 안내는 낱말 사이에서만 끊김', 'word-break:keep-all;overflow-wrap:anywhere;">{{ bf.tx }}' in t and 'word-break:keep-all;">{{ closedTodayHint }}' in t)
 
     # E5

@@ -74,11 +74,22 @@ def static():
     s = NEW.decode('utf-8')
     ck('판 번호 여섯 곳이 한 값 · 옛 번호(v33.427) 0', len(v) >= 1 and s.count(v[0]) >= 6 and s.count('v33.427') == 0, [v, s.count('v33.427')])
     a, b = cards(T), cards(TB)
+    k3 = 'data-k3p="n"' in T        # v33.433(§8-292)부터 카드 틀은 일부러 달라짐 → 글자 견줌은 his-card3d.py --base 가 맡음
     df = [k for k in b if a.get(k) != b[k]]
-    ck('그림으로 나가는 카드 틀 %d곳 = 바탕과 글자까지 같음' % sum(len(x) for x in b.values()), len(b) >= 11 and not df and set(a) == set(b), df)
+    if k3:
+        ck('그림으로 나가는 카드 틀이 빠짐없이 있음(§8-292 · 환영 카드는 하나로 합침)', set(b) - set(a) <= {'welcomecap2'}, sorted(set(b) - set(a)))
+    else:
+        ck('그림으로 나가는 카드 틀 %d곳 = 바탕과 글자까지 같음' % sum(len(x) for x in b.values()), len(b) >= 11 and not df and set(a) == set(b), df)
     fix = ['2 적립 확정', '이미지 복사', 'PNG 저장', '3 카톡 전송', '1 저장']
-    ck('단추 글 «2 적립 확정 · 이미지 복사 · PNG 저장 · 닫기» 그대로 남아 있음', all(T.count(x) >= TB.count(x) for x in fix[:3]) and T.count('>닫기</') >= TB.count('>닫기</'), {x: (TB.count(x), T.count(x)) for x in fix})
-    col = lambda t: set(x.lower() for x in re.findall(r'#[0-9a-fA-F]{6}\b', t))
+    ck('단추 글 «2 적립 확정 · 이미지 복사 · PNG 저장 · 닫기» 그대로 남아 있음', all(T.count(x) >= TB.count(x) - (2 if k3 and x == '이미지 복사' else 0) for x in fix[:3]) and T.count('>닫기</') >= TB.count('>닫기</') - (1 if k3 else 0), {x: (TB.count(x), T.count(x)) for x in fix})
+    def noc(t):                                 # 카드 3D 의 옆면 · 막대 색은 빼고 봄
+        for L in cards(t).values():
+            for h in L:
+                t = t.replace(h, '')
+        t = re.sub(r'/\* 카드 3D\(§8-292\).*?\.ta::placeholder', '', t, flags=re.S)
+        t = re.sub(r'// ── 카드 3D\(§8-292\).*?// ── 카드 3D 끝 ──', '', t, flags=re.S)
+        return re.sub(r'// ── 첫 안내 그림\(§8-292\).*?// ── 첫 안내 그림 끝 ──', '', t, flags=re.S)
+    col = lambda t: set(x.lower() for x in re.findall(r'#[0-9a-fA-F]{6}\b', noc(t) if k3 else t))
     ck('새 색 0(앱에 없던 색 값)', not (col(T) - col(TB)), sorted(col(T) - col(TB)))
     ck('금지 문법(?. · ??) · 인라인 화살표 onclick 새로 0', all(len(re.findall(p, T)) <= len(re.findall(p, TB)) for p in (r'\?\.(?![0-9])', r'\?\?', r'onclick="\{\{[^}]*=>')))
     pn = lambda t: {k: t.count(k) for k in ('this.persist(', '_persistSoon(', 'localStorage.setItem(', '.rpc(', 'fetch(')}

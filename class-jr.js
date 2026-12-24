@@ -68,22 +68,45 @@
     if (a === '결석' || a === '보강') return 'width:12px;height:12px;background:#fff;border:2px solid ' + c + ';';
     return 'width:12px;height:12px;background:' + c + ';border:2px solid ' + c + ';';
   }
-  function tierBg(nm) { return (typeof nm === 'string' && has(TIER, nm)) ? "url('" + TIER[nm] + "')" : 'none'; }
+  /* 엠블럼 = 3D 그림(assets/k3/t01~t15.webp · 선생님 카드와 같은 파일) · 못 받으면 예전 SVG 로 바꿔 넣음 */
+  var TN = ['스프라우트','루키','브론즈','실버','골드','플래티넘','에메랄드','루비','다이아','마스터','챔피언','히어로','레전드','임모탈','히즈'], TB = {};
+  /* 3D 로고를 못 받으면 예전 로고로 */
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t.tagName === 'IMG' && t.getAttribute('data-k3l') && !t.k3f) { t.k3f = 1; t.style.cssText = 'width:89px;height:45px;flex:none'; t.src = 'assets/his-logo.png'; }
+  }, true);
+  function tierBg(nm) {
+    var i, u, im;
+    if (typeof nm !== 'string' || !has(TIER, nm)) return 'none';
+    i = TN.indexOf(nm) + 1;
+    if (!i || TB[nm] === 2) return "url('" + TIER[nm] + "')";
+    u = 'assets/k3/t' + (i < 10 ? '0' : '') + i + '.webp';
+    if (!TB[nm]) {
+      TB[nm] = 1; im = new Image();
+      im.onerror = function () {
+        var a = document.querySelectorAll('.jr-card [data-k3t]'), k;
+        TB[nm] = 2;
+        for (k = 0; k < a.length; k += 1) if (String(a[k].style.backgroundImage).indexOf(u) >= 0) a[k].style.backgroundImage = "url('" + TIER[nm] + "')";
+      };
+      im.src = u;
+    }
+    return "url('" + u + "')";
+  }
   function bcss(d) {
     var isL = g(d, 'isL') === true || String(g(d, 'r')) === '6.5';
     return isL ? 'font-size:13px;font-weight:900;border-width:2px;padding:2px 10px;' : '';
   }
   function D(R){var o='';
-    o+='<div class="jr-card jr-d" style="display:flex;flex-direction:column;background:#F3ECD7;border-radius:24px;border-top:5px solid #0C4631;box-shadow:0 18px 48px rgba(0,31,21,.18);">  <div style="display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:2px solid #0C4631;margin-bottom:14px;"> <img style="height:45px;width:auto;" src="assets/his-logo.png" alt="HIS"> <div style="flex:1;"> <div style="display:inline-flex;flex-direction:column;align-items:flex-end;"> <div style="font-size:19px;font-weight:800;color:#003322;letter-spacing:-.01em;line-height:1.15;">히즈어학원 성장일지</div> <div style="font:italic 500 13px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:#73531A;margin-top:4px;letter-spacing:.04em;">HIS Growth Journal</div> </div> </div> <div style="text-align:right;"> <div style="font-family:\'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;font-style:italic;font-size:15px;font-weight:600;color:#003322;font-variant-numeric:tabular-nums;line-height:1.15;letter-spacing:.01em;">';
+    o+='<div class="jr-card jr-d" style="display:flex;flex-direction:column;background:#F3ECD7;border-radius:24px;border-top:5px solid #0C4631;box-shadow:0 18px 48px rgba(0,31,21,.18);">  <div style="display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:2px solid transparent;margin-bottom:14px;position:relative;"><i class="k3r h"></i><i class="k3rs h"></i> <img data-k3l="1" style="width:117px;height:73px;margin:-14px;flex:none;" src="assets/k3/logo.webp" alt="HIS"> <div style="flex:1;"> <div style="display:inline-flex;flex-direction:column;align-items:flex-end;"> <div data-k3="g" style="font-size:19px;font-weight:800;color:#053927;letter-spacing:-.01em;line-height:1.15;">히즈어학원 성장일지</div> <div data-k3="a" style="font:italic 500 13px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:#73531A;margin-top:4px;letter-spacing:.04em;">HIS Growth Journal</div> </div> </div> <div style="text-align:right;"> <div data-k3="g" style="font-family:\'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;font-style:italic;font-size:15px;font-weight:600;color:#053927;font-variant-numeric:tabular-nums;line-height:1.15;letter-spacing:.01em;">';
     o+=tx(g(R,'date'));
     o+='</div> ';
     if(tr(g(R,'hasSessionN'))){
-    o+='<div style="font-size:13.5px;font-weight:800;color:#003322;margin-top:4px;line-height:1;font-variant-numeric:tabular-nums;">함께한 <span style="font-family:\'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;font-style:italic;font-size:17px;font-weight:700;color:#73531A;margin:0 3.24px 0 2px;">';
+    o+='<div data-k3="g" style="font-size:13.5px;font-weight:800;color:#053927;margin-top:4px;line-height:1;font-variant-numeric:tabular-nums;">함께한 <span data-k3="a" style="font-family:\'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;font-style:italic;font-size:17px;font-weight:700;color:#73531A;margin:0 3.24px 0 2px;">';
     o+=tx(g(R,'sessionNum'));
     o+='</span>번째 수업</div>';
     }
     if(tr(g(R,'noSessionN'))){
-    o+='<div style="font-size:15px;font-weight:700;color:#003322;margin-top:3px;font-variant-numeric:tabular-nums;">';
+    o+='<div data-k3="g" style="font-size:15px;font-weight:700;color:#053927;margin-top:3px;font-variant-numeric:tabular-nums;">';
     o+=tx(g(R,'sessionLabel'));
     o+='</div>';
     }
@@ -159,9 +182,11 @@
     o+=tx(g(R,'mileageDelta'));
     o+='</span> </div> ';
     if(tr((isN(g(R,'mileagePct'))&&!!g(R,'tier')))){
-    o+=' <div style="margin-top:6px;max-width:155px;">  <div style="position:relative;height:8px;background:rgba(12,70,49,.12);border-radius:3px;overflow:hidden;border:1px solid rgba(12,70,49,.15);background-image:repeating-linear-gradient(90deg,transparent,transparent calc(10% - 1px),rgba(12,70,49,.08) calc(10% - 1px),rgba(12,70,49,.08) 10%);">  <div style="position:absolute;left:0;top:0;height:100%;width:';
+    o+=' <div style="margin-top:6px;max-width:155px;">  <div class="k3g" style="margin:-2px 0;"><div class="k3gf" style="width:calc((100% - 4px) * ';
     o+=pc(g(R,'mileagePct'));
-    o+='%;background:linear-gradient(90deg,#1A7A45 0%,#26A85F 60%,#C9A227 100%);">  <div style="position:absolute;top:0;left:0;right:0;height:3px;background:rgba(255,255,255,.25);"></div>  <div style="position:absolute;top:0;left:-60%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);"></div> </div> </div>  <div style="margin-top:2px;"> ';
+    o+=' / 100);min-width:calc(1px * min(8, ';
+    o+=pc(g(R,'mileagePct'));
+    o+=' * 8));"><div class="k3gh"></div><div style="position:absolute;top:0;left:-60%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);"></div></div></div>  <div style="margin-top:2px;"> ';
     if(tr(g(R,'hasNextMilestone'))){
     o+='<span style="font-size:12px;font-weight:700;color:#574012;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis;">';
     o+=tx(g(R,'nextMilestone'));
@@ -173,9 +198,9 @@
     o+=tx(g(R,'mileageReason'));
     o+='</span> </div>  ';
     if(tr(g(R,'tier'))){
-    o+=' <div style="display:flex;flex-direction:column;align-items:center;gap:1px;flex:none;"> <div style="width:45px;height:53px;background-size:contain;background-repeat:no-repeat;background-position:center;background-image:';
+    o+=' <div style="display:flex;flex-direction:column;align-items:center;gap:1px;flex:none;"> <div data-k3t="1" style="width:54px;height:67px;margin:-18.5px -4.5px 4.5px;background-size:contain;background-repeat:no-repeat;background-position:center bottom;background-image:';
     o+=tierBg(g(R,'tier.name'));
-    o+=';"></div> <span style="font-size:12px;font-weight:800;color:';
+    o+=';filter:drop-shadow(0 .75px 1px rgba(40,34,20,.42)) drop-shadow(1px 3.5px 3.5px rgba(40,34,20,.28));"></div> <span style="font-size:12px;font-weight:800;color:';
     o+=co(g(R,'tier.labelColor'),'inherit');
     o+=';white-space:nowrap;text-align:center;display:block;">';
     o+=tx(g(R,'tier.label'));
@@ -296,21 +321,21 @@
     }
     o+='</div>';
     }
-    o+='  <div class="jr-g2" style="display:grid;gap:10px;align-items:stretch;margin-bottom:10px;"> <div style="background:rgba(31,138,91,.07);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;"> <div style="font-size:16px;font-weight:800;color:#0C4631;padding-bottom:9px;border-bottom:2px solid #1F7A4D;margin-bottom:10px;">✔ 오늘 수업 내용 <span style="font-size:12px;font-weight:700;color:#1F7A4D;">복습하기</span></div> <div>';
+    o+='  <div class="jr-g2" style="display:grid;gap:10px;align-items:stretch;margin-bottom:10px;"> <div style="background:rgba(31,138,91,.07);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;"> <div data-k3="t" style="font-size:16px;font-weight:800;color:#053927;padding-bottom:9px;border-bottom:2px solid transparent;margin-bottom:10px;position:relative;"><i class="k3r t"></i><i class="k3rs t"></i>✔ 오늘 수업 내용 <span data-k3x="1" style="font-size:12px;font-weight:700;color:#1F7A4D;">복습하기</span></div> <div>';
     var A5=ar(g(R,'lessonLines'),30);for(var i5=0;i5<A5.length;i5++){var L_ln5=A5[i5];
     o+='<div style="font-size:16px;line-height:1.62;color:#0C4631;font-weight:500;padding-left:24px;text-indent:-24px;margin-bottom:6px;word-break:keep-all;">';
     o+=tx(g(L_ln5,'t'));
     o+='</div>';
     }
-    o+='</div> <div style="flex:1;"></div> <div style="font-size:13px;font-weight:600;color:#4E6B54;border-top:1px solid rgba(31,138,91,.14);padding-top:9px;margin-top:12px;line-height:1.55;">오늘 배운 것은 오늘 복습할 때 남습니다.</div> </div> <div style="background:rgba(184,140,50,.08);border-radius:14px;padding:16px 18px;"> <div style="font-size:16px;font-weight:800;color:#6B4F14;padding-bottom:9px;border-bottom:2px solid #C9A227;margin-bottom:10px;"><span style="color:#8A6520;">✎</span> 다음 수업 과제 <span style="font-size:12px;font-weight:700;color:#8A6520;">예습하기</span></div> <div>';
+    o+='</div> <div style="flex:1;"></div> <div style="font-size:13px;font-weight:600;color:#4E6B54;border-top:1px solid rgba(31,138,91,.14);padding-top:9px;margin-top:12px;line-height:1.55;">오늘 배운 것은 오늘 복습할 때 남습니다.</div> </div> <div style="background:rgba(184,140,50,.08);border-radius:14px;padding:16px 18px;"> <div data-k3="u" style="font-size:16px;font-weight:800;color:#6A4E15;padding-bottom:9px;border-bottom:2px solid transparent;margin-bottom:10px;position:relative;"><i class="k3r u"></i><i class="k3rs t"></i><span data-k3x="1" style="color:#8A6520;">✎</span> 다음 수업 과제 <span data-k3x="1" style="font-size:12px;font-weight:700;color:#8A6520;">예습하기</span></div> <div>';
     var A6=ar(g(R,'prepLines'),30);for(var i6=0;i6<A6.length;i6++){var L_ln6=A6[i6];
     o+='<div style="font-size:16px;line-height:1.62;color:#001F15;font-weight:500;padding-left:24px;text-indent:-24px;margin-bottom:6px;word-break:keep-all;">';
     o+=tx(g(L_ln6,'t'));
     o+='</div>';
     }
-    o+='</div> </div> </div>  <div style="background:#0C4631;border-radius:14px;padding:10px 20px;margin-bottom:14px;position:relative;"> <div style="font-family:\'Architects Daughter\', \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;font-style:italic;font-size:12px;line-height:1.5;color:rgba(244,237,218,.55);text-align:center;margin:0 0 15px;letter-spacing:.02em;">성실함은 기록되고, 기록은 성장으로 이어집니다.</div> <div style="font-family:\'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;font-style:italic;font-size:22px;font-weight:500;letter-spacing:.015em;color:#C9A64E;margin:-8px 0 9px;">';
+    o+='</div> </div> </div>  <div data-k3p="n" style="background:#0C4631 linear-gradient(180deg,#428265 .25px,#317355 .75px,#206346 1.25px,#175B3E 1.75px,#0A3F2B 100%);border-radius:14px;padding:10px 20px;margin-bottom:14px;position:relative;"> <div style="font-family:Pretendard,\'Noto Sans KR\',sans-serif;font-weight:500;font-size:12px;line-height:18px;color:rgba(247,239,216,.86);text-align:center;margin:0 0 15px;letter-spacing:-.01em;">성실함은 기록되고, 기록은 성장으로 이어집니다.</div> <div data-k3="n" style="font-family:\'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;font-style:italic;font-size:22px;font-weight:500;letter-spacing:.015em;color:#F6E6BC;margin:-8px 0 9px;">';
     o+=tx(g(R,'teacherCommentLabel'));
-    o+='</div> <div style="font:italic 400 24px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:rgba(244,237,218,.35);position:absolute;top:12px;left:16px;">"</div> <div style="font:italic 400 24px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:rgba(244,237,218,.35);position:absolute;bottom:16px;right:18px;">"</div> <div style="font-size:18px;font-weight:500;line-height:1.74;letter-spacing:.006em;color:#F7EFD8;white-space:pre-wrap;text-wrap:pretty;padding:0 10px;font-family:\'BlinkMacSystemFont\',\'Pretendard Variable\', Pretendard, -apple-system, BlinkMacSystemFont, \'Apple SD Gothic Neo\', \'Noto Sans KR\', \'Malgun Gothic\', system-ui, sans-serif;">';
+    o+='</div> <div data-k3="n" style="font:italic 400 24px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:#FAEEC9;position:absolute;top:12px;left:16px;">"</div> <div data-k3="o" style="font:italic 400 24px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:#E4C888;position:absolute;bottom:16px;right:18px;">"</div> <div style="font-size:18px;font-weight:500;line-height:1.74;letter-spacing:.006em;color:#F7EFD8;white-space:pre-wrap;text-wrap:pretty;padding:0 10px;font-family:\'BlinkMacSystemFont\',\'Pretendard Variable\', Pretendard, -apple-system, BlinkMacSystemFont, \'Apple SD Gothic Neo\', \'Noto Sans KR\', \'Malgun Gothic\', system-ui, sans-serif;">';
     o+=tx(g(R,'comment'));
     o+='</div>';
     if(tr(g(R,'hasCmtQuote'))){
@@ -319,16 +344,16 @@
     o+='</div>';
     }
     if(tr(g(R,'teacherSign'))){
-    o+='<div style="font:italic 500 16px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;letter-spacing:.01em;color:rgba(201,166,78,.78);text-align:right;margin-top:11px;padding:0 10px;">';
+    o+='<div data-k3="o" style="font:italic 500 16px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;letter-spacing:.01em;color:#E8CD91;text-align:right;margin-top:11px;padding:0 10px;">';
     o+=tx(g(R,'teacherSign'));
     o+='</div>';
     }
-    o+=' </div>  <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #E7E0CC;padding-top:11px;"> <div style="font:italic 500 13px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:#73531A;">Excellence in English, HIS</div> <div style="font-size:13px;font-weight:700;color:#003322;">히즈어학원</div> </div> </div>';
+    o+=' </div>  <div style="margin-top:auto;display:flex;justify-content:flex-end;align-items:center;border-top:1px solid #E7E0CC;padding-top:11px;"> <div data-k3="f" style="font:italic 500 17px/17px \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:#745317;letter-spacing:.01em;white-space:nowrap;">Excellence in English, HIS<span style="font-style:normal;margin:0 9px;font-weight:400;">|</span>SINCE 2014</div> </div> </div>';
     return o;}
   function M(R){var o='';
-    o+='<div class="jr-card jr-m" style="background:#F3ECD7;border-radius:24px;border-top:5px solid #0C4631;box-shadow:0 18px 48px rgba(0,31,21,.18);"> <div style="display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:2px solid #0C4631;margin-bottom:14px;"> <img style="height:45px;width:auto;" src="assets/his-logo.png" alt="HIS"> <div style="flex:1;"> <div style="display:inline-flex;flex-direction:column;align-items:flex-end;"> <div style="font-size:19px;font-weight:800;color:#003322;letter-spacing:-.01em;line-height:1.15;">히즈어학원 성장일지</div> <div style="font:italic 500 13px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:#73531A;margin-top:4px;letter-spacing:.04em;">HIS Growth Journal</div> </div> </div> <div style="text-align:right;"> <div style="display:inline-block;font-size:14px;font-weight:700;letter-spacing:.06em;color:#73531A;border:1.5px solid #C9A64E;border-radius:4px;padding:2px 7px;white-space:nowrap;">월간 성장일지</div> <div style="font-size:14px;color:#545951;margin-top:3px;font-variant-numeric:tabular-nums;">';
+    o+='<div class="jr-card jr-m" style="background:#F3ECD7;border-radius:24px;border-top:5px solid #0C4631;box-shadow:0 18px 48px rgba(0,31,21,.18);"> <div style="display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:2px solid transparent;margin-bottom:14px;position:relative;"><i class="k3r h"></i><i class="k3rs h"></i> <img data-k3l="1" style="width:117px;height:73px;margin:-14px;flex:none;" src="assets/k3/logo.webp" alt="HIS"> <div style="flex:1;"> <div style="display:inline-flex;flex-direction:column;align-items:flex-end;"> <div data-k3="g" style="font-size:19px;font-weight:800;color:#053927;letter-spacing:-.01em;line-height:1.15;">히즈어학원 성장일지</div> <div data-k3="a" style="font:italic 500 13px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:#73531A;margin-top:4px;letter-spacing:.04em;">HIS Growth Journal</div> </div> </div> <div style="text-align:right;"> <div style="display:inline-block;font-size:14px;font-weight:700;letter-spacing:.06em;color:#73531A;border:1.5px solid #C9A64E;border-radius:4px;padding:2px 7px;white-space:nowrap;">월간 성장일지</div> <div data-k3="g" style="font-size:14px;color:#053927;margin-top:3px;font-variant-numeric:tabular-nums;">';
     o+=tx(g(R,'monthLabel'));
-    o+='</div> <div style="font-size:15px;font-weight:700;color:#003322;margin-top:3px;font-variant-numeric:tabular-nums;">수업 총 ';
+    o+='</div> <div data-k3="g" style="font-size:15px;font-weight:700;color:#053927;margin-top:3px;font-variant-numeric:tabular-nums;">수업 총 ';
     o+=tx(g(R,'totalSessions'));
     o+='회차</div> </div> </div> <div style="margin-bottom:22px;"> <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:5px;"> <div style="font-size:13px;color:#545951;">';
     o+=tx(g(R,'className'));
@@ -405,15 +430,17 @@
     o+=tx(g(R,'nextMilestone'));
     o+='</span> ';
     }
-    o+=' <div style="position:relative;height:10px;background:rgba(12,70,49,.12);border-radius:4px;overflow:hidden;border:1px solid rgba(12,70,49,.15);background-image:repeating-linear-gradient(90deg,transparent,transparent calc(10% - 1px),rgba(12,70,49,.08) calc(10% - 1px),rgba(12,70,49,.08) 10%);"> <div style="position:absolute;left:0;top:0;height:100%;width:';
+    o+=' <div class="k3g" style="margin:-1px 0;"><div class="k3gf" style="width:calc((100% - 4px) * ';
     o+=pc(g(R,'mileagePct'));
-    o+='%;background:linear-gradient(90deg,#1A7A45 0%,#26A85F 60%,#C9A227 100%);"> <div style="position:absolute;top:0;left:0;right:0;height:4px;background:rgba(255,255,255,.25);"></div> <div style="position:absolute;top:0;left:-60%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);"></div> </div> </div> </div> ';
+    o+=' / 100);min-width:calc(1px * min(8, ';
+    o+=pc(g(R,'mileagePct'));
+    o+=' * 8));"><div class="k3gh"></div><div style="position:absolute;top:0;left:-60%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);"></div></div></div> </div> ';
     }
     o+=' </div>  ';
     if(tr(g(R,'tier'))){
-    o+=' <div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;"> <div style="width:54px;height:64px;background-size:contain;background-repeat:no-repeat;background-position:center;background-image:';
+    o+=' <div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;"> <div data-k3t="1" style="width:60px;height:60px;margin:.5px -3px 3.5px;background-size:contain;background-repeat:no-repeat;background-position:center bottom;background-image:';
     o+=tierBg(g(R,'tier.name'));
-    o+=';"></div> <span style="font-size:12px;font-weight:800;color:';
+    o+=';filter:drop-shadow(0 .75px 1px rgba(40,34,20,.42)) drop-shadow(1px 3.5px 3.5px rgba(40,34,20,.28));"></div> <span style="font-size:12px;font-weight:800;color:';
     o+=co(g(R,'tier.labelColor'),'inherit');
     o+=';white-space:nowrap;text-align:center;">';
     o+=tx(g(R,'tier.label'));
@@ -461,7 +488,7 @@
     }
     o+=' </div> </div>  ';
     if(tr(g(R,'hasTrend'))){
-    o+=' <div style="background:#FAFAF5;border:1.5px solid #DCBF73;border-radius:16px;padding:18px 20px 12px;margin-bottom:14px;"> <div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#967024;margin-bottom:6px;">성장 추이 <span style="font-weight:400;letter-spacing:0;text-transform:none;color:#797B72;">(회차별 종합 % · 결석 회차 제외)</span></div> <div class="jr-gx"><div class="jr-gi" style="position:relative;"><svg viewBox="0 0 600 185" style="width:100%;height:auto;display:block;">';
+    o+=' <div style="background:#FAFAF5;border:1.5px solid #DCBF73;border-radius:16px;padding:18px 20px 12px;margin-bottom:14px;"> <div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#967024;margin-bottom:6px;">성장 추이 <span style="font-weight:400;letter-spacing:0;text-transform:none;color:#797B72;">(회차별 종합 % · 결석 회차 제외)</span></div> <div class="jr-gx"><div class="jr-gi" style="position:relative;margin-left:10px;"><svg viewBox="0 0 600 185" style="width:100%;height:auto;display:block;">';
     var A4=ar(g(R,'gridY'),20);for(var i4=0;i4<A4.length;i4++){var L_g4=A4[i4];
     o+='<line x1="34" y1="';
     o+=nu(g(L_g4,'y'));
@@ -483,9 +510,9 @@
     }
     o+='</svg>';
     var A6=ar(g(R,'gridY'),20);for(var i6=0;i6<A6.length;i6++){var L_g6=A6[i6];
-    o+='<div style="position:absolute;left:0;top:';
+    o+='<div style="position:absolute;left:-44px;top:';
     o+=nu(g(L_g6,'gy'));
-    o+='%;transform:translateY(-50%);font-size:12px;color:#989789;width:30px;text-align:right;pointer-events:none;">';
+    o+='%;transform:translateY(-50%);font-size:12px;color:#989789;width:calc(5% + 24px);text-align:right;pointer-events:none;">';
     o+=tx(g(L_g6,'label'));
     o+='</div>';
     }
@@ -617,22 +644,22 @@
     }
     o+='</div>';
     }
-    o+='</div><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:12px;color:#8a8578;"><span>칸 하나 = 수업 하루 · 숫자 = 그날 시험 종합(%) · – = 시험 없는 날</span><span style="margin-left:auto;display:inline-flex;gap:9px;"><span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#EEF6F1;border:1px solid #CFE5D8;"></i>출석</span><span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#FBF0C9;border:1px solid #E9D28A;"></i>지각</span><span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#FBE9E3;border:1px solid #E9A192;"></i>결석</span><span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#E6EFF9;border:1px solid #B9D0EA;"></i>보강</span></span></div> </div>  <div style="background:#0C4631;border-radius:14px;padding:10px 20px;margin-bottom:14px;position:relative;"> <div style="font-family:\'Architects Daughter\',\'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;font-style:italic;font-size:12px;line-height:1.5;color:rgba(244,237,218,.55);text-align:center;margin:0 0 15px;letter-spacing:.02em;">성실함은 기록되고, 기록은 성장으로 이어집니다.</div> <div style="font-family:\'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;font-style:italic;font-size:22px;font-weight:500;letter-spacing:.015em;color:#C9A64E;margin:-8px 0 9px;">';
+    o+='</div><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:12px;color:#8a8578;"><span>칸 하나 = 수업 하루 · 숫자 = 그날 시험 종합(%) · – = 시험 없는 날</span><span style="margin-left:auto;display:inline-flex;gap:9px;"><span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#EEF6F1;border:1px solid #CFE5D8;"></i>출석</span><span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#FBF0C9;border:1px solid #E9D28A;"></i>지각</span><span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#FBE9E3;border:1px solid #E9A192;"></i>결석</span><span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#E6EFF9;border:1px solid #B9D0EA;"></i>보강</span></span></div> </div>  <div data-k3p="n" style="background:#0C4631 linear-gradient(180deg,#428265 .25px,#317355 .75px,#206346 1.25px,#175B3E 1.75px,#0A3F2B 100%);border-radius:14px;padding:10px 20px;margin-bottom:14px;position:relative;"> <div style="font-family:Pretendard,\'Noto Sans KR\',sans-serif;font-weight:500;font-size:12px;line-height:18px;color:rgba(247,239,216,.86);text-align:center;margin:0 0 15px;letter-spacing:-.01em;">성실함은 기록되고, 기록은 성장으로 이어집니다.</div> <div data-k3="n" style="font-family:\'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;font-style:italic;font-size:22px;font-weight:500;letter-spacing:.015em;color:#F6E6BC;margin:-8px 0 9px;">';
     o+=tx(g(R,'teacherCommentLabel'));
-    o+='</div> <div style="font:italic 400 24px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:rgba(244,237,218,.35);position:absolute;top:12px;left:16px;">"</div> <div style="font:italic 400 24px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:rgba(244,237,218,.35);position:absolute;bottom:16px;right:18px;">"</div> <div style="font-size:18px;font-weight:500;line-height:1.74;letter-spacing:.006em;color:#F7EFD8;white-space:pre-wrap;text-wrap:pretty;padding:0 10px;font-family:\'BlinkMacSystemFont\',\'Pretendard Variable\', Pretendard, -apple-system, BlinkMacSystemFont, \'Apple SD Gothic Neo\', \'Noto Sans KR\', \'Malgun Gothic\', system-ui, sans-serif;">';
+    o+='</div> <div data-k3="n" style="font:italic 400 24px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:#FAEEC9;position:absolute;top:12px;left:16px;">"</div> <div data-k3="o" style="font:italic 400 24px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:#E4C888;position:absolute;bottom:16px;right:18px;">"</div> <div style="font-size:18px;font-weight:500;line-height:1.74;letter-spacing:.006em;color:#F7EFD8;white-space:pre-wrap;text-wrap:pretty;padding:0 10px;font-family:\'BlinkMacSystemFont\',\'Pretendard Variable\', Pretendard, -apple-system, BlinkMacSystemFont, \'Apple SD Gothic Neo\', \'Noto Sans KR\', \'Malgun Gothic\', system-ui, sans-serif;">';
     o+=tx(g(R,'comment'));
     o+='</div>';
     if(tr(g(R,'teacherSign'))){
-    o+='<div style="font:italic 500 16px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;letter-spacing:.01em;color:rgba(201,166,78,.78);text-align:right;margin-top:11px;padding:0 10px;">';
+    o+='<div data-k3="o" style="font:italic 500 16px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;letter-spacing:.01em;color:#E8CD91;text-align:right;margin-top:11px;padding:0 10px;">';
     o+=tx(g(R,'teacherSign'));
     o+='</div>';
     }
-    o+=' </div> <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #E7E0CC;padding-top:11px;"> <div style="font:italic 500 13px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:#73531A;">Excellence in English, HIS</div> <div style="font-size:13px;font-weight:700;color:#003322;">히즈어학원</div> </div> </div>';
+    o+=' </div> <div style="margin-top:auto;display:flex;justify-content:flex-end;align-items:center;border-top:1px solid #E7E0CC;padding-top:11px;"> <div data-k3="f" style="font:italic 500 17px/17px \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:#745317;letter-spacing:.01em;white-space:nowrap;">Excellence in English, HIS<span style="font-style:normal;margin:0 9px;font-weight:400;">|</span>SINCE 2014</div> </div> </div>';
     return o;}
   function X(R){var o='';
-    o+='<div class="jr-card jr-x" style="background:#F3ECD7;border-radius:24px;border-top:5px solid #0C4631;box-shadow:0 18px 48px rgba(0,31,21,.18);"> <div style="display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:2px solid #0C4631;margin-bottom:14px;"> <img style="height:45px;width:auto;" src="assets/his-logo.png" alt="HIS"> <div style="flex:1;"> <div style="display:inline-flex;flex-direction:column;align-items:flex-end;"> <div style="font-size:19px;font-weight:800;color:#003322;letter-spacing:-.01em;line-height:1.15;">히즈어학원 성장일지</div> <div style="font:italic 500 13px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:#73531A;margin-top:4px;letter-spacing:.04em;">HIS Growth Journal</div> </div> </div> <div style="text-align:right;line-height:1.3;"> <div style="font-size:13px;font-weight:700;color:#545951;">';
+    o+='<div class="jr-card jr-x" style="background:#F3ECD7;border-radius:24px;border-top:5px solid #0C4631;box-shadow:0 18px 48px rgba(0,31,21,.18);"> <div style="display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:2px solid transparent;margin-bottom:14px;position:relative;"><i class="k3r h"></i><i class="k3rs h"></i> <img data-k3l="1" style="width:117px;height:73px;margin:-14px;flex:none;" src="assets/k3/logo.webp" alt="HIS"> <div style="flex:1;"> <div style="display:inline-flex;flex-direction:column;align-items:flex-end;"> <div data-k3="g" style="font-size:19px;font-weight:800;color:#053927;letter-spacing:-.01em;line-height:1.15;">히즈어학원 성장일지</div> <div data-k3="a" style="font:italic 500 13px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:#73531A;margin-top:4px;letter-spacing:.04em;">HIS Growth Journal</div> </div> </div> <div style="text-align:right;line-height:1.3;"> <div data-k3="g" style="font-size:13px;font-weight:700;color:#053927;">';
     o+=tx(g(R,'latestDate'));
-    o+='</div> <div style="font-size:13px;color:#545951;margin-top:3px;">누적 ';
+    o+='</div> <div data-k3="g" style="font-size:13px;color:#053927;margin-top:3px;">누적 ';
     o+=tx(g(R,'examCount'));
     o+='회 시험</div> </div> </div> <div style="margin-bottom:20px;"> <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px;"> <div style="font-size:13px;color:#545951;">';
     o+=tx(g(R,'className'));
@@ -820,19 +847,19 @@
     }
     o+=' </div> ';
     if(tr(g(R,'exNote.show'))){
-    o+='<div style="background:#0C4631;border-radius:14px;padding:16px 20px;margin-top:16px;position:relative;"><div style="font-family:\'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;font-style:italic;font-size:22px;font-weight:500;letter-spacing:.015em;color:#C9A64E;margin:0 0 9px;">A Note for You</div><div style="font:italic 400 28px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:rgba(244,237,218,.3);position:absolute;top:12px;left:16px;">"</div><div style="font:italic 400 28px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:rgba(244,237,218,.3);position:absolute;bottom:14px;right:18px;">"</div><div style="color:#F7EFD8;font-size:18px;font-weight:500;line-height:1.74;letter-spacing:.006em;white-space:pre-wrap;text-wrap:pretty;padding:0 10px;">';
+    o+='<div data-k3p="n" style="background:#0C4631 linear-gradient(180deg,#428265 .25px,#317355 .75px,#206346 1.25px,#175B3E 1.75px,#0A3F2B 100%);border-radius:14px;padding:16px 20px;margin-top:16px;position:relative;"><div data-k3="n" style="font-family:\'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;font-style:italic;font-size:22px;font-weight:500;letter-spacing:.015em;color:#F6E6BC;margin:0 0 9px;padding-left:15px;">A Note for You</div><div data-k3="n" style="font:italic 400 28px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:#FAEEC9;position:absolute;top:12px;left:16px;">"</div><div data-k3="o" style="font:italic 400 28px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:#E4C888;position:absolute;bottom:14px;right:18px;">"</div><div style="color:#F7EFD8;font-size:18px;font-weight:500;line-height:1.74;letter-spacing:.006em;white-space:pre-wrap;text-wrap:pretty;padding:0 10px;">';
     o+=tx(g(R,'exNote.cardText'));
     o+='</div>';
     if(tr(g(R,'exNote.hasSign'))){
-    o+='<div style="font:italic 500 16px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;letter-spacing:.01em;color:rgba(201,166,78,.78);text-align:right;margin-top:11px;padding:0 10px;">';
+    o+='<div data-k3="o" style="font:italic 500 16px/1 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;letter-spacing:.01em;color:#E8CD91;text-align:right;margin-top:11px;padding:0 10px;">';
     o+=tx(g(R,'exNote.sign'));
     o+='</div>';
     }
     o+='</div>';
     }
-    o+='<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #E7E0CC;padding-top:16px;margin-top:18px;"> <span style="font:italic 500 16px/1.3 \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:#003322;">Excellence in English, HIS</span> <span style="font-size:12px;color:#545951;">히즈어학원</span> </div> </div>';
+    o+='<div style="display:flex;justify-content:flex-end;align-items:center;border-top:1px solid #E7E0CC;padding-top:16px;margin-top:18px;"> <div data-k3="f" style="font:italic 500 17px/20.8px \'EB Garamond\', \'Apple Garamond\', \'Times New Roman\', Georgia, serif;color:#745317;letter-spacing:.01em;white-space:nowrap;">Excellence in English, HIS<span style="font-style:normal;margin:0 9px;font-weight:400;">|</span>SINCE 2014</div> </div> </div>';
     return o;}
-  var CSS = '.jr-card{box-sizing:border-box;width:680px;margin:0 auto;padding:22px 16px 28px;font-family:\'Pretendard Variable\', Pretendard, -apple-system, BlinkMacSystemFont, \'Apple SD Gothic Neo\', \'Noto Sans KR\', \'Malgun Gothic\', system-ui, sans-serif;color:#2C342E;text-align:left;line-height:normal;-webkit-text-size-adjust:100%;text-size-adjust:100%}.jr-card.jr-d{padding:26px 28px 36px}.jr-card.jr-m,.jr-card.jr-x{padding:38px 40px 30px}.jr-card .jr-g2{display:grid;grid-template-columns:1fr 1fr}.jr-card .jr-g3{display:grid;grid-template-columns:repeat(3,1fr)}.jr-card .jr-g4{display:grid;grid-template-columns:repeat(4,1fr)}.jr-card .jr-g2,.jr-card .jr-g3{overflow-wrap:anywhere}.jr-card .jr-gx{overflow-x:auto;-webkit-overflow-scrolling:touch}';
+  var CSS = '.jr-card{box-sizing:border-box;width:680px;margin:0 auto;padding:22px 16px 28px;font-family:\'Pretendard Variable\', Pretendard, -apple-system, BlinkMacSystemFont, \'Apple SD Gothic Neo\', \'Noto Sans KR\', \'Malgun Gothic\', system-ui, sans-serif;color:#2C342E;text-align:left;line-height:normal;-webkit-text-size-adjust:100%;text-size-adjust:100%}.jr-card.jr-d{padding:26px 28px 36px}.jr-card.jr-m,.jr-card.jr-x{padding:38px 40px 30px}.jr-card .jr-g2{display:grid;grid-template-columns:1fr 1fr}.jr-card .jr-g3{display:grid;grid-template-columns:repeat(3,1fr)}.jr-card .jr-g4{display:grid;grid-template-columns:repeat(4,1fr)}.jr-card .jr-g2,.jr-card .jr-g3{overflow-wrap:anywhere}.jr-card .jr-gx{overflow-x:auto;-webkit-overflow-scrolling:touch}.jr-card .jr-gx{margin-left:-14px;padding-left:14px}.jr-card [data-k3]{text-shadow:0 .35px 0 #02180F;}.jr-card [data-k3=a]{text-shadow:0 .35px 0 #48330C;}.jr-card [data-k3=u]{text-shadow:0 .35px 0 #3A2805;}.jr-card [data-k3=f]{text-shadow:0 .45px 0 #CDAB5D;}.jr-card [data-k3=n],.jr-card [data-k3=o]{text-shadow:0 .6px 0 #8A6A27,.4px 1.3px 1px rgba(2,17,10,.5);}.jr-card [data-k3x]{text-shadow:none;}.jr-card [data-k3p=n]{box-shadow:0 1.7px 0 #A9853A,.5px 3.2px 2px rgba(60,44,14,.24),1.4px 7.5px 9px rgba(60,44,14,.2);}.jr-card [data-k3p=p]{box-shadow:0 .6px 0 #052A1C,.5px 1.8px 2px rgba(60,44,14,.28);}.jr-card .k3r,.jr-card .k3rs{position:absolute;display:block;pointer-events:none;}.jr-card .k3r{left:0;right:0;border-radius:2px;}.jr-card .k3rs{--e:1px;left:-4px;right:-4px;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,0) calc(var(--e)*0.25),rgba(0,0,0,.07) calc(var(--e)*1.25),rgba(0,0,0,.19) calc(var(--e)*2.25),rgba(0,0,0,.4) calc(var(--e)*3.25),rgba(0,0,0,.71) calc(var(--e)*4.25),rgba(0,0,0,.92) calc(var(--e)*5.25),rgba(0,0,0,1) calc(var(--e)*6.25),rgba(0,0,0,1) calc(100% - var(--e)*6.25),rgba(0,0,0,.92) calc(100% - var(--e)*5.25),rgba(0,0,0,.71) calc(100% - var(--e)*4.25),rgba(0,0,0,.4) calc(100% - var(--e)*3.25),rgba(0,0,0,.19) calc(100% - var(--e)*2.25),rgba(0,0,0,.07) calc(100% - var(--e)*1.25),rgba(0,0,0,0) calc(100% - var(--e)*0.25));}.jr-card .k3r.h{bottom:-3.5px;height:4px;background:linear-gradient(180deg,#32684D 0.25px,#548169 0.75px,#3E6E54 1.25px,#1C4D34 1.75px,#233A2E 2.25px,#04190D 2.75px,#020904 3.25px,#3A392F 3.75px);}.jr-card .k3rs.h{bottom:-9px;height:5.5px;background:linear-gradient(180deg,rgba(60,44,14,0.355) 0.25px,rgba(60,44,14,0.29) 0.75px,rgba(60,44,14,0.213) 1.25px,rgba(60,44,14,0.153) 1.75px,rgba(60,44,14,0.098) 2.25px,rgba(60,44,14,0.071) 2.75px,rgba(60,44,14,0.049) 3.25px,rgba(60,44,14,0.033) 3.75px,rgba(60,44,14,0.022) 4.25px,rgba(60,44,14,0.011) 4.75px,rgba(60,44,14,0) 5.25px);}.jr-card .k3r.t,.jr-card .k3r.u{bottom:-3.5px;height:3.5px;}.jr-card .k3r.t{background:linear-gradient(180deg,#57AC81 0.25px,#2C8C5C 0.75px,#238052 1.25px,#1E774A 1.75px,#196D42 2.25px,#0A4226 2.75px,#829177 3.25px);}.jr-card .k3r.u{background:linear-gradient(180deg,#E8CC71 0.25px,#D6B143 0.75px,#CCA635 1.25px,#C49C2B 1.75px,#BC9221 2.25px,#7E5E0F 2.75px,#AA996E 3.25px);}.jr-card .k3rs.t{--e:.5px;left:-2px;right:-2px;bottom:-6.5px;height:3px;background:linear-gradient(180deg,rgba(60,44,14,0.18) 0.25px,rgba(60,44,14,0.125) 0.75px,rgba(60,44,14,0.066) 1.25px,rgba(60,44,14,0.026) 1.75px,rgba(60,44,14,0.012) 2.25px,rgba(60,44,14,0) 2.75px);}.jr-card .k3g{position:relative;height:12px;box-sizing:border-box;border-radius:6px;overflow:hidden;background:linear-gradient(180deg,#D8DED7 0.25px,#C8D5CC 0.75px,#9AA69D 1.25px,#849087 1.75px,#929F95 2.25px,#9EACA1 2.75px,#AAB8AD 3.25px,#B5C2B8 3.75px,#BDC9C0 4.25px,#C5CFC7 4.75px,#CCD6CE 5.25px,#D1DBD3 5.75px,#D7E0D8 6.25px,#DDE4DE 6.75px,#E1E8E2 7.25px,#E4EAE4 7.75px,#E7EDE8 8.25px,#E9EEE9 8.75px,#EAF0EA 9.25px,#EBF0EB 9.75px,#ECF1EC 10.25px,#E2E9E3 10.75px,#E3ECE4 11.25px,#E8ECE6 11.75px);}.jr-card .k3gf{position:absolute;left:2px;top:2px;height:8px;border-radius:4px;overflow:hidden;background:linear-gradient(180deg,#28644B 0.25px,#025836 0.75px,#025032 1.25px,#01482C 1.75px,#004227 2.25px,#003E23 2.75px,#003E23 3.25px,#06472E 3.75px,#044E32 4.25px,#055B3B 4.75px,#086846 5.25px,#07724D 5.75px,#137B57 6.25px,#4B9479 6.75px,#609680 7.25px,#8CB0A0 7.75px);}.jr-card .k3gh{position:absolute;left:2.5px;right:2.5px;top:1px;height:2px;border-radius:1px;background:linear-gradient(180deg,rgba(255,255,255,.33) .25px,rgba(255,255,255,.87) .75px,rgba(255,255,255,.84) 1.25px,rgba(255,255,255,.27) 1.75px);}';
   function html(kind, row, opt) {
     var b, k;
     if (!row || typeof row !== 'object' || row.v !== 1) return '';
