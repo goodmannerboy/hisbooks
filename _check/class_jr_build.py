@@ -37,6 +37,7 @@ CAPS = {'hwCheckList': 20, 'hwLateList': 20, 'cells': 8, 'lessonLines': 30, 'pre
 COLOR_PROPS = ('color', 'background', 'background-color', 'border', 'border-color', 'border-right', 'border-left',
                'border-top', 'border-bottom')
 NOTES = {'font_raise': 0, 'anim_drop': 0, 'grid': 0, 'graph': 0, 'k3': 0}
+K3ID = re.compile(r'(?:url\(#)?(k[0-9][abg])\)?')                         # 그래프 3D(§8-293) — 빛 · 그림자 · 넓이 색의 이름표
 K3KEEP = ('data-k3', 'data-k3x', 'data-k3p', 'data-k3t', 'data-k3l')   # 카드 3D(§8-292) — 꾸밈 표시만 그대로 옮긴다
 
 
@@ -147,7 +148,7 @@ class Gen(object):
                   's.tier.bgUrl': "tierBg(g(R,'tier.name'))", 'wd.st': 'wdSt(%s)' % self.loops.get('wd', 'null')},
             'm': {'ms.m.mileageProgress': "(isN(g(R,'mileagePct'))&&!!g(R,'tier'))", 'ms.m.mileageProgress.pct': "pc(g(R,'mileagePct'))",
                   'ms.m.tier.bgUrl': "tierBg(g(R,'tier.name'))"},
-            'x': {'d.bcss': 'bcss(%s)' % self.loops.get('d', 'null')},
+            'x': {'d.bcss': 'bcss(%s)' % self.loops.get('d', 'null'), 'ex.weakAny': 'wa(R)'},
         }[k]
         return S.get(e.strip())
 
@@ -223,6 +224,8 @@ class Gen(object):
                 elif prop in COLOR_PROPS:
                     dflt = 'inherit' if prop == 'color' else 'transparent'
                     out.append(('j', 'co(%s,%s)' % (self.val(pc_), js(dflt))))
+                elif prop in ('width', 'min-width') and re.match(r'\s*(?:calc|min)\(', v):   # 3D 막대: 홈 안쪽 너비 × 값 ÷ 100
+                    out.append(('j', 'pc(%s)' % self.val(pc_)))
                 elif prop == 'width' and after.startswith('%'):
                     out.append(('j', 'pc(%s)' % self.val(pc_)))
                 elif prop in ('left', 'top') and after.startswith('%'):
@@ -273,6 +276,10 @@ class Gen(object):
         if cls:
             self.lit(' class="' + ' '.join(cls) + '"')
         for k, v in A:
+            if v and k in ('id', 'fill', 'stroke', 'filter') and K3ID.fullmatch(v):   # 한 화면에 같은 일지가 여러 장(썸네일 · 본문 · 크게 보기) → 이름표가 겹치지 않게 그릴 때마다 꼬리 u
+                nm = K3ID.fullmatch(v).group(1); a, z = v.split(nm)
+                self.lit(' %s="%s%s' % (k, a, nm)); self.expr('u'); self.lit(z + '"'); NOTES['graph3'] = NOTES.get('graph3', 0) + 1
+                continue
             if k in K3KEEP:
                 self.lit(' %s="%s"' % (k, v)); NOTES['k3'] += 1
                 continue
@@ -409,7 +416,7 @@ def build():
                              ('x', x, [('ex', ''), ('examRows', 'examRows'), ('exNote', 'exNote')])):
         g = Gen(kind, roots)
         code = g.run(tpl)
-        fns.append('  function %s(R){var o=\'\';\n    %s\n    return o;}' % (kind.upper(), '\n    '.join(code)))
+        fns.append('  function %s(R){var o=\'\'%s;\n    %s\n    return o;}' % (kind.upper(), ',u=uq()' if 'o+=u;' in code else '', '\n    '.join(code)))
     tr = tiers(T)
     tier_js = '{' + ','.join('%s:%s' % (js(nm), js(uri)) for nm, uri in tr) + '}'
     vc_js = '{' + ','.join('%s:%s' % (js('var(--%s)' % k2), js(v)) for k2, v in sorted(VCOLORS.items())) + '}'
@@ -426,6 +433,7 @@ def build():
         '.jr-card .jr-gx{overflow-x:auto;-webkit-overflow-scrolling:touch}',
         '.jr-card .jr-gx{margin-left:-14px;padding-left:14px}',   # 월간 «성장 추이»의 세로축 숫자는 그래프 왼쪽 밖에 있음 → 넘침을 자르는 자리만 14px 왼쪽으로(배치는 그대로 · 안 하면 «100»의 앞이 잘림)
         k3css(T),
+        '.jr-card .k3ws{width:66px}',   # 성적 «최근 시험» 꼬리표 자리(선생님 카드 58px · 글자 10 → 12px)
     ])
     head = r"""/* JN1(12-08 · §8-JN1): 성장일지 리포트 템플릿(일간 · 월간 · 성적) — 학생 앱(class.html)이 #j 를 처음 열 때만 불러온다.
    만든 곳: _check/class_jr_build.py 가 index.html 선생님 카드 템플릿(cap- · monthcap- · counselcap)을 그대로 옮겨 씀 — 손으로 고치지 말 것.
@@ -481,6 +489,15 @@ def build():
   }
   function ar(v, n) { return (Object.prototype.toString.call(v) === '[object Array]') ? v.slice(0, n) : []; }
   function tr(v) { return !!v; }
+  /* 그래프의 빛 · 그림자 이름표 꼬리(일지를 그릴 때마다 다름) */
+  var UQ = 0;
+  function uq() { UQ += 1; return '_' + UQ; }
+  /* 취약 유형 가운데 «최근 시험» 꼬리표가 하나라도 있는지(예전에 올린 일지에는 이 값이 없어 목록에서 셈) */
+  function wa(R) {
+    var a = ar(g(R, 'weakTypes'), 10), i;
+    for (i = 0; i < a.length; i += 1) if (tr(g(a[i], 'recent'))) return true;
+    return false;
+  }
   function bd(tone, solid, t) {
     var c = (typeof tone === 'string' && has(TONES, tone)) ? TONES[tone] : TONES.neutral;
     return '<span style="font-family:' + SANS + ';display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;line-height:1;padding:5px 10px;border-radius:999px;letter-spacing:0.01em;background:' + (solid ? c[1] : c[0]) + ';color:' + (solid ? '#fff' : c[1]) + ';">' + t + '</span>';

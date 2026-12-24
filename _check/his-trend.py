@@ -65,7 +65,7 @@ PROBE = """()=>{ """ + LHF + """
   const out={box:!!box, paths:[], dots:{}, legend:[], head:'', heads:[], list:[], listHead:''};
   if(box){
     const svg=box.querySelector('svg');
-    svg.querySelectorAll('path').forEach(p=>{ const d=p.getAttribute('d')||''; if(d.trim()) out.paths.push({stroke:p.getAttribute('stroke'), n:(d.match(/[ML]/g)||[]).length}); });
+    svg.querySelectorAll('path').forEach(p=>{ const d=p.getAttribute('d')||''; if(d.trim()) out.paths.push({stroke:p.getAttribute('stroke'), n:(d.match(/[ML]/g)||[]).length, d:d.trim()}); });
     svg.querySelectorAll('circle').forEach(c=>{ const s=c.getAttribute('stroke'); out.dots[s]=(out.dots[s]||0)+1; });
     const lg=box.lastElementChild; lg.querySelectorAll(':scope > span').forEach(s=>{ const t=s.innerText.trim(); if(t && !/^최근/.test(t)) out.legend.push(t); });
     out.head=box.firstElementChild.innerText.replace(/\\s+/g,' ').trim();
@@ -127,7 +127,7 @@ def run():
         SCH, ACA_C, MOCK = '#E9C46A', '#8FB8E3', '#8CC4A6'
         dots = got.get('dots', {}) if got else {}
         paths = got.get('paths', []) if got else []
-        sch_path = [x for x in paths if x['stroke'] == SCH]
+        sch_path = list({x['d']: x for x in paths if x['stroke'] == SCH}.values())   # 3D 선(§8-293)은 같은 선을 여러 겹 그림 → 자리(d)가 같으면 한 줄로 셈
         lst = got.get('list', []) if got else []
         kinds = [r['badge'] for r in lst]
         contiguous = all(kinds.index(k) + kinds.count(k) - 1 == max(i for i, x in enumerate(kinds) if x == k) for k in set(kinds))

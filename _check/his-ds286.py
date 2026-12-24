@@ -90,7 +90,8 @@ def static():
         t = re.sub(r'// ── 카드 3D\(§8-292\).*?// ── 카드 3D 끝 ──', '', t, flags=re.S)
         return re.sub(r'// ── 첫 안내 그림\(§8-292\).*?// ── 첫 안내 그림 끝 ──', '', t, flags=re.S)
     col = lambda t: set(x.lower() for x in re.findall(r'#[0-9a-fA-F]{6}\b', noc(t) if k3 else t))
-    ck('새 색 0(앱에 없던 색 값)', not (col(T) - col(TB)), sorted(col(T) - col(TB)))
+    new = col(T) - col(TB) - {'#e6d190'}        # v33.434(§8-293) «취약 유형» 막대의 가장 옅은 금색(#EBDCA6 → 한 단계 진하게) — 확정한 그림의 색
+    ck('새 색 0(앱에 없던 색 값)', not new, sorted(new))
     ck('금지 문법(?. · ??) · 인라인 화살표 onclick 새로 0', all(len(re.findall(p, T)) <= len(re.findall(p, TB)) for p in (r'\?\.(?![0-9])', r'\?\?', r'onclick="\{\{[^}]*=>')))
     pn = lambda t: {k: t.count(k) for k in ('this.persist(', '_persistSoon(', 'localStorage.setItem(', '.rpc(', 'fetch(')}
     want = pn(TB)

@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-카드 3D 검사 (his-card3d) — §8-292
-------------------------------------
+카드 3D 검사 (his-card3d) — §8-292 · §8-293(그래프)
+--------------------------------------------------
 보내는 그림 카드와 히즈클래스 일지의 3D 꾸밈이 제자리에 있는지 글과 파일만 본다(몇 초 · 브라우저 안 엶).
 
     py _check/his-card3d.py                     # 지금 폴더
-    py _check/his-card3d.py --base 957be29      # 바탕(v33.432) 카드와 글자까지 견줌 — 허락하신 글자 말고 달라진 것이 있으면 걸림
+    py _check/his-card3d.py --base 06038a1      # 바탕(v33.433) 카드와 글자까지 견줌 — 달라진 글자가 있으면 걸림(957be29 = v33.432 도 됨: 허락하신 글자만)
 """
 import difflib, io, json, os, re, subprocess, sys
 
@@ -38,6 +38,7 @@ def cards(t):
 def words(h):
     """꾸밈을 뺀 글자(칸 나눔은 없앰) — 조건 · 되풀이 틀은 남김"""
     h = re.sub(r'<!--.*?-->', '', h, flags=re.S)
+    h = re.sub(r'<sc-if value="\{\{ (?:ex|profile)\.weakAny \}\}"[^>]*>', '', h)      # «최근 시험» 꼬리표의 자리만 잡는 조건(보이는 글은 같음)
     h = re.sub(r'<(sc-if|sc-for)\b[^>]*>', lambda m: '⟦' + re.sub(r' hint-placeholder-\w+="[^"]*"', '', m.group(0)[1:-1]) + '⟧', h)
     return ' '.join(re.sub(r'<[^>]*>', ' ', h).split())
 
@@ -47,7 +48,7 @@ T = tpl(src); C = cards(T)
 jr = open(os.path.join(ROOT, 'class-jr.js'), encoding='utf-8').read()
 J4 = ['cap-{{ s.studentId }}', 'monthcap-{{ ms.sid }}', 'counselcap', 'profilecap']
 
-print('=' * 60 + '\n 카드 3D 검사 (his-card3d · §8-292)\n' + '=' * 60)
+print('=' * 60 + '\n 카드 3D 검사 (his-card3d · §8-292 · 293)\n' + '=' * 60)
 # 1. 그림 파일
 use = sorted(set(re.findall(r'assets/k3/[a-z0-9]+\.(?:webp|woff)', src + jr)) | {'assets/k3/t%02d.webp' % i for i in range(1, 16)})
 miss = [u for u in use if not os.path.exists(os.path.join(ROOT, u))]
@@ -76,22 +77,44 @@ m1 = re.search(r'\.k3rs\{--e:1px;left:-4px;right:-4px;-webkit-mask-image:linear-
 cssr = [(float(d), float(v)) for v, d in re.findall(r'rgba\(0,0,0,([\d.]+)\) calc\(var\(--e\)\*([\d.]+)\)', m1.group(1))] if m1 else []; k3r = [tuple(float(x) for x in q.split(', ')) for q in re.findall(r'\[([\d.]+, [\d.]+)\]', m2.group(1))] if m2 else []
 ck('줄 그림자의 양 끝이 부드럽게 풀림: 화면(CSS)과 보내는 그림(_k3)이 같은 값', len(cssr) == 7 and cssr == k3r, (cssr, k3r))
 ck('첫 안내: 받기 10초 제한 · 닫은 뒤에는 그림 주소를 안 만듦 · 실패 뒤 누르면 다시 그림', all(x in T for x in ('Promise.race([im.decode(), new Promise((r, j) => setTimeout(j, 10000))])', 'if (this.__k3w !== o) { res(); return; }', "w.st === 'no') { this.__k3w = null;")))
+# 4-3. 성취도 통지서 — 두 단으로 접히는 그림에서 막대 칸이 글자 폭으로 줄지 않게(지난 시험이 없는 학생의 막대가 통째로 사라졌던 것 · §8-293)
+ck('성취도 통지서: 영역 막대 칸을 끝까지 폄', '<div style="width:100%;"><sc-for list="{{ acadRep.c.areas }}"' in C['schoolcap'][0])
 # 5. 히즈클래스 일지
 r = subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(HERE, 'class_jr_build.py'), '--check'], capture_output=True, text=True, encoding='utf-8')
 ck('class-jr.js = 선생님 카드에서 다시 만든 것과 같음', r.returncode == 0 and '같음' in r.stdout, (r.stdout + r.stderr)[-300:])
 ck('히즈클래스 일지: 3D 로고 · 티어 그림을 못 받으면 예전 것으로', jr.count('data-k3l="1"') == 3 and "t.src = 'assets/his-logo.png'" in jr and 'TB[nm] = 2' in jr and 'onerror="' not in jr, jr.count('data-k3l="1"'))
 ck('히즈클래스 일지: 넓은 그래프는 그 칸 안에서만 밀림(.jr-gx)', '.jr-card .jr-gx{overflow-x:auto' in jr)
 ck('히즈클래스 일지: 그래프 왼쪽 밖에 있는 세로축 숫자가 잘리지 않게 14px 넓혀 둠', '.jr-card .jr-gx{margin-left:-14px;padding-left:14px}' in jr and 'left:-44px;top:' in jr)
+# 5-2. 그래프 3D(§8-293 · 원장님 12-25 «진행»): 선 · 점 · 가로 막대만
+def gid(h):
+    """그래프의 이름표(빛 g · 그림자 b · 넓이 a): 적어 둔 것 · 부르는 것"""
+    return sorted(re.findall(r'id="(k[0-9][abg])"', h)), sorted(set(re.findall(r'url\(#(k[0-9][abg])\)', h)))
+
+
+for k, want in ((J4[1], ['k8a', 'k8b', 'k8g']), (J4[2], ['k9b', 'k9g']), (J4[3], ['k4a', 'k4b', 'k4g', 'k5b', 'k5g'])):
+    a, b = gid(C[k][0])
+    ck('%s: 그래프의 빛 · 그림자 이름표가 짝이 맞음' % k, a == want and b == want, (a, b))
+ck('이름표는 앱 전체에서 한 번씩만', len(gid(T)[0]) == len(set(gid(T)[0])) == 10, gid(T)[0])
+z = C[J4[1]][0]; z = z[z.index('월간 영역별 성장 비교'):]; z = z[z.index('<svg'):z.index('</svg>')]
+ck('월간 «영역별 성장 비교»는 평평하게(선 다섯이 겹침)', 'url(#' not in z and '<filter' not in z and len(z) > 200, len(z))
+z = C[J4[3]][0]; z = z[z.index('시험 항목별 전체 평균'):]; z = z[z.index('<svg'):z.index('</svg>')]
+ck('종합 오각형 · 리듬의 세로 막대는 평평하게', 'url(#' not in z and '<div style="height:{{ ry.h }};background:{{ ry.bg }};border-radius:3px 3px 0 0;"></div>' in C[J4[3]][0])
+ck('가로 막대는 모두 3D(월간 항목별 · 성적 취약 유형 · 종합 영역별과 자주 틀리는 유형) · 옛 납작한 홈 0', [C[k][0].count('class="k3bt"') for k in J4] == [0, 1, 1, 2] and not any('background:#EFECE0;border-radius:999px;overflow:hidden' in C[k][0] for k in J4))
+ck('취약 유형: «최근 시험»이 없는 줄도 같은 자리를 비워 둠(홈 길이가 줄마다 같음) · 작은 값도 순위대로', C[J4[2]][0].count('{{ ex.weakAny }}') == 1 and C[J4[3]][0].count('{{ profile.weakAny }}') == 1 and T.count('pct: Math.max(5, sh)') == 2 and 'Math.max(9, sh)' not in T)
+ck('히즈클래스: 이름표마다 그릴 때 꼬리가 붙음(썸네일 · 본문 · 크게 보기가 한 화면) · 옛 일지의 «최근 시험»도 셈', jr.count("o+=u;") == 13 and not re.search(r'url\(#k[0-9][abg]\)|id="k[0-9][abg]"', jr) and jr.count(',u=uq();') == 2 and 'if(tr(wa(R)))' in jr and '.jr-card .k3ws{width:66px}' in jr, jr.count("o+=u;"))
+ck('종합 오각형: 이름표가 가운데에서 같은 거리(120 · 꼭짓점이 «100%»의 1 을 가리지 않음) · 월간 추이: 100 에 가까운 날의 알약이 제목 옆 글을 덮지 않음', 'lr = 84, lcX = 120, lcY = 103;' in T and 'text-align:center;line-height:1.15;white-space:nowrap;' in C[J4[3]][0] and C[J4[1]][0].count('top:max({{ d.lt }}%, 29px);') == 1 and jr.count('%, 29px);transform:translate(-50%,-170%)') == 1)
 # 6. 글자
 if '--base' in sys.argv:
     b = subprocess.run(['git', 'show', sys.argv[sys.argv.index('--base') + 1] + ':index.html'], cwd=ROOT, capture_output=True).stdout.decode('utf-8')
-    B = cards(tpl(b)); foot = ['-히즈어학원 +| SINCE 2014']
+    B = cards(tpl(b)); D3 = 'data-k3foot' in b; foot = ['-히즈어학원 +| SINCE 2014']
     OK = {J4[0]: foot, J4[1]: foot, J4[2]: foot, J4[3]: ['+{{ profile.teacherLabel }}', '-히즈어학원 · {{ profile.teacherLabel }} +| SINCE 2014'],
           'schoolcap': ['+}} {{ acadRep.c.dateTail'],                                                                  # «응시» 두 글자를 다른 글꼴 칸으로 나눔(보이는 글은 같음)
           'noticecap': ['+⟦sc-for list="{{ nc.titleSeg }}" as="ts"⟧', '-nc.titleOut +ts.t'],                           # 제목을 한글 · 그 밖으로 나눠 굵기를 맞춤(보이는 글은 같음)
           'mileageguide-cap': ['-→']}                                                                                 # 화살표 글자 → 금화 그림   # 원장님 12-24 «히즈어학원은 없애기» · 슬로건 끝까지
+    if D3:
+        OK = {}                                         # 바탕이 이미 3D 판(v33.433 부터)이면 글자는 하나도 달라지지 않아야 함
     for k, L in B.items():
-        if k.startswith('welcomecap'):
+        if k.startswith('welcomecap') and not D3:
             continue                                    # 첫 안내로 바뀐 창
         for i, h in enumerate(L):
             x, y = words(h).split(' '), words(C[k][i]).split(' ')
