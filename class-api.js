@@ -3735,6 +3735,33 @@
   function recMark(call, id, mark, why) {
     return staffCall(call, 'lec_rec_mark', { p_id: id || null, p_mark: str(mark), p_why: Math.floor(+why || 0) });
   }
+  /* BX1(12-25) 세트 보관함(원장님만 · 서버 = class-setup.sql BX1 절): 모두 {ok, …} · 옛 서버(함수 없음) = 'old'
+     boxList = {today, items: [{id, folder, title, kind, n, ord, ex, up: [{set, cls, on}]}]}(문항 없음) · boxGet = {set: {… items, ex}} ·
+     boxPut(폴더, [{id?, title, kind?, items?, ex?}]) = {res: [{id, title, r: 'new'|'upd'|'same', n}]} · boxMove(ids, 폴더) · boxDel(ids) = {n} ·
+     boxPost(ids, 반, 공개일 | null = 오늘, 시험 문항 수 | null = 전부) = {made, skip} · boxFrom(올린 세트, 폴더) = {id} */
+  function boxStrs(a) {
+    var o = [], i;
+    if (isArr(a)) { for (i = 0; i < a.length; i += 1) o.push(str(a[i])); }
+    return o;
+  }
+  function boxArr(p, k) {
+    return p.then(function (r) { return r.ok && !isArr(r[k]) ? { ok: false, err: 'error' } : r; });
+  }
+  function boxList(call) { return boxArr(staffCall(call, 'lec_box_list', {}), 'items'); }
+  function boxGet(call, id) {
+    return staffCall(call, 'lec_box_get', { p_id: id || null }).then(function (r) {
+      return r.ok && !(isObj(r.set) && isArr(r.set.items)) ? { ok: false, err: 'error' } : r;
+    });
+  }
+  function boxPut(call, folder, sets) { return boxArr(staffCall(call, 'lec_box_put', { p_folder: str(folder), p_sets: isArr(sets) ? sets : [] }), 'res'); }
+  function boxMove(call, ids, folder) { return staffCall(call, 'lec_box_move', { p_ids: boxStrs(ids), p_folder: str(folder) }); }
+  function boxDel(call, ids) { return staffCall(call, 'lec_box_del', { p_ids: boxStrs(ids) }); }
+  function boxPost(call, ids, cls, on, n) {
+    var v = (n == null || n === '') ? null : Math.floor(+n);
+    if (v !== null && !(v >= 1 && v <= 99999)) return Promise.resolve({ ok: false, err: 'input' });
+    return boxArr(staffCall(call, 'lec_box_post', { p_ids: boxStrs(ids), p_cls: boxStrs(cls), p_on: on || null, p_test_n: v }), 'made');
+  }
+  function boxFrom(call, set, folder) { return staffCall(call, 'lec_box_from', { p_set: set || null, p_folder: str(folder) }); }
   /* 지난 녹음 정리(원장님이 선생님 화면을 열 때 한 번): 지울 목록 → 파일 100개씩 del → del 이 돌려준 이름(지운 파일)의 줄만 gone ·
      이름이 없거나 f false(파일이 이미 없음) = 지울 파일 없이 줄만 · del 실패(reject) · 빈손([]) = 그 줄은 두고 다음에 ·
      del(paths) = 지운 것 [{name}] 또는 [이름] 으로 풀림 · 오류면 reject(class-admin DA.recDel = rq) · 서버도 파일이 남은 줄은 둠(keep)
@@ -3826,7 +3853,8 @@
     recBegin: recBegin, recDone: recDone, recPut: recPut, recSend: recSend,
     setListStaff: setListStaff, setGet: setGet, setPut: setPut, setHide: setHide, setTestN: setTestN, setRecN: setRecN, setDel: setDel,
     setStaff: setStaff, setRecsStaff: setRecsStaff,
-    setWrongStaff: setWrongStaff, recMark: recMark, recClean: recClean
+    setWrongStaff: setWrongStaff, recMark: recMark, recClean: recClean,
+    boxList: boxList, boxGet: boxGet, boxPut: boxPut, boxMove: boxMove, boxDel: boxDel, boxPost: boxPost, boxFrom: boxFrom
   };
   for (var name in api) { if (has(api, name)) Lec[name] = api[name]; }
 })(window);

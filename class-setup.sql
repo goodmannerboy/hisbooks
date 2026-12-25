@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 30/30 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 31/31 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -60,6 +60,8 @@
 --   (GM1) lec_cheer = 보호자의 하루 한마디(학생 · 보호자 lec_family · lec_cheer_put · 표로는 아무도 못 읽음 · 60일 뒤 지움 · 이름 바뀜 = 옮김 · 지움 = 지움) ·
 --        lec_family 'p' = 지난 월~일에 된 것 하나(되찾은 단어 → 외운 단어 → 영상 → 과제) + 물어볼 단어 셋까지
 --   (GM1 지문 끝 세 문제) lec_paper 의 지문 줄에 q(낱말 셋까지 = 영어 · 바른 뜻 · 틀린 뜻 셋) · runner 에 그 칸이 있을 때만
+--   (BX1) lec_box = 세트 보관함(폴더 · 세트 · 예문 · 원장님 계정만 lec_box_list · get · put · move · del · post · from · 표로는 아무도 못 읽음) ·
+--        «반에 올리기» = 보관함 세트를 베껴 lec_set 한 줄(lec_set_put 그대로 · 이미 올라간 반은 뺌) · 보관함과 올린 세트는 서로 지워도 그대로
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -27239,10 +27241,744 @@ begin
 end
 $$;
 
+-- ---------------------------------------------------------------- BX1 (12-25) 세트 보관함 · 서른한째 스스로 점검
+-- 원장님 12-25 «클래스 카드 처럼 앱안에 폴더로 저장해놓고 각 지정된 반에 올릴 수 있도록» · 앞 절은 그대로 두고 맨 끝에 더함(더하기만 · 앞 함수 다시 정의 없음)
+--   보관함(lec_box) = 원장님만 보는 폴더와 세트 · «반에 올리기» = 보관함 세트를 베껴 lec_set 한 줄을 만듦(있는 lec_set_put 을 그대로 부름)
+--   보관함 것을 고치거나 지워도 올린 세트와 학생 기록은 그대로 · 올린 세트를 지워도 보관함 것은 그대로 · 학생 쪽 함수는 이 표를 모름
+--   가) 표 lec_box · 나) 속 함수 셋 · 다) 관리자 함수 일곱(lec_box_list · get · put · move · del · post · from) · 라) 권한 · 마) 스스로 점검
+--   관리자 = lec_set_is_admin()(원장님 계정) · 아니면 {ok:false, err:'forbidden'}
+--   쓰는 함수 다섯은 맨 앞에서 같은 자물쇠(pg_advisory_xact_lock 'lec_box')를 잡음 = 두 번 동시에 눌러도 차례로 돎(겹쳐 올라가지 않음 · 서로 기다리다 멈추지 않음)
+
+-- 가) 표(set_ids = 이 세트로 반에 올린 lec_set 의 id · 올린 세트를 지우면 id 만 남고 목록에서는 빠짐)
+create table if not exists public.lec_box (
+  id          uuid         not null default gen_random_uuid(),
+  folder      text         not null,
+  title       text         not null,
+  kind        text         not null,
+  items       jsonb        not null,
+  ex          jsonb,
+  n           integer      not null,
+  ord         integer      not null default 0,
+  set_ids     uuid[]       not null default '{}'::uuid[],
+  created_at  timestamptz  not null default now(),
+  updated_at  timestamptz  not null default now(),
+  primary key (id),
+  constraint lec_box_name_uq   unique (folder, title),
+  constraint lec_box_folder_ok check (folder = btrim(folder) and char_length(folder) between 1 and 60),
+  constraint lec_box_title_ok  check (title = btrim(title) and char_length(title) between 1 and 60),
+  constraint lec_box_kind_ok   check (kind in ('voc', 'gu', 'gram')),
+  constraint lec_box_items_ok  check (case when jsonb_typeof(items) = 'array' then jsonb_array_length(items) = n and n >= 1 and (kind = 'gu' or n <= (case kind when 'voc' then 300 else 50 end)) else false end),
+  constraint lec_box_ex_ok     check (ex is null or (case when kind = 'voc' and jsonb_typeof(ex) = 'array' then jsonb_array_length(ex) = n else false end)),
+  constraint lec_box_ids_ok    check (array_position(set_ids, null) is null)
+);
+revoke all on public.lec_box from public, anon, authenticated;
+alter table public.lec_box enable row level security;
+
+-- 나) 속 함수
+-- 폴더 · 세트 이름 다듬기: 줄바꿈 · 탭 · 안 끊는 빈칸 → 빈칸 · 앞뒤 빈칸 지움 · 풀어 쓴 한글은 모아 씀(맥에서 만든 파일 이름) · null 은 null
+drop function if exists public.lec__box_nm(text);
+create or replace function public.lec__box_nm(p_t text) returns text
+language sql immutable set search_path = public as $$
+  select btrim(translate(normalize(p_t, NFC), chr(9) || chr(10) || chr(11) || chr(12) || chr(13) || chr(160), '      '))
+$$;
+
+-- 단어 예문 다듬기: 글자 배열(빈 자리는 null 도 받음) · 길이 = 문항 수 · 한 칸 600자까지(넘으면 자름 · 줄 바꿈은 그대로)
+--   맞으면 {ok, ex}(모두 비면 ex 는 null) · 꼴이 틀리면 {ok:false}
+drop function if exists public.lec__box_ex(jsonb, integer);
+create or replace function public.lec__box_ex(p_ex jsonb, p_n integer) returns jsonb
+language plpgsql immutable set search_path = public as $$
+declare
+  v_ws  text := ' ' || chr(9) || chr(10) || chr(13);
+  v_out jsonb;
+  v_has boolean;
+  v_bad boolean;
+begin
+  if jsonb_typeof(p_ex) is distinct from 'array' then
+    return jsonb_build_object('ok', false);
+  end if;
+  if jsonb_array_length(p_ex) is distinct from p_n then
+    return jsonb_build_object('ok', false);
+  end if;
+  select jsonb_agg(z.t order by z.o), bool_or(z.t <> ''), bool_or(z.bad) into v_out, v_has, v_bad
+    from (select u.o, btrim(left(btrim(coalesce(u.e #>> '{}', ''), v_ws), 600), v_ws) as t, jsonb_typeof(u.e) not in ('string', 'null') as bad
+            from jsonb_array_elements(p_ex) with ordinality as u(e, o)) z;
+  if v_bad then
+    return jsonb_build_object('ok', false);
+  end if;
+  return jsonb_build_object('ok', true, 'ex', case when v_has then v_out end);
+end
+$$;
+
+-- 단어를 고치면서 예문을 안 보냈을 때: 옛 예문을 낱말이 같은 줄(대소문자 · 앞뒤 빈칸 무시)에 이어 붙임 · 하나도 안 남으면 null
+--   같은 낱말이 여럿이면 뜻까지 같은 줄을 먼저 짝지음(뜻이 여럿인 낱말의 한 줄을 지워도 예문이 옆 줄로 옮겨 가지 않음) → 남은 것은 낱말 차례대로
+--   그래도 짝이 없으면(철자를 고친 줄) 뜻이 같은 줄끼리 차례대로 짝짓되, 옛 예문에 새 낱말의 앞 세 글자가 들어 있을 때만 붙임(딴 낱말로 바꾼 줄에는 안 따라옴)
+drop function if exists public.lec__box_exkeep(jsonb, jsonb, jsonb);
+create or replace function public.lec__box_exkeep(p_old jsonb, p_ex jsonb, p_new jsonb) returns jsonb
+language sql immutable set search_path = public as $$
+  with o1 as materialized (
+    select z.*, row_number() over (partition by z.w, z.m order by z.o) as r
+      from (select u.o, lower(btrim(coalesce(u.e ->> 'w', ''))) as w, btrim(coalesce(u.e ->> 'm', '')) as m, x.t as ex
+              from jsonb_array_elements(p_old) with ordinality as u(e, o)
+              join jsonb_array_elements_text(p_ex) with ordinality as x(t, o) on x.o = u.o) z
+  ), n1 as materialized (
+    select z.*, row_number() over (partition by z.w, z.m order by z.o) as r
+      from (select u.o, lower(btrim(coalesce(u.e ->> 'w', ''))) as w, btrim(coalesce(u.e ->> 'm', '')) as m
+              from jsonb_array_elements(p_new) with ordinality as u(e, o)) z
+  ), a as materialized (
+    select n1.o as no, o1.o as oo, o1.ex from n1 join o1 on o1.w = n1.w and o1.m = n1.m and o1.r = n1.r
+  ), o2 as materialized (
+    select o1.o, o1.w, o1.m, o1.ex, row_number() over (partition by o1.w order by o1.o) as r from o1 where o1.o not in (select a.oo from a)
+  ), n2 as materialized (
+    select n1.o, n1.w, n1.m, row_number() over (partition by n1.w order by n1.o) as r from n1 where n1.o not in (select a.no from a)
+  ), c as materialized (
+    select n2.o as no, o2.o as oo, o2.ex from n2 join o2 on o2.w = n2.w and o2.r = n2.r
+  ), o3 as materialized (
+    select o2.m, o2.ex, row_number() over (partition by o2.m order by o2.o) as r from o2 where o2.o not in (select c.oo from c)
+  ), n3 as materialized (
+    select n2.o, n2.w, n2.m, row_number() over (partition by n2.m order by n2.o) as r from n2 where n2.o not in (select c.no from c)
+  ), z as materialized (
+    select a.no, a.ex from a
+    union all
+    select c.no, c.ex from c
+    union all
+    select n3.o, o3.ex from n3 join o3 on o3.m = n3.m and o3.r = n3.r and position(left(n3.w, 3) in lower(o3.ex)) > 0
+  )
+  select case when bool_or(coalesce(z.ex, '') <> '') then jsonb_agg(coalesce(z.ex, '') order by n1.o) end
+    from n1 left join z on z.no = n1.o
+$$;
+
+-- 다) 관리자 함수
+-- 보관함 목록(문항 없음) · up = 이 세트로 올린 것 가운데 지금도 있고 숨기지 않은 세트(공개일 새것부터 · 공개 전도 들어감) · 차례 = 폴더 · 차례 · 넣은 때
+drop function if exists public.lec_box_list();
+create or replace function public.lec_box_list()
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_items jsonb;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  with b as materialized (
+    select x.id, x.folder, x.title, x.kind, x.n, x.ord, x.ex is not null as ex, x.set_ids, x.created_at, x.updated_at from public.lec_box x
+  ), l as materialized (
+    select b.id as bid, u.sid from b cross join lateral unnest(b.set_ids) as u(sid)
+  ), up as materialized (
+    select l.bid, jsonb_agg(jsonb_build_object('set', xs.id, 'cls', to_jsonb(xs.class_ids), 'on', to_char(xs.posted_on, 'YYYY-MM-DD'))
+                            order by xs.posted_on desc, xs.created_at desc, xs.id) as v
+      from l join public.lec_set xs on xs.id = l.sid
+     where not xs.hidden
+     group by l.bid
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'id', b.id, 'folder', b.folder, 'title', b.title, 'kind', b.kind, 'n', b.n, 'ord', b.ord, 'ex', b.ex,
+           'up', coalesce(up.v, '[]'::jsonb), 'created_at', b.created_at, 'updated_at', b.updated_at)
+           order by b.folder, b.ord, b.created_at, b.id), '[]'::jsonb)
+    into v_items
+    from b left join up on up.bid = b.id;
+  return jsonb_build_object('ok', true, 'today', to_char(public.lec__set_today(), 'YYYY-MM-DD'), 'items', v_items);
+end
+$$;
+
+-- 보관함 세트 하나 통째(보기 · 고치기)
+drop function if exists public.lec_box_get(uuid);
+create or replace function public.lec_box_get(p_id uuid)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  b public.lec_box;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  select * into b from public.lec_box x where x.id = p_id;
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  return jsonb_build_object('ok', true, 'set', jsonb_build_object(
+           'id', b.id, 'folder', b.folder, 'title', b.title, 'kind', b.kind, 'n', b.n, 'items', b.items, 'ex', b.ex, 'updated_at', b.updated_at));
+end
+$$;
+
+-- 넣기 · 고치기: p_sets = [{id?, title, kind?, items?, ex?}] · 한 번에 60세트 · 글 1MB(1048576 바이트)까지 · 모두 되거나 모두 안 됨
+--   id 없음 = 새로(kind 없으면 단어) · 같은 폴더에 같은 이름이 있으면 같은 것 same · 다르면 내용만 바꿈 upd(id · 차례 · set_ids 그대로 · 종류가 다르면 kind)
+--   id 있음 = 온 칸만 바꿈(null 은 안 온 것과 같음 · p_folder 가 null 이면 폴더 그대로 · 다르면 그 폴더 맨 뒤로 옮김) · 바뀐 것이 없으면 same
+--   예문을 안 보냄(없음 · null) = 옛 예문을 낱말이 같은 줄에 이어 붙임 · 지우려면 모두 빈 칸인 배열을 보냄
+--   틀리면 {ok:false, err, s: 몇 번째 세트(0부터), at?, why?} · 묶음 통째가 틀린 것(folder · input · 60세트 limit)은 s 없음
+--   한 부름 안에서 같은 세트를 서로 다른 내용으로 두 번 보내면 dup(뒤엣것이 앞엣것을 조용히 덮지 않게)
+drop function if exists public.lec_box_put(text, jsonb);
+create or replace function public.lec_box_put(p_folder text, p_sets jsonb)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  b        public.lec_box;
+  v_folder text := public.lec__box_nm(p_folder);
+  v_e      jsonb;
+  v_i      integer;
+  v_byid   boolean;
+  v_new    boolean;
+  v_to     text;
+  v_title  text;
+  v_kind   text;
+  v_items  jsonb;
+  v_ex     jsonb;
+  v_chk    jsonb;
+  v_n      integer;
+  v_tot    integer;
+  v_ord    integer;
+  v_r      text;
+  v_done   uuid[] := '{}';
+  v_res    jsonb[] := '{}';
+  v_err    jsonb;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  if p_folder is not null and char_length(v_folder) not between 1 and 60 then
+    return jsonb_build_object('ok', false, 'err', 'folder');
+  end if;
+  if jsonb_typeof(p_sets) is distinct from 'array' or octet_length(p_sets::text) > 1048576 then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  if jsonb_array_length(p_sets) = 0 then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  if jsonb_array_length(p_sets) > 60 then
+    return jsonb_build_object('ok', false, 'err', 'limit');
+  end if;
+  perform pg_advisory_xact_lock(hashtext('lec_box'));
+  select count(*) into v_tot from public.lec_box;
+  begin
+    for v_e, v_i in select u.e, u.o::integer - 1 from jsonb_array_elements(p_sets) with ordinality as u(e, o) order by u.o loop
+      if jsonb_typeof(v_e) is distinct from 'object' then
+        v_err := jsonb_build_object('err', 'input');
+        exit;
+      end if;
+      -- 고칠 줄 찾기(id) · 이름
+      b := null;
+      v_byid := coalesce(jsonb_typeof(v_e -> 'id'), 'null') <> 'null';
+      if v_byid then
+        if (v_e ->> 'id') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+          v_err := jsonb_build_object('err', 'input');
+          exit;
+        end if;
+        select * into b from public.lec_box x where x.id = (v_e ->> 'id')::uuid for update;
+        if not found then
+          v_err := jsonb_build_object('err', 'none');
+          exit;
+        end if;
+      elsif v_folder is null then
+        v_err := jsonb_build_object('err', 'folder');
+        exit;
+      end if;
+      v_title := case when jsonb_typeof(v_e -> 'title') in ('string', 'number') then public.lec__box_nm(v_e ->> 'title') when v_byid then b.title else '' end;
+      if char_length(v_title) not between 1 and 60 then
+        v_err := jsonb_build_object('err', 'title');
+        exit;
+      end if;
+      v_to := coalesce(v_folder, b.folder);
+      if v_byid then
+        if exists (select 1 from public.lec_box x where x.folder = v_to and x.title = v_title and x.id <> b.id) then
+          v_err := jsonb_build_object('err', 'dup');
+          exit;
+        end if;
+      else
+        select * into b from public.lec_box x where x.folder = v_to and x.title = v_title for update;
+      end if;
+      v_new := b.id is null;
+      -- 종류(고칠 때는 못 바꿈)
+      v_kind := coalesce(v_e ->> 'kind', case when v_byid then b.kind else 'voc' end);
+      if v_kind not in ('voc', 'gu', 'gram') or v_kind <> coalesce(b.kind, v_kind) then
+        v_err := jsonb_build_object('err', 'kind');
+        exit;
+      end if;
+      -- 문항: 있는 검사(lec__set_check)가 다듬어 준 것을 저장(열쇠 k 는 없음 · 올릴 때 lec_set_put 이 붙임)
+      if coalesce(jsonb_typeof(v_e -> 'items'), 'null') = 'null' and v_byid then
+        v_items := b.items;
+        v_n := b.n;
+      else
+        v_n := case when jsonb_typeof(v_e -> 'items') = 'array' then jsonb_array_length(v_e -> 'items') else 0 end;
+        if v_n = 0 then
+          v_err := jsonb_build_object('err', 'items');
+          exit;
+        end if;
+        if v_kind <> 'gu' and v_n > (case v_kind when 'voc' then 300 else 50 end) then
+          v_err := jsonb_build_object('err', 'limit');
+          exit;
+        end if;
+        v_chk := public.lec__set_check(v_kind, v_e -> 'items');
+        if not coalesce((v_chk ->> 'ok')::boolean, false) then
+          v_err := v_chk - 'ok';
+          exit;
+        end if;
+        v_items := v_chk -> 'items';
+        if octet_length(v_items::text) > 1048576 then   -- 다듬으며 빈 칸 이름이 붙어 1MB 를 넘으면 나중에 못 올리므로 여기서 막음
+          v_err := jsonb_build_object('err', 'input');
+          exit;
+        end if;
+      end if;
+      -- 예문(단어만)
+      if coalesce(jsonb_typeof(v_e -> 'ex'), 'null') = 'null' then
+        v_ex := case when v_new or b.ex is null then null when v_items = b.items then b.ex else public.lec__box_exkeep(b.items, b.ex, v_items) end;
+      else
+        v_chk := public.lec__box_ex(v_e -> 'ex', case when v_kind = 'voc' or v_e -> 'ex' <> '[]'::jsonb then v_n else 0 end);
+        if not (v_chk ->> 'ok')::boolean or (v_kind <> 'voc' and jsonb_typeof(v_chk -> 'ex') = 'array') then
+          v_err := jsonb_build_object('err', 'input', 'why', 'ex');
+          exit;
+        end if;
+        v_ex := nullif(v_chk -> 'ex', 'null'::jsonb);
+      end if;
+      -- 저장
+      if v_new then
+        if v_tot >= 5000 then
+          v_err := jsonb_build_object('err', 'limit');
+          exit;
+        end if;
+        select coalesce(max(x.ord) + 1, 0) into v_ord from public.lec_box x where x.folder = v_to;
+        insert into public.lec_box (folder, title, kind, items, ex, n, ord)
+        values (v_to, v_title, v_kind, v_items, v_ex, v_n, v_ord)
+        returning * into b;
+        v_tot := v_tot + 1;
+        v_r := 'new';
+      elsif b.folder = v_to and b.title = v_title and b.items = v_items and b.ex is not distinct from v_ex then
+        v_r := 'same';
+      elsif b.id = any (v_done) then
+        v_err := jsonb_build_object('err', 'dup');
+        exit;
+      else
+        v_ord := b.ord;
+        if b.folder <> v_to then
+          select coalesce(max(x.ord) + 1, 0) into v_ord from public.lec_box x where x.folder = v_to;
+        end if;
+        update public.lec_box x
+           set folder = v_to, title = v_title, items = v_items, ex = v_ex, n = v_n, ord = v_ord, updated_at = now()
+         where x.id = b.id;
+        v_r := 'upd';
+      end if;
+      v_done := array_append(v_done, b.id);
+      v_res := array_append(v_res, jsonb_build_object('id', b.id, 'title', v_title, 'r', v_r, 'n', v_n));
+    end loop;
+    if v_err is not null then
+      raise exception 'LEC_BOX_STOP' using errcode = 'BX001';   -- 여기까지 넣은 것을 되돌림
+    end if;
+  exception when sqlstate 'BX001' then
+    return jsonb_build_object('ok', false) || v_err || jsonb_build_object('s', v_i);
+  end;
+  return jsonb_build_object('ok', true, 'res', to_jsonb(v_res));
+end
+$$;
+
+-- 다른 폴더로 · 폴더 이름 바꾸기: 이미 그 폴더에 있는 것은 그대로 두고 안 셈 · 같은 이름이 있으면 dup(아무것도 안 옮김)
+--   그 폴더 맨 뒤에 고른 차례대로 · 한 폴더를 통째로 아직 없는 이름으로 옮길 때(= 폴더 이름 바꾸기)는 차례 그대로
+drop function if exists public.lec_box_move(uuid[], text);
+create or replace function public.lec_box_move(p_ids uuid[], p_folder text)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_folder text := public.lec__box_nm(p_folder);
+  v_ids    uuid[];
+  v_title  text;
+  v_from   text[];
+  v_n      integer;
+  v_ord    integer;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  if v_folder is null or char_length(v_folder) not between 1 and 60 then
+    return jsonb_build_object('ok', false, 'err', 'folder');
+  end if;
+  select array_agg(w.id order by w.o) into v_ids
+    from (select u.id, min(u.o) as o from unnest(p_ids) with ordinality as u(id, o) group by u.id) w;
+  if v_ids is null then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  perform pg_advisory_xact_lock(hashtext('lec_box'));
+  perform 1 from public.lec_box x where x.id = any (v_ids) order by x.id for update;
+  get diagnostics v_n = row_count;
+  if v_n <> cardinality(v_ids) then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  select array_agg(x.id order by u.o), array_agg(distinct x.folder) into v_ids, v_from
+    from unnest(v_ids) with ordinality as u(id, o) join public.lec_box x on x.id = u.id
+   where x.folder <> v_folder;
+  if v_ids is null then
+    return jsonb_build_object('ok', true, 'n', 0);
+  end if;
+  select z.title into v_title
+    from (select x.title, u.o, row_number() over (partition by x.title order by u.o) as r
+            from unnest(v_ids) with ordinality as u(id, o) join public.lec_box x on x.id = u.id) z
+   where z.r > 1 or exists (select 1 from public.lec_box y where y.folder = v_folder and y.title = z.title)
+   order by z.o limit 1;
+  if found then
+    return jsonb_build_object('ok', false, 'err', 'dup', 'title', v_title);
+  end if;
+  select max(x.ord) + 1 into v_ord from public.lec_box x where x.folder = v_folder;
+  if v_ord is null and cardinality(v_from) = 1 and (select count(*) from public.lec_box x where x.folder = v_from[1]) = cardinality(v_ids) then
+    update public.lec_box x set folder = v_folder, updated_at = now() where x.id = any (v_ids);
+  else
+    update public.lec_box x set folder = v_folder, ord = coalesce(v_ord, 0) + u.o::integer - 1, updated_at = now()
+      from unnest(v_ids) with ordinality as u(id, o) where x.id = u.id;
+  end if;
+  return jsonb_build_object('ok', true, 'n', cardinality(v_ids));
+end
+$$;
+
+-- 보관함에서 지우기(lec_set · 학생 기록은 안 건드림 · 이미 없는 것은 안 셈)
+drop function if exists public.lec_box_del(uuid[]);
+create or replace function public.lec_box_del(p_ids uuid[])
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_n integer;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  if coalesce(cardinality(p_ids), 0) = 0 then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  perform pg_advisory_xact_lock(hashtext('lec_box'));
+  delete from public.lec_box x where x.id = any (p_ids);
+  get diagnostics v_n = row_count;
+  return jsonb_build_object('ok', true, 'n', v_n);
+end
+$$;
+
+-- 반에 올리기: 한 번에 40세트까지 · 모두 되거나 모두 안 됨 · 세트마다 이미 올라가 있는 반(숨기지 않은 것 · 공개 전도 셈)을 빼고 lec_set_put 을 부름
+--   다시 눌러도 겹쳐 올라가지 않음 · 시험 문항 수는 단어 · 문법 가운데 문항이 그보다 많은 세트에만 · 보낸 차례의 첫 세트가 목록 맨 위(created_at 을 1밀리초씩 다르게)
+drop function if exists public.lec_box_post(uuid[], text[], date, integer);
+create or replace function public.lec_box_post(p_ids uuid[], p_cls text[], p_on date, p_test_n integer)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  b       public.lec_box;
+  v_ids   uuid[];
+  v_id    uuid;
+  v_cls   text[];
+  v_up    text[];
+  v_go    text[];
+  v_sk    text[];
+  v_r     jsonb;
+  v_set   uuid;
+  v_k     integer := 0;
+  v_n     integer;
+  v_made  jsonb[] := '{}';
+  v_skip  jsonb[] := '{}';
+  v_err   jsonb;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  select array_agg(w.id order by w.o) into v_ids
+    from (select u.id, min(u.o) as o from unnest(p_ids) with ordinality as u(id, o) group by u.id) w;
+  if v_ids is null or p_test_n < 1 then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  if cardinality(v_ids) > 40 then
+    return jsonb_build_object('ok', false, 'err', 'limit');
+  end if;
+  -- 반 = lec_set_put 과 같은 셈
+  select coalesce(array_agg(w.c order by w.o), '{}'::text[]) into v_cls
+    from (select btrim(u.c) as c, min(u.o) as o
+            from unnest(coalesce(p_cls, '{}'::text[])) with ordinality as u(c, o)
+           where btrim(coalesce(u.c, '')) not in ('', '*')
+           group by btrim(u.c)) w;
+  if exists (select 1 from unnest(p_cls) as u(c) where btrim(u.c) = '*') or cardinality(v_cls) not between 1 and 30 then
+    return jsonb_build_object('ok', false, 'err', 'cls');
+  end if;
+  perform pg_advisory_xact_lock(hashtext('lec_box'));
+  perform 1 from public.lec_box x where x.id = any (v_ids) order by x.id for update;
+  get diagnostics v_n = row_count;
+  if v_n <> cardinality(v_ids) then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  begin
+    foreach v_id in array v_ids loop
+      select * into b from public.lec_box x where x.id = v_id;
+      select coalesce(array_agg(distinct u.c), '{}'::text[]) into v_up
+        from public.lec_set xs cross join lateral unnest(xs.class_ids) as u(c)
+       where xs.id = any (b.set_ids) and not xs.hidden;
+      v_sk := array(select u.c from unnest(v_cls) with ordinality as u(c, o) where u.c = any (v_up) order by u.o);
+      v_go := array(select u.c from unnest(v_cls) with ordinality as u(c, o) where u.c <> all (v_up) order by u.o);
+      if cardinality(v_sk) > 0 then
+        v_skip := array_append(v_skip, jsonb_build_object('box', b.id, 'title', b.title, 'cls', to_jsonb(v_sk)));
+      end if;
+      continue when cardinality(v_go) = 0;
+      v_r := public.lec_set_put(null, b.kind, b.title, v_go, p_on, b.items, null);
+      if not coalesce((v_r ->> 'ok')::boolean, false) then
+        v_err := jsonb_build_object('err', coalesce(v_r ->> 'err', 'input'), 'title', b.title);
+        exit;
+      end if;
+      v_set := (v_r ->> 'id')::uuid;
+      if p_test_n is not null and b.kind in ('voc', 'gram') and b.n > p_test_n then
+        v_r := public.lec_set_testn(v_set, p_test_n);
+        if not coalesce((v_r ->> 'ok')::boolean, false) then
+          v_err := jsonb_build_object('err', coalesce(v_r ->> 'err', 'input'), 'title', b.title);
+          exit;
+        end if;
+      end if;
+      update public.lec_set xs set created_at = now() - v_k * interval '1 millisecond' where xs.id = v_set;
+      v_k := v_k + 1;
+      update public.lec_box x set set_ids = array_append(x.set_ids, v_set) where x.id = b.id;
+      v_made := array_append(v_made, jsonb_build_object('box', b.id, 'set', v_set, 'title', b.title, 'kind', b.kind, 'n', b.n, 'cls', to_jsonb(v_go)));
+    end loop;
+    if v_err is not null then
+      raise exception 'LEC_BOX_STOP' using errcode = 'BX001';   -- 여기까지 올린 것을 되돌림
+    end if;
+  exception when sqlstate 'BX001' then
+    return jsonb_build_object('ok', false) || v_err;
+  end;
+  return jsonb_build_object('ok', true, 'made', to_jsonb(v_made), 'skip', to_jsonb(v_skip));
+end
+$$;
+
+-- 이미 반에 올린 세트를 보관함에 담기(예문은 없음 · 열쇠 k 는 빼고 담음) · 이미 이어진 보관함 세트가 있으면 dup · 같은 이름이 있으면 끝에 « (2)»
+drop function if exists public.lec_box_from(uuid, text);
+create or replace function public.lec_box_from(p_set uuid, p_folder text)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  s        public.lec_set;
+  b        public.lec_box;
+  v_folder text := public.lec__box_nm(p_folder);
+  v_base   text;
+  v_title  text;
+  v_sfx    text;
+  v_i      integer := 1;
+  v_chk    jsonb;
+  v_id     uuid;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  if v_folder is null or char_length(v_folder) not between 1 and 60 then
+    return jsonb_build_object('ok', false, 'err', 'folder');
+  end if;
+  perform pg_advisory_xact_lock(hashtext('lec_box'));
+  select * into s from public.lec_set xs where xs.id = p_set;
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  select * into b from public.lec_box x where p_set = any (x.set_ids) order by x.created_at, x.id limit 1;
+  if found then
+    return jsonb_build_object('ok', false, 'err', 'dup', 'folder', b.folder, 'title', b.title);
+  end if;
+  if (select count(*) from public.lec_box) >= 5000 then
+    return jsonb_build_object('ok', false, 'err', 'limit');
+  end if;
+  v_chk := public.lec__set_check(s.kind, s.items);
+  if not coalesce((v_chk ->> 'ok')::boolean, false) then
+    return v_chk;
+  end if;
+  v_base := public.lec__box_nm(s.title);
+  v_title := v_base;
+  while exists (select 1 from public.lec_box x where x.folder = v_folder and x.title = v_title) loop
+    v_i := v_i + 1;
+    v_sfx := ' (' || v_i || ')';
+    v_title := btrim(left(v_base, 60 - char_length(v_sfx))) || v_sfx;
+  end loop;
+  insert into public.lec_box (folder, title, kind, items, n, ord, set_ids)
+  values (v_folder, v_title, s.kind, v_chk -> 'items', s.n,
+          (select coalesce(max(x.ord) + 1, 0) from public.lec_box x where x.folder = v_folder), array[p_set])
+  returning id into v_id;
+  return jsonb_build_object('ok', true, 'id', v_id);
+end
+$$;
+
+-- 라) 권한(표로는 아무도 못 읽음 · 관리자 함수 = 로그인 계정만 부름(안에서 원장님인지 봄) · 속 함수 = 아무도)
+revoke all on function public.lec_box_list(), public.lec_box_get(uuid), public.lec_box_put(text, jsonb), public.lec_box_move(uuid[], text),
+                       public.lec_box_del(uuid[]), public.lec_box_post(uuid[], text[], date, integer), public.lec_box_from(uuid, text)
+  from public, anon;
+grant execute on function public.lec_box_list(), public.lec_box_get(uuid), public.lec_box_put(text, jsonb), public.lec_box_move(uuid[], text),
+                          public.lec_box_del(uuid[]), public.lec_box_post(uuid[], text[], date, integer), public.lec_box_from(uuid, text)
+  to authenticated;
+revoke all on function public.lec__box_nm(text), public.lec__box_ex(jsonb, integer), public.lec__box_exkeep(jsonb, jsonb, jsonb)
+  from public, anon, authenticated;
+
+-- 마) 서른한째 스스로 점검(가짜 폴더 · 반 · 학생 selftest-bx1… · 끝에 모두 되돌림)
+do $$
+declare
+  v_sfx  text := substr(replace(gen_random_uuid()::text, '-', ''), 1, 12);
+  v_adm  text := '{"role":"authenticated","email":" Benjamin@his.kr "}';
+  v_f    text;
+  v_g    text;
+  v_ca   text;
+  v_cb   text;
+  v_key  text;
+  v_w    jsonb := '[{"n":"1","w":"apple","m":"사과"},{"n":"2","w":"run","m":"달리다"},{"n":"3","w":"run","m":"운영하다"}]';
+  v_ids  uuid[];
+  v_s    uuid;
+  v_real text;
+  v_sets integer;
+  r      jsonb;
+  x      jsonb;
+  f      text;
+begin
+  begin
+    v_f := '점검 BX1 ' || v_sfx;
+    v_g := v_f || ' 둘';
+    v_ca := 'c-selftest-bx1a-' || v_sfx;
+    v_cb := 'c-selftest-bx1b-' || v_sfx;
+    v_key := 'selftest-bx1-' || v_sfx;
+    select count(*)::text || ':' || md5(coalesce(string_agg(md5(b::text), ',' order by b.id), '')) into v_real from public.lec_box b;
+    select count(*) into v_sets from public.lec_set;
+
+    -- 1) 꼴 · 권한
+    if not (select c.relrowsecurity from pg_class c where c.oid = 'public.lec_box'::regclass)
+       or exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = 'lec_box')
+       or exists (select 1 from unnest(array['anon', 'authenticated']) as o(ro) cross join unnest(array['select', 'insert', 'update', 'delete']) as p(pr)
+                   where has_table_privilege(o.ro, 'public.lec_box', p.pr))
+       or (select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and left(p.proname, 8) = 'lec_box_' and p.prosecdef
+              and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')) <> 7
+       or exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and left(p.proname, 9) = 'lec__box_'
+                   and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))) then
+      raise exception '점검 실패(BX1 · 꼴 · 권한)';
+    end if;
+
+    -- 2) 원장님이 아니면 일곱 모두 막힘
+    foreach f in array array['', '{"role":"authenticated","email":"joey@his.kr"}', '{"role":"anon","email":"benjamin@his.kr"}'] loop
+      perform set_config('request.jwt.claims', f, true);
+      if exists (select 1 from unnest(array[public.lec_box_list(), public.lec_box_get(null), public.lec_box_put(v_f, '[]'), public.lec_box_move(null, v_f),
+                                            public.lec_box_del(null), public.lec_box_post(null, null, null, null), public.lec_box_from(null, v_f)]) as u(j)
+                  where u.j is distinct from '{"ok": false, "err": "forbidden"}'::jsonb) then
+        raise exception '점검 실패(BX1 · 원장님만)';
+      end if;
+    end loop;
+    perform set_config('request.jwt.claims', v_adm, true);
+
+    -- 3) 넣기: 새로 · 같은 것 · 다른 것(예문 이어 붙임) · 하나가 틀리면 아무것도 안 들어감
+    r := public.lec_box_put(' ' || v_f || ' ', jsonb_build_array(
+           jsonb_build_object('title', '하나', 'items', v_w, 'ex', '["An apple.","","He runs a shop."]'::jsonb),
+           jsonb_build_object('title', '둘', 'kind', 'gram', 'items', '[{"s":"He (is / are) here.","a":"is"}]'::jsonb),
+           jsonb_build_object('title', '셋', 'kind', 'voc', 'items', '[{"w":"sky","m":"하늘"}]'::jsonb, 'ex', '["  "]'::jsonb)));
+    if r ->> 'ok' is distinct from 'true' or (select string_agg(e ->> 'r', ',') from jsonb_array_elements(r -> 'res') as t(e)) is distinct from 'new,new,new' then
+      raise exception '점검 실패(BX1 · 새로): %', left(r::text, 300);
+    end if;
+    select array_agg((t.e ->> 'id')::uuid order by t.o) into v_ids from jsonb_array_elements(r -> 'res') with ordinality as t(e, o);
+    if exists (select 1 from public.lec_box b where b.id = v_ids[3] and b.ex is not null)
+       or (select string_agg(b.title, ',' order by b.ord) from public.lec_box b where b.folder = v_f) is distinct from '하나,둘,셋' then
+      raise exception '점검 실패(BX1 · 차례 · 빈 예문)';
+    end if;
+    r := public.lec_box_put(v_f, jsonb_build_array(jsonb_build_object('title', '하나', 'items', v_w)));
+    if r -> 'res' -> 0 ->> 'r' is distinct from 'same' then raise exception '점검 실패(BX1 · 같은 것): %', left(r::text, 300); end if;
+    r := public.lec_box_put(v_f, jsonb_build_array(jsonb_build_object('title', '하나', 'items', '[{"w":" RUN","m":"운영하다"},{"w":"pear","m":"배"},{"w":"Apple","m":"사과나무"}]'::jsonb)));
+    x := public.lec_box_get(v_ids[1]) -> 'set';
+    if r -> 'res' -> 0 ->> 'r' is distinct from 'upd' or (r -> 'res' -> 0 ->> 'id')::uuid is distinct from v_ids[1]
+       or x -> 'ex' is distinct from '["He runs a shop.","","An apple."]'::jsonb or x ->> 'n' is distinct from '3' or (x -> 'items')::text like '%"k"%' then
+      raise exception '점검 실패(BX1 · 바꿈 · 예문 이어 붙임): %', left(x::text, 400);
+    end if;
+    -- 철자만 고친 줄은 예문이 살아남고 · 뜻이 같은 딴 낱말로 바꾼 줄에는 안 따라옴
+    if public.lec__box_exkeep('[{"w":"recieve","m":"받다"},{"w":"begin","m":"시작하다"}]', '["I receive a gift.","I begin now."]', '[{"w":"Receive","m":" 받다"},{"w":"start","m":"시작하다"}]')
+         is distinct from '["I receive a gift.",""]'::jsonb then
+      raise exception '점검 실패(BX1 · 예문 · 철자 고침)';
+    end if;
+    r := public.lec_box_put(v_f, jsonb_build_array(jsonb_build_object('title', '넷', 'items', v_w), jsonb_build_object('title', '하나', 'items', v_w),
+                                                   jsonb_build_object('title', '다섯', 'items', '[{"w":"a","m":"가"},{"w":"b","m":""}]'::jsonb)));
+    if r is distinct from '{"ok": false, "err": "items", "at": 1, "why": "m", "s": 2}'::jsonb
+       or (select count(*) from public.lec_box b where b.folder = v_f) <> 3 or (public.lec_box_get(v_ids[1]) -> 'set') is distinct from x then
+      raise exception '점검 실패(BX1 · 하나가 틀리면 그대로): %', left(r::text, 300);
+    end if;
+    -- 이름만 · 겹침 · 종류
+    if public.lec_box_put(null, jsonb_build_array(jsonb_build_object('id', v_ids[3], 'title', '셋째'))) -> 'res' -> 0 ->> 'r' is distinct from 'upd'
+       or public.lec_box_put(v_f, jsonb_build_array(jsonb_build_object('id', v_ids[3], 'title', '하나'))) is distinct from '{"ok": false, "err": "dup", "s": 0}'::jsonb
+       or public.lec_box_put(v_f, jsonb_build_array(jsonb_build_object('id', v_ids[3], 'kind', 'gu'))) is distinct from '{"ok": false, "err": "kind", "s": 0}'::jsonb then
+      raise exception '점검 실패(BX1 · 이름만 · 겹침 · 종류)';
+    end if;
+
+    -- 4) 폴더 옮기기 · 이름 겹침 · 폴더 이름 바꾸기(차례 그대로)
+    perform public.lec_box_put(v_g, jsonb_build_array(jsonb_build_object('title', '하나', 'items', v_w)));
+    r := public.lec_box_move(v_ids, v_g);
+    if r is distinct from '{"ok": false, "err": "dup", "title": "하나"}'::jsonb or (select count(*) from public.lec_box b where b.folder = v_f) <> 3 then
+      raise exception '점검 실패(BX1 · 옮기기 · 이름 겹침): %', left(r::text, 300);
+    end if;
+    r := public.lec_box_move(array[v_ids[3], v_ids[2]], v_g);
+    if r is distinct from '{"ok": true, "n": 2}'::jsonb or (select string_agg(b.title, ',' order by b.ord) from public.lec_box b where b.folder = v_g) is distinct from '하나,셋째,둘' then
+      raise exception '점검 실패(BX1 · 옮기기 · 차례): %', left(r::text, 300);
+    end if;
+    r := public.lec_box_move((select array_agg(b.id order by b.title) from public.lec_box b where b.folder = v_g), v_g || '!');
+    if r ->> 'n' is distinct from '3' or (select string_agg(b.title, ',' order by b.ord) from public.lec_box b where b.folder = v_g || '!') is distinct from '하나,셋째,둘' then
+      raise exception '점검 실패(BX1 · 폴더 이름 바꾸기): %', left(r::text, 300);
+    end if;
+
+    -- 5) 올리기: 차례 · 시험 문항 수 · 두 번 누름 · 빠진 반만 · 학생 목록
+    insert into public.lec_key (kh, sid, rid, sname, cls) values (public.lec__kh(v_key), v_key || '|김하늘', v_key, '김하늘', array[v_ca]);
+    insert into public.lec_consent (sid, choice, ver) values (v_key || '|김하늘', 'agree', public.lec__consent_ver());
+    r := public.lec_box_post(array[v_ids[3], v_ids[1], v_ids[2]], array[v_ca], null, 2);
+    if r ->> 'ok' is distinct from 'true' or jsonb_array_length(r -> 'made') <> 3 or r -> 'skip' is distinct from '[]'::jsonb then
+      raise exception '점검 실패(BX1 · 올리기): %', left(r::text, 300);
+    end if;
+    x := public.lec_set_home(v_key) -> 'sets';
+    if (select string_agg((t.e ->> 'title') || coalesce(':' || (t.e ->> 'test_n'), ''), ',' order by t.o) from jsonb_array_elements(x) with ordinality as t(e, o))
+         is distinct from '셋째,하나:2,둘' then
+      raise exception '점검 실패(BX1 · 학생 목록 차례 · 시험 문항 수): %', left(x::text, 400);
+    end if;
+    v_s := (r -> 'made' -> 1 ->> 'set')::uuid;
+    if (select jsonb_agg(u.e - 'k' order by u.o) from public.lec_set s cross join lateral jsonb_array_elements(s.items) with ordinality as u(e, o) where s.id = v_s)
+         is distinct from (public.lec_box_get(v_ids[1]) -> 'set' -> 'items')
+       or (select s.items -> 2 ->> 'k' from public.lec_set s where s.id = v_s) is distinct from 'k3' then
+      raise exception '점검 실패(BX1 · 올린 문항)';
+    end if;
+    r := public.lec_box_post(array[v_ids[3], v_ids[1], v_ids[2]], array[v_ca], null, 2);
+    if r -> 'made' is distinct from '[]'::jsonb or jsonb_array_length(r -> 'skip') <> 3 then
+      raise exception '점검 실패(BX1 · 두 번 누름): %', left(r::text, 300);
+    end if;
+    r := public.lec_box_post(array[v_ids[1]], array[v_ca, v_cb], null, null);
+    if r -> 'made' -> 0 -> 'cls' is distinct from jsonb_build_array(v_cb) or r -> 'skip' -> 0 -> 'cls' is distinct from jsonb_build_array(v_ca) then
+      raise exception '점검 실패(BX1 · 빠진 반만): %', left(r::text, 300);
+    end if;
+    if public.lec_box_post(v_ids, array['*'], null, null) ->> 'err' is distinct from 'cls'
+       or public.lec_box_post(array[v_ids[1], gen_random_uuid()], array[v_ca], null, null) ->> 'err' is distinct from 'none' then
+      raise exception '점검 실패(BX1 · 올리기 · 틀린 값)';
+    end if;
+    -- 안에서 하나가 막히면 통째로 되돌림(검사를 못 지나는 문항을 표에 바로 넣어 흉내)
+    insert into public.lec_box (folder, title, kind, items, n) values (v_f, '막힘', 'gu', '[{"e":""}]', 1) returning id into v_s;
+    r := public.lec_box_post(array[v_ids[1], v_s], array[v_ca || 'z'], null, null);
+    if r is distinct from '{"ok": false, "err": "items", "title": "막힘"}'::jsonb or exists (select 1 from public.lec_set s where s.class_ids = array[v_ca || 'z'])
+       or (select cardinality(b.set_ids) from public.lec_box b where b.id = v_ids[1]) <> 2 then
+      raise exception '점검 실패(BX1 · 하나가 막히면 되돌림): %', left(r::text, 300);
+    end if;
+
+    -- 6) 목록 up(숨김 · 지움은 빠짐) · 보관함에서 지워도 올린 세트는 그대로 · 올린 세트 담기
+    select (e -> 'up') into x from jsonb_array_elements(public.lec_box_list() -> 'items') as t(e) where (e ->> 'id')::uuid = v_ids[1];
+    if jsonb_array_length(x) <> 2 then raise exception '점검 실패(BX1 · 목록 up): %', left(x::text, 300); end if;
+    v_s := (x -> 0 ->> 'set')::uuid;
+    perform public.lec_set_hide(v_s, true);
+    perform public.lec_set_del((x -> 1 ->> 'set')::uuid);
+    select (e -> 'up') into x from jsonb_array_elements(public.lec_box_list() -> 'items') as t(e) where (e ->> 'id')::uuid = v_ids[1];
+    if x is distinct from '[]'::jsonb then raise exception '점검 실패(BX1 · 목록 up · 숨김 · 지움): %', left(x::text, 300); end if;
+    if public.lec_box_from(v_s, v_f) is distinct from jsonb_build_object('ok', false, 'err', 'dup', 'folder', v_f, 'title', '하나') then
+      raise exception '점검 실패(BX1 · 담기 · 이미 있음)';
+    end if;
+    if public.lec_box_del(array[v_ids[1]]) is distinct from '{"ok": true, "n": 1}'::jsonb or not exists (select 1 from public.lec_set s where s.id = v_s) then
+      raise exception '점검 실패(BX1 · 지우기)';
+    end if;
+    perform public.lec_box_put(v_f, jsonb_build_array(jsonb_build_object('title', '하나', 'items', v_w)));
+    r := public.lec_box_from(v_s, v_f);
+    x := public.lec_box_get((r ->> 'id')::uuid) -> 'set';
+    if x ->> 'title' is distinct from '하나 (2)' or x ->> 'n' is distinct from '3' or (x -> 'items')::text like '%"k"%'
+       or not exists (select 1 from public.lec_box b where b.id = (r ->> 'id')::uuid and b.set_ids = array[v_s]) then
+      raise exception '점검 실패(BX1 · 담기): %', left(coalesce(x, r)::text, 300);
+    end if;
+
+    -- 7) 가짜를 치우면 진짜 줄 그대로
+    delete from public.lec_box b where left(b.folder, char_length(v_f)) = v_f;
+    delete from public.lec_set s where s.class_ids && array[v_ca, v_cb];
+    if (select count(*)::text || ':' || md5(coalesce(string_agg(md5(b::text), ',' order by b.id), '')) from public.lec_box b) is distinct from v_real
+       or (select count(*) from public.lec_set) <> v_sets then
+      raise exception '점검 실패(BX1 · 진짜 줄 그대로)';
+    end if;
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 30/30 통과' as "점검",
+       '점검 31/31 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",

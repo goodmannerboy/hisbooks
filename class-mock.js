@@ -202,6 +202,7 @@
     if (pdfEnsure(d)) save(d);  /* P1: files 칸 · 저장 곳 목록 */
     if (skEnsure(d)) save(d);   /* K1: school_keys 칸(서버 기본값 '{}' 과 같게) */
     if (s1Ensure(d)) save(d);   /* S1: 단어 · 구문 · 문법 시연 자료(아래 S1 절) */
+    if (bxEnsure(d)) save(d);   /* BX1: 보관함 시연 자료(아래 BX1 절) */
     if (cdlEnsure(d)) save(d);  /* CDL: 목표 표 · 본 횟수(아래 CDL 절) */
     if (cdlGoal(d)) save(d);    /* CDL: ?goal=1 = 목표 · 여러 번 본 연습 자료 · 아니면 넣었던 것을 걷어 냄 */
     return d;
@@ -1778,6 +1779,7 @@
     if ((OLD || NOJN || NOPV) && fn === 'lec_feed_pv') sig = null;   /* PVN 을 아직 안 넣은 서버(아래 PVN 절 · ?nopv=1) */
     if ((OLD || HKGONE) && /^lec_hk_/.test(fn)) sig = null;   /* HK1 을 아직 안 넣은 서버(아래 HK1 절 · ?nohk=1) */
     if ((OLD || FAMGONE) && (fn === 'lec_family' || fn === 'lec_cheer_put')) sig = null;   /* GM1 을 아직 안 넣은 서버(아래 GM1 절 · ?nofam=1) */
+    if ((OLD || NOSET || NOBOX) && /^lec_box_/.test(fn)) sig = null;   /* BX1 을 아직 안 넣은 서버(아래 BX1 절 · ?nobox=1) */
     if (!sig) throw httpErr(404, 'PGRST202', 'Could not find the function public.' + fn);
     args = args && typeof args === 'object' && !isArr(args) ? args : {};
     for (k in args) {
@@ -7913,6 +7915,253 @@
     save(d);
     return true;
   };
+
+  /* ======================================================= BX1 세트 보관함(12-25) 흉내 — lec_box_*(class-setup.sql BX1 절과 같은 규칙 · 둘이 다르면 SQL 이 기준)
+     표 = d.box [{id, folder, title, kind, items, ex, n, ord, set_ids, created_at, updated_at}] · 원장님(관리자)만
+     시연 자료(bxEnsure · 저장소에 한 번만 · d.bx 표시 · 지어낸 글): 폴더 «고1 11월 모의»(단어 셋 · 첫 세트는 시연 단어 세트와 이어짐) · «교과서 2과»(단어 · 구문 · 문법)
+     ?nobox=1 / LecMock.noBox(true) = 함수가 없는 서버(404) · ?box=0 / LecMock.boxClear() = 빈 보관함 · LecMock.boxRows() = 표 그대로 */
+  var NOBOX = false, BOX0 = false;
+  try { NOBOX = /[?&]nobox=1(&|$)/.test(w.location.search); BOX0 = /[?&]box=0(&|$)/.test(w.location.search); } catch (e) { NOBOX = false; BOX0 = false; }
+  var BXID = 'b0c00000-0000-4000-8000-00000000000';
+  function bTab(d) { sTabs(d); if (!isArr(d.box)) d.box = []; return d.box; }
+  function bFind(d, id) { return bTab(d).filter(function (b) { return b.id === id; })[0] || null; }
+  function bName(d, folder, title) { return bTab(d).filter(function (b) { return b.folder === folder && b.title === title; })[0] || null; }
+  function bOrd(d, folder) { return bTab(d).reduce(function (m, b) { return b.folder === folder && b.ord >= m ? b.ord + 1 : m; }, 0); }
+  /* 이름 = 모아 쓴 한글(NFC) · 탭과 줄바꿈은 빈칸 · 앞뒤 빈칸 뺌(서버 lec__box_nm) */
+  function bText(v) { v = String(v == null ? '' : v); if (v.normalize) v = v.normalize('NFC'); v = sp(v.replace(/[\t\n\v\f\r\u00a0]/g, ' ')); return cps(v) >= 1 && cps(v) <= 60 ? v : null; }
+  function bUp(d, b) {
+    return b.set_ids.map(function (id) { return sFind(d, id); }).filter(function (s) { return s && !s.hidden; }).sort(sOrd);
+  }
+  function bStrip(items) {   /* 열쇠 k 는 보관함에 안 둠 */
+    return items.map(function (e) { var o = {}, k; for (k in e) { if (has(e, k) && k !== 'k') o[k] = e[k]; } return o; });
+  }
+  /* 통째로 되돌리기: 하나라도 틀리면 두 표를 처음대로 */
+  function bAll(d, fn) {
+    var b = clone(bTab(d)), s = clone(d.set), r;
+    try { r = fn(); } catch (e) { d.box = b; d.set = s; throw e; }
+    if (!r.ok) { d.box = b; d.set = s; }
+    return r;
+  }
+  function bIds(v, max) {
+    var a = c2ArrArg(v, 'uuid', 'p_ids') || [], o = [];
+    a.forEach(function (x) { if (x != null && o.indexOf(x) < 0) o.push(x); });
+    return !o.length ? null : (max && o.length > max ? 'limit' : o);
+  }
+  function lec_box_list(d) {
+    if (!sAdmin()) return { ok: false, err: 'forbidden' };
+    var rows = bTab(d).slice().sort(function (a, b) {
+      return cmpC(a.folder, b.folder) || a.ord - b.ord || tms(a.created_at) - tms(b.created_at) || cmpC(a.id, b.id);
+    });
+    return { ok: true, today: today(), items: rows.map(function (b) {
+      return { id: b.id, folder: b.folder, title: b.title, kind: b.kind, n: b.n, ord: b.ord, ex: !!b.ex, created_at: b.created_at, updated_at: b.updated_at,
+               up: bUp(d, b).map(function (s) { return { set: s.id, cls: s.class_ids, on: s.posted_on }; }) };
+    }) };
+  }
+  function lec_box_get(d, a) {
+    if (!sAdmin()) return { ok: false, err: 'forbidden' };
+    var b = bFind(d, a.p_id);
+    if (!b) return { ok: false, err: 'none' };
+    return { ok: true, set: { id: b.id, folder: b.folder, title: b.title, kind: b.kind, n: b.n, items: b.items, ex: b.ex, updated_at: b.updated_at } };
+  }
+  /* 예문을 안 보내고 문항만 바꿈(서버 lec__box_exkeep): ① 단어 · 뜻이 같은 줄 ② 단어만 같은 줄 ③ 뜻이 같고 옛 예문에 새 단어의 앞 세 글자가 있는 줄(철자만 고침)
+     같은 것이 여럿이면 남은 줄끼리 차례대로 짝 */
+  function bExKeep(b, items) {
+    var ex = items.map(function () { return ''; }), used = {}, got = {};
+    function w(e) { return sp(e.w == null ? '' : e.w).toLowerCase(); }
+    function m(e) { return sp(e.m == null ? '' : e.m); }
+    function pass(key, ok) {
+      var q = {}, hit = [];
+      b.items.forEach(function (e, j) { var k = '=' + key(e); if (!used[j]) (q[k] = q[k] || []).push(j); });
+      items.forEach(function (e, i) {
+        var k = '=' + key(e), j;
+        if (got[i] || !q[k] || !q[k].length) return;
+        j = q[k].shift();
+        if (!ok || ok(e, b.ex[j] || '')) hit.push([i, j]);
+      });
+      hit.forEach(function (x) { got[x[0]] = 1; used[x[1]] = 1; ex[x[0]] = b.ex[x[1]] || ''; });
+    }
+    pass(function (e) { return w(e) + '\n' + m(e); });
+    pass(w);
+    pass(m, function (e, t) { return t.toLowerCase().indexOf(cpLeft(w(e), 3)) >= 0; });
+    return ex.some(function (t) { return t !== ''; }) ? ex : null;
+  }
+  function lec_box_put(d, a) {
+    if (!sAdmin()) return { ok: false, err: 'forbidden' };
+    var folder = a.p_folder == null ? null : bText(a.p_folder), sets = a.p_sets, res = [], done = [];
+    if (a.p_folder != null && !folder) return { ok: false, err: 'folder' };
+    if (!isArr(sets) || !sets.length || octets(pgText(sets)) > 1048576) return { ok: false, err: 'input' };
+    if (sets.length > 60) return { ok: false, err: 'limit' };
+    function one(x, i) {
+      var b = null, by, to, title, kind, chk = null, ex, r, old, n, now = sNow();
+      function no(err, why) { var o = { ok: false, err: err, s: i }; if (why) o.why = why; return o; }
+      if (!isObj(x)) return no('input');
+      by = x.id != null;
+      if (by) {
+        if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(String(x.id))) return no('input');
+        b = bFind(d, String(x.id).toLowerCase());
+        if (!b) return no('none');
+      } else if (!folder) return no('folder');
+      title = typeof x.title === 'string' || typeof x.title === 'number' ? bText(x.title) : (by ? b.title : null);
+      if (!title) return no('title');
+      to = folder || b.folder;
+      old = bName(d, to, title);
+      if (by && old && old !== b) return no('dup');
+      if (!by) b = old;
+      kind = x.kind == null ? (by ? b.kind : 'voc') : x.kind;
+      if (!has(S_LIM, String(kind)) || (b && b.kind !== kind)) return no('kind');
+      if (x.items != null || !by) {
+        if (!isArr(x.items) || !x.items.length) return no('items');
+        if (S_LIM[kind] && x.items.length > S_LIM[kind]) return no('limit');
+        chk = sCheck(kind, x.items);
+        if (!chk.ok) return { ok: false, err: chk.err, s: i, at: chk.at, why: chk.why };
+      }
+      n = chk ? chk.items.length : b.n;
+      if (x.ex == null) ex = !b || !b.ex ? null : (!chk || pgText(chk.items) === pgText(b.items) ? b.ex : bExKeep(b, chk.items));
+      else {
+        if (!isArr(x.ex) || (x.ex.length !== n && !(kind !== 'voc' && !x.ex.length)) || x.ex.some(function (t) { return t != null && typeof t !== 'string'; })) return no('input', 'ex');
+        ex = x.ex.map(function (t) { return cpLeft((t || '').replace(/^[ \t\n\r]+|[ \t\n\r]+$/g, ''), 600).replace(/^[ \t\n\r]+|[ \t\n\r]+$/g, ''); });
+        if (!ex.some(function (t) { return t !== ''; })) ex = null;
+        if (ex && kind !== 'voc') return no('input', 'ex');
+      }
+      if (!b) {
+        if (d.box.length >= 5000) return no('limit');
+        b = { id: L().uuid(), folder: to, title: title, kind: kind, items: chk.items, ex: ex, n: n, ord: bOrd(d, to), set_ids: [], created_at: now, updated_at: now };
+        d.box.push(b);
+        r = 'new';
+      } else if (b.folder === to && b.title === title && (!chk || pgText(chk.items) === pgText(b.items)) && pgText(ex) === pgText(b.ex)) r = 'same';
+      else if (done.indexOf(b.id) >= 0) return no('dup');   /* 한 부름에 같은 이름을 다른 내용으로 두 번 */
+      else {
+        if (b.folder !== to) b.ord = bOrd(d, to);
+        b.folder = to; b.title = title; b.ex = ex; b.updated_at = now;
+        if (chk) { b.items = chk.items; b.n = n; }
+        r = 'upd';
+      }
+      done.push(b.id);
+      res.push({ id: b.id, title: title, r: r, n: n });
+      return null;
+    }
+    return bAll(d, function () {
+      var i, e;
+      for (i = 0; i < sets.length; i += 1) { e = one(sets[i], i); if (e) return e; }
+      return { ok: true, res: res };
+    });
+  }
+  function lec_box_move(d, a) {
+    if (!sAdmin()) return { ok: false, err: 'forbidden' };
+    var ids = bIds(a.p_ids), folder = bText(a.p_folder), rows, from, whole, o, i, x;
+    if (!folder) return { ok: false, err: 'folder' };
+    if (!ids) return { ok: false, err: 'input' };
+    rows = ids.map(function (id) { return bFind(d, id); });
+    if (rows.indexOf(null) >= 0) return { ok: false, err: 'none' };
+    rows = rows.filter(function (b) { return b.folder !== folder; });
+    for (i = 0; i < rows.length; i += 1) {
+      x = rows.filter(function (b) { return b.title === rows[i].title; }).length > 1 || bName(d, folder, rows[i].title);
+      if (x) return { ok: false, err: 'dup', title: rows[i].title };
+    }
+    if (!rows.length) return { ok: true, n: 0 };
+    from = rows[0].folder;
+    whole = rows.every(function (b) { return b.folder === from; }) && d.box.filter(function (b) { return b.folder === from; }).length === rows.length &&
+      !d.box.some(function (b) { return b.folder === folder; });
+    o = bOrd(d, folder);
+    rows.forEach(function (b, j) { if (!whole) b.ord = o + j; b.folder = folder; b.updated_at = sNow(); });
+    return { ok: true, n: rows.length };
+  }
+  function lec_box_del(d, a) {
+    if (!sAdmin()) return { ok: false, err: 'forbidden' };
+    var ids = bIds(a.p_ids), n;
+    if (!ids) return { ok: false, err: 'input' };
+    n = bTab(d).length;
+    d.box = d.box.filter(function (b) { return ids.indexOf(b.id) < 0; });
+    return { ok: true, n: n - d.box.length };
+  }
+  function lec_box_post(d, a) {
+    if (!sAdmin()) return { ok: false, err: 'forbidden' };
+    var ids = bIds(a.p_ids, 40), cls = [], raw = c2ArrArg(a.p_cls, 'text', 'p_cls') || [], tn = a.p_test_n, rows, made = [], skip = [], t0 = nowMs();
+    if (!ids || (tn != null && tn < 1)) return { ok: false, err: 'input' };
+    if (ids === 'limit') return { ok: false, err: 'limit' };
+    raw.forEach(function (c) { c = sp(c == null ? '' : c); if (c !== '' && cls.indexOf(c) < 0) cls.push(c); });
+    if (!cls.length || cls.length > 30 || cls.indexOf('*') >= 0) return { ok: false, err: 'cls' };
+    rows = ids.map(function (id) { return bFind(d, id); });
+    if (rows.indexOf(null) >= 0) return { ok: false, err: 'none' };
+    return bAll(d, function () {
+      var i, b, on, rest, r, s;
+      for (i = 0; i < rows.length; i += 1) {
+        b = bFind(d, rows[i].id);
+        on = [];
+        bUp(d, b).forEach(function (u) { u.class_ids.forEach(function (c) { if (on.indexOf(c) < 0) on.push(c); }); });
+        rest = cls.filter(function (c) { return on.indexOf(c) < 0; });
+        if (rest.length < cls.length) skip.push({ box: b.id, title: b.title, cls: cls.filter(function (c) { return on.indexOf(c) >= 0; }) });
+        if (!rest.length) continue;
+        r = lec_set_put(d, { p_id: null, p_kind: b.kind, p_title: b.title, p_cls: rest, p_on: a.p_on, p_items: clone(b.items), p_pick: null });
+        if (!r.ok) return { ok: false, err: r.err, title: b.title };
+        s = sFind(d, r.id);
+        s.created_at = pgts(t0 - i);   /* 보낸 차례의 첫 세트가 목록 맨 위 */
+        if (tn != null && b.kind !== 'gu' && b.n > tn) s.test_n = tn;
+        b.set_ids.push(r.id);
+        made.push({ box: b.id, set: r.id, title: b.title, kind: b.kind, n: r.n, cls: rest });
+      }
+      return { ok: true, made: made, skip: skip };
+    });
+  }
+  function lec_box_from(d, a) {
+    if (!sAdmin()) return { ok: false, err: 'forbidden' };
+    var folder = bText(a.p_folder), s, b, t, i, now = sNow();
+    if (!folder) return { ok: false, err: 'folder' };
+    bTab(d);
+    s = sFind(d, a.p_set);
+    if (!s) return { ok: false, err: 'none' };
+    b = d.box.filter(function (x) { return x.set_ids.indexOf(s.id) >= 0; })[0];
+    if (b) return { ok: false, err: 'dup', folder: b.folder, title: b.title };
+    if (d.box.length >= 5000) return { ok: false, err: 'limit' };
+    t = s.title;
+    for (i = 2; bName(d, folder, t); i += 1) t = cpLeft(s.title, 60 - (' (' + i + ')').length) + ' (' + i + ')';
+    b = { id: L().uuid(), folder: folder, title: t, kind: s.kind, items: bStrip(s.items), ex: null, n: s.n, ord: bOrd(d, folder),
+          set_ids: [s.id], created_at: now, updated_at: now };
+    d.box.push(b);
+    return { ok: true, id: b.id };
+  }
+  function bxEnsure(d) {
+    if (!d || d.bx === 1 || d.s1 !== 1) return false;
+    var W2 = ('harvest 거두다|orchard 과수원|ripen 익다|basket 바구니|soil 흙|shade 그늘|path 오솔길|gate 문|bloom 꽃이 피다|breeze 산들바람').split('|');
+    var W3 = ('lantern 등불|harbor 항구|anchor 닻|sail 돛|tide 밀물과 썰물|crew 선원들|voyage 항해|compass 나침반').split('|');
+    var W4 = ('recipe 조리법|stir 젓다|slice 얇게 썰다|bake 굽다|flour 밀가루|dough 반죽|oven 오븐|taste 맛보다|serve 차려 내다').split('|');
+    function voc(a, from) { return a.map(function (x, i) { var c = x.indexOf(' '); return { n: String(from + i), w: x.slice(0, c), m: x.slice(c + 1) }; }); }
+    var s0 = sFind(d, S1ID.SV), rows = BOX0 ? [] : [
+      ['고1 11월 모의', '고1 11월 모의 18~24번', 'voc', s0 ? bStrip(s0.items) : voc(W2, 1), null, s0 ? [s0.id] : []],
+      ['고1 11월 모의', '고1 11월 모의 29~35번', 'voc', voc(W2, 1), ['We harvest apples in fall.\n우리는 가을에 사과를 거둔다.', '', 'Peaches ripen in the sun.\n복숭아는 햇볕에 익는다.'].concat(['', '', '', '', '', '', '']), []],
+      ['고1 11월 모의', '고1 11월 모의 36~40번', 'voc', voc(W3, 1), null, []],
+      ['교과서 2과', '2과 본문 단어', 'voc', voc(W4, 1), null, []],
+      ['교과서 2과', '2과 본문 구문', 'gu', [
+        { n: '1', e: 'The dough / that she made / was soft.', t: '그녀가 만든 반죽은 부드러웠다.', p: '관계대명사 that' },
+        { n: '2', e: 'It is fun / to bake bread together.', t: '함께 빵을 굽는 것은 재미있다.', p: '가주어 it' }], null, []],
+      ['교과서 2과', '2과 문법', 'gram', [
+        { n: '1', s: 'The bread (baked / baking) this morning is gone.', a: 'baked', x: '빵은 구워지는 것이므로 과거분사', p: '과거분사' },
+        { n: '2', s: 'Each of the cooks (has / have) a knife.', a: 'has', x: 'each of 는 단수 취급', p: '수일치' }], null, []]
+    ];
+    d.box = rows.map(function (r, i) {
+      var t = pgts(atMs(-2, 20, i));
+      return { id: BXID + (i + 1), folder: r[0], title: r[1], kind: r[2], items: r[3], ex: r[4], n: r[3].length, ord: i % 3, set_ids: r[5], created_at: t, updated_at: t };
+    });
+    d.bx = 1;
+    return true;
+  }
+  SIG.lec_box_list = {};
+  SIG.lec_box_get = { p_id: 'uuid' };
+  SIG.lec_box_put = { p_folder: 'text', p_sets: 'json' };
+  SIG.lec_box_move = { p_ids: 'uuidarr', p_folder: 'text' };
+  SIG.lec_box_del = { p_ids: 'uuidarr' };
+  SIG.lec_box_post = { p_ids: 'uuidarr', p_cls: 'textarr', p_on: 'date', p_test_n: 'int' };
+  SIG.lec_box_from = { p_set: 'uuid', p_folder: 'text' };
+  STAFF.lec_box_list = lec_box_list;
+  STAFF.lec_box_get = lec_box_get;
+  STAFF.lec_box_put = lec_box_put;
+  STAFF.lec_box_move = lec_box_move;
+  STAFF.lec_box_del = lec_box_del;
+  STAFF.lec_box_post = lec_box_post;
+  STAFF.lec_box_from = lec_box_from;
+  w.LecMock.noBox = function (on) { if (on !== undefined) NOBOX = !!on; return NOBOX; };
+  w.LecMock.boxClear = function () { var d = load(); d.box = []; save(d); return true; };
+  w.LecMock.boxRows = function () { return clone(bTab(load())); };
 
   /* 시험용 손잡이 */
   w.LecMock.oldSrv = function (v) { if (v !== undefined) OLDSRV = v === 2 ? 2 : (v ? 1 : 0); return OLDSRV; };
