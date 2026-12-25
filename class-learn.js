@@ -18,7 +18,7 @@
   var Lec = w.Lec;
   if (!Lec || !Lec.v2u || typeof Lec.setOpenV2 !== 'function' || typeof Lec.setCheckV2 !== 'function') return;
 
-  var KW = { voc: '단어', gu: '구문', gram: '문법' }, UN = { voc: '개', gu: '문장', gram: '문제' }, KO = ['voc', 'gu', 'gram'], GAP = 350;
+  var KW = { voc: '어휘', gu: '구문', gram: '문법' }, UN = { voc: '개', gu: '문장', gram: '문제' }, KO = ['voc', 'gu', 'gram'], GAP = 350;
   /* 디자인 회의 2차(11-20 · 결론안2 3절): qar · arAll · pool · clear · done · go 단위(구문 문장 · 문법 문제) · K1 «시작» 장 · R2 off 줄 · 읽을 글(sr) */
   var TX = {
     first: '먼저 떠올려 보고 눌러요', firstSr: ', 먼저 떠올려 보고 눌러요',

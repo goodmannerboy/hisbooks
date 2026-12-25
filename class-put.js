@@ -203,8 +203,8 @@
     function msg(k, cl, t) { if (cnt[k]) msgs.push({ c: cl, t: t + ' ' + cnt[k] }); }
     if (kind === 'voc') {
       msg('vm', 'ng', '뜻 빈칸');
-      msg('vw', 'ng', '단어 빈칸');
-      if (am) msgs.push({ c: 'am', t: '같은 단어 ' + am });
+      msg('vw', 'ng', '어휘 빈칸');
+      if (am) msgs.push({ c: 'am', t: '같은 어휘 ' + am });
     }
     if (kind === 'gu') {
       msg('gt', 'ng', '해석 빈칸');

@@ -38,7 +38,7 @@ def main():
                 c.add_init_script(S.FAKE_SAY); S.guard_outside(c)
                 p = c.new_page(); p.on('pageerror', lambda e: err.append(str(e)))
                 S.open_page(p); S.login(p, '김하늘', '1234'); S.wait_grp(p); p.wait_for_timeout(300)
-                S.open_kind(p, '단어'); p.click('.sw > .btn-fill'); p.wait_for_selector('#vCard'); p.wait_for_timeout(500)
+                S.open_kind(p, '어휘'); p.click('.sw > .btn-fill'); p.wait_for_selector('#vCard'); p.wait_for_timeout(500)
                 d = c.new_cdp_session(p); x, y, _ = p.evaluate(MID); see = lambda: p.evaluate(SEE)
 
                 def t(kind, px=0, py=0, at=None):

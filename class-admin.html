@@ -6711,7 +6711,7 @@ window.__lecAdminStart = function () {
     gram: [['gram', '괄호 고르기 · 고쳐 쓰기']]
   };
   var SX_WHY = ['', '끊어 읽기', '강세 · 억양', '빠진 말 · 틀린 말', '소리'];
-  var SX_ITEM = { w: '단어', m: '뜻', e: '영어 문장', t: '해석', s: '문제', a: '답', blank: '빈 칸', opt: '보기', len: '글자 수' };
+  var SX_ITEM = { w: '어휘', m: '뜻', e: '영어 문장', t: '해석', s: '문제', a: '답', blank: '빈 칸', opt: '보기', len: '글자 수' };
   function sxOn() { return !!(S.me && S.me.admin); }
   function sxLim(k) { return +((L.SET_LIM && L.SET_LIM[k]) || SX_LIM[k] || 0); }
   function sxRs(k) { return str((L.SET_RS && L.SET_RS[k]) || SX_RS[k]); }
@@ -6972,7 +6972,7 @@ window.__lecAdminStart = function () {
           (+a[i].n > 0 ? '<span class="sx-on">' + esc(String(+a[i].n)) + '명</span>' : '') + '</li>');
       }
       /* 2차(8): 자주 틀린 문제 = 작은 제목 + 크림 묶음 줄(목업 s-sets) · 줄 끝 = 틀린 학생 수(서버 n) */
-      if (often.length) h += '<div class="sx-ft sx-of sx-o1"><h3 class="sx-oh">' + (k === 'voc' ? '자주 틀린 단어' : '자주 틀린 문제') + '</h3><ul class="sx-ol">' + often.join('') + '</ul></div>';
+      if (often.length) h += '<div class="sx-ft sx-of sx-o1"><h3 class="sx-oh">' + (k === 'voc' ? '자주 틀린 어휘' : '자주 틀린 문제') + '</h3><ul class="sx-ol">' + often.join('') + '</ul></div>';
     }
     /* 구문 네 칸(S1-b · «녹음 동의» 칸 뺌): 학생 22 · 따라 말하기 19 · 녹음 39 · 마지막 20
        (11-23 구문 문장 수 한도 없음: «3000 / 3000 · 말해서 확인 3000» 네 자리도 1280 폭에서 한 줄 · 그 전 15 · 43) */
@@ -8598,7 +8598,7 @@ window.__lecAdminStart = function () {
       esc(sd.id ? '고친 줄만 새 문항이 되고, 그대로 둔 문항의 학생 기록은 남아요'
         : (sd.from === 'copy' ? '문항과 설정을 그대로 가져왔어요 · 볼 반을 골라 주세요'
           : (sd.from === 'next' ? '앞 세트와 같은 종류 · 볼 반 · 설정이에요 · 엑셀 표를 그대로 복사해 붙여 넣어요'
-            : '엑셀 표를 그대로 복사해 붙여 넣어요 · 어휘 «단어 | 뜻» · 구문 «영어 | 해석» · 문법 «번호 | 문제 | 답 | 해설 | 포인트»'))) + '</p></div>' +
+            : '엑셀 표를 그대로 복사해 붙여 넣어요 · 어휘 «어휘 | 뜻» · 구문 «영어 | 해석» · 문법 «번호 | 문제 | 답 | 해설 | 포인트»'))) + '</p></div>' +
       /* 세트 미리 보기(11-23 · §8-249): 저장 전 글 그대로 학생 화면(누를 때 sxPvGo 가 이름표를 적고 주소를 채움) */
       (sd.loading || sd.batch ? '' : '<a class="stu sx-pvl" href="class.html?preview=set-" target="_blank" rel="noopener" data-act="sxPv" aria-label="' +
         esc('학생 화면으로 보기' + (pvSame() ? '' : ' · 새 탭')) + '">학생 화면으로 보기' + nIcon('arrow') + '</a>') +
@@ -8626,10 +8626,10 @@ window.__lecAdminStart = function () {
   }
   /* P4(11-21) 새 세트를 올린 뒤 반 공지: 강의 «방금 올렸어요» 카드(edNotice)와 같은 꼴 · 같은 서랍 자리에 · 복사 단추로 초점 · 학생 이름 없음
      글 = 머리(학생 앱 종류 이름 «단어 · 구문 · 문법» · class.html KIND_W) · 할 일 한 줄(학생 앱 단추 이름 그대로) · 주소(세트는 홈 · F2 «#s=»는 새로 열면 목록) · 끝 문장(강의 공지와 같음) */
-  var SX_STU = { voc: '단어', gu: '구문', gram: '문법' };
+  var SX_STU = { voc: '어휘', gu: '구문', gram: '문법' };
   /* 2판(11-23) S1: o.chain(다음 세트로 이어 올린 세트 2개 이상) = 한 글로 · 같은 종류 · 같은 공개 때(오늘까지 = 하나)끼리 한 문장(이름은 « · »로) ·
      할 일 줄은 종류마다 한 번(종류가 둘 이상이면 «단어는 …» 처럼 앞에 종류) · 주소 · 끝 문장은 한 번 · 세트 하나면 지금 글 그대로 */
-  var SX_STU_UN = { voc: '단어는', gu: '구문은', gram: '문법은' };
+  var SX_STU_UN = { voc: '어휘는', gu: '구문은', gram: '문법은' };
   var SX_STU_DO = { voc: '① 외우기 ② 시험 차례로 해 보세요.', gram: '문제를 풀어 보세요.', gu: '듣고 따라 말한 뒤 {r} 녹음해서 내 주세요.' };
   /* 구문 할 일의 {r}(§8-252) = 전부 «모든 문장을» · 수를 정했으면 «N문장을»(rec = 저장된 스피킹 문장 수 · 0 = 전부) ·
      이어 올린 구문 세트가 여럿이면 수가 모두 같을 때 «세트마다 N문장을» · 다르면 «히즈클래스에 나오는 문장을» */
@@ -8723,7 +8723,7 @@ window.__lecAdminStart = function () {
     if (pl) h += '<p class="sx-rs" id="sd-split">' + esc(sxPlanText(pl)) + '</p>';
     if (k === 'gu') { cols = ['9%', '41%', '35%', '15%']; hd = ['번호', '영어 문장', '해석', '포인트']; }
     else if (k === 'gram') { cols = ['8%', '40%', '11%', '10%', '17%', '14%']; hd = ['번호', '문제', '꼴', '답', '해설', '포인트']; }
-    else { cols = ['14%', '38%', '48%']; hd = ['번호', '단어', '뜻']; }
+    else { cols = ['14%', '38%', '48%']; hd = ['번호', '어휘', '뜻']; }
     order = [];
     for (i = 0; i < rows.length; i += 1) order.push(i);
     order.sort(function (a, b) { return ((bad[a] ? 0 : 1) - (bad[b] ? 0 : 1)) || (a - b); });
@@ -9255,7 +9255,7 @@ window.__lecAdminStart = function () {
   var BX_CC = ['클래스카드에서 «＋ 세트 만들기»를 눌러요', '오른쪽 «세트 일괄 내보내기 /가져오기»를 눌러요', '초록 단추 «세트 내보내기»를 눌러요', '왼쪽에서 폴더를 골라요',
     '오른쪽 위 네모를 눌러 모두 골라요', '«선택한 세트 내보내기»를 누르면 엑셀 파일이 내려받아져요'];
   var BX_XE = { type: '엑셀 파일이 아니에요. .xlsx 파일을 넣어 주세요', xls: '옛 엑셀(.xls) 파일이에요. 엑셀에서 열어 .xlsx 로 저장해서 넣어 주세요', lock: '암호가 걸린 파일이에요. 암호를 풀고 .xlsx 로 저장해서 넣어 주세요',
-    big: '파일이 너무 커요. 나눠서 넣어 주세요', empty: '단어를 찾지 못했어요. «단어 | 뜻» 칸이 있는지 확인해 주세요', bad: '파일을 읽지 못했어요. 엑셀에서 열어 .xlsx 로 다시 저장해서 넣어 주세요',
+    big: '파일이 너무 커요. 나눠서 넣어 주세요', empty: '어휘를 찾지 못했어요. «어휘 | 뜻» 칸이 있는지 확인해 주세요', bad: '파일을 읽지 못했어요. 엑셀에서 열어 .xlsx 로 다시 저장해서 넣어 주세요',
     browser: '이 브라우저에서는 엑셀을 읽지 못해요. 크롬에서 열어 주세요', lib: '엑셀 읽기를 준비하지 못했어요. 인터넷 연결을 확인하고 다시 넣어 주세요' };
   function bxOn() { return sxOn() && !S.setOld && !!L.boxList; }
   function bxNf(n) { return String(+n || 0).replace(/\B(?=(\d{3})+$)/g, ','); }
@@ -9734,7 +9734,7 @@ window.__lecAdminStart = function () {
     up = bxClsOf(x);
     h = bxHead(s ? s.title : str(x.title), str(s ? s.folder : x.folder) + ' · ' + bxNf(s ? s.n : x.n) + sxUnit(k) + (up.length ? ' · ' + clsNames(up) + '에 올라가 있어요' : '')) + '<div class="db">';
     if (!s) return h + '<p class="mut">' + esc(sd.msg || '불러오는 중이에요') + '</p></div>';
-    hd = k === 'voc' ? ['번호', '단어', '뜻'] : (k === 'gu' ? ['번호', '영어 문장', '해석', '포인트'] : ['번호', '문제', '답', '해설', '포인트']);
+    hd = k === 'voc' ? ['번호', '어휘', '뜻'] : (k === 'gu' ? ['번호', '영어 문장', '해석', '포인트'] : ['번호', '문제', '답', '해설', '포인트']);
     c = k === 'voc' ? ['w', 'm'] : (k === 'gu' ? ['e', 't', 'p'] : ['s', 'a', 'x', 'p']);
     h += '<div class="bx-vw"><table class="sx-pv bx-vt k-' + esc(k) + '"><thead><tr>' + hd.map(function (t) { return '<th scope="col">' + t + '</th>'; }).join('') + '</tr></thead><tbody>';
     s.items.forEach(function (e, i) {
@@ -9772,7 +9772,7 @@ window.__lecAdminStart = function () {
   function bxPutHtml() {
     var sd = S.sd, ro = sd.busy ? ' readonly' : '', h;
     h = bxHead(sd.id ? '보관함 세트 고치기' : '보관함에 새 세트', sd.id ? '보관함 세트를 고쳐도 이미 올린 반의 세트는 그대로예요' :
-      '엑셀 표를 그대로 복사해 붙여 넣어요 · 어휘 «단어 | 뜻» · 구문 «영어 | 해석» · 문법 «번호 | 문제 | 답 | 해설 | 포인트»') + '<div class="db">';
+      '엑셀 표를 그대로 복사해 붙여 넣어요 · 어휘 «어휘 | 뜻» · 구문 «영어 | 해석» · 문법 «번호 | 문제 | 답 | 해설 | 포인트»') + '<div class="db">';
     if (sd.loading) return h + '<p class="mut">' + esc(sd.lost ? sd.msg : '불러오는 중이에요') + '</p></div>';
     return h + '<div class="fld" style="margin-top:0"><label for="sd-txt">붙여 넣기</label><textarea id="sd-txt" data-k="sd:txt" rows="7" spellcheck="false" autocomplete="off"' + ro + ' placeholder="엑셀에서 복사해 그대로 붙여요 · 칸 사이를 두 칸 띄어 써도 돼요"></textarea></div>' +
       '<div id="sd-an">' + sxAnHtml() + '</div><div class="sx-f2 bx-f2"><div class="fld"><label for="sd-title">이름<span class="req">꼭</span></label><input id="sd-title" type="text" data-k="sd:title" maxlength="60" autocomplete="off"' + ro + ' placeholder="예: 고1 11월 모의 18~24번"></div>' +
@@ -9901,13 +9901,13 @@ window.__lecAdminStart = function () {
   }
   function bxxNum(n) { return ['', '', '둘로', '셋으로', '넷으로', '다섯으로', '여섯으로', '일곱으로', '여덟으로', '아홉으로', '열로'][n] || n + '개로'; }
   function bxxNotes(f) {
-    var o = [], g = {}, od = 0, W = { w: '단어가 비어', m: '뜻이 비어', wlen: '단어가 100자를 넘어', mlen: '뜻이 200자를 넘어' }, cut = 0, many = f.r.from === 'tbl' && f.r.sets.length > 1;
+    var o = [], g = {}, od = 0, W = { w: '어휘가 비어', m: '뜻이 비어', wlen: '어휘가 100자를 넘어', mlen: '뜻이 200자를 넘어' }, cut = 0, many = f.r.from === 'tbl' && f.r.sets.length > 1;
     f.r.sets.forEach(function (s) {
       if (s.of > 1 && s.part === 1) o.push('«' + s.base + '»' + (batchim(s.base) ? '은 ' : '는 ') + bxNf(s.total) + '개라 ' + bxxNum(s.of) + ' 나눴어요');
       if (s.cut) cut += 1;
       od += bxxOdd(s);
     });
-    if (od) o.push('확인해 볼 단어가 ' + od + '개 있어요 · 한글이나 숫자가 섞여 있어요. 세트 이름을 누르면 단어가 보여요');
+    if (od) o.push('확인해 볼 어휘가 ' + od + '개 있어요 · 한글이나 숫자가 섞여 있어요. 세트 이름을 누르면 어휘가 보여요');
     if (cut) o.push('이름이 길어 60자로 줄인 세트가 ' + cut + '개 있어요');
     (isArr(f.r.drop) ? f.r.drop : []).forEach(function (d) { var k = d.why + '\n' + (many ? d.set : ''); if (!has(g, k)) g[k] = []; g[k].push(d.row); });
     Object.keys(g).forEach(function (k) {
@@ -9925,10 +9925,10 @@ window.__lecAdminStart = function () {
       if (!al && i >= 8 && !od) { un += 1; return; }
       e = bxNamed(fo, s.title);
       h += '<li><button type="button" class="bx-xb" data-act="bxxSet" data-v="' + id + '" data-bf="xs:' + id + '" aria-expanded="' + (op[i] ? 'true' : 'false') + '"><span class="t">' + esc(s.title) + '</span><span class="n">' + bxNf(s.items.length) + '개</span><span class="st">' +
-        (!e ? '새 세트' : (e.kind !== 'voc' ? '같은 이름의 ' + SX_KIND[e.kind] + ' 세트가 있어요' : '있는 세트 · 내용이 다르면 바꿔요')) + (od ? '<b>확인해 볼 단어 ' + od + '개</b>' : '') + '</span></button>';
+        (!e ? '새 세트' : (e.kind !== 'voc' ? '같은 이름의 ' + SX_KIND[e.kind] + ' 세트가 있어요' : '있는 세트 · 내용이 다르면 바꿔요')) + (od ? '<b>확인해 볼 어휘 ' + od + '개</b>' : '') + '</span></button>';
       if (op[i]) {
-        h += '<div class="bx-xw"><table class="sx-pv bx-vt k-voc"><thead><tr><th scope="col">번호</th><th scope="col">단어</th><th scope="col">뜻</th></tr></thead><tbody>' + s.items.map(function (x, n) {
-          return '<tr><td>' + esc(str(x.n) || String(n + 1)) + '</td><td data-l="단어"' + (/[가-힣0-9]/.test(str(x.w)) ? ' class="odd"' : '') + '>' + esc(x.w) + '</td><td data-l="뜻">' + esc(x.m) + '</td></tr>';
+        h += '<div class="bx-xw"><table class="sx-pv bx-vt k-voc"><thead><tr><th scope="col">번호</th><th scope="col">어휘</th><th scope="col">뜻</th></tr></thead><tbody>' + s.items.map(function (x, n) {
+          return '<tr><td>' + esc(str(x.n) || String(n + 1)) + '</td><td data-l="어휘"' + (/[가-힣0-9]/.test(str(x.w)) ? ' class="odd"' : '') + '>' + esc(x.w) + '</td><td data-l="뜻">' + esc(x.m) + '</td></tr>';
         }).join('') + '</tbody></table></div>';
       }
       h += '</li>';
@@ -9948,7 +9948,7 @@ window.__lecAdminStart = function () {
     if (sd.busy) return '넣는 중 · ' + sd.dn + ' / ' + sd.all;
     if (sd.rd) return '읽는 중이에요';
     bxxOk().forEach(function (f) { n += f.r.sets.length; w += +f.r.n || 0; });
-    return n ? '세트 ' + bxNf(n) + ' · 단어 ' + bxNf(w) + '개' : '';
+    return n ? '세트 ' + bxNf(n) + ' · 어휘 ' + bxNf(w) + '개' : '';
   }
   function bxxLive() {
     var kf = bxKeepF();
@@ -9962,7 +9962,7 @@ window.__lecAdminStart = function () {
   }
   function bxxHtml() {
     var sd = S.sd, ro = sd.busy ? ' readonly' : '', dis = sd.busy ? ' disabled' : '', h, ok = bxxOk().length;
-    h = bxHead('엑셀 넣기', '클래스카드에서 내려받은 엑셀이나 «단어 | 뜻» 표를 넣으면 폴더와 세트가 저절로 만들어져요') + '<div class="db"><div class="bx-dz' + (sd.files.length ? ' s' : '') + '"><p><span class="bx-dw">엑셀 파일(.xlsx)을 여기에 끌어다 놓거나</span><span class="bx-dm">엑셀 파일(.xlsx)을 골라 주세요</span></p>' +
+    h = bxHead('엑셀 넣기', '클래스카드에서 내려받은 엑셀이나 «어휘 | 뜻» 표를 넣으면 폴더와 세트가 저절로 만들어져요') + '<div class="db"><div class="bx-dz' + (sd.files.length ? ' s' : '') + '"><p><span class="bx-dw">엑셀 파일(.xlsx)을 여기에 끌어다 놓거나</span><span class="bx-dm">엑셀 파일(.xlsx)을 골라 주세요</span></p>' +
       '<button type="button" class="btn" data-act="bxFile"' + dis + '>파일 고르기</button><p class="mut sm">여러 개를 한 번에 넣을 수 있어요</p></div>' + bxHelpHtml(false);
     if (sd.rd) h += '<p class="mut bx-rd" role="status">엑셀을 읽는 중이에요</p>';
     sd.files.forEach(function (f) {

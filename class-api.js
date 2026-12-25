@@ -3189,16 +3189,18 @@
 
   /* ------------------------------------------------------------- 소리 · 녹음 꼴 */
 
-  /* 소리(11-18 점수로 고름): 영어 목소리만 · en-US +40 · 다른 en +20 · 좋은 이름 +15 · 폰 안 목소리 +5 · 기본 +3 ·
+  /* 소리(11-18 점수로 고름): 영어 목소리만 · en-US +40 · 다른 en +20 · 좋은 이름 +15 · 사람에 가까운 판(고급 · 자연스러운 목소리) +10(12-26) · 폰 안 목소리 +5 · 기본 +3 ·
      장난 · 기계 목소리(아이폰 · 맥 목록에 en-US 로 들어 있음) -100(다른 영어 목소리가 하나도 없을 때만 걸림) · 같으면 목록 차례 · 없으면 null(소리 단추 숨김)
      말 빠르기는 화면(느리게 0.7 · 보통 0.9 · 빠르게 1.0) */
   var SAY_JOKE = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox|deranged|hysterical|princess|ralph|fred|junior|kathy|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
   var SAY_GOOD = /\b(google|samantha|enhanced|premium|natural|neural|siri|ava|allison|aaron|nicky|susan|zoe|evan|nathan|tom|joelle|noelle)\b/i;
+  var SAY_BEST = /premium|enhanced|natural|neural/i;
   function sayScore(v) {
     var lang = str(v && v.lang), nm = str(v && v.name), s;
     if (!v || !/^en/i.test(lang)) return null;
     s = /^en[-_]us/i.test(lang) ? 40 : 20;
     if (SAY_GOOD.test(nm)) s += 15;
+    if (SAY_BEST.test(nm + ' ' + str(v.voiceURI))) s += 10;
     if (v.localService) s += 5;
     if (v['default']) s += 3;
     if (SAY_JOKE.test(nm)) s -= 100;

@@ -6,7 +6,7 @@ Usage:
 a 첫 화면: 세트 0개 = 바탕과 DOM 같음 · 일정만 + 세트 = 누르는 카드 · 범위 카드는 글 그대로 · 모의고사 카드 = 띠 없음 · 70일 창 · 앞 시험 끝 다음 날부터 · 기기 보관
 b 시험까지 화면: 고리 + 줄 카드(+ 강의 카드) · 칸 셈(30 넘는 세트) · 차례 · 접기 · 시험 날 · 읽어 주는 이름
 c 세트를 열고 돌아옴(그 자리 · 뒤로) · 막 다 찬 띠가 한 번만 닫힘 · 움직임 줄이기
-d 시험이 끝난 뒤 «마침» 카드(1~7일 · 8일째 없음 · 외운 단어 0 · 다음 시험이 있으면 그 위)
+d 시험이 끝난 뒤 «마침» 카드(1~7일 · 8일째 없음 · 외운 어휘 0 · 다음 시험이 있으면 그 위)
 e 40개보다 많은 세트(more) 마저 받기
 f 미리 보기 · 동의 전 · 옛 서버(세트 · 일정 없음) = 0픽셀 · 나가기 = 기억 지움
 g 티어 한 줄: 일간 · 월간 · 성적 · 값 없음 · «+» · 맨 위 티어 · 모르는 이름 · 과제가 늦게 와도 그대로
@@ -123,8 +123,8 @@ def part_a(br, url, o):
     # 일정만 + 세트
     c, p = home(br, url, {'exam': EX, 'sets': FIVE})
     ok('일정만 + 세트 = 누르는 카드 a.exam1.card(only 아님)', p.evaluate("() => { const e = document.querySelector('.exam1'); return [e.tagName, e.className, e.getAttribute('href')]; }") == ['A', 'exam1 card', '#rng'], p.evaluate("() => document.querySelector('.exam1').outerHTML.slice(0, 200)"))
-    ok('첫 줄 · 둘째 줄', [p.evaluate(TXT, '.exam1 .l1'), p.evaluate(TXT, '.exam1 .l2')] == ['2학기 기말 · 12.29(화)', '외운 단어 59 / 90'], [p.evaluate(TXT, '.exam1 .l1'), p.evaluate(TXT, '.exam1 .l2')])
-    ok('읽어 주는 이름', '외운 단어 59 / 90' in p.get_attribute('.exam1', 'aria-label'), p.get_attribute('.exam1', 'aria-label'))
+    ok('첫 줄 · 둘째 줄', [p.evaluate(TXT, '.exam1 .l1'), p.evaluate(TXT, '.exam1 .l2')] == ['2학기 기말 · 12.29(화)', '외운 어휘 59 / 90'], [p.evaluate(TXT, '.exam1 .l1'), p.evaluate(TXT, '.exam1 .l2')])
+    ok('읽어 주는 이름', '외운 어휘 59 / 90' in p.get_attribute('.exam1', 'aria-label'), p.get_attribute('.exam1', 'aria-label'))
     ok('› 있음', p.evaluate("() => getComputedStyle(document.querySelector('.exam1'), '::after').content") == '"›"')
     bd = p.evaluate("() => Object.values(JSON.parse(localStorage.getItem('lec-band0') || '{}'))")
     ok('기기 보관 = 학교 시험 칸 하나 {s: {on, end, p}} · 이름 · 열쇠 글 없음', len(bd) == 1 and list(bd[0]) == ['s'] and bd[0]['s']['on'] == '2026-12-29' and bd[0]['s']['end'] == '2026-12-29' and not bd[0]['s']['p'] and '하늘' not in str(bd), bd)
@@ -145,22 +145,22 @@ def part_a(br, url, o):
     # 70일 창 · 시험 끝 - 1
     c, p = home(br, url, {'exam': {'label': '2학기 기말고사', 'date': '2026.12.20', 'end': '2026.12.23'}, 'sets': [
         [1, 'voc', '71일 전', '2026-10-10', 10, 10, 0], [2, 'voc', '70일 전', '2026-10-11', 10, 3, 0], [3, 'voc', '시험 중 오늘', '2026-12-20', 10, 1, 0]]})
-    ok('70일 창: 71일 전 빠짐 · 70일 전 · 시험 중 세트 듦', p.evaluate(TXT, '.exam1 .l2') == '외운 단어 4 / 20', p.evaluate(TXT, '.exam1 .l2'))
+    ok('70일 창: 71일 전 빠짐 · 70일 전 · 시험 중 세트 듦', p.evaluate(TXT, '.exam1 .l2') == '외운 어휘 4 / 20', p.evaluate(TXT, '.exam1 .l2'))
     c.close()
     c, p = home(br, url, {'exam': {'label': '2학기 기말고사', 'date': '2026.12.20'}, 'sets': [[1, 'voc', '어제', '2026-12-19', 10, 2, 0], [2, 'voc', '시험 끝 날', '2026-12-20', 10, 5, 0]]})
-    ok('시험 끝 날 올린 세트는 안 셈', p.evaluate(TXT, '.exam1 .l2') == '외운 단어 2 / 10', p.evaluate(TXT, '.exam1 .l2'))
+    ok('시험 끝 날 올린 세트는 안 셈', p.evaluate(TXT, '.exam1 .l2') == '외운 어휘 2 / 10', p.evaluate(TXT, '.exam1 .l2'))
     ok('시험 날 고리', p.evaluate(TXT, '.exam1 .d') in ('시험 중', 'D-DAY'), p.evaluate(TXT, '.exam1 .d'))
     # 앞 시험 끝 다음 날부터: 이 폰이 앞 시험을 기억함
     k = p.evaluate("() => Object.keys(JSON.parse(localStorage.getItem('lec-band0')))[0]")
     c.close()
     c, p = home(br, url, {'exam': EX, 'sets': [[1, 'voc', '앞 시험 단어', '2026-12-12', 10, 9, 0], [2, 'voc', '앞 시험 끝 날', '2026-12-15', 10, 9, 0], [3, 'voc', '새 단어', '2026-12-16', 10, 4, 0]]})
     k = p.evaluate("() => Object.keys(JSON.parse(localStorage.getItem('lec-band0')))[0]")
-    ok('기억이 없으면 셋 다 셈', p.evaluate(TXT, '.exam1 .l2') == '외운 단어 22 / 30', p.evaluate(TXT, '.exam1 .l2'))
+    ok('기억이 없으면 셋 다 셈', p.evaluate(TXT, '.exam1 .l2') == '외운 어휘 22 / 30', p.evaluate(TXT, '.exam1 .l2'))
     p.evaluate("(k) => localStorage.setItem('lec-band0', JSON.stringify({ [k]: { s: { on: '2026-12-14', end: '2026-12-15', p: '' } }, x1: { on: '2026-01-01', end: '2026-01-02', p: '' }, x2: { on: '2026-01-01', end: '2026-01-02', p: '' }, x3: { on: '2026-01-01', end: '2026-01-02', p: '' }, x4: { on: '2026-01-01', end: '2026-01-02', p: '' } }))", k)
     p.reload(wait_until='load')
     p.wait_for_selector('.exam1')
     p.wait_for_timeout(1200)
-    ok('앞 시험 끝 다음 날부터 셈', p.evaluate(TXT, '.exam1 .l2') == '외운 단어 4 / 10', p.evaluate(TXT, '.exam1 .l2'))
+    ok('앞 시험 끝 다음 날부터 셈', p.evaluate(TXT, '.exam1 .l2') == '외운 어휘 4 / 10', p.evaluate(TXT, '.exam1 .l2'))
     b = p.evaluate("(k) => { const o = JSON.parse(localStorage.getItem('lec-band0')); return [Object.keys(o).length, o[k]]; }", k)
     ok('보관 = p 에 앞 시험 끝 · 넷까지', b[0] == 4 and b[1] and b[1]['s']['on'] == '2026-12-29' and b[1]['s']['p'] == '2026-12-15', b)
     # 시험 날짜만 고침(안 끝난 채) = p 그대로
@@ -175,24 +175,24 @@ def part_a(br, url, o):
     H.clean(p, '앞 시험')
     c.close()
 
-    # A1 외운 단어 0 = 0 을 쓰지 않음
+    # A1 외운 어휘 0 = 0 을 쓰지 않음
     c, p = home(br, url, {'exam': EX, 'sets': [[1, 'voc', 'A', '2026-12-16', 18, 0, 3], [2, 'voc', 'B', '2026-12-18', 36, 0, 0]]})
-    ok('외운 것 0 = 첫 화면 «단어 54개»', p.evaluate(TXT, '.exam1 .l2') == '단어 54개' and '단어 54개' in p.get_attribute('.exam1', 'aria-label') and '0 /' not in p.inner_text('#app'), p.evaluate(TXT, '.exam1 .l2'))
+    ok('외운 것 0 = 첫 화면 «어휘 54개»', p.evaluate(TXT, '.exam1 .l2') == '어휘 54개' and '어휘 54개' in p.get_attribute('.exam1', 'aria-label') and '0 /' not in p.inner_text('#app'), p.evaluate(TXT, '.exam1 .l2'))
     go(p)
-    ok('외운 것 0 = 시험까지 화면 합계 · 줄도 개수만', p.evaluate(TXT, '.ex-w') == '단어 54개' and [x[1] for x in p.evaluate(ROWS)] == ['18개', '36개'], [p.evaluate(TXT, '.ex-w'), p.evaluate(ROWS)])
+    ok('외운 것 0 = 시험까지 화면 합계 · 줄도 개수만', p.evaluate(TXT, '.ex-w') == '어휘 54개' and [x[1] for x in p.evaluate(ROWS)] == ['18개', '36개'], [p.evaluate(TXT, '.ex-w'), p.evaluate(ROWS)])
     ok('외운 것 0 = 읽어 주는 이름에도 0 없음', p.get_attribute('.bnr >> nth=0', 'aria-label') == '12월 16일 · A · 18개', p.get_attribute('.bnr >> nth=0', 'aria-label'))
     H.clean(p, '외운 것 0')
     c.close()
     c, p = home(br, url, {'exam': EX, 'sets': [[1, 'voc', 'A', '2026-12-16', 18, 1, 0], [2, 'voc', 'B', '2026-12-18', 36, 0, 0]]})
     go(p)
-    ok('외운 것 1 = 예전 꼴 그대로', p.evaluate(TXT, '.ex-w') == '외운 단어 1 / 54' and [x[1] for x in p.evaluate(ROWS)] == ['1 / 18', '36개'], [p.evaluate(TXT, '.ex-w'), p.evaluate(ROWS)])
+    ok('외운 것 1 = 예전 꼴 그대로', p.evaluate(TXT, '.ex-w') == '외운 어휘 1 / 54' and [x[1] for x in p.evaluate(ROWS)] == ['1 / 18', '36개'], [p.evaluate(TXT, '.ex-w'), p.evaluate(ROWS)])
     c.close()
     # A2 반 D-day 가 학교 시험 앞에 낌: 합계가 줄지 않고 마침 카드도 없음
     c, p = home(br, url, {'exam': EX, 'sets': FIVE})
     k = p.evaluate("() => Object.keys(JSON.parse(localStorage.getItem('lec-band0')))[0]")
     p.evaluate(DDAY, {'exam': 0, 'dd': 1})
     again(p)
-    ok('반 D-day 가 카드 = 그 띠', p.evaluate(TXT, '.exam1 .l2') == '외운 단어 59 / 90' and '단어 시험' in p.evaluate(TXT, '.exam1 .l1'), p.evaluate(TXT, '.exam1'))
+    ok('반 D-day 가 카드 = 그 띠', p.evaluate(TXT, '.exam1 .l2') == '외운 어휘 59 / 90' and '단어 시험' in p.evaluate(TXT, '.exam1 .l1'), p.evaluate(TXT, '.exam1'))
     b = p.evaluate("(k) => JSON.parse(localStorage.getItem('lec-band0'))[k]", k)
     ok('보관 = 학교 · 반 D-day 따로', b['s']['on'] == '2026-12-29' and b['c']['on'] == '2026-12-24', b)
     p.clock.run_for(5 * 86400000)
@@ -200,7 +200,7 @@ def part_a(br, url, o):
     ok('D-day 가 지난 뒤(학교 시험 없음) = 마침 카드', p.evaluate("() => document.querySelectorAll('.bnc').length") == 1 and p.query_selector('.exam1') is None, p.evaluate(TXT, '.bnc'))
     p.evaluate(DDAY, {'exam': 1, 'dd': 1})
     again(p)
-    ok('D-day 가 지났고 학교 시험이 남음 = 합계 그대로 59 / 90 · 마침 카드 없음', p.evaluate(TXT, '.exam1 .l2') == '외운 단어 59 / 90' and p.query_selector('.bnc') is None, [p.evaluate(TXT, '.exam1'), p.evaluate(TXT, '.bnc')])
+    ok('D-day 가 지났고 학교 시험이 남음 = 합계 그대로 59 / 90 · 마침 카드 없음', p.evaluate(TXT, '.exam1 .l2') == '외운 어휘 59 / 90' and p.query_selector('.bnc') is None, [p.evaluate(TXT, '.exam1'), p.evaluate(TXT, '.bnc')])
     b = p.evaluate("(k) => JSON.parse(localStorage.getItem('lec-band0'))[k]", k)
     ok('학교 칸의 앞 시험 = 여전히 없음', b['s']['on'] == '2026-12-29' and not b['s']['p'], b)
     H.clean(p, '반 D-day 가 낌')
@@ -212,7 +212,7 @@ def part_a(br, url, o):
     k = p.evaluate("() => Object.keys(JSON.parse(localStorage.getItem('lec-band0')))[0]")
     p.evaluate("(k) => localStorage.setItem('lec-band0', JSON.stringify({ [k]: { s: { on: '2026-12-15', end: '2026-12-16', p: '' }, c: { on: '2026-12-11', end: '2026-12-11', p: '' } } }))", k)
     again(p)
-    ok('반 D-day = 학교 시험 끝(12.16) 다음 날부터', p.evaluate(TXT, '.exam1 .l2') == '외운 단어 10 / 36', p.evaluate(TXT, '.exam1 .l2'))
+    ok('반 D-day = 학교 시험 끝(12.16) 다음 날부터', p.evaluate(TXT, '.exam1 .l2') == '외운 어휘 10 / 36', p.evaluate(TXT, '.exam1 .l2'))
     c.close()
 
 
@@ -221,12 +221,12 @@ def part_b(br, url, o):
     c, p = home(br, url, {'exam': EX, 'sets': FIVE})
     go(p)
     ok('일정만 시험의 화면 = 고리 + 줄 카드만', p.evaluate("() => [!!document.querySelector('.rxm .rg56'), !!document.querySelector('.bnl'), !!document.querySelector('.rgo'), !!document.querySelector('.rsr'), document.querySelectorAll('.rlc').length]") == [True, True, False, False, 0])
-    ok('고리 옆 글', p.evaluate("() => [...document.querySelectorAll('.rxm .ex > *')].map(x => x.textContent)") == ['2학기 기말', '12.29(화)', '외운 단어 59 / 90'], p.evaluate("() => [...document.querySelectorAll('.rxm .ex > *')].map(x => x.textContent)"))
+    ok('고리 옆 글', p.evaluate("() => [...document.querySelectorAll('.rxm .ex > *')].map(x => x.textContent)") == ['2학기 기말', '12.29(화)', '외운 어휘 59 / 90'], p.evaluate("() => [...document.querySelectorAll('.rxm .ex > *')].map(x => x.textContent)"))
     r = p.evaluate(ROWS)
     ok('줄 차례: 안 끝난 것(이른 것부터) → 다 외운 것 · 칸', r == [['12.14 올림포스 4강 단어', '17 / 18', '18/17/1'], ['12.16 올림포스 5강 단어', '14 / 18', '18/14/0'], ['12.18 올림포스 6강 단어', '6 / 18', '18/6/2'], ['12.20 올림포스 7강 단어', '4 / 18', '18/4/2'], ['12.11 올림포스 3강 단어', '다 외웠어요', 'z']], r)
     ok('읽어 주는 이름', p.get_attribute('.bnr >> nth=2', 'aria-label') == '12월 18일 · 올림포스 6강 단어 · 18개 가운데 6개 외움', p.get_attribute('.bnr >> nth=2', 'aria-label'))
     ok('띠 = aria-hidden', p.evaluate("() => [...document.querySelectorAll('.bnb')].every(b => b.getAttribute('aria-hidden') === 'true')"))
-    ok('줄 카드 아래 작은 글 한 줄(13/18 · ink2)', p.evaluate("() => { const e = document.querySelector('.bnl').nextElementSibling, s = getComputedStyle(e), t = document.createElement('i'); t.style.color = 'var(--ink2)'; document.body.append(t); const k = getComputedStyle(t).color; t.remove(); return [e.textContent, s.fontSize, s.lineHeight, s.color === k, e.offsetHeight]; }") == ['시험 포함, 다른 날 두 번 맞히면 외운 단어예요.', '13px', '18px', True, 18], p.evaluate("() => document.querySelector('.bnl').nextElementSibling.outerHTML"))
+    ok('줄 카드 아래 작은 글 한 줄(13/18 · ink2)', p.evaluate("() => { const e = document.querySelector('.bnl').nextElementSibling, s = getComputedStyle(e), t = document.createElement('i'); t.style.color = 'var(--ink2)'; document.body.append(t); const k = getComputedStyle(t).color; t.remove(); return [e.textContent, s.fontSize, s.lineHeight, s.color === k, e.offsetHeight]; }") == ['시험 포함, 다른 날 두 번 맞히면 외운 어휘예요.', '13px', '18px', True, 18], p.evaluate("() => document.querySelector('.bnl').nextElementSibling.outerHTML"))
     ok('줄 누를 자리 56 이상', p.evaluate("() => Math.min(...[...document.querySelectorAll('.bnr')].map(b => b.offsetHeight))") >= 56, p.evaluate("() => [...document.querySelectorAll('.bnr')].map(b => b.offsetHeight)"))
     ok('띠 높이 6 · 사이 2', p.evaluate("() => { const b = document.querySelector('.bnb'); return [b.offsetHeight, getComputedStyle(b).columnGap]; }") == [6, '2px'], p.evaluate("() => { const b = document.querySelector('.bnb'); return [b.offsetHeight, getComputedStyle(b).columnGap]; }"))
     p.click('.top [data-act="list"]')
@@ -263,7 +263,7 @@ def part_b(br, url, o):
     # 시험 중(여러 날) · 시험 날
     c, p = home(br, url, {'exam': {'label': '2학기 기말고사', 'date': '2026.12.20', 'end': '2026.12.22'}, 'sets': FIVE[:3]})
     go(p)
-    ok('시험 날 = 둘째 줄 그대로', p.evaluate(TXT, '.ex-w') == '외운 단어 49 / 54', p.evaluate(TXT, '.rxm'))
+    ok('시험 날 = 둘째 줄 그대로', p.evaluate(TXT, '.ex-w') == '외운 어휘 49 / 54', p.evaluate(TXT, '.rxm'))
     c.close()
 
 
@@ -359,7 +359,7 @@ def part_d(br, url, o):
         n = p.evaluate("() => document.querySelectorAll('.bnc').length")
         ok('%s = 마침 카드 %d' % (day, want), n == want, n)
         if day == '2026-12-30':
-            ok('마침 카드 글', [p.evaluate(TXT, x) for x in ('.bnf-d', '.bnf-t', '.bnf-s', '.bnc-n')] == ['12.29(화)', '2학기 기말 마침', '외운 단어 52개', '다음 시험 날짜가 정해지면 다시 시작돼요.'], p.evaluate(TXT, '.bnc'))
+            ok('마침 카드 글', [p.evaluate(TXT, x) for x in ('.bnf-d', '.bnf-t', '.bnf-s', '.bnc-n')] == ['12.29(화)', '2학기 기말 마침', '외운 어휘 52개', '다음 시험 날짜가 정해지면 다시 시작돼요.'], p.evaluate(TXT, '.bnc'))
             ok('세트마다 띠 · 다 못 외운 세트는 외운 만큼', p.evaluate("() => [...document.querySelectorAll('.bnf-b > i')].map(e => Math.round(e.firstElementChild.offsetWidth * 100 / e.offsetWidth))") == [100, 100, 89], p.evaluate("() => [...document.querySelectorAll('.bnf-b > i')].map(e => Math.round(e.firstElementChild.offsetWidth * 100 / e.offsetWidth))"))
             ok('누르는 것 아님', p.evaluate("() => !document.querySelector('.bnc a,.bnc button,.bnc [data-act]') && !document.querySelector('.bnc').closest('a,button')"))
             ok('시험 카드 없음', p.query_selector('.exam1') is None)
@@ -369,10 +369,10 @@ def part_d(br, url, o):
         H.clean(p, day)
         c.close()
     c, p = home(br, url, {'exam': EX, 'sets': [[1, 'voc', 'A', '2026-12-11', 18, 0, 9]]}, t0='2026-12-30T20:10:20+09:00')
-    ok('외운 단어 0 = 카드 없음', p.query_selector('.bnc') is None)
+    ok('외운 어휘 0 = 카드 없음', p.query_selector('.bnc') is None)
     c.close()
     c, p = home(br, url, {'exam': EX, 'sets': FIN + [[4, 'voc', 'D', '2026-12-18', 18, 0, 5]]}, t0='2026-12-30T20:10:20+09:00')
-    ok('외운 것 0 인 세트 = 마침 카드에 줄 없음', p.evaluate("() => document.querySelectorAll('.bnf-b > i').length") == 3 and p.evaluate(TXT, '.bnf-s') == '외운 단어 52개', p.evaluate("() => document.querySelectorAll('.bnf-b > i').length"))
+    ok('외운 것 0 인 세트 = 마침 카드에 줄 없음', p.evaluate("() => document.querySelectorAll('.bnf-b > i').length") == 3 and p.evaluate(TXT, '.bnf-s') == '외운 어휘 52개', p.evaluate("() => document.querySelectorAll('.bnf-b > i').length"))
     c.close()
     # 다음 시험(모의고사)이 이미 있음 = 그 위 · 작은 글 없음
     c, p = home(br, url, {'exam': {'label': '2학기 기말고사', 'date': '2026.12.28', 'end': '2026.12.29'}, 'sets': FIN, 'nat': {'m': {'label': '1월 모의고사', 'date': '2027.01.08', 'on': 1, 't': 9e12}}}, t0='2026-12-30T20:10:20+09:00')
@@ -400,12 +400,12 @@ def part_e(br, url, o):
     p.evaluate("() => { window.__more = 0; const f = Lec.setMore; Lec.setMore = function () { window.__more += 1; return f.apply(this, arguments); }; }")
     go(p)
     p.wait_for_timeout(1200)
-    ok('띠 화면을 열 때 마저 받음 → 합계', p.evaluate(TXT, '.ex-w') == '외운 단어 %d / %d' % (want * 6, want * 6), p.evaluate(TXT, '.ex-w'))
+    ok('띠 화면을 열 때 마저 받음 → 합계', p.evaluate(TXT, '.ex-w') == '외운 어휘 %d / %d' % (want * 6, want * 6), p.evaluate(TXT, '.ex-w'))
     ok('마저 받기 한 번', p.evaluate('() => window.__more') == 1, p.evaluate('() => window.__more'))
     p.click('.top [data-act="list"]')
     p.wait_for_selector('.exam1')
     settle(p)
-    ok('받은 뒤 첫 화면에도 합계', p.evaluate(TXT, '.exam1 .l2') == '외운 단어 %d / %d' % (want * 6, want * 6), p.evaluate(TXT, '.exam1 .l2'))
+    ok('받은 뒤 첫 화면에도 합계', p.evaluate(TXT, '.exam1 .l2') == '외운 어휘 %d / %d' % (want * 6, want * 6), p.evaluate(TXT, '.exam1 .l2'))
     ok('목록의 세트는 펼쳐지지 않음', p.evaluate("() => document.querySelectorAll('.s1t').length") == 3, p.evaluate("() => document.querySelectorAll('.s1t').length"))
     # A10 더 받은 세트는 앱을 연 동안 기억: 다시 드나듦 · 날이 바뀜 · 자녀를 바꿨다 옴 = 다시 부르지 않음
     go(p)
@@ -425,9 +425,9 @@ def part_e(br, url, o):
     p.wait_for_timeout(500)
     p.click('[data-act="kid"]')
     p.wait_for_timeout(2500)
-    ok('자녀를 바꿨다 와도 합계 그대로 · 안 부름', p.evaluate(TXT, '.exam1 .l2') == '외운 단어 %d / %d' % (want * 6, want * 6) and p.evaluate('() => window.__more') == n1 == 1, [p.evaluate(TXT, '.exam1 .l2'), n1, p.evaluate('() => window.__more')])
+    ok('자녀를 바꿨다 와도 합계 그대로 · 안 부름', p.evaluate(TXT, '.exam1 .l2') == '외운 어휘 %d / %d' % (want * 6, want * 6) and p.evaluate('() => window.__more') == n1 == 1, [p.evaluate(TXT, '.exam1 .l2'), n1, p.evaluate('() => window.__more')])
     go(p)
-    ok('바꿨다 온 뒤 시험까지 화면도 안 부름', p.evaluate(TXT, '.ex-w') == '외운 단어 %d / %d' % (want * 6, want * 6) and p.evaluate('() => window.__more') == 1, p.evaluate('() => window.__more'))
+    ok('바꿨다 온 뒤 시험까지 화면도 안 부름', p.evaluate(TXT, '.ex-w') == '외운 어휘 %d / %d' % (want * 6, want * 6) and p.evaluate('() => window.__more') == 1, p.evaluate('() => window.__more'))
     p.click('.bnr >> nth=0')
     p.wait_for_selector('.shd')
     p.wait_for_timeout(400)
@@ -454,7 +454,7 @@ def part_e(br, url, o):
     # 덜 받았어도 가장 오래된 것이 창 앞이면 다 받은 것
     old = [[100 + i, 'voc', '세트 %d' % i, '2026-12-19' if i < 5 else '2026-09-01', 6, 6, 0] for i in range(50)]
     c, p = home(br, url, {'exam': EX, 'sets': old})
-    ok('창 앞까지 받았으면 more 가 있어도 합계', p.evaluate(TXT, '.exam1 .l2') == '외운 단어 30 / 30', p.evaluate(TXT, '.exam1 .l2'))
+    ok('창 앞까지 받았으면 more 가 있어도 합계', p.evaluate(TXT, '.exam1 .l2') == '외운 어휘 30 / 30', p.evaluate(TXT, '.exam1 .l2'))
     c.close()
 
 

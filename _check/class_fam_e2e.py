@@ -60,7 +60,7 @@ def shut(p):
 def part_a(br, url, o):
     c, p = go(br, url)
     a = p.evaluate(CARD)
-    ok('되찾은 단어 카드', a == {'l': '하늘이의 한 주 · 12.14~12.20', 'p': '보호자', 't': '놓쳤던 단어 9개를 되찾았어요', 'q': '집에서 물어볼 단어',
+    ok('되찾은 단어 카드', a == {'l': '하늘이의 한 주 · 12.14~12.20', 'p': '보호자', 't': '놓쳤던 어휘 9개를 되찾았어요', 'q': '집에서 물어볼 어휘',
        'a': ['evident=뜻 보기|false', 'predation=뜻 보기|false', 'gaze=뜻 보기|false'], 'c': '하늘이에게 한마디', 'b': '애썼어 고마워 응원할게', 'n': ''}, a)
     ok('자리 = 성장일지 카드 바로 아래', p.evaluate("() => { const j = document.querySelector('.jrc'); return j.nextElementSibling.className.indexOf('fam') === 0 && j.nextElementSibling.nextElementSibling.className.indexOf('fam-c') === 0; }"))
     ok('부름 = 보호자 것 한 번', p.evaluate(CALLS) == ['mep'], p.evaluate(CALLS))
@@ -77,7 +77,7 @@ def part_a(br, url, o):
     p.clock.run_for(70000); again(p)
     ok('60초 뒤 다시 열기 = 한 번 · 카드 그대로', p.evaluate(CALLS) == ['mep'] and p.evaluate(CARD)['t'].startswith('놓쳤던'), p.evaluate(CALLS))
     clean(p, 'a1'); c.close()
-    for v, t in (({'kind': 'memo', 'n': 12, 'ask': [{'w': 'coast', 'm': '해안'}]}, '단어 12개를 외웠어요'), ({'kind': 'lec', 'n': 2, 'ask': []}, '수업 영상 2편을 끝까지 봤어요'), ({'kind': 'hk', 'n': 3, 'ask': []}, '과제 3개를 마쳤어요')):
+    for v, t in (({'kind': 'memo', 'n': 12, 'ask': [{'w': 'coast', 'm': '해안'}]}, '어휘 12개를 외웠어요'), ({'kind': 'lec', 'n': 2, 'ask': []}, '수업 영상 2편을 끝까지 봤어요'), ({'kind': 'hk', 'n': 3, 'ask': []}, '과제 3개를 마쳤어요')):
         import json
         c, p = go(br, url, pre="() => { localStorage.setItem('lec-who0', JSON.stringify('p')); LecMock.fam('김하늘', %s); }" % json.dumps(v, ensure_ascii=False))
         a = p.evaluate(CARD)
@@ -115,7 +115,7 @@ def part_a(br, url, o):
     sheet(p); p.click('[data-act="mewho"][data-v="s"]'); p.wait_for_timeout(400); n = p.evaluate('() => window.__fc')
     p.evaluate('() => { window.__ff = false; }')
     p.click('[data-act="mewho"][data-v="p"]'); p.wait_for_timeout(900); shut(p)
-    ok('«이 폰은» 을 바꾸면 바로 부름 · 카드', p.evaluate('() => window.__fc') == n + 1 and (p.evaluate(CARD) or {}).get('t') == '놓쳤던 단어 9개를 되찾았어요', [n, p.evaluate('() => window.__fc'), p.evaluate(CARD)])
+    ok('«이 폰은» 을 바꾸면 바로 부름 · 카드', p.evaluate('() => window.__fc') == n + 1 and (p.evaluate(CARD) or {}).get('t') == '놓쳤던 어휘 9개를 되찾았어요', [n, p.evaluate('() => window.__fc'), p.evaluate(CARD)])
     clean(p, 'a9'); c.close()
     c, p = go(br, url)
     p.add_init_script(FFAIL); p.clock.run_for(70000); again(p)
@@ -199,7 +199,7 @@ def part_c(br, url, o):
     if o.shots:
         p.screenshot(path=os.path.join(o.shots, '이름판_390.png'))
     p.click('[data-act="mewho"][data-v="p"]'); p.wait_for_timeout(1500)
-    ok('보호자를 고르면 뒤에서 바로 카드', (p.evaluate(CARD) or {}).get('t') == '놓쳤던 단어 9개를 되찾았어요' and p.evaluate("() => localStorage.getItem('lec-who0')") == '"p"', p.evaluate(CARD))
+    ok('보호자를 고르면 뒤에서 바로 카드', (p.evaluate(CARD) or {}).get('t') == '놓쳤던 어휘 9개를 되찾았어요' and p.evaluate("() => localStorage.getItem('lec-who0')") == '"p"', p.evaluate(CARD))
     ok('판은 열린 채 · 고른 표시', p.evaluate("() => !!document.querySelector('#pwaSheet [data-act=\"mewho\"][data-v=\"p\"][aria-pressed=\"true\"]')"))
     p.click('[data-act="mewho"][data-v="s"]'); p.wait_for_timeout(900)
     ok('다시 학생 = 카드 없음 · 더 부르지 않음', p.evaluate(CARD) is None and p.evaluate(CALLS) == ['mes', 'mep'], p.evaluate(CALLS))
