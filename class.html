@@ -8922,7 +8922,7 @@ window.__lecStart = function () {
         if (L.v2l) {
           LN = L.v2l;
           LN.init(V2B, { back: setBack, open: setOpen, kb: kbFit, touch: tTouch, icon: icon, rows: setRows, done: setDone, s2: s2Draw, gs: guSave, mk: MK_SVG, sn: sayNone,
-            hush: function () { sayStop(); audStop(); recStop(); if (W && W.g) spkKill(W.g); }, say: function (t) { if (!sayNone()) { sayStop(); sayOne(t, null); } } });
+            hush: function () { sayStop(); audStop(); recStop(); if (W && W.g) spkKill(W.g); }, say: function (t) { if (!sayNo(t)) { sayStop(); sayOne(t, null); } } });
         } else LNP = null;
         ok();
       };
@@ -9034,7 +9034,7 @@ window.__lecStart = function () {
       sayStop(); audStop();
       ok = window.LecRec.open({
         api: L, key: S.key, set: { id: W.id, kind: W.kind, title: S1.title }, items: items, rx: rx, back: gu ? '목록' : '뒤로',
-        say: { none: sayNone, stop: sayStop, prime: function () { sayPrime(true); }, one: function (t, cb, nost, on) { sayStop(); sayOne(t, cb, nost, on); }, rate: sayRate, setRate: saySetRate, rates: SAY_RATES }, sess: audSess,
+        say: { none: sayNo, stop: sayStop, prime: function () { sayPrime(true); }, one: function (t, cb, nost, on) { sayStop(); sayOne(t, cb, nost, on); }, rate: sayRate, setRate: saySetRate, rates: SAY_RATES }, sess: audSess,
         tx: { rec: REC_TX, err: function (e) { return setTx(e, 'rec'); }, deny: function () { var os = pwaOs(); return os === 'ios' ? REC_TX.denyI : (os === 'android' ? denyA() : ''); }, os: pwaOs }, out: recOut,
         hold: function (n) { FR.n += n; },   /* 보내는 동안 새로 읽지 않음(§8-255) */
         on: {
@@ -9348,6 +9348,7 @@ window.__lecStart = function () {
     v2Get(function () {});   /* ①b */
     if (s && rxSum(s)) rxGet(function () { /* RX1: 미리 읽음 */ });
     if (s && s.kind !== 'gram') sayV();   /* 12-26: 폰 목소리를 미리 깨움(첫 소리가 덜 늦음) */
+    if (s && s.kind !== 'gram' && s.kind !== 'gu') sfLoad();   /* SF1 */
     if (S.view !== 'set') S.setFrom = S.view === 'rng' ? 'rng' : '';   /* GM1: 시험까지 화면에서 열었으면 그 화면으로 돌아감 */
     S.setY = window.pageYOffset || (document.documentElement && document.documentElement.scrollTop) || 0;
     teardown();
@@ -9541,7 +9542,7 @@ window.__lecStart = function () {
   }
   /* tap = 누름 안에서 그림(다음 카드 · 한 번 더) · 아니면 서버를 기다린 첫 카드 */
   function memDraw(tap) {
-    var k = W.q[0], it = W.byK[k] || {}, w = String(it.w || ''), m = String(it.m || ''), seen = {}, nl = 0, no = sayNone(), i, at, fs;
+    var k = W.q[0], it = W.byK[k] || {}, w = String(it.w || ''), m = String(it.m || ''), seen = {}, nl = 0, no = sayNo(w), i, at, fs;
     for (i = 0; i < W.q.length; i += 1) { if (!seen['k' + W.q[i]]) { seen['k' + W.q[i]] = 1; nl += 1; } }
     at = Math.max(1, W.tot - nl + 1);
     fs = w.length > 19 ? ' s22' : (w.length > 13 ? ' s26' : '');
@@ -9559,6 +9560,21 @@ window.__lecStart = function () {
     memSwipe();   /* DH1-3 */
     W.at = Date.now();   /* ①b */
     memAutoSay(tap);
+    memPre();
+  }
+  /* SF1: 지금 카드와 다음 두 장의 소리를 미리 받음 */
+  function memPre() {
+    var i, it;
+    if (!sayAuto() || !W || !W.q) return;
+    for (i = 0; i < 3 && i < W.q.length; i += 1) { it = W.byK[W.q[i]]; if (it) sfGet(it.w); }
+  }
+  /* 소리 단추 · 자동 발음 · 안내 글을 지금 카드에 맞춤(목소리 목록 · 소리 파일 목록이 늦게 왔을 때) */
+  function memSayUi() {
+    var b = $('vSay'), a = $('vAuto'), n2 = $('vNos'), it = W && W.mode === 'mem' && W.q && W.byK ? W.byK[W.q[0]] : null, no = sayNo(it ? it.w : '');
+    if (b) b.hidden = no;
+    if (a) a.hidden = no;
+    if (n2) { n2.hidden = !no; n2.textContent = sayNoTx(); }
+    memFit();   /* 11 하이엔드: 안내 글이 생기거나 없어지면 카드 높이가 바뀜 */
   }
   /* ------------------------------------------------------------ DH1-3(12-13 · 원장님 고르심 3번) 넘기며 외우기
      영상 있는 반의 단어 카드(한 낱말이 화면 가득)만 · 움직임 줄이기 켠 폰 = 단추만 · 단추 «다시 / 알아요»는 그대로(같은 길 memMark)
@@ -9643,7 +9659,7 @@ window.__lecStart = function () {
      1.5초 안에 소리가 시작 안 되면(아이폰이 누름 밖 speak 를 막음) 조용히 거둠(글 없음 · 🔊 는 그대로) */
   function memAutoSay(tap) {
     var it = W && W.mode === 'mem' && W.q && W.byK ? W.byK[W.q[0]] : null;
-    if (!it || !it.w || !sayAuto() || sayNone()) return;
+    if (!it || !it.w || !sayAuto() || sayNo(it.w)) return;
     sayStop();
     sayOne(String(it.w), null, tap ? null : function () { /* 막힘 = 조용히 */ });
   }
@@ -9723,7 +9739,7 @@ window.__lecStart = function () {
   }
   function memSay() {
     var it = W.mode === 'mem' && W.q && W.byK ? W.byK[W.q[0]] : null;
-    if (!it || sayNone()) return; /* 11-18: 목소리를 아직 못 골랐어도 말함(sayOne 이 en-US 로) */
+    if (!it || sayNo(it.w)) return; /* 11-18: 목소리를 아직 못 골랐어도 말함(sayTts 가 en-US 로) */
     sayStop();
     sayOne(String(it.w || ''), null); /* 누를 때 · 빠르기 = 구문 ① 에서 고른 것(없으면 보통 0.9) */
   }
@@ -10421,11 +10437,7 @@ window.__lecStart = function () {
       SAYW = true;
       f = function () {
         try { SAYV = L.sayVoice(ss.getVoices() || []) || null; } catch (e2) { SAYV = null; }
-        var b = $('vSay'), a = $('vAuto'), n2 = $('vNos'), no = sayNone();
-        if (b) b.hidden = no;
-        if (a) a.hidden = no;
-        if (n2) { n2.hidden = !no; n2.textContent = sayNoTx(); }
-        memFit();   /* 11 하이엔드: 안내 글이 생기거나 없어지면 카드 높이가 바뀜 */
+        memSayUi();
       };
       try { if (ss.addEventListener) ss.addEventListener('voiceschanged', f); else ss.onvoiceschanged = f; } catch (e3) { /* 없음 */ }
     }
@@ -10447,16 +10459,92 @@ window.__lecStart = function () {
   function sayStop() {
     var ss = window.speechSynthesis;
     SAYRUN += 1; SAYNOW = null;
+    if (SF.c) { SF.c = null; try { SF.a.pause(); } catch (e0) { /* 없음 */ } }   /* SF1 */
     try { if (ss && sayBusy(ss) && !sayPrimed()) { SAYCUT = Date.now(); ss.cancel(); } } catch (e) { /* 없음 */ }
   }
   /* 12-26: SAYCUT = 말을 끊은 때 · SAYNOW = 지금 소리 나는 말(시작 소식이 온 것만) */
   var SAYCUT = 0, SAYNOW = null;
   function sayOn(t) { return !!(SAYNOW && SAYNOW.run === SAYRUN && SAYNOW.t === t); }
+  /* ------------------------------------------------------------ SF1 낱말 소리 파일(12-26 · 원장님 «여전히 어휘 발음이 재생이 안 되던데»)
+     폰 목소리는 영어 목소리가 없는 기기 · 앱 안 브라우저(카톡)에서 아예 안 남 → 낱말마다 둔 파일(class-say/*.mp3)을 먼저 내고, 파일이 없는 말만 폰 목소리로(전과 같음)
+     class-say/list.json = { w: { 낱말: 1 | '파일 이름' } } · 낱말 = 세트에 적힌 그대로(품사 표시까지 · present(동사)와 present(형용사)는 소리가 다름) · 작은 글자 · 빈칸 하나
+     <audio> 하나만 씀(외우기를 여는 누름에서 한 번 열어 두면 누름 밖에서도 남) · 다음 두 장은 미리 받음 · 빠르기 = 고른 값 ÷ 보통(0.9) */
+  var SF = { ix: null, st: 0, a: null, u: {}, c: null };
+  var SF_NIL = 'data:audio/wav;base64,UklGRmQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';   /* 소리 없는 4ms */
+  function sfKey(t) { return String(t == null ? '' : t).replace(/\s+/g, ' ').replace(/^ | $/g, '').toLowerCase(); }
+  function sfOf(t) {
+    var k = SF.ix ? sfKey(t) : '', v = k && Object.prototype.hasOwnProperty.call(SF.ix, k) ? SF.ix[k] : 0;
+    return v ? 'class-say/' + encodeURIComponent(v === 1 ? k : String(v)) + '.mp3' : '';
+  }
+  /* 목록 받기: 어휘 세트를 열 때 한 번(못 받으면 다음에 열 때 다시) */
+  function sfLoad() {
+    if (SF.st === 1 || SF.st === 2 || typeof window.fetch !== 'function' || typeof window.Audio !== 'function') return;
+    SF.st = 1;
+    fetch('class-say/list.json' + (window.__hcV ? '?v=' + window.__hcV : '')).then(function (r) { if (!r.ok) throw new Error('say'); return r.json(); }).then(function (d) {
+      var no = sayNone();
+      SF.ix = d && d.w && typeof d.w === 'object' ? d.w : null;
+      SF.st = SF.ix ? 2 : 3;
+      if (!SF.ix || !W || W.mode !== 'mem') return;
+      memSayUi(); memPre();
+      if (no) memAutoSay(false);   /* 폰 목소리가 없어 조용하던 첫 카드 */
+    })['catch'](function () { SF.st = 3; });
+  }
+  function sfGet(t) {
+    var f = sfOf(t);
+    if (!f || SF.u[f] || !window.URL || typeof URL.createObjectURL !== 'function') return;
+    SF.u[f] = 1;
+    fetch(f).then(function (r) { if (!r.ok) throw new Error('say'); return r.blob(); }).then(function (b) { SF.u[f] = URL.createObjectURL(b); })['catch'](function () { delete SF.u[f]; });
+  }
+  /* 누름 안에서 <audio> 를 한 번 엶(아이폰: 그 뒤에는 누름 밖에서도 남) */
+  function sfPrime() {
+    var p;
+    if (SF.a || typeof window.Audio !== 'function') return;
+    try { SF.a = new window.Audio(); SF.a.src = SF_NIL; p = SF.a.play(); if (p && typeof p.then === 'function') p.then(null, function () { /* 없음 */ }); } catch (e) { /* 없음 */ }
+  }
+  /* 파일로 한 번: 끝 = cb(ms) · 누름 밖이라 막힘 = nost(있을 때) · 파일을 못 냄(망 · 꼴 · 2.5초 안에 시작 안 함) = 폰 목소리로 */
+  function sfPlay(t, f, cb, nost, on) {
+    var a, me = {}, my = SAYRUN, t0 = 0, to = 0, r = sayRate() / 0.9, p;
+    function mine() { return SF.c === me && my === SAYRUN; }
+    function end() {
+      if (!mine()) return;
+      SF.c = null; clearTimeout(to);
+      if (SAYNOW && SAYNOW.run === my) SAYNOW = null;
+      if (cb) cb(t0 ? Date.now() - t0 : 0);
+    }
+    function bad(blk) {
+      if (!mine()) return;
+      SF.c = null; clearTimeout(to);
+      try { a.pause(); } catch (e) { /* 없음 */ }
+      if (blk && nost) { nost(); return; }
+      sayTts(t, cb, nost, on);
+    }
+    try {
+      a = SF.a || (SF.a = new window.Audio());
+      SF.c = me;
+      a.onplaying = function () {
+        if (!mine() || t0) return;
+        t0 = Date.now(); SAYNOW = { t: t, run: my };
+        clearTimeout(to); to = setTimeout(end, (isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 / r : 3000) + 1500);   /* 끝 소식이 안 옴 */
+        if (on) on('start', 0);
+      };
+      a.onended = end;
+      a.onerror = function () { bad(false); };
+      audSay();
+      a.src = typeof SF.u[f] === 'string' ? SF.u[f] : f;
+      a.defaultPlaybackRate = r; a.playbackRate = r;
+      to = setTimeout(function () { bad(false); }, 2500);
+      p = a.play();
+      if (p && typeof p.then === 'function') p.then(null, function (e) { bad(!!e && e.name === 'NotAllowedError'); });
+    } catch (e) { bad(false); }
+  }
+  /* 이 말을 들을 길이 없음이 확실함(파일도 없고 영어 목소리도 없음) · 말을 안 주면 목소리만 봄 */
+  function sayNo(t) { return !sfOf(t) && sayNone(); }
   /* 11-18 아이폰 첫 카드: 외우기를 여는 누름 안에서 소리 없는 빈 말소리(' ' · 소리 0 · 영어)로 말소리를 미리 엶 → 서버를 기다린 첫 카드도 소리 남
      자동 발음 켜짐 · 영어 목소리가 확실히 없지 않음 · 말하는 중이 아닐 때만 · 실패해도 조용히 · 1초 동안 다음 말소리는 그 뒤에 줄을 섬(끊지 않음) */
   var SAYP = null;
   function sayPrime(must) {   /* must = 자동 발음을 꺼도 꼭(쉐도잉 시작을 누른 손길 · 목소리를 들어야 하는 화면) */
     var ss = window.speechSynthesis, v, u;
+    if ((SF.st === 1 || SF.st === 2) && (must === true || sayAuto())) sfPrime();   /* SF1 · 구문은 파일이 없어 안 엶 */
     if (!ss || (must !== true && !sayAuto()) || sayNone()) return;
     try {
       if (sayBusy(ss)) return;
@@ -10536,6 +10624,15 @@ window.__lecStart = function () {
      12-26 카드를 빨리 넘길 때: 나오던 말을 끊은 바로 뒤의 speak 를 삼키는 브라우저가 있음 → 0.35초 뒤에도 조용하면 한 번만 다시
        (줄에 선 채 멎음 = 폰 안 목소리는 1초에 끊고 다시) · 끊긴 앞말의 «끊김» 소식이 새 말로 잘못 오는 곳(사파리)이 있음 → 시작 전의 그 소식은 버림 */
   function sayOne(t, cb, nost, on) {   /* on(이름, 글자 자리) = RX1: 'start' 소리 시작 · 'word' 낱말 자리(소식을 주는 폰만) */
+    var f = sfOf(t);   /* SF1 */
+    if (f) sfPlay(t, f, cb, nost, on); else sayTts(t, cb, nost, on);
+  }
+  /* 폰 목소리에 줄 글: 품사 표시 «(동사)» · 한글 · «~» 는 읽지 않음 */
+  function sayTx(t) {
+    var s = String(t || '').replace(/[(\[][^()\[\]]*[가-힣][^()\[\]]*[)\]]/g, ' ').replace(/[가-힣]+/g, ' ').replace(/\s*[~…]+\s*/g, ', ').replace(/\s+/g, ' ').replace(/ ,/g, ',').replace(/^[ ,]+|[ ,]+$/g, '');
+    return s || String(t || '');
+  }
+  function sayTts(t, cb, nost, on) {
     var v = sayV(), ss = window.speechSynthesis, my = SAYRUN, fin = false, t0 = 0, to = 0, ns = 0, rt = 0, rn = false, est, u;
     t = String(t || '');
     est = Math.round(t.length * 81 / sayRate()); /* 보통(0.9) = 글자 × 90ms */
@@ -10557,7 +10654,7 @@ window.__lecStart = function () {
       nost();
     }
     function mk() {
-      var x = new window.SpeechSynthesisUtterance(t);
+      var x = new window.SpeechSynthesisUtterance(sayTx(t));
       if (v) { x.voice = v; x.lang = v.lang; } else x.lang = 'en-US'; /* 11-18: 목록이 아직 안 옴(아이폰 첫 소리 전 · 일부 안드로이드) = 영어로만 정하고 말함 */
       x.rate = sayRate();
       x.onstart = function () {

@@ -102,12 +102,14 @@ WRAP = """() => { const M = LecMock, o = M.rpc; window.__calls = []; M.rpc = fun
 NOSR = "try { delete window.SpeechRecognition; delete window.webkitSpeechRecognition; Object.defineProperty(window, 'webkitSpeechRecognition', { configurable: true, get: () => undefined }); Object.defineProperty(window, 'SpeechRecognition', { configurable: true, get: () => undefined }); } catch (e) {}"
 
 
-def ctx(br, w=390, h=844, dark=False, dsf=1, say=None, pre='', sr=False):
+def ctx(br, w=390, h=844, dark=False, dsf=1, say=None, pre='', sr=False, files=False):   # files = 낱말 소리 파일(SF1)을 줌 · 아니면 폰 목소리 길만 봄(파일 길 = class_say_e2e)
     mob = w < 700
     c = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=dsf, has_touch=mob, is_mobile=mob, locale='ko-KR', color_scheme='dark' if dark else 'light', service_workers='block')
 
     def rt(r):
-        if r.request.url.startswith(('http://127.0.0.1', 'data:', 'blob:')):
+        if '/class-say/' in r.request.url and not files:
+            r.fulfill(status=404, body='')
+        elif r.request.url.startswith(('http://127.0.0.1', 'data:', 'blob:')):
             r.continue_()
         else:
             r.abort()
@@ -125,7 +127,7 @@ def ctx(br, w=390, h=844, dark=False, dsf=1, say=None, pre='', sr=False):
 
 
 def login(p, url, name='정단비', pin='5678'):
-    p.goto(url + 'class.html?demo=1&fake=1&t=1')
+    p.goto(url + 'class.html?demo=1&fake=1&t=1&rx=0')   # 말하기 무대(RX1)가 없는 세트의 화면
     p.wait_for_function("() => window.LecMock && window.Lec && (document.querySelector('#lgName') || document.querySelector('#setGrp .s1t'))")
     if p.locator('#lgName').count():
         p.fill('#lgName', name)

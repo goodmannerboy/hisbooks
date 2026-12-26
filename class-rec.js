@@ -1267,7 +1267,7 @@
       }
     } else if (!done) h += '<div class="rx-pl"><span class="rx-no">아직 안 말했어요</span><button class="rx-tb" type="button" data-a="one" data-k="' + esc(k) + '">말하기</button></div>';
     if (done) {
-      h += '<div class="rx-ac">' + (X.o.say.none() ? '' : (t === 'sh' && c ? '<button class="rx-tb" type="button" data-a="pair" data-k="' + esc(k) + '">' + IC.vol + '원래 → 나</button>' : '') + '<button class="rx-tb" type="button" data-a="orig" data-k="' + esc(k) + '">' + (t === 'sh' && c ? '' : IC.vol) + (t === 'ih' ? '영어 듣기' : '원래 소리') + '</button>') +
+      h += '<div class="rx-ac">' + (X.o.say.none(sayT(k)) ? '' : (t === 'sh' && c ? '<button class="rx-tb" type="button" data-a="pair" data-k="' + esc(k) + '">' + IC.vol + '원래 → 나</button>' : '') + '<button class="rx-tb" type="button" data-a="orig" data-k="' + esc(k) + '">' + (t === 'sh' && c ? '' : IC.vol) + (t === 'ih' ? '영어 듣기' : '원래 소리') + '</button>') +
         '<button class="rx-tb" type="button" data-a="one" data-k="' + esc(k) + '">다시 말하기</button></div>';
     }
     return h + '</div>';
