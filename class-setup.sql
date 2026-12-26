@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 33/33 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 34/34 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -66,6 +66,9 @@
 --        lec_set_rec.wv · seg · bad · was = 목소리 줄 · 말한 구간 · 짚은 덩어리 · 지난번 다시 · 녹음 줄의 열쇠 = '종류:문항'(ih:k12 · 예전 구문 녹음은 k12 그대로)
 --   (SY1) lec_say_list = 학원 컴퓨터의 «소리 만들기»가 읽어 가는 글 목록(세트 · 보관함의 낱말 · 뜻 · 영어 문장뿐 · 열쇠 글로 확인 · 읽기만) ·
 --        만든 발음 파일은 앱 폴더 class-say/ 에 저절로 올라감(서버에는 소리 파일 없음)
+--   (TP1) 선생님 폰 알림: 수업 질문 · 히즈톡 · 하루 지난 것 · 히즈어학원 앱의 전달 사항 · 상담 기록 · 보고 → 맡은 선생님 폰(매분 cron his-tp-scan · lec__tp_tick) ·
+--        표 lec_tp_cfg(mode off · test = 원장님만 · on) · lec_tp_sub(폰) · lec_tp_ev(일) · lec_tp_to(받을 사람) · lec_tp_ring(울림) · lec_tp_send(보내기) · lec_tp_seen(이미 본 것) ·
+--        보내기는 학생 알림과 같은 Edge Function lec-push(sub 가 음수인 줄 = 선생님 폰) · 학생 알림의 표와 규칙은 그대로
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -28791,10 +28794,1108 @@ begin
 end
 $$;
 
+-- ---------------------------------------------------------------- TP1 (12-26) 선생님 폰 알림 · 서른넷째 스스로 점검
+-- 무엇: 학생 · 학부모가 남긴 수업 질문과 히즈톡, 하루가 지나도 답이 없는 것, 히즈어학원 앱의 전달 사항 · 상담 기록 · 보고를 맡은 선생님 폰으로 알림
+-- 길: 매분(cron his-tp-scan) lec__tp_tick → 새것 찾기(lec__tp_scan) → 받을 사람 정하고 한 사람에 한 번으로 묶기(lec__tp_ring) → 함수 lec-push 를 부름 →
+--     lec__push_claim 이 lec__tp_items 의 줄을 학생 줄 뒤에 붙여 줌(sub = 음수 = 선생님 폰 · 학생 것을 먼저 보냄) → 보낸 결과는 lec__push_done 이 lec__tp_done 에 넘김
+--     (Edge Function lec-push 와 열쇠는 그대로 씀 · 학생 알림 mode 가 off 면 선생님 알림도 쉼)
+-- 규칙
+--   받을 사람: 수업 질문 · 히즈톡 «수업이 궁금해요»(tgt t) = 그 학생 반 담당 선생님(lec_todo · lec__voice_scope 와 같은 범위) · 켠 폰이 없으면 원장님 ·
+--     영상 · 진도 문제(kind tech) = 담당 + 원장님 · 히즈톡 바라는 점 · 고마워요 · 상담(tgt b) = 원장님만(이름을 안 적음) ·
+--     전달 사항 = 받는 선생님(all = 원장님 빼고 모두) · 상담 기록 = 그 학생의 담당 선생님 · 보고 · 건의 = 원장님
+--   하루: 첫 알림 때에서 24시간이 지나도 기다리는 질문 · 대화 = 담당 + 원장님께 한 번(원장님만 받은 글 = 원장님만) · 그사이 답했으면 뒤에 이어 온 글은 새로 셈
+--   때: 09:00~23:00 의 수업일 = 바로 · 그 밖 = 다음 수업일 09:00(수업일 = 휴원일이 아니고 수업이 있는 반이 하나라도 있는 날 · 휴원일에 열린 보강은 셈) ·
+--     울리기 직전에 한 번 더 봄(밤으로 넘어갔거나 그사이 휴원일이 됐으면 다시 다음 수업일 09:00)
+--   묶기: 한 사람에게 한 번 울린 뒤 10분 안에 더 온 것 = 10분 뒤 한 번으로(밤이 되기 직전이면 기다리지 않고 바로) · 울리기 직전에 다시 봄(답함 · 확인함 · 지움 · 이미 읽음 = 안 보냄)
+--   폰이 없어짐: 기다리던 사람이 로그아웃 · 폰 바꿈 · 그만둠 · «원장님만»으로 돌아감 = 질문 · 대화를 남은 담당(없으면 원장님)께 넘김 · 받을 폰이 하나도 없는 질문 · 대화 · 보고 = 사흘까지 기다림 ·
+--     전달 사항 · 상담 기록은 넘기지 않고 그 선생님 폰이 다시 들어올 때까지 사흘 기다림(폰이 나간 뒤 사흘 안에 온 것도 함께)
+--   잠금 화면 = 이름과 종류만(글 내용은 안 적음)
+--   mode: off = 쉼 · test = 원장님만 켤 수 있고 원장님께만 감 · on = 선생님들도 · 폰을 켠 때보다 앞의 것은 알리지 않음(since)
+-- 안 건드림: 학생 알림의 표 · 규칙(lec__push_claim · lec__push_done 두 함수에 한 갈래씩 더함) · 히즈어학원 자료(app_state)는 읽기만
+
+-- 가) 표 일곱(아무도 직접 못 읽음)
+create table if not exists public.lec_tp_cfg (
+  id          integer primary key default 1 check (id = 1),
+  mode        text not null default 'test' check (mode in ('off', 'test', 'on')),
+  mode_at     timestamptz not null default now(),
+  night_from  time not null default '23:00',
+  morning_at  time not null default '09:00',
+  since       timestamptz not null default now(),
+  etc_x       text,
+  note_x      text
+);
+insert into public.lec_tp_cfg (id) values (1) on conflict (id) do nothing;
+-- 폰: uname = 로그인 아이디 · endpoint = 폰 주소(한 폰 = 한 사람 · 다른 사람이 로그인해 켜면 그 사람 것)
+create table if not exists public.lec_tp_sub (
+  id          bigint generated always as identity primary key,
+  uname       text not null,
+  endpoint    text not null unique,
+  p256dh      text not null,
+  auth        text not null,
+  created_at  timestamptz not null default now(),
+  last_ok_at  timestamptz
+);
+create index if not exists lec_tp_sub_u on public.lec_tp_sub (uname);
+-- 이미 본 전달 사항(n) · 보고(r) · 상담 기록(c)
+create table if not exists public.lec_tp_seen (
+  kind  text not null,
+  ref   text not null,
+  at    timestamptz not null default now(),
+  primary key (kind, ref)
+);
+-- 일: kind q 질문 · v 히즈톡 · n 전달 사항 · c 상담 기록 · r 보고 · ver = 그 글의 때 · stage 1 새것 · 2 하루 지남 ·
+--   (stage 2 의 ver = 그 기다림이 시작된 때 · lec__tp_look 의 ep) · two = 하루 셈을 마침
+create table if not exists public.lec_tp_ev (
+  id       bigint generated always as identity primary key,
+  kind     text not null check (kind in ('q', 'v', 'n', 'c', 'r')),
+  ref      text not null,
+  ver      timestamptz not null,
+  stage    integer not null default 1 check (stage in (1, 2)),
+  due_at   timestamptz not null,
+  done_at  timestamptz,
+  two      boolean not null default false,
+  made_at  timestamptz not null default now(),
+  unique (kind, ref, ver, stage)
+);
+create index if not exists lec_tp_ev_due on public.lec_tp_ev (due_at) where done_at is null;
+create index if not exists lec_tp_ev_two on public.lec_tp_ev (due_at) where stage = 1 and not two;
+-- 한 번 울림: ok_at = 어느 폰이든 처음 받은 때(그 폰이 나가도 받은 것은 받은 것) · id = 알림 표식(00000000-0a01- 질문 · 대화만 / 00000000-0a02- 전달 사항 · 상담 · 보고가 듦 · 폰 알림의 꼬리표) · items = [{k, ref, st}]
+--   kind gone = 울림이 아니라 «그 사람의 마지막 폰이 나간 때»(made_at · 아무것도 안 보냄 · lec__tp_lose 가 적음)
+create table if not exists public.lec_tp_ring (
+  id       uuid primary key,
+  uname    text not null,
+  kind     text not null default 'new' check (kind in ('new', 'test', 'gone')),
+  t        text not null,
+  b        text not null default '',
+  items    jsonb not null default '[]'::jsonb,
+  made_at  timestamptz not null default now(),
+  ok_at    timestamptz
+);
+create index if not exists lec_tp_ring_u on public.lec_tp_ring (uname, made_at);
+-- 받을 사람: ring = 울린 묶음(null 이고 st wait = 기다림) · nb = 이때 전에는 안 울림
+create table if not exists public.lec_tp_to (
+  ev     bigint not null references public.lec_tp_ev(id) on delete cascade,
+  uname  text not null,
+  st     text not null default 'wait' check (st in ('wait', 'sent', 'drop')),
+  nb     timestamptz,
+  ring   uuid references public.lec_tp_ring(id) on delete set null,
+  primary key (ev, uname)
+);
+create index if not exists lec_tp_to_wait on public.lec_tp_to (uname) where st = 'wait';
+create index if not exists lec_tp_to_ring on public.lec_tp_to (ring) where ring is not null;
+-- 폰마다 보내기: wait = next_at 에 보냄 · out = 함수가 가져감(3분 안에 답이 없으면 다시) · ok · bad
+create table if not exists public.lec_tp_send (
+  ring     uuid not null references public.lec_tp_ring(id) on delete cascade,
+  sub      bigint not null references public.lec_tp_sub(id) on delete cascade,
+  st       text not null default 'wait' check (st in ('wait', 'out', 'ok', 'bad')),
+  tries    integer not null default 0,
+  code     integer,
+  next_at  timestamptz not null default now(),
+  out_at   timestamptz,
+  primary key (ring, sub)
+);
+create index if not exists lec_tp_send_open on public.lec_tp_send (next_at) where st in ('wait', 'out');
+
+alter table public.lec_tp_cfg  enable row level security;
+alter table public.lec_tp_sub  enable row level security;
+alter table public.lec_tp_seen enable row level security;
+alter table public.lec_tp_ev   enable row level security;
+alter table public.lec_tp_ring enable row level security;
+alter table public.lec_tp_to   enable row level security;
+alter table public.lec_tp_send enable row level security;
+revoke all on public.lec_tp_cfg, public.lec_tp_sub, public.lec_tp_seen, public.lec_tp_ev, public.lec_tp_ring, public.lec_tp_to, public.lec_tp_send from public, anon, authenticated;
+revoke all on sequence public.lec_tp_sub_id_seq, public.lec_tp_ev_id_seq from public, anon, authenticated;
+
+-- 나) 사람 · 반 · 때
+-- 히즈어학원 로그인 선생님 목록(lec__staff 와 같은 규칙): 정해진 셋 + 원장님이 넣은 선생님(teacherAccounts) · 지운 계정(del)은 뺌
+create or replace function public.lec__tp_people(p_ta jsonb)
+returns table (uname text, name text, admin boolean)
+language sql immutable set search_path = public as $$
+  with ta as (select case when jsonb_typeof(p_ta) = 'object' then p_ta else '{}'::jsonb end as j)
+  select 'benjamin', 'Benjamin', true
+  union all
+  select f.u, f.n, false from (values ('joey', 'Joey'), ('dana', 'Dana')) as f(u, n), ta
+   where not (jsonb_typeof(ta.j -> f.u) = 'object' and public.lec__truthy(ta.j -> f.u -> 'del'))
+  union all
+  select e.key, e.value ->> 'name', false from ta, jsonb_each(ta.j) as e
+   where e.key not in ('benjamin', 'joey', 'dana') and jsonb_typeof(e.value) = 'object'
+     and not public.lec__truthy(e.value -> 'del') and public.lec__truthy(e.value -> 'name')
+$$;
+
+create or replace function public.lec__tp_ta()
+returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce((select a.data -> 'teacherAccounts' from public.app_state a where a.id = 'pt-etc'),
+                  (select a.data -> 'teacherAccounts' from public.app_state a where a.id = 'main'))
+$$;
+
+-- 지금 로그인한 선생님(로그인 아이디까지) · 선생님이 아니거나 목록에 없는 계정 = 빈 결과
+create or replace function public.lec__tp_me()
+returns table (uname text, name text, admin boolean)
+language sql stable security definer set search_path = public as $$
+  select p.uname, p.name, p.admin
+    from public.lec__staff() s
+   cross join lateral (select split_part(lower(btrim(coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'email', ''),
+                                                     ' ' || chr(9) || chr(10) || chr(11) || chr(12) || chr(13))), '@', 1) as u) e
+    join public.lec__tp_people(public.lec__tp_ta()) p on p.uname = e.u and p.admin = s.admin
+$$;
+
+-- 학생 → 반 담당: {s: {학생 열쇠: [[반, 담당]…]}, r: {학생 번호: 첫 반 담당}} · s = 명단(lec__ros)과 같은 거름 · r = 앱 _stuOwnerOf(퇴원 아닌 첫 반)
+create or replace function public.lec__tp_own(p_main jsonb)
+returns jsonb
+language sql immutable set search_path = public as $$
+  select jsonb_build_object(
+    's', coalesce((select jsonb_object_agg(x.skey, x.o) from (
+           select r.skey, jsonb_agg(jsonb_build_array(k.id, k.owner) order by k.id collate "C") as o
+             from public.lec__ros(p_main) r cross join lateral unnest(r.cls) as c(cid)
+             join public.lec__cls(p_main) k on k.id = c.cid
+            group by r.skey) x), '{}'::jsonb),
+    'r', coalesce((select jsonb_object_agg(y.rid, y.o) from (
+           select distinct on (s.v ->> 'id') s.v ->> 'id' as rid, btrim(coalesce(c.v ->> 'owner', '')) as o
+             from jsonb_array_elements(case when jsonb_typeof(p_main -> 'classes') = 'array' then p_main -> 'classes' else '[]'::jsonb end) with ordinality as c(v, n)
+            cross join lateral jsonb_array_elements(case when jsonb_typeof(c.v -> 'students') = 'array' then c.v -> 'students' else '[]'::jsonb end) with ordinality as s(v, m)
+            where jsonb_typeof(s.v) = 'object' and coalesce(s.v ->> 'id', '') <> '' and not public.lec__truthy(s.v -> 'withdrawn')
+              and btrim(coalesce(c.v ->> 'owner', '')) <> ''
+            order by s.v ->> 'id', c.n, s.m) y), '{}'::jsonb))
+$$;
+
+-- 수업일인가: 수업이 있는 반이 하나라도(휴원일이면 그날 열린 보강만)
+create or replace function public.lec__tp_day(p_main jsonb, p_d date)
+returns boolean
+language sql immutable set search_path = public as $$
+  select exists (
+    select 1
+      from jsonb_array_elements(case when jsonb_typeof(p_main -> 'classes') = 'array' then p_main -> 'classes' else '[]'::jsonb end) as c
+     where public.lec__ctime(c, extract(dow from p_d)::int, to_char(p_d, 'YYYY.MM.DD'), p_main -> 'sessions', false) <> ''
+       and (not public.lec__closed(p_main -> 'closedDays', to_char(p_d, 'YYYY.MM.DD'))
+            or public.lec__held(p_main -> 'sessions', c ->> 'id', to_char(p_d, 'YYYY.MM.DD'))))
+$$;
+
+-- 울려도 되는 때: 수업일의 아침~밤 = 그대로 · 그 밖 = 다음 수업일 아침(14일 안에 없으면 날을 가리지 않음 = 못 받는 일은 없게)
+create or replace function public.lec__tp_due(p_main jsonb, p_at timestamptz, p_night time, p_morning time)
+returns timestamptz
+language plpgsql stable set search_path = public as $$
+declare
+  v_d  date := (p_at at time zone 'Asia/Seoul')::date;
+  v_t  time := (p_at at time zone 'Asia/Seoul')::time;
+begin
+  for i in 0..14 loop
+    if public.lec__tp_day(p_main, v_d + i) then
+      if i > 0 or v_t < p_morning then
+        return ((v_d + i) + p_morning) at time zone 'Asia/Seoul';
+      elsif v_t < p_night then
+        return p_at;
+      end if;
+    end if;
+  end loop;
+  return case when v_t < p_morning then (v_d + p_morning) at time zone 'Asia/Seoul'
+              when v_t < p_night then p_at
+              else ((v_d + 1) + p_morning) at time zone 'Asia/Seoul' end;
+end
+$$;
+
+-- 다) 지금도 알릴 일인가(아니면 null) · 알림 글에 쓸 이름과 담당 · p_own = lec__tp_own 의 답 · p_etc = pt-etc(전달 사항 · 보고) · p_note = pt-note(상담 기록)
+--   q: ep = 이번 기다림이 시작된 때(마지막 답 뒤 첫 글) · v: ep = 가장 늦은 글의 때 · own = 담당 이름들
+create or replace function public.lec__tp_look(p_kind text, p_ref text, p_own jsonb, p_etc jsonb, p_note jsonb)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  r      record;
+  v      jsonb;
+  v_own  jsonb;
+begin
+  if p_kind = 'q' then
+    select q.sid, q.sname, q.kind, l.class_ids,
+           (select max(x.created_at) from public.lec_qna x where x.parent = q.id and x.teacher is not null and not x.deleted) as tch
+      into r
+      from public.lec_qna q join public.lec_lecture l on l.id = q.lecture_id
+     where q.id = p_ref::uuid and q.parent is null and q.teacher is null and not q.deleted;
+    if not found then return null; end if;
+    v := (select jsonb_build_object('ep', min(x.created_at), 'last', max(x.created_at)) from public.lec_qna x
+           where (x.id = p_ref::uuid or x.parent = p_ref::uuid) and x.teacher is null and not x.deleted
+             and (r.tch is null or x.created_at > r.tch));
+    if v ->> 'ep' is null then return null; end if;
+    select coalesce(jsonb_agg(distinct o.v -> 1), '[]'::jsonb) into v_own
+      from jsonb_array_elements(coalesce(p_own -> 's' -> r.sid, '[]'::jsonb)) as o(v)
+     where o.v ->> 0 = any (r.class_ids) or '*' = any (r.class_ids);
+    return v || jsonb_build_object('nm', coalesce(nullif(btrim(r.sname), ''), '학생'), 'own', v_own, 'tech', r.kind = 'tech');
+  elsif p_kind = 'v' then
+    select y.sname, y.who, y.tgt, y.last_at, coalesce(kk.sid, y.sid) as csid
+      into r
+      from public.lec_voice y left join public.lec_key kk on kk.kh = y.kh
+     where y.id = p_ref::uuid and y.parent is null and y.st = 'sent' and y.closed_at is null and not y.deleted and not y.hidden;
+    if not found then return null; end if;
+    select coalesce(jsonb_agg(distinct o.v -> 1), '[]'::jsonb) into v_own
+      from jsonb_array_elements(coalesce(p_own -> 's' -> r.csid, '[]'::jsonb)) as o(v);
+    return jsonb_build_object('ep', r.last_at, 'last', r.last_at, 'nm', coalesce(nullif(btrim(r.sname), ''), '학생') || case when r.who = 'p' then ' 보호자' else '' end,
+                              'own', v_own, 'boss', r.tgt <> 't');
+  elsif p_kind = 'n' then
+    v := p_etc -> 'notices' -> p_ref;
+    if jsonb_typeof(v) is distinct from 'object' or public.lec__truthy(v -> 'del') or btrim(coalesce(v ->> 'text', '')) = '' then return null; end if;
+    return jsonb_build_object('to', split_part(p_ref, '|', 1), 'tx', v ->> 'text', 'at', v ->> 'at');
+  elsif p_kind = 'r' then
+    select e into v from jsonb_array_elements(case when jsonb_typeof(p_etc -> 'reports') = 'array' then p_etc -> 'reports' else '[]'::jsonb end) as e
+     where e ->> 'id' = p_ref limit 1;
+    if v is null or btrim(coalesce(v ->> 'by', '')) in ('', '관리자') or btrim(coalesce(v ->> 'text', '')) = ''
+       or public.lec__truthy(v -> 'read') or btrim(coalesce(v ->> 'reply', '')) <> '' then return null; end if;
+    return jsonb_build_object('by', btrim(v ->> 'by'), 'cat', case when v ->> 'cat' in ('보고', '건의') then v ->> 'cat' else '보고' end, 'tx', v ->> 'text', 'at', v ->> 'at');
+  elsif p_kind = 'c' then
+    select e into v from jsonb_array_elements(case when jsonb_typeof(p_note -> 'counsels') = 'array' then p_note -> 'counsels' else '[]'::jsonb end) as e
+     where e ->> 'id' = p_ref limit 1;
+    if v is null or not public.lec__truthy(v -> 'nt') or coalesce(v ->> 'by', '') <> '관리자' or btrim(coalesce(v ->> 'note', '')) = '' then return null; end if;
+    if coalesce(p_own -> 'r' ->> (v ->> 'studentId'), '') in ('', '관리자') then return null; end if;
+    return jsonb_build_object('to', p_own -> 'r' ->> (v ->> 'studentId'), 'sid', v ->> 'studentId', 'who', v ->> 'who', 'tx', v ->> 'note',
+                              'at', btrim(coalesce(v ->> 'date', '') || ' ' || coalesce(v ->> 'time', '')));
+  end if;
+  return null;
+end
+$$;
+
+-- 알림 글: p_items = [{k, ref, st, l: lec__tp_look 의 답}] · 하나 = 그 일을 적음 · 둘 이상 = 종류마다 수 · p_admin = 받는 이가 원장님(담당 선생님을 둘째 줄에)
+create or replace function public.lec__tp_text(p_items jsonb, p_admin boolean)
+returns jsonb
+language plpgsql immutable set search_path = public as $$
+declare
+  i   jsonb;
+  l   jsonb;
+  k   text;
+  v_t text;
+  v_b text := '';
+begin
+  if jsonb_array_length(p_items) = 1 then
+    i := p_items -> 0; l := i -> 'l'; k := i ->> 'k';
+    if (i ->> 'st')::int = 2 then
+      v_t := case when k = 'q' then (l ->> 'nm') || ' · 질문이 하루째 기다려요'
+                  when public.lec__truthy(l -> 'boss') then '원장님께 온 대화가 하루째 기다려요'
+                  else (l ->> 'nm') || ' · 대화가 하루째 기다려요' end;
+    else
+      v_t := case k when 'q' then (l ->> 'nm') || case when public.lec__truthy(l -> 'tech') then ' · 영상 질문이 왔어요' else ' · 수업 질문이 왔어요' end
+                    when 'v' then case when public.lec__truthy(l -> 'boss') then '원장님께 대화가 왔어요' else (l ->> 'nm') || ' · 대화가 왔어요' end
+                    when 'n' then '원장님 전달 사항이 왔어요'
+                    when 'c' then '원장님이 상담 기록을 남겼어요'
+                    else (l ->> 'by') || ' 선생님 · ' || (l ->> 'cat') || '가 왔어요' end;
+    end if;
+    if coalesce(p_admin, false) and k in ('q', 'v') and not public.lec__truthy(l -> 'boss') then
+      select coalesce(string_agg(o.v, ' · ' order by o.v collate "C") || ' 선생님 반', '') into v_b
+        from jsonb_array_elements_text(coalesce(l -> 'own', '[]'::jsonb)) as o(v)
+       where btrim(o.v) not in ('', '관리자', '원장', 'Benjamin', '미지정');
+    end if;
+    return jsonb_build_object('t', v_t, 'b', v_b);
+  end if;
+  select string_agg(g.w || ' ' || g.n, ' · ' order by g.o) into v_t from (
+    select x.o, x.w, count(*) as n from (
+      select case when (e ->> 'st')::int = 2 then 3 else strpos('qv ncr', e ->> 'k') end as o,
+             case when (e ->> 'st')::int = 2 then '하루 지난 것'
+                  else case e ->> 'k' when 'q' then '새 질문' when 'v' then '새 대화' when 'n' then '전달 사항' when 'c' then '상담 기록' else '보고' end end as w
+        from jsonb_array_elements(p_items) e) x
+     group by x.o, x.w) g;
+  return jsonb_build_object('t', coalesce(v_t, ''), 'b', '');
+end
+$$;
+
+-- 라) 새것 찾기: 받은 자료(시험) 또는 지금 자료 · 갈래마다 따로 감쌈(하나가 틀려도 나머지는 그대로) · 답 = {q, v, two, n, r, c}(넣은 수)
+create or replace function public.lec__tp_scan(p_now timestamptz, p_main jsonb default null, p_etc jsonb default null, p_note jsonb default null)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  cf      public.lec_tp_cfg;
+  r       record;
+  v_main  jsonb := p_main;
+  v_own   jsonb;
+  v_l     jsonb;
+  v_from  timestamptz;
+  v_x     text;
+  v_new   text[];
+  v_n     integer;
+  o       jsonb := '{}'::jsonb;
+begin
+  select * into cf from public.lec_tp_cfg where id = 1;
+  if not found then return o; end if;
+  v_from := greatest(cf.since, p_now - interval '3 days');
+
+  -- 1) 새 질문 · 새 대화(이어 쓴 글 포함): 기다리는 것 가운데 가장 늦은 글의 때(ver)로 한 번
+  begin
+    v_n := 0;
+    for r in
+      select w.k, w.ref, w.ver from (
+        select 'q' as k, q.id::text as ref,
+               (select max(x.created_at) from public.lec_qna x where (x.id = q.id or x.parent = q.id) and x.teacher is null and not x.deleted) as ver,
+               (select max(x.created_at) from public.lec_qna x where x.parent = q.id and x.teacher is not null and not x.deleted) as tch
+          from public.lec_qna q
+         where q.parent is null and q.teacher is null and not q.deleted
+           and (q.created_at > v_from
+                or exists (select 1 from public.lec_qna y where y.parent = q.id and y.teacher is null and not y.deleted and y.created_at > v_from))
+        union all
+        select 'v', y.id::text, y.last_at, null
+          from public.lec_voice y
+         where y.parent is null and y.st = 'sent' and y.closed_at is null and not y.deleted and not y.hidden and y.last_at > v_from) w
+       where w.ver > v_from and (w.tch is null or w.tch < w.ver)
+         and not exists (select 1 from public.lec_tp_ev e where e.kind = w.k and e.ref = w.ref and e.ver >= w.ver and e.stage = 1)
+       order by w.ver, w.ref limit 200
+    loop
+      if v_main is null then v_main := coalesce((select a.data from public.app_state a where a.id = 'main'), '{}'::jsonb); end if;
+      insert into public.lec_tp_ev (kind, ref, ver, stage, due_at, made_at)
+      values (r.k, r.ref, r.ver, 1, public.lec__tp_due(v_main, p_now, cf.night_from, cf.morning_at), p_now)
+      on conflict do nothing;
+      v_n := v_n + 1;
+    end loop;
+    o := o || jsonb_build_object('qv', v_n);
+  exception when others then
+    raise warning 'lec__tp_scan qv: % %', sqlstate, sqlerrm; o := o || jsonb_build_object('qv', sqlstate);
+  end;
+
+  -- 2) 하루 지난 것: 첫 알림 때에서 24시간 · 그때의 기다림이 이어지고 있을 때만 한 번. 기다림 = 시작된 때(ep)로 가름 — q: 답 없는 글 가운데 첫 글 ·
+  --    v: 마지막 글(히즈톡은 학원이 답해야만 가정이 이어 쓸 수 있어 기다리는 동안 last_at 이 그대로임). 답이 달리고 새 글이 오면 ep 가 뒤로 감 → 새 글의 셈이 따로 돎
+  begin
+    v_n := 0;
+    for r in select e.id, e.kind, e.ref, e.ver, e.due_at from public.lec_tp_ev e
+              where e.stage = 1 and not e.two and e.due_at <= p_now - interval '24 hours'
+              order by e.due_at, e.id limit 200
+    loop
+      if r.kind in ('q', 'v') and r.due_at > p_now - interval '3 days' then   -- 사흘 넘은 것 = 켠 폰이 하나도 없어 점검이 쉬던 사이의 것 → 안 알림
+        if v_main is null then v_main := coalesce((select a.data from public.app_state a where a.id = 'main'), '{}'::jsonb); end if;
+        if v_own is null then v_own := public.lec__tp_own(v_main); end if;
+        v_l := public.lec__tp_look(r.kind, r.ref, v_own, null, null);
+        if (v_l ->> 'ep')::timestamptz <= r.ver then
+          insert into public.lec_tp_ev (kind, ref, ver, stage, due_at, two, made_at)
+          values (r.kind, r.ref, (v_l ->> 'ep')::timestamptz, 2,
+                  public.lec__tp_due(v_main, p_now, cf.night_from, cf.morning_at), true, p_now)
+          on conflict do nothing;
+          v_n := v_n + 1;
+        end if;
+      end if;
+      update public.lec_tp_ev set two = true where id = r.id;
+    end loop;
+    o := o || jsonb_build_object('two', v_n);
+  exception when others then
+    raise warning 'lec__tp_scan two: % %', sqlstate, sqlerrm; o := o || jsonb_build_object('two', sqlstate);
+  end;
+
+  -- 3) 전달 사항 · 보고(pt-etc) · 상담 기록(pt-note): 줄이 바뀐 때(xmin)만 풂 · 처음(etc_x · note_x 가 null)에는 있는 것을 모두 «이미 봄»으로 ·
+  --    한 번에 20개가 넘게 생긴 것 = 되살리기 · 옮기기로 보고 알리지 않음 · 사흘보다 앞의 때가 적힌 것도 안 알림
+  begin
+    select a.xmin::text into v_x from public.app_state a where a.id = 'pt-etc';
+    if p_etc is not null then v_x := md5(p_etc::text); end if;
+    if v_x is not null and v_x is distinct from cf.etc_x then
+      if p_etc is null then select a.data into p_etc from public.app_state a where a.id = 'pt-etc'; end if;
+      for r in
+        select g.k, array_agg(g.ref order by g.ref collate "C") as refs, array_agg(g.ref order by g.ref collate "C") filter (where g.live) as live
+          from (
+            select 'n' as k, e.key as ref,
+                   e.key !~ '^all[|](fd_|newstu_)' and public.lec__tp_look('n', e.key, null, p_etc, null) is not null
+                     and coalesce(case when e.value ->> 't' ~ '^[0-9]{12,14}([.][0-9]+)?$' then to_timestamp(((e.value ->> 't')::numeric / 1000)::float8) end, p_now) > p_now - interval '3 days' as live
+              from jsonb_each(case when jsonb_typeof(p_etc -> 'notices') = 'object' then p_etc -> 'notices' else '{}'::jsonb end) e
+             where jsonb_typeof(e.value) = 'object' and not public.lec__truthy(e.value -> 'del')
+            union all
+            select distinct on (e ->> 'id') 'r', e ->> 'id',
+                   public.lec__tp_look('r', e ->> 'id', null, p_etc, null) is not null and coalesce(public.lec__voice_ts(e ->> 'at'), p_now) > p_now - interval '3 days'
+              from jsonb_array_elements(case when jsonb_typeof(p_etc -> 'reports') = 'array' then p_etc -> 'reports' else '[]'::jsonb end) e
+             where coalesce(e ->> 'id', '') <> '') g
+         where not exists (select 1 from public.lec_tp_seen s where s.kind = g.k and s.ref = g.ref)
+         group by g.k
+      loop
+        insert into public.lec_tp_seen (kind, ref, at) select r.k, x, p_now from unnest(r.refs) x on conflict do nothing;
+        if cf.etc_x is not null and coalesce(cardinality(r.live), 0) between 1 and 20 then
+          if v_main is null then v_main := coalesce((select a.data from public.app_state a where a.id = 'main'), '{}'::jsonb); end if;
+          insert into public.lec_tp_ev (kind, ref, ver, stage, due_at, two, made_at)
+          select r.k, x, p_now, 1, public.lec__tp_due(v_main, p_now, cf.night_from, cf.morning_at), true, p_now from unnest(r.live) x on conflict do nothing;
+          o := o || jsonb_build_object(r.k, cardinality(r.live));
+        end if;
+      end loop;
+      update public.lec_tp_cfg set etc_x = v_x where id = 1;
+    end if;
+  exception when others then
+    raise warning 'lec__tp_scan etc: % %', sqlstate, sqlerrm; o := o || jsonb_build_object('etc', sqlstate);
+  end;
+
+  begin
+    select a.xmin::text into v_x from public.app_state a where a.id = 'pt-note';
+    if p_note is not null then v_x := md5(p_note::text); end if;
+    if v_x is not null and v_x is distinct from cf.note_x then
+      if p_note is null then select a.data into p_note from public.app_state a where a.id = 'pt-note'; end if;
+      select array_agg(distinct e ->> 'id') into v_new
+        from jsonb_array_elements(case when jsonb_typeof(p_note -> 'counsels') = 'array' then p_note -> 'counsels' else '[]'::jsonb end) e
+       where coalesce(e ->> 'id', '') <> '' and public.lec__truthy(e -> 'nt') and e ->> 'by' = '관리자' and btrim(coalesce(e ->> 'note', '')) <> ''
+         and not exists (select 1 from public.lec_tp_seen s where s.kind = 'c' and s.ref = e ->> 'id');
+      insert into public.lec_tp_seen (kind, ref, at) select 'c', x, p_now from unnest(v_new) x on conflict do nothing;
+      if cf.note_x is not null and coalesce(cardinality(v_new), 0) between 1 and 20 then
+        if v_main is null then v_main := coalesce((select a.data from public.app_state a where a.id = 'main'), '{}'::jsonb); end if;
+        insert into public.lec_tp_ev (kind, ref, ver, stage, due_at, two, made_at)
+        select 'c', x, p_now, 1, public.lec__tp_due(v_main, p_now, cf.night_from, cf.morning_at), true, p_now from unnest(v_new) x on conflict do nothing;
+        o := o || jsonb_build_object('c', cardinality(v_new));
+      end if;
+      update public.lec_tp_cfg set note_x = v_x where id = 1;
+    end if;
+  exception when others then
+    raise warning 'lec__tp_scan note: % %', sqlstate, sqlerrm; o := o || jsonb_build_object('note', sqlstate);
+  end;
+  return o;
+end
+$$;
+
+-- 마) 받을 사람 정하기 → 한 사람에 한 번으로 묶어 울림 줄 만들기 · 답 = 만든 울림 수
+create or replace function public.lec__tp_ring(p_now timestamptz, p_main jsonb default null, p_etc jsonb default null, p_note jsonb default null, p_log jsonb default null)
+returns integer
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  cf      public.lec_tp_cfg;
+  e       record;
+  p       record;
+  v_main  jsonb := p_main;
+  v_etc   jsonb := p_etc;
+  v_note  jsonb := p_note;
+  v_log   jsonb := p_log;
+  v_ta    jsonb;
+  v_own   jsonb;
+  v_l     jsonb;
+  v_ks    text[];
+  v_to    text[];
+  v_nb    timestamptz;
+  v_last  boolean;
+  v_it    jsonb;
+  v_ev    bigint[];
+  v_drop  bigint[];
+  v_tx    jsonb;
+  v_id    uuid;
+  v_n     integer := 0;
+begin
+  select * into cf from public.lec_tp_cfg where id = 1;
+  if not found or cf.mode = 'off' then return 0; end if;
+  -- 0) 기다리던 사람이 이제 못 받으면(폰이 없어짐 · 그만둠 · 원장님만으로 돌아감) 그 줄을 지우고, 질문 · 대화 · 보고는 1)에서 다시 나눔(남은 담당 · 없으면 원장님)
+  --    전달 사항 · 상담 기록은 넘길 사람이 없으므로, 폰만 없어졌으면 다시 들어올 때까지 사흘 둠
+  if exists (select 1 from public.lec_tp_to t where t.st = 'wait') then
+    v_ta := coalesce(p_etc -> 'teacherAccounts', public.lec__tp_ta());
+    with t as (
+      delete from public.lec_tp_to o using public.lec_tp_ev w
+       where o.st = 'wait' and w.id = o.ev
+         and not exists (select 1 from public.lec__tp_people(v_ta) pp
+                          where pp.uname = o.uname and (pp.admin or cf.mode = 'on')
+                            and (exists (select 1 from public.lec_tp_sub s where s.uname = pp.uname)
+                                 or (w.kind in ('n', 'c') and w.done_at > p_now - interval '3 days')))
+      returning o.ev
+    )
+    update public.lec_tp_ev v set done_at = null where v.id in (select t.ev from t) and v.kind in ('q', 'v', 'r');
+  end if;
+  select array_agg(distinct x.kind) into v_ks from public.lec_tp_ev x
+   where (x.done_at is null and x.due_at <= p_now)
+      or exists (select 1 from public.lec_tp_to t where t.ev = x.id and t.st = 'wait' and (t.nb is null or t.nb <= p_now)
+                    and exists (select 1 from public.lec_tp_sub s where s.uname = t.uname));   -- 폰을 기다리는 줄만 있으면 할 일 없음
+  if v_ks is null then return 0; end if;
+  if v_main is null then v_main := coalesce((select a.data from public.app_state a where a.id = 'main'), '{}'::jsonb); end if;
+  -- 지금 울려도 되는 때인지 한 번 더(점검이 멈췄다 밤에 다시 돎 · 그사이 휴원일이 됨) → 아니면 다음 수업일 아침으로 · 하루 셈도 그때부터
+  v_nb := public.lec__tp_due(v_main, p_now, cf.night_from, cf.morning_at);
+  if v_nb > p_now then
+    update public.lec_tp_ev w set due_at = v_nb
+     where (w.done_at is null and w.due_at <= p_now)
+        or (exists (select 1 from public.lec_tp_to t where t.ev = w.id and t.st = 'wait' and (t.nb is null or t.nb <= p_now))
+            and not exists (select 1 from public.lec_tp_to t where t.ev = w.id and t.st = 'sent'));
+    update public.lec_tp_to set nb = v_nb where st = 'wait' and (nb is null or nb <= p_now);
+    return 0;
+  end if;
+  v_last := public.lec__tp_due(v_main, p_now + interval '70 seconds', cf.night_from, cf.morning_at) > p_now + interval '70 seconds';   -- 다음 점검은 밤
+  if v_ta is null then v_ta := coalesce(p_etc -> 'teacherAccounts', public.lec__tp_ta()); end if;
+  if v_ks && array['n', 'r'] and v_etc is null then select a.data into v_etc from public.app_state a where a.id = 'pt-etc'; end if;
+  if v_ks && array['c'] and v_note is null then select a.data into v_note from public.app_state a where a.id = 'pt-note'; end if;
+  if v_ks && array['n', 'c'] and v_log is null then select a.data -> 'msgReads' into v_log from public.app_state a where a.id = 'pt-log'; end if;
+  v_own := public.lec__tp_own(v_main);
+
+  -- 1) 때가 된 일 → 받을 사람(폰을 켠 사람만 · 시험 중 = 원장님만)
+  for e in select x.* from public.lec_tp_ev x where x.done_at is null and x.due_at <= p_now order by x.due_at, x.id limit 300
+  loop
+    v_l := public.lec__tp_look(e.kind, e.ref, v_own, v_etc, v_note);
+    if e.kind in ('q', 'v') and e.stage = 2 and (v_l ->> 'ep')::timestamptz is distinct from e.ver then v_l := null; end if;   -- 그사이 답했고 새로 물음 = 새 글로 울림
+    if v_l is not null then
+      with ph as (select pp.* from public.lec__tp_people(v_ta) pp
+                   where (pp.admin or cf.mode = 'on')
+                     and (exists (select 1 from public.lec_tp_sub s where s.uname = pp.uname)
+                          or (e.kind in ('n', 'c') and exists (select 1 from public.lec_tp_ring w where w.uname = pp.uname and w.kind = 'gone' and w.made_at > e.made_at - interval '3 days')))),   -- 마지막 폰이 나간 지 사흘 안에 온 것 = 다시 들어오기를 기다림(0)
+           ow as (select ph.uname from ph
+                   where e.kind in ('q', 'v') and not public.lec__truthy(v_l -> 'boss')
+                     and exists (select 1 from jsonb_array_elements_text(v_l -> 'own') o(n) where o.n = ph.name or (ph.admin and o.n in ('관리자', '원장'))))
+      select array_agg(distinct u) into v_to from (
+        select ow.uname as u from ow
+        union all
+        select ph.uname from ph where ph.admin and (e.kind = 'r' or (e.kind in ('q', 'v')
+               and (e.stage = 2 or public.lec__truthy(v_l -> 'boss') or public.lec__truthy(v_l -> 'tech') or not exists (select 1 from ow))))
+        union all
+        select ph.uname from ph where not ph.admin and e.kind in ('n', 'c') and (v_l ->> 'to' = ph.name or (e.kind = 'n' and v_l ->> 'to' = 'all'))) z;
+      insert into public.lec_tp_to (ev, uname) select e.id, u from unnest(v_to) u on conflict do nothing;
+      -- 받을 폰이 하나도 없음(원장님 폰 주소가 바뀌는 사이) = 처음 울릴 때였던 날부터 사흘까지 열어 둠(due_at 은 밤마다 아침으로 밀리므로 새로 셈) → 폰이 다시 들어오면 울림
+      continue when v_to is null and e.kind in ('q', 'v', 'r') and public.lec__tp_due(v_main, e.made_at, cf.night_from, cf.morning_at) > p_now - interval '3 days' and not exists (select 1 from public.lec_tp_to t where t.ev = e.id);
+    end if;
+    update public.lec_tp_ev set done_at = p_now where id = e.id;
+  end loop;
+
+  -- 2) 사람마다: 마지막 울림에서 10분이 지났을 때(다음 점검이 밤이면 바로) · 아직도 알릴 일인 것만 모아 한 번
+  for p in select t.uname, pp.name, pp.admin
+             from public.lec_tp_to t join public.lec__tp_people(v_ta) pp on pp.uname = t.uname
+            where t.st = 'wait' and (t.nb is null or t.nb <= p_now) and exists (select 1 from public.lec_tp_sub s where s.uname = t.uname)
+            group by t.uname, pp.name, pp.admin order by t.uname
+  loop
+    continue when not v_last and exists (select 1 from public.lec_tp_ring g where g.uname = p.uname and g.kind = 'new' and g.made_at > p_now - interval '590 seconds'
+                                            and exists (select 1 from public.lec_tp_to w where w.ring = g.id));   -- 거둔 울림(아무 폰도 못 받음 · lec__tp_lose)은 셈에서 뺌
+    v_it := '[]'::jsonb; v_ev := '{}'; v_drop := '{}';
+    for e in select x.id, x.kind, x.ref, x.stage, x.ver from public.lec_tp_to t join public.lec_tp_ev x on x.id = t.ev
+              where t.uname = p.uname and t.st = 'wait' and (t.nb is null or t.nb <= p_now)
+              order by x.stage desc, x.id
+    loop
+      v_l := public.lec__tp_look(e.kind, e.ref, v_own, v_etc, v_note);
+      if v_l is null
+         or (e.kind in ('q', 'v') and e.stage = 2 and (v_l ->> 'ep')::timestamptz is distinct from e.ver)
+         or (e.kind = 'n' and v_log ? (e.ref || '|' || p.name))
+         or (e.kind = 'c' and v_log ? ('cs:' || e.ref || '|' || p.name)) then
+        v_drop := v_drop || e.id;
+        continue;
+      end if;
+      v_ev := v_ev || e.id;
+      if not exists (select 1 from jsonb_array_elements(v_it) i where i ->> 'k' = e.kind and i ->> 'ref' = e.ref) then
+        v_it := v_it || jsonb_build_array(jsonb_build_object('k', e.kind, 'ref', e.ref, 'st', e.stage, 'l', v_l));
+      end if;
+    end loop;
+    update public.lec_tp_to set st = 'drop' where uname = p.uname and ev = any (v_drop);
+    continue when jsonb_array_length(v_it) = 0;
+    v_tx := public.lec__tp_text(v_it, p.admin);
+    v_id := (case when exists (select 1 from jsonb_array_elements(v_it) i where i ->> 'k' in ('n', 'c', 'r')) then '00000000-0a02-' else '00000000-0a01-' end
+             || substr(gen_random_uuid()::text, 15))::uuid;
+    insert into public.lec_tp_ring (id, uname, t, b, items, made_at)
+    values (v_id, p.uname, v_tx ->> 't', v_tx ->> 'b', (select jsonb_agg(i.v - 'l' order by i.n) from jsonb_array_elements(v_it) with ordinality i(v, n) where i.n <= 60), p_now);
+    insert into public.lec_tp_send (ring, sub, next_at) select v_id, s.id, p_now from public.lec_tp_sub s where s.uname = p.uname;
+    update public.lec_tp_to set st = 'sent', ring = v_id where uname = p.uname and ev = any (v_ev);
+    v_n := v_n + 1;
+  end loop;
+  return v_n;
+end
+$$;
+
+-- 바) 보내기: 가져가기(함수 lec-push → lec__push_claim) · 결과(lec__push_done) · 다시 보내기 = 3분 동안 답 없음 · 0 · 429 · 5xx(네 번까지 · 두 시간 안)
+create or replace function public.lec__tp_items(p_now timestamptz)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_r jsonb;
+begin
+  if not exists (select 1 from public.lec_tp_cfg c where c.id = 1 and c.mode <> 'off') then return '[]'::jsonb; end if;
+  with c as (
+    select s.ring, s.sub from public.lec_tp_send s join public.lec_tp_ring g on g.id = s.ring
+     where ((s.st = 'wait' and s.next_at <= p_now) or (s.st = 'out' and s.out_at < p_now - interval '3 minutes'))
+       and s.tries < 4 and g.made_at > p_now - interval '2 hours'
+     order by g.made_at, s.sub limit 40 for update of s skip locked
+  ), u as (
+    update public.lec_tp_send s set st = 'out', tries = s.tries + 1, out_at = p_now from c where s.ring = c.ring and s.sub = c.sub returning s.ring, s.sub
+  )
+  select jsonb_agg(jsonb_build_object('sub', -u.sub, 'endpoint', b.endpoint, 'p256dh', b.p256dh, 'auth', b.auth, 't', g.t, 'b', g.b, 'ids', jsonb_build_array(g.id))
+                   order by g.made_at, u.sub)
+    into v_r from u join public.lec_tp_ring g on g.id = u.ring join public.lec_tp_sub b on b.id = u.sub;
+  return coalesce(v_r, '[]'::jsonb);
+exception when others then
+  raise warning 'lec__tp_items: % %', sqlstate, sqlerrm;
+  return '[]'::jsonb;
+end
+$$;
+
+-- 폰이 임자를 잃음: p_new 가 없으면 그 폰을 지움(404 · 410 · 로그아웃) · 있으면 임자를 바꿈(다른 선생님이 같은 폰을 켬). 앞사람의 어느 폰도 아직 못 받은 울림은 거두고,
+--   그 울림을 받았거나 받을 앞사람의 다른 폰이 없으면 다시 «기다림»으로 → 다음 점검(lec__tp_ring): 앞사람이 그사이 켠 폰이 있으면 그 폰으로, 하나도 없으면 질문 · 대화 · 보고는 남은 담당 · 원장님께, 전달 사항 · 상담 기록은 사흘 기다림
+--   (폰이 없어지는 길 = 404 · 410 · 로그아웃 · 다른 선생님이 켬 · 다섯 대 넘음 → 모두 이 함수) · 답 = 임자를 잃은 폰 수
+create or replace function public.lec__tp_lose(p_sub bigint, p_new text, p_now timestamptz)
+returns integer
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_u   text;
+  v_rs  uuid[];
+begin
+  select s.uname into v_u from public.lec_tp_sub s where s.id = p_sub for update;
+  if not found or v_u = p_new then return 0; end if;
+  v_rs := array(select d.ring from public.lec_tp_send d join public.lec_tp_ring g on g.id = d.ring
+                 where d.sub = p_sub and d.st in ('wait', 'out') and g.uname = v_u and g.kind = 'new' and g.ok_at is null and g.made_at > p_now - interval '2 hours');
+  if p_new is null then
+    delete from public.lec_tp_sub where id = p_sub;   -- 보내기 줄은 함께 지워짐
+  else
+    delete from public.lec_tp_send where sub = p_sub and st in ('wait', 'out');
+    update public.lec_tp_sub set uname = p_new, created_at = p_now where id = p_sub;
+  end if;
+  if not exists (select 1 from public.lec_tp_sub s where s.uname = v_u) then
+    insert into public.lec_tp_ring (id, uname, kind, t, made_at) values (gen_random_uuid(), v_u, 'gone', '', p_now);
+  end if;
+  update public.lec_tp_to o set st = 'wait', nb = null, ring = null
+   where o.uname = v_u and o.ring = any (v_rs) and o.st = 'sent'
+     and not exists (select 1 from public.lec_tp_send d join public.lec_tp_sub s on s.id = d.sub
+                      where d.ring = o.ring and s.uname = v_u and d.st in ('wait', 'out'));
+  return 1;
+end
+$$;
+
+-- 결과: 2xx = 끝 · 404 · 410 = 그 폰을 지움(lec__tp_lose) · 0 · 429 · 5xx = 잠시 뒤 다시
+create or replace function public.lec__tp_done(p_res jsonb, p_now timestamptz default now())
+returns integer
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  x    record;
+  v_n  integer := 0;
+begin
+  for x in
+    select -g.sub as sub, coalesce(g.code, 0) as code, (g.ids ->> 0)::uuid as ring
+      from jsonb_to_recordset(case when jsonb_typeof(p_res) = 'array' then p_res else '[]'::jsonb end) as g(sub bigint, code integer, ids jsonb)
+     where g.sub < 0 and jsonb_typeof(g.ids) = 'array' and g.ids ->> 0 ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+  loop
+    v_n := v_n + 1;
+    if x.code between 200 and 299 then
+      update public.lec_tp_send set st = 'ok', code = x.code where ring = x.ring and sub = x.sub;
+      if found then   -- 보내는 사이 나간 폰(줄이 없음)이 받았다는 것은 셈하지 않음 → 남은 폰이 못 받으면 다시 울림
+        update public.lec_tp_ring set ok_at = coalesce(ok_at, p_now) where id = x.ring;
+        update public.lec_tp_sub set last_ok_at = p_now where id = x.sub;
+      end if;
+    elsif x.code in (404, 410) then
+      perform public.lec__tp_lose(x.sub, null, p_now);
+    elsif x.code = 0 or x.code = 429 or x.code >= 500 then
+      update public.lec_tp_send set st = case when tries >= 4 then 'bad' else 'wait' end, code = x.code, next_at = p_now + make_interval(mins => tries * 2)
+       where ring = x.ring and sub = x.sub;
+    else
+      update public.lec_tp_send set st = 'bad', code = x.code where ring = x.ring and sub = x.sub;
+    end if;
+  end loop;
+  return v_n;
+end
+$$;
+
+create or replace function public.lec__tp_post()
+returns void
+language plpgsql volatile security definer set search_path = public as $$
+begin
+  execute 'select net.http_post(url := $1, body := $2, headers := $3, timeout_milliseconds := $4)'
+    using 'https://vcfhttzbzgtszpuahibe.supabase.co/functions/v1/lec-push', '{}'::jsonb,
+          '{"Content-Type": "application/json"}'::jsonb, 30000;
+exception when others then
+  raise warning 'lec__tp_post: % %', sqlstate, sqlerrm;
+end
+$$;
+
+-- 매분(cron his-tp-scan): 꺼짐(이 알림 · 학생 알림) · 켠 폰 없음 = 아무것도 안 함(다시 켜면 사흘 안의 것부터 이어 봄) · 새벽 5시 17분 = 정리(울림 7일 · 일 60일 · 지운 선생님 폰 · 이 일의 cron 기록 하루)
+create or replace function public.lec__tp_tick()
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_now timestamptz := now();
+  v_o   jsonb;
+  v_n   integer := 0;
+begin
+  if extract(minute from v_now)::int = 17 then
+    begin
+      execute 'delete from cron.job_run_details where jobid in (select jobid from cron.job where jobname = $1) '
+           || 'and end_time < now() - interval ''1 day''' using 'his-tp-scan';
+    exception when others then
+      null;
+    end;
+    if extract(hour from v_now at time zone 'Asia/Seoul')::int = 5 then
+      delete from public.lec_tp_ring where made_at < v_now - case kind when 'gone' then interval '60 days' else interval '7 days' end;
+      delete from public.lec_tp_ev where made_at < v_now - interval '60 days';
+      delete from public.lec_tp_sub s using (select public.lec__tp_ta() as j) a
+       where jsonb_typeof(a.j -> s.uname) = 'object' and public.lec__truthy(a.j -> s.uname -> 'del');
+    end if;
+  end if;
+  if not exists (select 1 from public.lec_tp_cfg c where c.id = 1 and c.mode <> 'off') or not exists (select 1 from public.lec_tp_sub)
+     or not exists (select 1 from public.lec_push_cfg c where c.id = 1 and c.mode <> 'off') then
+    return jsonb_build_object('ok', true, 'did', 'off');
+  end if;
+  perform pg_advisory_xact_lock(hashtext('lec_tp'));
+  v_o := public.lec__tp_scan(v_now);
+  begin
+    v_n := public.lec__tp_ring(v_now);
+  exception when others then
+    raise warning 'lec__tp_ring: % %', sqlstate, sqlerrm; v_o := v_o || jsonb_build_object('ring_err', sqlstate);
+  end;
+  if exists (select 1 from public.lec_tp_send s join public.lec_tp_ring g on g.id = s.ring
+              where ((s.st = 'wait' and s.next_at <= v_now) or (s.st = 'out' and s.out_at < v_now - interval '3 minutes'))
+                and s.tries < 4 and g.made_at > v_now - interval '2 hours') then
+    perform public.lec__tp_post();
+    v_o := v_o || jsonb_build_object('post', true);
+  end if;
+  return v_o || jsonb_build_object('ok', true, 'ring', v_n);
+end
+$$;
+
+-- 사) 학생 알림 두 함수에 한 갈래씩(나머지 줄은 SIB1 그대로)
+create or replace function public.lec__push_claim()
+returns jsonb
+language sql volatile security definer set search_path = public as $$
+  select case when jsonb_typeof(c.r -> 'items') = 'array'   -- SIB1
+              then c.r || jsonb_build_object('items', public.lec__push_kid(c.r -> 'items') || public.lec__tp_items(now()))   -- SIB1 · TP1
+              else c.r end   -- SIB1
+    from (   -- SIB1
+  select case when (v.r ->> 'ok') = 'true' and coalesce(v.r ->> 'mode', 'off') <> 'off'   -- JN1
+              then v.r || (select jsonb_build_object('items', (v.r -> 'items') || coalesce(m.x -> 'items', '[]'::jsonb),   -- JN1
+                                                     'rows', coalesce((v.r ->> 'rows')::int, 0) + coalesce((m.x ->> 'rows')::int, 0))   -- JN1
+                             from (select public.lec__msg_take(null, now()) as x) m)   -- JN1
+              else v.r end   -- JN1
+    from (   -- JN1
+  select public.lec__push_take(coalesce((select a.data from public.app_state a where a.id = 'main'), '{}'::jsonb), now())
+           as r) v   -- JN1
+         ) c(r)   -- SIB1
+$$;
+
+create or replace function public.lec__push_done(p_res jsonb, p_jwt jsonb default null)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  x       record;
+  v_ok    integer := 0;
+  v_gone  integer := 0;
+  v_ep    text;   -- SIB1
+begin
+  for x in
+    select g.sub, g.code, g.ids
+      from jsonb_to_recordset(case when jsonb_typeof(p_res) = 'array' then p_res else '[]'::jsonb end)
+           as g(sub bigint, code integer, ids jsonb)
+  loop
+    update public.lec_push_log set code = x.code
+     where sub_id = x.sub
+       and lecture_id in (select e::uuid
+                            from jsonb_array_elements_text(case when jsonb_typeof(x.ids) = 'array' then x.ids else '[]'::jsonb end) as t(e)
+                           where e ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$');
+    if x.sub is not null then   -- JN1
+      insert into public.lec_msg_log (mid, sub_id, code)   -- JN1
+      select m.id, x.sub, coalesce(x.code, 0)   -- JN1
+        from jsonb_array_elements_text(case when jsonb_typeof(x.ids) = 'array' then x.ids else '[]'::jsonb end) as t(e)   -- JN1
+        join public.lec_msg_queue m on m.id::text = lower(t.e)   -- JN1
+       where left(t.e, 9) = '00000000-'   -- JN1
+      on conflict (mid, sub_id) do nothing;   -- JN1
+    end if;   -- JN1
+    v_ep := split_part((select o.endpoint from public.lec_push_sub o where o.id = x.sub), '#', 1);   -- SIB1
+    if x.code in (404, 410) then
+      delete from public.lec_push_sub where id = x.sub;
+      delete from public.lec_push_sub where split_part(endpoint, '#', 1) = v_ep;   -- SIB1
+      v_gone := v_gone + 1;
+    elsif x.code between 200 and 299 then
+      update public.lec_push_sub set last_ok_at = now() where id = x.sub;
+      update public.lec_push_sub set last_ok_at = now() where split_part(endpoint, '#', 1) = v_ep and id <> x.sub;   -- SIB1
+      v_ok := v_ok + 1;
+    end if;
+  end loop;
+  if p_jwt is not null and jsonb_typeof(p_jwt) = 'object' then
+    update public.lec_push_cfg set jwt = p_jwt where id = 1;
+  end if;
+  begin   -- TP1
+    perform public.lec__tp_done(p_res);   -- TP1
+  exception when others then   -- TP1
+    raise warning 'lec__push_done tp: % %', sqlstate, sqlerrm;   -- TP1
+  end;   -- TP1
+  return jsonb_build_object('ok', true, 'sent', v_ok, 'gone', v_gone);
+end
+$$;
+
+-- 아) 선생님 화면이 부르는 다섯(로그인한 선생님만)
+--   lec_tp_state: can = 이 사람이 지금 켤 수 있나 · mine = 이 폰 주소가 내 것으로 들어 있나 · any = 내가 켠 폰이 있나 · mode(원장님께만)
+create or replace function public.lec_tp_state(p_ep text default null)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  m   record;
+  cf  public.lec_tp_cfg;
+  pc  public.lec_push_cfg;
+begin
+  if not exists (select 1 from public.lec__staff()) then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  select * into m from public.lec__tp_me() limit 1;
+  if not found then return jsonb_build_object('ok', true, 'can', false); end if;
+  select * into cf from public.lec_tp_cfg where id = 1;
+  select * into pc from public.lec_push_cfg where id = 1;
+  return jsonb_build_object('ok', true,
+    'can', coalesce(pc.mode, 'off') <> 'off' and pc.vapid_pub is not null and (cf.mode = 'on' or (cf.mode = 'test' and m.admin)),
+    'key', pc.vapid_pub, 'admin', m.admin,
+    'mine', p_ep is not null and exists (select 1 from public.lec_tp_sub s where s.endpoint = p_ep and s.uname = m.uname),
+    'any', exists (select 1 from public.lec_tp_sub s where s.uname = m.uname))
+    || case when m.admin then jsonb_build_object('mode', cf.mode) else '{}'::jsonb end;
+end
+$$;
+
+-- 이 폰으로 받기: 한 사람에 다섯 대까지 · 처음 켠 폰(모두 통틀어 · 조용히 다시 등록하는 것은 뺌)이면 지금부터의 것만 알리게 바탕을 잡음(폰이 있던 때에 이미 알리려던 것은 사흘까지 그대로) · p_quiet 가 아니면 시험 알림 한 번(1분에 한 번)
+create or replace function public.lec_tp_save(p_ep text, p_p256dh text, p_auth text, p_quiet boolean default false)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  m        record;
+  v_first  boolean;
+  v_sub    bigint;
+  v_id     uuid;
+begin
+  select * into m from public.lec__tp_me() limit 1;
+  if not found then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if not coalesce((public.lec_tp_state(null) ->> 'can')::boolean, false) then return jsonb_build_object('ok', false, 'err', 'off'); end if;
+  if coalesce(char_length(p_ep), 0) > 1000
+     or coalesce(p_ep, '') !~ '^https://(fcm\.googleapis\.com|android\.googleapis\.com|[a-z0-9-]+(\.[a-z0-9-]+)*\.push\.apple\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+(\.[a-z0-9-]+)*\.notify\.windows\.com)/[^[:space:]]+$'
+     or strpos(coalesce(p_ep, ''), '#') > 0
+     or coalesce(p_p256dh, '') !~ '^[A-Za-z0-9_-]{87}$'
+     or coalesce(p_auth, '') !~ '^[A-Za-z0-9_-]{22}$' then
+    return jsonb_build_object('ok', false, 'err', 'bad');
+  end if;
+  perform pg_advisory_xact_lock(hashtext('lec_tp'));
+  v_first := not exists (select 1 from public.lec_tp_sub)
+             and (not coalesce(p_quiet, false) or exists (select 1 from public.lec_tp_cfg c where c.id = 1 and c.etc_x is null));
+  select s.id into v_sub from public.lec_tp_sub s where s.endpoint = p_ep;
+  if found then perform public.lec__tp_lose(v_sub, m.uname, now()); end if;   -- 앞사람이 쓰던 폰
+  insert into public.lec_tp_sub (uname, endpoint, p256dh, auth) values (m.uname, p_ep, p_p256dh, p_auth)
+  on conflict (endpoint) do update set p256dh = excluded.p256dh, auth = excluded.auth
+  returning id into v_sub;
+  perform public.lec__tp_lose(z.id, null, now()) from (select s.id from public.lec_tp_sub s where s.uname = m.uname and s.id <> v_sub order by s.created_at desc, s.id desc offset 4) z;
+  if v_first then
+    delete from public.lec_tp_ev where done_at is null and due_at < now() - interval '3 days';
+    delete from public.lec_tp_to t using public.lec_tp_ev w where w.id = t.ev and t.st = 'wait' and w.done_at < now() - interval '3 days';
+    delete from public.lec_tp_seen;
+    update public.lec_tp_cfg set since = now(), etc_x = null, note_x = null where id = 1;
+    perform public.lec__tp_scan(now());
+  end if;
+  if not coalesce(p_quiet, false)
+     and not exists (select 1 from public.lec_tp_ring g join public.lec_tp_send s on s.ring = g.id and s.sub = v_sub where g.kind = 'test' and g.made_at > now() - interval '1 minute') then
+    v_id := ('00000000-0a01-' || substr(gen_random_uuid()::text, 15))::uuid;
+    insert into public.lec_tp_ring (id, uname, kind, t, b) values (v_id, m.uname, 'test', '알림이 이렇게 와요', '히즈클래스 관리 알림을 켰어요.');
+    insert into public.lec_tp_send (ring, sub) values (v_id, v_sub);
+    perform public.lec__tp_post();
+  end if;
+  return jsonb_build_object('ok', true, 'test', v_id is not null);
+end
+$$;
+
+-- 이 폰 끄기(로그아웃 · 폰에서 알림을 막음): 내 폰만
+create or replace function public.lec_tp_off(p_ep text)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  m      record;
+  v_sub  bigint;
+  v_n    integer := 0;
+begin
+  select * into m from public.lec__tp_me() limit 1;
+  if not found then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  perform pg_advisory_xact_lock(hashtext('lec_tp'));
+  select s.id into v_sub from public.lec_tp_sub s where s.endpoint = p_ep and s.uname = m.uname;
+  if found then v_n := public.lec__tp_lose(v_sub, null, now()); end if;
+  return jsonb_build_object('ok', true, 'n', v_n);
+end
+$$;
+
+-- 알림을 눌렀을 때: 내게 온 울림의 일들 · 질문 · 대화 = 번호만(화면이 그 자리를 엶) · 전달 사항 · 상담 기록 · 보고 = 지금 글(지운 것은 빠짐)
+create or replace function public.lec_tp_open(p_id uuid)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  m       record;
+  g       public.lec_tp_ring;
+  i       record;
+  v_etc   jsonb;
+  v_note  jsonb;
+  v_main  jsonb;
+  v_own   jsonb;
+  v_l     jsonb;
+  v_r     jsonb := '[]'::jsonb;
+begin
+  select * into m from public.lec__tp_me() limit 1;
+  if not found then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  select * into g from public.lec_tp_ring x where x.id = p_id and x.uname = m.uname;
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  if left(g.id::text, 14) = '00000000-0a02-' then
+    select a.data into v_etc from public.app_state a where a.id = 'pt-etc';
+    select a.data into v_note from public.app_state a where a.id = 'pt-note';
+    select a.data into v_main from public.app_state a where a.id = 'main';
+    v_own := public.lec__tp_own(coalesce(v_main, '{}'::jsonb));
+  end if;
+  for i in select e.v ->> 'k' as k, e.v ->> 'ref' as ref from jsonb_array_elements(g.items) with ordinality e(v, n) order by e.n loop
+    if i.k = 'q' then
+      select jsonb_build_object('k', 'q', 'id', q.id, 'lecture', q.lecture_id) into v_l from public.lec_qna q where q.id = i.ref::uuid and not q.deleted;
+    elsif i.k = 'v' then
+      select jsonb_build_object('k', 'v', 'id', y.id) into v_l from public.lec_voice y where y.id = i.ref::uuid and not y.deleted;
+    elsif i.k = 'r' then   -- 읽은 보고도 글은 보여 줌
+      select jsonb_build_object('k', 'r', 'by', e ->> 'by', 'cat', e ->> 'cat', 'tx', e ->> 'text', 'at', e ->> 'at') into v_l
+        from jsonb_array_elements(case when jsonb_typeof(v_etc -> 'reports') = 'array' then v_etc -> 'reports' else '[]'::jsonb end) e where e ->> 'id' = i.ref limit 1;
+    else
+      v_l := public.lec__tp_look(i.k, i.ref, v_own, v_etc, v_note);
+      if v_l is not null then
+        v_l := (v_l - 'to' - 'sid') || jsonb_build_object('k', i.k)
+               || case when i.k = 'c' then jsonb_build_object('nm', (select s ->> 'name' from jsonb_array_elements(case when jsonb_typeof(v_main -> 'classes') = 'array' then v_main -> 'classes' else '[]'::jsonb end) c
+                                                                   cross join lateral jsonb_array_elements(case when jsonb_typeof(c -> 'students') = 'array' then c -> 'students' else '[]'::jsonb end) s
+                                                                   where s ->> 'id' = v_l ->> 'sid' and not public.lec__truthy(s -> 'withdrawn') limit 1)) else '{}'::jsonb end;
+      end if;
+    end if;
+    if v_l is not null then v_r := v_r || jsonb_build_array(v_l); end if;
+    v_l := null;
+  end loop;
+  return jsonb_build_object('ok', true, 'kind', g.kind, 'items', v_r);
+end
+$$;
+
+-- 원장님: 선생님들도 켜게 하기(on) · 다시 원장님만(test)
+create or replace function public.lec_tp_mode(p_mode text)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  m  record;
+begin
+  select * into m from public.lec__tp_me() limit 1;
+  if not found or not m.admin then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if coalesce(p_mode, '') not in ('test', 'on') then return jsonb_build_object('ok', false, 'err', 'input'); end if;
+  update public.lec_tp_cfg set mode = p_mode, mode_at = now() where id = 1;
+  return jsonb_build_object('ok', true, 'mode', p_mode);
+end
+$$;
+
+-- 자) 권한
+revoke all on function public.lec__tp_people(jsonb), public.lec__tp_ta(), public.lec__tp_me(), public.lec__tp_own(jsonb), public.lec__tp_day(jsonb, date),
+  public.lec__tp_due(jsonb, timestamptz, time, time), public.lec__tp_look(text, text, jsonb, jsonb, jsonb), public.lec__tp_text(jsonb, boolean),
+  public.lec__tp_scan(timestamptz, jsonb, jsonb, jsonb), public.lec__tp_ring(timestamptz, jsonb, jsonb, jsonb, jsonb), public.lec__tp_items(timestamptz),
+  public.lec__tp_lose(bigint, text, timestamptz), public.lec__tp_done(jsonb, timestamptz), public.lec__tp_post(), public.lec__tp_tick(), public.lec__push_claim(), public.lec__push_done(jsonb, jsonb) from public, anon, authenticated;
+revoke all on function public.lec_tp_state(text), public.lec_tp_save(text, text, text, boolean), public.lec_tp_off(text), public.lec_tp_open(uuid), public.lec_tp_mode(text) from public, anon;
+grant execute on function public.lec_tp_state(text), public.lec_tp_save(text, text, text, boolean), public.lec_tp_off(text), public.lec_tp_open(uuid), public.lec_tp_mode(text) to authenticated;
+
+-- 차) cron 일 his-tp-scan(매분 · pg_cron 이 있을 때만 · 이미 있으면 지우고 다시 걺 · 시험 실행(tp1.dry = 1)은 건너뜀 · 등록 못 해도 이 파일은 그대로)
+do $$
+declare
+  v_n  integer;
+begin
+  if current_setting('tp1.dry', true) = '1' then
+    raise notice 'TP1: 시험 실행이라 his-tp-scan 일은 등록하지 않음';
+    return;
+  end if;
+  if to_regnamespace('cron') is null then
+    raise notice 'TP1: pg_cron 이 없어 his-tp-scan 일을 등록하지 못함(선생님 폰 알림은 안 나감 · 나머지는 그대로)';
+    return;
+  end if;
+  begin
+    execute 'select count(*)::int from cron.job where jobname = $1' into v_n using 'his-tp-scan';
+    if v_n > 0 then
+      execute 'select cron.unschedule(j.jobid) from cron.job j where j.jobname = $1' using 'his-tp-scan';
+    end if;
+    execute 'select cron.schedule($1, $2, $3)' using 'his-tp-scan', '* * * * *', 'select public.lec__tp_tick()';
+  exception when others then
+    raise notice 'TP1: his-tp-scan 일 등록 못 함: %', sqlerrm;
+  end;
+end
+$$;
+
+-- 카) 서른넷째 스스로 점검(가짜 선생님 둘 · 학생 둘 · 질문 · 대화 · 전달 사항 · 폰 · 끝에 통째로 되돌림 · 밖으로 나가는 것 없음)
+do $$
+declare
+  v_x    text := 'selftest-tp1-' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 12);
+  v_ha   text := '하늘' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 4);
+  v_m    jsonb;
+  v_etc  jsonb;
+  v_t0   timestamptz := '2031-03-05 14:00+09';   -- 수요일 낮
+  v_lec  uuid;
+  v_q    uuid;
+  v_v    uuid;
+  v_b    uuid;
+  v_s1   bigint;
+  v_s0   bigint;
+  v_o    jsonb;
+  g      public.lec_tp_ring;
+  f      text;
+begin
+  begin
+    -- 권한
+    select string_agg(p.proname, ' · ') into f from pg_proc p   -- 안에서만 쓰는 것 모두(이름으로 찾음 = 새로 더한 함수를 빠뜨려도 걸림)
+     where p.pronamespace = 'public'::regnamespace and (p.proname like 'lec\_\_tp\_%' or p.proname in ('lec__push_claim', 'lec__push_done'))
+       and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'));
+    if f is not null then raise exception '점검 실패(TP1 · 권한) %', f; end if;
+    foreach f in array array['public.lec_tp_state(text)', 'public.lec_tp_save(text, text, text, boolean)', 'public.lec_tp_off(text)', 'public.lec_tp_open(uuid)', 'public.lec_tp_mode(text)'] loop
+      if has_function_privilege('anon', f, 'execute') or not has_function_privilege('authenticated', f, 'execute') then raise exception '점검 실패(TP1 · 화면 함수 권한) %', f; end if;
+    end loop;
+    foreach f in array array['lec_tp_cfg', 'lec_tp_sub', 'lec_tp_seen', 'lec_tp_ev', 'lec_tp_ring', 'lec_tp_to', 'lec_tp_send'] loop
+      if has_table_privilege('anon', 'public.' || f, 'select') or has_table_privilege('authenticated', 'public.' || f, 'select')
+         or not (select c.relrowsecurity from pg_class c where c.oid = ('public.' || f)::regclass) then raise exception '점검 실패(TP1 · 표 권한) %', f; end if;
+    end loop;
+
+    delete from public.lec_tp_send; delete from public.lec_tp_to; delete from public.lec_tp_ring; delete from public.lec_tp_ev; delete from public.lec_tp_seen; delete from public.lec_tp_sub;
+    update public.lec_tp_cfg set mode = 'on', since = v_t0 - interval '1 day', etc_x = null, note_x = null, night_from = '23:00', morning_at = '09:00' where id = 1;
+    -- 반 A(담당 v_x-T1 · 월수금) · 반 B(담당 v_x-T2 · 수) · 목요일(3.6) = 수업 없음 · 금요일(3.7) = 휴원일 → 다음 수업일 = 월요일(3.10)
+    v_m := jsonb_build_object('classes', jsonb_build_array(
+             jsonb_build_object('id', v_x || 'A', 'name', 'A', 'owner', v_x || 'T1', 'startTime', '17:00', 'schedule', jsonb_build_object('days', jsonb_build_array('월', '수', '금')),
+               'students', jsonb_build_array(jsonb_build_object('id', v_x || 's1', 'name', v_ha))),
+             jsonb_build_object('id', v_x || 'B', 'name', 'B', 'owner', v_x || 'T2', 'startTime', '17:00', 'schedule', jsonb_build_object('days', jsonb_build_array('수')),
+               'students', jsonb_build_array(jsonb_build_object('id', v_x || 's2', 'name', '바다')))),
+             'closedDays', jsonb_build_object('2031.03.07', jsonb_build_object('v', 1)));
+    v_etc := jsonb_build_object('teacherAccounts', jsonb_build_object(v_x || 'u1', jsonb_build_object('name', v_x || 'T1'), v_x || 'u2', jsonb_build_object('name', v_x || 'T2'), v_x || 'u3', jsonb_build_object('name', v_x || 'T3', 'del', 1)),
+               'notices', jsonb_build_object('all|old', jsonb_build_object('text', '옛 글', 't', 1)), 'reports', '[]'::jsonb);
+    -- 때
+    if public.lec__tp_due(v_m, v_t0, '23:00', '09:00') <> v_t0
+       or public.lec__tp_due(v_m, '2031-03-05 08:59+09', '23:00', '09:00') <> '2031-03-05 09:00+09'
+       or public.lec__tp_due(v_m, '2031-03-05 23:00+09', '23:00', '09:00') <> '2031-03-10 09:00+09'
+       or public.lec__tp_due(v_m, '2031-03-08 12:00+09', '23:00', '09:00') <> '2031-03-10 09:00+09'
+       or public.lec__tp_due('{}'::jsonb, '2031-03-08 23:30+09', '23:00', '09:00') <> '2031-03-09 09:00+09' then
+      raise exception '점검 실패(TP1 · 때)';
+    end if;
+    if (select string_agg(p.uname, ',' order by p.uname) from public.lec__tp_people(v_etc -> 'teacherAccounts') p where p.uname like v_x || '%') <> v_x || 'u1,' || v_x || 'u2' then
+      raise exception '점검 실패(TP1 · 선생님 목록)';
+    end if;
+    -- 원장님 폰 하나 · T1 폰 하나(T2 는 안 켬)
+    insert into public.lec_tp_sub (uname, endpoint, p256dh, auth) values ('benjamin', 'https://fcm.googleapis.com/' || v_x || '0', repeat('B', 87), repeat('A', 22)) returning id into v_s0;
+    insert into public.lec_tp_sub (uname, endpoint, p256dh, auth) values (v_x || 'u1', 'https://fcm.googleapis.com/' || v_x || '1', repeat('B', 87), repeat('A', 22)) returning id into v_s1;
+    insert into public.lec_lecture (title, class_ids, hidden) values (v_x, array['*'], true) returning id into v_lec;
+    insert into public.lec_qna (lecture_id, sid, sname, body, created_at) values (v_lec, v_x || 's1|' || v_ha, v_ha, '질문', v_t0) returning id into v_q;
+    insert into public.lec_voice (sid, sname, who, cat, tgt, body, st, created_at, last_at) values (v_x || 's2|바다', '바다', 'p', 'ask', 't', '대화', 'sent', v_t0, v_t0) returning id into v_v;
+    -- 새것 → T1 = 질문 · 원장님 = T2 반의 대화(T2 가 폰을 안 켬)
+    v_o := public.lec__tp_scan(v_t0 + interval '20 seconds', v_m, v_etc, '{}'::jsonb);
+    if (select count(*) from public.lec_tp_ev e where e.ref in (v_q::text, v_v::text) and e.stage = 1 and e.due_at = v_t0 + interval '20 seconds') <> 2 or exists (select 1 from public.lec_tp_ev where kind = 'n') then
+      raise exception '점검 실패(TP1 · 새것 찾기) %', v_o;
+    end if;
+    perform public.lec__tp_ring(v_t0 + interval '20 seconds', v_m, v_etc, '{}'::jsonb, '{}'::jsonb);
+    select * into g from public.lec_tp_ring where uname = v_x || 'u1';
+    if g.t is distinct from v_ha || ' · 수업 질문이 왔어요' or g.b <> '' or g.id::text !~ '^00000000-0a01-' or g.items <> jsonb_build_array(jsonb_build_object('k', 'q', 'ref', v_q, 'st', 1)) then
+      raise exception '점검 실패(TP1 · 담당 선생님 알림) %', to_jsonb(g);
+    end if;
+    select * into g from public.lec_tp_ring where uname = 'benjamin';
+    if g.t is distinct from '바다 보호자 · 대화가 왔어요' or g.b <> v_x || 'T2 선생님 반' then raise exception '점검 실패(TP1 · 원장님께 넘어감) %', to_jsonb(g); end if;
+    -- 가져가기 = 음수 번호 · 한 번만 · 3분 동안 답이 없으면 다시 · 결과 적기
+    v_o := public.lec__tp_items(v_t0 + interval '30 seconds');
+    if jsonb_array_length(v_o) <> 2 or not (v_o @> jsonb_build_array(jsonb_build_object('sub', -v_s1, 'b', ''))) or public.lec__tp_items(v_t0 + interval '40 seconds') <> '[]'::jsonb
+       or jsonb_array_length(public.lec__tp_items(v_t0 + interval '4 minutes')) <> 2 then raise exception '점검 실패(TP1 · 가져가기) %', v_o; end if;
+    perform public.lec__tp_done(jsonb_build_array(jsonb_build_object('sub', -v_s1, 'code', 201, 'ids', v_o #> '{0,ids}'), jsonb_build_object('sub', v_s1, 'code', 410, 'ids', v_o #> '{0,ids}')), v_t0);
+    if (select count(*) from public.lec_tp_sub) <> 2 then raise exception '점검 실패(TP1 · 학생 줄의 결과가 선생님 폰을 건드림)'; end if;
+    -- 10분 안에 더 온 것 = 10분 뒤 한 번 · 답한 것은 빠짐
+    insert into public.lec_qna (lecture_id, sid, sname, body, created_at)
+    select v_lec, v_x || 's1|' || v_ha, v_ha, '질문 ' || i, v_t0 + make_interval(mins => i) from generate_series(1, 3) i;
+    v_etc := jsonb_set(v_etc, '{notices,all|new}', jsonb_build_object('text', '새 글', 't', (extract(epoch from v_t0) * 1000)::bigint));
+    perform public.lec__tp_scan(v_t0 + interval '5 minutes', v_m, v_etc, '{}'::jsonb);
+    perform public.lec__tp_ring(v_t0 + interval '5 minutes', v_m, v_etc, '{}'::jsonb, '{}'::jsonb);
+    if (select count(*) from public.lec_tp_ring where uname = v_x || 'u1') <> 1 then raise exception '점검 실패(TP1 · 10분 묶기)'; end if;
+    insert into public.lec_qna (lecture_id, parent, teacher, body, created_at) select v_lec, q.id, v_x || 'T1', '답', v_t0 + interval '6 minutes' from public.lec_qna q where q.lecture_id = v_lec and q.body = '질문 1';
+    perform public.lec__tp_ring(v_t0 + interval '11 minutes', v_m, v_etc, '{}'::jsonb, '{}'::jsonb);
+    select * into g from public.lec_tp_ring where uname = v_x || 'u1' and made_at = v_t0 + interval '11 minutes';
+    if g.t is distinct from '새 질문 2 · 전달 사항 1' or g.id::text !~ '^00000000-0a02-' then raise exception '점검 실패(TP1 · 묶은 글) %', to_jsonb(g); end if;
+    -- 하루 지남 = 다음 수업일 아침(목 · 금 쉼 → 월) · 담당 + 원장님
+    update public.lec_qna set deleted = true where lecture_id = v_lec and body like '질문 _';
+    update public.lec_voice set st = 'ok' where id = v_v;
+    perform public.lec__tp_scan(v_t0 + interval '25 hours', v_m, v_etc, '{}'::jsonb);
+    if (select e.due_at from public.lec_tp_ev e where e.stage = 2 and e.ref = v_q::text) is distinct from '2031-03-10 09:00+09'::timestamptz or exists (select 1 from public.lec_tp_ev where stage = 2 and ref = v_v::text) then
+      raise exception '점검 실패(TP1 · 하루 지남)';
+    end if;
+    perform public.lec__tp_ring('2031-03-10 09:00+09', v_m, v_etc, '{}'::jsonb, '{}'::jsonb);
+    if (select count(*) from public.lec_tp_ring where made_at = '2031-03-10 09:00+09' and t = v_ha || ' · 질문이 하루째 기다려요' and b = case when uname = 'benjamin' then v_x || 'T1 선생님 반' else '' end) <> 2 then
+      raise exception '점검 실패(TP1 · 하루 지난 알림)';
+    end if;
+    -- 원장님만 받는 글은 이름을 안 적음 · 시험 중(test) = 원장님만
+    update public.lec_tp_cfg set mode = 'test' where id = 1;
+    insert into public.lec_voice (sid, sname, who, cat, tgt, body, st, created_at, last_at) values (v_x || 's2|바다', '바다', 'p', 'talk', 'b', '상담', 'sent', '2031-03-10 10:00+09', '2031-03-10 10:00+09') returning id into v_b;
+    insert into public.lec_qna (lecture_id, sid, sname, body, created_at) values (v_lec, v_x || 's1|' || v_ha, v_ha, '질문 넷', '2031-03-10 10:00+09');
+    perform public.lec__tp_scan('2031-03-10 10:00+09', v_m, v_etc, '{}'::jsonb);
+    perform public.lec__tp_ring('2031-03-10 10:00+09', v_m, v_etc, '{}'::jsonb, '{}'::jsonb);
+    if (select string_agg(uname || ':' || t, ',') from public.lec_tp_ring where made_at = '2031-03-10 10:00+09') is distinct from 'benjamin:새 질문 1 · 새 대화 1' then raise exception '점검 실패(TP1 · 시험 중)'; end if;
+    if public.lec__tp_text(jsonb_build_array(jsonb_build_object('k', 'v', 'ref', v_b, 'st', 1, 'l', public.lec__tp_look('v', v_b::text, public.lec__tp_own(v_m), null, null))), true)
+         <> '{"t": "원장님께 대화가 왔어요", "b": ""}'::jsonb then raise exception '점검 실패(TP1 · 원장님만 받는 글)'; end if;
+    -- 없어진 폰 = 지움 · 화면 함수 = 로그인 없이는 못 씀
+    perform public.lec__tp_done(jsonb_build_array(jsonb_build_object('sub', -v_s0, 'code', 410, 'ids', jsonb_build_array(gen_random_uuid()))), v_t0);
+    if exists (select 1 from public.lec_tp_sub where id = v_s0) then raise exception '점검 실패(TP1 · 없어진 폰)'; end if;
+    perform set_config('request.jwt.claims', '', true);
+    if public.lec_tp_state('x') <> '{"ok": false, "err": "forbidden"}'::jsonb or public.lec_tp_mode('on') <> '{"ok": false, "err": "forbidden"}'::jsonb
+       or public.lec_tp_save('x', 'x', 'x') <> '{"ok": false, "err": "forbidden"}'::jsonb or public.lec_tp_open(gen_random_uuid()) <> '{"ok": false, "err": "forbidden"}'::jsonb then
+      raise exception '점검 실패(TP1 · 로그인)';
+    end if;
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 33/33 통과' as "점검",
+       '점검 34/34 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",
