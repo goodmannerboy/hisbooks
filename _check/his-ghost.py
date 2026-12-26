@@ -3,8 +3,9 @@
 import io, sys, os, threading, functools, http.server, socketserver, json
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 from playwright.sync_api import sync_playwright
-ROOT = sys.argv[1] if len(sys.argv) > 1 else r'C:\Users\User\Desktop\C\hisbooks'
-_H = open(r'C:\Users\User\Desktop\C\hisbooks\_check\his-seed.py', encoding='utf-8').read()
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(HERE)
+_H = open(os.path.join(HERE, 'his-seed.py'), encoding='utf-8').read()
 W = _H[_H.find("FIBER = '''") + 11:]; W = W[:W.find("'''")]
 fails = []
 

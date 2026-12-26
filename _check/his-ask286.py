@@ -214,6 +214,14 @@ def diff(x, y, at=''):
     return [[at, str(x)[:90], str(y)[:90]]]
 
 
+def nonew(v):
+    """바탕에 없던 새 칸 하나(v33.443 의 closedCt = 휴원으로 바꾼 때 · §8-310)를 뺀 자료 — 휴원일 칸에 있는 날의 시각만 들어 있을 때만 뺌"""
+    s = isinstance(v, str); d = json.loads(v) if s else dict(v); ct = d.get('closedCt') or {}
+    if all(k in (d.get('closedDays') or {}) and isinstance(t, (int, float)) for k, t in ct.items()):
+        d.pop('closedCt', None)
+    return json.dumps(d, ensure_ascii=False) if s else d
+
+
 def press(p, s):
     if s[6]:
         p.fill('[data-ask-in]', s[6])
@@ -239,8 +247,8 @@ def b_(b, port):
         g0, _ = go(p, s)
         if not p.evaluate(BOX):
             ck('B %s' % s[0], False, '창이 안 뜸'); continue
-        press(p, s); got = still(p, g0)
-        ck('B %s — 저장값이 바탕과 같음' % s[0], n == 1 and want != b0 and got == want and p.evaluate(BOX) is None, [o.dlg, want != b0, 'before', diff(b0, g0), 'after', diff(want, got)])
+        press(p, s); got = still(p, g0); moved = want != b0; got, want, g0 = nonew(got), nonew(want), nonew(g0); b0 = nonew(b0)
+        ck('B %s — 저장값이 바탕과 같음' % s[0], n == 1 and moved and got == want and p.evaluate(BOX) is None, [o.dlg, moved, 'before', diff(b0, g0), 'after', diff(want, got)])
     ck('B 화면 오류 없음', not p.errs, p.errs); p.context.close(); o.context.close()
 
 

@@ -392,7 +392,15 @@ def part_e(br):
     os.unlink(tmp.name)
     n0 = a.evaluate("() => JSON.stringify(window.__L.state.data.exams.map((x) => x.ft || 0))")
     a.evaluate("(t) => { const f = new File([t], 'a.json', { type: 'application/json' }); window.__L.renderVals().importData({ target: { files: [f], value: '' } }); return 1; }", txt)
-    a.wait_for_timeout(700)
+    a.wait_for_timeout(400)
+    # v33.443 부터는 묻고 나서 바꾸고, 바꾸면 화면이 새로 열림(§8-310)
+    a.evaluate("() => { setTimeout(() => window.__L._askRun(), 50); return 1; }")
+    a.wait_for_timeout(2500)
+    try:
+        ST.until(a, BOOTED, 60)
+        ST.until(a, ST.FIBER, 15)
+    except Exception as e:
+        print("   ", str(e)[:120])
     ck("7 가져오기 — 값은 들어오고 시각은 안 붙음", both(a, "e3", "memo", "가져온 메모") and a.evaluate("() => JSON.stringify(window.__L.state.data.exams.map((x) => x.ft || 0))") == n0, show(a, "e3", "memo"))
     sync(a, b)
     n = len(cdata(c, "exams"))

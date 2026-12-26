@@ -10,7 +10,15 @@ const PFID = Deno.env.get("SOLAPI_PFID") ?? "";
 const TEMPLATE_ID = Deno.env.get("SOLAPI_TEMPLATE_ID") ?? "";
 
 const KDAY = ["일", "월", "화", "수", "목", "금", "토"];
-const digits = (s: string) => String(s || "").replace(/[^0-9]/g, "");
+// 학부모 번호 칸에서 휴대전화 번호 하나만 꺼냄 — 번호가 둘이거나 메모가 섞여도 첫 번호로
+const phoneOf = (s: string) => {
+  const t = String(s || "").replace(/\+?82[-.\s)]*\(?0?\)?(?=1[016789])/g, "0");
+  const m = t.match(/(?<!\d)01[016789][-.\s)]*\d{3,4}[-.\s]*\d{4}(?!\d)/);
+  return m ? m[0].replace(/\D/g, "") : "";
+};
+// 한 반에서 이만큼 넘게 안 왔는데 그 반 등원이 하나도 없으면, 안 온 것이 아니라 기록이 늦는 것으로 보고 이번 차례는 미룸
+// (키오스크 끊김 · 휴강이나 공휴일을 안 넣은 날). 한 명이라도 찍히면 다음 차례에 나머지에게 나감.
+const HOLD_MIN = 3;
 
 // ════════════════════════════════════════════════════════════════
 //  발송 판정 규칙 — 앱(index.html)과 반드시 같아야 하는 부분
@@ -118,36 +126,41 @@ function alertBlock(data: any, dateStr: string): { closed: boolean; sids: Record
 
 // 발송 대상 산출 — 순수 함수(테스트 가능)
 function pickTargets(data: any, dateStr: string, w: number, nowMin: number) {
-  if (closedOn(data, dateStr)) return { closed: true, targets: [] as any[] };
+  if (closedOn(data, dateStr)) return { closed: true, targets: [] as any[], held: 0, noPhone: 0 };
   const blk = alertBlock(data, dateStr);
-  if (blk.closed) return { closed: true, targets: [] as any[] };
+  if (blk.closed) return { closed: true, targets: [] as any[], held: 0, noPhone: 0 };
   const ck = data.checkins || {};
   const excused = data.noShowExcused || {};
   const targets: { sid: string; name: string; phone: string }[] = [];
+  let held = 0, noPhone = 0;
   for (const c of (data.classes || [])) {
     const start = classStart(data, c, w, dateStr);
     if (!start) continue;                       // 수업 없음 · 휴강
     const startM = toMin(start);
-    if (startM == null || nowMin <= startM) continue;
+    if (startM == null || nowMin < startM + 5) continue;  // 시작하고 5분은 기다림(바깥에서 일찍 불러도 막 시작한 반엔 안 감 · 예약 16:10 은 그대로)
     let endM = toMin(classEnd(data, c, w, dateStr));
     if (endM == null || endM <= startM) endM = startM + 120;
     if (nowMin > endM) continue;
+    const mine: { sid: string; name: string; phone: string }[] = [];
+    let came = 0;
     for (const stu of (c.students || [])) {
       if (!stu || !stu.id) continue;
+      const key = stu.id + "|" + dateStr;
+      const r = ck[key];
+      if (r && r.in && !r.del) { came++; continue; }  // 이미 등원
       if (stu.withdrawn || stu.pending) continue;
       if (notStarted(stu, dateStr)) continue;
       if (blk.sids[stu.id]) continue;           // 앱이 미리 뺀 학생
       if (hasMakeup(data, stu.id, dateStr)) continue;  // 그날 개인 보강
-      const key = stu.id + "|" + dateStr;
-      const r = ck[key];
-      if (r && r.in && !r.del) continue;        // 이미 등원
       if (excused[key] && !excused[key].del) continue;  // 결석 예정
-      const phone = digits((stu.intake || {}).parentContact || "");
-      if (!phone) continue;
-      targets.push({ sid: stu.id, name: stu.name, phone });
+      const phone = phoneOf((stu.intake || {}).parentContact || "");
+      if (!phone) { noPhone++; continue; }
+      mine.push({ sid: stu.id, name: stu.name, phone });
     }
+    if (!came && mine.length >= HOLD_MIN) { held += mine.length; continue; }
+    targets.push(...mine);
   }
-  return { closed: false, targets };
+  return { closed: false, targets, held, noPhone };
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -169,51 +182,42 @@ async function sendAlimtalk(to: string, studentName: string) {
   const auth = `HMAC-SHA256 apiKey=${SOLAPI_KEY}, date=${date}, salt=${salt}, signature=${signature}`;
   const smsText = `[히즈어학원] ${studentName} 학생이 수업 시간이 지났는데 아직 등원하지 않았습니다. 확인 부탁드립니다.`;
   const body = { message: { to, from: SENDER, text: smsText, kakaoOptions: { pfId: PFID, templateId: TEMPLATE_ID, variables: { "#{학생이름}": studentName }, disableSms: false } } };
-  const res = await fetch("https://api.solapi.com/messages/v4/send", { method: "POST", headers: { Authorization: auth, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const res = await fetch("https://api.solapi.com/messages/v4/send", { method: "POST", headers: { Authorization: auth, "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(10000) });
   return { ok: res.ok, status: res.status, text: await res.text() };
 }
 
-Deno.serve(async (req) => {
-  try {
-    const u = new URL(req.url);
-    const tp = u.searchParams.get("test");
-    if (tp) {
-      const p = digits(tp);
-      if (!p) return new Response(JSON.stringify({ error: "no test phone" }), { status: 400, headers: { "Content-Type": "application/json" } });
-      if (!SOLAPI_KEY) return new Response(JSON.stringify({ error: "no SOLAPI key" }), { status: 400, headers: { "Content-Type": "application/json" } });
-      const r = await sendAlimtalk(p, "테스트");
-      return new Response(JSON.stringify({ test: true, to: p, solapi_ok: r.ok, solapi_status: r.status, solapi_response: r.text }), { headers: { "Content-Type": "application/json" } });
-    }
-  } catch (_e) { /* ignore */ }
+const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
+let lastRun = 0;
+
+// 예약 작업이 10분마다 부름. 답에는 숫자만 — 학생 표시나 번호는 넣지 않음.
+Deno.serve(async () => {
+  if (Date.now() - lastRun < 60000) return json({ ok: true, again: true });  // 1분 안에 또 부르면 쉼
+  lastRun = Date.now();
+  if (!SOLAPI_KEY) return json({ ok: false, why: "send key" }, 500);
 
   const sb = createClient(SB_URL, SB_KEY);
   const { data: row, error } = await sb.from("app_state").select("data").eq("id", "main").single();
-  if (error || !row) return new Response(JSON.stringify({ error: "app_state read fail", detail: (error && error.message) || "no row", hint: SB_KEY ? "check service_role key" : "set SB_SERVICE_KEY secret" }), { status: 500 });
-  const data = row.data || {};
+  if (error || !row) { console.error("noshow: read fail", error && error.message); return json({ ok: false, why: "read" }, 500); }
   const { dateStr, w, nowMin } = kstNow();
+  const p = pickTargets(row.data || {}, dateStr, w, nowMin);
+  if (p.closed) return json({ ok: true, date: dateStr, closed: true });
 
-  const picked = pickTargets(data, dateStr, w, nowMin);
-  if (picked.closed) {
-    return new Response(JSON.stringify({ date: dateStr, closed: true, checked: 0, sent: [], skipped: [] }), { headers: { "Content-Type": "application/json" } });
+  let sent = 0, already = 0, failed = 0, unsure = 0;
+  for (const t of p.targets) {
+    const k = t.sid + "|" + dateStr;
+    const ex = await sb.from("noshow_alerts").select("alert_key").eq("alert_key", k).limit(1);
+    if (ex.error) { failed++; continue; }
+    if (ex.data && ex.data.length > 0) { already++; continue; }
+    const ins = await sb.from("noshow_alerts").insert({ alert_key: k }).select();  // 두 번 가지 않게 먼저 적음
+    if (ins.error) { if (ins.error.code === "23505") already++; else { failed++; console.error("noshow: mark fail", ins.error.code); } continue; }
+    let r: { ok: boolean; status: number; text: string } | null = null;
+    try { r = await sendAlimtalk(t.phone, t.name); } catch (_e) { r = null; }
+    if (r && r.ok) { sent++; continue; }
+    if (!r || [408, 502, 504].includes(r.status)) { unsure++; console.error("noshow: no answer"); continue; }  // 갔는지 모름 → 두 번 가지 않게 그대로 둠
+    failed++;                                                             // 확실히 안 감 → 표시를 지워 10분 뒤 다시
+    let code = ""; try { code = String(JSON.parse(r.text).errorCode || ""); } catch (_e) { /* 글이 아님 */ }
+    console.error("noshow: send fail", r.status, code);
+    for (let n = 0; n < 2; n++) { const del = await sb.from("noshow_alerts").delete().eq("alert_key", k); if (!del.error) break; console.error("noshow: unmark fail"); }
   }
-  const targets = picked.targets;
-
-  const sent: string[] = [];
-  const skipped: string[] = [];
-  for (const t of targets) {
-    const alertKey = t.sid + "|" + dateStr;
-    // 재발송 방지 — DB 제약 유무와 무관하게 «이미 보냈으면 건너뜀» (몇 분마다 돌 때마다 같은 학생에게 또 가던 문제)
-    const ex = await sb.from("noshow_alerts").select("alert_key").eq("alert_key", alertKey).limit(1);
-    if (ex.error) { skipped.push(alertKey + " check-fail"); continue; }
-    if (ex.data && ex.data.length > 0) { skipped.push(alertKey + " already-sent"); continue; }
-    const ins = await sb.from("noshow_alerts").insert({ alert_key: alertKey }).select();
-    if (ins.error) { skipped.push(alertKey); continue; }
-    if (SOLAPI_KEY) {
-      const r = await sendAlimtalk(t.phone, t.name);
-      sent.push(alertKey + (r.ok ? " ok" : " fail" + r.status));
-    } else {
-      sent.push(alertKey + " (dry-run)");
-    }
-  }
-  return new Response(JSON.stringify({ date: dateStr, checked: targets.length, sent, skipped }), { headers: { "Content-Type": "application/json" } });
+  return json({ ok: true, date: dateStr, checked: p.targets.length, sent, already, failed, unsure, held: p.held, noPhone: p.noPhone });
 });

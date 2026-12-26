@@ -239,8 +239,8 @@ def main():
         pg.evaluate(MO_TYPE, '미리 써 둔 글'); pg.wait_for_timeout(900); m = pg.evaluate(MO)
         ck('[월간] 수업 기록이 없는 학생은 글만 저장하고 전송 표시는 하지 않음 · 다음 안 보낸 학생으로',
            m['cm'].get('s2|2026-08') == '미리 써 둔 글' and ('monthly|s2|2026-08' not in m['cap']) and m['act'] == 's3', m)
-        ck('[월간] 새 자료 칸을 만들지 않음(월말 코멘트 monthlyComments · 전송 표시 capSent 그대로)',
-           m['keys'] == m['keys0'] and bool(m['keys0']), (m['keys'], m['keys0']))
+        ck('[월간] 새 자료 칸은 글마다 쓴 시각 mcT 하나뿐(v33.443) · monthlyComments · capSent 그대로',
+           [k for k in m['keys'].split(',') if k != 'mcT'] == [k for k in m['keys0'].split(',') if k != 'mcT'] and bool(m['keys0']), (m['keys'], m['keys0']))
 
         # ── 셋째 부분: 학부모 월간 카드 — 지난 달을 고를 때
         print()
