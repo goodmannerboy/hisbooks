@@ -3589,6 +3589,49 @@
       return null;
     }).then(null, function () { return null; });
   }
+  /* LI1(12-27) 듣기(풀고 채점) · 수업 자료 · 화면 = class-lis.js · 서버에 함수가 없으면(옛 SQL) 이 화면에서는 다시 안 부름(null) */
+  var moreGone = false;
+  function more(key) {
+    var p;
+    if (pv() || moreGone || key == null || key === '') return Promise.resolve(null);
+    try { p = Lec.rpc('lec_more', { p_key: str(key) }); } catch (e0) { return Promise.resolve(null); }
+    return Promise.resolve(p).then(function (r) {
+      return isObj(r) ? r : null;
+    }, function (e) {
+      if (gone(e)) moreGone = true;
+      return null;
+    }).then(null, function () { return null; });
+  }
+  function lisOpen(key, id) { return stuCall('lec_lis_open', { p_key: k0(key), p_id: id || null }); }
+  /* d = {pick, seen, end, fix} · opt = {keepalive: true}(화면을 떠날 때) */
+  function lisSave(key, id, d, opt) { return stuCall('lec_lis_save', { p_key: k0(key), p_id: id || null, p_d: d || {} }, opt); }
+  function docOpen(key, id) { return stuCall('lec_doc_open', { p_key: k0(key), p_id: id || null }); }
+  /* 비공개 저장 곳의 잠깐 주소(6시간) 한 번에 받기 → {자리: 주소} · 이 학생이 볼 수 있는 것만 담김(서버가 기기 열쇠로 가름) · 못 받음 = null */
+  function fileUrls(bucket, paths, key) {
+    var p, ac = null;
+    if (pv() || !paths || !paths.length) return Promise.resolve(null);
+    if (Lec.DEMO) {
+      if (w.__lecOffline || !w.LecMock || typeof w.LecMock.fileUrls !== 'function') return Promise.resolve(null);
+      return new Promise(function (res) { setTimeout(function () { var o = null; try { o = w.LecMock.fileUrls(bucket, paths, str(key)); } catch (e) { if (w.console) w.console.error(e); } res(o); }, 80); });
+    }
+    if (typeof w.fetch !== 'function') return Promise.resolve(null);
+    try {
+      if (typeof w.AbortController === 'function') { ac = new w.AbortController(); setTimeout(function () { try { ac.abort(); } catch (e2) { /* 없음 */ } }, 15000); }   /* 15초 넘게 답이 없음 = 못 받은 것으로 */
+      p = w.fetch(Lec.SUPA_URL + '/storage/v1/object/sign/' + bucket, {
+        method: 'POST',
+        signal: ac ? ac.signal : undefined,
+        headers: { 'apikey': Lec.SUPA_KEY, 'Authorization': 'Bearer ' + Lec.SUPA_KEY, 'Content-Type': 'application/json', 'x-lec-key': str(key) },
+        body: JSON.stringify({ expiresIn: 21600, paths: paths }),
+        cache: 'no-store'
+      });
+    } catch (e1) { return Promise.resolve(null); }
+    return Promise.resolve(p).then(function (r) { return r && r.ok ? r.json() : null; }).then(function (a) {
+      var o = {}, i, n = 0;
+      if (!isArr(a)) return null;
+      for (i = 0; i < a.length; i += 1) { if (a[i] && a[i].path && a[i].signedURL) { o[a[i].path] = Lec.SUPA_URL + '/storage/v1' + a[i].signedURL; n += 1; } }
+      return n ? o : null;
+    }).then(null, function () { return null; });
+  }
   function setItems(key, id) { return stuCall('lec_set_items', { p_key: k0(key), p_set: id || null }); }
   /* 표시: 0 다시 · 1 알아요 · 2 알아요 + 말해서 확인(구문 · 11-18) → 옛 서버가 2 를 'input' 으로 거절하면 2 → 1 로 바꿔 한 번 다시 보냄 */
   function setCard(key, id, marks, opt) {
@@ -3973,6 +4016,7 @@
     setPrint: setPrint, sayParts: sayParts, sayText: sayText, sayVoice: sayVoice,
     recMime: recMime, recBase: recBase,
     spkCan: spkCan, spkWords: spkWords, spkScore: spkScore, spkNeed: spkNeed, setDiff: setDiff, setOrder: setOrder,
+    more: more, lisOpen: lisOpen, lisSave: lisSave, docOpen: docOpen, fileUrls: fileUrls,
     setHome: setHome, setItems: setItems, setCard: setCard, setTest: setTest, setDue: setDue, setAns: setAns,
     recBegin: recBegin, recDone: recDone, recPut: recPut, recSend: recSend,
     setListStaff: setListStaff, setGet: setGet, setPut: setPut, setHide: setHide, setTestN: setTestN, setRecN: setRecN, setDel: setDel,

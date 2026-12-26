@@ -2424,7 +2424,11 @@ window.__lecAdminStart = function () {
       pdfDel: function (keys) { return st.pdfDel(keys); },
       /* S1 녹음 저장소 흉내(듣기 주소 · 지우기) */
       recUrl: function (path) { return Promise.resolve().then(function () { return st.recUrl(path); }).then(recUrlOf); },
-      recDel: function (paths) { return Promise.resolve().then(function () { return st.recDel(paths); }); }
+      recDel: function (paths) { return Promise.resolve().then(function () { return st.recDel(paths); }); },
+      /* LI1 듣기 · 수업 자료 저장소 흉내(올리기 · 지우기 · 보는 주소 {이름: 주소}) */
+      filePut: function (b, path, blob) { return st.filePut(b, path, blob); },
+      fileDel: function (b, paths) { return st.fileDel(b, paths); },
+      fileUrls: function (b, paths) { return st.fileUrls(b, paths); }
     };
   }
   /* S1 듣기 주소: 글 그대로 또는 {signedUrl} · 없으면 실패 */
@@ -2497,7 +2501,17 @@ window.__lecAdminStart = function () {
       pdfDel: function (keys) { return rq(sb.storage.from('lec-pdf').remove(keys)); },
       /* S1 녹음(버킷 lec-rec · 비공개): 듣기 = 10분짜리 서명 주소 · 지우기 = 원장님이 열 때 한 번(recClean) */
       recUrl: function (path) { return rq(sb.storage.from('lec-rec').createSignedUrl(path, 600)).then(recUrlOf); },
-      recDel: function (paths) { return rq(sb.storage.from('lec-rec').remove(paths)); }
+      recDel: function (paths) { return rq(sb.storage.from('lec-rec').remove(paths)); },
+      /* LI1 듣기(lec-aud) · 수업 자료(lec-doc) · 둘 다 비공개: 올리기(같은 이름이면 덮음 = 끊긴 뒤 이어 올리기) · 지우기 · 한 시간짜리 서명 주소 {이름: 주소} */
+      filePut: function (b, path, blob) { return rq(sb.storage.from(b).upload(path, blob, { upsert: true, contentType: blob.type })); },
+      fileDel: function (b, paths) { return rq(sb.storage.from(b).remove(paths)); },
+      fileUrls: function (b, paths) {
+        return rq(sb.storage.from(b).createSignedUrls(paths, 3600)).then(function (a) {
+          var o = {};
+          (a || []).forEach(function (x) { if (x && x.signedUrl && !x.error) o[x.path] = x.signedUrl; });
+          return o;
+        });
+      }
     };
   }
 
@@ -2864,12 +2878,13 @@ window.__lecAdminStart = function () {
   }
   /* 2차(8): 학생 찾기 = 이름에 든 글자로 줄만 감춤(다시 그린 뒤에도 · 표 머리 · 아래 줄은 그대로) */
   function stuFilter() {
-    var m = $('main'), q = trim(str(S.inputs.stuq)), rs, i, n = 0, z, bh;
+    var m = $('main'), q = trim(str(S.inputs.stuq)), rs, i, n = 0, z, bh, nv;
     if (!m) return;
     bh = !!m.querySelector('.stbar .stbh.on');   /* cdl-21: «덜 본 학생만»이 눌려 있으면 덜 본 줄만(이름 찾기와 함께) */
+    nv = !!m.querySelector('.stbar .lt-nv.on');   /* LI1 «아직 안 들어온 학생»(둘 다 눌리면 둘 다 맞는 줄만) */
     rs = m.querySelectorAll('table.mt tbody tr[data-nm]');
     for (i = 0; i < rs.length; i += 1) {
-      rs[i].hidden = (!!q && rs[i].getAttribute('data-nm').indexOf(q) < 0) || (bh && !rs[i].hasAttribute('data-bh'));
+      rs[i].hidden = (!!q && rs[i].getAttribute('data-nm').indexOf(q) < 0) || (bh && !rs[i].hasAttribute('data-bh')) || (nv && !rs[i].hasAttribute('data-nv'));
       if (!rs[i].hidden) n += 1;
     }
     z = m.querySelector('.stc .stq0');
@@ -3181,7 +3196,7 @@ window.__lecAdminStart = function () {
     var nl = '<button type="button" class="btn fill" data-act="newLec">' + nIcon('plus') + '새 강의</button>';
     var rg = D.rg && D.rg.mine.length ? '<button type="button" class="btn" data-act="rngOpen">' + nIcon('cal') + '시험 범위</button>' : '';
     if (tb === 'today') { h = '오늘'; n = longDay(today()); tools = rl + rg + nl; }
-    else if (tb === 'lec') { h = '강의'; n = D.vis.length + '개'; tools = rl + rg + nl; }
+    else if (tb === 'lec') { h = '강의'; n = D.vis.length + '개' + (LT && LT.n() ? ' · 문서 ' + LT.n() + '개' : ''); tools = rl + rg + nl; }
     else if (tb === 'stat') { h = '시청 현황'; tools = rl; }
     else if (tb === 'qna') { h = '질문'; tools = rl; }
     else { h = '세트'; tools = rl; }
@@ -3664,22 +3679,22 @@ window.__lecAdminStart = function () {
   }
   /* 2차: 썸네일 줄 목록(표 짜임 그대로 · 줄은 CSS 격자) · 묶음마다 tbody 하나(머리 = 이번 주 · 지난주 · 달) */
   function lecHtml() {
-    var list = D.vis.slice().sort(lecSort), h, i, g, pg = null;
-    h = '<section class="card lec" aria-label="강의 ' + list.length + '개">';   /* 2차: 제목 · «시험 범위» · «새 강의»는 쪽 머리(pageHead) */
+    var lecs = D.vis.slice().sort(lecSort), list = LT ? LT.mix(lecs) : lecs, h, i, g, pg = null;   /* LI1: 문서 줄({__doc})은 class-lis-t.js 가 그림 */
+    h = '<section class="card lec" aria-label="강의 ' + lecs.length + '개' + (list.length > lecs.length ? ' · 문서 ' + (list.length - lecs.length) + '개' : '') + '">';   /* 2차: 제목 · «시험 범위» · «새 강의»는 쪽 머리(pageHead) */
     if (!list.length) return h + '<p class="empty">아직 올린 강의가 없어요. «새 강의»를 눌러 첫 강의를 올려 보세요.</p></section>' + othHtml();
     h += '<table class="lt"><thead><tr><th scope="col" class="c2">강의</th><th scope="col" class="bk">교재</th><th scope="col" class="cl">반</th>' +
       '<th scope="col" class="dt">수업일</th><th scope="col" class="len">길이</th><th scope="col" class="pub">공개</th><th scope="col">완료</th><th scope="col">질문</th>' +
       '<th scope="col"><span class="sr">학생 화면</span></th><th scope="col"><span class="sr">더 보기</span></th></tr></thead>';
     S.iaL = '';
     if (wq() === 2) {   /* 1600 넘으면 인스펙터가 늘 열림: 마지막에 고른 강의 · 없으면 «이번 주» 첫 줄 · 없으면 맨 위 */
-      for (i = 0; i < list.length; i += 1) { if (list[i].id === S.iaPick) { S.iaL = S.iaPick; break; } }
-      for (i = 0; i < list.length && !S.iaL; i += 1) { if (grpOf(list[i]) === '이번 주') S.iaL = list[i].id; }
-      if (!S.iaL) S.iaL = list[0].id;
+      for (i = 0; i < lecs.length; i += 1) { if (lecs[i].id === S.iaPick) { S.iaL = S.iaPick; break; } }
+      for (i = 0; i < lecs.length && !S.iaL; i += 1) { if (grpOf(lecs[i]) === '이번 주') S.iaL = lecs[i].id; }
+      if (!S.iaL && lecs.length) S.iaL = lecs[0].id;
     }
     for (i = 0; i < list.length; i += 1) {
       g = grpOf(list[i]);
       if (g !== pg) { h += (pg === null ? '' : '</tbody>') + '<tbody><tr class="gh"><th colspan="12" scope="rowgroup">' + esc(g) + '</th></tr>'; pg = g; }
-      h += lecRow(list[i]);
+      h += list[i].__doc ? LT.row(list[i]) : lecRow(list[i]);
     }
     return h + '</tbody></table></section>' + (S.iaL ? iaHtml(D.lmap[S.iaL]) : '') + othHtml();
   }
@@ -3783,14 +3798,14 @@ window.__lecAdminStart = function () {
     }
     if (!nb) S.stBehind = false;
     if (rows.length && cols.length) {
-      h += '<button type="button" class="chip stbh' + (S.stBehind ? ' on' : '') + '" aria-pressed="' + (S.stBehind ? 'true' : 'false') + '" data-act="stBehind"' + (nb ? '' : ' disabled') + '>덜 본 학생만 <span class="cnt">' + nb + '</span></button>';
+      h += '<button type="button" class="chip stbh' + (S.stBehind ? ' on' : '') + '" aria-pressed="' + (S.stBehind ? 'true' : 'false') + '" data-act="stBehind"' + (nb ? '' : ' disabled') + '>덜 본 학생만 <span class="cnt">' + nb + '</span></button>' + (LT ? LT.nvChip(rows) : '');   /* LI1 */
     }
     /* 2차(⑤): 표가 오른쪽으로 넘치면 «N개 더 ›»(누르면 오른쪽으로 · 개수는 그린 뒤 mxFit 이 잼) */
     h += '<span class="stqw"><svg class="stqi" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>' +
       '<input type="search" class="stq" data-k="stuq" placeholder="학생 찾기" aria-label="학생 찾기" autocomplete="off" spellcheck="false"></span>' +
-      '<button type="button" class="btn sm mxm" data-act="mxMore" hidden>더 보기</button></div>';   /* 2차(8): 학생 찾기 칸(목업 s-watch · 이 화면 안에서만 거름) */
+      '<button type="button" class="btn sm mxm" data-act="mxMore" hidden>더 보기</button></div>' + (LT && rows.length && cols.length ? LT.nvBar() : '');   /* 2차(8): 학생 찾기 칸(목업 s-watch · 이 화면 안에서만 거름) · LI1 */
     if (!rows.length) return h + '<p class="empty">이 반에 학생이 없어요.</p></section>';
-    if (!cols.length) return h + '<p class="empty">이 반에 공개된 강의가 아직 없어요.</p></section>';
+    if (!cols.length) return h + '<p class="empty">이 반에 공개된 강의가 아직 없어요.</p>' + (LT ? LT.nvBlock(rows, true) : '') + '</section>';
     h += '<div class="mxw"><div class="mx" tabindex="0" role="region" aria-label="' + esc((D.cname[cid] || '') + ' 시청 현황 표') + '"><table class="mt"><thead><tr><th class="nm" scope="col">학생 ' + rows.length + '명</th>';
     for (j = 0; j < cols.length; j += 1) {
       l = cols[j];
@@ -3801,8 +3816,8 @@ window.__lecAdminStart = function () {
     h += '</tr></thead><tbody>';
     for (i = 0; i < rows.length; i += 1) {
       r = rows[i];
-      h += '<tr data-nm="' + esc(r.sname || '') + '"' + (bh[r.skey] ? ' data-bh="1"' : '') + '><th class="nm" scope="row"><span class="nmw"><span class="av" data-i="' + esc((r.sname || '학생').charAt(0)) + '" aria-hidden="true"></span>' +
-        '<span class="nmt"><button type="button" class="lnk" data-act="stuOpen" data-s="' + esc(r.skey) + '">' + esc(r.sname) + '</button>' + stuTags(r) + '</span></span></th>';
+      h += '<tr data-nm="' + esc(r.sname || '') + '"' + (bh[r.skey] ? ' data-bh="1"' : '') + (LT && LT.nvOf(r.skey) ? ' data-nv="1"' : '') + '><th class="nm" scope="row"><span class="nmw"><span class="av" data-i="' + esc((r.sname || '학생').charAt(0)) + '" aria-hidden="true"></span>' +
+        '<span class="nmt"><button type="button" class="lnk" data-act="stuOpen" data-s="' + esc(r.skey) + '">' + esc(r.sname) + '</button>' + stuTags(r) + (LT ? LT.nvTag(r.skey) : '') + '</span></span></th>';
       for (j = 0; j < cols.length; j += 1) {
         l = cols[j];
         if (!schIn(l, r.skey)) { h += '<td><span class="cell c-na" title="볼 학교가 아니에요"><span aria-hidden="true">–</span><span class="sr">' + esc(r.sname + ' · ' + l.title + ' · 대상 아님') + '</span></span></td>'; continue; }   /* K1 */
@@ -4537,6 +4552,7 @@ window.__lecAdminStart = function () {
   }
   function openRow(id) {
     var l = D && D.lmap[id], dc = l ? defCls(l) : '';
+    if (LT && D && LT.open(id)) return;   /* LI1 문서 줄 */
     if (!dc) return;
     if (wq() === 2 && S.iaPick !== id) { S.iaPick = id; render(); }
     openDrawer({ t: 'col', l: id, c: dc, f: 'auto' });   /* A4 ② */
@@ -5199,7 +5215,7 @@ window.__lecAdminStart = function () {
   function ytShowUrl(yt) { yt = str(yt); return /^[A-Za-z0-9_-]{11}$/.test(yt) ? 'https://youtu.be/' + yt : yt; }
   function openEditor(id) {
     var l = id ? D.lmap[id] : null, ids, i, c, dc, kp = !id && S.edKeep && S.edKeep.ed ? S.edKeep : null;
-    if (id && !l) return;
+    if (id && !l) { if (LT) LT.edit(id); return; }   /* LI1 문서 줄 */
     closeDrawer();
     ytDestroy();
     qvOff();
@@ -5402,7 +5418,7 @@ window.__lecAdminStart = function () {
     h = '<div class="dh"><div class="dt"><h2 id="ed-t">' + (l ? (S.ed.can ? '강의 고치기' : '강의 보기') : '새 강의') + '</h2>' +
       (l ? '<div class="mut dh-m">' + dhSub(['올린 사람 ' + (l.created_by || '모름'), l.created_at ? whenFull(l.created_at) : '']) + '</div>' : '') +
       (!l && S.ed.kept ? '<div class="mut dh-m" id="ed-kept"><span>지난번에 쓰던 칸이에요</span><span class="kd"> · <button type="button" class="lnk" data-act="edKeepDel">지우기</button></span></div>' : '') +
-      '</div><button type="button" class="x" data-act="edClose" aria-label="닫기">×</button></div><div class="db' + (l && S.ed.can ? ' edx' : '') + '">';   /* 11-22 결론안 10: edx = 강의 고치기에서만(새 강의 · 강의 보기는 그대로) */
+      '</div><button type="button" class="x" data-act="edClose" aria-label="닫기">×</button></div><div class="db' + (l && S.ed.can ? ' edx' : '') + '">' + (!l && !S.ed.notice && LT ? LT.tabs('vid') : '');   /* 11-22 결론안 10: edx = 강의 고치기에서만(새 강의 · 강의 보기는 그대로) */
     if (!S.ed.can) h += '<p class="box neutral">올린 선생님과 원장님만 고칠 수 있어요.</p>';
     if (S.ed.can) {
       /* K: 읽고 나면 한 줄로 접힘 «✓ txt 읽음 · 목차 5줄» + «다시 놓기»(펼치면 «접기») · 서랍 어디에 끌어 놓아도 읽음 */
@@ -6789,7 +6805,7 @@ window.__lecAdminStart = function () {
   function sxCur() { return S.setSel ? sxItem(S.setSel) : null; }
   /* 고른 세트가 없어졌으면 맨 위 세트로 */
   function sxFix() {
-    if (!S.set || sxItem(S.setSel)) return;
+    if (!S.set || sxItem(S.setSel) || (LT && LT.has(S.setSel))) return;
     S.setSel = S.set.items.length ? S.set.items[0].id : '';
     S.setSt = null; S.pp = null; S.setAsk = '';
   }
@@ -6914,6 +6930,7 @@ window.__lecAdminStart = function () {
   var sxGen = 0, sxNone = '';   /* sxNone = «지워진 세트»로 목록을 한 번 다시 읽은 세트(또 'none' 이면 다시 안 읽고 안내만 · 부름이 끝없이 오가지 않게) */
   function sxStaff(force) {
     var id = S.setSel, my;
+    if (LT && LT.sel()) { if (S.bxV !== 'box') LT.staff(force); return; }   /* LI1 듣기 결과 */
     if (!sxOn() || S.setOld || !id || !L.setStaff || S.bxV === 'box') return;   /* 보관함을 보는 동안은 결과 표가 안 보임 → 돌아올 때 받음 */
     if (!force && S.setSt && S.setSt.id === id) return;
     my = ++sxGen;
@@ -6999,11 +7016,11 @@ window.__lecAdminStart = function () {
     if (S.setOld) return '<section class="card"><p class="empty">세트를 쓰려면 서버 준비(SQL)를 먼저 넣어 주세요.</p></section>';
     if (!S.set) return '<section class="card"><p class="empty">' + (S.setErr ? '세트를 불러오지 못했어요. «다시 불러오기»를 눌러 주세요.' : '세트를 불러오는 중이에요') + '</p></section>';
     if (S.bxV === 'box' && bxOn()) return bxHtml();
-    list = S.set.items; cur = sxCur();
+    list = LT ? LT.setMix(S.set.items) : S.set.items; cur = sxCur();   /* LI1: 듣기 줄({__lis})은 class-lis-t.js 가 그림 */
     h = '<div class="sx"><section class="sx-l" aria-label="세트 목록">' + bxSegHtml() + '<button type="button" class="btn fill wide" data-act="sxNew">＋ 새 세트</button>' + lpHeadHtml() + sxV2Html();   /* ①b */
     if (!list.length) h += '<p class="empty">아직 세트가 없어요. 엑셀에서 복사해 붙여 넣으면 어휘 · 구문 · 문법을 알아서 읽어요.</p>';
-    for (i = 0; i < list.length; i += 1) { if (list[i]) h += lpRowHtml(list[i], sxItHtml(list[i], !!cur && cur.id === list[i].id)); }
-    return h + '</section><section class="card sx-r" aria-label="결과 표">' + (cur ? sxResHtml(cur) : '<p class="empty">왼쪽에서 세트를 고르면 결과 표가 나와요.</p>') + '</section></div>';
+    for (i = 0; i < list.length; i += 1) { if (list[i]) h += list[i].__lis ? LT.setRow(list[i]) : lpRowHtml(list[i], sxItHtml(list[i], !!cur && cur.id === list[i].id)); }
+    return h + '</section><section class="card sx-r" aria-label="결과 표">' + (cur ? sxResHtml(cur) : LT && LT.sel() ? LT.res() : '<p class="empty">왼쪽에서 세트를 고르면 결과 표가 나와요.</p>') + '</section></div>';
   }
   function sxItHtml(it, on) {
     var s = sxShort(it);
@@ -8367,12 +8384,13 @@ window.__lecAdminStart = function () {
   function sxPaintSd(focusSel) {
     var dw = $('sd'), bk = $('sdb'), was, f, rv = !!S.sd && S.sd.t === 'rec';
     if (!dw || !bk) return;
+    dw.classList.toggle('lt-w', !!(LT && S.sd && LT.is(S.sd.t)));   /* LI1 듣기 · 문서 서랍 = 강의 칸과 같은 폭 */
     if (!S.sd) { dw.hidden = true; bk.hidden = true; dw.innerHTML = ''; return; }
     if (S.sd.t === 'rxt') { dw.hidden = false; bk.hidden = false; return; }   /* RX1 새 듣기 서랍 = class-rec-t.js 가 스스로 그림 */
     was = dw.hidden;
     dw.hidden = false; bk.hidden = false;
     if (rv) rvKeep(dw);
-    paint(dw, rv ? rvHtml() : (S.sd.t === 'snt' ? sntHtml() : (lpIs() ? lpHtml() : (/^bx/.test(S.sd.t) ? bxSdHtml() : (S.sd.box ? bxPutHtml() : sxPutHtml())))));
+    paint(dw, LT && LT.is(S.sd.t) ? LT.sd() : rv ? rvHtml() : (S.sd.t === 'snt' ? sntHtml() : (lpIs() ? lpHtml() : (/^bx/.test(S.sd.t) ? bxSdHtml() : (S.sd.box ? bxPutHtml() : sxPutHtml())))));
     if (lpIs()) lpBig();
     if (was) dw.scrollTop = 0;
     if (rv && rvBackTo(dw) && !focusSel) return;
@@ -8399,6 +8417,7 @@ window.__lecAdminStart = function () {
       sd.rt = null;
     }
     S.sd = null;
+    if (LT) LT.closed(sd);   /* LI1 고른 파일은 다음에 그대로 */
     if (sd.t === 'bxp' && sd.uns && !sd.busy) bxPostLate(sd, sd.uns);   /* D8 올라갔는지 모르는 채 닫음 */
     sxPaintSd();
     if (sd.t === 'rec' && sd.marked) sxReload();
@@ -8408,6 +8427,7 @@ window.__lecAdminStart = function () {
   /* 11-30 다시 고침(§8-251): 한 세트를 저장하는 동안(답을 기다리는 20초까지) 시트 닫기 · 다른 시트 열기를 막고 칸을 잠금 = 답을 기다리다 닫고 다시 저장해
      같은 세트가 둘 생기던 길을 막음(나눠 올리기는 기존 batch 잠금) · 20초가 넘으면 닫을 수 있음(시계가 뒤로 가도 갇히지 않게 abs) */
   function sxHold(sd) {
+    if (LT && LT.hold(sd)) return true;   /* LI1 올리는 중 */
     if (!sd || (sd.t !== 'put' && sd.t !== 'bxp') || !sd.busy || sd.batch || !(Math.abs(new Date().getTime() - (+sd.at || 0)) < 20000)) return false;
     toast(sd.t === 'bxp' ? '올리는 중이에요. 잠시만 기다려 주세요' : '저장하는 중이에요. 잠시만 기다려 주세요');
     return true;
@@ -8744,6 +8764,7 @@ window.__lecAdminStart = function () {
         esc('학생 화면으로 보기' + (pvSame() ? '' : ' · 새 탭')) + '">학생 화면으로 보기' + nIcon('arrow') + '</a>') +
       '<button type="button" class="x" data-act="sdClose" aria-label="닫기">×</button></div><div class="db">';
     if (sd.loading) return h + '<p class="mut">불러오는 중이에요</p></div>';
+    if (LT && !sd.id && !sd.box && !sd.from) h += LT.tabs('set');   /* LI1 */
     h += '<div class="fld" style="margin-top:0"><label for="sd-txt">붙여 넣기</label><textarea id="sd-txt" data-k="sd:txt" rows="7" spellcheck="false" autocomplete="off"' + (sd.busy ? ' readonly' : '') + ' ' +
       'placeholder="엑셀에서 복사해 그대로 붙여요 · 칸 사이를 두 칸 띄어 써도 돼요"></textarea></div>';
     h += '<div id="sd-an">' + sxAnHtml() + '</div>';
@@ -9708,7 +9729,7 @@ window.__lecAdminStart = function () {
       return '<button type="button" class="vsg' + (on ? ' on' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '" data-act="bxSeg" data-v="' + v + '" data-bf="seg:' + v + '">' + t +
         (n == null ? '' : ' <span class="cnt">' + bxNf(n) + '</span>') + '</button>';
     }
-    return b('', '올린 세트', S.set ? S.set.items.length : null) + b('box', '보관함', S.box ? S.box.items.length : null);
+    return b('', '올린 세트', S.set ? S.set.items.length + (LT ? LT.setN() : 0) : null) + b('box', '보관함', S.box ? S.box.items.length : null);
   }
   function bxSegHtml() { return bxOn() ? '<div class="vseg bx-seg" role="group" aria-label="세트 보는 곳" id="bx-seg">' + bxSegIn() + '</div>' : ''; }
   function bxHtml() {
@@ -11540,6 +11561,42 @@ window.__lecAdminStart = function () {
     }
   }
 
+  /* ---- LI1 모의고사 듣기 · 수업 자료 · 앱에 안 들어온 학생(class-lis-t.js) ----
+     첫 자료를 받은 뒤 파일을 불러옴 · 목록은 기다리지 않고 따로(늦거나 못 와도, 서버가 옛 판이어도 지금 화면은 그대로) */
+  var LT = null, ltReq = null;
+  function ltGet() {
+    if (window.LecLisT) return Promise.resolve(window.LecLisT);
+    if (ltReq) return ltReq;
+    ltReq = new Promise(function (ok, no) {
+      var s = document.createElement('script');
+      s.src = 'class-lis-t.js' + (window.__hcV ? '?v=' + window.__hcV : '');
+      s.onload = function () { if (window.LecLisT) ok(window.LecLisT); else { ltReq = null; no(new Error('lis-t')); } };
+      s.onerror = function () { ltReq = null; if (s.parentNode) s.parentNode.removeChild(s); no(new Error('lis-t')); };
+      document.head.appendChild(s);
+    });
+    return ltReq;
+  }
+  function ltRe() {
+    ltGet().then(function (M) {
+      if (!S.me || !D) return false;
+      if (!LT) LT = M.create({ S: S, L: L, D: function () { return D; }, DA: function () { return DA; }, esc: esc, str: str, trim: trim, isArr: isArr, isDay: isDay, today: today, addDays: addDays,
+        cmpKo: cmpKo, eul: eul, clsNames: clsNames, sxStu: sxStu, sxLast: sxLast, sxClsAll: sxClsAll, lecSort: lecSort, pubHtml: pubHtml, ring: ring, nIcon: nIcon, kIcon: kIcon, toast: toast, render: render, focus: sxFocus, fix: sxFix,
+        paintSd: sxPaintSd, close: sxClose, closeDrawer: closeDrawer, closeEditor: closeEditor, edAway: edAway, openEd: function () { openEditor(''); }, openPut: function () { sxOpenPut(''); } });
+      return LT.load();
+    }).then(function (ch) {
+      if (!S.me || !D || !LT) return;
+      if (ch) render();
+      ltSeg();
+      if (S.tab === 'set' && LT.sel()) sxStaff(!ch);
+    }, function () {});
+  }
+  /* 부품이 늦게 온 때: 이미 열어 둔 «새 강의» · «새 세트» 창에 갈래만 끼워 넣음(쓰던 칸은 그대로) */
+  function ltSeg() {
+    var a = S.ed && !S.ed.id && !S.ed.notice ? ['#ed .db', LT.tabs('vid')] : S.sd && S.sd.t === 'put' && !S.sd.id && !S.sd.box && !S.sd.from && !S.sd.loading ? ['#sd .db', LT.tabs('set')] : null,
+      e = a && a[1] ? document.querySelector(a[0]) : null;
+    if (e && !e.querySelector('.lt-tabs')) e.insertAdjacentHTML('afterbegin', a[1]);
+  }
+
   function refresh(note) {
     var my = ++loadGen, lp = DA.lectures(), cp = cdlProbeOnce();   /* cdl-2: 새/옛 서버는 화면 열 때 한 번 · 진도는 그 뒤(옛 서버면 laps 없이 한 번에) */
     return Promise.all([DA.classes(), lp, cp.then(function () { return DA.progress(); }), DA.qna(), DA.consents(), DA.keys(), loadTodo(),
@@ -11562,6 +11619,7 @@ window.__lecAdminStart = function () {
       sxInit();
       if (S.tab === 'set') sxStaff(true);
       bxRe();   /* BX1 보관함 목록 = 기다리지 않고 따로 */
+      ltRe();   /* LI1 듣기 · 수업 자료 = 기다리지 않고 따로 */
       sxPvbOnce(back);   /* 세트 미리 보기에서 같은 창으로 돌아옴 = 열려 있던 세트 시트 그대로(§8-249 고침) */
     }, function (e) {
       if (my !== loadGen) return;
@@ -11659,6 +11717,7 @@ window.__lecAdminStart = function () {
     if (el.disabled) return;
     var s = attr(el, 'data-s'), l = attr(el, 'data-l'), c = attr(el, 'data-c'), v = attr(el, 'data-v'), q = attr(el, 'data-q');
     var inDw = !!($('dw') && $('dw').contains(el)), r, t, k, note, chips, i;
+    if (LT && /^lt[A-Z]/.test(a)) { LT.click(a, el); ev.preventDefault(); return; }   /* LI1 */
     if (/^bx/.test(a)) {   /* BX1 · 줄 안의 체크 칸은 그대로 둠(change 로 받음) */
       if (a === 'bxTog' && ev.target.tagName === 'INPUT') return;
       bxClick(a, el, s, v, c, ev);
@@ -12045,6 +12104,7 @@ window.__lecAdminStart = function () {
     if (k && k.indexOf('ans:') === 0) { ansShow(t); return; }
     if (lpIn(t, k)) return;
     if (bxIn(t, k)) return;   /* BX1 */
+    if (LT && LT.input(t)) return;   /* LI1 */
     if (k === 'stuq') { stuFilter(); return; }
     /* 시험 문항 수(11-18): 글은 S.sd.tn 에만(서랍을 열 때마다 새로 · S.inputs 에 안 남김) */
     if (t && t.id === 'sd-tn' && S.sd && S.sd.t === 'put') { S.sd.tn = t.value; delete S.inputs['sd:tn']; return; }
@@ -12098,6 +12158,7 @@ window.__lecAdminStart = function () {
     if (gk && gk.indexOf('g:') === 0) { gSave(t, gk, true); return; }   /* cdl 나-1 목표 칸: Tab · 마우스로 벗어나도 저장(Enter 뒤 change 는 같은 값이라 그냥 끝남) */
     if (lpChg(t)) return;
     if (bxChg(t)) return;   /* BX1 */
+    if (LT && LT.change(t)) return;   /* LI1 */
     if (t.id === 'ed-file' || t.id === 'ed-pdfile') { if (t.files && t.files.length) edFiles(t.files); t.value = ''; return; }
     if (t.id === 'ed-post' || t.id === 'ed-until') { edNotes(); return; }
     if (S.ed && t.getAttribute && t.getAttribute('data-di') !== null) { dayWeek(t); pdfWarnPaint(); return; }
@@ -12207,6 +12268,7 @@ window.__lecAdminStart = function () {
         return;
       }
     }
+    if (LT && LT.key(ev)) return;   /* LI1 듣기 · 문서 서랍: Ctrl+Enter */
     /* S1 세트 서랍: Ctrl+Enter = 저장 */
     if ((ev.key === 'Enter' || ev.keyCode === 13) && (ev.ctrlKey || ev.metaKey) && !ev.isComposing && ev.keyCode !== 229 && S.sd && S.sd.t === 'put') {
       ev.preventDefault();
@@ -12308,10 +12370,11 @@ window.__lecAdminStart = function () {
     if (S.sd && ((S.sd.t === 'rec' && S.sd.v === 'p') || (S.sd.rt && S.sd.rt.state().v === 'p')) && t && t.tagName === 'BUTTON' && rvKeyOf(ev) === ' ') ev.preventDefault();
   });
   document.addEventListener('touchstart', function () {}, { passive: true });   /* C1: 아이폰 사파리 :active(누름) 켜기 */
-  document.addEventListener('dragover', function (ev) { if (edDropOk(ev)) { ev.preventDefault(); edDragMark(true); } else if (bxDropOk(ev)) { ev.preventDefault(); bxDg(true); } else if (pageDropOk(ev)) ev.preventDefault(); });
-  document.addEventListener('dragleave', function (ev) { if (!ev.relatedTarget || !inEd(ev.relatedTarget)) edDragMark(false); if (!ev.relatedTarget) bxDg(false); });
+  document.addEventListener('dragover', function (ev) { if (LT && LT.dropOk(ev)) { ev.preventDefault(); LT.drag(true); } else if (edDropOk(ev)) { ev.preventDefault(); edDragMark(true); } else if (bxDropOk(ev)) { ev.preventDefault(); bxDg(true); } else if (pageDropOk(ev)) ev.preventDefault(); });
+  document.addEventListener('dragleave', function (ev) { if (!ev.relatedTarget || !inEd(ev.relatedTarget)) edDragMark(false); if (!ev.relatedTarget) { bxDg(false); if (LT) LT.drag(false); } });
   document.addEventListener('drop', function (ev) {
     edDragMark(false); bxDg(false);
+    if (LT && LT.dropOk(ev)) { ev.preventDefault(); LT.drop(ev); return; }   /* LI1 문서 서랍 */
     if (bxDropOk(ev)) { ev.preventDefault(); if (ev.dataTransfer.files && ev.dataTransfer.files.length) bxxOpen(ev.dataTransfer.files); return; }   /* BX1 엑셀 */
     if (pageDropOk(ev) && ev.dataTransfer.files && ev.dataTransfer.files.length) {   /* A2 ②: 쪽 어디에 놓아도 새 강의 서랍 + 읽기 */
       ev.preventDefault();

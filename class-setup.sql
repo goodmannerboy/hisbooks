@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 34/34 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 35/35 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -69,6 +69,8 @@
 --   (TP1) 선생님 폰 알림: 수업 질문 · 히즈톡 · 하루 지난 것 · 히즈어학원 앱의 전달 사항 · 상담 기록 · 보고 → 맡은 선생님 폰(매분 cron his-tp-scan · lec__tp_tick) ·
 --        표 lec_tp_cfg(mode off · test = 원장님만 · on) · lec_tp_sub(폰) · lec_tp_ev(일) · lec_tp_to(받을 사람) · lec_tp_ring(울림) · lec_tp_send(보내기) · lec_tp_seen(이미 본 것) ·
 --        보내기는 학생 알림과 같은 Edge Function lec-push(sub 가 음수인 줄 = 선생님 폰) · 학생 알림의 표와 규칙은 그대로
+--   (LI1) 모의고사 듣기(풀고 채점) · 수업 자료(문서 · 사진): 표 lec_aud(시험 보관함) · lec_lis(반에 올린 듣기) · lec_lis_try(학생 답) · lec_doc(자료) · lec_doc_seen(연 학생) · lec_more_al · lec_more_log(올림 알림) ·
+--        파일 = 비공개 버킷 lec-aud · lec-doc(학생은 기기 열쇠 머리글 x-lec-key 로 짧게 사는 주소를 받음 · lec_file_ok) · 정답과 해설은 채점한 뒤에만
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -29892,10 +29894,1020 @@ begin
 end
 $$;
 
+-- ---------------------------------------------------------------- LI1 (12-27) 모의고사 듣기(풀고 채점) · 수업 자료(문서 · 사진) · 서른다섯째 스스로 점검
+-- 표(모두 행 보안만 켜고 정책 없음 = 학생 · 선생님 모두 표로는 못 읽음 · 아래 함수로만)
+--   lec_aud       시험 보관함: 회차 하나 = 한 줄(학년 · 연 · 월 · 길이 · 문항마다 소리 자리 · 정답 · 문항 그림 크기 · 해설 그림 크기) · 학원 컴퓨터 프로그램이 넣음
+--   lec_lis       반에 올린 듣기(어느 회차 · 반 · 공개일 · 숨김)
+--   lec_lis_try   학생 답(고른 것 · 들은 구간 · 채점한 때 · 다시 고른 것) · 맞고 틀림은 적지 않고 볼 때마다 정답과 견줌(정답을 고치면 결과가 저절로 맞음)
+--   lec_doc       수업 자료: 쪽 그림 크기 · 저장할 파일(원본) · 저장해도 되나
+--   lec_doc_seen  자료를 연 학생
+--   lec_more_al   올림 알림 대기 줄(듣기 · 자료) · lec_more_log 보낸 폰(같은 폰에 두 번 안 감 · 90일)
+-- 파일: 비공개 버킷 둘(lec-aud · lec-doc · 파일 하나 50MB까지) · 이름 = <줄 id>/a.m4a · q01.webp(문항) · x01.webp(해설) · p01.webp(쪽) · f.pdf(원본)
+--   학생은 저장소에 «짧게 사는 주소»를 달라고 할 때 요청 머리글 x-lec-key 에 기기 열쇠를 함께 보냄 → 정책이 lec_file_ok 로 확인(내 반에 올린 것만 · 해설은 채점한 뒤에만 · 원본은 저장을 허락한 것만)
+--   정답은 채점하기 전에 학생 폰으로 가지 않음(목록 · 열기 답에도 없음)
+-- 알림: 올리면 2분 뒤(새벽 규칙은 강의와 같음) 그 반 학생 폰에 한 번 · lec__push_claim 에 한 갈래 · lec_push_tick 에 한 갈래(함수 lec-push 와 폰 쪽은 그대로)
+-- 끄개: 올림 알림만 멈춤 = update public.lec_more_al set st = 'late', due_at = null where st = 'wait';
+
+create table if not exists public.lec_aud (
+  id          uuid primary key default gen_random_uuid(),
+  grade       text not null check (grade in ('고1', '고2', '고3', '중3')),
+  yy          integer not null check (yy between 2010 and 2100),
+  mm          integer not null check (mm between 1 and 12),
+  title       text not null check (char_length(title) between 1 and 60),
+  dur         numeric not null check (dur > 0 and dur < 7200),
+  at          numeric[] not null,
+  ans         integer[] not null,
+  ty          text[] not null default '{}',
+  q           jsonb not null default '[]'::jsonb,
+  x           jsonb not null default '[]'::jsonb,
+  sum         text not null default '',
+  st          text not null default 'wait' check (st in ('wait', 'ok', 'old')),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  constraint lec_aud_n check (cardinality(ans) between 1 and 60 and cardinality(at) = cardinality(ans))
+);
+create unique index if not exists lec_aud_one on public.lec_aud (grade, yy, mm) where st = 'ok';
+
+create table if not exists public.lec_lis (
+  id          uuid primary key default gen_random_uuid(),
+  aud         uuid not null references public.lec_aud(id),
+  title       text not null check (char_length(title) between 1 and 60),
+  class_ids   text[] not null,
+  posted_on   date not null,
+  hidden      boolean not null default false,
+  created_by  text not null default '',
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists lec_lis_aud on public.lec_lis (aud);
+
+create table if not exists public.lec_lis_try (
+  lis         uuid not null references public.lec_lis(id) on delete cascade,
+  sid         text not null,
+  pick        integer[] not null default '{}',
+  fix         integer[] not null default '{}',
+  seen        text not null default '',
+  first_at    timestamptz not null default now(),
+  last_at     timestamptz not null default now(),
+  graded_at   timestamptz,
+  primary key (lis, sid)
+);
+create index if not exists lec_lis_try_sid on public.lec_lis_try (sid);
+
+create table if not exists public.lec_doc (
+  id          uuid primary key default gen_random_uuid(),
+  title       text not null check (char_length(title) between 1 and 80),
+  kind        text not null check (kind in ('doc', 'img')),
+  pg          jsonb not null default '[]'::jsonb,
+  f           jsonb,
+  save_on     boolean not null default true,
+  class_ids   text[] not null,
+  posted_on   date not null,
+  hidden      boolean not null default false,
+  st          text not null default 'wait' check (st in ('wait', 'ok', 'gone')),
+  created_by  text not null default '',
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+create table if not exists public.lec_doc_seen (
+  doc         uuid not null references public.lec_doc(id) on delete cascade,
+  sid         text not null,
+  n           integer not null default 1,
+  first_at    timestamptz not null default now(),
+  last_at     timestamptz not null default now(),
+  primary key (doc, sid)
+);
+create index if not exists lec_doc_seen_sid on public.lec_doc_seen (sid);
+
+create table if not exists public.lec_more_al (
+  id          uuid primary key,
+  kind        text not null check (kind in ('lis', 'doc')),
+  st          text not null check (st in ('wait', 'sent', 'late')),
+  due_at      timestamptz,
+  done_cls    text[] not null default '{}',
+  sent_at     timestamptz,
+  constraint lec_more_al_due check (st <> 'wait' or due_at is not null)
+);
+create index if not exists lec_more_al_wait on public.lec_more_al (due_at) where st = 'wait';
+
+create table if not exists public.lec_more_log (
+  id          uuid not null,
+  sub_id      bigint not null,
+  at          timestamptz not null default now(),
+  primary key (id, sub_id)
+);
+create index if not exists lec_more_log_at on public.lec_more_log (at);
+
+revoke all on public.lec_aud, public.lec_lis, public.lec_lis_try, public.lec_doc, public.lec_doc_seen, public.lec_more_al, public.lec_more_log from public, anon, authenticated;
+alter table public.lec_aud      enable row level security;
+alter table public.lec_lis      enable row level security;
+alter table public.lec_lis_try  enable row level security;
+alter table public.lec_doc      enable row level security;
+alter table public.lec_doc_seen enable row level security;
+alter table public.lec_more_al  enable row level security;
+alter table public.lec_more_log enable row level security;
+
+-- 가) 안에서만 쓰는 것
+-- 보관함에 넣는 프로그램의 열쇠(글은 학원 컴퓨터 파일에만 · 여기에는 해시만)
+create or replace function public.lec__aud_key(p text) returns boolean
+language sql immutable set search_path = public as $$
+  select coalesce(encode(sha256(convert_to(p, 'UTF8')), 'hex') = 'f544ab81242c79ee67c3645e03096117006c2d43c1dd42d913f3003b041891be', false)
+$$;
+
+-- 지금 이 반 학생에게 보이나(세트와 같은 규칙: 숨김 아님 · 공개일 지남 · 반이 겹침)
+create or replace function public.lec__more_open(p_hidden boolean, p_on date, p_cls text[], s_cls text[]) returns boolean
+language sql stable set search_path = public as $$
+  select not p_hidden and p_on <= public.lec__set_today() and coalesce(cardinality(s_cls) > 0 and p_cls && s_cls, false)
+$$;
+
+-- 알림 표식: 듣기 00000000-0007-… · 자료 00000000-0008-…(뒤 20자 = 그 줄 id 그대로) · 옛 화면은 모르는 표식이라 목록을 엶
+create or replace function public.lec__more_mk(p_kind text, p_id uuid) returns text
+language sql immutable set search_path = public as $$
+  select case p_kind when 'lis' then '00000000-0007-' else '00000000-0008-' end || substr(p_id::text, 15)
+$$;
+
+-- 받은 답 묶음 → 정수 n 칸(없음 · 틀린 값 = 0 · 묶음이 아니거나 길이가 다르면 null)
+create or replace function public.lec__lis_arr(p jsonb, p_n integer) returns integer[]
+language sql immutable set search_path = public as $$
+  select case when jsonb_typeof(p) = 'array' and jsonb_array_length(p) = p_n
+              then (select array_agg(case when e.v ~ '^[1-5]$' then e.v::integer else 0 end order by e.o)
+                      from jsonb_array_elements_text(p) with ordinality as e(v, o)) end
+$$;
+
+-- 틀린 번호(고르지 않은 것도 틀림)
+create or replace function public.lec__lis_bad(p_ans integer[], p_pick integer[]) returns integer[]
+language sql immutable set search_path = public as $$
+  select coalesce(array_agg(t.o::integer order by t.o) filter (where coalesce(p_pick[t.o], 0) <> t.a), '{}'::integer[])
+    from unnest(p_ans) with ordinality as t(a, o)
+$$;
+
+-- 학생 한 명의 상태: p 고른 수 · g 채점함 · bad 틀린 번호 · fx 다시 맞힌 수 · hs 들은 초
+create or replace function public.lec__lis_me(p_ans integer[], t public.lec_lis_try) returns jsonb
+language sql immutable set search_path = public as $$
+  select case when t.sid is null then null else jsonb_build_object(
+           'p', (select count(*) from unnest(t.pick) as u(v) where u.v > 0),
+           'g', t.graded_at is not null,
+           'hs', 10 * (char_length(t.seen) - char_length(replace(t.seen, '1', '')))) ||
+         case when t.graded_at is null then '{}'::jsonb else jsonb_build_object(
+           'bad', to_jsonb(b.bad), 'ok', cardinality(p_ans) - cardinality(b.bad),
+           'fx', (select count(*) from unnest(b.bad) as w(o) where coalesce(t.fix[w.o], 0) = p_ans[w.o])) end end
+    from (select public.lec__lis_bad(p_ans, t.pick) as bad) b
+$$;
+
+-- 이름 바뀐 학생의 기록 옮기기 · 지움(세트 기록과 같은 때에 lec__set_move · lec__set_gone 이 부름)
+create or replace function public.lec__lis_move(p_old text, p_new text) returns void
+language plpgsql volatile security definer set search_path = public as $$
+begin
+  if coalesce(p_new, '') <> '' then
+    delete from public.lec_lis_try t where t.sid = p_old and exists (select 1 from public.lec_lis_try y where y.sid = p_new and y.lis = t.lis);
+    update public.lec_lis_try t set sid = p_new where t.sid = p_old;
+    delete from public.lec_doc_seen s where s.sid = p_old and exists (select 1 from public.lec_doc_seen y where y.sid = p_new and y.doc = s.doc);
+    update public.lec_doc_seen s set sid = p_new where s.sid = p_old;
+  else
+    delete from public.lec_lis_try t where t.sid = p_old;
+    delete from public.lec_doc_seen s where s.sid = p_old;
+  end if;
+end
+$$;
+
+create or replace function public.lec__set_move(p_old text, p_new text) returns void
+language plpgsql volatile security definer set search_path = public as $$
+begin
+  if p_old is null or p_new is null or p_old = p_new or p_old = '' or p_new = '' then
+    return;
+  end if;
+  delete from public.lec_set_prog xp
+   where xp.sid = p_old and exists (select 1 from public.lec_set_prog y where y.sid = p_new and y.set_id = xp.set_id);
+  update public.lec_set_prog xp set sid = p_new where xp.sid = p_old;
+  update public.lec_set_try xt set sid = p_new where xt.sid = p_old;
+  update public.lec_set_rec xr set sid = p_new where xr.sid = p_old;
+  if exists (select 1 from public.lec_rec_ok xo where xo.sid = p_new) then
+    delete from public.lec_rec_ok xo where xo.sid = p_old;
+  else
+    update public.lec_rec_ok xo set sid = p_new where xo.sid = p_old;
+  end if;
+  perform public.lec__lis_move(p_old, p_new);   -- LI1
+end
+$$;
+
+create or replace function public.lec__set_gone() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.lec_set_prog xp where xp.sid = old.sid;
+  delete from public.lec_set_try xt where xt.sid = old.sid;
+  delete from public.lec_set_rec xr where xr.sid = old.sid and xr.st = 'gone';
+  update public.lec_set_rec xr set st = case when xr.st in ('wait', 'done') then 'old' else xr.st end, sid = ''
+   where xr.sid = old.sid;
+  delete from public.lec_rec_ok xo where xo.sid = old.sid;
+  perform public.lec__lis_move(old.sid, null);   -- LI1
+  return null;
+end
+$$;
+
+-- 나) 올림 알림
+-- 올리거나 고친 뒤 부름: 아직 안 알린 반이 있으면 기다림 줄(2분 뒤 · 새벽 · 앞날 공개는 강의와 같은 때) · 숨김 · 사흘 넘게 지난 공개일 = 안 알림
+create or replace function public.lec__more_mark(p_kind text, p_id uuid, p_cls text[], p_on date, p_hidden boolean) returns void
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  cf    public.lec_push_cfg;
+  v_tg  text[];
+  v_at  timestamptz;
+begin
+  select * into cf from public.lec_push_cfg where id = 1;
+  if not found then return; end if;
+  v_tg := public.lec__push_minus(public.lec__push_cls(p_cls), (select a.done_cls from public.lec_more_al a where a.id = p_id));
+  if p_hidden or cf.mode = 'off' or cardinality(v_tg) = 0 or p_on < public.lec__set_today() - 3 then
+    delete from public.lec_more_al where id = p_id and st = 'wait' and cardinality(done_cls) = 0;
+    update public.lec_more_al set st = 'sent', due_at = null where id = p_id and st = 'wait';
+    return;
+  end if;
+  v_at := greatest(public.lec_push_due(now(), p_on, cf.night_from, cf.morning_at), now() + interval '2 minutes');
+  insert into public.lec_more_al (id, kind, st, due_at) values (p_id, p_kind, 'wait', v_at)
+  on conflict (id) do update set st = 'wait', due_at = excluded.due_at;
+exception when others then
+  raise warning 'lec__more_mark: % %', sqlstate, sqlerrm;
+end
+$$;
+
+-- 지금 보낼 것 → [{sub, endpoint, p256dh, auth, ids, t, b}] · 보낸 폰은 적어 두어 두 번 안 감 · 이미 연 학생은 뺌 · 무엇이 틀려도 빈 목록(다른 알림을 막지 않음)
+create or replace function public.lec__more_items(p_main jsonb, p_now timestamptz) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  cf       public.lec_push_cfg;
+  q        record;
+  v_names  text[];
+  v_t      time := (p_now at time zone 'Asia/Seoul')::time;
+  v_day    date := (p_now at time zone 'Asia/Seoul')::date;
+  v_cls    text[];
+  v_one    jsonb;
+  v_all    jsonb := '[]'::jsonb;
+  v_out    jsonb;
+begin
+  select * into cf from public.lec_push_cfg where id = 1;
+  if not found or cf.mode = 'off' or cf.vapid_pub is null then return '[]'::jsonb; end if;
+  v_names := case when cf.mode = 'test' then public.lec__push_names(cf.test_names) end;
+  update public.lec_more_al set st = 'late', due_at = null where st = 'wait' and due_at < p_now - interval '12 hours';
+  for q in
+    select a.id, a.kind, a.done_cls, coalesce(l.title || ' 듣기', d.title) as title, coalesce(l.class_ids, d.class_ids) as cls,
+           coalesce(l.posted_on, d.posted_on) as pon, coalesce(l.hidden, d.hidden) as hid, coalesce(d.st, 'ok') as dst
+      from public.lec_more_al a
+      left join public.lec_lis l on a.kind = 'lis' and l.id = a.id
+      left join public.lec_doc d on a.kind = 'doc' and d.id = a.id
+     where a.st = 'wait' and a.due_at <= p_now
+       and (v_t < cf.night_from or v_t >= cf.morning_at or a.due_at >= p_now - interval '5 minutes')
+     order by a.due_at, a.id
+     for update of a skip locked
+  loop
+    if q.cls is null or q.hid or q.dst <> 'ok' then
+      delete from public.lec_more_al where id = q.id;
+      continue;
+    end if;
+    if q.pon > v_day then continue; end if;
+    v_cls := public.lec__push_minus(public.lec__push_cls(q.cls), q.done_cls);
+    with ins as (
+      insert into public.lec_more_log (id, sub_id)
+      select distinct q.id, s.id
+        from public.lec_push_sub s
+        join public.lec_key k on k.kh = s.kh
+        join public.lec__ros(p_main) r on r.skey = k.sid
+       where r.cls && v_cls
+         and public.lec__agreed(k.sid)
+         and (v_names is null or public.lec__norm(r.sname) = any (v_names))
+         and not exists (select 1 from public.lec_lis_try t where t.lis = q.id and t.sid = k.sid)
+         and not exists (select 1 from public.lec_doc_seen e where e.doc = q.id and e.sid = k.sid)
+      on conflict (id, sub_id) do nothing
+      returning sub_id)
+    select coalesce(jsonb_agg(jsonb_build_object('sub', ins.sub_id, 'id', public.lec__more_mk(q.kind, q.id), 'k', q.kind, 't', q.title, 'o', jsonb_array_length(v_all))), '[]'::jsonb)
+      into v_one from ins;
+    v_all := v_all || v_one;
+    update public.lec_more_al set st = 'sent', due_at = null, sent_at = p_now, done_cls = public.lec__push_union(done_cls, v_cls) where id = q.id;
+  end loop;
+  select coalesce(jsonb_agg(b.o order by b.sid), '[]'::jsonb) into v_out
+    from (select s.id as sid,
+                 jsonb_build_object('sub', s.id, 'endpoint', s.endpoint, 'p256dh', s.p256dh, 'auth', s.auth,
+                   'ids', to_jsonb((array_agg(g.id order by g.o))[1:10]),
+                   't', left((array_agg(g.t order by g.o))[1], 80) || case when count(*) > 1 then ' 외 ' || (count(*) - 1)::text || '개' else '' end,
+                   'b', case when bool_and(g.k = 'lis') then case when count(*) = 1 then '새 듣기가 올라왔어요' else '새 듣기 ' || count(*)::text || '개가 올라왔어요' end
+                             when bool_and(g.k = 'doc') then case when count(*) = 1 then '새 수업 자료가 올라왔어요' else '새 수업 자료 ' || count(*)::text || '개가 올라왔어요' end
+                             else '새 듣기와 수업 자료가 올라왔어요' end) as o
+            from jsonb_to_recordset(v_all) as g(sub bigint, id text, k text, t text, o integer)
+            join public.lec_push_sub s on s.id = g.sub
+           group by s.id, s.endpoint, s.p256dh, s.auth) b;
+  return v_out;
+exception when others then
+  raise warning 'lec__more_items: % %', sqlstate, sqlerrm;
+  return '[]'::jsonb;
+end
+$$;
+
+-- 학생 알림 두 함수에 한 갈래씩(나머지 줄은 TP1 · JN1 그대로)
+create or replace function public.lec__push_claim()
+returns jsonb
+language sql volatile security definer set search_path = public as $$
+  select case when jsonb_typeof(c.r -> 'items') = 'array'   -- SIB1
+              then c.r || jsonb_build_object('items', public.lec__push_kid((c.r -> 'items') || public.lec__more_items(coalesce((select a.data from public.app_state a where a.id = 'main'), '{}'::jsonb), now()))   -- SIB1 · LI1
+                                                      || public.lec__tp_items(now()))   -- TP1
+              else c.r end   -- SIB1
+    from (   -- SIB1
+  select case when (v.r ->> 'ok') = 'true' and coalesce(v.r ->> 'mode', 'off') <> 'off'   -- JN1
+              then v.r || (select jsonb_build_object('items', (v.r -> 'items') || coalesce(m.x -> 'items', '[]'::jsonb),   -- JN1
+                                                     'rows', coalesce((v.r ->> 'rows')::int, 0) + coalesce((m.x ->> 'rows')::int, 0))   -- JN1
+                             from (select public.lec__msg_take(null, now()) as x) m)   -- JN1
+              else v.r end   -- JN1
+    from (   -- JN1
+  select public.lec__push_take(coalesce((select a.data from public.app_state a where a.id = 'main'), '{}'::jsonb), now())
+           as r) v   -- JN1
+         ) c(r)   -- SIB1
+$$;
+
+create or replace function public.lec_push_tick()
+returns void
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  cf   public.lec_push_cfg;
+  v_t  time := (now() at time zone 'Asia/Seoul')::time;
+begin
+  select * into cf from public.lec_push_cfg where id = 1;
+  if found and cf.mode <> 'off' then
+    update public.lec_push_queue set status = 'late', due_at = null, updated_at = now()
+     where status = 'wait' and due_at < now() - interval '12 hours';
+    if (cf.vapid_pub is null and (cf.mode_at > now() - interval '30 minutes' or extract(minute from now())::int % 10 = 0))
+       or (cf.vapid_pub is not null
+           and exists (select 1 from public.lec_push_queue x
+                        where x.status = 'wait' and x.due_at <= now()
+                          and (v_t < cf.night_from or v_t >= cf.morning_at or x.due_at >= now() - interval '5 minutes')))   -- JN1
+       or (cf.vapid_pub is not null   -- LI1
+           and exists (select 1 from public.lec_more_al x   -- LI1
+                        where x.st = 'wait' and x.due_at <= now()   -- LI1
+                          and (v_t < cf.night_from or v_t >= cf.morning_at or x.due_at >= now() - interval '5 minutes')))   -- LI1
+       or (cf.vapid_pub is not null and coalesce(cf.news, false)   -- JN1
+           and exists (select 1 from public.lec_msg_queue m   -- JN1
+                        where m.status = 'wait' and m.due_at <= now() and m.made_at >= now() - interval '24 hours'   -- JN1
+                          and (v_t < cf.night_from or v_t >= cf.morning_at or m.due_at >= now() - interval '5 minutes'))) then   -- JN1
+      begin
+        execute 'select net.http_post(url := $1, body := $2, headers := $3, timeout_milliseconds := $4)'
+          using 'https://vcfhttzbzgtszpuahibe.supabase.co/functions/v1/lec-push', '{}'::jsonb,
+                '{"Content-Type": "application/json"}'::jsonb, 30000;
+      exception when others then
+        raise warning 'lec_push_tick: % %', sqlstate, sqlerrm;
+      end;
+    end if;
+  end if;
+  if extract(minute from now())::int = 17 then
+    begin
+      execute 'delete from cron.job_run_details where jobid in (select jobid from cron.job where jobname = $1) '
+           || 'and end_time < now() - interval ''1 day''' using 'his-lec-push';
+    exception when others then
+      null;
+    end;
+    delete from public.lec_push_log where at < now() - interval '90 days';
+    delete from public.lec_more_log where at < now() - interval '90 days';   -- LI1
+    delete from public.lec_msg_queue where made_at < now() - interval '400 days';   -- JN1
+  end if;
+end
+$$;
+
+-- 다) 파일 보기 · 넣기 허락(저장소 정책이 부름)
+-- 이 요청의 머리글 하나(저장소와 함수 서버가 요청마다 request.headers 에 넣어 줌 · 없으면 '')
+create or replace function public.lec__hdr(p_name text) returns text
+language plpgsql stable set search_path = public as $$
+begin
+  return coalesce(coalesce(nullif(current_setting('request.headers', true), ''), '{}')::jsonb ->> p_name, '');
+exception when others then
+  return '';
+end
+$$;
+
+-- 이 파일을 봐도 되나(anon 읽기 정책): 학생 = 머리글의 기기 열쇠 · 동의함 · 내 반에 올린 것 · 해설(x)은 채점한 뒤 · 원본(f)은 저장을 허락한 자료만 · 넣는 프로그램 = 제 열쇠
+create or replace function public.lec_file_ok(p_bucket text, p_name text) returns boolean
+language plpgsql stable security definer set search_path = public as $$
+declare
+  k    public.lec_key;
+  m    text[] := regexp_match(coalesce(p_name, ''), '^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/(?:(a|f)|([pqx])[0-9]{2,3})\.[a-z0-9]{3,4}$');
+  v_c  text;
+begin
+  if m is null then return false; end if;
+  v_c := coalesce(m[2], m[3]);
+  if p_bucket = 'lec-aud' and public.lec__aud_key(public.lec__hdr('x-lec-put')) then return true; end if;
+  if public.lec__hdr('x-lec-key') = '' then return false; end if;
+  select * into k from public.lec_key where kh = public.lec__kh(public.lec__hdr('x-lec-key'));
+  if not found or not public.lec__agreed(k.sid) then return false; end if;
+  if p_bucket = 'lec-aud' then
+    return v_c in ('a', 'q', 'x') and exists (
+      select 1 from public.lec_lis l
+       where l.aud = m[1]::uuid and public.lec__more_open(l.hidden, l.posted_on, l.class_ids, k.cls)
+         and (v_c <> 'x' or exists (select 1 from public.lec_lis_try t where t.lis = l.id and t.sid = k.sid and t.graded_at is not null)));
+  elsif p_bucket = 'lec-doc' then
+    return v_c in ('p', 'f') and exists (
+      select 1 from public.lec_doc d
+       where d.id = m[1]::uuid and d.st = 'ok' and public.lec__more_open(d.hidden, d.posted_on, d.class_ids, k.cls) and (v_c = 'p' or d.save_on));
+  end if;
+  return false;
+end
+$$;
+
+-- 보관함에 파일을 넣어도 되나(anon 넣기 정책): 프로그램 열쇠 + 넣는 중(wait)인 회차 자리만
+create or replace function public.lec_aud_slot(p_name text) returns boolean
+language plpgsql stable security definer set search_path = public as $$
+declare
+  m  text[] := regexp_match(coalesce(p_name, ''), '^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/(?:a\.m4a|[qx][0-9]{2}\.webp)$');
+begin
+  return m is not null and public.lec__aud_key(public.lec__hdr('x-lec-put'))
+         and exists (select 1 from public.lec_aud a where a.id = m[1]::uuid and a.st = 'wait');
+end
+$$;
+
+-- 라) 학생
+-- 첫 화면: 내 반에 올린 듣기 · 자료(새것부터 60개씩 · 정답은 없음)
+create or replace function public.lec_more(p_key text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  k      public.lec_key;
+  v_lis  jsonb;
+  v_doc  jsonb;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  if not public.lec__agreed(k.sid) then return jsonb_build_object('ok', false, 'err', 'consent'); end if;
+  select coalesce(jsonb_agg(z.o order by z.posted_on desc, z.created_at desc), '[]'::jsonb) into v_lis
+    from (select l.posted_on, l.created_at,
+                 jsonb_build_object('id', l.id, 'title', l.title, 'on', l.posted_on, 'n', cardinality(a.ans), 'me', public.lec__lis_me(a.ans, t)) as o
+            from public.lec_lis l
+            join public.lec_aud a on a.id = l.aud
+            left join public.lec_lis_try t on t.lis = l.id and t.sid = k.sid
+           where public.lec__more_open(l.hidden, l.posted_on, l.class_ids, k.cls)
+           order by l.posted_on desc, l.created_at desc limit 60) z;
+  select coalesce(jsonb_agg(z.o order by z.posted_on desc, z.created_at desc), '[]'::jsonb) into v_doc
+    from (select d.posted_on, d.created_at,
+                 jsonb_build_object('id', d.id, 'title', d.title, 'k', d.kind, 'on', d.posted_on, 'n', jsonb_array_length(d.pg),
+                                    'seen', exists (select 1 from public.lec_doc_seen e where e.doc = d.id and e.sid = k.sid)) as o
+            from public.lec_doc d
+           where d.st = 'ok' and public.lec__more_open(d.hidden, d.posted_on, d.class_ids, k.cls)
+           order by d.posted_on desc, d.created_at desc limit 60) z;
+  return jsonb_build_object('ok', true, 'today', to_char(public.lec__set_today(), 'YYYY-MM-DD'), 'lis', v_lis, 'doc', v_doc);
+end
+$$;
+
+-- 채점한 뒤에만 붙는 칸: 정답 · 문항 이름 · 해설 그림 크기 · 다시 고른 것
+create or replace function public.lec__lis_one(l public.lec_lis, a public.lec_aud, t public.lec_lis_try) returns jsonb
+language sql stable set search_path = public as $$
+  select jsonb_build_object('ok', true, 'id', l.id, 'title', l.title, 'n', cardinality(a.ans), 'dur', a.dur, 'at', to_jsonb(a.at), 'q', a.q, 'aud', a.id,
+                            'pick', case when cardinality(t.pick) = cardinality(a.ans) then to_jsonb(t.pick) else null end,
+                            'seen', coalesce(t.seen, ''), 'me', public.lec__lis_me(a.ans, t))
+         || case when t.graded_at is null then '{}'::jsonb
+                 else jsonb_build_object('ans', to_jsonb(a.ans), 'ty', to_jsonb(a.ty), 'x', a.x,
+                                         'fix', case when cardinality(t.fix) = cardinality(a.ans) then to_jsonb(t.fix) else null end) end
+$$;
+
+create or replace function public.lec_lis_open(p_key text, p_id uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  k  public.lec_key;
+  l  public.lec_lis;
+  a  public.lec_aud;
+  t  public.lec_lis_try;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  if not public.lec__agreed(k.sid) then return jsonb_build_object('ok', false, 'err', 'consent'); end if;
+  select * into l from public.lec_lis x where x.id = p_id and public.lec__more_open(x.hidden, x.posted_on, x.class_ids, k.cls);
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  select * into a from public.lec_aud x where x.id = l.aud;
+  select * into t from public.lec_lis_try x where x.lis = l.id and x.sid = k.sid;
+  return public.lec__lis_one(l, a, t);
+end
+$$;
+
+-- 답 저장 · 채점: p_d = {pick: [n칸 · 0 = 그대로], seen: '0110…'(10초 칸), end: true = 채점, fix: [n칸 · 다시 고른 것 · 0 = 그대로]}
+--   0 으로 온 칸은 서버에 있던 답을 둠(폰과 PC 를 번갈아 써도 옛 화면이 새 답을 지우지 않음) · 다시 맞힌 문항은 뒤에 온 틀린 답이 덮지 않음
+--   채점하면 고른 것은 더 안 바뀜(같은 요청이 다시 와도 같은 답) · 채점 = 모두 골랐을 때만
+create or replace function public.lec_lis_save(p_key text, p_id uuid, p_d jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k       public.lec_key;
+  l       public.lec_lis;
+  a       public.lec_aud;
+  t       public.lec_lis_try;
+  v_n     integer;
+  v_pick  integer[];
+  v_fix   integer[];
+  v_seen  text;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  if not public.lec__agreed(k.sid) then return jsonb_build_object('ok', false, 'err', 'consent'); end if;
+  select * into l from public.lec_lis x where x.id = p_id and public.lec__more_open(x.hidden, x.posted_on, x.class_ids, k.cls);
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  select * into a from public.lec_aud x where x.id = l.aud;
+  v_n := cardinality(a.ans);
+  v_pick := public.lec__lis_arr(p_d -> 'pick', v_n);
+  v_fix := public.lec__lis_arr(p_d -> 'fix', v_n);
+  v_seen := regexp_replace(left(coalesce(p_d ->> 'seen', ''), ceil(a.dur / 10)::integer), '[^01]', '0', 'g');
+  insert into public.lec_lis_try (lis, sid) values (l.id, k.sid) on conflict (lis, sid) do nothing;
+  select * into t from public.lec_lis_try x where x.lis = l.id and x.sid = k.sid for update;
+  if t.graded_at is null and v_pick is not null then
+    t.pick := array(select case when x.v > 0 then x.v else coalesce(t.pick[x.o], 0) end from unnest(v_pick) with ordinality as x(v, o) order by x.o);
+  end if;
+  if t.graded_at is null and p_d -> 'end' = 'true'::jsonb then
+    if cardinality(t.pick) <> v_n or 0 = any (t.pick) then
+      update public.lec_lis_try set pick = t.pick, seen = public.lec__or(t.seen, v_seen, 10000), last_at = now() where lis = l.id and sid = k.sid;
+      return jsonb_build_object('ok', false, 'err', 'left');
+    end if;
+    t.graded_at := now();
+  elsif t.graded_at is not null and v_fix is not null then
+    t.fix := array(select case when x.v > 0 and coalesce(t.fix[x.o], 0) <> a.ans[x.o] then x.v else coalesce(t.fix[x.o], 0) end
+                     from unnest(v_fix) with ordinality as x(v, o) order by x.o);
+  end if;
+  t.seen := public.lec__or(t.seen, v_seen, 10000);
+  update public.lec_lis_try set pick = t.pick, fix = t.fix, seen = t.seen, graded_at = t.graded_at, last_at = now() where lis = l.id and sid = k.sid;
+  return public.lec__lis_one(l, a, t);
+end
+$$;
+
+create or replace function public.lec_doc_open(p_key text, p_id uuid) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k  public.lec_key;
+  d  public.lec_doc;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  if not public.lec__agreed(k.sid) then return jsonb_build_object('ok', false, 'err', 'consent'); end if;
+  select * into d from public.lec_doc x where x.id = p_id and x.st = 'ok' and public.lec__more_open(x.hidden, x.posted_on, x.class_ids, k.cls);
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  insert into public.lec_doc_seen (doc, sid) values (d.id, k.sid)
+  on conflict (doc, sid) do update set n = public.lec_doc_seen.n + 1, last_at = now();
+  return jsonb_build_object('ok', true, 'id', d.id, 'title', d.title, 'k', d.kind, 'on', d.posted_on, 'pg', d.pg, 'f', case when d.save_on then d.f end);
+end
+$$;
+
+-- 마) 선생님 · 듣기(세트처럼 원장님만)
+create or replace function public.lec_aud_list() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.lec_set_is_admin() then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  return jsonb_build_object('ok', true, 'aud', (
+    select coalesce(jsonb_agg(jsonb_build_object('id', a.id, 'grade', a.grade, 'yy', a.yy, 'mm', a.mm, 'title', a.title, 'dur', a.dur, 'ans', to_jsonb(a.ans),
+                                                 'q', jsonb_array_length(a.q) > 0, 'x', jsonb_array_length(a.x) > 0) order by a.grade, a.yy desc, a.mm desc), '[]'::jsonb)
+      from public.lec_aud a where a.st = 'ok'));
+end
+$$;
+
+-- 정답 고치기(이미 채점한 학생의 결과도 저절로 바뀜)
+create or replace function public.lec_aud_ans(p_id uuid, p_ans jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_n    integer;
+  v_ans  integer[];
+begin
+  if not public.lec_set_is_admin() then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  select cardinality(a.ans) into v_n from public.lec_aud a where a.id = p_id;
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  v_ans := public.lec__lis_arr(p_ans, v_n);
+  if v_ans is null or 0 = any (v_ans) then return jsonb_build_object('ok', false, 'err', 'input'); end if;
+  update public.lec_aud set ans = v_ans, updated_at = now() where id = p_id;
+  return jsonb_build_object('ok', true, 'ans', to_jsonb(v_ans));
+end
+$$;
+
+-- 반 목록 · 날짜 거르기(듣기 · 자료 함께 씀 · 틀리면 null)
+create or replace function public.lec__more_cls(p jsonb) returns text[]
+language sql immutable set search_path = public as $$
+  select case when jsonb_typeof(p) = 'array' and jsonb_array_length(p) between 1 and 40
+              then nullif(public.lec__push_cls(array(select left(e.v, 80) from jsonb_array_elements_text(p) as e(v))), '{}'::text[]) end
+$$;
+create or replace function public.lec__more_day(p jsonb) returns date
+language sql stable set search_path = public as $$
+  select case when abs(public.lec__date(p #>> '{}') - public.lec__set_today()) <= 400 then public.lec__date(p #>> '{}') end
+$$;
+
+-- 반에 올리기 · 고치기: {id?, aud, class_ids, posted_on, hidden}
+create or replace function public.lec_lis_put(p_d jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  a      public.lec_aud;
+  v_id   uuid := case when coalesce(p_d ->> 'id', '') ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then (p_d ->> 'id')::uuid end;
+  v_cls  text[] := public.lec__more_cls(p_d -> 'class_ids');
+  v_on   date := public.lec__more_day(p_d -> 'posted_on');
+  v_hid  boolean := coalesce(p_d -> 'hidden' = 'true'::jsonb, false);
+begin
+  if not public.lec_set_is_admin() then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if v_id is null then
+    if v_cls is null or v_on is null then return jsonb_build_object('ok', false, 'err', 'input'); end if;
+    select * into a from public.lec_aud x where x.id::text = p_d ->> 'aud' and x.st = 'ok';
+    if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+    insert into public.lec_lis (aud, title, class_ids, posted_on, hidden, created_by)
+    values (a.id, a.title, v_cls, v_on, v_hid, coalesce((select s.name from public.lec__staff() s), '')) returning id into v_id;
+  else
+    update public.lec_lis x set class_ids = coalesce(v_cls, x.class_ids), posted_on = coalesce(v_on, x.posted_on), hidden = v_hid, updated_at = now()
+     where x.id = v_id returning x.class_ids, x.posted_on into v_cls, v_on;   -- 반이 지워졌거나 400일이 지난 것도 숨기기 · 고치기가 됨(못 쓰는 값 = 있던 값 그대로)
+    if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  end if;
+  perform public.lec__more_mark('lis', v_id, v_cls, v_on, v_hid);
+  return jsonb_build_object('ok', true, 'id', v_id);
+end
+$$;
+
+create or replace function public.lec_lis_del(p_id uuid) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+begin
+  if not public.lec_set_is_admin() then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  delete from public.lec_more_al where id = p_id;
+  delete from public.lec_more_log where id = p_id;
+  delete from public.lec_lis where id = p_id;
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  return jsonb_build_object('ok', true);
+end
+$$;
+
+-- 올린 듣기 목록(세트 목록 옆에 함께 보임) · d 채점한 학생 · t 시작한 학생(지금 학원 명단에서 그 반에 든 학생만 = 퇴원 · 반 옮김은 바로 빠짐)
+create or replace function public.lec_lis_list() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.lec_set_is_admin() then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  return jsonb_build_object('ok', true, 'today', to_char(public.lec__set_today(), 'YYYY-MM-DD'), 'lis', (
+    with r as materialized (select z.skey, z.cls from public.lec__roster() z)
+    select coalesce(jsonb_agg(jsonb_build_object('id', l.id, 'aud', l.aud, 'title', l.title, 'class_ids', to_jsonb(l.class_ids), 'posted_on', l.posted_on, 'hidden', l.hidden,
+                                                 'n', cardinality(a.ans), 'd', coalesce(c.d, 0), 't', coalesce(c.t, 0)) order by l.posted_on desc, l.created_at desc), '[]'::jsonb)
+      from public.lec_lis l
+      join public.lec_aud a on a.id = l.aud
+      left join lateral (select count(*) as t, count(*) filter (where y.graded_at is not null) as d from public.lec_lis_try y
+                          where y.lis = l.id and exists (select 1 from r where r.skey = y.sid and r.cls && l.class_ids)) c on true));
+end
+$$;
+
+-- 듣기 하나의 결과: 학생마다 맞은 수 · 틀린 번호 · 다시 맞힌 것 · 들은 시간(많이 틀린 문항은 화면이 셈 = 고른 반 학생만)
+create or replace function public.lec_lis_staff(p_id uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  l  public.lec_lis;
+  a  public.lec_aud;
+begin
+  if not public.lec_set_is_admin() then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  select * into l from public.lec_lis x where x.id = p_id;
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  select * into a from public.lec_aud x where x.id = l.aud;
+  return jsonb_build_object('ok', true, 'today', to_char(public.lec__set_today(), 'YYYY-MM-DD'),
+    'lis', jsonb_build_object('id', l.id, 'aud', l.aud, 'title', l.title, 'class_ids', to_jsonb(l.class_ids), 'posted_on', l.posted_on, 'hidden', l.hidden,
+                              'n', cardinality(a.ans), 'need', greatest(1, a.dur - a.at[1]), 'ans', to_jsonb(a.ans), 'ty', to_jsonb(a.ty)),
+    'rows', (select coalesce(jsonb_agg(jsonb_build_object('sid', t.sid, 'last', t.last_at,
+                      'sname', coalesce((select xk.sname from public.lec_key xk where xk.sid = t.sid order by xk.last_at desc limit 1), substr(t.sid, strpos(t.sid, '|') + 1)))
+                      || public.lec__lis_me(a.ans, t) order by t.sid), '[]'::jsonb)
+               from public.lec_lis_try t where t.lis = l.id));
+end
+$$;
+
+-- 바) 선생님 · 수업 자료(올리기 · 보기 = 선생님 모두 · 고치기 · 지우기 = 올린 사람과 원장님 · 반 범위는 화면에서)
+--   새로: {title, kind, pg: [[w,h]…], f: {e, b}, save, class_ids, posted_on, hidden} → 자리(id)를 받고 파일을 올린 뒤 {id, done: true} → 학생에게 보임 · 알림
+--   고치기: {id, title, save, class_ids, posted_on, hidden}
+create or replace function public.lec_doc_put(p_d jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  d      public.lec_doc;
+  v_id   uuid := case when coalesce(p_d ->> 'id', '') ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then (p_d ->> 'id')::uuid end;
+  v_cls  text[] := public.lec__more_cls(p_d -> 'class_ids');
+  v_on   date := public.lec__more_day(p_d -> 'posted_on');
+  v_hid  boolean := coalesce(p_d -> 'hidden' = 'true'::jsonb, false);
+  v_sv   boolean := coalesce(p_d -> 'save' = 'true'::jsonb, false);
+  v_t    text := left(btrim(coalesce(p_d ->> 'title', '')), 80);
+  v_n    integer;
+  v_me   text;
+  v_adm  boolean;
+begin
+  select s.name, s.admin into v_me, v_adm from public.lec__staff() s;
+  if not found then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if v_id is not null then
+    select * into d from public.lec_doc x where x.id = v_id for update;
+    if not found or d.st = 'gone' then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+    if not (v_adm or d.created_by = v_me) then return jsonb_build_object('ok', false, 'err', 'owner'); end if;
+  end if;
+  if v_id is not null and p_d -> 'done' = 'true'::jsonb then
+    if to_regclass('storage.objects') is not null then
+      execute 'select count(*)::int from storage.objects o where o.bucket_id = $1 and o.name like $2' into v_n using 'lec-doc', v_id::text || '/%';
+      if v_n < jsonb_array_length(d.pg) + (case when d.f is null then 0 else 1 end) then return jsonb_build_object('ok', false, 'err', 'files', 'n', v_n); end if;
+    end if;
+    update public.lec_doc set st = 'ok', updated_at = now() where id = v_id;
+    perform public.lec__more_mark('doc', v_id, d.class_ids, d.posted_on, d.hidden);
+    return jsonb_build_object('ok', true, 'id', v_id);
+  end if;
+  if v_id is not null then
+    if v_t = '' then return jsonb_build_object('ok', false, 'err', 'input'); end if;
+    update public.lec_doc x set title = v_t, save_on = v_sv, class_ids = coalesce(v_cls, x.class_ids), posted_on = coalesce(v_on, x.posted_on), hidden = v_hid, updated_at = now()
+     where x.id = v_id and x.st = 'ok' returning * into d;
+    if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+    perform public.lec__more_mark('doc', v_id, d.class_ids, d.posted_on, d.hidden);
+    return jsonb_build_object('ok', true, 'id', v_id);
+  end if;
+  if v_t = '' or v_cls is null or v_on is null then return jsonb_build_object('ok', false, 'err', 'input'); end if;
+  if coalesce(p_d ->> 'kind', '') not in ('doc', 'img') or jsonb_typeof(p_d -> 'pg') is distinct from 'array' or jsonb_array_length(p_d -> 'pg') not between 1 and 200
+     or exists (select 1 from jsonb_array_elements(p_d -> 'pg') as e(v) where e.v::text !~ '^\[[1-9][0-9]{1,4}, ?[1-9][0-9]{1,4}\]$')
+     or (jsonb_typeof(p_d -> 'f') = 'object' and coalesce(p_d #>> '{f,e}', '') not in ('pdf', 'jpg', 'png', 'webp')) then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  insert into public.lec_doc (title, kind, pg, f, save_on, class_ids, posted_on, hidden, created_by)
+  values (v_t, p_d ->> 'kind', p_d -> 'pg',
+          case when jsonb_typeof(p_d -> 'f') = 'object' then jsonb_build_object('e', p_d #>> '{f,e}', 'b', case when coalesce(p_d #>> '{f,b}', '') ~ '^[0-9]{1,9}$' then (p_d #>> '{f,b}')::integer else 0 end) end,
+          v_sv, v_cls, v_on, v_hid, coalesce(v_me, '')) returning id into v_id;
+  return jsonb_build_object('ok', true, 'id', v_id);
+end
+$$;
+
+-- 지우기(올린 사람과 원장님 · 남은 파일 치우기는 선생님 모두): 먼저 학생에게서 내리고(gone) 화면이 파일을 지운 뒤 p_done = true 로 줄까지 지움(중간에 끊기면 목록의 trash 로 다음에 이어서)
+create or replace function public.lec_doc_del(p_id uuid, p_done boolean default false) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_me   text;
+  v_adm  boolean;
+begin
+  select s.name, s.admin into v_me, v_adm from public.lec__staff() s;
+  if not found then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if p_done then
+    delete from public.lec_doc where id = p_id and st = 'gone';
+  else
+    if exists (select 1 from public.lec_doc x where x.id = p_id and x.st = 'ok' and not (v_adm or x.created_by = v_me)) then return jsonb_build_object('ok', false, 'err', 'owner'); end if;
+    update public.lec_doc set st = 'gone', updated_at = now() where id = p_id;
+  end if;
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  delete from public.lec_more_al where id = p_id;
+  delete from public.lec_more_log where id = p_id;
+  return jsonb_build_object('ok', true);
+end
+$$;
+
+-- 자료 목록 · s 연 학생 수(지금 학원 명단에서 그 반에 든 학생만) · trash = 파일을 마저 지울 줄(지운 것 · 하루 넘게 올리다 만 것)
+create or replace function public.lec_doc_list() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.lec__is_staff() then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  return jsonb_build_object('ok', true, 'today', to_char(public.lec__set_today(), 'YYYY-MM-DD'),
+    'doc', (with r as materialized (select z.skey, z.cls from public.lec__roster() z)
+            select coalesce(jsonb_agg(jsonb_build_object('id', d.id, 'title', d.title, 'k', d.kind, 'n', jsonb_array_length(d.pg), 'f', d.f, 'save', d.save_on, 'class_ids', to_jsonb(d.class_ids),
+                                                         'posted_on', d.posted_on, 'hidden', d.hidden, 'by', d.created_by, 's', coalesce(c.s, 0)) order by d.posted_on desc, d.created_at desc), '[]'::jsonb)
+              from public.lec_doc d
+              left join lateral (select count(*) as s from public.lec_doc_seen e
+                                  where e.doc = d.id and exists (select 1 from r where r.skey = e.sid and r.cls && d.class_ids)) c on true
+             where d.st = 'ok'),
+    'trash', (select coalesce(jsonb_agg(jsonb_build_object('id', d.id, 'n', jsonb_array_length(d.pg), 'f', d.f)), '[]'::jsonb)
+                from public.lec_doc d where d.st = 'gone' or (d.st = 'wait' and d.updated_at < now() - interval '1 day')));
+end
+$$;
+
+-- 자료 하나: 쪽 그림 크기 · 연 학생
+create or replace function public.lec_doc_staff(p_id uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  d  public.lec_doc;
+begin
+  if not public.lec__is_staff() then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  select * into d from public.lec_doc x where x.id = p_id and x.st = 'ok';
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  return jsonb_build_object('ok', true, 'id', d.id, 'title', d.title, 'pg', d.pg, 'f', d.f,
+    'rows', (select coalesce(jsonb_agg(jsonb_build_object('sid', e.sid, 'at', e.first_at, 'last', e.last_at, 'n', e.n,
+                      'sname', coalesce((select xk.sname from public.lec_key xk where xk.sid = e.sid order by xk.last_at desc limit 1), substr(e.sid, strpos(e.sid, '|') + 1))) order by e.first_at), '[]'::jsonb)
+               from public.lec_doc_seen e where e.doc = d.id));
+end
+$$;
+
+-- 사) 보관함에 넣는 프로그램(학원 컴퓨터 · 열쇠 글로 확인)
+create or replace function public.lec_aud_have(p_key text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.lec__aud_key(p_key) then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  return jsonb_build_object('ok', true, 'aud', (
+    select coalesce(jsonb_agg(jsonb_build_object('id', a.id, 'g', a.grade, 'y', a.yy, 'm', a.mm, 'st', a.st, 'sum', a.sum) order by a.grade, a.yy, a.mm, a.created_at), '[]'::jsonb) from public.lec_aud a));
+end
+$$;
+
+--   {grade, yy, mm, title, dur, at, ans, ty, q, x, sum} → 자리(id) · 파일을 올린 뒤 {id, done: true} → 보관함에 나타남(같은 회차의 앞 줄은 old = 이미 올린 반은 그대로 씀)
+create or replace function public.lec_aud_put(p_key text, p_d jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  a     public.lec_aud;
+  v_id  uuid := case when coalesce(p_d ->> 'id', '') ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then (p_d ->> 'id')::uuid end;
+  v_n   integer;
+  v_w   integer;
+begin
+  if not public.lec__aud_key(p_key) then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  if v_id is not null then
+    select * into a from public.lec_aud x where x.id = v_id and x.st = 'wait' for update;
+    if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+    v_w := 1 + (select count(*) from jsonb_array_elements(a.q || a.x) as e(v) where jsonb_typeof(e.v) = 'array');
+    if to_regclass('storage.objects') is not null then
+      execute 'select count(*)::int from storage.objects o where o.bucket_id = $1 and o.name like $2' into v_n using 'lec-aud', v_id::text || '/%';
+      if v_n <> v_w then return jsonb_build_object('ok', false, 'err', 'files', 'n', v_n, 'want', v_w); end if;
+    end if;
+    update public.lec_aud set st = 'old', updated_at = now() where grade = a.grade and yy = a.yy and mm = a.mm and st = 'ok';
+    update public.lec_aud set st = 'ok', updated_at = now() where id = v_id;
+    return jsonb_build_object('ok', true, 'id', v_id);
+  end if;
+  insert into public.lec_aud (grade, yy, mm, title, dur, at, ans, ty, q, x, sum)
+  select p_d ->> 'grade', (p_d ->> 'yy')::integer, (p_d ->> 'mm')::integer, p_d ->> 'title', (p_d ->> 'dur')::numeric,
+         array(select e.v::numeric from jsonb_array_elements_text(p_d -> 'at') with ordinality as e(v, o) order by e.o),
+         public.lec__lis_arr(p_d -> 'ans', jsonb_array_length(p_d -> 'ans')),
+         array(select left(e.v, 40) from jsonb_array_elements_text(coalesce(p_d -> 'ty', '[]'::jsonb)) with ordinality as e(v, o) order by e.o),
+         coalesce(p_d -> 'q', '[]'::jsonb), coalesce(p_d -> 'x', '[]'::jsonb), left(coalesce(p_d ->> 'sum', ''), 80)
+  returning * into a;
+  if 0 = any (a.ans) or a.at[1] < 0 or a.at[cardinality(a.at)] >= a.dur
+     or exists (select 1 from generate_subscripts(a.at, 1) as i(i) where i.i > 1 and a.at[i.i] < a.at[i.i - 1]) then
+    raise exception 'lec_aud_put: 정답이나 자리가 틀림';
+  end if;
+  return jsonb_build_object('ok', true, 'id', a.id);
+end
+$$;
+
+-- 아) 권한
+revoke all on function public.lec__aud_key(text), public.lec__more_open(boolean, date, text[], text[]), public.lec__more_mk(text, uuid), public.lec__lis_arr(jsonb, integer), public.lec__lis_bad(integer[], integer[]),
+  public.lec__lis_me(integer[], public.lec_lis_try), public.lec__lis_move(text, text), public.lec__set_move(text, text), public.lec__set_gone(), public.lec__more_mark(text, uuid, text[], date, boolean),
+  public.lec__more_items(jsonb, timestamptz), public.lec__push_claim(), public.lec_push_tick(), public.lec__hdr(text), public.lec__lis_one(public.lec_lis, public.lec_aud, public.lec_lis_try),
+  public.lec__more_cls(jsonb), public.lec__more_day(jsonb) from public, anon, authenticated;
+revoke all on function public.lec_aud_list(), public.lec_aud_ans(uuid, jsonb), public.lec_lis_put(jsonb), public.lec_lis_del(uuid), public.lec_lis_list(), public.lec_lis_staff(uuid),
+  public.lec_doc_put(jsonb), public.lec_doc_del(uuid, boolean), public.lec_doc_list(), public.lec_doc_staff(uuid) from public, anon;
+grant execute on function public.lec_aud_list(), public.lec_aud_ans(uuid, jsonb), public.lec_lis_put(jsonb), public.lec_lis_del(uuid), public.lec_lis_list(), public.lec_lis_staff(uuid),
+  public.lec_doc_put(jsonb), public.lec_doc_del(uuid, boolean), public.lec_doc_list(), public.lec_doc_staff(uuid) to authenticated;
+revoke all on function public.lec_more(text), public.lec_lis_open(text, uuid), public.lec_lis_save(text, uuid, jsonb), public.lec_doc_open(text, uuid), public.lec_file_ok(text, text), public.lec_aud_slot(text),
+  public.lec_aud_have(text), public.lec_aud_put(text, jsonb) from public;
+grant execute on function public.lec_more(text), public.lec_lis_open(text, uuid), public.lec_lis_save(text, uuid, jsonb), public.lec_doc_open(text, uuid), public.lec_file_ok(text, text), public.lec_aud_slot(text),
+  public.lec_aud_have(text), public.lec_aud_put(text, jsonb) to anon, authenticated;
+
+-- 자) 파일 자리(비공개 버킷 둘 · 정책 다섯) · 권한이 없으면 이 덩어리만 건너뜀
+do $$
+begin
+  if to_regclass('storage.buckets') is null or to_regclass('storage.objects') is null then
+    raise notice 'LI1 · storage 표 없음(파일 자리는 대시보드에서)';
+    return;
+  end if;
+  begin
+    execute 'insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values '
+         || '(''lec-aud'', ''lec-aud'', false, 52428800, array[''audio/mp4'', ''image/webp'']), '
+         || '(''lec-doc'', ''lec-doc'', false, 52428800, array[''application/pdf'', ''image/webp'', ''image/jpeg'', ''image/png'']) '
+         || 'on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types';
+    execute 'drop policy if exists lec_aud_put on storage.objects';
+    execute 'create policy lec_aud_put on storage.objects for insert to anon with check (bucket_id = ''lec-aud'' and public.lec_aud_slot(name))';
+    execute 'drop policy if exists lec_aud_read on storage.objects';
+    execute 'create policy lec_aud_read on storage.objects for select to anon using (bucket_id = ''lec-aud'' and public.lec_file_ok(bucket_id, name))';
+    execute 'drop policy if exists lec_aud_staff on storage.objects';
+    execute 'create policy lec_aud_staff on storage.objects for select to authenticated using (bucket_id = ''lec-aud'' and (select public.lec_set_is_admin()))';
+    execute 'drop policy if exists lec_doc_read on storage.objects';
+    execute 'create policy lec_doc_read on storage.objects for select to anon using (bucket_id = ''lec-doc'' and public.lec_file_ok(bucket_id, name))';
+    execute 'drop policy if exists lec_doc_staff on storage.objects';
+    execute 'create policy lec_doc_staff on storage.objects for all to authenticated '
+         || 'using (bucket_id = ''lec-doc'' and (select public.lec__is_staff())) with check (bucket_id = ''lec-doc'' and (select public.lec__is_staff()))';
+  exception when others then
+    raise notice 'LI1 · 파일 자리를 SQL 로 못 만듦(% %)', sqlstate, sqlerrm;
+  end;
+end
+$$;
+
+-- 차) 서른다섯째 스스로 점검(가짜 회차 · 학생 둘 · 폰 · 자료 · 끝에 통째로 되돌림 · 밖으로 나가는 것 없음)
+do $$
+declare
+  v_x    text := 'selftest-li1-' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 12);
+  v_ka   text := replace(gen_random_uuid()::text, '-', '');
+  v_kb   text := replace(gen_random_uuid()::text, '-', '');
+  v_sa   text;
+  v_sb   text;
+  v_m    jsonb;
+  v_t0   timestamptz := '2031-03-05 14:00+09';
+  v_ans  jsonb := '[1,2,3,4,5,1,2,3,4,5,1,2,3,4,5,1,2]';
+  v_all  jsonb := '[1,2,3,4,5,1,2,1,4,5,1,2,3,4,1,1,2]';   -- 8번 · 15번 틀림
+  v_aud  uuid;
+  v_lis  uuid;
+  v_doc  uuid;
+  v_s1   bigint;
+  v_s2   bigint;
+  r      jsonb;
+  f      text;
+  v_d    date := public.lec__set_today();
+begin
+  begin
+    -- 권한
+    select string_agg(p.proname, ' · ') into f from pg_proc p
+     where p.pronamespace = 'public'::regnamespace and (p.proname like 'lec\_\_lis\_%' or p.proname like 'lec\_\_more\_%' or p.proname in ('lec__aud_key', 'lec__hdr', 'lec__push_claim', 'lec_push_tick', 'lec__set_move', 'lec__set_gone'))
+       and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'));
+    if f is not null then raise exception '점검 실패(LI1 · 권한) %', f; end if;
+    foreach f in array array['public.lec_aud_list()', 'public.lec_aud_ans(uuid, jsonb)', 'public.lec_lis_put(jsonb)', 'public.lec_lis_del(uuid)', 'public.lec_lis_list()', 'public.lec_lis_staff(uuid)',
+                             'public.lec_doc_put(jsonb)', 'public.lec_doc_del(uuid, boolean)', 'public.lec_doc_list()', 'public.lec_doc_staff(uuid)'] loop
+      if has_function_privilege('anon', f, 'execute') or not has_function_privilege('authenticated', f, 'execute') then raise exception '점검 실패(LI1 · 화면 함수 권한) %', f; end if;
+    end loop;
+    foreach f in array array['lec_aud', 'lec_lis', 'lec_lis_try', 'lec_doc', 'lec_doc_seen', 'lec_more_al', 'lec_more_log'] loop
+      if has_table_privilege('anon', 'public.' || f, 'select') or has_table_privilege('authenticated', 'public.' || f, 'select')
+         or not (select c.relrowsecurity from pg_class c where c.oid = ('public.' || f)::regclass) then raise exception '점검 실패(LI1 · 표 권한) %', f; end if;
+    end loop;
+    -- 로그인 없이 · 틀린 열쇠
+    perform set_config('request.jwt.claims', '', true);
+    if public.lec_aud_list() ->> 'err' <> 'forbidden' or public.lec_lis_put('{}') ->> 'err' <> 'forbidden' or public.lec_doc_put('{}') ->> 'err' <> 'forbidden' or public.lec_doc_list() ->> 'err' <> 'forbidden'
+       or public.lec_more('x') ->> 'err' <> 'key' or public.lec_lis_open('x', gen_random_uuid()) ->> 'err' <> 'key' or public.lec_aud_have('x') ->> 'err' <> 'key' or public.lec_aud_put('x', '{}') ->> 'err' <> 'key'
+       or public.lec_aud_slot(gen_random_uuid()::text || '/a.m4a') or public.lec_file_ok('lec-aud', gen_random_uuid()::text || '/a.m4a') then
+      raise exception '점검 실패(LI1 · 열쇠 없이)';
+    end if;
+    -- 학생 둘(반 A · 반 B) · 가는 동의함 · 나는 아직
+    v_sa := v_x || 's1|하늘'; v_sb := v_x || 's2|바다';
+    insert into public.lec_key (kh, sid, sname, cls) values (public.lec__kh(v_ka), v_sa, '하늘', array[v_x || 'A']), (public.lec__kh(v_kb), v_sb, '바다', array[v_x || 'B']);
+    insert into public.lec_consent (sid, choice, ver) values (v_sa, 'agree', public.lec__consent_ver());
+    v_m := jsonb_build_object('classes', jsonb_build_array(
+             jsonb_build_object('id', v_x || 'A', 'name', 'A', 'students', jsonb_build_array(jsonb_build_object('id', v_x || 's1', 'name', '하늘'))),
+             jsonb_build_object('id', v_x || 'B', 'name', 'B', 'students', jsonb_build_array(jsonb_build_object('id', v_x || 's2', 'name', '바다')))));
+    if public.lec_more(v_kb) ->> 'err' <> 'consent' or public.lec_more(v_ka) -> 'lis' is null then raise exception '점검 실패(LI1 · 동의)'; end if;
+    -- 회차 · 반에 올리기(원장님)
+    insert into public.lec_aud (grade, yy, mm, title, dur, at, ans, ty, st)
+    select '고1', 2099, 10, '2099년 10월 고1', 1440, array(select g * 80 from generate_series(0, 16) g), public.lec__lis_arr(v_ans, 17), array(select '유형' || g from generate_series(1, 17) g), 'ok' returning id into v_aud;
+    perform set_config('request.jwt.claims', '{"role": "authenticated", "email": "joey@his.kr"}', true);
+    if public.lec_lis_put('{}') ->> 'err' <> 'forbidden' then raise exception '점검 실패(LI1 · 듣기는 원장님만)'; end if;
+    perform set_config('request.jwt.claims', '{"role": "authenticated", "email": "benjamin@his.kr"}', true);
+    if public.lec_lis_put(jsonb_build_object('aud', v_aud, 'class_ids', '[]'::jsonb, 'posted_on', v_d)) ->> 'err' <> 'input'
+       or public.lec_lis_put(jsonb_build_object('aud', v_aud, 'class_ids', jsonb_build_array('*'), 'posted_on', v_d)) ->> 'err' <> 'input'
+       or public.lec_lis_put(jsonb_build_object('aud', v_aud, 'class_ids', jsonb_build_array(v_x || 'A'), 'posted_on', '2031-02-30')) ->> 'err' <> 'input'
+       or public.lec_lis_put(jsonb_build_object('aud', gen_random_uuid(), 'class_ids', jsonb_build_array(v_x || 'A'), 'posted_on', v_d)) ->> 'err' <> 'none' then raise exception '점검 실패(LI1 · 올리기 거르기)'; end if;
+    r := public.lec_lis_put(jsonb_build_object('aud', v_aud, 'class_ids', jsonb_build_array(v_x || 'A'), 'posted_on', v_d));
+    v_lis := (r ->> 'id')::uuid;
+    if v_lis is null or public.lec_lis_list() -> 'lis' -> 0 ->> 'n' is null then raise exception '점검 실패(LI1 · 올리기) %', r; end if;
+    perform set_config('request.jwt.claims', '', true);
+    -- 학생: 목록 · 열기에 정답 없음 · 다른 반은 안 보임
+    r := public.lec_more(v_ka);
+    if jsonb_array_length(r -> 'lis') <> 1 or r::text ~ '"ans"' or r -> 'lis' -> 0 -> 'me' <> 'null'::jsonb then raise exception '점검 실패(LI1 · 목록) %', r; end if;
+    r := public.lec_lis_open(v_ka, v_lis);
+    if (r ->> 'ok') <> 'true' or r ? 'ans' or r ? 'ty' or r ? 'x' or jsonb_array_length(r -> 'at') <> 17 then raise exception '점검 실패(LI1 · 열기) %', r; end if;
+    insert into public.lec_consent (sid, choice, ver) values (v_sb, 'agree', public.lec__consent_ver());
+    if public.lec_lis_open(v_kb, v_lis) ->> 'err' <> 'none' or jsonb_array_length(public.lec_more(v_kb) -> 'lis') <> 0 then raise exception '점검 실패(LI1 · 다른 반)'; end if;
+    -- 파일: 채점 전 = 소리 · 문항만
+    perform set_config('request.headers', jsonb_build_object('x-lec-key', v_ka)::text, true);
+    if not public.lec_file_ok('lec-aud', v_aud || '/a.m4a') or not public.lec_file_ok('lec-aud', v_aud || '/q08.webp') or public.lec_file_ok('lec-aud', v_aud || '/x08.webp')
+       or public.lec_file_ok('lec-aud', v_aud || '/../a.m4a') or public.lec_file_ok('lec-rec', v_aud || '/a.m4a') then raise exception '점검 실패(LI1 · 파일 허락)'; end if;
+    perform set_config('request.headers', jsonb_build_object('x-lec-key', v_kb)::text, true);
+    if public.lec_file_ok('lec-aud', v_aud || '/a.m4a') then raise exception '점검 실패(LI1 · 다른 반 파일)'; end if;
+    -- 저장 · 다 안 고르면 채점 안 됨 · 채점 · 틀린 번호 · 고른 것이 더 안 바뀜 · 다시 고르기
+    r := public.lec_lis_save(v_ka, v_lis, jsonb_build_object('pick', '[1,2,3,4,5,1,0,0,0,0,0,0,0,0,0,0,0]'::jsonb, 'seen', '111100'));
+    if (r #>> '{me,p}') <> '6' or (r #>> '{me,hs}') <> '40' or (r #>> '{me,g}') <> 'false' or r ? 'ans' then raise exception '점검 실패(LI1 · 저장) %', r; end if;
+    r := public.lec_lis_save(v_ka, v_lis, jsonb_build_object('pick', '[0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0]'::jsonb));
+    if (r #>> '{me,p}') <> '7' or r #>> '{pick,0}' <> '1' or r #>> '{pick,6}' <> '2' then raise exception '점검 실패(LI1 · 두 기기 답) %', r; end if;
+    if public.lec_lis_save(v_ka, v_lis, '{"end": true}') ->> 'err' <> 'left' then raise exception '점검 실패(LI1 · 덜 고름)'; end if;
+    r := public.lec_lis_save(v_ka, v_lis, jsonb_build_object('pick', v_all, 'seen', '000011', 'end', true));
+    if (r #> '{me,bad}') <> '[8, 15]'::jsonb or (r #>> '{me,ok}') <> '15' or (r #>> '{me,hs}') <> '60' or r -> 'ans' <> v_ans or (r #>> '{me,fx}') <> '0' then raise exception '점검 실패(LI1 · 채점) %', r; end if;
+    r := public.lec_lis_save(v_ka, v_lis, jsonb_build_object('pick', v_ans, 'end', true, 'fix', '[0,0,0,0,0,0,0,3,0,0,0,0,0,0,4,0,0]'::jsonb));
+    if (r #>> '{me,ok}') <> '15' or (r #>> '{me,fx}') <> '1' or r #>> '{fix,7}' <> '3' then raise exception '점검 실패(LI1 · 다시 고르기) %', r; end if;
+    r := public.lec_lis_save(v_ka, v_lis, jsonb_build_object('fix', '[0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0]'::jsonb));
+    if (r #>> '{me,fx}') <> '1' or r #>> '{fix,7}' <> '3' or r #>> '{fix,14}' <> '4' then raise exception '점검 실패(LI1 · 두 기기 다시 고르기) %', r; end if;
+    perform set_config('request.headers', jsonb_build_object('x-lec-key', v_ka)::text, true);
+    if not public.lec_file_ok('lec-aud', v_aud || '/x08.webp') then raise exception '점검 실패(LI1 · 채점 뒤 해설)'; end if;
+    -- 선생님 결과 · 정답 고치면 저절로 바뀜
+    perform set_config('request.jwt.claims', '{"role": "authenticated", "email": "benjamin@his.kr"}', true);
+    r := public.lec_lis_staff(v_lis);
+    if (r #>> '{rows,0,ok}') <> '15' or r #> '{rows,0,bad}' <> '[8, 15]'::jsonb or (r #>> '{rows,0,sname}') <> '하늘' then raise exception '점검 실패(LI1 · 결과) %', r; end if;
+    if public.lec_aud_ans(v_aud, '[1]') ->> 'err' <> 'input' or public.lec_aud_ans(v_aud, v_all) ->> 'ok' <> 'true' then raise exception '점검 실패(LI1 · 정답 고치기)'; end if;
+    if (public.lec_lis_staff(v_lis) #>> '{rows,0,ok}') <> '17' then raise exception '점검 실패(LI1 · 정답 고친 결과)'; end if;
+    -- 자료: 자리 → 올림 → 보임 · 보기만이면 원본 막음 · 연 학생
+    perform set_config('request.jwt.claims', '{"role": "authenticated", "email": "joey@his.kr"}', true);
+    r := public.lec_doc_put(jsonb_build_object('title', '점검 자료', 'kind', 'doc', 'pg', '[[1000,1414],[1000,1414]]'::jsonb, 'f', '{"e":"pdf","b":1234}'::jsonb, 'save', false, 'class_ids', jsonb_build_array(v_x || 'A'), 'posted_on', v_d));
+    v_doc := (r ->> 'id')::uuid;
+    if v_doc is null or jsonb_array_length(public.lec_more(v_ka) -> 'doc') <> 0
+       or public.lec_doc_put(jsonb_build_object('title', 'x', 'kind', 'doc', 'pg', '[["a",1]]'::jsonb, 'class_ids', jsonb_build_array(v_x || 'A'), 'posted_on', v_d)) ->> 'err' <> 'input' then raise exception '점검 실패(LI1 · 자료 자리) %', r; end if;
+    update public.lec_doc set st = 'ok' where id = v_doc;
+    perform public.lec__more_mark('doc', v_doc, array[v_x || 'A'], v_d, false);
+    if (public.lec_more(v_ka) #>> '{doc,0,seen}') <> 'false' or public.lec_file_ok('lec-doc', v_doc || '/f.pdf') or not public.lec_file_ok('lec-doc', v_doc || '/p01.webp')
+       or public.lec_doc_open(v_ka, v_doc) -> 'f' <> 'null'::jsonb then raise exception '점검 실패(LI1 · 자료 보기)'; end if;
+    if (public.lec_more(v_ka) #>> '{doc,0,seen}') <> 'true' or jsonb_array_length(public.lec_doc_staff(v_doc) -> 'rows') <> 1 then raise exception '점검 실패(LI1 · 본 학생)'; end if;
+    if exists (select 1 from jsonb_array_elements(public.lec_doc_list() -> 'doc') e where e ->> 'id' = v_doc::text and e ->> 's' <> '0') then raise exception '점검 실패(LI1 · 명단 밖 학생을 셈)'; end if;
+    perform set_config('request.jwt.claims', '{"role": "authenticated", "email": "dana@his.kr"}', true);
+    if public.lec_doc_put(jsonb_build_object('id', v_doc, 'title', 'x')) ->> 'err' <> 'owner' or public.lec_doc_del(v_doc) ->> 'err' <> 'owner' then raise exception '점검 실패(LI1 · 다른 선생님 자료)'; end if;
+    perform set_config('request.jwt.claims', '{"role": "authenticated", "email": "joey@his.kr"}', true);
+    if public.lec_doc_put(jsonb_build_object('id', v_doc, 'title', '점검 자료 2', 'save', true, 'class_ids', jsonb_build_array(v_x || 'A', v_x || 'B'), 'posted_on', v_d)) ->> 'ok' <> 'true' then raise exception '점검 실패(LI1 · 자료 고치기)'; end if;
+    if not public.lec_file_ok('lec-doc', v_doc || '/f.pdf') then raise exception '점검 실패(LI1 · 원본 저장)'; end if;
+    -- 알림: 2분 뒤 · 이미 연 학생은 뺌 · 같은 폰에 한 번 · 표식
+    insert into public.lec_push_sub (kh, endpoint, p256dh, auth) values (public.lec__kh(v_ka), 'https://fcm.googleapis.com/' || v_x || '1', repeat('B', 87), repeat('A', 22)) returning id into v_s1;
+    insert into public.lec_push_sub (kh, endpoint, p256dh, auth) values (public.lec__kh(v_kb), 'https://fcm.googleapis.com/' || v_x || '2', repeat('B', 87), repeat('A', 22)) returning id into v_s2;
+    update public.lec_push_cfg set mode = 'on', vapid_pub = coalesce(vapid_pub, 'x'), night_from = '01:00', morning_at = '08:00' where id = 1;
+    delete from public.lec_more_al where id not in (v_lis, v_doc);
+    update public.lec_lis set posted_on = '2031-03-05', class_ids = array[v_x || 'A', v_x || 'B'] where id = v_lis;
+    update public.lec_doc set posted_on = '2031-03-05' where id = v_doc;
+    insert into public.lec_more_al (id, kind, st, due_at) values (v_lis, 'lis', 'wait', v_t0), (v_doc, 'doc', 'wait', v_t0 + interval '1 second') on conflict (id) do update set st = 'wait', due_at = excluded.due_at;
+    if jsonb_array_length(public.lec__more_items(v_m, v_t0 - interval '1 minute')) <> 0 then raise exception '점검 실패(LI1 · 때 전)'; end if;
+    r := public.lec__more_items(v_m, v_t0 + interval '1 minute');
+    if jsonb_array_length(r) <> 1 or (r #>> '{0,sub}')::bigint <> v_s2 or (r #>> '{0,t}') <> '2099년 10월 고1 듣기 외 1개' or (r #>> '{0,b}') <> '새 듣기와 수업 자료가 올라왔어요'
+       or (r #>> '{0,ids,0}') <> '00000000-0007-' || substr(v_lis::text, 15) or (r #>> '{0,ids,1}') <> '00000000-0008-' || substr(v_doc::text, 15) then raise exception '점검 실패(LI1 · 알림) %', r; end if;
+    if jsonb_array_length(public.lec__more_items(v_m, v_t0 + interval '2 minutes')) <> 0 or exists (select 1 from public.lec_more_al where id in (v_lis, v_doc) and st <> 'sent') then raise exception '점검 실패(LI1 · 두 번)'; end if;
+    -- 이름 바뀜 = 기록 옮김 · 지움 = 기록 지움
+    update public.lec_consent set sid = v_x || 's1|하늘이' where sid = v_sa;
+    if not exists (select 1 from public.lec_lis_try where sid = v_x || 's1|하늘이') or not exists (select 1 from public.lec_doc_seen where sid = v_x || 's1|하늘이') or exists (select 1 from public.lec_lis_try where sid = v_sa) then raise exception '점검 실패(LI1 · 이름 바뀜)'; end if;
+    delete from public.lec_consent where sid = v_x || 's1|하늘이';
+    if exists (select 1 from public.lec_lis_try where sid = v_x || 's1|하늘이') or exists (select 1 from public.lec_doc_seen where sid = v_x || 's1|하늘이') then raise exception '점검 실패(LI1 · 지움)'; end if;
+    -- 지우기
+    perform set_config('request.jwt.claims', '{"role": "authenticated", "email": "benjamin@his.kr"}', true);
+    if public.lec_doc_del(v_doc, true) ->> 'ok' = 'true' or public.lec_doc_del(v_doc) ->> 'ok' <> 'true' then raise exception '점검 실패(LI1 · 자료 숨겨 지우기)'; end if;
+    if not (public.lec_doc_list() -> 'trash') @> jsonb_build_array(jsonb_build_object('id', v_doc)) or public.lec_doc_open(v_ka, v_doc) ->> 'ok' = 'true' then raise exception '점검 실패(LI1 · 지운 자료)'; end if;
+    if public.lec_doc_del(v_doc, true) ->> 'ok' <> 'true' or public.lec_lis_del(v_lis) ->> 'ok' <> 'true' then raise exception '점검 실패(LI1 · 지우기)'; end if;
+    if exists (select 1 from public.lec_doc where id = v_doc) or exists (select 1 from public.lec_lis where id = v_lis) or exists (select 1 from public.lec_more_al where id in (v_lis, v_doc)) then raise exception '점검 실패(LI1 · 지운 뒤)'; end if;
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 34/34 통과' as "점검",
+       '점검 35/35 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",
