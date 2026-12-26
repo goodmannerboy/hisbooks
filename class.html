@@ -1510,7 +1510,7 @@ html.hv .ge .gs{color:#77705D}   /* cdl-17 구문 «/» 대비 4.93(영상 있�
 .srl{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-right:4px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .rdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--cT)}
 .smsg{margin:12px 0 0;font-size:13px;font-weight:700;line-height:1.55;color:var(--cT);text-align:justify}
-.smsg2{margin:2px 0 0;font-size:13px;line-height:1.55;color:var(--ink2)}
+.smsg2{margin:2px 0 0;font-size:13px;line-height:1.55;color:var(--ink2);white-space:pre-line}
 .sbot{margin:14px 0 0}
 .sbot .snote{margin:0;text-align:center}
 .sbot .pvq{margin:0 0 10px;color:var(--ink3)}
@@ -8786,7 +8786,7 @@ window.__lecStart = function () {
     kakao: '녹음은 카카오톡 안에서는 안 돼요.',
     none: '이 폰에서는 녹음이 안 돼요. 듣고 따라 읽기는 할 수 있어요.',
     deny: '마이크를 허락해야 녹음할 수 있어요.',
-    denyI: '설정 › Safari › 마이크',
+    denyI: '앱을 껐다 켜고 ‹허용›\n안 되면 설정 › 앱 › Safari › 마이크', /* 아이폰은 한 번 거절하면 앱을 완전히 껐다 켜야 다시 물음 · 두 줄(.smsg2 의 pre-line) */
     denyA: '주소창 왼쪽 › 권한 › 마이크',
     denyAC: '크롬 › 설정 › 사이트 설정 › 마이크', /* J11(11-19): 홈 화면 앱은 주소창이 없음 */
     denyAS: '삼성 인터넷 설정의 사이트 권한 › 마이크',
@@ -8970,12 +8970,99 @@ window.__lecStart = function () {
     var m = s && s.me, r, i;
     if (!m) return false;
     if (s.kind === 'gu') {
+      if ((r = rxSum(s))) return r.g + r.o >= r.n;   /* RX1: 고른 말하기가 모두 좋아요(못 들은 채 30일이 지난 것은 더 기다릴 것이 없으므로 끝난 것으로 봄) */
       r = m.recs || [];
       if (!r.length) return +s.n > 0 && (+m.said || 0) >= +s.n;
       for (i = 0; i < r.length; i += 1) { if (!r[i] || r[i].st !== 'ok') return false; }
       return true;
     }
     return m.test === 'pass' || m.next === 'pass';
+  }
+  /* ------- RX1(12-26) 말하기 무대(class-rec.js · 말하기 종류를 켠 묶음에서만 · 처음 열 때 한 번 읽음) · rx 가 없는 묶음은 이 아래 함수가 모두 null = 전 그대로 */
+  var RXJ = { s: 0, cb: [] };
+  function rxGet(cb) {
+    var el;
+    if (RXJ.s === 2) { cb(true); return; }
+    RXJ.cb.push(cb);
+    if (RXJ.s) return;
+    RXJ.s = 1;
+    el = document.createElement('script');
+    el.src = 'class-rec.js' + (window.__hcV ? '?v=' + window.__hcV : '');   /* 같은 배포 판 */
+    el.onload = el.onerror = function () {
+      var a = RXJ.cb, i;
+      RXJ.s = window.LecRec ? 2 : 0; RXJ.cb = [];
+      for (i = 0; i < a.length; i += 1) a[i](RXJ.s === 2);
+    };
+    document.head.appendChild(el);
+  }
+  /* 목록 답의 me.rx [{t, n, s 듣기 전, g 못 들은 채 30일이 지남, o 좋아요, a 다시, w 까닭}] → 모두 더한 것 · d = 낸 것 가운데 다시가 아닌 것(s + g + o) · at = 지금 할 종류 · ag = 다시 온 첫 종류 */
+  function rxSent(x) { return (+x.s || 0) + (+x.g || 0) + (+x.o || 0); }
+  function rxSum(s) {
+    var a = s && s.me && s.me.rx, r, i, x;
+    if (pvAny() || !Array.isArray(a) || !a.length || typeof L.rxSend !== 'function') return null;
+    r = { n: 0, s: 0, g: 0, d: 0, o: 0, a: 0, w: 0, ag: '', at: null, l: a };
+    for (i = 0; i < a.length; i += 1) {
+      x = a[i]; r.n += +x.n || 0; r.s += +x.s || 0; r.g += +x.g || 0; r.o += +x.o || 0; r.a += +x.a || 0; r.d += rxSent(x);
+      if (+x.a > 0 && !r.ag) { r.ag = x.t; r.w = +x.w || 0; }
+      if (!r.at && rxSent(x) < +x.n) r.at = x;
+    }
+    return r.n ? r : null;
+  }
+  function rxNm(t) { return (L.RX && L.RX[t] && L.RX[t].n) || ''; }
+  function rxCnt(x) { return rxNm(x.t) + ' ' + rxSent(x) + ' / ' + (+x.n || 0); }
+  /* 어휘 묶음의 길(외우기 판이 끝난 화면) */
+  function rxLinkHTML() {
+    var r = W.kind === 'voc' ? rxSum(W.s) : null;
+    return r ? '<div class="stxtw"><button class="stxt" type="button" data-act="s1rx">' + (r.a ? '다시 말할 어휘 ' + r.a : rxCnt(r.l[0])) + '</button></div>' : '';
+  }
+  /* 어휘 첫 화면의 셋째 줄(말하기를 고른 묶음만) */
+  function rxRowHTML(r) {
+    return r ? '<button class="row s2r" type="button" data-act="s1rx"><span class="mn"><span class="tt">③ 어휘 말하기</span></span>' +
+      (r.a ? '<span class="tag amb">다시 ' + r.a + '</span>' : '<span class="st">' + r.d + ' / ' + r.n + '</span>') + ring(Math.floor((r.d + r.a) * 100 / r.n), r.d >= r.n) + '</button>' : '';
+  }
+  function rxGo(items, rx) {
+    var my = WRUN, gu = W.kind === 'gu', S1 = W.s;
+    W.mode = 'rx'; W.rx = { items: items, rx: rx };
+    setPage(setHead('목록') + '<div class="sload"></div>');
+    function keep(sum) { if (S1.me && Array.isArray(sum)) S1.me.rx = sum; }
+    rxGet(function (ok) {
+      if (my !== WRUN || !W || W.mode !== 'rx') return;
+      if (!ok) {
+        setPage(setHead('목록') + '<h1 class="sh1">' + esc(S1.title) + '</h1><div class="sres"><p class="sr2">' + esc(netTx()) + '</p><button class="btn-fill" type="button" data-act="s1rx">다시 시도</button><button class="btn-line" type="button" data-act="s1rxd">연습 먼저 하기</button></div>');
+        return;
+      }
+      sayStop(); audStop();
+      ok = window.LecRec.open({
+        api: L, key: S.key, set: { id: W.id, kind: W.kind, title: S1.title }, items: items, rx: rx, back: gu ? '목록' : '뒤로',
+        say: { none: sayNone, stop: sayStop, prime: function () { sayPrime(true); }, one: function (t, cb, nost, on) { sayStop(); sayOne(t, cb, nost, on); }, rate: sayRate, setRate: saySetRate, rates: SAY_RATES }, sess: audSess,
+        tx: { rec: REC_TX, err: function (e) { return setTx(e, 'rec'); }, deny: function () { var os = pwaOs(); return os === 'ios' ? REC_TX.denyI : (os === 'android' ? denyA() : ''); }, os: pwaOs }, out: recOut,
+        hold: function (n) { FR.n += n; },   /* 보내는 동안 새로 읽지 않음(§8-255) */
+        on: {
+          close: function (sum) { keep(sum); if (gu) { RXH = true; setBack(S.setDirty); RXH = false; } else rxOut(); },
+          drill: gu ? function (sum) { keep(sum); rxOut(); } : null,
+          dirty: function () { S.setDirty = true; },
+          gone: function (r) { return setGoneBy(r); }
+        }
+      });
+      if (!ok) rxOut();
+    });
+  }
+  var RXH = false;   /* 목록이 그려질 때까지 어두운 막을 둠(크림 빈 화면이 번쩍이지 않게) */
+  /* 말하기 무대에서 연습(구문 드릴) · 어휘 첫 화면으로 */
+  function rxOut() {
+    if (window.LecRec) window.LecRec.close();
+    if (W.kind === 'gu') { W.mode = 'gu'; guShow(1); } else s2Draw('');
+  }
+  function rxVoc() {
+    var my = WRUN;
+    W.busy = true; setBusyBtns(true);
+    L.setItems(S.key, W.id).then(function (r) {
+      if (my !== WRUN || !W) return;
+      W.busy = false;
+      if (r && r.ok && r.rx) { rxGo(r.items || [], r.rx); return; }
+      if (r && !r.ok && setGoneBy(r)) return;
+      s2Draw(setTx(r && !r.ok ? r.err : 'none', 'open'));
+    }, function () { if (my === WRUN && W) { W.busy = false; s2Draw(netTx()); } });
   }
   /* 차례: 안 끝난 것(서버 차례 = 새것부터) → 끝난 것 */
   function setRows() {
@@ -9013,6 +9100,7 @@ window.__lecStart = function () {
     var m = s.me, rc, j;
     if (seenMap()['is:' + s.id]) return true;
     if (!m) return false;
+    if ((rc = rxSum(s)) && rc.d + rc.a > 0) return true;
     if (+m.seen > 0 || +m.known > 0 || +m.tn > 0 || +m.best > 0 || +m.said > 0 || +m.spk > 0) return true;
     if (m.test && m.test !== 'none') return true;
     rc = m.recs || [];
@@ -9026,7 +9114,7 @@ window.__lecStart = function () {
   function setRowHTML(s, today) {
     var m = s.me || null, n = +s.n || 0, k = s.kind, ok = setDone(s), mt = [], rs = '', rs2 = '', rc2 = '', un = '', pct = 0, rc, na = 0, ns = 0, nk = 0, why = 0, j, st, lab, vis,
         tn = +s.test_n || 0, /* 시험 문항 수(11-18 · 서버가 전부보다 적을 때만 보냄 · 0 = 전부) */
-        nw = isNewSet(s, today || L.isoDay());
+        nw = isNewSet(s, today || L.isoDay()), rx = rxSum(s);
     if (s.on) mt.push(L.fmtDay(L.isoDay(s.on)));
     if (k === 'voc') {
       mt.push(n + '개');
@@ -9039,6 +9127,11 @@ window.__lecStart = function () {
         else if (m.test === 'open') rs = '이어서 시험 보기';
         else if (m.test === 'fail') rs = tn ? '시험 · ' + tn + '문제 가운데 ' + (+s.need || 0) + '개 맞히면 통과' : '시험 · ' + Math.max(1, (+s.need || 0) - (+m.kn || 0)) + '개 더 맞히면 통과';
         else rs = '시험 아직';
+        if (rx) {   /* RX1 어휘 말하기 */
+          un = rxCnt(rx.l[0]);
+          if (rx.a) { rs2 = '다시 말할 어휘 ' + rx.a; rc2 = 'am'; un = rs2 + (L.rxWhy(rx.ag, rx.w) ? ' · ' + L.rxWhy(rx.ag, rx.w) : ''); }
+          else if (ok && rx.d < rx.n) rs2 = '통과 · 말하기 ' + rx.d + ' / ' + rx.n;
+        }
       }
     } else if (k === 'gram') {
       mt.push(n + '문제');
@@ -9053,8 +9146,16 @@ window.__lecStart = function () {
       }
     } else {
       mt.push(n + '문장');
-      if (+s.pick > 0) mt.push('녹음 ' + (+s.pick));
-      if (m) {
+      if (rx) {   /* RX1: 고른 말하기 종류를 모두 더한 셈 */
+        for (j = 0; j < rx.l.length; j += 1) mt.push(rxCnt(rx.l[j]));
+        pct = Math.floor((rx.d + rx.a) * 100 / rx.n);   /* 낸 수 = 듣기 전 + 못 들은 채 지남 + 좋아요 + 다시 */
+        if (rx.a) { rs2 = '다시 말할 문장 ' + rx.a; rc2 = 'am'; un = rs2 + (L.rxWhy(rx.ag, rx.w) ? ' · ' + L.rxWhy(rx.ag, rx.w) : ''); }
+        else if (ok) { rs = rx.g ? '냈어요' : '좋아요'; rc2 = rx.g ? 'sent' : 'ok'; }   /* 못 들은 것이 있으면 «좋아요»라고 하지 않음 */
+        else if (!rx.at) { rs = '냈어요 · 원장 선생님이 듣기 전'; rs2 = '냈어요'; rc2 = 'sent'; }
+        else if (rx.d) rs = rxCnt(rx.at);
+        else rs = '말하기 아직';
+      } else if (+s.pick > 0) mt.push('녹음 ' + (+s.pick));
+      if (m && !rx) {
         rc = m.recs || [];
         for (j = 0; j < rc.length; j += 1) {
           st = rc[j] && rc[j].st;
@@ -9160,6 +9261,7 @@ window.__lecStart = function () {
     var R, k, mk;
     WRUN += 1;
     if (!W) return;
+    if (W.mode === 'rx' && window.LecRec) window.LecRec.close(RXH);   /* RX1 */
     sayStop();
     audStop();
     /* 외우기 · 따라 말하기 도중 다른 화면으로 감(알림 · 주소 바뀜) = 이 판 표시를 기다리지 않고 한 번 보냄 */
@@ -9233,6 +9335,9 @@ window.__lecStart = function () {
   /* 기기 «뒤로»(세트 기록 → 목록 기록) = «‹ 목록»과 같은 길 · 끝 한 번 더(결과로)처럼 세트에 남으면 기록을 다시 쌓음 */
   function setDevBack() {
     var w0 = W;
+    if (W && W.mode === 'rx' && window.LecRec && window.LecRec.isOpen()) {   /* RX1: 말하는 중 = 한 번 물음 · 어휘 = 어휘 첫 화면으로 */
+      if (window.LecRec.back() || W.kind === 'voc') { if (W && W.mode === 'rx' && !window.LecRec.used()) rxOut(); if (W && !PV) goHash('#s=' + setHid()); return; }
+    }
     setLeave();
     if (W && W === w0 && S.view === 'set' && W.mode !== 'memsave' && W.mode !== 'gusave' && !PV) goHash('#s=' + setHid());
   }
@@ -9241,6 +9346,7 @@ window.__lecStart = function () {
     if (setPv() || !S.set || (id && !s)) return;
     if (s) seenAdd('s:' + s.id);   /* P4(11-21): 연 세트 = «새» 뗌 */
     v2Get(function () {});   /* ①b */
+    if (s && rxSum(s)) rxGet(function () { /* RX1: 미리 읽음 */ });
     if (s && s.kind !== 'gram') sayV();   /* 12-26: 폰 목소리를 미리 깨움(첫 소리가 덜 늦음) */
     if (S.view !== 'set') S.setFrom = S.view === 'rng' ? 'rng' : '';   /* GM1: 시험까지 화면에서 열었으면 그 화면으로 돌아감 */
     S.setY = window.pageYOffset || (document.documentElement && document.documentElement.scrollTop) || 0;
@@ -9270,6 +9376,7 @@ window.__lecStart = function () {
       drawn = true;
       if (tm) clearTimeout(tm);
       if (S.setFrom === 'rng') { S.bnBk = true; showRange(); S.bnBk = false; } else showList();   /* GM1 */
+      if (window.LecRec) window.LecRec.fade();   /* RX1 */
       try { window.scrollTo(0, y); } catch (e) { /* 없음 */ }
     }
     if (!fetch || setPv() || !S.set || typeof L.setHome !== 'function') { draw(); return; }
@@ -9313,6 +9420,8 @@ window.__lecStart = function () {
     }
     if (W.busy) return;
     if (a === 'mem') memLoad();
+    else if (a === 'rx') { if (W.mode === 'rx' && W.rx) rxGo(W.rx.items, W.rx.rx); else if (W.kind === 'voc') rxVoc(); }   /* RX1 */
+    else if (a === 'rxd') rxOut();
     else if (a === 're') { if (W.mode === 'info') { if (W.kind === 'gu') guLoad(); else tStart(); } }   /* E1-5 */
     else if (a === 'test' || a === 'retake') tStart();
     else if (a === 'flip') { if (!MSW || mswNow() - MSW > 400) memFlip(); }   /* DH1-3 */
@@ -9361,7 +9470,7 @@ window.__lecStart = function () {
 
   /* 단어 첫 화면(S2): ① 외우기 › ② 시험 · 잠금 없음 · 둘 다 누름 · 아래 단추 하나 */
   function s2Draw(err) {
-    var s = W.s, m = s.me || {}, n = +s.n || 0, seen = Math.min(n, +m.seen || 0), t = m.test || 'none', right, btn, act, q, q0 = '';
+    var s = W.s, m = s.me || {}, n = +s.n || 0, seen = Math.min(n, +m.seen || 0), t = m.test || 'none', right, btn, act, q, q0 = '', rx = rxSum(s);
     W.mode = 's2';
     if (t === 'pass') right = '<span class="tag grn">통과</span>';
     else if (t === 'open') right = '<span class="st">이어서 보기</span>';
@@ -9378,12 +9487,13 @@ window.__lecStart = function () {
       else if (q) q0 = '<p class="s2q">쌓인 오답 ' + (+q.n) + '개 · 내일부터</p>';
       else if (n > 0 && seen >= n) btn = '한 번 더 외우기';
     }
+    if (rx && t === 'pass' && n > 0 && seen >= n && rx.d < rx.n) { btn = '어휘 말하기 시작'; act = 'rx'; q0 = ''; }   /* RX1: ① ② 를 끝냈고 ③ 이 남음 */
     setPage(setHead('목록') + '<h1 class="sh1">' + esc(s.title) + '</h1>' +
       '<p class="smt">' + n + '개' + (+s.test_n > 0 ? ' · 시험 ' + (+s.test_n) + '문제' : '') + (s.on ? ' · ' + esc(L.fmtDay(L.isoDay(s.on))) : '') + '</p>' +
       '<div class="rows sst">' +
       '<button class="row s2r" type="button" data-act="s1mem"><span class="mn"><span class="tt">① 외우기</span></span><span class="st">' + (seen > 0 ? seen + ' / ' + n : '아직') + '</span>' +
       ring(n ? Math.floor(seen * 100 / n) : 0, n > 0 && seen >= n) + '</button>' +
-      '<button class="row s2r" type="button" data-act="s1test"><span class="mn"><span class="tt">② 시험</span></span>' + right + '</button></div>' +
+      '<button class="row s2r" type="button" data-act="s1test"><span class="mn"><span class="tt">② 시험</span></span>' + right + '</button>' + rxRowHTML(rx) + '</div>' +
       '<p class="err" id="sErr" role="alert">' + esc(err || '') + '</p>' +
       (q0 || '<button class="btn-fill" type="button" data-act="s1' + act + '">' + btn + '</button>'), hvOn() ? 'vfull s2v' : '');   /* A8-1: 큰 단추 = 엄지 자리 */
   }
@@ -9794,7 +9904,7 @@ window.__lecStart = function () {
       setPage(setHead('목록') + '<div class="sres"><div class="rg64">' + ring(m ? Math.floor(kn * 100 / m) : 0, m > 0 && kn >= m) + '</div>' +
         (!left ? '<p class="sr1">' + W.items.length + '개 모두 알아요</p>' : kn > 0 ? '<p class="sr1">이번 판 알아요 ' + kn + ' / ' + m + '</p>' : '<p class="sr1">다시 볼 어휘 ' + again + '</p>') +
         '<p class="sr3">' + M.memoDef + '</p>' + /* 360 · 390 한 줄 */
-        (again && kn > 0 ? '<p class="sr2 am">다시 볼 어휘 ' + again + '</p>' : '') + b +
+        (again && kn > 0 ? '<p class="sr2 am">다시 볼 어휘 ' + again + '</p>' : '') + b + rxLinkHTML() +
         (ps && !left ? '' : '<button class="stxt" type="button" data-act="s1back">목록으로</button>') + '</div>', nu && hvOn() ? 'vfull mend' : '');
     });
   }
@@ -10345,9 +10455,9 @@ window.__lecStart = function () {
   /* 11-18 아이폰 첫 카드: 외우기를 여는 누름 안에서 소리 없는 빈 말소리(' ' · 소리 0 · 영어)로 말소리를 미리 엶 → 서버를 기다린 첫 카드도 소리 남
      자동 발음 켜짐 · 영어 목소리가 확실히 없지 않음 · 말하는 중이 아닐 때만 · 실패해도 조용히 · 1초 동안 다음 말소리는 그 뒤에 줄을 섬(끊지 않음) */
   var SAYP = null;
-  function sayPrime() {
+  function sayPrime(must) {   /* must = 자동 발음을 꺼도 꼭(쉐도잉 시작을 누른 손길 · 목소리를 들어야 하는 화면) */
     var ss = window.speechSynthesis, v, u;
-    if (!ss || !sayAuto() || sayNone()) return;
+    if (!ss || (must !== true && !sayAuto()) || sayNone()) return;
     try {
       if (sayBusy(ss)) return;
       audSay();
@@ -10425,7 +10535,7 @@ window.__lecStart = function () {
      nost 가 있으면: speak 뒤 1.5초 안에 onstart 가 없음(아이폰이 누름 밖 speak 를 막음 · 크롬 not-allowed) = 소리를 거두고 nost() · cb 는 안 부름
      12-26 카드를 빨리 넘길 때: 나오던 말을 끊은 바로 뒤의 speak 를 삼키는 브라우저가 있음 → 0.35초 뒤에도 조용하면 한 번만 다시
        (줄에 선 채 멎음 = 폰 안 목소리는 1초에 끊고 다시) · 끊긴 앞말의 «끊김» 소식이 새 말로 잘못 오는 곳(사파리)이 있음 → 시작 전의 그 소식은 버림 */
-  function sayOne(t, cb, nost) {
+  function sayOne(t, cb, nost, on) {   /* on(이름, 글자 자리) = RX1: 'start' 소리 시작 · 'word' 낱말 자리(소식을 주는 폰만) */
     var v = sayV(), ss = window.speechSynthesis, my = SAYRUN, fin = false, t0 = 0, to = 0, ns = 0, rt = 0, rn = false, est, u;
     t = String(t || '');
     est = Math.round(t.length * 81 / sayRate()); /* 보통(0.9) = 글자 × 90ms */
@@ -10454,9 +10564,11 @@ window.__lecStart = function () {
         if (x !== u || fin || t0) return;
         t0 = Date.now();
         if (my === SAYRUN) SAYNOW = { t: t, run: my };
+        if (on && my === SAYRUN) on('start', 0);
         clr();
         to = setTimeout(function () { done(est); }, est + 1500); /* onend 가 안 옴 */
       };
+      if (on) x.onboundary = function (ev) { if (x === u && t0 && !fin && my === SAYRUN && ev && ev.name !== 'sentence') on('word', +ev.charIndex || 0); };
       x.onend = function () { if (x === u) done(t0 ? Date.now() - t0 : est); };
       x.onerror = function (ev) {
         var e = String((ev && ev.error) || '');
@@ -10531,6 +10643,7 @@ window.__lecStart = function () {
       g.r0 = g.i; g.far = g.allSaid ? g.items.length : g.i;
       W.g = g;
       if (!g.items.length) { setInfo(W.s.title, setTx('none')); return; }
+      if (r.rx && !pvAny() && typeof L.rxSend === 'function') { g.rx = r.rx; rxGo(g.items, g.rx); return; }   /* RX1: 말하기 무대가 먼저(①② 는 «녹음 없이 연습하기») */
       if (again || (g.allSaid && recPart(g))) { g.direct = true; recOpen(); return; } /* 선생님이 «다시»를 보냄 · 10문장씩 내다가 만 것(§8-252) = 녹음 화면부터(따라 말하기는 아래 글자 단추로) */
       W.mode = 'gu';
       guShow(2);
@@ -10540,6 +10653,8 @@ window.__lecStart = function () {
       setInfo(W.s.title, netTx(), true);   /* F6 */
     });
   }
+  /* RX1: 해석을 통으로 보일 때 덩어리 « / » 는 빈칸으로(없으면 글 그대로) */
+  function koT(t) { t = String(t || ''); return /\s\/\s/.test(t) && typeof L.koText === 'function' ? L.koText(t) : t; }
   function guDraw() {
     var g = W.g, it = g.items[g.i] || {}, b = g.ph === 'b', n = g.items.length, parts = L.sayParts(String(it.e || '')) || [], eng = '', j, h,
         sp = b && spkUse(g) ? (spkOf(g) || { st: '', fails: 0, msg2: '' }) : null, res = sp && sp.st === 'res' ? sp.res : null, nov = !b && (g.nov || sayNone()),
@@ -10556,7 +10671,7 @@ window.__lecStart = function () {
       '<p class="slab">' + (b ? '② 해석 보고 영어로 말해요' : '① 듣고 따라 말해요 · 덩어리마다') + '</p>' +
       (!b && !nov ? rateHTML(memAutoHTML(false)) : '') +
       '<div class="sq gq' + (snd ? ' gsnd" data-act="s1gsay' : '') + '">' + (snd ? '<button class="vsay" type="button" data-act="s1gsay" aria-label="문장 듣기">' + icon('vol', 22) + '</button>' : '') + '<div class="gtags"><span class="tag gno">' + esc(two(it.n || g.i + 1)) + '번</span>' + (it.p ? '<span class="tag sky">' + esc(it.p) + '</span>' : '') + '</div>' +
-      '<p class="ge">' + eng + '</p><p class="gt' + (b ? ' b' : '') + '">' + esc(it.t || '') + '</p></div>';
+      '<p class="ge">' + eng + '</p><p class="gt' + (b ? ' b' : '') + '">' + esc(koT(it.t)) + '</p></div>';
     cue = '<p class="scue' + (res && res.pass ? ' ok' : '') + '" id="gCue" role="status">' + esc(g.cue) + '</p>';
     if (!b) {
       if (nov) mg = '<p class="smsg2 snov">' + esc(spkTx('nov')) + '</p>';
@@ -10831,6 +10946,7 @@ window.__lecStart = function () {
      30문장 넘는 세트(11-23): 따라 말하기로 30문장을 넘게 갔으면(g.far) 열림 · 녹음할 문장이 31번째 뒤에 있어도 녹음 칸은 다 보임(10문장이 넘으면 10문장씩) */
   function guRecLink() {
     var g = W.g, p = recPick(), any = false, i;
+    if (g.rx) return true;   /* RX1 */
     if (!p.length) return false;
     if (g.allSaid) return true;
     if (g.items.length > GU_R && (g.far || 0) >= GU_R) return true;
@@ -10845,6 +10961,7 @@ window.__lecStart = function () {
     setPage(setHead('목록') + '<div class="sload"></div>');
     guSave(function () {
       if (my !== WRUN || !W) return;
+      if (g.rx) { rxGo(g.items, g.rx); return; }   /* RX1 */
       g.direct = true; /* 녹음 칸 아래 «따라 말하기 처음부터» */
       recOpen();
     });
@@ -10918,6 +11035,7 @@ window.__lecStart = function () {
     guSave(function () {
       if (my !== WRUN || !W) return;
       g.i = 0;
+      if (g.rx) { rxGo(g.items, g.rx); return; }   /* RX1 */
       if (recPick().length) { recOpen(); return; }
       guDoneDraw();
     });
@@ -11072,7 +11190,7 @@ window.__lecStart = function () {
       } else {
         ctl = '<button class="schip" type="button" data-act="s1or" data-k="' + esc(k) + '">' + playF(12) + '원래 소리</button>';
       }
-      h += '<div class="sq srec"><p class="srt"><span class="sno">' + esc(two(it.n || no[k] || i + 1)) + '</span>' + esc(it.t || '') + '</p>' +
+      h += '<div class="sq srec"><p class="srt"><span class="sno">' + esc(two(it.n || no[k] || i + 1)) + '</span>' + esc(koT(it.t)) + '</p>' +
         (tag ? '<p class="srs">' + tag + '</p>' : '') + '<div class="srb">' + ctl + '</div>' +
         (R.big && R.big[k] && !R.b[k] ? '<p class="smsg" role="alert">' + esc(REC_TX.big) + '</p>' : '') +
         (R.short && R.short[k] ? '<p class="smsg" role="alert">' + esc(REC_TX.short) + '</p>' : '') + '</div>';

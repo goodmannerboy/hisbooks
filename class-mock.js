@@ -203,6 +203,7 @@
     if (skEnsure(d)) save(d);   /* K1: school_keys 칸(서버 기본값 '{}' 과 같게) */
     if (s1Ensure(d)) save(d);   /* S1: 단어 · 구문 · 문법 시연 자료(아래 S1 절) */
     if (bxEnsure(d)) save(d);   /* BX1: 보관함 시연 자료(아래 BX1 절) */
+    if (rxEnsure(d)) save(d);   /* RX1: 말하기 무대 시연 자료(아래 RX1 절) · ?rx=0 = 넣었던 것을 걷어 냄 */
     if (cdlEnsure(d)) save(d);  /* CDL: 목표 표 · 본 횟수(아래 CDL 절) */
     if (cdlGoal(d)) save(d);    /* CDL: ?goal=1 = 목표 · 여러 번 본 연습 자료 · 아니면 넣었던 것을 걷어 냄 */
     return d;
@@ -1780,6 +1781,7 @@
     if ((OLD || HKGONE) && /^lec_hk_/.test(fn)) sig = null;   /* HK1 을 아직 안 넣은 서버(아래 HK1 절 · ?nohk=1) */
     if ((OLD || FAMGONE) && (fn === 'lec_family' || fn === 'lec_cheer_put')) sig = null;   /* GM1 을 아직 안 넣은 서버(아래 GM1 절 · ?nofam=1) */
     if ((OLD || NOSET || NOBOX) && /^lec_box_/.test(fn)) sig = null;   /* BX1 을 아직 안 넣은 서버(아래 BX1 절 · ?nobox=1) */
+    if ((OLD || NOSET || NORX) && /^lec_rx_/.test(fn)) sig = null;   /* RX1 을 아직 안 넣은 서버(아래 RX1 절 · ?rx=0) */
     if (!sig) throw httpErr(404, 'PGRST202', 'Could not find the function public.' + fn);
     args = args && typeof args === 'object' && !isArr(args) ? args : {};
     for (k in args) {
@@ -3856,9 +3858,10 @@
   }
   /* lec__set_rk(§8-252): 녹음할 문장 열쇠(문항 차례) · 구문이 아니면 [] · rec_n 이 비었거나 문장 수 이상이면 전부 ·
      아니면 md5(세트 id|열쇠)(같으면 열쇠 글자 · 차례)가 작은 것부터 rec_n 개 */
-  function sRk(s) {
+  function sRk(s) { return s.kind === 'gu' ? sRkAny(s) : []; }
+  function sRkAny(s) {   /* 종류를 안 봄(RX1 lec__rx_rk 가 어휘에도 씀) */
     var a = [], i, k, n = s.rec_n == null ? 0 : s.rec_n;
-    if (s.kind !== 'gu' || !isArr(s.items)) return a;
+    if (!isArr(s.items)) return a;
     for (i = 0; i < s.items.length; i += 1) {
       k = isObj(s.items[i]) && s.items[i].k != null ? str(s.items[i].k) : '';
       if (/^k[0-9]+$/.test(k)) a.push({ k: k, o: i });
@@ -3871,8 +3874,13 @@
     }
     return a.map(function (x) { return x.k; });
   }
-  /* lec__set_me */
+  /* lec__set_me · 말하기를 고른 세트만 끝에 rx 를 더함(RX1 · 안 고른 세트는 예전 그대로) */
   function sMe(d, s, sid, day) {
+    var o = sMe0(d, s, sid, day);
+    if (rxOf(s)) o.rx = rxMe(d, s, sid, false);
+    return o;
+  }
+  function sMe0(d, s, sid, day) {
     var X = L(), p = sProg(d, sid, s.id), keys = sKeys(s), seen = 0, known = 0, said = 0, spk = 0, due = 0, open = -1, vday = 0, i, c, t, tr, test, recs, r, rk, lm;
     for (i = 0; i < keys.length; i += 1) {
       c = sCard(p, keys[i]);
@@ -4090,7 +4098,15 @@
     return r;
   }
 
+  /* 말하기를 고른 세트만 끝에 rx {kinds, ks, st}(RX1) */
   function lec_set_items(d, a) {
+    var r = lec_set_items0(d, a), s = r.ok ? sFind(d, a.p_set) : null, k;
+    if (!s || !rxOf(s)) return r;
+    k = findKey(d, a.p_key);
+    r.rx = { kinds: rxOf(s).slice(), ks: sRkAny(s), st: rxMe(d, s, k.sid, true) };
+    return r;
+  }
+  function lec_set_items0(d, a) {
     sGone(); sTabs(d);
     var st = sStart(d, a.p_key), k, s, p, items = [], i, it, me;
     if (st.e) return st.e;
@@ -4292,26 +4308,32 @@
 
   function lec_rec_begin(d, a) {
     sGone(); sTabs(d);
-    var st = sStart(d, a.p_key), k, s, n, i, hex = '', path, r, mid = atMs(0, 0, 0), ms = nowMs();
+    var st = sStart(d, a.p_key), k, s;
     if (st.e) return st.e;
     k = st.k;
     s = sFind(d, a.p_set);
     if (!s || s.kind !== 'gu' || !sOpen(s, k.cls)) return { ok: false, err: 'none' };
     if (a.p_k == null || sRk(s).indexOf(a.p_k) < 0) return { ok: false, err: 'pick' };   /* 고른 문장이 아님(지운 문장 포함 · §8-252) */
+    return recNew(d, k, s, a.p_k, a, null);
+  }
+  /* 꼴 · 크기 · 하루 한도(예전 녹음 400 · 말하기 800 · 셈은 둘을 함께)를 보고 올리기 표 한 줄(lec_rec_begin · lec_rx_begin 이 같이 씀) · key = 녹음 줄의 열쇠 · more = 말하기 칸 {wv, seg, was} */
+  function recNew(d, k, s, key, a, more) {
+    var n, i, hex = '', path, r, mid = atMs(0, 0, 0), ms = nowMs();
     if (a.p_mime == null || R_TYPES.indexOf(a.p_mime) < 0) return { ok: false, err: 'mime' };
     if (a.p_bytes == null || a.p_bytes < 1 || a.p_bytes > 1048576 || a.p_ms == null || a.p_ms < 0 || a.p_ms > 46000) {
       return { ok: false, err: 'size' };
     }
     n = d.srec.filter(function (x) { return x.sid === k.sid && tms(x.at) >= mid; }).length;
-    if (n >= 400) return { ok: false, err: 'limit' };
+    if (n >= (more ? 800 : 400)) return { ok: false, err: 'limit' };
     /* 같은 문장을 다시 보내면(올리기 실패 뒤 다시 보내기) 앞 올리기 표는 지울 것(old) · 다음 정리에서 파일까지 지움 */
     for (i = 0; i < d.srec.length; i += 1) {
-      if (d.srec[i].sid === k.sid && d.srec[i].set_id === s.id && d.srec[i].k === a.p_k && d.srec[i].st === 'wait') d.srec[i].st = 'old';
+      if (d.srec[i].sid === k.sid && d.srec[i].set_id === s.id && d.srec[i].k === key && d.srec[i].st === 'wait') d.srec[i].st = 'old';
     }
     for (i = 0; i < 32; i += 1) hex += '0123456789abcdef'.charAt(Math.floor(Math.random() * 16));
     path = s.id + '/' + hex + (a.p_mime === 'audio/webm' ? '.webm' : (a.p_mime === 'audio/mp4' ? '.m4a' : '.ogg'));
-    r = { id: L().uuid(), sid: k.sid, set_id: s.id, k: a.p_k, path: path, mime: a.p_mime, bytes: a.p_bytes, ms: a.p_ms, st: 'wait',
+    r = { id: L().uuid(), sid: k.sid, set_id: s.id, k: key, path: path, mime: a.p_mime, bytes: a.p_bytes, ms: a.p_ms, st: 'wait',
           exp_at: pgts(ms + 10 * MINUTE), at: pgts(ms), done_at: null, mark: '', why: 0, heard_by: '', heard_at: null };
+    if (more) { r.wv = more.wv; r.seg = more.seg; r.bad = []; r.was = more.was; }
     d.srec.push(r);
     return { ok: true, id: r.id, path: path, exp_at: r.exp_at };
   }
@@ -4476,6 +4498,7 @@
       each(r.qs, function (q) { if (r.set_id === setId || (r.set_id == null && str(q.s) === str(setId))) see(q.k); });
     }
     function ofSet(r) { if (r.set_id === setId) see(r.k); }
+    function ofRec(r) { if (r.set_id === setId) see(str(r.k).replace(/^(ih|sh|en|vo):/, '')); }   /* RX1: 'ih:k12' 도 12 */
     each(items, function (e) { see(e.k); });
     if (!d) return hi;
     each(d.sprog, function (p) {
@@ -4485,7 +4508,7 @@
       if (isArr(p.kn)) p.kn.forEach(see);
     });
     each(d.stry, qsOf);
-    each(d.srec, ofSet);
+    each(d.srec, ofRec);
     each(d.srun, qsOf);
     each(d.slog, function (r) { if (r.bk !== 'log' && r.why !== 'gone' && r.why !== 'log') ofSet(r); });
     each(d.sok2, ofSet);
@@ -4528,7 +4551,7 @@
     if (!s) {
       id = X.uuid();
       s = { id: id, kind: a.p_kind, title: title, class_ids: cls, posted_on: on == null ? today() : on, hidden: false,
-            items: keyed, n: n, pick: [], test_n: null, rec_n: null, made_by: 'Benjamin', created_at: now, updated_at: now, k_hi: hi };
+            items: keyed, n: n, pick: [], test_n: null, rec_n: null, rx: null, made_by: 'Benjamin', created_at: now, updated_at: now, k_hi: hi };
       d.set.push(s);
     } else {
       id = s.id;
@@ -4893,8 +4916,9 @@
   /* ---------------------------------------------------------- 녹음 저장 곳(Storage 버킷 lec-rec 흉내) */
 
   /* 소리 만들기: 8 kHz · 16비트 · 1.2초 · 높이는 path 로 정함(바깥 파일 0) */
-  function tone(path) {
-    var s = str(path), h = 0, i, sr = 8000, n = 9600, f, v, env, parts;
+  /* o = {ms, seg}(RX1 말하기 녹음만 · recUrl 이 줌): 길이 = 그 줄의 ms · 말한 구간에서만 소리 남(건너뛰기 · 자리 옮기기 시험용) · 안 주면 예전 그대로 */
+  function tone(path, o) {
+    var s = str(path), h = 0, i, sr = 8000, n = o ? Math.max(1600, Math.min(46000, +o.ms || 1200) * 8) : 9600, f, v, env, parts, j, g;
     function u16(x) { return String.fromCharCode(x & 255, (x >>> 8) & 255); }
     function u32(x) { return String.fromCharCode(x & 255, (x >>> 8) & 255, (x >>> 16) & 255, (x >>> 24) & 255); }
     for (i = 0; i < s.length; i += 1) h = (h * 31 + s.charCodeAt(i)) % 1000;
@@ -4903,6 +4927,10 @@
              'data' + u32(n * 2)];
     for (i = 0; i < n; i += 1) {
       env = Math.min(1, i / 400, (n - i) / 400);
+      if (o && isArr(o.seg) && o.seg.length) {
+        for (g = 0, j = 0; j < o.seg.length; j += 1) g = Math.max(g, Math.min(1, (i - o.seg[j][0] * 8) / 200, (o.seg[j][1] * 8 - i) / 200));
+        env = Math.min(env, g);
+      }
       v = Math.round(Math.sin(2 * Math.PI * f * i / sr) * 8000 * env);
       if (v < 0) v += 65536;
       parts.push(u16(v));
@@ -5074,7 +5102,7 @@
       sTabs(d);
       if (!sAdmin()) throw httpErr(400, 'not_found', 'Object not found');
       if (typeof path !== 'string' || path === '' || !has(d.recobj, path)) throw httpErr(400, 'not_found', 'Object not found');
-      return tone(path);
+      return tone(path, rxRow(d, path));
     });
   };
   /* 녹음 파일 지우기(관리자 · 지운 것 [{name}] · 관리자 아님 = [](행 보안)) */
@@ -8162,6 +8190,241 @@
   w.LecMock.noBox = function (on) { if (on !== undefined) NOBOX = !!on; return NOBOX; };
   w.LecMock.boxClear = function () { var d = load(); d.box = []; save(d); return true; };
   w.LecMock.boxRows = function () { return clone(bTab(load())); };
+
+  /* ======================================================= RX1 말하기 무대(12-26) 흉내 — lec_rx_*(class-setup.sql RX1 절과 같은 규칙 · 둘이 다르면 SQL 이 기준)
+     세트 칸 rx = 고른 종류(구문 ih · sh · en · 어휘 vo) | null · 녹음 줄(srec)의 열쇠 = '종류:문항'(ih:k12) + wv · seg · bad · was(지난번 다시) · 녹음할 수 = rec_n 을 함께 씀
+     ?rx=0 / LecMock.noRx(true) = RX1 전 서버(함수 404 · rx 칸 없음 · 아래 시연 자료도 걷어 냄 = 옛 시험이 보던 답 그대로)
+     시연 자료(rxEnsure · d.rxs 표시 · 지어낸 값):
+       구문 «11월 주요 구문» = ih · sh · en · 8문장 가운데 5문장(?recn=N 이면 N) · 어휘 «고1 11월 모의 18~24번» = vo · 12개 → 이 두 세트의 rec_n · pick · recs 도 그 수로 바뀜(서버와 같음)
+       구문: 정단비 = 아직 안 냄 · 이바다 = 입해석 좋아요 4 + 다시 1(끊는 자리 · 덩어리 1) · 쉐도잉 5 듣기 전 · 영어로 말하기 전 · 최새봄 = 입해석 · 쉐도잉 좋아요 · 영어로 말하기 듣기 전 ·
+             김하늘 = 입해석 3만 · 박구름 = 입해석 5 · 쉐도잉 2 · 한겨울 = 입해석 다시 2 · 영어로 말하기 다시 1 · 윤가람 = 셋 다 듣기 전 · 강노을 = 40일 전 것(들을 길 없음)
+             (한겨울 · 윤가람 · 강노을 = 고2 B반 = 반을 옮긴 학생 흉내)
+       어휘: 정단비 = 아직 안 냄 · 이바다 = 7개만 듣기 전 · 최새봄 = 좋아요 11 + 다시 1(발음) · 윤가람 = 12 듣기 전 */
+  var NORX = false;
+  try { NORX = /[?&]rx=0(&|$)/.test(w.location.search); } catch (e) { NORX = false; }
+  /* ?rxal=1(처음 한 번) = 시연 구문의 해석에도 양옆이 빈칸인 «/» 를 넣음 = 덩어리 짝(rxPairs al true) 시험용 · 기본은 해석이 통글(al false) */
+  var RXAL = false;
+  try { RXAL = /[?&]rxal=1(&|$)/.test(w.location.search); } catch (e) { RXAL = false; }
+  var RXALT = ['날마다 읽는 것은 / 어휘를 풍부하게 만든다.', '그 책은 / 내가 어제 빌린 / 아주 재미있다.', '중요하다 / 약속을 지키는 것은.', '그녀는 너무 피곤했다 / 그래서 일찍 잠들었다.',
+               '그는 우리를 도왔을 뿐 아니라 / 우리에게 조언도 해 주었다.', '시간이 더 있다면 / 나는 기타 치는 법을 배울 텐데.', '더 많이 연습할수록 / 더 쉬워진다.', '숙제를 끝낸 뒤 / 그는 놀러 나갔다.'];
+  var RXK = ['ih', 'sh', 'en', 'vo'], RXKEY = /^(ih|sh|en|vo):/;
+  function rxOf(s) { return !NORX && s && isArr(s.rx) && s.rx.length ? s.rx : null; }
+  function rxSt(r) { return r.mark === 'again' ? 'again' : (r.mark === 'ok' ? 'ok' : 'sent'); }
+  function rxRow(d, path) {
+    var i;
+    for (i = 0; i < d.srec.length; i += 1) { if (d.srec[i].path === path) return RXKEY.test(d.srec[i].k) ? d.srec[i] : null; }
+    return null;
+  }
+  /* lec__rx_me: 짧게 = [{t, n, s 듣기 전(들을 수 있는 것만), o, a, w, g 냈지만 들을 수 없는 것}] · 자세히 = {종류: {문항: {st, why, bad, at, ms}}} */
+  function rxMe(d, s, sid, full) {
+    var kinds = rxOf(s) || [], ks = sRkAny(s), lm = rLatestMap(d, sid, s.id), out = full ? {} : [], i, j, r, o, t;
+    for (i = 0; i < kinds.length; i += 1) {
+      t = kinds[i];
+      o = full ? {} : { t: t, n: ks.length, s: 0, o: 0, a: 0, w: 0, g: 0 };
+      for (j = 0; j < ks.length; j += 1) {
+        r = has(lm, t + ':' + ks[j]) ? lm[t + ':' + ks[j]] : null;
+        if (!r) continue;
+        if (full) { o[ks[j]] = { st: rxSt(r), why: r.why, bad: r.mark === 'again' ? (r.bad || []).slice() : [], at: r.done_at, ms: r.ms }; continue; }
+        if (r.mark === 'again') { if (!o.a) o.w = r.why; o.a += 1; } else if (r.mark === 'ok') o.o += 1; else if (r.st === 'gone' || (r.done_at != null && tms(r.done_at) < nowMs() - 30 * DAY)) o.g += 1; else o.s += 1;
+      }
+      if (full) out[t] = o; else out.push(o);
+    }
+    return out;
+  }
+  function rxSegIn(v) {
+    var o = [], i, a, b;
+    if (!isArr(v) || v.length > 40) return null;
+    for (i = 0; i < v.length; i += 1) {
+      if (!isArr(v[i]) || v[i].length !== 2 || typeof v[i][0] !== 'number' || typeof v[i][1] !== 'number') return null;
+      a = v[i][0]; b = v[i][1];
+      if (!(a >= 0 && b >= a && b <= 60000)) return null;
+      o.push([Math.round(a), Math.round(b)]);
+    }
+    return o;
+  }
+  function lec_rx_begin(d, a) {
+    sGone(); sTabs(d);
+    var st = sStart(d, a.p_key), s;
+    if (st.e) return st.e;
+    s = sFind(d, a.p_set);
+    if (!s || !sOpen(s, st.k.cls) || !rxOf(s) || rxOf(s).indexOf(a.p_kind) < 0) return { ok: false, err: 'none' };
+    if (a.p_k == null || sRkAny(s).indexOf(a.p_k) < 0) return { ok: false, err: 'pick' };
+    var pv = rLatestMap(d, st.k.sid, s.id)[a.p_kind + ':' + a.p_k];   /* 바로 앞 냄이 «다시»였나(안 들은 냄이면 그 줄의 was 를 이어받음) */
+    return recNew(d, st.k, s, a.p_kind + ':' + a.p_k, a, { was: !!pv && (pv.mark === 'again' || (pv.mark === '' && !!pv.was)), wv: /^[0-9a-z]{0,120}$/.test(str(a.p_wv)) ? str(a.p_wv) : '', seg: rxSegIn(a.p_seg) });
+  }
+  function lec_rx_set(d, a) {
+    sGone(); sTabs(d);
+    if (!sAdmin()) return { ok: false, err: 'forbidden' };
+    var ids = c2ArrArg(a.p_sets, 'uuid', 'p_sets'), ks = c2ArrArg(a.p_kinds, 'text', 'p_kinds') || [], n = a.p_n, seen = [], out = [], skip = 0, i, s, my;
+    if (!ids || !ids.length || ids.length > 60 || ids.indexOf(null) >= 0) return { ok: false, err: 'input' };
+    if (n != null && (n < 0 || n > 99999)) return { ok: false, err: 'input' };
+    for (i = 0; i < ks.length; i += 1) { if (RXK.indexOf(ks[i]) < 0) return { ok: false, err: 'input' }; }
+    ids = ids.filter(function (x) { if (seen.indexOf(x) >= 0) return false; seen.push(x); return true; });
+    for (i = 0; i < ids.length; i += 1) { if (!sFind(d, ids[i])) return { ok: false, err: 'none' }; }
+    ids.forEach(function (id) {
+      s = sFind(d, id);
+      my = RXK.filter(function (k) { return ks.indexOf(k) >= 0 && (k === 'vo' ? s.kind === 'voc' : s.kind === 'gu'); });
+      if (s.kind === 'gram' || (ks.length && !my.length)) { skip += 1; return; }
+      s.rx = my.length ? my : null;
+      if (n != null) s.rec_n = n ? n : null;
+      s.updated_at = sNow();
+      out.push({ id: s.id, kinds: my, rn: s.rec_n == null ? null : s.rec_n });
+    });
+    return { ok: true, n: out.length, skip: skip, sets: out };
+  }
+  function lec_rx_staff(d, a) {
+    sGone(); sTabs(d);
+    if (!sAdmin()) return { ok: false, err: 'forbidden' };
+    var s = sFind(d, a.p_set), kinds, ks, items = [], rows = [], sids = [];
+    if (!s) return { ok: false, err: 'none' };
+    kinds = rxOf(s) || [];
+    ks = kinds.length ? sRkAny(s) : [];
+    s.items.forEach(function (it, i) {
+      if (ks.indexOf(it.k) < 0) return;
+      items.push(s.kind === 'voc' ? { k: it.k, no: i + 1, w: it.w, m: it.m } : { k: it.k, no: i + 1, e: it.e, t: it.t });
+    });
+    d.srec.forEach(function (r) { if (r.set_id === s.id && r.sid !== '' && sids.indexOf(r.sid) < 0) sids.push(r.sid); });
+    sids.sort(cmpC).forEach(function (sid) {
+      var lm = rLatestMap(d, sid, s.id), o = { sid: sid, sname: sName(d, sid), last: null, r: [] };
+      kinds.forEach(function (t) {
+        ks.forEach(function (k) {
+          var r = has(lm, t + ':' + k) ? lm[t + ':' + k] : null;
+          if (!r) return;
+          if (o.last === null || tms(r.done_at) > tms(o.last)) o.last = r.done_at;
+          o.r.push({ id: r.id, t: t, k: k, path: r.st === 'gone' || (r.done_at != null && tms(r.done_at) < nowMs() - 30 * DAY) ? '' : r.path,
+                     mime: r.mime, ms: r.ms, at: r.done_at, st: rxSt(r), mark: r.mark, why: r.why, bad: (r.bad || []).slice(),
+                     wv: str(r.wv), seg: r.seg == null ? null : r.seg, heard_at: r.heard_at, was: r.was ? 'again' : '' });
+        });
+      });
+      if (o.r.length) rows.push(o);
+    });
+    return { ok: true, today: today(), set: { id: s.id, kind: s.kind, title: s.title, class_ids: s.class_ids, kinds: kinds, rn: s.rec_n == null ? null : s.rec_n },
+             ks: ks, items: items, rows: rows };
+  }
+  function lec_rx_mark(d, a) {
+    sGone(); sTabs(d);
+    if (!sAdmin()) return { ok: false, err: 'forbidden' };
+    var p = a.p_rows, i, x, r, go = [], ids = [], now = sNow(), b;
+    function find(id) { return d.srec.filter(function (y) { return y.id === id && (y.st === 'done' || y.st === 'gone'); })[0] || null; }
+    if (!isArr(p) || p.length < 1 || p.length > 200) return { ok: false, err: 'input' };
+    for (i = 0; i < p.length; i += 1) {
+      x = p[i];
+      if (!isObj(x) || typeof x.id !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(x.id) || ids.indexOf(x.id.toLowerCase()) >= 0) return { ok: false, err: 'input', at: i };
+      ids.push(x.id.toLowerCase());
+      if (x.m !== '' && x.m !== 'ok' && x.m !== 'again') return { ok: false, err: 'mark', at: i };
+      if (x.w != null && [0, 1, 2, 3, 4].indexOf(x.w) < 0) return { ok: false, err: 'input', at: i };
+      if (x.m === 'ok' && x.w) return { ok: false, err: 'input', at: i };
+      b = x.b == null ? [] : x.b;
+      if (!isArr(b) || b.length > 20 || b.some(function (v) { return typeof v !== 'number' || Math.floor(v) !== v || v < 0 || v > 99; })) return { ok: false, err: 'input', at: i };
+      b = x.m === 'again' ? b.filter(function (v, j) { return b.indexOf(v) === j; }).sort(function (u, v) { return u - v; }) : [];
+      r = find(ids[i]);
+      if (!r) return { ok: false, err: 'none', at: i };
+      go.push({ r: r, m: x.m, w: x.m === 'again' ? (x.w || 0) : 0, b: b });
+    }
+    go.forEach(function (g) {
+      g.r.mark = g.m; g.r.why = g.w; g.r.bad = g.b; g.r.heard_by = g.m === '' ? '' : 'Benjamin'; g.r.heard_at = g.m === '' ? null : now;
+    });
+    return { ok: true, n: go.length };
+  }
+  function lec_rx_list(d) {
+    sGone(); sTabs(d);
+    if (!sAdmin()) return { ok: false, err: 'forbidden' };
+    var sets = {}, un = 0, ro = {};
+    roster(d).forEach(function (r) { ro[r.skey] = r.cls || []; });
+    d.set.forEach(function (s) {
+      var kinds = rxOf(s), ks = {}, sid = {}, last = {}, n = 0;
+      if (!kinds) return;
+      sRkAny(s).forEach(function (k) { kinds.forEach(function (t) { ks[t + ':' + k] = 1; }); });
+      d.srec.forEach(function (r) {
+        var kk = r.sid + '\u0000' + r.k;
+        if (r.set_id !== s.id || r.sid === '' || (r.st !== 'done' && r.st !== 'gone') || !has(ks, r.k)) return;
+        if (has(ro, r.sid) && ro[r.sid].some(function (c) { return s.class_ids.indexOf(c) >= 0; })) sid[r.sid] = 1;   /* 지금 이 세트의 반에 있는 학생만 */
+        if (r.st === 'done' && tms(r.done_at) >= nowMs() - 30 * DAY && (!has(last, kk) || tms(r.done_at) > tms(last[kk].done_at))) last[kk] = r;
+      });
+      Object.keys(last).forEach(function (kk) { if (last[kk].mark === '') n += 1; });
+      un += n;
+      sets[s.id] = { kinds: kinds.slice(), rn: s.rec_n == null ? null : s.rec_n, st: Object.keys(sid).length, un: n };
+    });
+    return { ok: true, un: un, sets: sets };
+  }
+  function rxEnsure(d) {
+    if (!d || d.s1 !== 1 || (NORX ? d.rxs !== 1 : d.rxs === 1)) return false;
+    var sg = sFind(d, S1ID.SG), sv = sFind(d, S1ID.SV), no = 0;
+    if (NORX) {   /* 걷어 냄: 종류 · 녹음할 수 · 말하기 녹음 줄과 파일 */
+      d.set.forEach(function (s) { if (s.rx) { s.rx = null; s.rec_n = s.id === S1ID.SG ? RECN : null; } });
+      d.srec = d.srec.filter(function (r) { if (!RXKEY.test(str(r.k))) return true; delete d.recobj[r.path]; return false; });
+      d.rxs = 0;
+      return true;
+    }
+    function rnd(seed) { var h = 7; str(seed).split('').forEach(function (c) { h = (h * 131 + c.charCodeAt(0)) % 2147483647; }); return function () { h = (h * 48271) % 2147483647; return h / 2147483647; }; }
+    /* 한 줄 = 문항 글에서 셈한 길이 · 덩어리마다 말한 구간 하나 · 그 구간에서만 목소리 줄이 솟음 */
+    function rec(s, sid, t, k, day, hh, mm, m, y, b) {
+      var it = s.items.filter(function (x) { return x.k === k; })[0], R = rnd(sid + t + k), P = L().rxPairs, prt, len, seg = [], at = Math.round(400 + R() * 1400), ms, wv = '', i, j, id, path, tm, on, c;
+      no += 1;
+      prt = t === 'vo' ? [it.w, it.m] : P(it.e, it.t).p.map(function (x) { return t === 'ih' ? x[1] : x[0]; });
+      if (t === 'ih' && prt.length === 1) prt = L().sayParts(it.e).map(function (x, i2, a2) { return it.t.slice(Math.floor(it.t.length * i2 / a2.length), Math.floor(it.t.length * (i2 + 1) / a2.length)); });
+      for (i = 0; i < prt.length; i += 1) {
+        len = t === 'ih' ? prt[i].replace(/\s/g, '').length * 170 : (t === 'vo' ? 300 + prt[i].length * 90 : prt[i].split(' ').length * 380);
+        len = Math.max(320, Math.round(len * (0.85 + R() * 0.4)));
+        seg.push([at, at + len]);
+        at += len + Math.round(220 + R() * 700);
+      }
+      ms = seg[seg.length - 1][1] + 900;
+      for (i = 0; i < 96; i += 1) {
+        c = (i + 0.5) * ms / 96; on = false;
+        for (j = 0; j < seg.length; j += 1) { if (c >= seg[j][0] && c <= seg[j][1]) on = true; }
+        j = on ? 9 + Math.floor((0.35 + 0.65 * Math.abs(Math.sin(i * 0.9))) * (14 + R() * 11)) : Math.floor(R() * 2);
+        wv += '0123456789abcdefghijklmnopqrstuvwxyz'.charAt(Math.min(35, j));
+      }
+      id = '5e740000-0000-4000-8000-' + pad(String(no), 12);
+      path = s.id + '/5e74' + pad(String(no), 28) + '.webm';
+      tm = day === 0 ? nowMs() - 30 * MINUTE + no * 1000 : atMs(day, hh, mm) + no * 1000;
+      d.srec.push({ id: id, sid: sid, set_id: s.id, k: t + ':' + k, path: path, mime: 'audio/webm', bytes: ms * 4, ms: ms, st: 'done', exp_at: pgts(tm + 10 * MINUTE), at: pgts(tm),
+                    done_at: pgts(tm + 2000), mark: m, why: y || 0, bad: b || [], wv: wv, seg: seg, heard_by: m ? 'Benjamin' : '', heard_at: m ? pgts(tm + HOUR) : null });
+      d.recobj[path] = { size: ms * 4, mime: 'audio/webm', at: pgts(tm) };
+    }
+    /* m = 문항마다 한 글자: o 좋아요 · . 듣기 전 · 1~4 다시(까닭) · 빈칸 = 안 냄 */
+    function many(s, sid, t, m, day, hh, bad) {
+      sRkAny(s).forEach(function (k, i) {
+        var c = m.charAt(i % Math.max(m.length, 1));
+        if (!m || i >= m.length || c === ' ') return;
+        rec(s, sid, t, k, day, hh, 10, c === 'o' ? 'ok' : (c === '.' ? '' : 'again'), +c || 0, +c ? bad || [] : []);
+      });
+    }
+    var BD = 's1002|이바다', SB = 's1004|최새봄', HN = 's1001|김하늘', GR = 's1003|박구름', GW = 's2001|한겨울', YG = 's2002|윤가람', KN = 's2003|강노을';
+    if (sg) {
+      sg.rx = ['ih', 'sh', 'en'];
+      sg.rec_n = RECN || 5;
+      if (RXAL && sg.items.length === RXALT.length) sg.items.forEach(function (it, i) { it.t = RXALT[i]; });
+      many(sg, BD, 'ih', 'o1ooo', -1, 20, [1]); many(sg, BD, 'sh', '.....', 0, 0);
+      many(sg, SB, 'ih', 'ooooo', -1, 19); many(sg, SB, 'sh', 'ooooo', -1, 19); many(sg, SB, 'en', '.....', 0, 0);
+      many(sg, HN, 'ih', '...', -1, 21);
+      many(sg, GR, 'ih', '.....', -1, 22); many(sg, GR, 'sh', '..', -1, 22);
+      many(sg, GW, 'ih', '2oo3o', -1, 18, [0]); many(sg, GW, 'sh', 'ooooo', -1, 18); many(sg, GW, 'en', 'oo3oo', -1, 18);
+      many(sg, YG, 'ih', '.....', -1, 23); rLatestMap(d, YG, sg.id)['ih:' + sRkAny(sg)[1]].was = true; many(sg, YG, 'sh', '.....', -1, 23); many(sg, YG, 'en', '.....', -1, 23);
+      many(sg, KN, 'ih', 'ooooo', -40, 20);
+    }
+    if (sv) {
+      sv.rx = ['vo'];
+      sv.rec_n = 12;
+      many(sv, BD, 'vo', '.......', -1, 20);
+      many(sv, SB, 'vo', 'ooo1oooooooo', -1, 19);
+      many(sv, YG, 'vo', '............', -1, 23);
+    }
+    d.rxs = 1;
+    return true;
+  }
+  IMPL.lec_rx_begin = lec_rx_begin;
+  SIG.lec_rx_begin = { p_key: 'text', p_set: 'uuid', p_kind: 'text', p_k: 'text', p_mime: 'text', p_bytes: 'int', p_ms: 'int', p_wv: 'text', p_seg: 'json' };
+  SIG.lec_rx_set = { p_sets: 'uuidarr', p_kinds: 'textarr', p_n: 'int' };
+  SIG.lec_rx_staff = { p_set: 'uuid' };
+  SIG.lec_rx_mark = { p_rows: 'json' };
+  SIG.lec_rx_list = {};
+  STAFF.lec_rx_set = lec_rx_set;
+  STAFF.lec_rx_staff = lec_rx_staff;
+  STAFF.lec_rx_mark = lec_rx_mark;
+  STAFF.lec_rx_list = lec_rx_list;
+  w.LecMock.noRx = function (on) { if (on !== undefined) { NORX = !!on; load(); } return NORX; };
 
   /* 시험용 손잡이 */
   w.LecMock.oldSrv = function (v) { if (v !== undefined) OLDSRV = v === 2 ? 2 : (v ? 1 : 0); return OLDSRV; };

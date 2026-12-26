@@ -785,12 +785,14 @@ html.tvon,html.tvon body{overflow:hidden}
 .sx-f2 input{width:100%}
 .sx-keep{margin:0 0 8px;font-size:13px;line-height:18px;color:var(--ink2);font-variant-numeric:tabular-nums}   /* 2판 S2 고치기 «기록 남음 · 새 문항 · 빠짐» */
 .sx-keep[hidden]{display:none}
-.sx-tn{width:88px}
+.sx-tn,.sx-row>input.sx-tn[type=text]{width:88px;flex:none}
 .kb{display:inline-block;min-width:20px;padding:0 5px;margin-right:4px;border:1px solid #CBBF9A;border-radius:5px;background:#FFFDF7;color:var(--ink2);font-size:12px;line-height:18px;text-align:center;font-weight:400}
 .btn.fill .kb{background:transparent;border-color:rgba(255,253,247,.5);color:#FFFDF7}
 .chip.on .kb{border-color:#8CC4A6;color:#1E5A3E}
 .sx-rq{white-space:nowrap}
-.sx-rq b{color:var(--acc)}
+.rx-h{margin:8px 0 0}.rx-h:empty{display:none}
+.sx-rq b{color:var(--acc)}.sx-rq i{font-style:normal;font-weight:600;color:var(--warn)}
+.rx-re{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 12px}.rx-re p{flex:1 1 240px;min-width:0;margin:0;font-size:14px;line-height:20px;color:var(--err)}
 /* 녹음 듣기(§8-252): 첫 화면 = 녹음이 있는 문장 목록(흰 카드 + 1px --line2 · 강조는 --acc 만) */
 .rv-top{margin:0 0 12px}
 .rv-top p{margin:0;font-size:14px;line-height:20px}
@@ -3109,7 +3111,7 @@ window.__lecAdminStart = function () {
       '<button type="button" class="who-out" data-act="logout"><span class="wo">로그아웃</span><span class="sr"> · </span><span class="wo">히즈어학원 앱도 함께</span></button></span></div>';   /* cdl-19: 일부러 두 줄 */
   }
   function sideHtml() {
-    var wn = waitCount(), sn = S.set && S.set.unheard > 0 ? S.set.unheard : 0;
+    var wn = waitCount(), sn = sxUn();
     /* 쪽 이름 + 수: 글은 «질문 2» · «세트 2» 그대로(수는 오른쪽 끝 · 답 기다림은 주황) */
     function t(k, ic, label, n, warn, al) {
       var on = curTab() === k;
@@ -3296,9 +3298,9 @@ window.__lecAdminStart = function () {
     if (vn > 0) ci.push(ti('todoVoice', '', 't-honey', '히즈톡', '답을 기다리는 히즈톡 ' + vn,
       { t: '답을 기다리는 히즈톡', s: (vl ? '늦은 히즈톡 ' + vl + '개' : voSub()), n: vn, u: '개', ic: 'am', i: 'msg' }));
     /* A3 ①: 새 녹음(원장님 계정 · 세트는 원장님만) → 누르면 그 세트 녹음 듣기 */
-    var ru = sxOn() && S.set && S.set.unheard > 0 && isArr(S.set.items) ? S.set.items.filter(function (x) { return x && x.cnt && +x.cnt.unheard > 0; }) : [];
-    if (ru.length) ci.push(ti('todoRec', ' data-s="' + esc(ru[0].id) + '"', 't-honey', '새 녹음', '새 녹음 ' + S.set.unheard,
-      { t: '새 녹음', s: str(ru[0].title) + (ru.length > 1 ? ' 외 ' + (ru.length - 1) : ''), n: S.set.unheard, u: '개', ic: 'am', i: 'mic' }));
+    var un = sxUn(), ru = sxOn() && un && isArr(S.set.items) ? S.set.items.filter(function (x) { return x && ((x.cnt && +x.cnt.unheard > 0) || rxUn(x.id)); }) : [];
+    if (ru.length) ci.push(ti('todoRec', ' data-s="' + esc(ru[0].id) + '"', 't-honey', '새 녹음', '새 녹음 ' + un,
+      { t: '새 녹음', s: str(ru[0].title) + (ru.length > 1 ? ' 외 ' + (ru.length - 1) : ''), n: un, u: '개', ic: 'am', i: 'mic' }));
     var gu = goalUnmet();   /* cdl-2 4번: 목표를 못 채운 학생(N = 0 · 옛 서버 = 줄 없음) */
     if (gu.n) ci.push(ti('todoGoal', '', 't-neutral', '목표', '목표를 못 채운 학생 ' + gu.n,
       { t: '목표를 못 채운 학생', s: goalUnmetSub(gu), n: gu.n, u: '명', ic: 'gy', i: 'check' }));   /* cdl 나-4: 반이 둘 이상이면 반마다 수 */
@@ -6768,24 +6770,53 @@ window.__lecAdminStart = function () {
     /* 시험 문항 수(11-18 · 전부보다 적을 때만) · 구문(11-23)은 종이 시험지에만 쓰여 «시험지 N문장» */
     tq = L.setTq ? L.setTq(it.n, it.test_n) : null;
     if (tq !== null) t += it.kind === 'gu' ? ' · 시험지 ' + tq + '문장' : ' · 시험 ' + tq + '문항';
-    if (it.kind === 'gu' && sxRnLess(it.rec_n, it.n)) t += ' · 녹음 ' + (+it.rec_n) + '문장';   /* 스피킹 문장 수(§8-252 · 전부보다 적을 때만) */
+    if (rxIn(it.id)) t += ' · ' + L.rxNames(rxIn(it.id).kinds) + (sxRnLess(rxIn(it.id).rn, it.n) ? ' ' + (+rxIn(it.id).rn) + sxUnit(it.kind) + (rxIn(it.id).kinds.length > 1 ? '씩' : '') : '');   /* RX1 말하기 */
+    else if (it.kind === 'gu' && sxRnLess(it.rec_n, it.n)) t += ' · 녹음 ' + (+it.rec_n) + '문장';   /* 스피킹 문장 수(§8-252 · 전부보다 적을 때만) */
     if (isDay(on)) t += ' · ' + L.fmtDay(on) + (on > (S.set ? S.set.today : today()) ? ' 공개' : '');
     return t;
   }
-  /* 목록 칸 한 줄: 어휘 · 문법 «통과 9 / 14» · 구문 «낸 학생 9 / 14 · 새 녹음 5»(안 함 = 반 명단 − did) */
+  /* 목록 칸 한 줄: 어휘 · 문법 «통과 9 / 14» · 구문 «낸 학생 9 / 14 · 새 녹음 5»(말하기를 고른 구문도 같은 꼴 · 서버가 지금 이 반 학생만 셈)(안 함 = 반 명단 − did) */
   function sxShort(it) {
-    var c = it.cnt || {}, T = sxStu(it.class_ids).length, u = +c.unheard || 0;
-    if (it.kind === 'gu') return { t: '낸 학생 ' + (+c.recs || 0) + ' / ' + T + (u ? ' · 새 녹음 ' + u : ''), g: u > 0 };
+    var c = it.cnt || {}, T = sxStu(it.class_ids).length, x = rxIn(it.id), v = +c.unheard || 0, u = x ? rxUn(it.id) : v, m = (u ? ' · 새 녹음 ' + u : '') + (x && v ? ' · 지난 녹음 ' + v : '');   /* RX1: 새 녹음 = 고른 말하기만(결과 표 · 녹음 듣기 단추와 같은 수) · 예전 녹음은 따로 */
+    if (x && it.kind === 'voc') return { t: '통과 ' + (+c.pass || 0) + ' / ' + T + ' · 말하기 낸 학생 ' + (+x.st || 0) + m, g: u + v > 0 };
+    if (it.kind === 'gu') return { t: '낸 학생 ' + (x ? +x.st || 0 : +c.recs || 0) + ' / ' + T + m, g: u + v > 0 };
     return { t: '통과 ' + (+c.pass || 0) + ' / ' + T + ' · 안 함 ' + Math.max(0, T - (+c.did || 0)), g: false };
   }
 
+  /* RX1 말하기 녹음: S.rx = {un 새 녹음, sets {세트 id: {kinds, rn, st 낸 학생, un}}}(말하기를 고른 세트만) · 옛 서버 = S.rxOld(다시 안 부름) → 화면은 예전 그대로 ·
+     못 받으면(끊김) 앞서 받은 것을 그대로 둠 · 한 번도 못 받았으면 종류 칩을 감추고 저장 때도 보내지 않음(고른 것을 모르고 지우지 않게) */
+  function rxLoad() {
+    if (S.rxOld) return Promise.resolve();
+    if (!L.rxList || !L.rxSet || !L.rxMins) { S.rxOld = true; return Promise.resolve(); }
+    return L.rxList(DA.rpc).then(function (r) {
+      if (r && r.err === 'old') { S.rxOld = true; S.rx = null; } else if (r && r.ok) S.rx = { un: +r.un || 0, sets: r.sets };
+      rxCame(!S.rx && !S.rxOld);
+    }, function () { rxCame(!S.rx && !S.rxOld); });
+  }
+  /* 목록이 왔거나(er = 못 받음) → 열려 있는 새 세트 · 고치기 · «반에 올리기» 서랍에 칩이나 알림 한 줄을 맞춤 */
+  function rxCame(er) {
+    var sd = S.sd, was = !!S.rxErr;
+    S.rxErr = er;
+    if (!sd) return;
+    /* 저장하는 사이에 옴 = 끝난 뒤에(저장이 안 되어 서랍이 남았으면) 칩을 그림 */
+    if (sd.busy) { setTimeout(function () { if (S.sd === sd && S.rxErr === er) rxCame(er); }, 400); return; }
+    if (sd.t === 'put') { if (S.rx && sd.id && sd.set && !sd.rx0) rxFrom(sd, sd.id, sd.set); sxAn(); }
+    else if (sd.t === 'bxp' && (S.rx ? !$('bx-rxw') || was : er !== was)) { rxRn(); sxPaintSd(); }
+  }
+  /* 서랍을 열 때 목록이 아직 없으면 다시 부름(옛 서버는 부르지 않음) */
+  function rxNeed() { if (!S.rx && !S.rxOld) rxLoad(); }
+  var RX_ERR = '<p class="mut sm rx-h" id="sd-rxe" role="status">말하기 녹음 종류를 불러오지 못했어요 · 지금 올리면 말하기 없이 올라가요 <button type="button" class="btn sm" data-act="rxRl">다시 불러오기</button></p>';
+  function rxIn(id) { return S.rx && has(S.rx.sets, id) && isArr(S.rx.sets[id].kinds) && S.rx.sets[id].kinds.length ? S.rx.sets[id] : null; }
+  function rxUn(id) { var x = rxIn(id); return x ? +x.un || 0 : 0; }
+  /* 새 녹음 수(왼쪽 배지 · 오늘) = 예전 녹음 + 말하기 녹음 */
+  function sxUn() { return S.set ? Math.max(0, +S.set.unheard || 0) + (S.rx ? S.rx.un : 0) : 0; }
   /* 불러오기: 목록(관리자가 열 때 · 다시 불러오기 · 쓰고 난 뒤) · 늘 끝남(실패해도 다른 화면은 그대로) */
   function sxLoad() {
     if (!sxOn() || S.setOld) return null;
     if (!L.setListStaff) { S.setOld = true; S.set = null; return null; }
     sxV2();   /* ①b */
-    return Promise.resolve().then(function () { return L.setListStaff(DA.rpc); }).then(function (r) {
-      var i, it, f;
+    return Promise.all([rxLoad(), Promise.resolve().then(function () { return L.setListStaff(DA.rpc); })]).then(function (a) {
+      var i, it, f, r = a[1];
       if (r && r.err === 'old') { S.setOld = true; S.set = null; S.setErr = false; return; }
       if (!r || !r.ok || !isArr(r.items)) { if (!S.set) S.setErr = true; return; }
       for (i = 0; i < r.items.length; i += 1) {
@@ -6935,7 +6966,7 @@ window.__lecAdminStart = function () {
   }
   /* 결과 표 한 장: 종류에 맞는 칸만 · 덜 한 학생이 위(순위 · 색 차례 없음) */
   function sxResHtml(it) {
-    var st = S.setSt && S.setSt.id === it.id ? S.setSt.r : null, k = it.kind, id = esc(it.id), h, rows, i, n, pk, cols, d, a, un = 0, all = 0, often;
+    var st = S.setSt && S.setSt.id === it.id ? S.setSt.r : null, k = it.kind, id = esc(it.id), h, rows, i, n, pk, cols, d, a, un = 0, all = 0, often, rx = rxOf(it, st);
     /* 녹음 듣기 = 녹음이 있는 문장이 하나라도 있으면 켜짐 · 수 = 문장마다 안 들은 녹음의 합(§8-252 · 서버 unheard 와 같은 셈) */
     if (st && k === 'gu') {
       a = sxRk(it, st);
@@ -6943,7 +6974,12 @@ window.__lecAdminStart = function () {
     }
     h = '<div class="sx-hd"><div class="sx-tt"><span class="sx-k">' + esc(SX_KIND[k] || '') + '</span><h2>' + esc(it.title) + '</h2>' +
       (it.hidden ? '<span class="tag t-neutral">숨김 · 학생에게 안 보여요</span>' : '') + '<span class="mut">' + esc(sxMeta(it)) + '</span></div><div class="sx-ac">';
-    if (k === 'gu') h += '<button type="button" class="btn sm' + (un ? ' fill' : '') + '" data-act="sxRec" data-s="' + id + '"' + (all ? '' : ' disabled') + '>녹음 듣기' + (un ? ' ' + un : '') + '</button>';
+    if (rx) {   /* RX1: 수 = 말하기 새 녹음 · 종류를 고르기 전에 낸 녹음이 남아 있으면 그것만 따로 */
+      if (un) h += '<button type="button" class="btn sm txt" data-act="sxRecOld" data-s="' + id + '">지난 녹음 ' + un + '</button>';
+      un = 0; all = 0;
+      (st && isArr(st.rows) ? st.rows : []).forEach(function (x) { d = x && x[k] ? sxRc(x[k], []) : null; if (d) { un += d.y; all += d.x; } });
+    }
+    if (k === 'gu' || rx) h += '<button type="button" class="btn sm' + (un ? ' fill' : '') + '" data-act="sxRec" data-s="' + id + '"' + (all ? '' : ' disabled') + '>녹음 듣기' + (un ? ' ' + un : '') + '</button>';
     h += '<span class="sx-pw"><button type="button" class="btn sm" data-act="sxPrint" data-s="' + id + '" aria-expanded="' + (S.pp && S.pp.id === it.id ? 'true' : 'false') + '">시험지 인쇄</button>' +
       (S.pp && S.pp.id === it.id ? sxPpHtml(it) : '') + '</span>' +
       '<button type="button" class="btn sm txt" data-act="sxEdit" data-s="' + id + '">고치기</button>' +
@@ -6960,7 +6996,7 @@ window.__lecAdminStart = function () {
     rows = sxRows(it, st);
     n = +(st.set && st.set.n) || +it.n || 0;
     pk = sxPk(it, st);
-    h += sxSumHtml(k, rows, pk);   /* 2차(8): 결과 위 큰 수 띠(목업 s-sets) */
+    h += sxSumHtml(k, rows, pk, rx ? un : -1);   /* 2차(8): 결과 위 큰 수 띠(목업 s-sets) */
     /* 11-22 결론안 (마): 차례 = 요약 → 자주 틀린 문제 → 학생 표 · 틀린 것이 없으면 묶음째 안 그림(빈 칸 없음) · 구문은 이 묶음이 없음 */
     if (k !== 'gu') {
       often = [];
@@ -6979,6 +7015,9 @@ window.__lecAdminStart = function () {
     cols = k === 'voc' ? [['학생', '22%'], ['외움', '13%'], ['시험', '34%'], ['쌓인 오답', '13%'], ['마지막', '18%']]
       : (k === 'gu' ? [['학생', '22%'], ['따라 말하기', '19%'], ['녹음 ' + pk.length, '39%'], ['마지막', '20%']]
         : [['학생', '22%'], ['시험', '43%'], ['쌓인 오답', '15%'], ['마지막', '20%']]);
+    /* RX1: 구문 = 고른 종류마다 한 칸 · 어휘 = «말하기» 한 칸 더 */
+    if (rx) cols = k === 'voc' ? [['학생', '22%'], ['외움', '11%'], ['시험', '24%'], ['쌓인 오답', '11%'], ['말하기' + (rxTot(rows) ? ' ' + rxTot(rows) + '개' : ''), '18%'], ['마지막', '14%']]
+      : [['학생', '22%']].concat(rx.map(function (t) { return [L.rxNames([t]), (rx.length > 2 ? 21 : (rx.length > 1 ? 31 : 60)) + '%']; }), [['마지막', (rx.length > 2 ? 15 : (rx.length > 1 ? 16 : 18)) + '%']]);
     h += '<table class="sxt"><colgroup>';
     for (i = 0; i < cols.length; i += 1) h += '<col style="width:' + cols[i][1] + '">';
     h += '</colgroup><thead><tr>';
@@ -6989,12 +7028,12 @@ window.__lecAdminStart = function () {
        2판(11-23) R1: 단어 · 문법은 그 위에 «시험지»(판마다 날 · 맞힌 수 · 문항 · 첫 답 · 바른 답 · 읽기만 · 서버에 함수가 없으면 안 보임) */
     for (i = 0; i < rows.length; i += 1) {
       d = (sxW1Can(st) || sxTryCan(it)) && !!rows[i].x;
-      h += sxTr(k, rows[i], n, pk, d ? it.id : '');
+      h += sxTr(k, rows[i], n, pk, d ? it.id : '', rx);
       if (d && S.sxW1 && S.sxW1.set === it.id && S.sxW1.sid === rows[i].sid) h += '<tr class="sx-dr"><td colspan="' + cols.length + '">' + sxTryHtml(it) + (sxW1Can(st) ? sxW1Html(it, st) : '') + '</td></tr>';
     }
     h += '</tbody></table>';
     h += sxPtsHtml(st) + sxFxHtml(st);   /* V2-5: 포인트별 첫 답 정답률 · 인정 답이 많은 문항(같은 응답 · 누름 0) */
-    if (k === 'gu') return h + '<p class="sx-ft">녹음은 30일이 지나면 지워져요(세트 탭을 열 때 정리해요)</p>';
+    if (k === 'gu' || rx) return h + '<p class="sx-ft">녹음은 30일이 지나면 지워져요(세트 탭을 열 때 정리해요)</p>';
     return h;
   }
   /* 표 줄: 지금 반 학생(명단) 모두 + 반 밖으로 옮긴 학생의 기록 줄 · 덜 한 학생이 위 */
@@ -7026,7 +7065,7 @@ window.__lecAdminStart = function () {
   }
   function sxPk(it, st) { return st && st.set && isArr(st.set.pick) ? st.set.pick : (isArr(it.pick) ? it.pick : []); }
   function sxSumN(k, rows, pk) {
-    var o = { T: 0, did: 0, pass: 0, sent: 0, nw: 0 }, i, d, c;
+    var o = { T: 0, did: 0, pass: 0, sent: 0, nw: 0, full: 0 }, i, d, c;
     for (i = 0; i < rows.length; i += 1) {
       if (!rows[i].mine) continue;
       o.T += 1;
@@ -7037,24 +7076,58 @@ window.__lecAdminStart = function () {
       c = sxRc(d, pk);
       if (c.x) o.sent += 1;
       if (c.y) o.nw += 1;
+      if (c.x && isArr(d.rx) && d.rx.length && d.rx.every(rxAll)) o.full += 1;
     }
     return o;
   }
-  function sxSumText(k, rows, pk) {
-    var o = sxSumN(k, rows, pk);
+  /* un = 말하기를 고른 세트의 새 녹음 수(-1 = 말하기가 없는 세트 = 예전 띠 그대로) */
+  function sxSumText(k, rows, pk, un) {
+    var o = sxSumN(k, rows, pk), nw = un > 0 ? ' · 새 녹음 ' + un + '개' : '';
+    if (k === 'gu' && un >= 0) return '다 낸 학생 ' + o.full + ' / ' + o.T + ' · 덜 냄 ' + (o.sent - o.full) + ' · 안 냄 ' + (o.T - o.sent) + nw;
     if (k === 'gu') return '낸 학생 ' + o.sent + ' / ' + o.T + (o.nw ? ' · 새 녹음 ' + o.nw + '명' : '');
-    return '통과 ' + o.pass + ' / ' + o.T + ' · 아직 ' + (o.did - o.pass) + ' · 안 함 ' + (o.T - o.did);
+    return '통과 ' + o.pass + ' / ' + o.T + ' · 아직 ' + (o.did - o.pass) + ' · 안 함 ' + (o.T - o.did) + nw;
   }
   /* 2차(8): 큰 수 띠 = 고리 + «통과 p/T»(구문 «낸 학생») · 아직 · 안 함(구문 = 새 녹음) · 0 이 아니면 색 · 화면 읽기는 글 한 줄(그대로) */
-  function sxSumHtml(k, rows, pk) {
-    var o = sxSumN(k, rows, pk), a = k === 'gu' ? o.sent : o.pass, h;
+  function sxSumHtml(k, rows, pk, un) {
+    var o = sxSumN(k, rows, pk), gx = k === 'gu' && un >= 0, a = gx ? o.full : (k === 'gu' ? o.sent : o.pass), h;
     function n3(v, lb, c) { return '<span class="s3"><b' + (v ? ' class="' + c + '"' : '') + '>' + esc(String(v)) + '</b><span class="s3l">' + esc(lb) + '</span></span>'; }
     h = '<div class="sx-sum"><span class="s3w" aria-hidden="true"><span class="s3">' + ring(o.T ? a / o.T : 0, o.T && a >= o.T ? 'done' : '') +
-      '<span class="s3t"><b>' + esc(a + '/' + o.T) + '</b><span class="s3l">' + (k === 'gu' ? '낸 학생' : '통과') + '</span></span></span>';
-    h += k === 'gu' ? n3(o.nw, '새 녹음', 'g') : n3(o.did - o.pass, '아직', 'o') + n3(o.T - o.did, '안 함', 'o');
-    return h + '</span><span class="sr">' + esc(sxSumText(k, rows, pk)) + '</span></div>';
+      '<span class="s3t"><b>' + esc(a + '/' + o.T) + '</b><span class="s3l">' + (gx ? '다 낸 학생' : (k === 'gu' ? '낸 학생' : '통과')) + '</span></span></span>';
+    h += gx ? n3(o.sent - o.full, '덜 냄', 'o') + n3(o.T - o.sent, '안 냄', 'o') : k === 'gu' ? n3(o.nw, '새 녹음', 'g') : n3(o.did - o.pass, '아직', 'o') + n3(o.T - o.did, '안 함', 'o');
+    if (un >= 0) h += n3(un, '새 녹음', 'g');
+    return h + '</span><span class="sr">' + esc(sxSumText(k, rows, pk, un)) + '</span></div>';
   }
-  function sxTr(k, w, n, pk, w1) {
+  function rxAll(y) { return +y.n > 0 && (+y.s || 0) + (+y.o || 0) + (+y.a || 0) + (+y.g || 0) >= +y.n; }
+  /* RX1 이 세트가 고른 말하기 종류(목록 · 못 받았으면 학생 줄에서) · 없으면 null = 예전 표 그대로 */
+  function rxOf(it, st) {
+    var x = rxIn(it.id), i, d;
+    if (x) return x.kinds;
+    for (i = 0; !S.rx && st && isArr(st.rows) && i < st.rows.length; i += 1) {
+      d = st.rows[i] && st.rows[i][it.kind];
+      if (d && isArr(d.rx) && d.rx.length) return d.rx.map(function (y) { return y.t; });
+    }
+    return null;
+  }
+  /* 어휘 말하기에서 녹음할 수(학생 줄의 n) */
+  function rxTot(rows) {
+    var n = 0;
+    rows.forEach(function (w) { var d = w.x ? w.x.voc : null; (d && isArr(d.rx) ? d.rx : []).forEach(function (y) { n = Math.max(n, +y.n || 0); }); });
+    return n;
+  }
+  /* RX1 말하기 칸: «5/5 · 새 2 · 다시 1» · 안 냈으면 «안 냄» */
+  function rxCell(d, t) {
+    var a, c = null, x;
+    (d && isArr(d.rx) ? d.rx : []).forEach(function (y) { if (y && y.t === t) c = y; });
+    x = c ? (+c.s || 0) + (+c.o || 0) + (+c.a || 0) + (+c.g || 0) : 0;
+    if (!x) return '<span class="mut">안 냄</span>';
+    a = [x + '/' + c.n];
+    if (c.s) a.push('<b>새 ' + c.s + '</b>');
+    if (c.a) a.push('<i>다시 ' + c.a + '</i>');
+    if (+c.g) a.push('30일 지남 ' + c.g);
+    if (!c.s && !c.a && c.o >= c.n) a.push('좋아요');
+    return a.map(function (y, i) { return '<span class="sx-rq">' + y + (i < a.length - 1 ? ' ·' : '') + '</span>'; }).join(' ');
+  }
+  function sxTr(k, w, n, pk, w1, rx) {
     var d = w.x ? w.x[k] : null, h, on = !!w1 && !!S.sxW1 && S.sxW1.set === w1 && S.sxW1.sid === w.sid,
       a1 = w1 ? ' data-act="sxW1" data-s="' + esc(w1) + '" data-c="' + esc(w.sid) + '"' : '';
     /* V2-5: w1 = 세트 id(누를 수 있는 줄) · 줄 어디를 눌러도 열고 닫음 · 이름 = 단추(키보드 · 44px) */
@@ -7064,7 +7137,9 @@ window.__lecAdminStart = function () {
       (!w.mine ? '<span class="tag t-line">지금 반 밖</span>' : (w.r ? stuTags(w.r) : '')) + '</span>' + (w1 ? '</button>' : '</span>') + '</td>';   /* 2차(8): 학생 머리 동그라미(목업 s-sets) */
     if (k === 'voc') {
       h += '<td data-l="외움" class="num">' + (d ? esc((+d.known || 0) + ' / ' + n) : '–') + '</td><td data-l="시험">' + sxTest(k, d) + '</td>' +
-        '<td data-l="쌓인 오답" class="num">' + (d ? esc(String(+d.due || 0)) : '–') + '</td>';
+        '<td data-l="쌓인 오답" class="num">' + (d ? esc(String(+d.due || 0)) : '–') + '</td>' + (rx ? '<td data-l="말하기" class="num">' + rxCell(d, 'vo') + '</td>' : '');
+    } else if (rx) {
+      h += rx.map(function (t) { return '<td data-l="' + esc(L.rxNames([t])) + '" class="num">' + rxCell(d, t) + '</td>'; }).join('');
     } else if (k === 'gram') {
       h += '<td data-l="시험">' + sxTest(k, d) + '</td><td data-l="쌓인 오답" class="num">' + (d ? esc(String(+d.due || 0)) : '–') + '</td>';
     } else {
@@ -7098,6 +7173,11 @@ window.__lecAdminStart = function () {
      옛 서버(rc 없음 · 녹음 줄 recs 를 통째로 줌)면 같은 수를 앱이 셈(30일 지나 지운 녹음도 낸 것) */
   function sxRc(d, pk) {
     var o = { x: 0, y: 0, z: 0, w: 0 }, c = d && d.rc, i, r;
+    if (d && isArr(d.rx) && d.rx.length) {   /* RX1 말하기를 고른 세트 = 종류를 모두 더함 */
+      for (i = 0; i < d.rx.length; i += 1) { r = d.rx[i]; o.y += +r.s || 0; o.w += +r.o || 0; o.z += +r.a || 0; o.x += +r.g || 0; }   /* g = 안 들은 채 30일이 지나 들을 수 없는 것 */
+      o.x += o.y + o.w + o.z;
+      return o;
+    }
     if (c) return { x: +c.x || 0, y: +c.y || 0, z: +c.z || 0, w: +c.w || 0 };
     for (i = 0; i < pk.length; i += 1) {
       r = sxRecOf(d, pk[i]);
@@ -8241,6 +8321,7 @@ window.__lecAdminStart = function () {
     var dw = $('sd'), bk = $('sdb'), was, f, rv = !!S.sd && S.sd.t === 'rec';
     if (!dw || !bk) return;
     if (!S.sd) { dw.hidden = true; bk.hidden = true; dw.innerHTML = ''; return; }
+    if (S.sd.t === 'rxt') { dw.hidden = false; bk.hidden = false; return; }   /* RX1 새 듣기 서랍 = class-rec-t.js 가 스스로 그림 */
     was = dw.hidden;
     dw.hidden = false; bk.hidden = false;
     if (rv) rvKeep(dw);
@@ -8252,7 +8333,7 @@ window.__lecAdminStart = function () {
     if (f || !dw.contains(document.activeElement)) { try { (f || dw).focus(); } catch (e) {} }
   }
   function sxClose() {
-    var sd = S.sd;
+    var sd = S.sd, o;
     if (!sd) return false;
     if (sd.batch) { toast(bxBatchTxt(sd)); return false; }
     if (sxHold(sd)) return false;
@@ -8261,11 +8342,17 @@ window.__lecAdminStart = function () {
     if (sd.t === 'put') {
       /* 새 세트를 저장 없이 닫으면 쓰던 글은 다음 «새 세트»에 그대로(복사 · 다음 세트로 연 칸은 sxDraftOk) */
       if (sd.box) bxDraftKeep(sd);
-      else if (sxDraftOk(sd)) S.sxDraft = { txt: S.inputs['sd:txt'], title: S.inputs['sd:title'], on: S.inputs['sd:on'], forced: sd.forced, cls: sd.cls, cont: sd.cont, unsure: sd.unsure, tn: sd.tn, rn: sd.rn };
+      else if (sxDraftOk(sd)) S.sxDraft = { txt: S.inputs['sd:txt'], title: S.inputs['sd:title'], on: S.inputs['sd:on'], forced: sd.forced, cls: sd.cls, cont: sd.cont, unsure: sd.unsure, tn: sd.tn, rn: sd.rn, rna: sd.rna, rx: sd.rx, rv: sd.rv, vn: sd.vn };
       else if (!sd.id && !sd.from) S.sxDraft = null;
       delete S.inputs['sd:txt']; delete S.inputs['sd:title']; delete S.inputs['sd:on'];
     }
+    if (sd.rt) {   /* RX1: 바꾼 표시를 마저 저장하고 목록을 다시 · 같은 세트를 바로 다시 열면 이 저장이 끝난 뒤에 부름(rtOpen) */
+      o = S.rtW = { id: sd.id, p: sd.rt.close() };
+      o.p.then(function (ch) { if (S.rtW === o) S.rtW = null; if (ch) sxReload(); });
+      sd.rt = null;
+    }
     S.sd = null;
+    if (sd.t === 'bxp' && sd.uns && !sd.busy) bxPostLate(sd, sd.uns);   /* D8 올라갔는지 모르는 채 닫음 */
     sxPaintSd();
     if (sd.t === 'rec' && sd.marked) sxReload();
     if (sd.back) bxFocus(sd.back);   /* BX1 서랍 = 열었던 단추로 */
@@ -8279,7 +8366,7 @@ window.__lecAdminStart = function () {
     return true;
   }
   function sxLock(on) {
-    var a = ['sd-txt', 'sd-title', 'sd-on', 'sd-tn', 'sd-rn', 'bx-put-n'], i, el;
+    var a = ['sd-txt', 'sd-title', 'sd-on', 'sd-tn', 'sd-rn', 'sd-vn', 'bx-put-n'], i, el;
     for (i = 0; i < a.length; i += 1) { el = $(a[i]); if (el) el.readOnly = !!on; }
   }
   /* 보낸 글의 지문(종류 · 문항 · 공개일 = 이 판이 lec_set_put 에 보내는 글 · 이름 · 반은 따로 견줌 · 스피킹 문장 수 · 시험 문항 수는 세트 저장 뒤 따로 보냄):
@@ -8295,7 +8382,7 @@ window.__lecAdminStart = function () {
     o = o || {};
     for (q in (o.cls || {})) { if (has(o.cls, q) && o.cls[q]) c.push(q); }
     c.sort();
-    return JSON.stringify([str(txt), str(title), str(on), str(o.forced), str(o.rn), c, str(o.tn)]);
+    return JSON.stringify([str(txt), str(title), str(on), str(o.forced), str(o.rn), c, str(o.tn), str(o.rx), !!o.rv, str(o.vn)]);
   }
   var SX_SAME = '같은 이름 · 같은 개수의 세트가 이미 있어요. 앞서 누른 저장이 그때 글로 올라갔을 수 있어요. 지금 글로 바꾸려면 이 글을 복사해 두고 목록에서 그 세트의 «고치기»에 붙여 넣어 주세요. 하나 더 만들려면 «저장»을 다시 눌러 주세요';
   /* 2판(11-23) 쓰던 글로 남길까: 새 세트 칸에 글이 있음 · 복사 · 다음 세트로 연 칸(from)은 앞서 남긴 글이 없고 연 뒤 붙여 넣기 칸을 고쳤을 때만
@@ -8315,7 +8402,9 @@ window.__lecAdminStart = function () {
     if (L.pvLabOpen) L.pvLabOpen();   /* «학생 화면으로 보기» 큰 세트용 IndexedDB 를 미리 열어 둠(누르는 그 순간 적게) */
     closeDrawer(); closeEditor();
     S.pp = null; S.setAsk = '';
+    rxNeed();
     S.sd = { t: 'put', id: id || '', forced: '', more: false, cls: {}, set: null, loading: !!(id || src), busy: false, msg: '' };
+    rxPre(S.sd, pre || dr);
     if (pre) {
       S.sd.from = pre.from === 'copy' ? 'copy' : 'next'; S.sd.src = src; S.sd.txt0 = '';
       S.sd.forced = str(pre.forced); S.sd.cls = pre.cls || {}; S.sd.tn = str(pre.tn); S.sd.rn = str(pre.rn); S.sd.chain = isArr(pre.chain) ? pre.chain : null;
@@ -8342,11 +8431,13 @@ window.__lecAdminStart = function () {
       for (i = 0; isArr(set.class_ids) && i < set.class_ids.length; i += 1) S.sd.cls[set.class_ids[i]] = true;
       S.sd.tn = set.test_n == null ? '' : String(set.test_n);   /* 시험 문항 수(11-18 · 빈칸 = 전부) */
       S.sd.rn = set.rec_n == null ? '' : String(set.rec_n);   /* 스피킹 문장 수(§8-252 · 빈칸 = 전부) */
+      rxFrom(S.sd, id, set);
       /* 세트 미리 보기에서 같은 창으로 돌아옴 = 서버 세트(옛 열쇠 · 학생 기록 잇기)는 그대로 두고 고치던 글 · 칸만 다시 덮음 */
       if (bk) {
         S.inputs['sd:txt'] = str(bk.txt); S.inputs['sd:title'] = str(bk.title); S.inputs['sd:on'] = isDay(bk.on) ? bk.on : S.inputs['sd:on'];
         S.sd.cls = bk.cls && typeof bk.cls === 'object' ? bk.cls : S.sd.cls;
         S.sd.tn = str(bk.tn); S.sd.rn = str(bk.rn);
+        if (isArr(bk.rx)) rxPre(S.sd, bk);
         S.sd.cont = !!bk.cont; S.sd.unsure = bk.unsure || null;
         if (S.sxPvb === bk) S.sxPvb = null;
       }
@@ -8375,6 +8466,7 @@ window.__lecAdminStart = function () {
       sd.loading = false; sd.forced = set.kind;
       sd.tn = set.test_n == null ? '' : String(set.test_n);
       sd.rn = set.rec_n == null ? '' : String(set.rec_n);
+      rxFrom(sd, src, set);
       sxPaintSd('#sd-title');
     }, function (e) {
       if (!S.sd || S.sd.src !== src) return;
@@ -8390,7 +8482,7 @@ window.__lecAdminStart = function () {
     if (!o || o.t !== 'snt') return;
     for (i = 0; isArr(o.cls) && i < o.cls.length; i += 1) c[o.cls[i]] = true;
     ch = isArr(o.chain) && o.chain.length ? o.chain.slice() : [{ kind: o.kind, title: str(o.title), n: +o.n || 1, rec: +o.rec || 0, on: str(o.on), cls: isArr(o.cls) ? o.cls.slice() : [] }];
-    sxOpenPut('', { from: 'next', forced: o.kind, cls: c, on: o.on || today(), tn: o.tn, rn: o.rn, title: sxNextTitle(o.title), chain: ch });
+    sxOpenPut('', { from: 'next', forced: o.kind, cls: c, on: o.on || today(), tn: o.tn, rn: o.rn, rx: o.rx, rv: o.rv, vn: o.vn, title: sxNextTitle(o.title), chain: ch });
   }
   /* 이름 끝 번호 + 1: «Day 3» → «Day 4» · «7강» → «8강» · «Unit 09 단어» 처럼 번호가 끝에 없으면 그대로 · «18~24번»(범위)도 그대로 · 0 채움은 자리 수 그대로 · 60자 넘으면 그대로 */
   var SX_NEXT = /^([\s\S]*?)([0-9]{1,6})(\s?(?:번째|회차|단원|세트|번|회|강|과|차|편|장|일|주|부)?)$/;
@@ -8610,11 +8702,12 @@ window.__lecAdminStart = function () {
     h += '<div class="sx-f2"><div class="fld"><label for="sd-title">이름<span class="req">꼭</span></label><input id="sd-title" type="text" data-k="sd:title" maxlength="60" autocomplete="off"' + (sd.busy ? ' readonly' : '') + ' placeholder="예: 고1 11월 모의 18~24번"></div>' +
       '<div class="fld"><label for="sd-on">공개</label><input id="sd-on" type="date" data-k="sd:on"' + (sd.busy ? ' readonly' : '') + '></div></div>';
     /* 구문: 학생이 녹음할 수(스피킹 문장 수)와 종이에 찍을 수(종이 시험지 문항 수)를 이름으로 가름(§8-252) */
-    h += '<div class="fld" id="sd-rnw"' + (sxRnOn() ? '' : ' hidden') + '><label for="sd-rn">스피킹 문장 수</label><div class="sx-row">' +
-      '<input id="sd-rn" class="sx-tn" type="text" inputmode="numeric" data-k="sd:rn" maxlength="5" autocomplete="off" aria-describedby="sd-rnh" value="' + esc(sd.rn || '') + '"' + (sd.busy ? ' readonly' : '') + '>' +
-      '<span class="mut sm" id="sd-rnh">비우면 전부 · 반 모두 같은 문장이에요.</span></div></div>';
+    h += rxBoxHtml();
+    h += '<div class="fld" id="sd-rnw"' + (sxRnOn() ? '' : ' hidden') + '><label for="sd-rn" id="sd-rnl">' + sxRnLab() + '</label><div class="sx-row">' +
+      '<input id="sd-rn" class="sx-tn" type="text" inputmode="numeric" data-k="sd:rn" maxlength="5" autocomplete="off" aria-describedby="sd-rnh"' + rxPh() + ' value="' + esc(sd.rn || '') + '"' + (sd.busy ? ' readonly' : '') + '>' +
+      '<span class="mut sm" id="sd-rnh">비우면 전부 · 반 모두 같은 문장이에요' + (S.rx ? '' : '.') + '</span></div></div>';
     h += '<div class="fld" id="sd-tnw"' + (sxTnOn() ? '' : ' hidden') + '><label for="sd-tn" id="sd-tnl">' + sxTnLab(sxKindOf(sxRowsNow()).k) + '</label><div class="sx-row">' +
-      '<input id="sd-tn" class="sx-tn" type="text" inputmode="numeric" data-k="sd:tn" maxlength="5" autocomplete="off" value="' + esc(sd.tn || '') + '"' + (sd.busy ? ' readonly' : '') + '>' +
+      '<input id="sd-tn" class="sx-tn" type="text" inputmode="numeric" data-k="sd:tn" maxlength="5" autocomplete="off"' + rxPh() + ' value="' + esc(sd.tn || '') + '"' + (sd.busy ? ' readonly' : '') + '>' +
       '<span class="mut sm" id="sd-tnh">' + esc(sxTnHint()) + '</span></div></div>';
     h += '<div class="fld"><span class="fl" id="sd-cls-l">볼 반<span class="req">꼭</span></span><div id="sd-cls">' + sxClsHtml() + '</div></div>';
     kt = sxKeepText();
@@ -8642,8 +8735,14 @@ window.__lecAdminStart = function () {
     for (i = 1; i < a.length; i += 1) { if (a[i] !== a[0]) return '히즈클래스에 나오는 문장을'; }
     return a[0] ? (a.length > 1 ? '세트마다 ' : '') + a[0] + '문장을' : '모든 문장을';
   }
+  /* 같은 종류의 세트 줄들(나눠 올린 것은 그 수만큼 = «세트마다») */
+  function rxCh(ch, k) {
+    var a = [], i, j;
+    for (i = 0; i < ch.length; i += 1) { if (ch[i] && ch[i].kind === k) { for (j = 0; j < Math.max(1, +ch[i].n || 1); j += 1) a.push(ch[i]); } }
+    return a;
+  }
   function setNoticeText(o) {
-    var ch = isArr(o.chain) && o.chain.length > 1 ? o.chain : [o], g = [], gi = {}, ks = [], a = [], i, x, key, w, n, t, ls;
+    var ch = isArr(o.chain) && o.chain.length ? o.chain : [o], g = [], gi = {}, ks = [], a = [], i, x, key, w, n, t, ls;   /* RX1: 하나여도 chain(= 정말 저장된 종류 · 카드의 rx 는 다음 세트에 이을 값) */
     for (i = 0; i < ch.length; i += 1) {
       x = ch[i] || {};
       t = !x.on || x.on <= today() ? '' : str(x.on);
@@ -8665,12 +8764,13 @@ window.__lecAdminStart = function () {
     }
     for (i = 0; i < ks.length; i += 1) {
       if (!has(SX_STU_DO, ks[i])) continue;
-      a.push((ks.length > 1 ? SX_STU_UN[ks[i]] + ' ' : '') + SX_STU_DO[ks[i]].replace('{r}', sxRecTo(ch)));
+      w = L.rxTodo ? L.rxTodo(ks[i], rxCh(ch, ks[i]), eul) : '';   /* RX1 말하기를 고른 세트 = 고른 종류와 수 */
+      a.push((ks.length > 1 ? SX_STU_UN[ks[i]] + ' ' : '') + (w || SX_STU_DO[ks[i]].replace('{r}', sxRecTo(ch))));
     }
     return a.join('\n') + '\n히즈클래스 주소 ' + STU_URL + '\n홈 화면에 히즈클래스를 추가했다면 이 링크 말고 아이콘으로 여세요.';
   }
   function sntHtml() {
-    var sd = S.sd, t = setNoticeText(sd), ch = isArr(sd.chain) && sd.chain.length > 1 ? sd.chain : null, cl = isArr(sd.cls) ? sd.cls.slice() : [], m = +sd.n || 1, i, j, c;
+    var sd = S.sd, ms = (isArr(sd.chain) ? sd.chain : []).some(function (c) { return !!c.miss; }), t = setNoticeText(sd), ch = isArr(sd.chain) && sd.chain.length > 1 ? sd.chain : null, cl = isArr(sd.cls) ? sd.cls.slice() : [], m = +sd.n || 1, i, j, c;
     if (ch) {
       m = 0;
       for (i = 0; i < ch.length; i += 1) {
@@ -8684,8 +8784,9 @@ window.__lecAdminStart = function () {
       '<button type="button" class="x" data-act="sdClose" aria-label="닫기">×</button></div><div class="db">' +
       '<section class="ntc" aria-labelledby="sd-ntt"><div class="nth"><span class="tag t-sage">방금 올렸어요</span><b id="sd-ntt">' +
       esc((cl.indexOf('*') >= 0 ? '전체 반' : clsNames(cl)) + ' 공지 문구') + '</b></div>' +   /* cdl-19 */
+      (ms ? '<div class="rx-re" id="sd-rxm"><p role="alert">말하기 녹음 종류를 저장하지 못했어요. 지금은 학생에게 말하기가 안 보여요.</p><button type="button" class="btn fill" data-act="rxRe"' + (sd.busy ? ' disabled' : '') + '>녹음 종류 다시 저장</button></div>' : '') +
       '<label class="sr" for="sd-nt">반 공지 문구</label><textarea id="sd-nt" rows="' + Math.min(12, t.split('\n').length + 2) + '">' + esc(t) + '</textarea>' +
-      '<div class="ntf"><button type="button" class="btn fill" data-act="ntCopy" data-t="sd-nt">' + kIcon('copy') + '반 공지 문구 복사</button>' +
+      '<div class="ntf"><button type="button" class="btn' + (ms ? '' : ' fill') + '" data-act="ntCopy" data-t="sd-nt">' + kIcon('copy') + '반 공지 문구 복사</button>' +
       '<span class="mut">반 단톡방에 그대로 붙여 넣을 수 있어요. 학생 이름은 들어가지 않아요.</span>' +
       (sd.box ? '' : '<button type="button" class="btn" data-act="sxNext">다음 세트</button>') +
       '<button type="button" class="btn" data-act="sdClose">닫기</button></div></section></div>';
@@ -8758,6 +8859,8 @@ window.__lecAdminStart = function () {
     if (th) th.textContent = sxTnHint();
     if (tl) tl.textContent = sxTnLab(sxKindOf(sxRowsNow()).k);
     if (rw) rw.hidden = !sxRnOn();
+    if ($('sd-rnl')) $('sd-rnl').textContent = sxRnLab();
+    rxLive();
     if (kp) { kt = sxKeepText(); kp.textContent = kt; kp.hidden = !kt; }
   }
   /* 2판(11-23) S2 고치기 저장 전 한 줄 «기록 남음 n · 새 문항 n · 빠짐 n»: 서버 lec__set_keys 와 같은 셈(Lec.setKeyDiff · 맞춤 글 = 단어 · 영어 문장 · 문제 글) ·
@@ -8837,9 +8940,10 @@ window.__lecAdminStart = function () {
     var old = sd.id && sd.set && sd.set.rec_n != null ? +sd.set.rec_n : null;
     return k === 'gu' && v !== old;
   }
+  function sxRnLab() { return S.rx ? '녹음할 문장 수' : '스피킹 문장 수'; }
   function sxRnErr(r) {
     if (r && r.err === 'old') return '스피킹 문장 수는 서버 준비(SQL)를 넣은 뒤에 정할 수 있어요';
-    return '스피킹 문장 수는 저장하지 못했어요(' + sxErr(r) + ')';
+    return sxRnLab() + '는 저장하지 못했어요(' + sxErr(r) + ')';
   }
   function sxRnPut(id, v) {
     if (!L.setRecN) return Promise.resolve(sxRnErr({ ok: false, err: 'old' }));
@@ -8847,13 +8951,176 @@ window.__lecAdminStart = function () {
       .then(function (r) { return r && r.ok ? '' : sxRnErr(r); }, function () { return sxRnErr({ ok: false, err: 'network' }); });
   }
   /* 세트 저장 뒤 수 저장: 시험 문항 수(tOn) → 스피킹 문장 수(rOn) · 바뀐 것만 · 끝나면 fn(경고 글 · '' = 다 됨, 스피킹 문장 수를 못 저장했음) */
-  function sxCntPut(id, tn, tOn, rn, rOn, fn) {
-    if (!tOn && !rOn) return fn('', false);
+  function sxCntPut(id, tn, tOn, rn, rOn, fn, rx) {
+    if (!tOn && !rOn && !rx) return fn('', false, false);
     return (tOn ? sxTnPut(id, tn) : Promise.resolve('')).then(function (a) {
-      return (rOn ? sxRnPut(id, rn) : Promise.resolve('')).then(function (b) { return fn(a && b ? a + ' · ' + b : a || b, !!b); });
+      return (rOn ? sxRnPut(id, rn) : Promise.resolve('')).then(function (b) {
+        return (rx ? rxPut([id], rx.kinds, rx.n) : Promise.resolve('')).then(function (c) {
+          return fn([a, b, c].filter(function (x) { return !!x; }).join(' · '), !!b, !!c);
+        });
+      });
     });
   }
-  var SX_RNE = '스피킹 문장 수는 1~99999 숫자로 적어 주세요(비우면 전부)';
+  function sxRne() { return sxRnLab() + '는 1~99999 숫자로 적어 주세요(비우면 전부)'; }
+
+  /* ---- RX1 말하기 종류(구문 = 입해석 · 쉐도잉 · 영어로 말하기 · 어휘 = 어휘 말하기): 새 세트 · 고치기 · 보관함 «반에 올리기»에서 같은 칩
+     sd.rx = 구문에서 고른 종류 · sd.rv = 어휘 말하기 켬 · sd.vn = 녹음할 어휘 수(빈칸 = 전부) · 처음 값 = 이 PC 에서 마지막으로 올린 것(없으면 입해석 · 쉐도잉 / 어휘는 끔)
+     · 저장 = 세트 저장 뒤 lec_rx_set 한 번(종류 + 수) · 목록을 못 받은 서버(S.rx 없음) = 칩 없음 · 보내지 않음 · 고치기는 열 때 고른 것을 알 때만(sd.rx0) */
+  var RX_GU = ['ih', 'sh', 'en'], RX_LS = 'lec-rx-kinds';
+  function rxLast() {
+    var o = null;
+    try { o = JSON.parse(window.localStorage.getItem(RX_LS)); } catch (e) { o = null; }
+    o = o && typeof o === 'object' ? o : {};
+    return { gu: isArr(o.gu) ? RX_GU.filter(function (k) { return o.gu.indexOf(k) >= 0; }) : ['ih', 'sh'], vo: o.vo === true, gn: typeof o.gn === 'string' ? o.gn : null };
+  }
+  /* rn = 손으로 적은 «녹음할 문장 수»(''= 전부) · 저절로 채운 값이면 null(기억하지 않음) */
+  function rxKeep(k, kinds, rn) {
+    var o = rxLast();
+    if (k === 'gu') { o.gu = kinds; if (kinds.length && rn != null) o.gn = trim(rn); } else if (k === 'voc') o.vo = kinds.length > 0; else return;
+    try { window.localStorage.setItem(RX_LS, JSON.stringify(o)); } catch (e) { /* 막힘 */ }
+  }
+  /* 새로 올리는 구문의 «녹음할 문장 수» 첫 값(손대기 전까지만 · sd.rna): 이 PC 에서 마지막으로 적은 수 → 없으면 10문장을 넘을 때 10 ·
+     문장 수가 그 수까지면 빈칸(전부) · 말하기를 하나도 안 고르면 빈칸(예전 그대로) */
+  function rxRn() {
+    var sd = S.sd, n = 0, a, v = '', el;
+    if (!S.rx || !sd || !sd.rna || sd.busy || (sd.t !== 'put' && sd.t !== 'bxp') || sd.box) return;
+    if (sd.t === 'bxp') sd.rows.forEach(function (x) { if (x.kind === 'gu') n = Math.max(n, +x.n || 0); });
+    else if (sxKindOf(sxRowsNow()).k === 'gu') n = sxRowsNow().length;
+    a = rxLast().gn;
+    if (n && sd.rx.length) { v = a == null ? '10' : a; if (!(+v > 0 && +v < n)) v = ''; }
+    sd.rn = v;
+    el = $('sd-rn');
+    if (el && el.value !== v) el.value = v;
+  }
+  /* 서랍을 열 때: 이어 온 것(다음 세트 · 쓰던 글)이 있으면 그대로 · 없으면 마지막으로 고른 것 */
+  function rxPre(sd, o) {
+    var a = rxLast();
+    sd.rna = o ? o.rna === true : !sd.id;
+    sd.rx = o && isArr(o.rx) ? o.rx.slice() : a.gu;
+    sd.rv = o && typeof o.rv === 'boolean' ? o.rv : a.vo;
+    sd.vn = o && o.vn != null ? str(o.vn) : '20';
+  }
+  /* 있는 세트에서(고치기 · 복사): 그 세트가 고른 것 */
+  function rxFrom(sd, id, set) {
+    var x = rxIn(id), m = S.rx ? rxMs(id) : null;
+    if (!S.rx || (set.kind !== 'gu' && set.kind !== 'voc')) return;
+    if (set.kind === 'gu') sd.rx = x ? x.kinds.slice() : [];
+    else { sd.rv = !!x; if (x) sd.vn = x.rn == null ? '' : String(x.rn); }
+    sd.rx0 = { kinds: x ? x.kinds.slice() : [], rn: x && x.rn != null ? +x.rn : 0, st: x ? +x.st || 0 : 0 };
+    if (!m) return;   /* 앞서 저장 못 한 것이 있으면 그때 고른 그대로(저장을 누르면 다시 보냄) */
+    if (set.kind === 'gu') { sd.rx = RX_GU.filter(function (k) { return m.kinds.indexOf(k) >= 0; }); if (m.n != null) sd.rn = m.n ? String(m.n) : ''; }
+    else { sd.rv = m.kinds.length > 0; if (sd.rv) sd.vn = m.n ? String(m.n) : ''; }
+  }
+  function rxShow(k) { return !!S.rx && !!S.sd && (k === 'gu' || k === 'voc') && !S.sd.box && !(S.sd.id && !S.sd.rx0); }
+  function rxKinds(k) { return k === 'gu' ? S.sd.rx : (k === 'voc' && S.sd.rv ? ['vo'] : []); }
+  function rxNum(t) { t = trim(t); return !t || /^0+$/.test(t) ? 0 : (/^[0-9]+$/.test(t) && +t <= 99999 ? +t : -1); }
+  /* 저장할 것 {kinds, n} · null = 보낼 것 없음(칩 없음 · 새 세트에 안 고름 · 고치기에서 안 바뀜) · n null = 수는 그대로 */
+  function rxGo(k) {
+    var sd = S.sd, a, n, o = sd.rx0;
+    if (!rxShow(k)) return null;
+    a = rxKinds(k); n = rxNum(k === 'gu' ? sd.rn : sd.vn);
+    if (!sd.id) return a.length ? { kinds: a.slice(), n: n } : null;
+    if (a.join() === o.kinds.join() && (!a.length || n === o.rn)) return null;
+    return { kinds: a.slice(), n: a.length ? n : (k === 'voc' ? 0 : null) };
+  }
+  /* 저장 못 한 종류(이 PC · 세트 id → 고른 것): 공지 카드의 «녹음 종류 다시 저장» · 고치기를 열 때 고른 그대로 채움 ·
+     was = 그때 서버의 것(그 사이 다른 곳에서 바뀌었으면 버림) · 저장되면 지움 */
+  var RX_MS = 'lec-rx-miss';
+  function rxSig(id) { var x = rxIn(id); return x ? x.kinds.join() + '|' + (+x.rn || 0) : ''; }
+  function rxMsAll() { var o = null; try { o = JSON.parse(window.localStorage.getItem(RX_MS)); } catch (e) { o = null; } return o && typeof o === 'object' && !isArr(o) ? o : {}; }
+  function rxMs(id) { var o = rxMsAll(), x = has(o, id) ? o[id] : null; return x && isArr(x.kinds) && str(x.was) === rxSig(id) ? x : null; }
+  function rxMsPut(ids, x) {
+    var o = rxMsAll(), k;
+    ids.forEach(function (id) { delete o[id]; if (x) o[id] = { kinds: x.kinds, n: x.n, was: rxSig(id) }; });
+    k = Object.keys(o);
+    while (k.length > 60) delete o[k.shift()];
+    try { if (k.length) window.localStorage.setItem(RX_MS, JSON.stringify(o)); else window.localStorage.removeItem(RX_MS); } catch (e) { /* 막힘 */ }
+  }
+  /* 돌려줌 = 경고 글('' = 됨) */
+  function rxPut(ids, kinds, n) {
+    return Promise.resolve().then(function () { return L.rxSet(DA.rpc, ids, kinds, n); }).then(null, function () { return { ok: false, err: 'network' }; }).then(function (r) {
+      var ok = !!(r && r.ok);
+      rxMsPut(ids, ok ? null : { kinds: kinds, n: n });
+      return ok ? '' : '말하기 녹음 종류를 저장하지 못했어요(' + sxErr(r) + ')';
+    });
+  }
+  function rxLess(n, tot) { return sxRnLess(n, tot) ? +n : 0; }   /* 공지에 쓸 수: 세트 수 이상 = 0(모두) */
+  /* 공지 카드의 «녹음 종류 다시 저장»: 못 넣은 세트마다 다시 → 된 것은 공지 글에 넣음 */
+  function rxAgain(btn) {
+    var o = S.sd, p = Promise.resolve(), er = '';
+    if (!o || o.t !== 'snt' || o.busy) return;
+    o.busy = true;
+    if (btn) btn.disabled = true;
+    (isArr(o.chain) ? o.chain : []).forEach(function (c) {
+      if (!c.miss) return;
+      p = p.then(function () { return rxPut(c.miss.ids, c.miss.kinds, c.miss.n); }).then(function (t) {
+        if (t) { er = t; return; }
+        c.rx = c.miss.kinds; c.rxn = c.miss.rxn; c.miss = null;
+      });
+    });
+    p.then(function () {
+      o.busy = false;
+      if (S.sd === o) sxPaintSd(er ? '[data-act=rxRe]' : '[data-act=ntCopy]');
+      toast(er ? er + ' · 다시 눌러 주세요' : '녹음 종류를 저장했어요', !!er);
+      sxReload();
+    });
+  }
+  function rxPh() { return S.rx ? ' placeholder="전부"' : ''; }
+  function rxChip(v, on, ro) {
+    return '<button type="button" class="chip' + (on ? ' on' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '" data-act="rxKind" data-v="' + v + '"' + (ro ? ' disabled' : '') + '>' + L.rxNames([v]) + '</button>';
+  }
+  function rxChips(k, two) {   /* two = 보관함에서 구문 · 어휘를 함께 올림 */
+    return '<span class="fl" id="sd-rx-' + k + '">' + (two ? (k === 'gu' ? '구문 녹음' : '어휘 녹음') : '녹음') + '</span><div class="chips" role="group" aria-labelledby="sd-rx-' + k + '">' +
+      (k === 'gu' ? RX_GU.map(function (v) { return rxChip(v, S.sd.rx.indexOf(v) >= 0, S.sd.busy); }).join('') : rxChip('vo', S.sd.rv, S.sd.busy)) + '</div>';
+  }
+  /* 칩 아래 회색 한 줄: 학생 한 명이 녹음하는 시간 · 고른 반 학생 것을 선생님이 듣는 시간(반을 안 골랐으면 15명) · items 가 있으면 그 글로 셈 */
+  function rxHint(ps, ids) {
+    var m = { s: 0, t: 0 }, T = sxStu(ids).length || 15, any = false;
+    ps.forEach(function (p) {
+      var x;
+      if (!p.kinds.length || !p.tot) return;
+      any = true;
+      x = L.rxMins(p.kinds, p.items, p.n, p.tot, T);
+      m.s += x.s; m.t += x.t;
+    });
+    return any ? '학생 한 명 녹음 ' + m.s + '분쯤 · ' + T + '명 듣는 데 ' + m.t + '분쯤(1.5배속)' : '';
+  }
+  function rxPutHint() {
+    var rows = sxRowsNow(), k = sxKindOf(rows).k, a = rxKinds(k), o = S.sd.rx0, h = rxHint([{ kinds: a, items: rows, n: Math.max(0, rxNum(k === 'gu' ? S.sd.rn : S.sd.vn)), tot: rows.length }], sxClsIds());
+    if (!h && k === 'gu') h = '하나도 안 고르면 예전처럼 영어로 말하기만 녹음해요';
+    if (S.sd.id && o.st && o.kinds.some(function (x) { return a.indexOf(x) < 0; })) h += (h ? ' · ' : '') + '뺀 종류로 이미 낸 녹음은 안 보이고, 다시 고르면 돌아와요';
+    return h;
+  }
+  function rxVnHtml(sd, ro) {
+    return '<div class="fld" id="sd-vnw"' + (sd.rv ? '' : ' hidden') + '><label for="sd-vn">녹음할 어휘 수</label><div class="sx-row"><input id="sd-vn" class="sx-tn" type="text" inputmode="numeric" data-k="sd:vn" maxlength="5" autocomplete="off" aria-describedby="sd-vnh" placeholder="전부" value="' + esc(sd.vn) + '"' + ro + '>' +
+      '<span class="mut sm" id="sd-vnh">비우면 전부 · 반 모두 같은 어휘예요</span></div></div>';
+  }
+  function rxBoxHtml() {
+    var k = sxKindOf(sxRowsNow()).k, on = rxShow(k) && sxRowsNow().length > 0, h;
+    if (!S.rx) return S.rxErr && (k === 'gu' || k === 'voc') ? '<div id="sd-rxw">' + RX_ERR + '</div>' : '<div id="sd-rxw" hidden></div>';
+    h = '<div id="sd-rxw" data-kd="' + (on ? k : '') + '"' + (on ? '' : ' hidden') + '>';
+    if (on) h += '<div class="fld">' + rxChips(k) + '<p class="mut sm rx-h" id="sd-rxh">' + esc(rxPutHint()) + '</p></div>' + (k === 'voc' ? rxVnHtml(S.sd, S.sd.busy ? ' readonly' : '') : '');
+    return h + '</div>';
+  }
+  /* 글이 바뀔 때: 종류가 바뀌었으면 칩을 새로 · 같으면 어림 글만(초점 그대로) */
+  function rxLive() {
+    var w = $('sd-rxw'), k = sxKindOf(sxRowsNow()).k, h;
+    if (!w || S.sd.box) return;
+    rxRn();
+    h = $('sd-rxh');
+    if (w.getAttribute('data-kd') === (rxShow(k) && sxRowsNow().length ? k : '') && S.rx) { if (h) h.textContent = rxPutHint(); return; }
+    w.outerHTML = rxBoxHtml();
+  }
+  function rxTap(v) {
+    var sd = S.sd, at;
+    if (!sd || (sd.t !== 'put' && sd.t !== 'bxp') || sd.busy) return;
+    if (v === 'vo') sd.rv = !sd.rv;
+    else { at = sd.rx.indexOf(v); if (at >= 0) sd.rx.splice(at, 1); else sd.rx = RX_GU.filter(function (x) { return x === v || sd.rx.indexOf(x) >= 0; }); }
+    rxRn();
+    if (sd.t === 'bxp') { $('bx-rxw').innerHTML = bxRxHtml(); refocus('bx-rxw', 'data-v', v); return; }
+    $('sd-rxw').outerHTML = rxBoxHtml();
+    refocus('sd-rxw', 'data-v', v);
+  }
   function sxPutSum() {
     var rows = sxRowsNow(), k, w, ids, pl;
     if (!rows.length) return '';
@@ -8894,7 +9161,7 @@ window.__lecAdminStart = function () {
   }
   /* 저장(네 번 누름: 붙여 넣기 · 이름 · 반 · 저장): 빨간 줄 뺌 · 시험 문항 수 · 스피킹 문장 수는 세트 저장 뒤 바뀐 것만 */
   function sxSave(btn) {
-    var sd = S.sd, rows, k, w, map = [], items, i, title, on, cls, lim, pl, tn, rn, known, n0, n1, fit = '', sig, snap;
+    var sd = S.sd, rows, k, w, map = [], items, i, title, on, cls, lim, pl, tn, rn, known, n0, n1, fit = '', sig, snap, rx, rxNow;
     if (!sd || sd.t !== 'put' || sd.busy || sd.loading) return;
     if (sd.box) { bxSave(btn); return; }   /* BX1 보관함 세트 */
     /* 검수 4 ⑤: 같은 창 «학생 화면으로 보기»를 준비하는 동안(10초까지)은 저장하지 않음 = 저장 중에 미리 보기로 떠나 돌아와 같은 글을 또 저장하던 길을 막음 */
@@ -8918,8 +9185,11 @@ window.__lecAdminStart = function () {
     on = trim(S.inputs['sd:on']);
     if (on && !isDay(on)) { sxMsg('공개일을 확인해 주세요', 'sd-on'); return; }
     rn = sxRnVal(k);
-    if (!rn.ok) { sxMsg(SX_RNE, 'sd-rn'); return; }
+    if (!rn.ok) { sxMsg(sxRne(), 'sd-rn'); return; }
     rn = rn.v;
+    if (rxShow(k) && k === 'voc' && sd.rv && rxNum(sd.vn) < 0) { sxMsg('녹음할 어휘 수는 1~99999 숫자로 적어 주세요(비우면 전부)', 'sd-vn'); return; }
+    sd.rxOk = rxShow(k);   /* 저장을 누를 때 칩이 있었음 = 고른 것을 보내고 기억함(저장하는 사이 목록이 늦게 와도 그대로) */
+    rx = rxGo(k); rxNow = sd.rxOk ? rxKinds(k).slice() : [];
     tn = sxTnVal(k, items.length);
     if (!tn.ok) { sxMsg(sxTnLab(k) + '는 1~' + sxTnMax(k, items.length) + ' 숫자로 적어 주세요(비우면 전부)', 'sd-tn'); return; }
     if (tn.fit) {   /* 1판 검수: 줄인 한도로 맞춰 칸에 보이고 저장(끝 알림에 한 줄) */
@@ -8931,7 +9201,7 @@ window.__lecAdminStart = function () {
        구문은 몇 문장이든 한 세트(11-23) · 한 세트 글이 1MB 를 넘으면 보내기 전에 알림 */
     pl = sxPlan(k, rows, w.bad);
     if (!(pl && pl.n === items.length) && sxBytesOver(items)) { sxMsg(sxBigTxt(items) + '(지금 ' + items.length + sxUnit(k) + ')', 'sd-txt'); return; }
-    if (pl && pl.n === items.length) { sxBatch(sd, k, pl, items, map, title, cls, on, tn, rn); return; }
+    if (pl && pl.n === items.length) { sxBatch(sd, k, pl, items, map, title, cls, on, tn, rn, rx); return; }
     sd.busy = true; sd.at = new Date().getTime();   /* 11-30: 저장하는 동안 닫기 · 칸 잠금(sxHold · sxLock) */
     sig = sxSig(k, items, on);
     snap = sxSnap(S.inputs['sd:txt'], S.inputs['sd:title'], S.inputs['sd:on'], sd);
@@ -8990,8 +9260,11 @@ window.__lecAdminStart = function () {
       }
       nid = str(r.id) || sd.id;
       /* 끝: 시험 문항 수 · 스피킹 문장 수가 바뀌었으면 세트 저장 뒤 하나씩 더(실패 = 세트는 저장됨 · 알림에 한 줄) · rec = 공지 글에 쓸 저장된 스피킹 문장 수(0 = 전부) */
-      function fin(warn, rec) {
-        var msg;
+      function fin(warn, rec, rxBad) {
+        var msg, rk = rxBad ? [] : rxNow, rq = rxLess(Math.max(0, rxNum(k === 'gu' ? sd.rn : sd.vn)), items.length),
+          ms = rxBad && rx && !sd.id ? { ids: [nid], kinds: rx.kinds, n: rx.n, rxn: rq } : null;   /* C5 다시 저장할 것 */
+        if (sd.id && sd.rxOk && !rxBad) rxMsPut([sd.id], null);   /* 고치기 저장 = 지금 고른 것이 마지막 뜻(보낼 것이 없었어도 «못 저장한 것»을 지움) */
+        if (rxBad && (sd.id || S.sd !== sd)) warn += ' · «고치기»를 열고 저장을 다시 눌러 주세요';
         sd.busy = false;
         if (btn) btn.disabled = false;
         delete S.setFull[nid];
@@ -9009,19 +9282,21 @@ window.__lecAdminStart = function () {
         if (!sd.id && !(sd.from && S.sxDraft)) { S.sxDraft = null; dfDrop('sxd'); }   /* 복사 · 다음 세트로 연 칸 = 앞서 남긴 글은 그대로 */
         /* P4: 새 세트 = 같은 서랍 자리에 반 공지 카드(복사 단추로 초점) · 고친 저장은 지금처럼 닫음 ·
            2판 S1: tn(다음 세트에 그대로) · chain = 다음 세트로 이어 올린 세트들(공지 한 글) */
-        S.sd = sd.id ? null : { t: 'snt', kind: k, title: title, n: 1, rec: rec, cls: cls.slice(), on: on || '', id: nid, tn: tn == null ? '' : String(tn), rn: rn == null ? '' : String(rn),
-          chain: (isArr(sd.chain) ? sd.chain : []).concat([{ kind: k, title: title, n: 1, rec: rec, on: on || '', cls: cls.slice() }]) };
+        if (!sd.id && sd.rxOk) rxKeep(k, rxNow, sd.rna ? null : sd.rn);   /* 다음 새 세트의 처음 값 */
+        S.sd = sd.id ? null : { t: 'snt', rx: sd.rx, rv: sd.rv, vn: sd.vn, kind: k, title: title, n: 1, rec: rec, cls: cls.slice(), on: on || '', id: nid, tn: tn == null ? '' : String(tn), rn: rn == null ? '' : String(rn),
+          chain: (isArr(sd.chain) ? sd.chain : []).concat([{ kind: k, title: title, n: 1, rec: rec, rx: rk, rxn: ms ? 0 : rq, miss: ms, on: on || '', cls: cls.slice() }]) };
         delete S.inputs['sd:txt']; delete S.inputs['sd:title']; delete S.inputs['sd:on'];
-        sxPaintSd(S.sd ? '[data-act=ntCopy]' : null);
+        sxPaintSd(S.sd ? (ms ? '[data-act=rxRe]' : '[data-act=ntCopy]') : null);
         S.tab = 'set'; S.setSel = nid; S.setSt = null; S.setStErr = '';
         toast(msg + (warn ? ' · ' + warn : ''), !!warn);
         sxReload();
       }
       n1 = isArr(r.pick) ? r.pick.length : 0;   /* 세트 저장만 된 때의 녹음할 문장 수(새 서버 = 전부 · 문장 수를 못 정하는 옛 서버 = 두 문장) */
-      return sxCntPut(nid, tn, sxTnSend(sd, k, tn), rn, sxRnSend(sd, k, rn), function (w1, bad) {
-        var c = rn != null && !bad ? rn : n1;
-        fin(w1, sxRnLess(c, items.length) ? c : 0);
-      });
+      /* RX1: 말하기 종류를 고른 구문은 수까지 lec_rx_set 한 번에(lec_set_recn 은 안 부름) */
+      return sxCntPut(nid, tn, sxTnSend(sd, k, tn), rn, sxRnSend(sd, k, rn) && !(rx && rx.kinds.length), function (w1, bad, rxBad) {
+        var c = rn != null && !bad && !(rxBad && rx.kinds.length) ? rn : n1;   /* 못 넣은 수는 공지에 쓰지 않음 */
+        fin(w1, sxRnLess(c, items.length) ? c : 0, rxBad);
+      }, rx);
     }, function (e) {
       if (S.sd !== sd) return;
       sd.busy = false;
@@ -9051,7 +9326,7 @@ window.__lecAdminStart = function () {
     on = trim(S.inputs['sd:on']);
     if (on && !isDay(on)) return { msg: '공개일을 확인해 주세요', fid: 'sd-on' };
     rn = sxRnVal(k);
-    if (!rn.ok) return { msg: SX_RNE, fid: 'sd-rn' };
+    if (!rn.ok) return { msg: sxRne(), fid: 'sd-rn' };
     rn = rn.v;
     tn = sxTnVal(k, items.length);
     if (!tn.ok) return { msg: sxTnLab(k) + '는 1~' + sxTnMax(k, items.length) + ' 숫자로 적어 주세요(비우면 전부)', fid: 'sd-tn' };
@@ -9064,7 +9339,7 @@ window.__lecAdminStart = function () {
     for (i = 0; i < ch.length && out.length < 40; i += 1) {
       c = ch[i] || { s: 0, e: items.length };
       try { its = L.setKeys(old, items.slice(c.s, c.e), k) || []; } catch (e1) { its = []; }
-      out.push({ kind: k, title: ch[i] ? sxTitleOf(title, c) : title, items: its, test_n: tn, rec_n: rn, sid: str(sd.id), on: on || today() });
+      out.push({ kind: k, title: ch[i] ? sxTitleOf(title, c) : title, items: its, test_n: tn, rec_n: k === 'voc' && rxShow(k) && sd.rv ? Math.max(0, rxNum(sd.vn)) || null : rn, rx: rxShow(k) && rxKinds(k).length ? rxKinds(k).slice() : null, sid: str(sd.id), on: on || today() });
     }
     cls = sxClsIds();
     return { sets: out, cname: cls.length ? clsNames(cls) : '', hide: !cls.length || (!!on && on > today()) || !!(sd.set && sd.set.hidden) };
@@ -9156,8 +9431,8 @@ window.__lecAdminStart = function () {
   /* 나눠 올리기: 뒤 세트부터 하나씩 만듦(목록은 새로 만든 것이 위라 1~300 이 맨 위) · 올리는 동안 서랍 잠금(닫기 · 다시 누르기 막음) ·
      중간에 막히면 거기서 멈추고 남은 줄만 칸에 남김(다시 «저장» = 이어서) · 답을 못 받은 세트는 목록을 다시 읽어 올라갔는지 봄(겹쳐 만들지 않게) ·
      목록도 못 읽으면 sd.unsure 에 적어 두고 다음 «저장» 때 먼저 확인 */
-  function sxBatch(sd, k, pl, items, map, base, cls, on, tn, rn) {
-    var ch = pl.ch.slice(), all = ch.length, made = 0, top = '', known = {}, tnWarn = '';
+  function sxBatch(sd, k, pl, items, map, base, cls, on, tn, rn, rx) {
+    var ch = pl.ch.slice(), all = ch.length, made = 0, top = '', known = {}, tnWarn = '', rq = 0, ms = null;
     function list() {
       if (!L.setListStaff) return Promise.resolve({ ok: false, err: 'old' });
       return Promise.resolve().then(function () { return L.setListStaff(DA.rpc); }).then(function (r) {
@@ -9168,7 +9443,7 @@ window.__lecAdminStart = function () {
     function ok(id) {
       made += 1; top = id; known[id] = 1; ch.pop();
       /* 시험 문항 수(스피킹 문장 수도 같은 길 · 구문은 나누지 않아 지금은 늘 빈 값): 만든 세트마다 같은 수(실패해도 이어서 올리고 끝 알림에 한 줄) */
-      return sxCntPut(id, tn, tn != null, rn, rn != null, function (w) { if (w) tnWarn = w; return next(); });
+      return sxCntPut(id, tn, tn != null, rn, rn != null, function (w, b, rb) { if (w) tnWarn = w; if (rb) (sd.rxMs = sd.rxMs || []).push(id); return next(); }, rx);
     }
     function next() {
       var c, t, n;
@@ -9199,10 +9474,13 @@ window.__lecAdminStart = function () {
       sd.busy = false; sd.batch = false;
       if (S.sd !== sd) return;
       if (!(sd.from && S.sxDraft)) { S.sxDraft = null; dfDrop('sxd'); }
-      S.sd = { t: 'snt', kind: k, title: base, n: made, cls: cls.slice(), on: on || '', id: top, tn: tn == null ? '' : String(tn), rn: rn == null ? '' : String(rn),
-        chain: (isArr(sd.chain) ? sd.chain : []).concat([{ kind: k, title: base, n: made, on: on || '', cls: cls.slice() }]) };   /* P4: 나눠 올린 세트도 반 공지 카드 하나 · 2판 S1 chain */
+      if (sd.rxOk) rxKeep(k, rx ? rx.kinds : [], sd.rna ? null : sd.rn);
+      if (rx) rq = rxLess(rx.n, pl.ch.reduce(function (m, c) { return Math.max(m, c.e - c.s); }, 0));
+      if (rx && sd.rxMs && sd.rxMs.length) ms = { ids: sd.rxMs.slice(), kinds: rx.kinds, n: rx.n, rxn: rq };   /* C6 못 넣은 세트가 있으면 공지에 쓰지 않고 «다시 저장»을 남김 */
+      S.sd = { t: 'snt', rx: sd.rx, rv: sd.rv, vn: sd.vn, kind: k, title: base, n: made, cls: cls.slice(), on: on || '', id: top, tn: tn == null ? '' : String(tn), rn: rn == null ? '' : String(rn),
+        chain: (isArr(sd.chain) ? sd.chain : []).concat([{ kind: k, title: base, n: made, rx: rx && !ms ? rx.kinds : [], rxn: ms ? 0 : rq, miss: ms, on: on || '', cls: cls.slice() }]) };   /* P4: 나눠 올린 세트도 반 공지 카드 하나 · 2판 S1 chain */
       delete S.inputs['sd:txt']; delete S.inputs['sd:title']; delete S.inputs['sd:on'];
-      sxPaintSd('[data-act=ntCopy]');
+      sxPaintSd(ms ? '[data-act=rxRe]' : '[data-act=ntCopy]');
       S.tab = 'set'; S.setSel = top; S.setSt = null; S.setStErr = '';
       toast((made > 1 ? made + '세트로 나눠 저장했어요' : '저장했어요') + ' · ' +
         (!on || on <= today() ? clsNames(cls) + ' 학생 폰 목록에 바로 떠요' : L.fmtDay(on) + '에 학생 폰에 떠요') + (tnWarn ? ' · ' + tnWarn : ''), !!tnWarn);
@@ -9623,6 +9901,8 @@ window.__lecAdminStart = function () {
     /* 시험 문항 수 처음 값 = 가장 최근에 올린 단어 세트의 것 */
     (S.set ? S.set.items : []).forEach(function (x) { if (x && x.kind === 'voc' && str(x.created_at) > at) { at = str(x.created_at); tn = x.test_n == null ? '' : String(x.test_n); } });
     S.inputs['bx:on'] = today(); S.inputs['bx:tn'] = tn;
+    rxPre(S.sd, null); S.sd.rn = '';
+    rxNeed(); rxRn();
     sxPaintSd('#sd-cls .chip:not([disabled])');
   }
   function bxFull(c) { return S.sd.rows.every(function (x) { return bxClsOf(x).indexOf(c) >= 0; }); }
@@ -9638,6 +9918,80 @@ window.__lecAdminStart = function () {
     if (!ids.length) h += '<span class="mut sm">반이 없어요. 히즈북스에서 반을 먼저 만들어 주세요.</span>';
     return h + '</div>' + (part ? '<p class="mut sm bx-note">이미 올라가 있는 세트는 빼고 올려요</p>' : '');
   }
+  /* RX1 «반에 올리기»의 말하기 종류: 구문이 있으면 칩 셋 + 녹음할 문장 수 · 어휘가 있으면 «어휘 말하기» + 녹음할 어휘 수 · 올린 세트 모두에 같이 */
+  function bxHas(k) { return S.sd.rows.some(function (x) { return x.kind === k; }); }
+  function bxRxHint() {
+    return rxHint(S.sd.rows.filter(function (x) { return x.kind === 'gu' || x.kind === 'voc'; }).map(function (x) {
+      return { kinds: rxKinds(x.kind), n: Math.max(0, rxNum(x.kind === 'gu' ? S.sd.rn : S.sd.vn)), tot: +x.n || 0 };
+    }), bxPostIds());
+  }
+  function bxRxHtml() {
+    var ro = S.sd.busy ? ' readonly' : '', h = '', two = bxHas('gu') && bxHas('voc');
+    if (!S.rx) return '';
+    if (bxHas('gu')) {
+      h += '<div class="fld">' + rxChips('gu', two) + '</div><div class="fld"' + (S.sd.rx.length ? '' : ' hidden') + '><label for="sd-rn">녹음할 문장 수</label><div class="sx-row"><input id="sd-rn" class="sx-tn" type="text" inputmode="numeric" data-k="sd:rn" maxlength="5" autocomplete="off" aria-describedby="sd-rnh" placeholder="전부" value="' + esc(S.sd.rn) + '"' + ro + '>' +
+        '<span class="mut sm" id="sd-rnh">비우면 전부 · 반 모두 같은 문장이에요</span></div></div>';
+    }
+    if (bxHas('voc')) h += '<div class="fld">' + rxChips('voc', two) + '</div>' + rxVnHtml(S.sd, ro);
+    return h ? h + '<p class="mut sm rx-h" id="sd-rxh">' + esc(bxRxHint()) + '</p>' : '';
+  }
+  /* 이번에 올린 세트만 [{set, sets 새로 생긴 세트들, title, kind, n, cls}]: 답에 온 것(made) + 답을 못 받은 앞 부름에서 생긴 것
+     (올리기 직전에 있던 세트 sd.up0 은 뺌 = 예전에 올려 둔 세트에 말하기가 켜지지 않게) */
+  function bxPostMade(sd, made, cls) {
+    return sd.rows.map(function (x) {
+      var y = bxItem(x.id) || x, a = [];
+      made.forEach(function (m) { if (m.box === x.id && m.set) a.push(str(m.set)); });
+      if (sd.uns) {
+        (isArr(y.up) ? y.up : []).forEach(function (u) {
+          if (u && u.set && !has(sd.up0 || {}, str(u.set)) && a.indexOf(str(u.set)) < 0 && (isArr(u.cls) ? u.cls : []).some(function (c) { return cls.indexOf(c) >= 0; })) a.push(str(u.set));
+        });
+      }
+      return { set: a[0] || '', sets: a, title: x.title, kind: x.kind, n: +x.n || 0, cls: cls };
+    }).filter(function (m) { return !!m.set; });
+  }
+  function bxUp0(sd) {
+    var o = {};
+    sd.rows.forEach(function (x) { x = bxItem(x.id) || x; (isArr(x.up) ? x.up : []).forEach(function (u) { if (u && u.set) o[str(u.set)] = 1; }); });
+    (S.set && isArr(S.set.items) ? S.set.items : []).forEach(function (x) { if (x && x.id) o[str(x.id)] = 1; });
+    return o;
+  }
+  /* 올라가 있는 반을 새로 읽음 → 참 = 읽음 */
+  function bxNow() {
+    return Promise.resolve().then(function () { return L.boxList(DA.rpc); }).then(function (r) {
+      if (!r || !r.ok || !isArr(r.items)) return false;
+      S.box = { today: isDay(r.today) ? r.today : today(), items: r.items }; S.boxErr = false; bxFix();
+      return true;
+    }, function () { return false; });
+  }
+  /* 고른 종류를 넣음(구문 · 어휘는 수가 달라 따로 한 번씩) · 못 넣은 세트에는 m.miss 를 적어 둠 → 경고 글 */
+  function bxRxPut(sd, made) {
+    var warn = '', p = Promise.resolve();
+    if (!S.rx || !sd.rxOk) return Promise.resolve('');   /* rxOk = 칩을 그린 적 있음(안 보인 종류를 넣거나 기억하지 않음) */
+    ['gu', 'voc'].forEach(function (k) {
+      var ids = [], a = k === 'gu' ? sd.rx.slice() : (sd.rv ? ['vo'] : []), n = Math.max(0, rxNum(k === 'gu' ? sd.rn : sd.vn)), of = made.filter(function (m) { return m.kind === k; });
+      if (!of.length) return;
+      rxKeep(k, a, sd.rna ? null : sd.rn);
+      if (!a.length) return;
+      of.forEach(function (m) { ids = ids.concat(m.sets); });
+      p = p.then(function () { return rxPut(ids, a, n); }).then(function (t) {
+        if (!t) return;
+        warn = warn || t;
+        of.forEach(function (m) { m.miss = { ids: m.sets, kinds: a, n: n, rxn: rxLess(n, m.n) }; });
+      });
+    });
+    return p.then(function () { return warn; });
+  }
+  /* 답을 못 받은 채 서랍을 닫음(또는 닫은 뒤 못 받은 답이 옴) → 목록을 다시 읽어 올라간 세트에 종류를 마저 넣고 한 줄로 알림 */
+  function bxPostLate(sd, cls) {
+    bxNow().then(function (ok) {
+      var made = ok ? bxPostMade(sd, [], cls) : [];
+      if (!ok) { toast('세트가 올라갔는지 확인하지 못했어요. «올라가 있는 반»을 봐 주세요', true); return null; }
+      if (!made.length) { toast('앞서 누른 올리기는 올라가지 않았어요. 다시 올려 주세요', true); return null; }
+      return bxRxPut(sd, made).then(function (t) {
+        toast('앞서 누른 세트 ' + made.length + '개는 올라가 있어요' + (t ? ' · ' + t + ' · «고치기»를 열고 저장을 다시 눌러 주세요' : (S.rx && made.some(function (m) { return m.kind === 'gu' ? sd.rx.length : m.kind === 'voc' && sd.rv; }) ? ' · 말하기 녹음도 넣었어요' : '')), !!t);
+      });
+    }).then(function () { return sxReload(); });
+  }
   function bxPostSum() { var c = bxPostIds(); return S.sd.busy ? '올리는 중이에요' : bxNf(S.sd.rows.length) + '세트' + (c.length ? ' · ' + clsNames(c) : ''); }
   function bxPostHtml() {
     var sd = S.sd, a = sd.rows, sh = a.length > 7 ? 6 : a.length, ro = sd.busy ? ' readonly' : '', h;
@@ -9647,9 +10001,11 @@ window.__lecAdminStart = function () {
     h += '</ul><div class="fld"><span class="fl" id="sd-cls-l">볼 반<span class="req">꼭</span></span><div id="sd-cls">' + bxPostCls() + '</div></div>' +
       '<div class="fld"><label for="bx-on">공개</label><input id="bx-on" class="bx-day" type="date" data-k="bx:on"' + ro + '></div>';
     if (a.some(function (x) { return x.kind !== 'gu'; })) {
-      h += '<div class="fld"><label for="bx-tn">시험 문항 수</label><div class="sx-row"><input id="bx-tn" class="sx-tn" type="text" inputmode="numeric" data-k="bx:tn" maxlength="3" autocomplete="off" aria-describedby="bx-tnh"' + ro + '>' +
+      h += '<div class="fld"><label for="bx-tn">시험 문항 수</label><div class="sx-row"><input id="bx-tn" class="sx-tn" type="text" inputmode="numeric" data-k="bx:tn" maxlength="3" autocomplete="off" aria-describedby="bx-tnh"' + rxPh() + ro + '>' +
         '<span class="mut sm" id="bx-tnh">비우면 전부 · 문항이 더 적은 세트는 전부 내요</span></div></div>';
     }
+    if (S.rx) { sd.rxOk = true; h += '<div id="bx-rxw">' + bxRxHtml() + '</div>'; }
+    else if (S.rxErr && a.some(function (x) { return x.kind !== 'gram'; })) h += RX_ERR;
     return h + '</div><div class="edfoot"><p id="sd-msg" class="msg bad" role="alert">' + esc(sd.msg || '') + '</p><div class="sx-row"><span class="mut sm" id="sd-sum">' + esc(bxPostSum()) + '</span><span class="sp"></span>' +
       '<button type="button" class="btn txt" data-act="sdClose">그만두기</button><button type="button" class="btn fill" data-act="bxPost"' + (sd.busy ? ' disabled' : '') + '>올리기 <span class="kb">Ctrl+Enter</span></button></div></div>';
   }
@@ -9661,25 +10017,37 @@ window.__lecAdminStart = function () {
     $('sd-cls').innerHTML = bxPostCls();
     if (f) refocus('sd-cls', 'data-c', f);
     if ($('sd-sum')) $('sd-sum').textContent = bxPostSum();
+    if ($('sd-rxh')) $('sd-rxh').textContent = bxRxHint();
     /* 답을 못 받은 올리기가 목록에서 확인됨(그 반이 모두 «올라가 있음» = 다시 누를 반이 없음) → 올린 것이므로 공지 카드로 */
-    if (sd.uns && !sd.busy && !bxPostIds().length && sd.uns.every(bxFull)) bxPostDone(sd, bxPostMade(sd, [], sd.uns), sd.unsOn, []);
+    if (sd.uns && !sd.busy && !bxPostIds().length && sd.uns.every(bxFull)) {
+      f = bxPostMade(sd, [], sd.uns);
+      if (f.length) bxPostRx(sd, f, sd.unsOn, []);
+    }
   }
-  /* 고른 세트마다 {올린 세트, 이름, 종류, 반} = 답을 못 받은 앞 부름에서 올라간 것까지 */
-  function bxPostMade(sd, made, cls) {
-    return sd.rows.map(function (x) { return { set: (made.filter(function (m) { return m.box === x.id; })[0] || {}).set, title: x.title, kind: x.kind, cls: cls }; });
+  /* 말하기 종류까지 넣은 뒤 공지 카드로(넣는 동안은 올리는 중 그대로) */
+  function bxPostRx(sd, made, on, skip) {
+    sd.busy = true; sd.at = new Date().getTime();
+    bxRxPut(sd, made).then(function (warn) {
+      sd.busy = false;
+      if (S.sd === sd) bxPostDone(sd, made, on, skip, warn); else if (warn) toast(warn + ' · «고치기»를 열고 저장을 다시 눌러 주세요', true);
+      sxReload();
+    });
   }
   /* 올린 뒤 = 반 공지 카드(공지 문구는 하나로) */
-  function bxPostDone(sd, made, on, skip) {
+  function bxPostDone(sd, made, on, skip, warn) {
     var all = [], ch, w;
     made.forEach(function (m) { (isArr(m.cls) ? m.cls : []).forEach(function (c) { if (all.indexOf(c) < 0) all.push(c); }); });
-    ch = made.map(function (m) { return { kind: m.kind, title: str(m.title), n: 1, rec: 0, on: on, cls: m.cls }; });
+    ch = made.map(function (m) {
+      var g = m.kind === 'gu', a = S.rx && sd.rxOk && !m.miss ? (g ? sd.rx : (m.kind === 'voc' && sd.rv ? ['vo'] : [])) : [];
+      return { kind: m.kind, title: str(m.title), n: 1, rec: 0, rx: a, rxn: a.length ? rxLess(Math.max(0, rxNum(g ? sd.rn : sd.vn)), m.n) : 0, miss: m.miss || null, on: on, cls: m.cls };
+    });
     w = sd.rows.every(function (x) { return x.folder === sd.rows[0].folder; }) ? sd.rows[0].folder : ch[0].title;
-    S.sd = { t: 'snt', box: true, back: 'xl', kind: ch[0].kind, title: ch.length > 1 ? w : ch[0].title, n: 1, rec: 0, cls: all, on: on, id: str(made[0].set), tn: '', rn: '', chain: ch };
+    S.sd = { t: 'snt', box: true, back: 'xl', kind: ch[0].kind, title: ch.length > 1 ? w : ch[0].title, n: 1, rec: 0, rx: ch[0].rx, rxn: ch[0].rxn, cls: all, on: on, id: str(made[0].set), tn: '', rn: '', chain: ch };
     S.bxSel = {}; S.bxAsk = null;
     if (made[0].set) { S.setSel = str(made[0].set); S.setSt = null; S.setStErr = ''; }
-    sxPaintSd('[data-act=ntCopy]');
+    sxPaintSd(warn ? '[data-act=rxRe]' : '[data-act=ntCopy]');
     toast((ch.length > 1 ? '세트 ' + ch.length + '개를 올렸어요' : '올렸어요') + ' · ' + (!on || on <= today() ? clsNames(all) + ' 학생 폰 목록에 바로 떠요' : L.fmtDay(on) + '에 학생 폰에 떠요') +
-      (!sd.uns && skip.length ? ' · 이미 올라가 있는 세트는 뺐어요' : ''));
+      (!sd.uns && skip.length ? ' · 이미 올라가 있는 세트는 뺐어요' : '') + (warn ? ' · ' + warn : ''), !!warn);
   }
   function bxPostGo() {
     var sd = S.sd, cls, on, tn, ids;
@@ -9689,32 +10057,44 @@ window.__lecAdminStart = function () {
     if (on && !isDay(on)) { sxMsg('공개일을 확인해 주세요', 'bx-on'); return; }
     if (!sd.rows.some(function (x) { return x.kind !== 'gu'; })) tn = '';
     if (tn && !(/^[0-9]+$/.test(tn) && +tn >= 1 && +tn <= 300)) { sxMsg('시험 문항 수는 1~300 숫자로 적어 주세요(비우면 전부)', 'bx-tn'); return; }
+    if (S.rx && bxHas('gu') && sd.rx.length && rxNum(sd.rn) < 0) { sxMsg('녹음할 문장 수는 1~99999 숫자로 적어 주세요(비우면 전부)', 'sd-rn'); return; }
+    if (S.rx && bxHas('voc') && sd.rv && rxNum(sd.vn) < 0) { sxMsg('녹음할 어휘 수는 1~99999 숫자로 적어 주세요(비우면 전부)', 'sd-vn'); return; }
     ids = bxIds(sd.rows);
+    if (!sd.up0) sd.up0 = bxUp0(sd);   /* C7 올리기 전부터 있던 세트(답을 못 받고 다시 눌러도 처음 것 그대로) */
     sd.busy = true; sd.at = new Date().getTime(); sd.msg = '';
     sxPaintSd();
     Promise.resolve().then(function () { return L.boxPost(DA.rpc, ids, cls, on || null, tn); }).then(null, function () { return { ok: false, err: 'error' }; }).then(function (r) {
       var uns = r && (r.err === 'network' || r.err === 'error'), made;
       if (S.sd !== sd) {   /* 20초 넘게 기다리다 닫은 뒤 늦게 온 답 */
-        if (r && r.ok && r.made.length) toast('세트 ' + r.made.length + '개를 올렸어요');
-        else if (!r || !r.ok) toast(uns ? '세트가 올라갔는지 확인하지 못했어요. «올라가 있는 반»을 봐 주세요' : bxErr(r), true);
+        if (r && r.ok && r.made.length) { toast('세트 ' + r.made.length + '개를 올렸어요'); bxRxPut(sd, bxPostMade(sd, r.made, cls)).then(function (t) { if (t) toast(t + ' · «고치기»를 열고 저장을 다시 눌러 주세요', true); sxReload(); }); return; }
+        if (uns) { sd.uns = cls; bxPostLate(sd, cls); return; }
+        if (!r || !r.ok) toast(bxErr(r), true);
         sxReload();
         return;
       }
       sd.busy = false;
       if (!r || !r.ok) {
-        if (uns) { sd.uns = cls; sd.unsOn = on; }
+        if (uns) { sd.uns = (sd.uns || []).concat(cls.filter(function (c) { return !sd.uns || sd.uns.indexOf(c) < 0; })); sd.unsOn = on; }
         sxPaintSd('[data-act=bxPost]');
         sxMsg(uns ? '올라갔는지 확인하지 못했어요. 다시 누르면 이미 올라간 반은 빼고 올려요' : (r && r.err === 'items' || r && r.err === 'title' ? '올리지 못했어요. 세트 내용을 확인해 주세요' + bxTitleErr(r) : bxErr(r)), null);
         if (r && r.err === 'old') { S.boxOld = true; S.box = null; render(); }
         else if (!uns) bxRe();
         return;
       }
-      /* 답을 못 받고 다시 누름 = 앞서 올라간 것까지 한 공지로(고른 세트가 모두 고른 반에 있음) */
-      made = sd.uns ? bxPostMade(sd, r.made, cls) : r.made;
-      if (!made.length) { sxPaintSd('[data-act=bxPost]'); sxMsg('고른 반에는 이미 모두 올라가 있어요', null); sxReload(); return; }
-      bxPostDone(sd, made, on, isArr(r.skip) ? r.skip : []);
-      sxReload();
+      if (!sd.uns) { bxPostGot(sd, bxPostMade(sd, r.made, cls), on, r); return; }
+      /* 답을 못 받고 다시 누름 = 목록을 새로 읽어 앞서 올라간 것까지 한 공지로 */
+      sd.busy = true;
+      sd.uns.forEach(function (c) { if (cls.indexOf(c) < 0) cls.push(c); });
+      bxNow().then(function () {
+        sd.busy = false;
+        if (S.sd !== sd) { bxPostLate(sd, cls); return; }
+        bxPostGot(sd, bxPostMade(sd, r.made, cls), on, r);
+      });
     });
+  }
+  function bxPostGot(sd, made, on, r) {
+    if (!made.length) { sxPaintSd('[data-act=bxPost]'); sxMsg('고른 반에는 이미 모두 올라가 있어요', null); sxReload(); return; }
+    bxPostRx(sd, made, on, isArr(r.skip) ? r.skip : []);
   }
 
   /* ② 보기: 문항 표 · 고치기 · 반에 올리기 */
@@ -10122,8 +10502,49 @@ window.__lecAdminStart = function () {
      sd.mk = 이 서랍에서 한 판정(녹음 id → 표시 · 보내는 중에 다시 불러와도 안 들은 것으로 안 돌아가게) */
   var rvAu = null, rvUrls = {}, rvGen = 0, rvVc = false;
   function rvText(e) { try { return L.sayText ? str(L.sayText(e)) : str(e).replace(/\s*\/\s*/g, ' '); } catch (x) { return str(e); } }
-  function rvOpen(id) {
+  /* RX1 새 듣기 서랍(class-rec-t.js · 처음 열 때만 부름): 말하기 종류를 고른 세트 */
+  var rtReq = null;
+  function rtLoad() {
+    if (window.LecRecT) return Promise.resolve(window.LecRecT);
+    if (rtReq) return rtReq;
+    rtReq = new Promise(function (ok, no) {
+      var s = document.createElement('script');
+      s.src = 'class-rec-t.js' + (window.__hcV ? '?v=' + window.__hcV : '');
+      s.onload = function () { if (window.LecRecT) ok(window.LecRecT); else { rtReq = null; no(new Error('rec-t')); } };
+      s.onerror = function () { rtReq = null; if (s.parentNode) s.parentNode.removeChild(s); no(new Error('rec-t')); };
+      document.head.appendChild(s);
+    });
+    return rtReq;
+  }
+  /* 앞서 닫은 같은 세트의 저장이 끝날 때까지(많이 늦으면 8초까지만) */
+  function rtWait(id) {
+    var o = S.rtW;
+    if (!o || o.id !== id) return null;
+    return new Promise(function (ok) { o.p.then(ok); setTimeout(ok, 8000); });
+  }
+  function rtOpen(it) {
+    var sd;
+    closeDrawer(); closeEditor(); rvStop(); rvGen += 1;
+    S.pp = null;
+    sd = S.sd = { t: 'rxt', id: it.id, rt: null };
+    render();
+    $('sd').innerHTML = '<div class="dh"><div class="dt"><h2 id="sd-t">' + esc('녹음 듣기 · ' + it.title) + '</h2><p class="mut" role="status">불러오는 중이에요</p></div><button type="button" class="x" data-act="sdClose" aria-label="닫기">×</button></div>';
+    sxPaintSd();
+    try { $('sd').focus(); } catch (e) {}
+    Promise.all([rtLoad(), rtWait(it.id)]).then(function (T) {
+      T = T[0];
+      if (S.sd !== sd) return;
+      sd.rt = T.create({ host: $('sd'), L: L, rpc: DA.rpc, recUrl: DA.recUrl, set: { id: it.id, title: str(it.title), kind: str(it.kind) }, cls: clsNames(it.class_ids), toast: toast,
+        roster: sxStu(it.class_ids).map(function (r) { return { sid: r.skey, name: r.sname }; }), close: function () { if (S.sd === sd) { sxClose(); sxFocus('sxRec', it.id); } } });
+    }, function () {
+      if (S.sd !== sd) return;
+      sxClose();
+      toast('듣기 화면을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요', true);
+    });
+  }
+  function rvOpen(id, old) {
     var st = S.setSt && S.setSt.id === id ? S.setSt.r : null, it = sxItem(id);
+    if (!old && it && rxOf(it, st) && !(S.sd && S.sd.batch) && !sxHold(S.sd)) { rtOpen(it); return; }
     if (!st || !it || (S.sd && S.sd.batch) || sxHold(S.sd)) return;
     if (!sxRk(it, st).length) { toast('들을 녹음이 없어요'); return; }
     if (st.set && isArr(st.set.items)) { rvStart(it, st, st.set.items); return; }
@@ -11118,6 +11539,10 @@ window.__lecAdminStart = function () {
       case 'sxPmix': if (S.pp) { S.pp.seed = sxSeed(S.pp.id, true); sxPpMark(); toast('새로 섞었어요 · 시험 코드 ' + sxPcode()); } break;
       case 'sxPx': r = S.pp ? S.pp.id : ''; S.pp = null; render(); if (r) sxFocus('sxPrint', r); break;
       case 'sxRec': rvOpen(s); break;
+      case 'sxRecOld': rvOpen(s, true); break;   /* RX1 전에 낸 녹음 */
+      case 'rxKind': rxTap(v); break;
+      case 'rxRl': rxLoad(); break;
+      case 'rxRe': rxAgain(t); break;
       case 'sxW1': if (s && c) sxW1Tap(s, c); break;   /* V2-5 */
       case 'sxOk2': if (s && c) sxOk2(el, s, c, q, v === '1'); break;   /* V2-5 */
       case 'sdClose': sxClose(); break;
@@ -11132,6 +11557,7 @@ window.__lecAdminStart = function () {
         if (!S.sd || S.sd.t !== 'put' || S.sd.busy) break;
         S.sd.cls[c] = !S.sd.cls[c];
         $('sd-cls').innerHTML = sxClsHtml();
+        rxLive();
         refocus('sd-cls', 'data-c', c);
         r = $('sd-sum');
         if (r) r.textContent = sxPutSum();
@@ -11167,7 +11593,12 @@ window.__lecAdminStart = function () {
     if (k === 'stuq') { stuFilter(); return; }
     /* 시험 문항 수(11-18): 글은 S.sd.tn 에만(서랍을 열 때마다 새로 · S.inputs 에 안 남김) */
     if (t && t.id === 'sd-tn' && S.sd && S.sd.t === 'put') { S.sd.tn = t.value; delete S.inputs['sd:tn']; return; }
-    if (t && t.id === 'sd-rn' && S.sd && S.sd.t === 'put') { S.sd.rn = t.value; delete S.inputs['sd:rn']; return; }   /* 스피킹 문장 수(§8-252 · 같은 꼴) */
+    if (t && (t.id === 'sd-rn' || t.id === 'sd-vn') && S.sd && (S.sd.t === 'put' || S.sd.t === 'bxp')) {
+      if (t.id === 'sd-rn') S.sd.rna = false;   /* 손으로 적은 수 */
+      S.sd[t.id === 'sd-rn' ? 'rn' : 'vn'] = t.value; delete S.inputs['sd:rn']; delete S.inputs['sd:vn'];
+      if ($('sd-rxh')) $('sd-rxh').textContent = S.sd.t === 'bxp' ? bxRxHint() : rxPutHint();
+      return;
+    }   /* 스피킹 문장 수(§8-252 · 같은 꼴) */
     /* S1 세트: 붙여 넣은 글이 바뀌면 종류 · 경고 · 미리 보기를 곧바로(새 세트는 고른 종류도 처음부터) */
     if (t && t.id === 'sd-txt' && S.sd && S.sd.t === 'put') {
       if (!S.sd.id) S.sd.forced = '';
@@ -11306,6 +11737,7 @@ window.__lecAdminStart = function () {
   function onKey(ev) {
     var t = ev.target, k = t && t.getAttribute ? t.getAttribute('data-k') : '', rk, r9;
     if (menuKey(ev)) return;
+    if (S.sd && S.sd.rt && S.sd.rt.key(ev)) return;   /* RX1 새 듣기 서랍 */
     if (bxKey(ev, k)) return;   /* BX1 */
     if (t && t.classList && t.classList.contains('qi') && /^(ArrowDown|ArrowUp|Down|Up|Home|End)$/.test(ev.key || '')) { qiKey(ev, t); return; }   /* 2차(8): 질문 목록 ↑↓ */
     /* S1 녹음 듣기: Space · M · R · 1~4 · Enter(글 칸 · Ctrl · Alt 와 함께면 그냥 둠 · 누르고 있으면 한 번만) */
@@ -11327,7 +11759,7 @@ window.__lecAdminStart = function () {
       return;
     }
     if ((ev.key === 'Escape' || ev.keyCode === 27) && (S.sd || S.pp)) {
-      if (S.sd) { r9 = S.sd.t === 'rec' ? S.sd.id : ''; sxClose(); if (r9) sxFocus('sxRec', r9); return; }
+      if (S.sd) { r9 = S.sd.t === 'rec' || S.sd.t === 'rxt' ? S.sd.id : ''; sxClose(); if (r9) sxFocus('sxRec', r9); return; }
       r9 = S.pp.id; S.pp = null; render(); sxFocus('sxPrint', r9);
       return;
     }
@@ -11418,7 +11850,7 @@ window.__lecAdminStart = function () {
   /* S1 녹음 듣기: 단추에 초점이 있어도 Space 를 떼며 한 번 더 누르지 않게 */
   document.addEventListener('keyup', function (ev) {
     var t = ev.target;
-    if (S.sd && S.sd.t === 'rec' && S.sd.v === 'p' && t && t.tagName === 'BUTTON' && rvKeyOf(ev) === ' ') ev.preventDefault();
+    if (S.sd && ((S.sd.t === 'rec' && S.sd.v === 'p') || (S.sd.rt && S.sd.rt.state().v === 'p')) && t && t.tagName === 'BUTTON' && rvKeyOf(ev) === ' ') ev.preventDefault();
   });
   document.addEventListener('touchstart', function () {}, { passive: true });   /* C1: 아이폰 사파리 :active(누름) 켜기 */
   document.addEventListener('dragover', function (ev) { if (edDropOk(ev)) { ev.preventDefault(); edDragMark(true); } else if (bxDropOk(ev)) { ev.preventDefault(); bxDg(true); } else if (pageDropOk(ev)) ev.preventDefault(); });
@@ -11574,7 +12006,7 @@ window.__lecAdminStart = function () {
       if (k.indexOf('pm:') === 0) { s = k.slice(3); if (S.pm[s]) o.pm[s] = pvPlain(S.pm[s]); }
     }
     if (sd && !sd.batch && sxDraftOk(sd)) {
-      o.sxd = pvPlain({ txt: S.inputs['sd:txt'], title: S.inputs['sd:title'], on: S.inputs['sd:on'], forced: sd.forced, cls: sd.cls, cont: sd.cont, unsure: sd.unsure, tn: sd.tn, rn: sd.rn });
+      o.sxd = pvPlain({ txt: S.inputs['sd:txt'], title: S.inputs['sd:title'], on: S.inputs['sd:on'], forced: sd.forced, cls: sd.cls, cont: sd.cont, unsure: sd.unsure, tn: sd.tn, rn: sd.rn, rna: sd.rna, rx: sd.rx, rv: sd.rv, vn: sd.vn });
     } else if (S.sxDraft) o.sxd = pvPlain(S.sxDraft);
     o.ed = edCap() || (S.edDraft ? pvPlain(S.edDraft) : null);
     o.vp = voPendSave();   /* VC1 */
@@ -11697,7 +12129,7 @@ window.__lecAdminStart = function () {
     try {
       if (!sd || sd.t !== 'put' || sd.batch || sd.loading || !S.me) { window.sessionStorage.removeItem(SX_PVB); return; }
       window.sessionStorage.setItem(SX_PVB, JSON.stringify({ u: S.me.name, at: new Date().getTime(), id: str(sd.id), txt: str(S.inputs['sd:txt']), title: str(S.inputs['sd:title']),
-        on: str(S.inputs['sd:on']), forced: sd.forced || '', cls: pvPlain(sd.cls), cont: !!sd.cont, unsure: pvPlain(sd.unsure), tn: str(sd.tn), rn: str(sd.rn),
+        on: str(S.inputs['sd:on']), forced: sd.forced || '', cls: pvPlain(sd.cls), cont: !!sd.cont, unsure: pvPlain(sd.unsure), tn: str(sd.tn), rn: str(sd.rn), rna: sd.rna, rx: sd.rx, rv: sd.rv, vn: sd.vn,
         from: sd.id ? '' : str(sd.from), same0: !sd.id && !!sd.from && str(S.inputs['sd:txt']) === str(sd.txt0), chain: sd.id || !sd.from ? null : pvPlain(sd.chain) }));
     } catch (e) { /* 가득 참 · 막힘 = 이번 길에 먼저 적어 둔 것(있으면)은 그대로 둠 */ }
   }

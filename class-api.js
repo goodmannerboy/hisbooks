@@ -3764,6 +3764,128 @@
     return boxArr(staffCall(call, 'lec_box_post', { p_ids: boxStrs(ids), p_cls: boxStrs(cls), p_on: on || null, p_test_n: v }), 'made');
   }
   function boxFrom(call, set, folder) { return staffCall(call, 'lec_box_from', { p_set: set || null, p_folder: str(folder) }); }
+  /* ------------------------------------------------------------- RX1(12-26) 말하기 무대: 입해석 ih · 쉐도잉 sh · 영어로 말하기 en · 어휘 말하기 vo
+     서버 = class-setup.sql RX1 절 · 냄 = 지금 녹음 길 그대로(recPut · recDone) · 녹음 줄의 열쇠만 '종류:문항'(ih:k12) · 옛 서버 = 'old' */
+  var RX = {
+    ih: { n: '입해석', s: '영어를 보고 바로 우리말로' },
+    sh: { n: '쉐도잉', s: '듣고 바로 따라 말하기' },
+    en: { n: '영어로 말하기', s: '해석을 보고 영어로' },
+    vo: { n: '어휘 말하기', s: '어휘를 읽고 바로 뜻 말하기' }
+  };
+  var rxOrder = ['ih', 'sh', 'en', 'vo'];
+  var RX_R = { gu: 5, voc: 10 };   /* 한 판의 문항 수 */
+  var RX_WHY = { ih: ['', '끊는 자리', '어휘 뜻', '문장 구조', '빠뜨림'], sh: REC_WHY, en: REC_WHY, vo: ['', '발음', '뜻', '빠뜨림', '소리 작음'] };
+  var RX_C = '0123456789abcdefghijklmnopqrstuvwxyz', RX_SEG = 40, RX_BAD = 20;
+  /* «다시»의 까닭 글: 번호의 뜻이 종류마다 다름 · 0 · 모르는 값 = '' */
+  function rxWhy(kind, n) {
+    var a = has(RX_WHY, str(kind)) ? RX_WHY[str(kind)] : null;
+    return (a && a[+n || 0]) || '';
+  }
+  /* 우리말 덩어리: 양옆이 빈칸(또는 글의 끝)인 «/» 에서만 나눔(«을/를» · «1/2» 는 그대로) */
+  function koParts(t) {
+    var a = (' ' + str(t).replace(/\s+/g, ' ') + ' ').split(/ \/(?= )/), o = [], i, v;
+    for (i = 0; i < a.length; i += 1) {
+      v = a[i].replace(/^ +| +$/g, '');
+      if (v) o.push(v);
+    }
+    return o;
+  }
+  /* 해석을 통으로 보일 때: 덩어리 «/» 를 빈칸으로 */
+  function koText(t) { return koParts(t).join(' '); }
+  /* 영어 ↔ 우리말 덩어리 짝: 조각 수가 같으면 al true · 다르면 한 덩어리(영어 전체 · 우리말 전체) */
+  function rxPairs(e, t) {
+    var a = sayParts(e), b = koParts(t), p = [], i;
+    if (!a.length || a.length !== b.length) return { al: false, p: [[a.join(' '), b.join(' ')]] };
+    for (i = 0; i < a.length; i += 1) p.push([a[i], b[i]]);
+    return { al: true, p: p };
+  }
+  /* 목소리 줄을 글자로: levels = 0~1 소리 크기 배열(크기 맞추기는 부르는 쪽 몫 · 밖은 0 · 1 로 자름) → 글자 n 개(기본 96 · 120까지 · 0~z 36단계) ·
+     칸보다 많으면 그 칸의 가장 큰 값 · 적으면 늘려 채움 · 빈 배열 = '' */
+  function rxWave(levels, n) {
+    var m = isArr(levels) || (levels && typeof levels.length === 'number' && typeof levels !== 'string') ? levels.length : 0, o = '', i, j, a, b, v, x;
+    n = Math.max(1, Math.min(120, Math.floor(+n || 96)));
+    if (!m) return '';
+    for (i = 0; i < n; i += 1) {
+      a = Math.floor(i * m / n);
+      b = Math.max(a + 1, Math.floor((i + 1) * m / n));
+      v = 0;
+      for (j = a; j < b && j < m; j += 1) { x = +levels[j]; if (x > v) v = x; }
+      o += RX_C.charAt(Math.round(Math.min(1, v) * 35));
+    }
+    return o;
+  }
+  function rxUnwave(s) {
+    var o = [], i, v;
+    s = str(s);
+    for (i = 0; i < s.length; i += 1) { v = RX_C.indexOf(s.charAt(i)); o.push(v < 0 ? 0 : v / 35); }
+    return o;
+  }
+  /* 말한 구간 [[시작ms, 끝ms], …]: 정수로 · 40쌍까지(넘으면 앞 40쌍) · 꼴이 아니면 null */
+  function rxSegOf(a) {
+    var o = [], i, s, e;
+    if (!isArr(a)) return null;
+    for (i = 0; i < a.length && o.length < RX_SEG; i += 1) {
+      s = isArr(a[i]) ? Math.round(+a[i][0]) : NaN;
+      e = isArr(a[i]) ? Math.round(+a[i][1]) : NaN;
+      if (!(s >= 0 && e >= s)) return null;
+      o.push([s, e]);
+    }
+    return o;
+  }
+  /* 학생: 올리기 표 · k = 문항 열쇠(k12 · 종류는 따로) · 잘못 말은 recBegin 과 같음(none = 안 열림 · 그 종류를 안 고름) */
+  function rxBegin(key, set, kind, k, mime, bytes, ms, wv, seg) {
+    return stuCall('lec_rx_begin', {
+      p_key: k0(key), p_set: set || null, p_kind: str(kind), p_k: str(k), p_mime: str(mime),
+      p_bytes: Math.max(0, Math.floor(+bytes || 0)), p_ms: Math.max(0, Math.round(+ms || 0)), p_wv: str(wv), p_seg: rxSegOf(seg)
+    });
+  }
+  /* 학생: 보내기 = 표 받기 → 올리기 → 냄(앞 단계 err 그대로 · recSend 와 같은 꼴) · o = {ms, wv, seg} */
+  function rxSend(key, set, kind, k, blob, mime, o) {
+    var base = recBase(mime), size = blob && typeof blob.size === 'number' ? blob.size : 0;
+    o = isObj(o) ? o : {};
+    if (pv()) return Promise.resolve({ ok: false, err: 'preview' });
+    if (!base) return Promise.resolve({ ok: false, err: 'mime' });
+    return rxBegin(key, set, kind, k, base, size, o.ms, o.wv, o.seg).then(function (b) {
+      if (!b || !b.ok) return b || { ok: false, err: 'error' };
+      return recPut(b.path, blob, base).then(function (u) {
+        if (!u.ok) return u;
+        return recDone(key, b.id);
+      });
+    }).then(null, function () { return { ok: false, err: 'error' }; });
+  }
+  /* 선생님: 세트들(60개까지)의 말하기 종류를 정함 · kinds 빈 것 · null = 안 고름으로 되돌림 ·
+     n = 녹음할 수(null · 안 줌 = 그대로 · 0 · '' = 전부 · 1~99999) → {ok, n, skip, sets: [{id, kinds, rn}]} */
+  function rxSet(call, ids, kinds, n) {
+    var v = n == null ? null : Math.floor(+n), ks = boxStrs(kinds);
+    if (v !== null && !(v >= 0 && v <= 99999)) return Promise.resolve({ ok: false, err: 'input' });
+    return boxArr(staffCall(call, 'lec_rx_set', { p_sets: boxStrs(ids), p_kinds: ks.length ? ks : null, p_n: v }), 'sets');
+  }
+  /* 선생님: 세트 하나에서 낸 것 한 번에 전부 → {ok, today, set, ks, items, rows: [{sid, sname, last, r: […]}]} */
+  function rxStaff(call, id) {
+    return staffCall(call, 'lec_rx_staff', { p_set: id || null }).then(function (r) {
+      return r.ok && !(isObj(r.set) && isArr(r.ks) && isArr(r.items) && isArr(r.rows)) ? { ok: false, err: 'error' } : r;
+    });
+  }
+  /* 선생님: 표시 여러 줄을 한 번에(200줄까지 · 모두 되거나 모두 안 됨) · rows = [{id, m: '' | 'ok' | 'again', w: 0~4, b: [덩어리 차례 0부터]}] ·
+     실패 = {ok: false, err, at: 걸린 줄(0부터)} · 'none' = 그 녹음이 그 사이 새로 바뀌거나 지워짐(그 줄만 빼고 다시 보내면 됨) */
+  function rxMark(call, rows) {
+    var o = [], i, j, x, b;
+    if (isArr(rows)) {
+      for (i = 0; i < rows.length; i += 1) {
+        x = isObj(rows[i]) ? rows[i] : {};
+        b = [];
+        if (str(x.m) === 'again' && isArr(x.b)) { for (j = 0; j < x.b.length && b.length < RX_BAD; j += 1) b.push(Math.floor(+x.b[j])); }
+        o.push({ id: str(x.id), m: str(x.m), w: str(x.m) === 'again' ? Math.floor(+x.w || 0) : 0, b: b });
+      }
+    }
+    return staffCall(call, 'lec_rx_mark', { p_rows: o });
+  }
+  /* 선생님: 말하기를 켠 세트들의 셈 → {ok, un: 안 들은 수 모두, sets: {세트 id: {kinds, rn, st: 낸 학생 수, un}}} */
+  function rxList(call) {
+    return staffCall(call, 'lec_rx_list', {}).then(function (r) {
+      return r.ok && !isObj(r.sets) ? { ok: false, err: 'error' } : r;
+    });
+  }
   /* 지난 녹음 정리(원장님이 선생님 화면을 열 때 한 번): 지울 목록 → 파일 100개씩 del → del 이 돌려준 이름(지운 파일)의 줄만 gone ·
      이름이 없거나 f false(파일이 이미 없음) = 지울 파일 없이 줄만 · del 실패(reject) · 빈손([]) = 그 줄은 두고 다음에 ·
      del(paths) = 지운 것 [{name}] 또는 [이름] 으로 풀림 · 오류면 reject(class-admin DA.recDel = rq) · 서버도 파일이 남은 줄은 둠(keep)
@@ -3856,7 +3978,9 @@
     setListStaff: setListStaff, setGet: setGet, setPut: setPut, setHide: setHide, setTestN: setTestN, setRecN: setRecN, setDel: setDel,
     setStaff: setStaff, setRecsStaff: setRecsStaff,
     setWrongStaff: setWrongStaff, recMark: recMark, recClean: recClean,
-    boxList: boxList, boxGet: boxGet, boxPut: boxPut, boxMove: boxMove, boxDel: boxDel, boxPost: boxPost, boxFrom: boxFrom
+    boxList: boxList, boxGet: boxGet, boxPut: boxPut, boxMove: boxMove, boxDel: boxDel, boxPost: boxPost, boxFrom: boxFrom,
+    RX: RX, rxOrder: rxOrder, RX_R: RX_R, rxWhy: rxWhy, rxPairs: rxPairs, koText: koText, rxWave: rxWave, rxUnwave: rxUnwave,
+    rxBegin: rxBegin, rxSend: rxSend, rxSet: rxSet, rxStaff: rxStaff, rxMark: rxMark, rxList: rxList
   };
   for (var name in api) { if (has(api, name)) Lec[name] = api[name]; }
 })(window);

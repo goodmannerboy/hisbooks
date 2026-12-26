@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 31/31 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 32/32 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -62,6 +62,8 @@
 --   (GM1 지문 끝 세 문제) lec_paper 의 지문 줄에 q(낱말 셋까지 = 영어 · 바른 뜻 · 틀린 뜻 셋) · runner 에 그 칸이 있을 때만
 --   (BX1) lec_box = 세트 보관함(폴더 · 세트 · 예문 · 원장님 계정만 lec_box_list · get · put · move · del · post · from · 표로는 아무도 못 읽음) ·
 --        «반에 올리기» = 보관함 세트를 베껴 lec_set 한 줄(lec_set_put 그대로 · 이미 올라간 반은 뺌) · 보관함과 올린 세트는 서로 지워도 그대로
+--   (RX1) lec_set.rx = 세트마다 고른 말하기 종류(입해석 ih · 쉐도잉 sh · 영어로 말하기 en · 어휘 말하기 vo · null = 안 고름) ·
+--        lec_set_rec.wv · seg · bad · was = 목소리 줄 · 말한 구간 · 짚은 덩어리 · 지난번 다시 · 녹음 줄의 열쇠 = '종류:문항'(ih:k12 · 예전 구문 녹음은 k12 그대로)
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -6537,6 +6539,7 @@ $$;
 --   답 줄은 서버가 확인한 줄만(판에 묶이고 why 가 gone · log 아님 · 검수 고침 11-23): 판 없는 줄(bk = log) · 없는 문항 줄(gone)은
 --   폰이 보낸 s · k 를 그대로 적은 것이라 남의 세트 상한을 올릴 수 있음(k999999) · 다른 읽는 곳(lec__v2_pan · lec__v2_open3 · lec__v2_gw)도 둘을 뺌
 --   (plpgsql = 몸통 속 표는 부를 때 찾음 · v2 · 인정 답 표는 이 파일 뒤쪽에서 만듦)
+-- (12-26) 아래 정의는 이 파일 맨 끝 RX1 절에서 다시 정의함(말하기 줄을 더함) · 고칠 때는 거기 것도 함께
 create or replace function public.lec__set_khi(p_set uuid, p_items jsonb) returns integer
 language plpgsql stable set search_path = public as $$
 begin
@@ -6768,6 +6771,7 @@ language sql immutable set search_path = public as $$
 $$;
 
 -- 학생 × 세트 요약(학생 목록 · 선생님 결과 표가 같이 씀 · 지금 문항 열쇠만 셈 · 구문 spk = 말해서 확인한 문장 수(카드 v 1))
+-- (12-26) 아래 정의는 이 파일 맨 끝 RX1 절에서 다시 정의함(말하기 줄을 더함) · 고칠 때는 거기 것도 함께
 create or replace function public.lec__set_me(s public.lec_set, p_sid text, p_day date) returns jsonb
 language plpgsql stable set search_path = public as $$
 declare
@@ -6991,6 +6995,7 @@ end
 $$;
 
 -- 학생: 외우기 · 따라 말하기 문항(단어 · 구문만 · 단어 시험이 열려 있으면 안 줌 · 문법은 안 줌)
+-- (12-26) 아래 정의는 이 파일 맨 끝 RX1 절에서 다시 정의함(말하기 줄을 더함) · 고칠 때는 거기 것도 함께
 create or replace function public.lec_set_items(p_key text, p_set uuid)
 returns jsonb
 language plpgsql stable security definer set search_path = public as $$
@@ -27975,10 +27980,719 @@ begin
 end
 $$;
 
+-- ---------------------------------------------------------------- RX1 (12-26) 말하기 무대 · 서른두째 스스로 점검
+-- 원장님 12-26 «영어 문장이 주어지면 동시에 직독직해 입해석 녹음 하고 제출을 누르면 선생님이 확인할 수 있도록» · 앞 절은 그대로 두고 맨 끝에 더함
+--   종류 넷 = 입해석 ih · 쉐도잉 sh · 영어로 말하기 en(구문 세트) · 어휘 말하기 vo(어휘 세트) · 차례는 늘 ih · sh · en
+--   세트마다 원장님이 고른 때만 켜짐(lec_set.rx · null = 안 고름) · 안 고른 세트는 앞 판의 답과 글자까지 같음(새 셈을 아예 안 함)
+--   녹음 줄은 lec_set_rec 를 그대로 쓰고 k 칸만 '종류:문항열쇠'(ih:k12) → 이름 바꿈 · 학생 지움 · 세트 지움 · 30일 정리 · 올리기 표 확인(lec_rec_slot) ·
+--   냄(lec_rec_done)이 고치지 않아도 맞음 · 예전 구문 녹음(k12)과 안 섞임 · 녹음할 수는 rec_n 을 종류가 함께 씀(같은 문항을 종류마다)
+--   가) 칸 다섯 · 나) 속 함수 둘 · 다) 앞 함수 셋 다시 정의(lec__set_khi · lec__set_me · lec_set_items) · 라) 학생 함수 lec_rx_begin ·
+--   마) 관리자 함수 넷(lec_rx_set · staff · mark · list) · 바) 권한 · 사) 스스로 점검
+--   관리자 = lec_set_is_admin()(원장님 계정) · 아니면 {ok:false, err:'forbidden'}
+
+-- 가) 칸: rx = 고른 종류(빈 배열은 안 씀 · 문법은 늘 null) · wv = 목소리 줄 글자(0~z 36단계 · 120자까지) · seg = 말한 구간 [[시작ms, 끝ms], …](40쌍까지) ·
+--   bad = «다시»에서 짚은 덩어리 차례(0부터 · 20개까지) · was = 지난번에 «다시»였다가 고쳐서 낸 녹음인가(앞 녹음 줄은 정리 때 지워지므로 새 줄에 적어 둠)
+alter table public.lec_set add column if not exists rx text[];
+alter table public.lec_set drop constraint if exists lec_set_rx_ok;
+alter table public.lec_set add constraint lec_set_rx_ok check (rx is null
+  or (kind = 'voc' and rx = '{vo}'::text[])
+  or (kind = 'gu' and (rx = '{ih}'::text[] or rx = '{sh}'::text[] or rx = '{en}'::text[] or rx = '{ih,sh}'::text[] or rx = '{ih,en}'::text[]
+                       or rx = '{sh,en}'::text[] or rx = '{ih,sh,en}'::text[])));
+alter table public.lec_set_rec add column if not exists wv text not null default '';
+alter table public.lec_set_rec drop constraint if exists lec_set_rec_wv_ok;
+alter table public.lec_set_rec add constraint lec_set_rec_wv_ok check (wv ~ '^[0-9a-z]{0,120}$');
+alter table public.lec_set_rec add column if not exists seg jsonb;
+alter table public.lec_set_rec drop constraint if exists lec_set_rec_seg_ok;
+alter table public.lec_set_rec add constraint lec_set_rec_seg_ok check (seg is null or (case when jsonb_typeof(seg) = 'array' then jsonb_array_length(seg) <= 40 else false end));
+alter table public.lec_set_rec add column if not exists bad smallint[] not null default '{}'::smallint[];
+alter table public.lec_set_rec drop constraint if exists lec_set_rec_bad_ok;
+alter table public.lec_set_rec add constraint lec_set_rec_bad_ok check (cardinality(bad) <= 20);
+alter table public.lec_set_rec add column if not exists was boolean not null default false;
+
+-- 나) 이 세트에서 말할 문항 열쇠(문항 차례 · 구문과 어휘가 같은 셈 = lec__set_rk · 안 고른 세트 = 빈 배열)
+drop function if exists public.lec__rx_rk(public.lec_set);
+create or replace function public.lec__rx_rk(s public.lec_set) returns text[]
+language sql stable set search_path = public as $$
+  select case when s.rx is null then '{}'::text[] else public.lec__set_rk(s.id, 'gu', s.items, s.rec_n) end
+$$;
+
+-- 학생 × 세트의 말하기 셈(종류 · 문항마다 가장 새 냄 하나만 봄)
+--   p_full false = [{t, n 말할 수, s 냈고 듣기 전(들을 수 있는 것만), o 좋아요, a 다시, w 첫 «다시»의 까닭, g 냈지만 못 들은 채 30일이 지나 들을 수 없는 것}](종류 차례 · 학생이 낸 수 = s + g + o + a) · true = {종류: {문항열쇠: {st, why, bad, at, ms}}}(낸 것만)
+drop function if exists public.lec__rx_me(public.lec_set, text, boolean);
+create or replace function public.lec__rx_me(s public.lec_set, p_sid text, p_full boolean) returns jsonb
+language sql stable set search_path = public as $$
+  with pk as materialized (
+    select u.kk, u.o from unnest(public.lec__rx_rk(s)) with ordinality as u(kk, o)
+  ), lr as materialized (
+    select distinct on (xr.k) xr.k, xr.mark, xr.why, xr.bad, xr.done_at, xr.ms,
+           xr.st = 'gone' or coalesce(xr.done_at < now() - interval '30 days', false) as gx   -- 들을 수 없음(lec_rx_staff 의 path '' 와 같은 셈)
+      from public.lec_set_rec xr
+     where s.rx is not null and xr.sid = p_sid and xr.set_id = s.id and xr.st in ('done', 'gone')
+     order by xr.k, xr.done_at desc nulls last
+  ), g as (
+    select t.t, t.o,
+           count(pk.kk) as n,
+           count(lr.k) filter (where lr.mark = '' and not lr.gx) as s,
+           count(lr.k) filter (where lr.mark = '' and lr.gx) as gn,
+           count(lr.k) filter (where lr.mark = 'ok') as ok,
+           count(lr.k) filter (where lr.mark = 'again') as a,
+           coalesce((array_agg(lr.why order by pk.o) filter (where lr.mark = 'again'))[1], 0) as w,
+           case when p_full then coalesce(jsonb_object_agg(pk.kk, jsonb_build_object(
+                  'st', case lr.mark when 'again' then 'again' when 'ok' then 'ok' else 'sent' end, 'why', lr.why,
+                  'bad', case when lr.mark = 'again' then to_jsonb(lr.bad) else '[]'::jsonb end, 'at', lr.done_at, 'ms', lr.ms))
+                filter (where lr.k is not null), '{}'::jsonb) end as j
+      from unnest(s.rx) with ordinality as t(t, o)
+      left join pk on true
+      left join lr on lr.k = t.t || ':' || pk.kk
+     group by t.t, t.o
+  )
+  select case when p_full
+              then coalesce((select jsonb_object_agg(g.t, g.j) from g), '{}'::jsonb)
+              else coalesce((select jsonb_agg(jsonb_build_object('t', g.t, 'n', g.n, 's', g.s, 'o', g.ok, 'a', g.a, 'w', g.w, 'g', g.gn) order by g.o) from g), '[]'::jsonb) end
+$$;
+
+-- 다) 앞 함수 셋(S1 절의 몸통 그대로 + 말하기 줄) · 앞으로 고칠 때는 여기 것을 고침
+-- 열쇠 상한: 말하기 녹음 'ih:k12' 의 12 도 셈(지운 문항의 열쇠를 새 문항이 물려받지 않게)
+create or replace function public.lec__set_khi(p_set uuid, p_items jsonb) returns integer
+language plpgsql stable set search_path = public as $$
+begin
+  return (
+  select coalesce(max(substr(z.k, 2)::integer), 0)
+    from (select u.e ->> 'k' as k
+            from jsonb_array_elements(case when jsonb_typeof(p_items) = 'array' then p_items else '[]'::jsonb end) as u(e)
+          union all
+          select c.k from public.lec_set_prog xp cross join lateral jsonb_object_keys(xp.cards) as c(k) where xp.set_id = p_set
+          union all
+          select c.k from public.lec_set_prog xp cross join lateral unnest(xp.kn) as c(k) where xp.set_id = p_set
+          union all
+          select q.e ->> 'k'
+            from public.lec_set_try xt
+           cross join lateral jsonb_array_elements(case when jsonb_typeof(xt.qs) = 'array' then xt.qs else '[]'::jsonb end) as q(e)
+           where xt.set_id = p_set or (xt.set_id is null and q.e ->> 's' = p_set::text)
+          union all
+          select regexp_replace(xr.k, '^(ih|sh|en|vo):', '') from public.lec_set_rec xr where xr.set_id = p_set   -- RX1: 'ih:k12' 도 12
+          union all
+          select q.e ->> 'k'
+            from public.lec_set_run xn
+           cross join lateral jsonb_array_elements(xn.qs) as q(e)
+           where xn.set_id = p_set or (xn.set_id is null and q.e ->> 's' = p_set::text)
+          union all
+          select xl.k from public.lec_set_log xl where xl.set_id = p_set and xl.bk <> 'log' and xl.why not in ('gone', 'log')
+          union all
+          select xo.k from public.lec_set_ok2 xo where xo.set_id = p_set) z
+   where coalesce(z.k, '') ~ '^k[0-9]{1,6}$');
+end
+$$;
+
+-- 학생 × 세트 요약: 말하기를 고른 세트만 끝에 rx 를 더함(목록 · 지난 세트 · 결과 표에 저절로 실림)
+create or replace function public.lec__set_me(s public.lec_set, p_sid text, p_day date) returns jsonb
+language plpgsql stable set search_path = public as $$
+declare
+  p       public.lec_set_prog;
+  v_cards jsonb;
+  v_keys  text[];
+  v_seen  integer;
+  v_known integer;
+  v_said  integer;
+  v_spk   integer;
+  v_due   integer;
+  v_kn    integer;
+  v_open  integer;
+  v_day   integer;
+  v_test  text;
+  v_recs  jsonb;
+  v_out   jsonb;
+begin
+  select * into p from public.lec_set_prog xp where xp.sid = p_sid and xp.set_id = s.id;
+  v_cards := coalesce(p.cards, '{}'::jsonb);
+  select coalesce(array_agg(u.e ->> 'k'), '{}'::text[]) into v_keys from jsonb_array_elements(s.items) as u(e);
+  -- 카드는 한 번만 펼쳐 셈(11-30 §8-252 F1 · 문항마다 v_cards -> 열쇠로 읽으면 읽을 때마다 칸 전체를 다시 풀어 큰 구문 세트에서 느림) ·
+  --   값은 예전과 같음: 카드가 없는 열쇠 · 열쇠 없는 문항 = null(안 셈) · 같은 열쇠가 둘이면 둘 다 셈
+  select count(*) filter (where (c.v ->> 's') = '1'),
+         count(*) filter (where public.lec__set_memo(c.v)),
+         count(*) filter (where (c.v ->> 'g') = '1'),
+         count(*) filter (where (c.v ->> 'v') = '1'),
+         count(*) filter (where coalesce(c.v ->> 'z', '') <> '')
+    into v_seen, v_known, v_said, v_spk, v_due
+    from unnest(v_keys) as y(kk)
+    left join jsonb_each(case when jsonb_typeof(v_cards) = 'object' then v_cards else '{}'::jsonb end) as c(kk, v) on c.kk = y.kk;
+  select count(*) into v_kn from unnest(coalesce(p.kn, '{}'::text[])) as y(kk) where y.kk = any (v_keys);
+  select coalesce(max(xt.got), -1) into v_open
+    from public.lec_set_try xt where xt.sid = p_sid and xt.set_id = s.id and xt.done_at is null;
+  select count(*) into v_day
+    from public.lec_set_try xt where xt.sid = p_sid and xt.set_id = s.id and xt.day = p_day and xt.kind in ('test', 'drill');
+  v_test := case when p.pass_at is not null then 'pass' when v_open >= 0 then 'open'
+                 when coalesce(p.tn, 0) > 0 then 'fail' else 'none' end;
+  if s.kind = 'voc' then
+    v_out := jsonb_build_object('seen', v_seen, 'known', v_known, 'due', v_due, 'test', v_test, 'tn', coalesce(p.tn, 0),
+                                'kn', v_kn, 'best', coalesce(p.best, 0), 'f1', p.f1, 'left', greatest(0, 5 - v_day),
+                                'got', greatest(v_open, 0));
+    if s.rx is not null then   -- RX1: 말하기를 고른 세트만
+      v_out := v_out || jsonb_build_object('rx', public.lec__rx_me(s, p_sid, false));
+    end if;
+    return v_out;
+  elsif s.kind = 'gram' then
+    return jsonb_build_object('due', v_due, 'test', v_test, 'tn', coalesce(p.tn, 0), 'best', coalesce(p.best, 0), 'f1', p.f1,
+                              'last_sc', p.last_sc,
+                              'next', case when p.pass_at is not null then 'pass' when v_open < 0 and v_day > 0 then 'tomorrow' else 'now' end,
+                              'got', greatest(v_open, 0));
+  end if;
+  -- 녹음 문장 = 고른 문장(11-30 §8-252 · lec__set_rk · rec_n 이 비면 문항 전부) · 문장마다 가장 새 냄(이 학생 · 이 세트 녹음을 한 번 훑어 문장마다 하나)
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'k', pk.kk,
+           'st', case when lr.id is null then '' when lr.mark = 'again' then 'again' when lr.mark = 'ok' then 'ok' else 'sent' end,
+           'why', coalesce(lr.why, 0), 'at', lr.done_at) order by pk.o), '[]'::jsonb)
+    into v_recs
+    from unnest(public.lec__set_rk(s.id, s.kind, s.items, s.rec_n)) with ordinality as pk(kk, o)
+    left join (select distinct on (xr.k) xr.k, xr.id, xr.mark, xr.why, xr.done_at from public.lec_set_rec xr
+                where xr.sid = p_sid and xr.set_id = s.id and xr.st in ('done', 'gone')
+                order by xr.k, xr.done_at desc nulls last) lr on lr.k = pk.kk;
+  v_out := jsonb_build_object('seen', v_seen, 'said', v_said, 'spk', v_spk, 'recs', v_recs);
+  if s.rx is not null then
+    v_out := v_out || jsonb_build_object('rx', public.lec__rx_me(s, p_sid, false));
+  end if;
+  return v_out;
+end
+$$;
+
+-- 학생 문항: 말하기를 고른 세트만 끝에 rx {kinds, ks 말할 문항 열쇠, st 종류마다 낸 것} 을 더함
+create or replace function public.lec_set_items(p_key text, p_set uuid)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  k       public.lec_key;
+  s       public.lec_set;
+  v_cards jsonb;
+  v_items jsonb;
+  v_me    jsonb;
+  v_out   jsonb;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  if not public.lec__agreed(k.sid) then
+    return jsonb_build_object('ok', false, 'err', 'consent');
+  end if;
+  select * into s from public.lec_set xs where xs.id = p_set;
+  if not found or not public.lec__set_open(s, k.cls) then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  if s.kind = 'gram' then
+    return jsonb_build_object('ok', false, 'err', 'kind');
+  end if;
+  if s.kind = 'voc' and exists (select 1 from public.lec_set_try xt
+                                 where xt.sid = k.sid and xt.set_id = s.id and xt.kind = 'test' and xt.done_at is null) then
+    return jsonb_build_object('ok', false, 'err', 'testing');
+  end if;
+  select coalesce(xp.cards, '{}'::jsonb) into v_cards from public.lec_set_prog xp where xp.sid = k.sid and xp.set_id = s.id;
+  v_cards := coalesce(v_cards, '{}'::jsonb);
+  select coalesce(jsonb_agg(case when s.kind = 'voc'
+                                 then jsonb_build_object('k', u.e ->> 'k', 'n', coalesce(u.e ->> 'n', ''), 'w', u.e ->> 'w', 'm', u.e ->> 'm')
+                                 else jsonb_build_object('k', u.e ->> 'k', 'n', coalesce(u.e ->> 'n', ''), 'e', u.e ->> 'e',
+                                                         't', u.e ->> 't', 'p', coalesce(u.e ->> 'p', '')) end
+                            order by u.o), '[]'::jsonb)
+    into v_items
+    from jsonb_array_elements(s.items) with ordinality as u(e, o);
+  if s.kind = 'voc' then
+    v_out := jsonb_build_object('ok', true, 'id', s.id, 'kind', s.kind, 'title', s.title, 'n', s.n, 'items', v_items, 'cards', v_cards);
+  else
+    v_me := public.lec__set_me(s, k.sid, public.lec__set_today());
+    v_out := jsonb_build_object('ok', true, 'id', s.id, 'kind', s.kind, 'title', s.title, 'n', s.n, 'items', v_items,
+                              'pick', to_jsonb(public.lec__set_rk(s.id, s.kind, s.items, s.rec_n)), 'cards', v_cards, 'recs', v_me -> 'recs',
+                              'rec', jsonb_build_object('ok', true));   -- 옛 화면이 녹음을 바로 열게(S1-b · 녹음 동의 없음) · pick = 녹음 문장(§8-252 · lec__set_rk)
+  end if;
+  if s.rx is not null then   -- RX1: 말하기를 고른 세트만
+    v_out := v_out || jsonb_build_object('rx', jsonb_build_object('kinds', to_jsonb(s.rx), 'ks', to_jsonb(public.lec__rx_rk(s)), 'st', public.lec__rx_me(s, k.sid, true)));
+  end if;
+  return v_out;
+end
+$$;
+
+-- 라) 학생: 말하기 녹음 올리기 표(검사 · 10분 = lec_rec_begin 과 같음 · 하루 800개 · 냄은 그대로 lec_rec_done)
+--   none = 안 열린 세트 · 그 종류를 안 고름 · pick = 말할 문항이 아님 · 목소리 줄과 말한 구간은 꼴이 안 맞으면 비워 저장(녹음은 받음)
+drop function if exists public.lec_rx_begin(text, uuid, text, text, text, integer, integer, text, jsonb);
+create or replace function public.lec_rx_begin(p_key text, p_set uuid, p_kind text, p_k text, p_mime text, p_bytes integer, p_ms integer, p_wv text, p_seg jsonb)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k      public.lec_key;
+  s      public.lec_set;
+  v_n    integer;
+  v_path text;
+  v_id   uuid;
+  v_exp  timestamptz;
+  v_kk   text;
+  v_seg  jsonb := null;
+  v_e    jsonb;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  if not public.lec__agreed(k.sid) then
+    return jsonb_build_object('ok', false, 'err', 'consent');
+  end if;
+  select * into s from public.lec_set xs where xs.id = p_set;
+  if not found or s.rx is null or p_kind is null or not (p_kind = any (s.rx)) or not public.lec__set_open(s, k.cls) then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  if p_k is null or not (p_k = any (public.lec__rx_rk(s))) then
+    return jsonb_build_object('ok', false, 'err', 'pick');
+  end if;
+  if p_mime is null or p_mime not in ('audio/webm', 'audio/mp4', 'audio/ogg') then
+    return jsonb_build_object('ok', false, 'err', 'mime');
+  end if;
+  if p_bytes is null or p_bytes not between 1 and 1048576 or p_ms is null or p_ms not between 0 and 46000 then
+    return jsonb_build_object('ok', false, 'err', 'size');
+  end if;
+  -- 말한 구간: 배열 · 40쌍까지 · 쌍마다 0 ≤ 시작 ≤ 끝 ≤ 60000 의 수 둘 · 하나라도 아니면 통째로 비움
+  if jsonb_typeof(p_seg) = 'array' and jsonb_array_length(p_seg) <= 40 then
+    v_seg := '[]'::jsonb;
+    for v_e in select u.e from jsonb_array_elements(p_seg) with ordinality as u(e, o) order by u.o loop
+      if jsonb_typeof(v_e) is distinct from 'array' then
+        v_seg := null;
+      elsif jsonb_array_length(v_e) <> 2 or jsonb_typeof(v_e -> 0) <> 'number' or jsonb_typeof(v_e -> 1) <> 'number' then
+        v_seg := null;
+      elsif not ((v_e ->> 0)::numeric >= 0 and (v_e ->> 1)::numeric >= (v_e ->> 0)::numeric and (v_e ->> 1)::numeric <= 60000) then
+        v_seg := null;
+      else
+        v_seg := v_seg || jsonb_build_array(jsonb_build_array(round((v_e ->> 0)::numeric), round((v_e ->> 1)::numeric)));
+      end if;
+      exit when v_seg is null;
+    end loop;
+  end if;
+  v_kk := p_kind || ':' || p_k;
+  perform pg_advisory_xact_lock(hashtext('lec_rec_begin|' || k.sid));   -- 예전 녹음과 같은 자물쇠 · 하루 셈도 예전 녹음과 함께(여기 800 · lec_rec_begin 은 400)
+  select count(*) into v_n from public.lec_set_rec xr
+   where xr.sid = k.sid and xr.at >= (public.lec__set_today()::timestamp at time zone 'Asia/Seoul');
+  if v_n >= 800 then
+    return jsonb_build_object('ok', false, 'err', 'limit');
+  end if;
+  update public.lec_set_rec xr set st = 'old' where xr.sid = k.sid and xr.set_id = s.id and xr.k = v_kk and xr.st = 'wait';
+  v_path := s.id::text || '/' || replace(gen_random_uuid()::text, '-', '')
+            || case p_mime when 'audio/webm' then '.webm' when 'audio/mp4' then '.m4a' else '.ogg' end;
+  insert into public.lec_set_rec (sid, set_id, k, path, mime, bytes, ms, st, exp_at, at, wv, seg, was)
+  values (k.sid, s.id, v_kk, v_path, p_mime, p_bytes, p_ms, 'wait', now() + interval '10 minutes', now(),
+          case when coalesce(p_wv, '') ~ '^[0-9a-z]{0,120}$' then coalesce(p_wv, '') else '' end, v_seg,
+          -- 바로 앞 냄이 «다시»였나(아직 안 들은 냄이면 그 줄의 was 를 이어받음 = 선생님이 듣기 전에 두 번 고쳐 내도 남음)
+          coalesce((select xr.mark = 'again' or (xr.mark = '' and xr.was) from public.lec_set_rec xr
+                     where xr.sid = k.sid and xr.set_id = s.id and xr.k = v_kk and xr.st in ('done', 'gone') order by xr.done_at desc nulls last limit 1), false))
+  returning id, exp_at into v_id, v_exp;
+  return jsonb_build_object('ok', true, 'id', v_id, 'path', v_path, 'exp_at', v_exp);
+end
+$$;
+
+-- 마) 관리자: 세트들(1~60)의 말하기 종류를 정함
+--   p_kinds null · 빈 배열 = 안 고름으로 되돌림(낸 녹음 줄은 그대로 · 다시 고르면 다시 보임) · 세트마다 맞는 종류만 넣고 맞는 것이 없으면 건너뜀(문법은 늘)
+--   p_n = 말할 수(null 그대로 · 0 전부 · 1~99999) · 모르는 종류 · 틀린 수 = 'input' · 없는 세트가 하나라도 있으면 'none'(아무것도 안 바꿈)
+drop function if exists public.lec_rx_set(uuid[], text[], integer);
+create or replace function public.lec_rx_set(p_sets uuid[], p_kinds text[], p_n integer)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_ks   text[] := coalesce(p_kinds, '{}'::text[]);
+  v_ids  uuid[];
+  v_sets jsonb := '[]'::jsonb;
+  v_n    integer := 0;
+  v_skip integer := 0;
+  v_my   text[];
+  v_rn   integer;
+  s      record;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  if p_sets is null or cardinality(p_sets) not between 1 and 60 or array_position(p_sets, null) is not null
+     or (p_n is not null and p_n not between 0 and 99999)
+     or exists (select 1 from unnest(v_ks) as u(t) where u.t is null or u.t not in ('ih', 'sh', 'en', 'vo')) then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  perform 1 from public.lec_set xs where xs.id = any (p_sets) order by xs.id for update;
+  select array_agg(w.id order by w.o) into v_ids from (select u.id, min(u.o) as o from unnest(p_sets) with ordinality as u(id, o) group by u.id) w;
+  if (select count(*) from public.lec_set xs where xs.id = any (v_ids)) <> cardinality(v_ids) then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  for s in select xs.id, xs.kind from unnest(v_ids) with ordinality as u(id, o) join public.lec_set xs on xs.id = u.id order by u.o loop
+    select coalesce(array_agg(t.t order by t.o), '{}'::text[]) into v_my
+      from unnest(array['ih', 'sh', 'en', 'vo']) with ordinality as t(t, o)
+     where t.t = any (v_ks) and case when t.t = 'vo' then s.kind = 'voc' else s.kind = 'gu' end;
+    if s.kind = 'gram' or (cardinality(v_ks) > 0 and cardinality(v_my) = 0) then
+      v_skip := v_skip + 1;
+      continue;
+    end if;
+    update public.lec_set xs
+       set rx = case when cardinality(v_my) > 0 then v_my end,
+           rec_n = case when p_n is null then xs.rec_n else nullif(p_n, 0) end,
+           updated_at = now()
+     where xs.id = s.id
+    returning xs.rec_n into v_rn;
+    v_n := v_n + 1;
+    v_sets := v_sets || jsonb_build_array(jsonb_build_object('id', s.id, 'kinds', to_jsonb(v_my), 'rn', v_rn));
+  end loop;
+  return jsonb_build_object('ok', true, 'n', v_n, 'skip', v_skip, 'sets', v_sets);
+end
+$$;
+
+-- 관리자: 세트 하나에서 낸 말하기 녹음 한 번에 전부(학생 · 종류 · 문항마다 가장 새 냄 하나 · 학생은 sid 차례 · 줄은 종류 · 문항 차례)
+--   path = 30일이 지났거나 파일을 정리한 녹음은 '' · items = 말할 문항만(no = 세트 안 번호 1부터) · 안 고른 세트 = 네 배열이 모두 빔
+drop function if exists public.lec_rx_staff(uuid);
+create or replace function public.lec_rx_staff(p_set uuid)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  s       public.lec_set;
+  v_ks    text[];
+  v_items jsonb;
+  v_rows  jsonb;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  select * into s from public.lec_set xs where xs.id = p_set;
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  v_ks := public.lec__rx_rk(s);
+  select coalesce(jsonb_agg(case when s.kind = 'voc'
+                                 then jsonb_build_object('k', u.e ->> 'k', 'no', u.o, 'w', u.e ->> 'w', 'm', u.e ->> 'm')
+                                 else jsonb_build_object('k', u.e ->> 'k', 'no', u.o, 'e', u.e ->> 'e', 't', u.e ->> 't') end order by u.o), '[]'::jsonb)
+    into v_items
+    from jsonb_array_elements(s.items) with ordinality as u(e, o)
+   where u.e ->> 'k' = any (v_ks);
+  with kk as materialized (
+    select t.t, t.o as ti, p.kk as k, p.o as ki, t.t || ':' || p.kk as rk
+      from unnest(s.rx) with ordinality as t(t, o)
+     cross join unnest(v_ks) with ordinality as p(kk, o)
+  ), lr as materialized (
+    select distinct on (xr.sid, xr.k) xr.*
+      from public.lec_set_rec xr
+     where xr.set_id = s.id and xr.st in ('done', 'gone') and xr.sid <> ''
+     order by xr.sid, xr.k, xr.done_at desc nulls last
+  ), g as (
+    select lr.sid, max(lr.done_at) as last,
+           jsonb_agg(jsonb_build_object(
+             'id', lr.id, 't', kk.t, 'k', kk.k,
+             'path', case when lr.st = 'gone' or lr.done_at < now() - interval '30 days' then '' else lr.path end,
+             'mime', lr.mime, 'ms', lr.ms, 'at', lr.done_at,
+             'st', case lr.mark when 'again' then 'again' when 'ok' then 'ok' else 'sent' end,
+             'mark', lr.mark, 'why', lr.why, 'bad', case when lr.mark = 'again' then to_jsonb(lr.bad) else '[]'::jsonb end,
+             'wv', lr.wv, 'seg', lr.seg, 'heard_at', lr.heard_at, 'was', case when lr.was then 'again' else '' end) order by kk.ti, kk.ki) as r
+      from lr join kk on kk.rk = lr.k
+     group by lr.sid
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'sid', g.sid,
+           'sname', coalesce((select xk.sname from public.lec_key xk where xk.sid = g.sid order by xk.last_at desc limit 1),
+                             substr(g.sid, strpos(g.sid, '|') + 1)),
+           'last', g.last, 'r', g.r) order by g.sid), '[]'::jsonb)
+    into v_rows
+    from g;
+  return jsonb_build_object('ok', true, 'today', to_char(public.lec__set_today(), 'YYYY-MM-DD'),
+                            'set', jsonb_build_object('id', s.id, 'kind', s.kind, 'title', s.title, 'class_ids', to_jsonb(s.class_ids),
+                                                      'kinds', to_jsonb(coalesce(s.rx, '{}'::text[])), 'rn', s.rec_n),
+                            'ks', to_jsonb(v_ks), 'items', v_items, 'rows', v_rows);
+end
+$$;
+
+-- 관리자: 들은 표시 여러 줄 한 번에(1~200줄 · 모두 되거나 모두 안 됨) · p_rows = [{id, m: '' | 'ok' | 'again', w: 까닭 0~4, b: [짚은 덩어리 0~99]}]
+--   틀린 줄이 있으면 {ok:false, err, at: 줄 차례(0부터)}: input 꼴 · 까닭 · 같은 id 두 번 · mark 모르는 표시 · none 없는 녹음(그 사이 학생이 다시 내면 앞 녹음은 없음)
+--   까닭과 덩어리는 again 에만 남김(ok 에 까닭이 오면 lec_rec_mark 처럼 input) · 들은 사람과 때 = lec_rec_mark 와 같은 규칙
+drop function if exists public.lec_rx_mark(jsonb);
+create or replace function public.lec_rx_mark(p_rows jsonb)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_ids uuid[] := '{}'::uuid[];
+  v_e   jsonb;
+  v_o   integer;
+  v_id  uuid;
+  v_n   integer;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  if jsonb_typeof(p_rows) is distinct from 'array' then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  if jsonb_array_length(p_rows) not between 1 and 200 then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  for v_e, v_o in select u.e, u.o - 1 from jsonb_array_elements(p_rows) with ordinality as u(e, o) order by u.o loop
+    if jsonb_typeof(v_e) <> 'object' or coalesce(v_e ->> 'id', '') !~* '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then
+      return jsonb_build_object('ok', false, 'err', 'input', 'at', v_o);
+    end if;
+    v_id := (v_e ->> 'id')::uuid;
+    if v_id = any (v_ids) then
+      return jsonb_build_object('ok', false, 'err', 'input', 'at', v_o);
+    end if;
+    v_ids := array_append(v_ids, v_id);
+    if jsonb_typeof(v_e -> 'm') is distinct from 'string' or v_e ->> 'm' not in ('', 'ok', 'again') then
+      return jsonb_build_object('ok', false, 'err', 'mark', 'at', v_o);
+    end if;
+    if coalesce(v_e ->> 'w', '0') !~ '^[0-4]$' or (v_e ->> 'm' = 'ok' and coalesce(v_e ->> 'w', '0') <> '0') then
+      return jsonb_build_object('ok', false, 'err', 'input', 'at', v_o);
+    end if;
+    if coalesce(jsonb_typeof(v_e -> 'b'), 'null') not in ('null', 'array') then
+      return jsonb_build_object('ok', false, 'err', 'input', 'at', v_o);
+    end if;
+    if jsonb_typeof(v_e -> 'b') = 'array' then
+      if jsonb_array_length(v_e -> 'b') > 20
+         or exists (select 1 from jsonb_array_elements(v_e -> 'b') as b(x) where jsonb_typeof(b.x) <> 'number' or b.x #>> '{}' !~ '^[0-9]{1,2}$') then
+        return jsonb_build_object('ok', false, 'err', 'input', 'at', v_o);
+      end if;
+    end if;
+  end loop;
+  perform 1 from public.lec_set_rec xr where xr.id = any (v_ids) order by xr.id for update;
+  select min(u.o) - 1 into v_o from unnest(v_ids) with ordinality as u(id, o)
+   where not exists (select 1 from public.lec_set_rec xr where xr.id = u.id and xr.st in ('done', 'gone'));
+  if v_o is not null then
+    return jsonb_build_object('ok', false, 'err', 'none', 'at', v_o);
+  end if;
+  update public.lec_set_rec xr
+     set mark = z.m, why = case when z.m = 'again' then z.w else 0 end, bad = case when z.m = 'again' then z.b else '{}'::smallint[] end,
+         heard_by = case when z.m = '' then '' else 'Benjamin' end,
+         heard_at = case when z.m = '' then null else now() end
+    from (select (u.e ->> 'id')::uuid as id, u.e ->> 'm' as m, coalesce(u.e ->> 'w', '0')::smallint as w,
+                 coalesce((select array_agg(distinct (b.x #>> '{}')::smallint order by (b.x #>> '{}')::smallint)
+                             from jsonb_array_elements(case when jsonb_typeof(u.e -> 'b') = 'array' then u.e -> 'b' else '[]'::jsonb end) as b(x)), '{}'::smallint[]) as b
+            from jsonb_array_elements(p_rows) as u(e)) z
+   where xr.id = z.id;
+  get diagnostics v_n = row_count;
+  return jsonb_build_object('ok', true, 'n', v_n);
+end
+$$;
+
+-- 관리자: 말하기를 고른 세트들의 셈(st 낸 학생 수 = 지금 이 세트의 반에 있는 학생만(명단 = lec__roster · 분모와 같은 명단) · un 안 들은 녹음 수 = 가장 새 냄의 표시가 빈 것 · 들을 수 없는 녹음(30일 지남 · 파일이 정리됨)은 안 셈)
+--   지금 고른 종류 · 말할 문항만 셈 · 세트마다 열쇠를 한 번만 풀어 둔 표와 맞춤(materialized · 줄마다 다시 풀지 않게 = lec_set_list_staff 의 12-01 교훈)
+drop function if exists public.lec_rx_list();
+create or replace function public.lec_rx_list()
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_sets jsonb;
+  v_un   integer;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  with s as materialized (
+    select xs.id, xs.class_ids, xs.rx, xs.rec_n, public.lec__rx_rk(xs) as ks from public.lec_set xs where xs.rx is not null
+  ), kk as materialized (
+    select s.id, t.t || ':' || p.kk as k from s cross join lateral unnest(s.rx) as t(t) cross join lateral unnest(s.ks) as p(kk)
+  ), g as (   -- 학생 × 문항마다 한 줄: d 가장 새 냄 · dn 가장 새 «표시 없는» 냄(둘이 같으면 아직 안 들음) · 줄 세우기 없이 묶기만(36만 줄에서 1.6배 빠름)
+    select xr.set_id, xr.sid, xr.k, max(xr.done_at) filter (where xr.st = 'done') as d, max(xr.done_at) filter (where xr.st = 'done' and xr.mark = '') as dn
+      from public.lec_set_rec xr
+      join kk on kk.id = xr.set_id and kk.k = xr.k
+     where xr.st in ('done', 'gone') and xr.sid <> ''
+     group by xr.set_id, xr.sid, xr.k
+  ), w as materialized (
+    select g.set_id, g.sid, count(*) filter (where g.dn = g.d and g.d >= now() - interval '30 days') as un from g group by g.set_id, g.sid
+  ), ro as materialized (
+    select q.skey, q.cls from public.lec__roster() q
+  ), n as (
+    select w.set_id, count(*) as st
+      from w
+      join s on s.id = w.set_id
+      join ro on ro.skey = w.sid and ro.cls && s.class_ids
+     group by w.set_id
+  ), u as (
+    select w.set_id, sum(w.un)::bigint as un from w group by w.set_id
+  )
+  select coalesce(jsonb_object_agg(s.id::text, jsonb_build_object('kinds', to_jsonb(s.rx), 'rn', s.rec_n, 'st', coalesce(n.st, 0), 'un', coalesce(u.un, 0))), '{}'::jsonb),
+         coalesce(sum(u.un), 0)
+    into v_sets, v_un
+    from s left join n on n.set_id = s.id left join u on u.set_id = s.id;
+  return jsonb_build_object('ok', true, 'un', v_un, 'sets', v_sets);
+end
+$$;
+
+-- 바) 권한: 속 함수 = 밖에서 못 부름 · 학생 함수 = 누구나(열쇠로 확인) · 관리자 함수 = 로그인한 사람만(안에서 원장님인지 봄) · 앞 함수 셋은 있던 권한 그대로
+revoke all on function public.lec__rx_rk(public.lec_set), public.lec__rx_me(public.lec_set, text, boolean) from public, anon, authenticated;
+revoke all on function public.lec_rx_begin(text, uuid, text, text, text, integer, integer, text, jsonb) from public;
+grant execute on function public.lec_rx_begin(text, uuid, text, text, text, integer, integer, text, jsonb) to anon, authenticated;
+revoke all on function public.lec_rx_set(uuid[], text[], integer), public.lec_rx_staff(uuid), public.lec_rx_mark(jsonb), public.lec_rx_list() from public, anon;
+grant execute on function public.lec_rx_set(uuid[], text[], integer), public.lec_rx_staff(uuid), public.lec_rx_mark(jsonb), public.lec_rx_list() to authenticated;
+
+-- 사) 서른두째 스스로 점검(가짜 반 · 학생 · 세트 · 녹음 줄 selftest-rx1… · 저장 곳은 안 건드림 · 끝에 모두 되돌림)
+do $$
+declare
+  v_sfx  text := substr(replace(gen_random_uuid()::text, '-', ''), 1, 12);
+  v_adm  text := '{"role":"authenticated","email":" Benjamin@his.kr "}';
+  v_cl   text;
+  v_ka   text;
+  v_kb   text;
+  v_sa   text;
+  v_gu   uuid;
+  v_vo   uuid;
+  v_gr   uuid;
+  v_id   uuid;
+  v_i2   uuid;
+  v_real text;
+  v_h0   jsonb;
+  v_i0   jsonb;
+  v_v0   jsonb;
+  v_t0   jsonb;
+  r      jsonb;
+  x      jsonb;
+  f      text;
+begin
+  begin
+    v_cl := 'c-selftest-rx1-' || v_sfx;
+    v_ka := 'selftest-rx1a-' || v_sfx;
+    v_kb := 'selftest-rx1b-' || v_sfx;
+    v_sa := v_ka || '|이바다';
+    select count(*)::text || ':' || md5(coalesce(string_agg(md5(b::text), ',' order by b.id), '')) into v_real from public.lec_set_rec b;
+
+    -- 1) 권한 · 칸
+    if (select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('lec_rx_set', 'lec_rx_staff', 'lec_rx_mark', 'lec_rx_list') and p.prosecdef
+           and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')) <> 4
+       or not has_function_privilege('anon', 'public.lec_rx_begin(text, uuid, text, text, text, integer, integer, text, jsonb)', 'execute')
+       or exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('lec__rx_rk', 'lec__rx_me', 'lec__set_me', 'lec__set_khi')
+                   and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute')))
+       or not has_function_privilege('anon', 'public.lec_set_items(text, uuid)', 'execute')
+       or exists (select 1 from unnest(array['anon', 'authenticated']) as o(ro) cross join unnest(array['lec_set', 'lec_set_rec']) as t(tb)
+                   where has_table_privilege(o.ro, 'public.' || t.tb, 'select')) then
+      raise exception '점검 실패(RX1 · 권한)';
+    end if;
+
+    -- 2) 원장님이 아니면 관리자 함수 넷 모두 막힘
+    foreach f in array array['', '{"role":"authenticated","email":"joey@his.kr"}', '{"role":"anon","email":"benjamin@his.kr"}'] loop
+      perform set_config('request.jwt.claims', f, true);
+      if exists (select 1 from unnest(array[public.lec_rx_set(null, null, null), public.lec_rx_staff(null), public.lec_rx_mark(null), public.lec_rx_list()]) as u(j)
+                  where u.j is distinct from '{"ok": false, "err": "forbidden"}'::jsonb) then
+        raise exception '점검 실패(RX1 · 원장님만)';
+      end if;
+    end loop;
+    perform set_config('request.jwt.claims', v_adm, true);
+
+    -- 3) 안 고른 세트 = 답에 rx 가 없음 · 말하기 부름은 none
+    insert into public.lec_key (kh, sid, rid, sname, cls) values (public.lec__kh(v_ka), v_sa, v_ka, '이바다', array[v_cl]), (public.lec__kh(v_kb), v_kb || '|김하늘', v_kb, '김하늘', array[v_cl || 'z']);
+    insert into public.lec_consent (sid, choice, ver) values (v_sa, 'agree', public.lec__consent_ver()), (v_kb || '|김하늘', 'agree', public.lec__consent_ver());
+    v_gu := (public.lec_set_put(null, 'gu', '점검 RX1 구문', array[v_cl], null, '[{"e":"A / b.","t":"가 / 나."},{"e":"C d.","t":"다 라."},{"e":"E f.","t":"마 바."}]', null) ->> 'id')::uuid;
+    v_vo := (public.lec_set_put(null, 'voc', '점검 RX1 어휘', array[v_cl], null, '[{"w":"apple","m":"사과"},{"w":"run","m":"달리다"},{"w":"sky","m":"하늘"}]', null) ->> 'id')::uuid;
+    v_gr := (public.lec_set_put(null, 'gram', '점검 RX1 문법', array[v_cl], null, '[{"s":"He (is / are) here.","a":"is"}]', null) ->> 'id')::uuid;
+    v_h0 := public.lec_set_home(v_ka); v_i0 := public.lec_set_items(v_ka, v_gu); v_v0 := public.lec_set_items(v_ka, v_vo); v_t0 := public.lec_set_staff(v_gu);
+    if v_h0::text like '%"rx"%' or v_i0 ? 'rx' or v_v0 ? 'rx' or v_i0 ->> 'ok' is distinct from 'true' or v_v0 ->> 'ok' is distinct from 'true'
+       or public.lec_rx_begin(v_ka, v_gu, 'ih', 'k1', 'audio/webm', 9, 900, '', null) ->> 'err' is distinct from 'none'
+       or (public.lec_rx_staff(v_gu) - 'today' - 'set') is distinct from '{"ok": true, "ks": [], "items": [], "rows": []}'::jsonb
+       or (public.lec_rx_list() -> 'sets') ? v_gu::text then
+      raise exception '점검 실패(RX1 · 안 고른 세트)';
+    end if;
+
+    -- 4) 고르기: 맞는 것만 · 차례 · 건너뜀 · 틀린 값 · 하나라도 없으면 그대로
+    if public.lec_rx_set(array[v_gu, gen_random_uuid()], array['ih'], null) ->> 'err' is distinct from 'none'
+       or public.lec_rx_set(array[v_gu], array['ih', 'zz'], null) ->> 'err' is distinct from 'input'
+       or public.lec_rx_set(array[v_gu], array['ih'], 100000) ->> 'err' is distinct from 'input'
+       or public.lec_rx_set('{}', array['ih'], null) ->> 'err' is distinct from 'input'
+       or exists (select 1 from public.lec_set s where s.id in (v_gu, v_vo, v_gr) and s.rx is not null) then
+      raise exception '점검 실패(RX1 · 고르기 · 틀린 값)';
+    end if;
+    r := public.lec_rx_set(array[v_gu, v_vo, v_gr, v_gu], array['sh', 'vo', 'ih'], 2);
+    if r is distinct from jsonb_build_object('ok', true, 'n', 2, 'skip', 1, 'sets', jsonb_build_array(
+         jsonb_build_object('id', v_gu, 'kinds', '["ih", "sh"]'::jsonb, 'rn', 2), jsonb_build_object('id', v_vo, 'kinds', '["vo"]'::jsonb, 'rn', 2))) then
+      raise exception '점검 실패(RX1 · 고르기): %', left(r::text, 300);
+    end if;
+    begin
+      update public.lec_set s set rx = '{sh,ih}' where s.id = v_gu;
+      raise exception '점검 실패(RX1 · 칸 규칙)';
+    exception when check_violation then null;
+    end;
+
+    -- 5) 올리기 표: 잘못 말 · 다른 반 · 꼴이 틀린 목소리 줄은 비움
+    perform public.lec_rx_set(array[v_gu, v_vo], array['ih', 'sh', 'vo'], 0);
+    if public.lec_rx_begin('없는 열쇠 ' || v_sfx, v_gu, 'ih', 'k1', 'audio/webm', 9, 900, '', null) ->> 'err' is distinct from 'key'
+       or public.lec_rx_begin(v_kb, v_gu, 'ih', 'k1', 'audio/webm', 9, 900, '', null) ->> 'err' is distinct from 'none'
+       or public.lec_rx_begin(v_ka, v_gu, 'en', 'k1', 'audio/webm', 9, 900, '', null) ->> 'err' is distinct from 'none'
+       or public.lec_rx_begin(v_ka, v_gu, 'ih', 'k9', 'audio/webm', 9, 900, '', null) ->> 'err' is distinct from 'pick'
+       or public.lec_rx_begin(v_ka, v_gu, 'ih', 'k1', 'audio/wav', 9, 900, '', null) ->> 'err' is distinct from 'mime'
+       or public.lec_rx_begin(v_ka, v_gu, 'ih', 'k1', 'audio/webm', 0, 900, '', null) ->> 'err' is distinct from 'size' then
+      raise exception '점검 실패(RX1 · 올리기 표 · 잘못 말)';
+    end if;
+    v_id := (public.lec_rx_begin(v_ka, v_gu, 'ih', 'k1', 'audio/webm', 9, 900, 'ABC', '[[0, 100], [90, 5]]') ->> 'id')::uuid;
+    if not exists (select 1 from public.lec_set_rec b where b.id = v_id and b.k = 'ih:k1' and b.st = 'wait' and b.wv = '' and b.seg is null and public.lec_rec_slot(b.path)) then
+      raise exception '점검 실패(RX1 · 목소리 줄 비움)';
+    end if;
+    v_i2 := (public.lec_rx_begin(v_ka, v_gu, 'ih', 'k1', 'audio/webm', 9, 900, '09az', '[[0.4, 100.6], [200, 300]]') ->> 'id')::uuid;
+    if (select b.st from public.lec_set_rec b where b.id = v_id) is distinct from 'old'
+       or not exists (select 1 from public.lec_set_rec b where b.id = v_i2 and b.wv = '09az' and b.seg = '[[0, 101], [200, 300]]'::jsonb) then
+      raise exception '점검 실패(RX1 · 앞 표 지움 · 목소리 줄)';
+    end if;
+
+    -- 6) 낸 것 → 목록 · 문항 · 결과 · 표시(모두 되거나 모두 안 됨)
+    update public.lec_set_rec b set st = 'done', done_at = now() where b.id = v_i2;
+    insert into public.lec_set_rec (sid, set_id, k, path, mime, bytes, ms, st, exp_at, done_at)
+    values (v_sa, v_vo, 'vo:k2', v_vo || '/' || md5('a' || v_sfx) || '.webm', 'audio/webm', 9, 700, 'done', now(), now()) returning id into v_id;
+    x := public.lec_rx_list();
+    -- 점검 학생은 명단에 없으므로 낸 학생 수 0(지금 반에 있는 학생만 셈) · 새 녹음은 셈
+    if x -> 'sets' -> v_gu::text is distinct from '{"kinds": ["ih", "sh"], "rn": null, "st": 0, "un": 1}'::jsonb
+       or x -> 'sets' -> v_vo::text is distinct from '{"kinds": ["vo"], "rn": null, "st": 0, "un": 1}'::jsonb then
+      raise exception '점검 실패(RX1 · 셈): %', left(x::text, 300);
+    end if;
+    x := public.lec_rx_staff(v_gu);
+    if x -> 'ks' is distinct from '["k1", "k2", "k3"]'::jsonb or jsonb_array_length(x -> 'items') <> 3 or jsonb_array_length(x -> 'rows') <> 1
+       or x -> 'rows' -> 0 ->> 'sname' is distinct from '이바다' or x -> 'rows' -> 0 -> 'r' -> 0 ->> 'id' is distinct from v_i2::text
+       or x -> 'rows' -> 0 -> 'r' -> 0 ->> 't' is distinct from 'ih' or x -> 'rows' -> 0 -> 'r' -> 0 ->> 'k' is distinct from 'k1'
+       or x -> 'rows' -> 0 -> 'r' -> 0 ->> 'st' is distinct from 'sent' or x -> 'rows' -> 0 -> 'r' -> 0 ->> 'was' is distinct from '' then
+      raise exception '점검 실패(RX1 · 결과): %', left(x::text, 400);
+    end if;
+    if public.lec_rx_mark(jsonb_build_array(jsonb_build_object('id', v_i2, 'm', 'ok'), jsonb_build_object('id', gen_random_uuid(), 'm', 'ok'))) is distinct from '{"ok": false, "err": "none", "at": 1}'::jsonb
+       or public.lec_rx_mark(jsonb_build_array(jsonb_build_object('id', v_i2, 'm', 'ok', 'w', 2))) ->> 'err' is distinct from 'input'
+       or public.lec_rx_mark(jsonb_build_array(jsonb_build_object('id', v_i2, 'm', 'again', 'b', '[100]'::jsonb))) ->> 'err' is distinct from 'input'
+       or public.lec_rx_mark('[]') ->> 'err' is distinct from 'input'
+       or exists (select 1 from public.lec_set_rec b where b.id = v_i2 and b.mark <> '') then
+      raise exception '점검 실패(RX1 · 표시 · 모두 안 됨)';
+    end if;
+    r := public.lec_rx_mark(jsonb_build_array(jsonb_build_object('id', v_i2, 'm', 'again', 'w', 1, 'b', '[1, 0, 1]'::jsonb), jsonb_build_object('id', v_id, 'm', 'ok', 'w', 0)));
+    select e -> 'me' -> 'rx' into x from jsonb_array_elements(public.lec_set_home(v_ka) -> 'sets') as t(e) where e ->> 'id' = v_gu::text;
+    if r is distinct from '{"ok": true, "n": 2}'::jsonb
+       or x is distinct from '[{"t": "ih", "n": 3, "s": 0, "o": 0, "a": 1, "w": 1, "g": 0}, {"t": "sh", "n": 3, "s": 0, "o": 0, "a": 0, "w": 0, "g": 0}]'::jsonb then
+      raise exception '점검 실패(RX1 · 표시 · 목록 rx): % %', left(r::text, 100), left(x::text, 300);
+    end if;
+    x := public.lec_rx_list() -> 'sets';
+    if x -> v_gu::text ->> 'un' is distinct from '0' or x -> v_vo::text ->> 'un' is distinct from '0' then
+      raise exception '점검 실패(RX1 · 들은 뒤 셈): %', left(x::text, 300);
+    end if;
+    x := public.lec_set_items(v_ka, v_gu) -> 'rx';
+    if x -> 'kinds' is distinct from '["ih", "sh"]'::jsonb or x -> 'ks' is distinct from '["k1", "k2", "k3"]'::jsonb or x -> 'st' -> 'sh' is distinct from '{}'::jsonb
+       or ((x -> 'st' -> 'ih' -> 'k1') - 'at') is distinct from '{"st": "again", "why": 1, "bad": [0, 1], "ms": 900}'::jsonb
+       or public.lec_set_items(v_ka, v_vo) -> 'rx' -> 'st' -> 'vo' -> 'k2' ->> 'st' is distinct from 'ok' then
+      raise exception '점검 실패(RX1 · 문항 rx): %', left(x::text, 400);
+    end if;
+    r := public.lec_rx_begin(v_ka, v_gu, 'ih', 'k1', 'audio/webm', 900, 900, '', '[]');
+    if not coalesce((select b.was from public.lec_set_rec b where b.id = (r ->> 'id')::uuid), false) or exists (select 1 from public.lec_set_rec b where b.id = v_i2 and b.was) then
+      raise exception '점검 실패(RX1 · 지난번 다시)';
+    end if;
+
+    -- 7) 예전 녹음과 안 섞임 · 열쇠 상한 · 되돌리면 앞 답과 글자까지 같음
+    if public.lec_rec_begin(v_ka, v_gu, 'ih:k1', 'audio/webm', 9, 900) ->> 'err' is distinct from 'pick'
+       or (select bool_or(e ->> 'st' <> '') from jsonb_array_elements(public.lec_set_items(v_ka, v_gu) -> 'recs') as t(e)) then
+      raise exception '점검 실패(RX1 · 예전 녹음과 섞임)';
+    end if;
+    insert into public.lec_set_rec (sid, set_id, k, path, mime, bytes, st, exp_at) values (v_sa, v_gu, 'sh:k77', v_gu || '/' || md5('b' || v_sfx) || '.webm', 'audio/webm', 9, 'old', now());
+    if public.lec__set_khi(v_gu, '[{"k":"k3"}]') <> 77 then
+      raise exception '점검 실패(RX1 · 열쇠 상한)';
+    end if;
+    delete from public.lec_set_rec b where b.sid = v_sa;
+    perform public.lec_rx_set(array[v_gu, v_vo], null, 0);
+    if public.lec_set_home(v_ka)::text is distinct from v_h0::text or public.lec_set_items(v_ka, v_gu)::text is distinct from v_i0::text
+       or public.lec_set_items(v_ka, v_vo)::text is distinct from v_v0::text or public.lec_set_staff(v_gu)::text is distinct from v_t0::text then
+      raise exception '점검 실패(RX1 · 되돌린 답)';
+    end if;
+    if (select count(*)::text || ':' || md5(coalesce(string_agg(md5(b::text), ',' order by b.id), '')) from public.lec_set_rec b) is distinct from v_real then
+      raise exception '점검 실패(RX1 · 진짜 녹음 줄 그대로)';
+    end if;
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 31/31 통과' as "점검",
+       '점검 32/32 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",

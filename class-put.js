@@ -445,7 +445,47 @@
     return '';
   }
 
+  /* ---- 말하기 녹음(RX1): 셈 · 글 도우미(화면 없음) */
+  var RX_GU = ['ih', 'sh', 'en'];
+  /* 이 글을 말하는 데 걸릴 시간(ms): 입해석 = 우리말 글자(빈칸 뺌) × 170 · 쉐도잉 · 영어로 = 영어 낱말 × 380 · 어휘 = 700 + 첫 뜻 글자 × 120 */
+  function rxEst(kind, it) {
+    it = it || {};
+    if (kind === 'ih') return str(it.t).replace(/[\s\/]/g, '').length * 170;
+    if (kind === 'vo') return 700 + str(it.m).split(/[,;·]/)[0].replace(/\s/g, '').length * 120;
+    return str(it.e).replace(/\//g, ' ').split(/\s+/).filter(function (x) { return !!x; }).length * 380;
+  }
+  /* 어림 분 {s 학생 한 명이 하는 시간, t 학생 stu 명 것을 듣는 시간}: items = 붙여 넣은 문항(없으면 보통 길이) · n = 녹음할 수(0 · 빈 것 = 전부) · tot = 문항 수 ·
+     학생 = 한 번 듣거나 읽고 두어 번 해 본 뒤 녹음(어휘는 바로) · 듣기 = 숨 쉬는 틈까지 1.6배 · 1.5배 속도 · 문장 사이와 누름 1.1초 */
+  function rxMins(kinds, items, n, tot, stu) {
+    var s = 0, t = 0, m = +tot || (isArr(items) ? items.length : 0), k = +n > 0 ? Math.min(+n, m || +n) : m, i, j, e;
+    for (i = 0; i < kinds.length; i += 1) {
+      e = 0;
+      for (j = 0; isArr(items) && j < items.length; j += 1) e += rxEst(kinds[i], items[j]);
+      e = isArr(items) && items.length ? e / items.length : (kinds[i] === 'vo' ? 1200 : 5500);
+      s += k * ((kinds[i] === 'vo' ? 5000 : 12000) + e * 4);
+      t += k * (+stu || 0) * (e * 1.6 / 1.5 + 1100);
+    }
+    return { s: Math.max(1, Math.round(s / 60000)), t: Math.max(1, Math.round(t / 60000)) };
+  }
+  function rxNames(kinds) {
+    var K = Lec.RX || {};
+    return RX_GU.concat('vo').filter(function (k) { return kinds.indexOf(k) >= 0; }).map(function (k) { return K[k] ? K[k].n : k; }).join(' · ');
+  }
+  /* 반 공지의 할 일 글: a = 같은 종류의 세트들 [{rx 고른 말하기 종류, rxn 녹음할 수(0 = 전부)}] · 말하기를 고른 세트가 하나도 없으면 ''(예전 글 그대로) ·
+     세트끼리 다르면 두루 쓰는 글 · jo = 이름 뒤 을/를 */
+  function rxTodo(kind, a, jo) {
+    var on = a.filter(function (x) { return x && isArr(x.rx) && x.rx.length; }), one = on.length === a.length, i, nm, n, ea;
+    if (!on.length) return '';
+    nm = rxNames(on[0].rx); n = +on[0].rxn || 0; ea = a.length > 1 ? '세트마다 ' : '';
+    for (i = 1; i < on.length; i += 1) { if (rxNames(on[i].rx) !== nm || (+on[i].rxn || 0) !== n) one = false; }
+    if (kind === 'voc') return one ? '① 외우기 ② 시험 ③ 어휘 말하기(' + ea + (n ? n + '개' : '모두') + ' 녹음해 제출) 차례로 해 보세요.'
+      : '① 외우기 ② 시험 차례로 하고, 어휘 말하기가 있으면 녹음해 제출해 주세요.';
+    if (!one) return '히즈클래스에 나오는 차례대로 녹음해 제출해 주세요.';
+    return ea + nm + jo(nm) + ' ' + (n ? n + '문장' + (on[0].rx.length > 1 ? '씩' : '') : '모든 문장') + ' 녹음해 제출해 주세요.';
+  }
+
   var api = {
+    rxEst: rxEst, rxMins: rxMins, rxNames: rxNames, rxTodo: rxTodo,
     SET_RS: SET_RS, SET_BYTES: SET_BYTES,
     setParse: setParse, setDetect: setDetect, setWarn: setWarn, setItemsFrom: setItemsFrom,
     setGramFix: setGramFix, setPt: setPt, setCut: setCut, setBytes: setBytes,
