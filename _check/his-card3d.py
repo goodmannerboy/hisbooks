@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-카드 3D 검사 (his-card3d) — §8-292 · §8-293(그래프)
+카드 3D 검사 (his-card3d) — §8-292 · §8-293(그래프) · §8-300(성취도평가 통지서)
 --------------------------------------------------
 보내는 그림 카드와 히즈클래스 일지의 3D 꾸밈이 제자리에 있는지 글과 파일만 본다(몇 초 · 브라우저 안 엶).
 
@@ -48,7 +48,7 @@ T = tpl(src); C = cards(T)
 jr = open(os.path.join(ROOT, 'class-jr.js'), encoding='utf-8').read()
 J4 = ['cap-{{ s.studentId }}', 'monthcap-{{ ms.sid }}', 'counselcap', 'profilecap']
 
-print('=' * 60 + '\n 카드 3D 검사 (his-card3d · §8-292 · 293)\n' + '=' * 60)
+print('=' * 60 + '\n 카드 3D 검사 (his-card3d · §8-292 · 293 · 300)\n' + '=' * 60)
 # 1. 그림 파일
 use = sorted(set(re.findall(r'assets/k3/[a-z0-9]+\.(?:webp|woff)', src + jr)) | {'assets/k3/t%02d.webp' % i for i in range(1, 16)})
 miss = [u for u in use if not os.path.exists(os.path.join(ROOT, u))]
@@ -78,7 +78,13 @@ cssr = [(float(d), float(v)) for v, d in re.findall(r'rgba\(0,0,0,([\d.]+)\) cal
 ck('줄 그림자의 양 끝이 부드럽게 풀림: 화면(CSS)과 보내는 그림(_k3)이 같은 값', len(cssr) == 7 and cssr == k3r, (cssr, k3r))
 ck('첫 안내: 받기 10초 제한 · 닫은 뒤에는 그림 주소를 안 만듦 · 실패 뒤 누르면 다시 그림', all(x in T for x in ('Promise.race([im.decode(), new Promise((r, j) => setTimeout(j, 10000))])', 'if (this.__k3w !== o) { res(); return; }', "w.st === 'no') { this.__k3w = null;")))
 # 4-3. 성취도 통지서 — 두 단으로 접히는 그림에서 막대 칸이 글자 폭으로 줄지 않게(지난 시험이 없는 학생의 막대가 통째로 사라졌던 것 · §8-293)
-ck('성취도 통지서: 영역 막대 칸을 끝까지 폄', '<div style="width:100%;"><sc-for list="{{ acadRep.c.areas }}"' in C['schoolcap'][0])
+ck('성취도 통지서: 영역 막대 칸을 끝까지 폄', '<div data-scp="bars" style="width:100%;"><sc-for list="{{ acadRep.c.areas }}"' in C['schoolcap'][0])
+# 4-4. 성취도 통지서의 좌우 대칭 배치와 3D(§8-300 · 원장님 12-26)
+z = C['schoolcap'][0]; zr = z[z.index('data-scp="donut"'):]; zr = zr[zr.index('<svg'):zr.index('</svg>')]
+ck('성취도 통지서 3D: 로고 · 머리 글자 · 금빛 줄 · 점수 고리 · 막대 · 한마디 판 · 맨 아래 한 줄', z.count('src="assets/k3/logol.webp"') == 1 and re.search(r'data-k3f="[^"|]*\|assets/his-logo-light\.png"', z) is not None and len(re.findall(r'data-k3="', z)) >= 8 and z.count('class="k3bt"') == 1 and z.count('class="k3bf"') == 1 and z.count('class="k3bf w"') == 1 and z.count('data-k3p="n"') == 1 and 'background:#0C4631 linear-gradient' in z and z.count('data-k3foot="1"') == 1 and words(z).endswith('Excellence in English, HIS | SINCE 2014') and z.count('class="k3r u"') == 1, words(z)[-60:])
+ck('성취도 통지서: 점수 고리는 이름표(id) 없이 겹친 동그라미로 · 화면 카드와 거울이 함께 있어도 섞이지 않음', zr.count('<circle') >= 6 and 'id="' not in zr and 'url(#' not in zr and '<filter' not in zr, zr.count('<circle'))
+ck('성취도 통지서: 배치 표시가 다 있고 _capShape 가 새 배치부터 해 봄(안 맞으면 예전 두 단)', all(len(re.findall('data-scp="%s"' % k, z)) == 1 for k in ('score', 'donut', 'facts', 'area', 'areagrid', 'bars', 'radar', 'map', 'maphead', 'cells', 'wrong', 'note')) and z.count('data-scc="1"') == 1 and T.count("if (id === 'schoolcap' && this._capSchool(clone, base, R)) return;") == 1 and T.count('_capSchool(clone, base, R) {') == 1)
+ck('성취도 통지서: 휴대폰 규칙은 화면의 카드에만(보내는 그림의 사본은 data-exfit-in 밖)', T.count('#schoolcap ') > 0 and T.count('#schoolcap ') == T.count('[data-exfit-in]>#schoolcap '), (T.count('#schoolcap '), T.count('[data-exfit-in]>#schoolcap ')))
 # 5. 히즈클래스 일지
 r = subprocess.run([sys.executable, '-X', 'utf8', '-B', os.path.join(HERE, 'class_jr_build.py'), '--check'], capture_output=True, text=True, encoding='utf-8')
 ck('class-jr.js = 선생님 카드에서 다시 만든 것과 같음', r.returncode == 0 and '같음' in r.stdout, (r.stdout + r.stderr)[-300:])
@@ -113,6 +119,8 @@ if '--base' in sys.argv:
           'mileageguide-cap': ['-→']}                                                                                 # 화살표 글자 → 금화 그림   # 원장님 12-24 «히즈어학원은 없애기» · 슬로건 끝까지
     if D3:
         OK = {'welcomecap': ['-매일 +수업한 날']} if '일간 성장일지가 매일 저녁' in b else {}   # 바탕이 이미 3D 판(v33.433 부터)이면 글자는 그대로 · 첫 안내의 «매일 저녁» → «수업한 날 저녁»만 허락(원장님 12-25 · v33.435)
+    if 'data-scp="score"' not in b:                        # 통지서가 새 판(§8-300)이 되기 전 바탕: 막대 색 갈림 · 한마디 제목 · 맨 아래 슬로건만 허락
+        OK['schoolcap'] = OK.get('schoolcap', []) + ['+⟦sc-if value="{{ ar.nk }}"⟧ ⟦sc-if value="{{ ar.wk }}"⟧', '-NOTE FOR YOU +Note for You " "', '-· 히즈어학원 +| SINCE 2014']
     for k, L in B.items():
         if k.startswith('welcomecap') and not D3:
             continue                                    # 첫 안내로 바뀐 창
