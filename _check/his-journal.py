@@ -633,9 +633,13 @@ def run():
         pg.evaluate("()=>{ window.__L.setBulk('s2','comment','저장소가 가득'); }")
         pg.wait_for_timeout(300)
         save_btn(pg)
-        pg.wait_for_timeout(1800)
-        rows = [x for pp in M4.puts[n0:] for x in pp['body'].get('p_rows', [])]
+        for _ in range(50):   # PC 가 바쁘면 늦게 나감 — 15초까지 기다림
+            pg.wait_for_timeout(300)
+            rows = [x for pp in M4.puts[n0:] for x in pp['body'].get('p_rows', [])]
+            if any(x['rid'] == 's2' for x in rows):
+                break
         st = pg.evaluate("()=>window.__L.state.status")
+        pg.wait_for_timeout(600)
         pg.evaluate("()=>{ Storage.prototype.setItem=window.__jrSet; }")
         ck('밀린 줄 저장소 쓰기가 실패해도 바로 올라감 · 저장 토스트 그대로 (+ 멈춘 요청은 30초 뒤 풀려 뒤를 막지 않음)', any(x['rid'] == 's2' and (x.get('body') or {}).get('comment') == '저장소가 가득' for x in rows) and st.startswith('✓ 저장 완료'), (len(rows), st))
 
@@ -647,7 +651,12 @@ def run():
             pg.evaluate("(m)=>{ window.__L.setBulk('s2','comment','독 줄 '+m); window.__L.setBulk('s3','comment','멀쩡한 줄 '+m); }", mode)
             pg.wait_for_timeout(300)
             save_btn(pg)
-            pg.wait_for_timeout(2500)
+            for _ in range(50):   # 넷이 다 나가고 밀린 줄이 빌 때까지(15초 한도)
+                pg.wait_for_timeout(300)
+                okrows = [x for pp in M4.puts[n0:] if not any(y.get('rid') == 's2' for y in pp['body'].get('p_rows', [])) for x in pp['body'].get('p_rows', [])]
+                if len(okrows) >= 4 and qlen(pg) == 0:
+                    break
+            pg.wait_for_timeout(600)
             okrows = [x for pp in M4.puts[n0:] if not any(y.get('rid') == 's2' for y in pp['body'].get('p_rows', [])) for x in pp['body'].get('p_rows', [])]
             ck('%s 줄: 한 줄씩 다시 보내 나머지 4줄은 올라감 · 그 줄만 버림 · 밀린 줄 0' % lab, sorted(x['rid'] for x in okrows) == ['s1', 's3', 's4', 's5'] and qlen(pg) == 0,
                (sorted(x['rid'] for x in okrows), qlen(pg), len(M4.puts) - n0))

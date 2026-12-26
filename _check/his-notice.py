@@ -594,6 +594,11 @@ def run():
         c, pg, info = open_app(br, port, M)
         open_nc(pg)
         ch = chips(pg)
+        for _ in range(40):   # PC 가 바쁘면 서버 답(반 목록)이 늦게 옴 — 10초까지 기다림
+            if ch:
+                break
+            pg.wait_for_timeout(250)
+            ch = chips(pg)
         ck(3, '원장님 꼴: «전체 · 초등 · 중등 · 고등» + 모든 반(cl 차례)',
            [x[1] for x in ch][:7] == ['전체', '초등', '중등', '고등', '가상 A반', '가상 B반', '가상 C반'], [x[1] for x in ch])
         chip(pg, 'all')
