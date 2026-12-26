@@ -99,7 +99,9 @@ def static():
     want = pn(TB)
     if 'var ARC_ON = ' in T and 'var ARC_ON = ' not in TB:   # v33.431 저장 공간 첫 판(§8-287)이 관문에 더한 저장 세 자리(조각 꼴 «본 줄» · __his_mine · 대신 쓰는 rs)
         want['localStorage.setItem('] += 3
-    ck('저장 · 서버를 부르는 자리 수 = 바탕과 같음(§8-287 이 관문에 더한 셋만 빼고)', pn(T) == want, (want, pn(T)))
+    if '_rsPut(' in T and '_rsPut(' not in TB:               # v33.439 반 휴강 · 학생 결석 한 칸(§8-305) — 고른 날 여러 개의 결석을 한 번에 저장하는 자리 하나
+        want['_persistSoon('] += 1
+    ck('저장 · 서버를 부르는 자리 수 = 바탕과 같음(§8-287 이 관문에 더한 셋 · §8-305 의 하나만 빼고)', pn(T) == want, (want, pn(T)))
     # 1
     ck('1 카드 머리 색은 변수로 · 커서가 든 카드만 딥그린', '.bulk-stu-card:focus-within{' in T and 'background:var(--bh-bg)' in T)
     ck('1 저절로 가는 초점은 «2 적립 확정»에 안 감', '_nxF(' in T and not re.search(r"_nxF\([^)]*(적립|data-hk|mlg|onAccrue)", T))

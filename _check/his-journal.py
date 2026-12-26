@@ -179,9 +179,19 @@ def walk_keys(o, out):
             walk_keys(v, out)
 
 
+# 가짜 반이 저녁 6시 수업이라, 그 뒤에 돌리면 저장하기 전에 «출결 확인» 창이 떠서(앱은 정상) 여덟 항목이 떨어진다.
+# → 저녁에 돌리면 시계를 그날 낮 3시로 밀어 둔다(한 번만 재서 새로고침해도 거꾸로 가지 않음 · 흐르는 빠르기는 그대로).
+_NOW = time.localtime()
+DAY = 0 if _NOW.tm_hour < 17 else ((15 - _NOW.tm_hour) * 3600 - _NOW.tm_min * 60 - _NOW.tm_sec) * 1000
+CLOCK = """(()=>{ const D=Date, off=@OFF@; function N(...a){ if(!(this instanceof N)) return new D(D.now()+off).toString(); return a.length ? new D(...a) : new D(D.now()+off); }
+  N.prototype=D.prototype; N.now=()=>D.now()+off; N.parse=D.parse; N.UTC=D.UTC; window.Date=N; })();"""
+
+
 def open_app(br, port, mock, page='index.html'):
     ctx = br.new_context(viewport={'width': 1500, 'height': 1100})
     ctx.route('**/*', mock.route)
+    if DAY:
+        ctx.add_init_script(CLOCK.replace('@OFF@', str(DAY)))
     pg = ctx.new_page()
     pg._errs = []
     pg._cons = []
