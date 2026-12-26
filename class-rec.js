@@ -456,6 +456,7 @@
   function eng(k) { return X.api.sayText(str(it(k).e)); }
   function kor(k) { return X.api.koText(str(it(k).t)); }
   function sayT(k) { return X.kind === 'vo' ? str(it(k).w) : eng(k); }
+  function sayW(k) { return X.kind === 'vo' ? it(k) : null; }   /* 낱말 = 뜻까지(철자는 같고 소리가 다른 낱말) */
   function st(t, k) { var m = X.st[t]; return (m && m[k]) || {}; }
   function cid(t, k) { return X.pre + t + '|' + k; }
   function sig(t, k) { var x = it(k); return fp(t === 'vo' ? str(x.w) + '\n' + str(x.m) : str(x.e) + '\n' + str(x.t)); }   /* 그 사이 선생님이 문장을 고치면 담아 둔 소리를 안 씀 */
@@ -830,6 +831,7 @@
     X.live = 'ask'; X.run += 1; run = X.run;
     X.o.say.stop();
     if (tap) { X.mic.wake(); if (X.kind === 'sh') X.o.say.prime(); }
+    pre(X.P.i);
     ask = later(function () { cue(TX.allow); }, 400);
     wait = later(function () { cue(TX.slow, way()); links([['stop', '그만']]); }, 8000);   /* 8초 넘게 답이 없음 = 길을 알림 · 그 뒤에 허용해도 이어짐 */
     X.mic.open(function () {
@@ -922,13 +924,16 @@
     if (!senOk()) { X.P.nth = (X.P.nth || 0) + 1; X.nat = 0; X.bd = null; } else seen = true;
     senDraw(); go(goTx(), 'dim'); fill(0);
     if (X.kind === 'sh') links(shLs()); else links([['again', TX.again], ['skip', TX.skip]]);
+    pre(X.P.i); pre(X.P.i + 1);
     if (hear) listen(!seen && X.P.nth > 1 ? 450 : 250); else record();   /* 새 문장은 소리보다 글을 먼저 만나게 */
   }
   function shLs() { return [['hear', TX.hear2], ['again', TX.again], ['skip', TX.skip]]; }
   function curSlot() { var a = q('.rx-k').children, i; for (i = 0; i < a.length; i += 1) a[i].classList.toggle('c', i === X.P.i); }
 
   /* 쉐도잉: 마이크를 닫고 듣기 → 끝나면 새로 엶(아이폰은 폰 목소리가 나오는 동안 열어 둔 마이크가 죽음) */
-  function mute() { return X.o.say.none() || !!(X.P && X.P.blk >= 2); }   /* 목소리가 없는 폰 · 이 판에서 두 번 시작을 못 함 */
+  function mute() { var k = X.P && X.P.ks ? X.P.ks[X.P.i] : ''; return X.o.say.none(k ? eng(k) : '') || !!(X.P && X.P.blk >= 2); }   /* 이 문장을 들을 길이 없음(소리 파일도 영어 목소리도) · 이 판에서 두 번 시작을 못 함 */
+  /* 쉐도잉: i번째 문장의 소리를 미리 받음 */
+  function pre(i) { var k = X.P && X.P.ks ? X.P.ks[i] : ''; if (k && X.kind === 'sh' && X.o.say.pre) X.o.say.pre(eng(k)); }
   function listen(ms) {
     var run, t = eng(X.k), none = mute();
     halt(); run = X.run; X.live = 'listen';
@@ -945,6 +950,7 @@
       var t0 = 0, bd = [];
       X.o.say.one(t, function (ms) {
         if (!X || X.run !== run) return;
+        if (ms < 0) { ms = 0; cue(TX.read); paintHead(); }   /* 파일을 못 받았고 폰 목소리도 없음 */
         X.nat = ms; X.bd = bd.length >= X.w.n * 0.6 ? bd : null;
         X.L = null;
         lit(-1);
@@ -954,13 +960,13 @@
         X.P.blk = (X.P.blk || 0) + 1;
         if (mute()) { X.nat = 0; X.bd = null; X.L = null; lit(-1); cue(TX.read); paintHead(); micBack(run); return; }
         X.live = 'blk'; X.L = null; lit(null); cue(TX.blk); go('듣기', 'on');
-      }, function (ev, at) {
+      }, function (ev, at, ms) {   /* ms = 파일에 적힌 시각(없으면 지금 잼) */
         var j;
         if (!X || X.run !== run) return;
         if (ev === 'start') { t0 = now(); X.L = { t0: t0, d: expMs('sh', { e: t }) * 0.9 / X.o.say.rate(), i: -1, b: false }; }
         if (ev === 'word' && X.L) {
           for (j = X.w.n - 1; j > 0 && X.w.c[j] > at; j -= 1) { /* 그 글자가 든 낱말 */ }
-          bd[j] = now() - t0; X.L.b = true; X.L.i = j; lit(j);
+          bd[j] = ms >= 0 ? ms : now() - t0; X.L.b = true; X.L.i = j; lit(j);
         }
       });
     }, ms || 250);
@@ -1267,7 +1273,7 @@
       }
     } else if (!done) h += '<div class="rx-pl"><span class="rx-no">아직 안 말했어요</span><button class="rx-tb" type="button" data-a="one" data-k="' + esc(k) + '">말하기</button></div>';
     if (done) {
-      h += '<div class="rx-ac">' + (X.o.say.none(sayT(k)) ? '' : (t === 'sh' && c ? '<button class="rx-tb" type="button" data-a="pair" data-k="' + esc(k) + '">' + IC.vol + '원래 → 나</button>' : '') + '<button class="rx-tb" type="button" data-a="orig" data-k="' + esc(k) + '">' + (t === 'sh' && c ? '' : IC.vol) + (t === 'ih' ? '영어 듣기' : '원래 소리') + '</button>') +
+      h += '<div class="rx-ac">' + (X.o.say.none(sayT(k), sayW(k)) ? '' : (t === 'sh' && c ? '<button class="rx-tb" type="button" data-a="pair" data-k="' + esc(k) + '">' + IC.vol + '원래 → 나</button>' : '') + '<button class="rx-tb" type="button" data-a="orig" data-k="' + esc(k) + '">' + (t === 'sh' && c ? '' : IC.vol) + (t === 'ih' ? '영어 듣기' : '원래 소리') + '</button>') +
         '<button class="rx-tb" type="button" data-a="one" data-k="' + esc(k) + '">다시 말하기</button></div>';
     }
     return h + '</div>';
@@ -1547,7 +1553,7 @@
     var me;
     hush();
     me = X.au = { a: null, k: k, raf: 0 };
-    X.o.say.one(sayT(k), function () { if (!X || X.au !== me) return; X.au = null; if (then) then(); }, null, null);
+    X.o.say.one(sayT(k), function () { if (!X || X.au !== me) return; X.au = null; if (then) then(); }, null, null, sayW(k));
   }
   function playAll() {
     var a = said(), i = 0;

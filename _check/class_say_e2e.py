@@ -32,7 +32,7 @@ RES, CUR = [], ['']
 
 # 소리 요소 엿보기: __aud = [{src, tap, t, on, end, err, rate}] · deny = 누름 밖 play 를 막음(한 번 누름 안에서 연 요소는 됨)
 AUD = r"""(function (o) {
-  var M = window.__aud = { log: [], deny: !!o.deny, fake: !!o.fake, tap: false, broke: !!o.broke }, mc = new MessageChannel(), P = HTMLMediaElement.prototype, op = P.play;
+  var M = window.__aud = { log: [], deny: !!o.deny, fake: !!o.fake, tap: false, broke: !!o.broke, stall: !!o.stall }, mc = new MessageChannel(), P = HTMLMediaElement.prototype, op = P.play;
   mc.port1.onmessage = function () { M.tap = false; };
   ['click', 'touchend', 'pointerup', 'keydown'].forEach(function (e) { document.addEventListener(e, function () { M.tap = true; mc.port2.postMessage(0); }, true); });
   function note(a, src) { var r = { src: src, t: Date.now(), tap: M.tap, on: 0, end: 0, rate: a.playbackRate, err: '' }; M.log.push(r); return r; }
@@ -40,7 +40,9 @@ AUD = r"""(function (o) {
   /* blob 주소가 어느 파일인지 */
   M.blob = {};
   var f0 = window.fetch, cu = URL.createObjectURL.bind(URL), last = new WeakMap();
-  window.fetch = function (u) { return f0.apply(this, arguments).then(function (r) { var b0 = r.blob.bind(r); r.blob = function () { return b0().then(function (b) { last.set(b, decodeURIComponent(String(u).split('/').pop())); return b; }); }; return r; }); };
+  var bufs = new WeakMap(), B0 = window.Blob;   /* 문장 파일 = arrayBuffer → Blob */
+  window.fetch = function (u) { return f0.apply(this, arguments).then(function (r) { var b0 = r.blob.bind(r), a0 = r.arrayBuffer.bind(r), n = decodeURIComponent(String(u).split('/').pop()); r.blob = function () { return b0().then(function (b) { last.set(b, n); return b; }); }; r.arrayBuffer = function () { return a0().then(function (b) { bufs.set(b, n); return b; }); }; return r; }); };
+  window.Blob = function (p, o) { var x = new B0(p || [], o || {}); if (p && p[0] && bufs.has(p[0])) last.set(x, bufs.get(p[0])); return x; }; window.Blob.prototype = B0.prototype;
   URL.createObjectURL = function (b) { var x = cu(b); if (last.has(b)) M.blob[x] = last.get(b); return x; };
   if (!M.fake) {
     P.play = function () {
@@ -56,18 +58,20 @@ AUD = r"""(function (o) {
     };
     return;
   }
-  function A(s) { this.src = s || ''; this.paused = true; this.duration = .6; this.playbackRate = 1; }
+  function A(s) { this.src = s || ''; this.paused = true; this.playbackRate = 1; }
+  Object.defineProperty(A.prototype, 'duration', { get: function () { return M.dur || .6; } });
+  Object.defineProperty(A.prototype, 'currentTime', { get: function () { return this.__r && this.__r.on && !this.paused ? (Date.now() - this.__r.on) * this.playbackRate / 1000 : 0; }, set: function () {} });
   A.prototype.play = function () {
     var a = this, r = note(a, nm(a.src)), g = (a.__g = (a.__g || 0) + 1);
     if (M.deny && !M.tap && !a.__open) { r.err = 'NotAllowedError'; return Promise.reject(new DOMException('no', 'NotAllowedError')); }
     if (M.tap) a.__open = true;
     if (M.broke) { setTimeout(function () { if (a.__g === g && a.onerror) a.onerror({}); }, 20); return Promise.reject(new DOMException('no', 'NotSupportedError')); }
-    a.paused = false;
+    a.paused = false; a.__r = r;
     setTimeout(function () { if (a.__g !== g || a.paused) return; r.on = Date.now(); if (a.onplaying) a.onplaying({}); }, 30);
-    setTimeout(function () { if (a.__g !== g || a.paused) return; r.end = Date.now(); a.paused = true; if (a.onended) a.onended({}); }, 30 + 600 / a.playbackRate);
+    if (!M.stall) setTimeout(function () { if (a.__g !== g || a.paused) return; r.end = Date.now(); a.paused = true; if (a.onended) a.onended({}); }, 30 + (M.dur || .6) * 1000 / a.playbackRate);
     return Promise.resolve();
   };
-  A.prototype.pause = function () { this.paused = true; };
+  A.prototype.pause = function () { if (!this.paused && this.__r && !this.__r.cut) this.__r.cut = Date.now(); this.paused = true; };
   window.Audio = A;
 })(%s);"""
 KO = [{'name': 'Microsoft Heami', 'lang': 'ko-KR', 'voiceURI': 'heami', 'localService': True, 'default': True}]
@@ -144,10 +148,11 @@ def s_play(br, url):
         d = p.evaluate("() => { var x = __aud.log[__aud.log.length - 1]; return x.on - x.t; }")
         ok('넘긴 카드 %d 소리 시작 0.35초 안' % (i + 1), 0 <= d < 350, d)
     p.wait_for_function('() => __aud.log[__aud.log.length - 1].end', timeout=4000)
+    p.evaluate('() => { __aud.dur = 2; }')   # 가짜 소리(웹킷)는 0.6초라 느린 컴퓨터에서는 둘째 누름 전에 끝남 → 이 자리만 길게
     n = CNT(p); p.click('#vCard'); p.wait_for_timeout(250)
     ok('카드를 누르면 다시 남', CNT(p) == n + 1 and last(p, w), LOG(p)[-3:])
     n = CNT(p); p.click('#vCard'); p.wait_for_timeout(120)
-    ok('나오는 중에 누르면 끊지 않음', CNT(p) == n, LOG(p)[-3:])
+    ok('나오는 중에 누르면 끊지 않음', CNT(p) == n, LOG(p)[-3:]); p.evaluate('() => { __aud.dur = 0; }')
     p.wait_for_function('() => __aud.log[__aud.log.length - 1].end', timeout=4000)
     n = CNT(p); p.click('#vSay'); p.wait_for_timeout(200)
     ok('🔊 를 누르면 남', CNT(p) == n + 1 and last(p, w), LOG(p)[-3:])

@@ -8911,6 +8911,8 @@ window.__lecStart = function () {
       if (S.view === 'list' || S.view === 'rng') quietList();
     });
   }
+  /* SF2: 답에 적힌 그대로(품사 표시까지)의 소리 파일이 있으면 그것 · 없으면 첫 답만 */
+  function lnSay(t, q) { q = q && q.a ? { w: q.a, m: q.p } : null; return q && sfOf(q) ? q : String(t || ''); }
   /* ③b class-learn.js: 홈 _v2 의 ③ 스위치가 켜졌을 때만 · 한 번만 · 3초 넘거나 못 읽으면 지금 길 */
   function lnGet(r) {
     var v = r && r.ok && r.v2, el;
@@ -8921,8 +8923,8 @@ window.__lecStart = function () {
       el.onload = el.onerror = function () {
         if (L.v2l) {
           LN = L.v2l;
-          LN.init(V2B, { back: setBack, open: setOpen, kb: kbFit, touch: tTouch, icon: icon, rows: setRows, done: setDone, s2: s2Draw, gs: guSave, mk: MK_SVG, sn: sayNone,
-            hush: function () { sayStop(); audStop(); recStop(); if (W && W.g) spkKill(W.g); }, say: function (t) { if (!sayNo(t)) { sayStop(); sayOne(t, null); } } });
+          LN.init(V2B, { back: setBack, open: setOpen, kb: kbFit, touch: tTouch, icon: icon, rows: setRows, done: setDone, s2: s2Draw, gs: guSave, mk: MK_SVG, sn: function (t, q) { return sayNo(lnSay(t, q)); },
+            hush: function () { sayStop(); audStop(); recStop(); if (W && W.g) spkKill(W.g); }, say: function (t, q) { t = lnSay(t, q); if (!sayNo(t)) { sayStop(); sayOne(t, null); } } });
         } else LNP = null;
         ok();
       };
@@ -9034,7 +9036,7 @@ window.__lecStart = function () {
       sayStop(); audStop();
       ok = window.LecRec.open({
         api: L, key: S.key, set: { id: W.id, kind: W.kind, title: S1.title }, items: items, rx: rx, back: gu ? '목록' : '뒤로',
-        say: { none: sayNo, stop: sayStop, prime: function () { sayPrime(true); }, one: function (t, cb, nost, on) { sayStop(); sayOne(t, cb, nost, on); }, rate: sayRate, setRate: saySetRate, rates: SAY_RATES }, sess: audSess,
+        say: { none: function (t, it) { return sayNo(it || t); }, stop: sayStop, prime: function () { sayPrime(true); }, pre: sfGet, one: function (t, cb, nost, on, it) { sayStop(); sayOne(it || t, cb, nost, on); }, rate: sayRate, setRate: saySetRate, rates: SAY_RATES }, sess: audSess,
         tx: { rec: REC_TX, err: function (e) { return setTx(e, 'rec'); }, deny: function () { var os = pwaOs(); return os === 'ios' ? REC_TX.denyI : (os === 'android' ? denyA() : ''); }, os: pwaOs }, out: recOut,
         hold: function (n) { FR.n += n; },   /* 보내는 동안 새로 읽지 않음(§8-255) */
         on: {
@@ -9348,7 +9350,7 @@ window.__lecStart = function () {
     v2Get(function () {});   /* ①b */
     if (s && rxSum(s)) rxGet(function () { /* RX1: 미리 읽음 */ });
     if (s && s.kind !== 'gram') sayV();   /* 12-26: 폰 목소리를 미리 깨움(첫 소리가 덜 늦음) */
-    if (s && s.kind !== 'gram' && s.kind !== 'gu') sfLoad();   /* SF1 */
+    if (!s || s.kind !== 'gram') sfLoad(!!s && s.kind === 'gu');   /* SF1 · SF2 구문 = 문장 이름표 */
     if (S.view !== 'set') S.setFrom = S.view === 'rng' ? 'rng' : '';   /* GM1: 시험까지 화면에서 열었으면 그 화면으로 돌아감 */
     S.setY = window.pageYOffset || (document.documentElement && document.documentElement.scrollTop) || 0;
     teardown();
@@ -9423,7 +9425,7 @@ window.__lecStart = function () {
     if (a === 'mem') memLoad();
     else if (a === 'rx') { if (W.mode === 'rx' && W.rx) rxGo(W.rx.items, W.rx.rx); else if (W.kind === 'voc') rxVoc(); }   /* RX1 */
     else if (a === 'rxd') rxOut();
-    else if (a === 're') { if (W.mode === 'info') { if (W.kind === 'gu') guLoad(); else tStart(); } }   /* E1-5 */
+    else if (a === 're') { if (W.mode === 'info') { if (W.kind !== 'gram') sfLoad(W.kind === 'gu'); if (W.kind === 'gu') guLoad(); else tStart(); } }   /* E1-5 */
     else if (a === 'test' || a === 'retake') tStart();
     else if (a === 'flip') { if (!MSW || mswNow() - MSW > 400) memFlip(); }   /* DH1-3 */
     else if (a === 'say') memSay();
@@ -9453,7 +9455,7 @@ window.__lecStart = function () {
         if (W.mode === 'gu' && g.sp && g.sp.st === 'listen' && g.sp.rec && +new Date() - (+g.sp.at || 0) >= 350) spkStop(g, g.sp, g.sp.run);
       }
       else if (a === 'spknext') { if (W.mode === 'gu' && g.ph === 'b' && g.sp && g.sp.st === 'res' && g.sp.res && g.sp.res.pass) guNextItem(); }
-      else if (a === 'spkhear') { it = g.items[g.i]; if (it && sayV()) { sayStop(); sayOne(L.sayText(String(it.e || '')), null); } }
+      else if (a === 'spkhear') { it = g.items[g.i]; if (it && !guNo()) { sayStop(); sayOne(L.sayText(String(it.e || '')), null); } }
       else if (a === 'torec') { if (W.mode === 'gu' || W.mode === 'guround') guToRec(); }
       else if (a === 'gu0') { recKill(g.R); sayStop(); audStop(); spkKill(g); g.sp = null; g.run += 1; g.i = 0; g.r0 = 0; g.ph = 'a'; g.done = false; g.busy = false; g.hl = -1; g.show = false; g.cue = ''; g.direct = false; W.mode = 'gu'; guShow(1); }
       else if (a === 'gu1') { if (W.mode === 'rec') { recKill(g.R); sayStop(); audStop(); spkKill(g); g.sp = null; g.run += 1; g.r0 = g.i; g.ph = 'a'; g.done = false; g.busy = false; g.hl = -1; g.show = false; g.cue = ''; g.direct = false; W.mode = 'gu'; guShow(1); } }   /* 30문장 넘는 세트: 녹음 칸 → 따라 말하기 이어서(11-23) */
@@ -9542,7 +9544,7 @@ window.__lecStart = function () {
   }
   /* tap = 누름 안에서 그림(다음 카드 · 한 번 더) · 아니면 서버를 기다린 첫 카드 */
   function memDraw(tap) {
-    var k = W.q[0], it = W.byK[k] || {}, w = String(it.w || ''), m = String(it.m || ''), seen = {}, nl = 0, no = sayNo(w), i, at, fs;
+    var k = W.q[0], it = W.byK[k] || {}, w = String(it.w || ''), m = String(it.m || ''), seen = {}, nl = 0, no = sayNo(it), i, at, fs;
     for (i = 0; i < W.q.length; i += 1) { if (!seen['k' + W.q[i]]) { seen['k' + W.q[i]] = 1; nl += 1; } }
     at = Math.max(1, W.tot - nl + 1);
     fs = w.length > 19 ? ' s22' : (w.length > 13 ? ' s26' : '');
@@ -9566,11 +9568,11 @@ window.__lecStart = function () {
   function memPre() {
     var i, it;
     if (!sayAuto() || !W || !W.q) return;
-    for (i = 0; i < 3 && i < W.q.length; i += 1) { it = W.byK[W.q[i]]; if (it) sfGet(it.w); }
+    for (i = 0; i < 3 && i < W.q.length; i += 1) { it = W.byK[W.q[i]]; if (it) sfGet(it); }
   }
   /* 소리 단추 · 자동 발음 · 안내 글을 지금 카드에 맞춤(목소리 목록 · 소리 파일 목록이 늦게 왔을 때) */
   function memSayUi() {
-    var b = $('vSay'), a = $('vAuto'), n2 = $('vNos'), it = W && W.mode === 'mem' && W.q && W.byK ? W.byK[W.q[0]] : null, no = sayNo(it ? it.w : '');
+    var b = $('vSay'), a = $('vAuto'), n2 = $('vNos'), it = W && W.mode === 'mem' && W.q && W.byK ? W.byK[W.q[0]] : null, no = sayNo(it || '');
     if (b) b.hidden = no;
     if (a) a.hidden = no;
     if (n2) { n2.hidden = !no; n2.textContent = sayNoTx(); }
@@ -9659,9 +9661,9 @@ window.__lecStart = function () {
      1.5초 안에 소리가 시작 안 되면(아이폰이 누름 밖 speak 를 막음) 조용히 거둠(글 없음 · 🔊 는 그대로) */
   function memAutoSay(tap) {
     var it = W && W.mode === 'mem' && W.q && W.byK ? W.byK[W.q[0]] : null;
-    if (!it || !it.w || !sayAuto() || sayNo(it.w)) return;
+    if (!it || !it.w || !sayAuto() || sayNo(it)) return;
     sayStop();
-    sayOne(String(it.w), null, tap ? null : function () { /* 막힘 = 조용히 */ });
+    sayOne(it, null, tap ? null : function () { /* 막힘 = 조용히 */ });
   }
   var SAY_NO_TX = '이 화면에서는 발음을 들을 수 없어요. 크롬이나 사파리로 열어 주세요.';
   /* J40(11-19): 말소리 기능 자체가 없을 때만 위 글 · 목소리는 있는데 영어가 없으면 «이 폰에는 …»({d} = spkDev) */
@@ -9739,9 +9741,9 @@ window.__lecStart = function () {
   }
   function memSay() {
     var it = W.mode === 'mem' && W.q && W.byK ? W.byK[W.q[0]] : null;
-    if (!it || sayNo(it.w)) return; /* 11-18: 목소리를 아직 못 골랐어도 말함(sayTts 가 en-US 로) */
+    if (!it || sayNo(it)) return; /* 11-18: 목소리를 아직 못 골랐어도 말함(sayTts 가 en-US 로) */
     sayStop();
-    sayOne(String(it.w || ''), null); /* 누를 때 · 빠르기 = 구문 ① 에서 고른 것(없으면 보통 0.9) */
+    sayOne(it, null); /* 누를 때 · 빠르기 = 구문 ① 에서 고른 것(없으면 보통 0.9) */
   }
   function memMark(ok, sw) {
     var k, nx;
@@ -10468,64 +10470,139 @@ window.__lecStart = function () {
   /* ------------------------------------------------------------ SF1 낱말 소리 파일(12-26 · 원장님 «여전히 어휘 발음이 재생이 안 되던데»)
      폰 목소리는 영어 목소리가 없는 기기 · 앱 안 브라우저(카톡)에서 아예 안 남 → 낱말마다 둔 파일(class-say/*.mp3)을 먼저 내고, 파일이 없는 말만 폰 목소리로(전과 같음)
      class-say/list.json = { w: { 낱말: 1 | '파일 이름' } } · 낱말 = 세트에 적힌 그대로(품사 표시까지 · present(동사)와 present(형용사)는 소리가 다름) · 작은 글자 · 빈칸 하나
-     <audio> 하나만 씀(외우기를 여는 누름에서 한 번 열어 두면 누름 밖에서도 남) · 다음 두 장은 미리 받음 · 빠르기 = 고른 값 ÷ 보통(0.9) */
-  var SF = { ix: null, st: 0, a: null, u: {}, c: null };
+     <audio> 하나만 씀(외우기를 여는 누름에서 한 번 열어 두면 누름 밖에서도 남) · 다음 두 장은 미리 받음 · 빠르기 = 고른 값 ÷ 보통(0.9)
+     SF2(12-26 · 원장님 «구문이랑 문장도 다 만들어야되는데»): 파일은 학원 컴퓨터가 새 세트를 보고 저절로 만들어 올림(5분마다)
+       list.json 의 x = { '낱말|뜻': '파일 이름' } = 철자는 같고 소리가 다른 낱말(minute 분 · 아주 작은) → 낱말 카드는 글자만이 아니라 { w, m } 을 넘김
+       s.json = { n: '이름표 열 자씩 이은 글' } = 소리가 다 있는 문장(끊는 자리까지) · 파일 = s/<이름>.mp3 (덩어리마다 하나 + 문장 통째 하나 · 이름 = sfName) */
+  var SF = { ix: null, xs: null, st: 0, sl: null, s2: 0, at: {}, q: [], gi: null, sn: {}, tm: {}, a: null, ok: 0, u: {}, c: null };
   var SF_NIL = 'data:audio/wav;base64,UklGRmQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';   /* 소리 없는 4ms */
   function sfKey(t) { return String(t == null ? '' : t).replace(/\s+/g, ' ').replace(/^ | $/g, '').toLowerCase(); }
+  function sfHas(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
+  /* 글 → 파일 이름 10자(글자마다 두 갈래로 섞은 36진 수 · 이름만 보고는 문장을 알 수 없음) · 만드는 쪽(txt.name)과 똑같아야 함 */
+  function sfName(t) {
+    var k = sfKey(t), a = 0x811c9dc5, b = 0x9e3779b1, i, c, s;
+    for (i = 0; i < k.length; i += 1) { c = k.charCodeAt(i); a = Math.imul(a ^ c, 0x01000193); b = Math.imul(b ^ c, 0x5bd1e995); b ^= b >>> 15; }
+    a ^= a >>> 13; a = Math.imul(a, 0xc2b2ae35); a ^= a >>> 16;
+    b ^= b >>> 13; b = Math.imul(b, 0x85ebca6b); b ^= b >>> 16;
+    s = ((a >>> 0) * 0x40000 + ((b >>> 0) >>> 14)).toString(36);
+    while (s.length < 10) s = '0' + s;
+    return s;
+  }
+  /* t = 글 또는 낱말 카드 { w, m } → 소리 파일(없으면 '') · 글은 문장 조각부터 */
   function sfOf(t) {
-    var k = SF.ix ? sfKey(t) : '', v = k && Object.prototype.hasOwnProperty.call(SF.ix, k) ? SF.ix[k] : 0;
+    var o = !!t && typeof t === 'object', k = sfKey(o ? t.w : t), v;
+    if (!k) return '';
+    if (!o && SF.sl) { v = sfName(k); if (sfHas(SF.sn, v)) return 'class-say/s/' + v + '.mp3'; }
+    v = o ? k + '|' + sfKey(t.m) : '';
+    v = o && sfHas(SF.xs, v) ? SF.xs[v] : (sfHas(SF.ix, k) ? SF.ix[k] : 0);
     return v ? 'class-say/' + encodeURIComponent(v === 1 ? k : String(v)) + '.mp3' : '';
   }
-  /* 목록 받기: 어휘 세트를 열 때 한 번(못 받으면 다음에 열 때 다시) */
-  function sfLoad() {
-    if (SF.st === 1 || SF.st === 2 || typeof window.fetch !== 'function' || typeof window.Audio !== 'function') return;
-    SF.st = 1;
-    fetch('class-say/list.json' + (window.__hcV ? '?v=' + window.__hcV : '')).then(function (r) { if (!r.ok) throw new Error('say'); return r.json(); }).then(function (d) {
-      var no = sayNone();
+  /* 이 문장들 가운데 이름표가 있는 것 = 덩어리와 통째의 파일이 다 있음 */
+  function sfGu(items) {
+    var i, j, p, e;
+    SF.gi = items;
+    if (!SF.sl) return;
+    for (i = 0; i < items.length; i += 1) {
+      e = String((items[i] && items[i].e) || ''); p = L.sayParts(e) || [];
+      if (!p.length || !sfHas(SF.sl, sfName(p.join(' / ')))) continue;
+      p = p.concat([L.sayText(e)]);
+      for (j = 0; j < p.length; j += 1) { if (/[A-Za-z0-9]/.test(p[j])) SF.sn[sfName(p[j])] = 1; }
+    }
+  }
+  /* 문장 이름표가 오는 중이면 기다렸다 함(길어도 1.5초) */
+  function sfWait(f) { if (SF.s2 !== 1) { f(); return; } SF.q.push(f); setTimeout(sfGo, 1500); }
+  function sfGo() { var a = SF.q, i; SF.q = []; for (i = 0; i < a.length; i += 1) a[i](); }
+  /* 목록 받기: 세트를 열 때(못 받으면 다음에 열 때 다시 · 받은 지 10분이 지났으면 그 사이 올라온 소리가 있는지 뒤에서 다시 봄 = 그동안은 있던 목록) · gu = 문장 이름표 */
+  function sfLoad(gu) {
+    var n = gu ? 's2' : 'st', at = Date.now(), re = SF[n] === 2;
+    if (SF[n] === 1 || (re && at - SF.at[n] < 600000) || typeof window.fetch !== 'function' || typeof window.Audio !== 'function') return;
+    SF.at[n] = at;
+    if (!re) { SF[n] = 1; setTimeout(function () { if (SF[n] === 1 && SF.at[n] === at) { SF[n] = 3; if (gu) sfGo(); } }, 10000); }   /* 답이 안 옴 = 다음에 열 때 다시 */
+    fetch('class-say/' + (gu ? 's' : 'list') + '.json' + (window.__hcV ? '?v=' + window.__hcV : '')).then(function (r) { if (!r.ok) throw new Error('say'); return r.json(); }).then(function (d) {
+      var no = sayNone(), i, o;
+      if (gu) {
+        if (d && typeof d.n === 'string') { o = {}; for (i = 0; i + 10 <= d.n.length; i += 10) o[d.n.slice(i, i + 10)] = 1; SF.sl = o; }
+        SF.s2 = SF.sl ? 2 : 3;
+        if (SF.gi) sfGu(SF.gi);   /* 늦게 옴(1.5초 넘게) */
+        if (!SF.q.length && W && W.mode === 'gu' && W.g) { guPre(); if (!W.g.busy) guDraw(); }
+        sfGo();
+        return;
+      }
+      if (re && !(d && d.w && typeof d.w === 'object')) return;
       SF.ix = d && d.w && typeof d.w === 'object' ? d.w : null;
+      SF.xs = d && d.x && typeof d.x === 'object' ? d.x : null;
       SF.st = SF.ix ? 2 : 3;
       if (!SF.ix || !W || W.mode !== 'mem') return;
       memSayUi(); memPre();
       if (no) memAutoSay(false);   /* 폰 목소리가 없어 조용하던 첫 카드 */
-    })['catch'](function () { SF.st = 3; });
+    })['catch'](function () { if (SF[n] === 1) SF[n] = 3; if (gu) sfGo(); });
   }
   function sfGet(t) {
-    var f = sfOf(t);
+    var f = sfOf(t), s = f.indexOf('/s/') > 0;
     if (!f || SF.u[f] || !window.URL || typeof URL.createObjectURL !== 'function') return;
     SF.u[f] = 1;
-    fetch(f).then(function (r) { if (!r.ok) throw new Error('say'); return r.blob(); }).then(function (b) { SF.u[f] = URL.createObjectURL(b); })['catch'](function () { delete SF.u[f]; });
+    fetch(f).then(function (r) { if (!r.ok) throw new Error('say'); return s ? r.arrayBuffer() : r.blob(); }).then(function (b) {
+      if (s) { sfTm(f, b); b = new Blob([b], { type: 'audio/mpeg' }); }
+      SF.u[f] = URL.createObjectURL(b);
+      if (s) SF.sn[f.slice(12, -4)] = 1;   /* 늦어서 폰 목소리로 넘긴 조각도 다 받아지면 다음부터 파일로 */
+    })['catch'](function () { delete SF.u[f]; });
+  }
+  /* 문장 파일 머리에 적힌 낱말 시각(ID3 TXXX «t» · 앞 낱말과의 사이 · 0.01초 · 36진 두 자씩) → 초 */
+  function sfTm(f, b) {
+    var a = new Uint8Array(b, 0, Math.min(1024, b.byteLength)), s = '', i, m, x = 0, r = [];
+    for (i = 0; i < a.length; i += 1) s += String.fromCharCode(a[i]);
+    m = /^ID3[\s\S]{7}TXXX[\s\S]{6}\x00t\x00([0-9a-z]+)/.exec(s);
+    if (!m) return;
+    for (i = 0; i + 2 <= m[1].length; i += 2) { x += parseInt(m[1].substr(i, 2), 36); r.push(x / 100); }
+    SF.tm[f] = r;
+  }
+  /* 낱말 자리 소식: on('word', 글자 자리, 시작부터 ms) · 시각이 늦게 오면(파일을 아직 받는 중) 온 때부터 */
+  function sfWord(t, f, a, r, on, mine) {
+    var ws = String(t).split(' '), i = 0, at = 0;
+    (function nx() {
+      var tm = SF.tm[f], c;
+      if (!mine() || (tm && tm.length !== ws.length)) return;
+      c = +a.currentTime || 0;
+      while (tm && i < ws.length && tm[i] <= c + 0.02) { on('word', at, tm[i] * 1000 / r); at += ws[i].length + 1; i += 1; }
+      if (i < ws.length) setTimeout(nx, tm ? Math.max(16, Math.min(150, (tm[i] - c) * 1000 / r)) : 80);
+    }());
   }
   /* 누름 안에서 <audio> 를 한 번 엶(아이폰: 그 뒤에는 누름 밖에서도 남) */
   function sfPrime() {
-    var p;
-    if (SF.a || typeof window.Audio !== 'function') return;
-    try { SF.a = new window.Audio(); SF.a.src = SF_NIL; p = SF.a.play(); if (p && typeof p.then === 'function') p.then(null, function () { /* 없음 */ }); } catch (e) { /* 없음 */ }
+    var p, a;
+    if ((SF.a && SF.ok) || SF.c || typeof window.Audio !== 'function') return;   /* SF2: 한 번도 못 낸 <audio> 는 다시 엶 */
+    try { a = SF.a = SF.a || new window.Audio(); a.onplaying = a.onended = a.onerror = null; a.src = SF_NIL; p = a.play(); if (p && typeof p.then === 'function') p.then(function () { SF.ok = 1; }, function () { /* 없음 */ }); } catch (e) { /* 없음 */ }
   }
-  /* 파일로 한 번: 끝 = cb(ms) · 누름 밖이라 막힘 = nost(있을 때) · 파일을 못 냄(망 · 꼴 · 2.5초 안에 시작 안 함) = 폰 목소리로 */
+  /* 파일로 한 번: 끝 = cb(ms) · 누름 밖이라 막힘 = nost(있을 때) · 파일을 못 냄(망 · 꼴 · 2.5초 안에 시작 안 함) = 폰 목소리로 · 폰 목소리도 없으면 cb(-1) */
   function sfPlay(t, f, cb, nost, on) {
-    var a, me = {}, my = SAYRUN, t0 = 0, to = 0, r = sayRate() / 0.9, p;
+    var a, me = {}, my = SAYRUN, t0 = 0, to = 0, r = sayRate() / 0.9, p, ss = window.speechSynthesis;
     function mine() { return SF.c === me && my === SAYRUN; }
-    function end() {
+    function end(ev) {
       if (!mine()) return;
       SF.c = null; clearTimeout(to);
+      if (ev === 0) { try { a.pause(); } catch (e) { /* 없음 */ } }   /* 시간으로 끝냄 = 멎었던 소리가 뒤늦게 이어 나지 않게 */
       if (SAYNOW && SAYNOW.run === my) SAYNOW = null;
       if (cb) cb(t0 ? Date.now() - t0 : 0);
     }
     function bad(blk) {
       if (!mine()) return;
       SF.c = null; clearTimeout(to);
+      if (blk) SF.ok = 0;   /* 다음 누름 안에서 다시 엶 */
+      else if (f.indexOf('/s/') > 0) { sfGet(t); delete SF.sn[f.slice(12, -4)]; }   /* 못 받은 문장 조각 = 폰 목소리로(뒤에서 다시 받아 봄) */
       try { a.pause(); } catch (e) { /* 없음 */ }
       if (blk && nost) { nost(); return; }
+      if (sayNone()) { setTimeout(function () { if (cb && my === SAYRUN) cb(-1); }, 0); return; }   /* 폰 목소리도 없음 = 못 들려줌 */
       sayTts(t, cb, nost, on);
     }
     try {
       a = SF.a || (SF.a = new window.Audio());
+      if (ss && sayBusy(ss) && !sayPrimed()) { SAYCUT = Date.now(); ss.cancel(); }   /* 폰 목소리가 아직 나는 중이면 거둠(겹치지 않게) */
       SF.c = me;
       a.onplaying = function () {
         if (!mine() || t0) return;
-        t0 = Date.now(); SAYNOW = { t: t, run: my };
-        clearTimeout(to); to = setTimeout(end, (isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 / r : 3000) + 1500);   /* 끝 소식이 안 옴 */
-        if (on) on('start', 0);
+        t0 = Date.now(); SF.ok = 1; SAYNOW = { t: t, run: my };
+        clearTimeout(to); to = setTimeout(function () { end(0); }, (isFinite(a.duration) && a.duration > 0 ? a.duration * 1000 / r : Math.max(3000, t.length * 90 / r)) + 1500);   /* 끝 소식이 안 옴 */
+        if (on) { on('start', 0); sfGet(t); sfWord(t, f, a, r, on, mine); }
       };
       a.onended = end;
       a.onerror = function () { bad(false); };
@@ -10544,7 +10621,7 @@ window.__lecStart = function () {
   var SAYP = null;
   function sayPrime(must) {   /* must = 자동 발음을 꺼도 꼭(쉐도잉 시작을 누른 손길 · 목소리를 들어야 하는 화면) */
     var ss = window.speechSynthesis, v, u;
-    if ((SF.st === 1 || SF.st === 2) && (must === true || sayAuto())) sfPrime();   /* SF1 · 구문은 파일이 없어 안 엶 */
+    if ((SF.st === 1 || SF.st === 2 || SF.s2 === 1 || SF.s2 === 2) && (must === true || sayAuto())) sfPrime();   /* SF1 */
     if (!ss || (must !== true && !sayAuto()) || sayNone()) return;
     try {
       if (sayBusy(ss)) return;
@@ -10625,6 +10702,7 @@ window.__lecStart = function () {
        (줄에 선 채 멎음 = 폰 안 목소리는 1초에 끊고 다시) · 끊긴 앞말의 «끊김» 소식이 새 말로 잘못 오는 곳(사파리)이 있음 → 시작 전의 그 소식은 버림 */
   function sayOne(t, cb, nost, on) {   /* on(이름, 글자 자리) = RX1: 'start' 소리 시작 · 'word' 낱말 자리(소식을 주는 폰만) */
     var f = sfOf(t);   /* SF1 */
+    if (t && typeof t === 'object') t = String(t.w || '');   /* SF2 */
     if (f) sfPlay(t, f, cb, nost, on); else sayTts(t, cb, nost, on);
   }
   /* 폰 목소리에 줄 글: 품사 표시 «(동사)» · 한글 · «~» 는 읽지 않음 */
@@ -10721,7 +10799,12 @@ window.__lecStart = function () {
     sayPrime();   /* 12-26: 세트를 여는 누름 안에서 말소리를 미리 엶(서버를 기다린 첫 문장도 바로 들리게) */
     W.mode = 'load'; W.busy = true;
     setPage(setHead('목록') + '<div class="sload"></div>');
-    L.setItems(k, W.id).then(function (r) {
+    L.setItems(k, W.id).then(function (r) { sfWait(function () { got(r); }); }, function () {   /* SF2: 문장 이름표까지 */
+      if (my !== WRUN || !W) return;
+      W.busy = false;
+      setInfo(W.s.title, netTx(), true);   /* F6 */
+    });
+    function got(r) {
       var g, rc, j, again = false, cd, i0 = -1;
       if (my !== WRUN || !W) return;
       W.busy = false;
@@ -10738,25 +10821,21 @@ window.__lecStart = function () {
       g.i = i0 > 0 ? i0 : 0;
       /* 30문장 넘는 세트(11-23 구문 한도 없음): 30문장씩 한 회(g.r0 = 이 회 첫 차례) · g.far = 따라 말하기로 간 가장 먼 차례(30 넘으면 녹음 열림) */
       g.r0 = g.i; g.far = g.allSaid ? g.items.length : g.i;
-      W.g = g;
+      W.g = g; sfGu(g.items);   /* SF2 */
       if (!g.items.length) { setInfo(W.s.title, setTx('none')); return; }
       if (r.rx && !pvAny() && typeof L.rxSend === 'function') { g.rx = r.rx; rxGo(g.items, g.rx); return; }   /* RX1: 말하기 무대가 먼저(①② 는 «녹음 없이 연습하기») */
       if (again || (g.allSaid && recPart(g))) { g.direct = true; recOpen(); return; } /* 선생님이 «다시»를 보냄 · 10문장씩 내다가 만 것(§8-252) = 녹음 화면부터(따라 말하기는 아래 글자 단추로) */
       W.mode = 'gu';
       guShow(2);
-    }, function () {
-      if (my !== WRUN || !W) return;
-      W.busy = false;
-      setInfo(W.s.title, netTx(), true);   /* F6 */
-    });
+    }
   }
   /* RX1: 해석을 통으로 보일 때 덩어리 « / » 는 빈칸으로(없으면 글 그대로) */
   function koT(t) { t = String(t || ''); return /\s\/\s/.test(t) && typeof L.koText === 'function' ? L.koText(t) : t; }
   function guDraw() {
     var g = W.g, it = g.items[g.i] || {}, b = g.ph === 'b', n = g.items.length, parts = L.sayParts(String(it.e || '')) || [], eng = '', j, h,
-        sp = b && spkUse(g) ? (spkOf(g) || { st: '', fails: 0, msg2: '' }) : null, res = sp && sp.st === 'res' ? sp.res : null, nov = !b && (g.nov || sayNone()),
+        sp = b && spkUse(g) ? (spkOf(g) || { st: '', fails: 0, msg2: '' }) : null, res = sp && sp.st === 'res' ? sp.res : null, no = guNo(), nov = !b && no,
         hv = hvOn(), cue, mg = '', mn = '', lk = '',   /* 안내 줄 · 큰 단추(mn) · 작은 길(lk) */
-        snd = !(g.nov || sayNone()) && (!b || g.show || !!res);   /* 12-26 누르면 들리는 카드 · ②에서 영어가 가려져 있으면 아님(답이 됨) */
+        snd = !no && (!b || g.show || !!res);   /* 12-26 누르면 들리는 카드 · ②에서 영어가 가려져 있으면 아님(답이 됨) */
     g.hid = '';
     for (j = 0; j < parts.length; j += 1) eng += (j ? ' <span class="gs" aria-hidden="true">/</span> ' : '') + '<span class="gc' + (g.hl === j || g.hl === -2 ? ' on' : '') + '">' + esc(parts[j]) + '</span>';
     if (hv && b && !g.show) g.hid = eng;   /* 스스로 볼 때의 꼴(« / » 붙음 = 가장 긴 꼴) · guBars 가 이 높이를 잡아 둠 */
@@ -10773,7 +10852,7 @@ window.__lecStart = function () {
     if (!b) {
       if (nov) mg = '<p class="smsg2 snov">' + esc(spkTx('nov')) + '</p>';
       if (g.done) mn = '<div class="s2b"><button class="btn-line" type="button" data-act="s1again">한 번 더</button><button class="btn-fill" type="button" data-act="s1toB">다음 단계</button></div>';
-      else if (g.busy && g.wait) mn = '<button class="btn-fill" type="button" data-act="s1gnext">' + (g.nov ? '다음' : '다음 듣기') + '</button>';
+      else if (g.busy && g.wait) mn = '<button class="btn-fill" type="button" data-act="s1gnext">' + (no ? '다음' : '다음 듣기') + '</button>';
       else mn = '<button class="btn-fill" type="button" data-act="s1play"' + (g.busy ? ' aria-disabled="true"' : '') + (g.busy && g.vw ? ' aria-busy="true"' : '') + '>' + (g.busy && !g.vw ? '듣는 중' : (nov ? '시작' : '듣기')) + '</button>';
     } else if (sp) {
       /* 말하기 확인(폰 음성 인식 · 영어는 말한 뒤에 보임) */
@@ -10784,7 +10863,7 @@ window.__lecStart = function () {
         mg += '<p class="spkh">' + esc(SPK_TX.heard + (res.heard || '')) + '</p>';
         if (res.pass) mn = '<button class="btn-fill" type="button" data-act="s1spknext">다음</button>';
         else {
-          mn = '<div class="s2b">' + (sayV() ? '<button class="btn-line" type="button" data-act="s1spkhear">들어 보기</button>' : '') +
+          mn = '<div class="s2b">' + (!no && (sayV() || sfOf(L.sayText(String(it.e || '')))) ? '<button class="btn-line" type="button" data-act="s1spkhear">들어 보기</button>' : '') +
             '<button class="btn-fill" type="button" data-act="s1spk">다시 말하기</button></div>';
           if (sp.fails >= 2) lk = '<div class="s2b"><button class="btn-line" type="button" data-act="s1redo">다시</button><button class="btn-line" type="button" data-act="s1know">알아요</button></div>';
         }
@@ -10990,8 +11069,21 @@ window.__lecStart = function () {
   /* 12-26 원장님 «클래스카드처럼 … 카드 넘기거나 누르면 바로 원어민 발음»: 문장이 나오면 «듣기»를 누른 것처럼 바로 들려줌
      au 1 = 누름 안 · 2 = 서버를 기다린 첫 문장 · 자동 발음 꺼짐 · 영어 목소리 없음 = 전처럼 «듣기»를 기다림 */
   function guShow(au) {
-    if (sayAuto() && !sayNone() && !W.g.nov) guPlay(au);
+    guPre();
+    if (sayAuto() && !guNo()) guPlay(au);
     else guDraw();
+  }
+  /* SF2: 지금 문장(t = 그 조각)을 들을 길이 없음(소리 파일도 없고 영어 목소리도 없음) */
+  function guNo(t) { var g = W.g, it = g.items[g.i] || {}; return !sfOf(t || L.sayText(String(it.e || ''))) && (g.nov || sayNone()); }
+  /* SF2: 이 문장의 소리를 미리 받음 · 다음 문장은 조금 뒤에(느린 망에서 첫 소리가 먼저 오게) */
+  function guPre() {
+    var g = W.g, at = g.i;
+    function get(i) {
+      var e = String((g.items[i] && g.items[i].e) || ''), p = (L.sayParts(e) || []).concat([L.sayText(e)]), j;
+      for (j = 0; j < p.length; j += 1) sfGet(p[j]);
+    }
+    get(at);
+    wT(function () { if (W.g === g && g.i === at) get(at + 1); }, 1500);
   }
   /* 듣는 중을 거두고 «듣기» 앞으로 */
   function guIdle() {
@@ -11003,7 +11095,7 @@ window.__lecStart = function () {
   /* 문장 카드(🔊)를 누름: ① 아직 = 듣기 시작 · 듣는 중이나 따라 말하는 중 = 지금 덩어리를 처음부터 · 다 들음 = 문장 통째로 한 번 · ② 영어가 보일 때만 = 문장 통째로 */
   function guTap() {
     var g = W.g, it = g.items[g.i] || {};
-    if (g.nov || sayNone()) return;
+    if (guNo()) return;
     if (g.ph === 'b') { if (g.show || (spkOf(g) && spkOf(g).st === 'res')) guSayAll(); return; }
     if (g.done) { guSayAll(); return; }
     if (!g.busy) { g.cue = ''; guPlay(); return; }
@@ -11015,7 +11107,7 @@ window.__lecStart = function () {
   }
   function guSayAll() {
     var g = W.g, it = g.items[g.i] || {}, t = L.sayText(String(it.e || ''));
-    if (!t || g.nov || sayNone()) return;
+    if (!t || guNo()) return;
     sayStop();
     guLit(true);
     sayOne(t, function () { guLit(false); });
@@ -11073,7 +11165,7 @@ window.__lecStart = function () {
     g.busy = true; g.done = false; g.wait = false; g.j = 0; g.vw = false;
     if (!au && it.k && g.marks[it.k] !== 1 && g.marks[it.k] !== 2) g.marks[it.k] = 0;
     /* 크롬은 목소리 목록이 늦게 옴 → 처음 한 번 1.5초까지 기다림(그동안 «듣기»는 눌린 꼴 · g.vw) · 그래도 영어 목소리가 없으면 글을 보고 읽기(g.nov) */
-    if (!sayV() && !sayNone() && ss) {
+    if (!sfOf(L.sayText(String(it.e || ''))) && !sayV() && !sayNone() && ss) {
       try { n = (ss.getVoices() || []).length; } catch (e) { n = 0; }
       if (!n) { g.vw = true; guDraw(); guVoiceWait(g.run, 0); return; }
     }
@@ -11089,7 +11181,7 @@ window.__lecStart = function () {
   /* 덩어리마다 듣고 따라 말함 → 덩어리가 둘 이상이면 끝에 문장 통째로 한 번 더(쉼 규칙 같음)
      g.nov(영어 목소리 없음) = 소리 없이 그 덩어리만 칠하고 «다음»으로 넘김(«잘 들어요» 없음) */
   function guStep(run) {
-    var g = W && W.g, it, parts, j, tot, whole;
+    var g = W && W.g, it, parts, j, tot, whole, tx;
     if (!g || g.run !== run || W.mode !== 'gu') return;
     it = g.items[g.i] || {};
     parts = L.sayParts(String(it.e || '')) || [];
@@ -11100,13 +11192,14 @@ window.__lecStart = function () {
       if (it.k && g.marks[it.k] == null) g.marks[it.k] = 0;
       g.hl = -1; g.busy = false; g.done = true; g.wait = false; g.cue = '한 번 더 하거나 다음 단계로 가요'; guDraw(); return;
     }
-    whole = j >= parts.length;
+    whole = j >= parts.length; tx = whole ? L.sayText(String(it.e || '')) : parts[j];
     g.hl = whole ? -2 : j;
-    if (g.nov) { g.j = j + 1; g.wait = true; g.cue = ''; guDraw(); return; }
+    if (guNo(tx)) { g.j = j + 1; g.wait = true; g.cue = ''; guDraw(); return; }
     g.wait = false; g.cue = '잘 들어요'; guDraw();
-    sayOne(whole ? L.sayText(String(it.e || '')) : parts[j], function (d) {
+    sayOne(tx, function (d) {
       if (!live()) return;
       g.j = j + 1;
+      if (d < 0) { g.wait = true; g.cue = ''; guDraw(); return; }   /* SF2: 파일을 못 받았고 폰 목소리도 없음 = 글을 보고 읽기 */
       g.cue = whole ? SPK_TX.whole : '따라 말해요';
       if (g.man && g.j < tot) { g.wait = true; guDraw(); return; } /* 다음 speak 는 누름 안에서 */
       guDraw();

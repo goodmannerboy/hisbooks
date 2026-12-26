@@ -254,7 +254,7 @@
   }
   /* 2차 C1: 세트 이름 = 카드 밖 위(원안 .sqt 자리) · C3: 소리 단추가 있어도 여백 그대로(.lqs 줄 오른쪽 빈 곳) */
   function card(X) {
-    var q = X.q, gp, h = '', t = '', sy = X.f === 'sp' && X.fb && !B.sn();
+    var q = X.q, gp, h = '', t = '', sy = X.f === 'sp' && X.fb && !B.sn(first(q.a), q);
     if (P.md === 'review' && q.t) t = '<p class="lqt">' + esc(q.t) + '</p>';
     if (X.f === 'sp') h += '<p class="lqs">' + TX.qsp + '</p><p class="sqm" id="lM">' + esc(q.p) + '</p>';
     else if (X.ph === 'ar') h += '<p class="lqs">' + TX.qar + '</p><p class="lgt" id="lM">' + esc(q.p) + '</p>';
@@ -629,7 +629,7 @@
       X.msg = '';
       draw(1);
       arFocus(a === 'put', i);
-    } else if (a === 'say') { if (X.fb) B.say(first(X.q.a)); }
+    } else if (a === 'say') { if (X.fb) B.say(first(X.q.a), X.q); }
   }
   /* 바른 답 표시 동안 쓰기 칸 글자 막음(readOnly 로 바꾸지 않음 = 자판 그대로) · Enter = 확인(한글 조합 중 아님) · 줄바꿈 0 */
   function held() { var X = P && live(W()) ? cur() : null; return X && X.fb ? str(X.fb.v) : null; }

@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 32/32 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 33/33 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -64,6 +64,8 @@
 --        «반에 올리기» = 보관함 세트를 베껴 lec_set 한 줄(lec_set_put 그대로 · 이미 올라간 반은 뺌) · 보관함과 올린 세트는 서로 지워도 그대로
 --   (RX1) lec_set.rx = 세트마다 고른 말하기 종류(입해석 ih · 쉐도잉 sh · 영어로 말하기 en · 어휘 말하기 vo · null = 안 고름) ·
 --        lec_set_rec.wv · seg · bad · was = 목소리 줄 · 말한 구간 · 짚은 덩어리 · 지난번 다시 · 녹음 줄의 열쇠 = '종류:문항'(ih:k12 · 예전 구문 녹음은 k12 그대로)
+--   (SY1) lec_say_list = 학원 컴퓨터의 «소리 만들기»가 읽어 가는 글 목록(세트 · 보관함의 낱말 · 뜻 · 영어 문장뿐 · 열쇠 글로 확인 · 읽기만) ·
+--        만든 발음 파일은 앱 폴더 class-say/ 에 저절로 올라감(서버에는 소리 파일 없음)
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -28689,10 +28691,110 @@ begin
 end
 $$;
 
+-- ---------------------------------------------------------------- SY1 (12-26) 발음 소리를 만들 글 목록 · 서른셋째 스스로 점검
+-- 원장님 12-26 «만들기» · 세트를 저장하면 학원 컴퓨터의 «소리 만들기» 프로그램이 그 글을 읽어 가 발음 파일을 만들어 올림 · 앞 절은 그대로 두고 맨 끝에 더함
+--   주는 것 = 세트 · 보관함에 든 어휘(낱말 · 뜻)와 구문(영어 문장)뿐 · 세트 이름 · 반 · 학생 · 기록은 읽지도 주지도 않음 · 아무것도 안 바꿈 · 새 칸 없음
+--   열쇠 글은 그 컴퓨터에만 있고 여기에는 그 sha256 만 적음(틀리면 {ok:false, err:'forbidden'}) · 열쇠를 바꾸면 아래 한 줄만 고침
+--   가) 속 함수 lec__say_rows · 나) 밖 함수 lec_say_list · 다) 권한 · 라) 스스로 점검
+
+-- 가) p_since 뒤에 넣거나 고친 세트의 글(null = 모두) · 같은 글은 한 번 · 새로 넣은 세트부터 → {voc: [[낱말, 뜻]…], gu: [문장…]}
+create or replace function public.lec__say_rows(p_since timestamptz)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare
+  v_voc jsonb;
+  v_gu  jsonb;
+begin
+  with src as (
+    select s.kind, s.items, s.updated_at from public.lec_set s
+     where s.kind in ('voc', 'gu') and (p_since is null or s.updated_at >= p_since)
+    union all
+    select b.kind, b.items, b.updated_at from public.lec_box b
+     where b.kind in ('voc', 'gu') and (p_since is null or b.updated_at >= p_since)
+  ), it as (
+    select src.kind, src.updated_at as t, u.e, u.o
+      from src cross join lateral jsonb_array_elements(src.items) with ordinality as u(e, o)
+  ), voc as (
+    select it.e ->> 'w' as w, coalesce(it.e ->> 'm', '') as m, max(it.t) as t, min(it.o) as o
+      from it where it.kind = 'voc' and btrim(coalesce(it.e ->> 'w', '')) <> '' group by 1, 2
+  ), gu as (
+    select it.e ->> 'e' as e, max(it.t) as t, min(it.o) as o
+      from it where it.kind = 'gu' and btrim(coalesce(it.e ->> 'e', '')) <> '' group by 1
+  )
+  select (select jsonb_agg(jsonb_build_array(voc.w, voc.m) order by voc.t desc, voc.o, voc.w, voc.m) from voc),
+         (select jsonb_agg(gu.e order by gu.t desc, gu.o, gu.e) from gu)
+    into v_voc, v_gu;
+  return jsonb_build_object('voc', coalesce(v_voc, '[]'::jsonb), 'gu', coalesce(v_gu, '[]'::jsonb));
+end
+$$;
+
+-- 나) 학원 컴퓨터가 부르는 것 · at = 이번에 본 때(다음에는 이때보다 조금 앞부터 물음)
+create or replace function public.lec_say_list(p_k text, p_since timestamptz default null)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if p_k is null or length(p_k) > 100
+     or encode(sha256(convert_to(p_k, 'UTF8')), 'hex') <> '852241189820fdeb4dcc5852665c6364687c67e32ed8699a34a7e8015079afd6' then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  return jsonb_build_object('ok', true, 'at', now()) || public.lec__say_rows(p_since);
+end
+$$;
+
+-- 다) 권한: 속 함수 = 아무도 · 밖 함수 = 열쇠 글로 확인하므로 누구나 부를 수 있음
+revoke all on function public.lec__say_rows(timestamptz) from public, anon, authenticated;
+revoke all on function public.lec_say_list(text, timestamptz) from public;
+grant execute on function public.lec_say_list(text, timestamptz) to anon, authenticated;
+
+-- 라) 서른셋째 스스로 점검(가짜 세트 셋 · 보관함 하나 selftest-sy1… · 끝에 모두 되돌림)
+do $$
+declare
+  v_x text := 'selftest-sy1-' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 12);
+  r   jsonb;
+  f   text;
+begin
+  begin
+    insert into public.lec_set (kind, title, class_ids, items, n) values
+      ('voc', v_x || ' 어휘', array[v_x], jsonb_build_array(jsonb_build_object('n', '1', 'w', v_x || ' one', 'm', '하나'),
+                                                             jsonb_build_object('n', '2', 'w', v_x || ' one', 'm', '하나'),
+                                                             jsonb_build_object('n', '3', 'w', v_x || ' one', 'm', '한 개')), 3),
+      ('gu', v_x || ' 구문', array[v_x], jsonb_build_array(jsonb_build_object('e', v_x || ' reads / a book.', 't', '읽는다 / 책을.')), 1),
+      ('gram', v_x || ' 문법', array[v_x], jsonb_build_array(jsonb_build_object('s', v_x || ' (is / are) here.', 'a', 'is')), 1);
+    insert into public.lec_box (folder, title, kind, items, n) values
+      (v_x, v_x || ' 보관함', 'voc', jsonb_build_array(jsonb_build_object('w', v_x || ' one', 'm', '하나'), jsonb_build_object('w', v_x || ' two')), 2);
+    r := public.lec__say_rows(now());
+    if (select jsonb_agg(e) from jsonb_array_elements(r -> 'voc') e where e ->> 0 like v_x || '%')
+         is distinct from jsonb_build_array(jsonb_build_array(v_x || ' one', '하나'), jsonb_build_array(v_x || ' two', ''), jsonb_build_array(v_x || ' one', '한 개')) then
+      raise exception '점검 실패(SY1 · 어휘 글과 뜻) %', (select jsonb_agg(e) from jsonb_array_elements(r -> 'voc') e where e ->> 0 like v_x || '%');
+    end if;
+    if (select jsonb_agg(e) from jsonb_array_elements(r -> 'gu') e where e #>> '{}' like v_x || '%') is distinct from jsonb_build_array(v_x || ' reads / a book.') then
+      raise exception '점검 실패(SY1 · 구문 글)';
+    end if;
+    if (select count(*) from jsonb_object_keys(r)) <> 2 or strpos(r::text, v_x || ' 어휘') > 0 or strpos(r::text, v_x || ' 보관함') > 0
+       or strpos(r::text, '(is / are)') > 0 or strpos(r::text, '읽는다') > 0 then
+      raise exception '점검 실패(SY1 · 글 말고 다른 것이 섞임)';
+    end if;
+    if public.lec__say_rows(now() + interval '1 second') is distinct from '{"gu": [], "voc": []}'::jsonb then
+      raise exception '점검 실패(SY1 · 그 뒤에 고친 것만)';
+    end if;
+    foreach f in array array[null, '', v_x, repeat('a', 101)] loop
+      if public.lec_say_list(f) is distinct from '{"ok": false, "err": "forbidden"}'::jsonb then
+        raise exception '점검 실패(SY1 · 틀린 열쇠)';
+      end if;
+    end loop;
+    if has_function_privilege('anon', 'public.lec__say_rows(timestamptz)', 'execute') or has_function_privilege('authenticated', 'public.lec__say_rows(timestamptz)', 'execute')
+       or not has_function_privilege('anon', 'public.lec_say_list(text, timestamptz)', 'execute') then
+      raise exception '점검 실패(SY1 · 권한)';
+    end if;
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 32/32 통과' as "점검",
+       '점검 33/33 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",
