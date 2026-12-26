@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-반 휴강 · 학생 결석 한 칸 (his-rest305) — §8-305
-------------------------------------------------
+반 휴강 · 학생 결석 한 칸 · 휴원일 (his-rest305) — §8-305 · §8-307
+-----------------------------------------------------------------
   S 글   — 옛 «결석 미리 등록» 칸이 없음 · 새 칸 하나와 작은 창 하나 · 보강 창 셋과 작은 창은 <main> 밖
   C 반   — 이름 → 날 → 아직 저장 안 됨 → «휴강으로 정하기» → sessions {off:1} → 풀기 → 원래대로
   P 학생 — 이름(초성도) → 날 → 바로 결석 → 다시 누르면 풀림 · 사흘과 사유 · 휴원일은 안 들어감
@@ -9,6 +9,8 @@
   T 오늘 — 오늘 화면 수업 줄 «옮기기·보강»이 누른 반을 기억
   F 폰   — 390 에서 화면을 내린 채 열어도 보강 창과 작은 창이 화면 안
   H 휴원 — «미리 지정»에 글자판으로 쳐도 없는 날이 안 들어감(Enter 에 한 번만)
+  N 공휴일 — «올해 남은 공휴일 한 번에»가 12월에는 다음 해 1월 1일까지 · 다른 달은 올해 것만 · 이미 넣은 날과 적은 이름은 그대로
+             2027년 표 = 우주항공청 «2027년도 월력요항»의 24일 · 2026 · 2027 날마다 이름이 있음(다음 해 표를 넣을 때 여기에도 한 줄)
 
     py _check/his-rest305.py --static              # 브라우저 없이 글만
     py _check/his-rest305.py                       # 글 + 화면(1분쯤)
@@ -22,6 +24,7 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='repla
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 ap = argparse.ArgumentParser(); ap.add_argument('--static', action='store_true'); ap.add_argument('--file', default=os.path.join(ROOT, 'index.html')); A = ap.parse_args()
 NEW = open(A.file, 'rb').read(); R = []
+Y27 = '01.01 02.06 02.07 02.08 02.09 03.01 05.01 05.03 05.05 05.13 06.06 07.17 07.19 08.15 08.16 09.14 09.15 09.16 10.03 10.04 10.09 10.11 12.25 12.27'.split()   # 우주항공청 2026.6.29 발표
 
 
 def ck(name, cond, info=''):
@@ -40,6 +43,9 @@ def static():
     ck('새 칸은 main 안 · 작은 창은 main 밖', inm('data-rs-body="c"') and t.count('data-rs-win="1"') == 1 and not inm('data-rs-win="1"'))
     ck('보강 창 셋은 main 밖(폰에서 화면 밖으로 밀리지 않게)', all(t.count('<sc-if value="{{ ' + k + ' }}"') == 1 and not inm('<sc-if value="{{ ' + k + ' }}"') for k in ('mkHubOn', 'mkOn', 'mvOn')))
     ck('찾기 줄 단추', t.count('data-gs-rs="1"') == 1)
+    md = r"\d\d\.\d\d"; g = lambda y: re.findall(md, re.search(r"_pubHolT\(\)\{ return \{.*?'%s':\[([^\]]*)\]" % y, t).group(1)); h = t[t.index('_holName(ds){'):t.index('_cdName(data, ds){')]
+    fx = re.findall(md, h[h.index('const FX='):h.index('const YR=')]); yr = lambda y: re.findall(md, re.search(r"'%s':\{([^}]*)\}" % y, h).group(1))
+    ck('N 2027년 공휴일 = 월력요항 24일', g('2027') == Y27, sorted(set(g('2027')) ^ set(Y27))); ck('N 2026 · 2027 공휴일마다 이름이 있음', all(set(g(y)) <= set(fx + yr(y)) for y in ('2026', '2027')))
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -105,6 +111,20 @@ def pc(b, port):
     ck('화면 오류 없음', not p.errs, p.errs); p.context.close()
 
 
+def hol(b, port):
+    p = boot(b, port); K = "()=>{ const L=window.__L, m=L._cdNorm(L.state.data.closedDays); return Object.keys(m).filter(k=>m[k].v===1).sort(); }"; own = {'2026.12.25': {'v': 1, 't': 7, 'nm': '성탄 휴원'}, '2027.01.01': {'v': 1, 't': 7, 'nm': '새해 휴원'}}
+    put = "(h)=>{ const L=window.__L, d=JSON.parse(JSON.stringify(L.state.data)); d.closedDays=h; L.setState({data:d,view:'schedule',scheduleSeg:'stu',schedTop:'cal'}); }"
+    for now, had, want in (('2026-12-23', own, ['2026.12.25', '2027.01.01']), ('2026-12-26', {'2026.12.25': {'v': 1, 't': 5}}, ['2026.12.25', '2027.01.01']), ('2026-12-31', {}, ['2027.01.01']),
+                           ('2027-01-04', {}, ['2027.' + x for x in Y27[1:]]), ('2027-11-20', {}, ['2027.12.25', '2027.12.27']), ('2027-12-03', {}, ['2027.12.25', '2027.12.27', '2028.01.01'])):
+        p.clock.set_system_time(now + 'T13:10:00+09:00'); p.evaluate(put, had); p.wait_for_timeout(500); c = p.locator('[data-hol-card]:visible').first; dec = now[5:7] == '12'
+        ck('N %s 귀띔' % now, ('내년 1월 1일을 넣습니다' in c.inner_text()) == dec and ('법정공휴일(대체휴일 포함)' in c.inner_text()) != dec, c.inner_text()[:300])
+        c.get_by_text('올해 남은 공휴일 한 번에').click(); p.wait_for_timeout(400)   # 앱의 «오늘»은 잠깐 기억하는 값이라 날짜는 앞으로만 돌린다
+        if had is own: ck('N 이미 넣은 날과 적은 이름은 그대로', p.evaluate("()=>window.__L.state.data.closedDays") == own, p.evaluate("()=>window.__L.state.data.closedDays"))
+        ck('N %s 에 누르면 %d일' % (now, len(want)), p.evaluate(K) == want, p.evaluate(K))
+    ck('N 넣은 날이 «신정»으로 보임', '2028.01.01' in c.inner_text() and '신정' in c.inner_text(), c.inner_text()[:300])
+    ck('화면 오류 없음(공휴일)', not p.errs, p.errs); p.context.close()
+
+
 def phone(b, port):
     p = boot(b, port, 390, 844, True); p.evaluate("()=>{ const m=document.querySelector('main'); if(m.scrollHeight>m.clientHeight+50) m.scrollTop=1200; window.scrollTo(0,1200); }"); p.wait_for_timeout(300)
     for nm, js in (('보강 창', "()=>window.__L.openMove('c1','2026.12.28')"), ('작은 창', "()=>{ window.__L.setState({mv:null}); window.__L._rsGo('s','s2','서새봄'); }")):
@@ -119,7 +139,7 @@ if not A.static:
     os.chdir(ROOT); sv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=ROOT)); sv.daemon_threads = True; threading.Thread(target=sv.serve_forever, daemon=True).start()
     with sync_playwright() as pw:
         b = pw.chromium.launch()
-        for fn in (pc, phone):
+        for fn in (pc, hol, phone):
             try: fn(b, sv.server_address[1])
             except Exception as e: ck(fn.__name__ + ' 끝까지 돎', False, e)
         b.close()
