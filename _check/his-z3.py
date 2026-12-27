@@ -43,12 +43,12 @@ src = open(os.path.join(ROOT, 'index.html'), encoding='utf-8', newline='').read(
 adm = open(os.path.join(ROOT, 'class-admin.html'), encoding='utf-8', newline='').read()
 print('=' * 60 + '\n 관리 화면 · 키오스크 3D 검사 (his-z3 · §8-294)\n' + '=' * 60)
 
-# 1. 그림
+# 1. 그림 (v33.449 · §8-317 에서 첫 화면의 큰 물고기 로고 한 장을 빼고 벽의 돋을새김으로 바꿈 → 20장에서 19장)
 use = set(re.findall(r'assets/k3/(z[a-z0-9]+)\.webp', T + adm))
 for m in re.finditer(r"(?:get\(|const L = )\[('z[^\]]+)\]", T): use |= set(re.findall(r'z[a-z0-9]+', m.group(1)))
 use = sorted(use)
 have = sorted(f[:-5] for f in os.listdir(os.path.join(ROOT, 'assets', 'k3')) if re.match(r'z[a-z0-9]+\.webp$', f)); kb = sum(os.path.getsize(os.path.join(ROOT, 'assets', 'k3', f + '.webp')) for f in have) / 1024
-ck('쓰는 그림 %d장이 모두 있고, 안 쓰는 그림 없음(%.0fKB)' % (len(use), kb), use == have and len(use) == 20 and kb < 380, [sorted(set(use) ^ set(have)), kb])
+ck('쓰는 그림 %d장이 모두 있고, 안 쓰는 그림 없음(%.0fKB)' % (len(use), kb), use == have and len(use) == 19 and kb < 300, [sorted(set(use) ^ set(have)), kb])
 
 # 2. 키오스크
 KK = [x for x in tags(M, 'data-kk="{{ kk.key }}"')]
@@ -57,8 +57,8 @@ ck('숫자 단추: 그림이 다 온 뒤에만 바꿈(html.z3k · z3p)', T.count
 ck('그림은 키오스크를 켤 때만 받음', T.count('this._z3Load();') == 2 and 'if (this.state && this.state.kiosk) { this._paintDots(); this._z3Load(); }' in T)
 ch = tags(M, 'class="z3c"')
 ck('캐릭터 자리는 하나 · 축하하는 날에만(생일 · 티어 · 등원 수 · 과제 연속 · 첫 등원)', len(ch) == 1 and M.count('value="{{ kFxCh }}"') == 1 and set(re.findall(r'\.z3c\[data-p=(\w+)\]', T)) == {'yay', 'gem', 'num', 'pot'})
-ck('첫 화면은 로고만(원장님 12-25) · «뒤 4자리»', M.count('class="z3w" src="assets/k3/zfish.webp"') == 1 and T.count('뒷 4자리') == 0 and T.count('뒤 4자리를 눌러주세요') >= 1)
-ck('로고와 캐릭터는 한 화면에 같이 안 나옴', 'kFxWm: !this._kZ3(S.checkinResult)' in T and '<sc-if value="{{ kFxWm }}"' in M)
+ck('첫 화면은 로고만(원장님 12-25 · v33.449 부터 벽의 돋을새김) · «전화번호 뒤 4자리»', 'zfish' not in T and 'z3w' not in T and 'class="kio-scr"' in M and T.count('뒷 4자리') == 0 and M.count('>전화번호 뒤 4자리를 눌러주세요</div>') == 1)
+ck('로고(벽의 돋을새김)와 캐릭터는 한 화면에 같이 안 나옴', "kFxRel: (this._kZ3(S.checkinResult) ? '0' : '1')" in T and M.count('class="kio-res" data-krel="{{ kFxRel }}"') == 1 and '.kio-res[data-krel="0"]' in T)
 
 # 3. 관리 앱
 three = [M[m.start():m.start() + 900] for m in re.finditer(r'<button[^>]*(?:onclick="\{\{ saveBulk \}\}"|background:\{\{ bulkFlow\.)', M)]
@@ -87,7 +87,7 @@ if '--base' in sys.argv:
     b = sys.argv[sys.argv.index('--base') + 1]
     old = subprocess.run(['git', '-C', ROOT, 'show', b + ':index.html'], capture_output=True).stdout.decode('utf-8'); CB = cards(tpl(old))
     ck('카드 틀이 바탕(%s)과 한 글자도 다르지 않음' % b, CB == C, [k for k in set(C) | set(CB) if C.get(k) != CB.get(k)])
-    for f in ('class.html', 'class-jr.js', 'class-print.js', 'class-api.js', 'class-sw.js'):
+    for f in ('class-jr.js', 'class-print.js', 'class-api.js', 'class-sw.js'):      # class.html 은 v33.449(§8-317)에서 로그인 화면이 바뀜 → 로그인 말고는 그대로인지 his-lg317.py 가 봄
         o = subprocess.run(['git', '-C', ROOT, 'show', b + ':' + f], capture_output=True).stdout
         ck('학생 앱 파일 그대로: ' + f, o == open(os.path.join(ROOT, f), 'rb').read())
 print('-' * 60 + '\n %d개 가운데 %d개 통과' % (len(R), sum(R))); sys.exit(0 if all(R) else 1)

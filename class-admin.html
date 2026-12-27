@@ -2074,6 +2074,62 @@ body.ins-on .mainw{margin-right:var(--ins-w)}
 .tpwf{margin:0;padding:10px 16px 14px;border-top:1px solid #E6DCBF;font-size:13px;line-height:18px;color:var(--ink2)}
 .toast.tpt{width:max-content;text-align:left;word-break:keep-all}
 </style>
+<style>
+/* 로그인 3D(§8-317) : 히즈북스 로그인과 한 벌. 그림이 없어도 그대로 쓰는 판이고, .lgp 는 그림을 모두 받은 뒤에만 붙음 */
+main.login.lgf{--up:6vh;position:relative;justify-content:flex-start;background:#FAF7EC;padding:0;min-height:100vh}
+main.login.lgf::before{content:"";position:fixed;left:0;top:0;bottom:0;width:42%;background:linear-gradient(270deg,rgba(157,129,72,.5) 1px,transparent 1px) #F8F4E5}
+main.login.lgf .hc-back{z-index:3}
+main.login.lgf .card.lg{z-index:1;background:none;border:0;box-shadow:none;width:360px;max-width:none;padding:0 0 var(--up);margin:0 0 0 calc(42vw + (58vw - 360px)/2)}
+main.login.lgf .lg .logo{--lw:328px;position:fixed;z-index:1;box-sizing:border-box;left:calc(21vw - 164px);top:calc(47vh - 136px);width:var(--lw);height:208px;margin:0;padding:calc(var(--lw)*.1085) calc(var(--lw)*.081);object-fit:contain}
+main.login.lgf .lg::before{content:"Excellence in English, HIS | SINCE 2014";position:fixed;z-index:1;left:calc(21vw - 180px);top:calc(47vh + 61px);width:360px;height:40px;font:italic 400 17px/40px Georgia,'Times New Roman',serif;color:#0C4631;text-align:center;white-space:nowrap}
+main.login.lgf .lg h1{font-size:30px;line-height:38px;height:38px;font-weight:600;color:#0C4631;letter-spacing:-.022em;margin:0}
+main.login.lgf .lg .sub{font-size:15px;line-height:22px;color:#57534A;margin:6px 0 32px;border:0;padding:0}
+main.login.lgf .lg label{display:block;font-size:14px;line-height:20px;font-weight:600;color:#3C463F;margin:0 0 8px}
+main.login.lgf .lg input{width:100%;height:54px;min-height:54px;padding:0 17px;font-size:16px;color:#17241D;background:#FFFDF8;border:1px solid #B9AB82;border-radius:12px;box-shadow:none;margin:0 0 20px}
+main.login.lgf .lg input:focus{border-color:#0C4631;box-shadow:0 0 0 1px #0C4631;outline:none}
+main.login.lgf .lg .msg{margin:-6px 0 -14px;font-size:14px;line-height:20px;text-align:center;word-break:keep-all;overflow-wrap:anywhere}main.login.lgf .lg .msg:empty{display:none}
+main.login.lgf .lg .btn.fill{height:54px;margin-top:28px;border:1px solid transparent;border-radius:12px;background:#0C4631;box-shadow:none;color:#FFFDF6;font-size:16px;font-weight:600}
+main.login.lgf .lg .btn.fill:hover{background:#0A3A29;box-shadow:none}main.login.lgf .lg .btn.fill:focus-visible{outline:2px solid #0C4631;outline-offset:3px}
+@media (max-width:760px){
+ main.login.lgf{--up:0px;align-items:flex-start;justify-content:center;padding:0 28px 40px}
+ main.login.lgf::before{position:absolute;right:0;width:auto;bottom:auto;height:240px;background:linear-gradient(0deg,rgba(157,129,72,.5) 1px,transparent 1px) #F8F4E5}
+ main.login.lgf .card.lg{position:static;width:100%;max-width:400px;margin:0;padding:276px 0 0}
+ main.login.lgf .lg .logo{--lw:240px;position:absolute;left:calc(50% - 120px);top:30px;height:152px}
+ main.login.lgf .lg::before{position:absolute;left:calc(50% - 150px);top:171px;width:300px;height:33.33px;font-size:14px;line-height:33px}
+ main.login.lgf .lg h1{line-height:36px;height:36px}main.login.lgf .lg .sub{margin:4px 0 24px}main.login.lgf .lg input{font-size:17px}
+}
+@media (min-width:761px) and (max-width:979px){main.login.lgf .lg .logo{--lw:262px;left:calc(21vw - 131px);top:calc(47vh - 105px);height:166px}main.login.lgf .lg::before{left:calc(21vw - 150px);top:calc(47vh + 51px);width:300px;height:33.33px;font-size:14px;line-height:33px}}
+@media (min-width:761px) and (max-height:500px){main.login.lgf{--up:0px;align-items:center}main.login.lgf .lg .logo{top:calc(50vh - 136px)}main.login.lgf .lg::before{top:calc(50vh + 61px)}main.login.lgf .lg h1{font-size:24px;line-height:30px;height:30px}main.login.lgf .lg .sub{margin:2px 0 14px}main.login.lgf .lg label{margin:0 0 4px}main.login.lgf .lg input{height:46px;min-height:46px;margin:0 0 12px}main.login.lgf .lg .btn.fill{height:46px;margin-top:16px}main.login.lgf .lg .msg{margin:-8px 0 -12px}}
+@media (max-width:760px) and (max-height:700px){main.login.lgf{padding-bottom:20px}main.login.lgf::before{height:190px}main.login.lgf .card.lg{padding-top:214px}main.login.lgf .lg .logo{--lw:210px;left:calc(50% - 105px);top:16px;height:133px}main.login.lgf .lg::before{left:calc(50% - 140px);top:140px;width:280px;height:31.1px;font-size:13px;line-height:31px}main.login.lgf .lg .sub{margin:2px 0 16px}main.login.lgf .lg input{margin:0 0 14px}main.login.lgf .lg .btn.fill{margin-top:18px}main.login.lgf .lg .msg{margin:-8px 0 -12px}}
+@media (max-width:760px) and (max-height:520px){main.login.lgf::before{height:76px}main.login.lgf .card.lg{padding-top:92px}main.login.lgf .lg .logo{--lw:132px;left:calc(50% - 66px);top:-4px;height:84px}main.login.lgf .lg::before{display:none}main.login.lgf .lg h1{font-size:20px;line-height:26px;height:26px;margin:0 0 10px}main.login.lgf .lg .sub{display:none}main.login.lgf .lg label{margin:0 0 4px}main.login.lgf .lg input{height:48px;min-height:48px;margin:0 0 10px}main.login.lgf .lg .btn.fill{height:48px;margin-top:10px}main.login.lgf .lg .msg{margin:-10px 0}}
+main.login.lgf.lgp{--wl:url(assets/lg/wall_p_1.jpg);--wr:url(assets/lg/wallr_1.jpg);--rl:url(assets/lg/relC_1.webp);--lo:url(assets/lg/logoC_1.webp);--sl:url(assets/lg/sloC_1.webp);--ti:url(assets/lg/ttl_1.webp);--fg:url(assets/lg/fldg_1.webp);--fw:url(assets/lg/fldw_1.webp);--bt:url(assets/lg/btn_1.webp);--bd:url(assets/lg/btd_1.webp)}
+main.login.lgf.lgp2{--wl:url(assets/lg/wall_p_2.jpg);--wr:url(assets/lg/wallr_2.jpg);--rl:url(assets/lg/relC_2.webp);--lo:url(assets/lg/logoC_2.webp);--sl:url(assets/lg/sloC_2.webp);--ti:url(assets/lg/ttl_2.webp);--fg:url(assets/lg/fldg_2.webp);--fw:url(assets/lg/fldw_2.webp);--bt:url(assets/lg/btn_2.webp);--bd:url(assets/lg/btd_2.webp)}
+main.login.lgf.lgp3{--lo:url(assets/lg/logoC_3.webp);--sl:url(assets/lg/sloC_3.webp);--ti:url(assets/lg/ttl_3.webp)}
+main.login.lgf.lgp::before{background:url(assets/lg/sv_a.webp) 100% 0/120px 32px repeat-y,var(--wl) 0 0/cover no-repeat #F8F4E5}
+main.login.lgf.lgp::after{content:"";position:fixed;pointer-events:none;--L:min(calc(35.7vw + 280px),calc(189.5vh - 581px));--x:calc(21vw - 163px - var(--L)*.1046);left:var(--x);width:calc(42vw - var(--x));height:calc(var(--L)*.6975);bottom:calc(7vh - var(--L)*.3488);background:var(--rl) 0 0/calc(var(--L)*1.209) 100% no-repeat}
+main.login.lgf.lgp .lg::after{content:"";position:fixed;z-index:-1;left:42vw;top:0;right:0;bottom:0;pointer-events:none;background:url(assets/lg/sv_b.webp) 0 0/120px 32px repeat-y,var(--wr) 0 0/cover no-repeat #FAF7EC}
+main.login.lgf.lgp .lg .logo{object-position:-9999px 0;background:var(--lo) 0 0/100% 100% no-repeat}
+main.login.lgf.lgp .lg::before{color:transparent;background:var(--sl) 50%/360px 40px no-repeat}
+main.login.lgf.lgp .lg h1{color:transparent;background:var(--ti) -12px -6px/100px 50px no-repeat}
+main.login.lgf.lgp .lg input{background:none;border-color:transparent;border-image:var(--fg) 46.2687% 46.9697% fill/62px/39px stretch}
+main.login.lgf.lgp .lg input:focus{box-shadow:none;border-image-source:var(--fw)}
+main.login.lgf.lgp .lg input:-webkit-autofill{-webkit-text-fill-color:#17241D;box-shadow:inset 0 0 0 60px #FAF8F0}
+main.login.lgf.lgp .lg .btn.fill{background:none;border-image:var(--bt) 46.2687% 14.0909% fill/62px/40px stretch}
+main.login.lgf.lgp .lg .btn.fill:hover{filter:brightness(1.06)}main.login.lgf.lgp .lg .btn.fill:active{border-image-source:var(--bd)}
+@media (min-width:761px) and (max-height:600px){main.login.lgf.lgp::after{display:none}}
+@media (min-width:761px) and (max-height:500px){main.login.lgf.lgp .lg h1{background-position:-9.6px -5px;background-size:80px 40px}}
+@media (min-width:761px) and (max-width:979px){main.login.lgf.lgp::after{--x:calc(21vw - 136px - var(--L)*.1046)}main.login.lgf.lgp .lg::before{background-size:300px 33.33px}}
+@media (max-width:760px){
+ main.login.lgf.lgp{--wl:url(assets/lg/wall_h_2.jpg);--wr:url(assets/lg/wallrh_2.jpg);background:url(assets/lg/sh_b.webp) 0 240px/32px 120px repeat-x,var(--wr) 0 240px/cover no-repeat #FAF7EC}
+ main.login.lgf.lgp::after,main.login.lgf.lgp .lg::after{display:none}
+ main.login.lgf.lgp::before{background:url(assets/lg/sh_a.webp) 0 100%/32px 120px repeat-x,var(--wl) 0 0/100% auto no-repeat #F8F4E5}
+ main.login.lgf.lgp .lg::before{background-size:300px 33.33px}
+ main.login.lgf.lgp .lg h1{background-position:-11px -6px;background-size:93.33px 46.67px}
+}
+@media (max-width:760px) and (max-height:700px){main.login.lgf.lgp{background-position:0 190px,0 190px}main.login.lgf.lgp .lg::before{background-size:280px 31.1px}}
+@media (max-width:760px) and (max-height:520px){main.login.lgf.lgp{background-position:0 76px,0 76px}main.login.lgf.lgp .lg h1{background-position:-8px -4px;background-size:66.67px 33.33px}}
+/* 로그인 3D 끝 */
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -11639,17 +11695,45 @@ window.__lecAdminStart = function () {
   }
 
   /* ----------------------------------------------------------- 로그인(진짜) */
-  function loginShell(inner) {
+  /* 로그인 3D(§8-317): form = 아이디 칸이 있는 화면만 히즈북스 로그인과 한 벌(.lgf) · 그림은 모두 받은 뒤에만 입힘(.lgp) · 한 장이라도 못 받으면 그림 없는 판 그대로 */
+  var LGP = '', lgAsk = false;
+  function lgPics() {
+    if (lgAsk) return;
+    lgAsk = true;
+    var r = window.devicePixelRatio || 1, d = r > 1.05 ? 2 : 1, h = r >= 2.5 ? 3 : d, phone = window.matchMedia('(max-width:760px)').matches, bad = false, keep = [], n;
+    var L = (phone ? ['sh_a.webp', 'sh_b.webp', 'wall_h_2.jpg', 'wallrh_2.jpg'] : ['sv_a.webp', 'sv_b.webp', 'wall_p_' + d + '.jpg', 'wallr_' + d + '.jpg', 'relC_' + d + '.webp'])
+      .concat(['logoC_' + h + '.webp', 'sloC_' + h + '.webp', 'ttl_' + h + '.webp', 'fldg_' + d + '.webp', 'fldw_' + d + '.webp', 'btn_' + d + '.webp', 'btd_' + d + '.webp']);
+    function fin(ok) {
+      var m;
+      if (!ok) bad = true;
+      n -= 1;
+      if (n || bad) return;
+      LGP = ' lgp' + (d > 1 ? ' lgp2' : '') + (h > 2 ? ' lgp3' : '');
+      m = document.querySelector('.login.lgf');
+      if (m) m.className += LGP;
+    }
+    n = L.length;
+    L.forEach(function (f) {
+      var im = new Image();
+      keep.push(im);
+      im.onload = function () { if (im.decode) im.decode().then(function () { fin(true); }, function () { fin(true); }); else fin(true); };
+      im.onerror = function () { fin(false); };
+      im.src = 'assets/lg/' + f;
+    });
+    lgPics.keep = keep;
+  }
+  function loginShell(inner, form) {
     var hb = window.__hcBackHtml ? window.__hcBackHtml() : '';
-    return '<main class="login' + (hb ? ' hb' : '') + '">' + hb + '<div class="card lg"><img class="logo" src="his_fish_green.png" alt="히즈어학원"><h1>히즈클래스 관리</h1>' + inner + '</div></main>';
+    return '<main class="login' + (hb ? ' hb' : '') + (form ? ' lgf' + LGP : '') + '">' + hb + '<div class="card lg"><img class="logo" src="his_fish_green.png" alt="히즈어학원"><h1>' + (form ? '로그인' : '히즈클래스 관리') + '</h1>' + inner + '</div></main>';
   }
   function showLogin(msg) {
-    app.innerHTML = loginShell('<form id="lg-form" novalidate><label for="lg-id">아이디</label>' +
+    app.innerHTML = loginShell('<p class="sub">히즈북스와 같은 아이디로 로그인하세요</p><form id="lg-form" novalidate><label for="lg-id">아이디</label>' +
       '<input id="lg-id" type="text" name="username" autocomplete="username" autocapitalize="off" spellcheck="false">' +
       '<label for="lg-pw">비밀번호</label><input id="lg-pw" type="password" name="password" autocomplete="current-password">' +
-      '<p class="hint">히즈북스와 같은 아이디예요.</p><p id="lg-msg" class="msg bad" role="alert">' + esc(msg || '') + '</p>' +
-      '<button type="submit" class="btn fill wide" id="lg-btn">로그인</button></form>');
+      '<p id="lg-msg" class="msg bad" role="alert">' + esc(msg || '') + '</p>' +
+      '<button type="submit" class="btn fill wide" id="lg-btn">로그인</button></form>', true);
     $('lg-form').addEventListener('submit', doLogin);
+    lgPics();
   }
   function loginErr(err) {
     var m = String((err && err.message) || ''), st = +(err && err.status) || 0;

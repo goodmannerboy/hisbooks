@@ -94,6 +94,7 @@ def static():
         t = re.sub(r'/\* 카드 3D\(§8-292\).*?\.ta::placeholder', '', t, flags=re.S)
         t = re.sub(r'// ── 카드 3D\(§8-292\).*?// ── 카드 3D 끝 ──', '', t, flags=re.S)
         t = re.sub(r'/\* (키오스크|관리) 3D\(§8-294\) \*/.*?/\* \1 3D 끝 \*/', '', t, flags=re.S)   # 누르는 곳 3D 의 꾸밈 두 덩이
+        t = re.sub(r'/\* (벽|로그인) 3D\(§8-317\).*?/\* \1 3D 끝 \*/', '', t, flags=re.S)   # 등하원 벽 · 로그인 벽의 꾸밈 두 덩이(색은 렌더링 재료와 짝)
         return re.sub(r'// ── 첫 안내 그림\(§8-292\).*?// ── 첫 안내 그림 끝 ──', '', t, flags=re.S)
     Z3 = '#0b3a28 #0d4932 #125038 #152a23 #17694a #24483e #2b7c5b #37946d #417563 #5c6860 #6b5120 #8a6a24 #8e6d26 #b08a34 #cfc29e #ddd2b4 #e3c98a #efe8d3 #f1e6c6 #f4dfa4 #f6edd3 #f6f1e3 #fffbee #fffefa'   # v33.436(§8-294) 인라인에 든 3D 단추 · 인사 띠 알약 · 키오스크 쪽지의 색
     col = lambda t: set(x.lower() for x in re.findall(r'#[0-9a-fA-F]{6}\b', noc(t) if k3 else t))
