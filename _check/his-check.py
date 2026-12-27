@@ -86,9 +86,13 @@ def rule_integrity(raw, v, rawpay):
     esc = re.compile('(?<!' + chr(92) * 2 + ')</script')
     if esc.search(rawpay):
         bad.append('페이로드 안에 이스케이프 안 된 </script — 앱이 통째로 깨집니다')
-    vers = set(re.findall(r'v3[0-9]\.[0-9]{3}', raw))
-    if len(vers) > 1:
-        bad.append('버전 도장이 섞여 있음 ' + ' / '.join(sorted(vers)))
+    # 도장 여섯 곳만 봄(주석에 적힌 옛 판 번호는 도장이 아님). 주석의 판보다 낮으면 = 올리면서 번호를 빠뜨린 것(§8-313)
+    vers = re.findall(r'(?:보내주세요 \(|클라우드 진단 |\' \| |cg-version' + chr(92)*2 + r'">|pointer-events:none;' + chr(92)*2 + r'">)(v3[0-9]\.[0-9]{3})', raw)
+    top = max(re.findall(r'v3[0-9]\.[0-9]{3}', raw) or [''])
+    if len(vers) != 6 or len(set(vers)) != 1:
+        bad.append('버전 도장 여섯 곳이 한 값이 아님 ' + ' / '.join(vers))
+    elif vers[0] < top:
+        bad.append('버전 도장(%s)이 주석의 판(%s)보다 낮음 — 켜 둔 기기가 새 판으로 안 바뀝니다' % (vers[0], top))
     try:
         m = re.search(r'<script[^>]*data-dc-script[^>]*>([\s\S]*?)</script>', v)
         if m:

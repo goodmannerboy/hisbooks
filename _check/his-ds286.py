@@ -73,6 +73,11 @@ def static():
     v = re.findall(r'cg-version[^>]*>\s*(v33\.\d+)', T)
     s = NEW.decode('utf-8')
     ck('판 번호 여섯 곳이 한 값 · 옛 번호(v33.427) 0', len(v) >= 1 and s.count(v[0]) >= 6 and s.count('v33.427') == 0, [v, s.count('v33.427')])
+    # 켜 둔 기기는 «앞 8KB 에서 처음 나오는 판 번호»가 자기 것과 달라야 새 판으로 갈아탄다(hisCheckUpdate · §8-313)
+    md = open(os.path.join(ROOT, 'CLAUDE.md'), encoding='utf-8').read()
+    lt = 'v33.%d' % max(int(x) for x in re.findall(r'^### 8-\d+\. .*\(20\d\d-\d\d-\d\d, v33\.(\d+)', md, re.M))
+    hd = re.search(r'v\d+\.\d+', NEW[:8192].decode('utf-8', 'ignore'))
+    ck('판 번호를 올렸음 — 문서의 가장 늦은 판 = 앞 8KB 의 첫 번호 = 화면 글', bool(hd and v) and hd.group() == lt == v[0], [lt, hd and hd.group(), v])
     a, b = cards(T), cards(TB)
     k3 = 'data-k3p="n"' in T        # v33.433(§8-292)부터 카드 틀은 일부러 달라짐 → 글자 견줌은 his-card3d.py --base 가 맡음
     df = [k for k in b if a.get(k) != b[k]]
