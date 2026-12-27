@@ -219,6 +219,9 @@ def nonew(v):
     s = isinstance(v, str); d = json.loads(v) if s else dict(v); ct = d.get('closedCt') or {}
     if all(k in (d.get('closedDays') or {}) and isinstance(t, (int, float)) for k, t in ct.items()):
         d.pop('closedCt', None)
+    for o, k in [(c, 'nameT') for c in d.get('classes') or []] + [(q, 'schT') for c in d.get('classes') or [] for q in c.get('students') or []]:   # v33.448 반 이름 · 학교를 고친 때(§8-316) — 숫자일 때만 뺌
+        if isinstance(o, dict) and isinstance(o.get(k), (int, float)):
+            o.pop(k)
     return json.dumps(d, ensure_ascii=False) if s else d
 
 

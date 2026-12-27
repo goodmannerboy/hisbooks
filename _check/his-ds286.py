@@ -106,6 +106,8 @@ def static():
         want['localStorage.setItem('] += 3
     if 'xbSkip(' in T and 'xbSkip(' not in TB:               # v33.447 시험 현황판(§8-315) — «안 봄» 한 번 저장하는 자리 하나(채점 창을 열 때 저장하던 자리는 옛 목록에서 옮겨 와 수가 그대로)
         want['_persistSoon('] += 1
+    if '_guRun(' in T and '_guRun(' not in TB:               # v33.448 새 학년으로 올리기(§8-316) — 한 번 눌러 올리는 저장 하나, 되돌리는 저장 하나
+        want['this.persist('] += 2
     if '_rsPut(' in T and '_rsPut(' not in TB:               # v33.439 반 휴강 · 학생 결석 한 칸(§8-305) — 고른 날 여러 개의 결석을 한 번에 저장하는 자리 하나
         want['_persistSoon('] += 1
     if '_impAsk(' in T and '_impAsk(' not in TB:             # v33.443 파일 불러오기는 묻고 사본을 남긴 뒤 새로 엶(§8-310) — 그 자리에서 바로 저장하던 것 하나가 빠짐
