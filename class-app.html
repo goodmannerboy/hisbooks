@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#F8F4E5">
+<meta name="format-detection" content="telephone=no">
+<title>히즈클래스</title>
+<meta name="description" content="등하원 알림 · 성장일지 · 학원 소식 · 히즈톡">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="히즈어학원">
+<meta property="og:title" content="히즈클래스">
+<meta property="og:description" content="등하원 알림 · 성장일지 · 학원 소식 · 히즈톡">
+<meta property="og:image" content="https://goodmannerboy.github.io/hisbooks/assets/his-app-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="히즈어학원 물고기 로고 · Excellence in English, HIS | SINCE 2014 · 앱으로 설치">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="app-icon-32.png">
+<link rel="icon" href="app-favicon.ico">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="히즈클래스">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>
+/* 히즈클래스 설치 링크(IV1 · §8-320): 학생마다 다른 주소 class-app.html?c=코드 를 폰에서 열면 앱 설치까지 이어 줌 · 이름과 번호를 넣지 않음
+   흐름 = 카톡 안이면 크롬 · 사파리로 저절로 넘김 → 학생 이름을 보여 주고 «누구 폰» 하나만 고름 → 갤럭시는 설치 창, 아이폰은 «홈 화면에 추가» 그림 → 앱이 코드를 받아 저절로 들어감(class.html «IV1»)
+   manifest 는 폰에 따라 다름: 아이폰 · 아이패드 = 시작 주소가 없는 것(지금 주소가 그대로 앱의 시작 주소가 되어 코드가 앱까지 감) · 그 밖 = 원래 것(크롬 설치 조건)
+   다크 = class.html 과 같은 기억(lec-scheme) */
+(function () {
+  var r = document.documentElement, u = String(navigator.userAgent || ''), v = '', mq = false, ios, l;
+  ios = /iPhone|iPad|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  l = document.createElement('link');
+  l.rel = 'manifest';
+  l.href = ios ? 'class-app.webmanifest' : 'class.webmanifest';
+  document.head.appendChild(l);
+  try { v = String(window.localStorage.getItem('lec-scheme') || '').replace(/"/g, ''); } catch (e) { v = ''; }
+  try { mq = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e2) { mq = false; }
+  if (v === 'dark' || (v !== 'light' && mq)) {
+    r.className = 'dk';
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0E1311');
+  }
+  var P = window.__hisPwa = { e: null, done: false, cb: null };
+  function tell(k) { if (P.cb) { try { P.cb(k); } catch (x) { /* 없음 */ } } }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); P.e = e; tell('prompt'); });
+  window.addEventListener('appinstalled', function () { P.e = null; P.done = true; tell('installed'); });
+})();
+</script>
+<style>
+@font-face{font-family:"Pretendard";font-style:normal;font-weight:400;font-display:swap;src:url(assets/pretendard-400.woff2) format("woff2"),url(assets/pretendard-400.woff) format("woff")}
+@font-face{font-family:"Pretendard";font-style:normal;font-weight:600;font-display:swap;src:url(assets/pretendard-600.woff2) format("woff2"),url(assets/pretendard-600.woff) format("woff")}
+@font-face{font-family:"Pretendard";font-style:normal;font-weight:700;font-display:swap;src:url(assets/pretendard-700.woff2) format("woff2"),url(assets/pretendard-700.woff) format("woff")}
+:root{color-scheme:light;--bg:#F8F4E5;--card:#FFFFFF;--edge:rgba(70,52,12,.10);--ink:#1A1A18;--ink2:#4F4B40;--acc:#0C4631;--accB:#E3EBDD;--fill:#EAE1C8;--pic:#F1EAD8;--err:#B3302A;--pill:#0C4631;--pillT:#FFFDF6;--chT:#0C4631;--dr-pic:#F1EAD8}
+html.dk{color-scheme:dark;--bg:#0E1311;--card:#161C19;--edge:rgba(242,236,223,.14);--ink:#F2ECDF;--ink2:#B9B3A5;--acc:#F2ECDF;--accB:rgba(242,236,223,.10);--fill:rgba(242,236,223,.10);--err:#F5CBD3;--pill:#1F6F4F;--pillT:#F2ECDF;--chT:#F2ECDF}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;line-height:24px;word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+.sr{position:absolute!important;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* 틀 = 새 로그인 화면과 한 벌(§8-317): 화면 전체가 한 벽 · 가운데 · 그림은 모두 받은 뒤에만(.p) */
+.ap{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding:calc(min(12.5vh,120px) + env(safe-area-inset-top,0px)) 0 calc(24px + env(safe-area-inset-bottom,0px))}
+.in{width:100%;max-width:min(360px,calc(100vw - 56px));margin:0 auto;text-align:center}
+.bt{margin-top:auto;padding-top:24px}
+.wl{position:fixed;left:0;top:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:0 0;pointer-events:none}
+.hd{position:relative;width:248px;margin:0 auto;color:var(--acc)}
+.hd::before{content:"";display:block;width:calc(100%*364/324);height:0;padding-top:calc(100%*140/324);margin:0 calc(100%*-20/324);background:linear-gradient(#C9A227,#C9A227) 50% 90%/calc(100%*324/364) 1px no-repeat}
+.hd svg{position:absolute;display:block;height:auto}
+.hd .fish{left:41.02%;top:0;width:17.87%;margin-top:4.26%}
+.hd .wm{left:0;top:0;width:100%;margin-top:18.55%;overflow:visible}
+.hd img{position:absolute;left:calc(100%*-20/324);top:0;width:calc(100%*364/324);height:100%}
+.t{margin-top:30px;font-size:27px;line-height:36px;font-weight:700;letter-spacing:-.015em;color:var(--ink);overflow-wrap:anywhere}
+.s{margin-top:10px;font-size:16px;line-height:24px;color:var(--ink2)}
+.q{font-size:18px;line-height:26px;font-weight:600;color:var(--ink)}
+.h{margin-top:14px;font-size:15px;line-height:22px;color:var(--ink2)}
+.h b{font-weight:600;color:var(--ink)}
+.no{margin-top:14px;font-size:15px;line-height:22px;font-weight:600;color:var(--err)}
+.ft{margin-top:22px;font-size:14px;line-height:21px;color:var(--ink2)}
+.ft b{display:block;margin-bottom:2px;font-size:15px;line-height:22px;font-weight:600;color:var(--ink)}
+
+/* 누르는 것: 하나일 때 = 무광 딥그린 알약(로그인 단추와 같은 그림) · 둘 가운데 고를 때 = 같은 크기 크림 알약 둘 */
+.go{display:flex;align-items:center;justify-content:center;width:100%;height:56px;padding:0 20px;border:1px solid transparent;border-radius:999px;background:var(--pill);color:var(--pillT);font-size:17px;line-height:24px;font-weight:600;text-decoration:none}
+.go:active{opacity:.92}
+.h + .go,.no + .go{margin-top:14px}
+.ln{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;padding:0 16px;border:0;background:none;color:var(--ink2);font-size:15px;line-height:22px;font-weight:600;text-decoration:underline;text-decoration-color:rgba(169,134,70,.7);text-decoration-thickness:1px;text-underline-offset:5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.ch{display:flex;align-items:center;justify-content:center;height:64px;padding:0 8px;text-decoration:none;border:1px solid rgba(169,134,70,.62);border-radius:999px;background:linear-gradient(180deg,#FFFEFA 30%,#F7F1E1);color:var(--chT);font-size:18px;line-height:24px;font-weight:600;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 3px rgba(150,118,54,.12),0 1px 1px rgba(84,60,16,.10),0 9px 16px -8px rgba(84,60,16,.34)}
+.ch:active{background:#F3EBD6;box-shadow:inset 0 2px 4px rgba(84,60,16,.16);transform:translateY(1px)}
+.ch[disabled]{opacity:.45;box-shadow:none;cursor:default}
+html.dk .ch{border-color:rgba(231,211,160,.42);background:#1B2320;box-shadow:inset 0 1px 0 rgba(242,236,223,.10),0 6px 14px -6px rgba(0,0,0,.5)}
+html.dk .ch:active{background:#161C19}
+.sp{width:30px;height:30px;margin:28px auto 0;border:3px solid rgba(12,70,49,.16);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite}
+html.dk .sp{border-color:rgba(242,236,223,.18);border-top-color:#E7D3A0}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sp{animation-duration:3s}}
+.late{opacity:0;animation:lt .2s .5s forwards}
+@keyframes lt{to{opacity:1}}
+
+/* 그림을 모두 받은 뒤(밝은 화면만) */
+html:not(.dk) .p .hd::before{background:none}
+html:not(.dk) .p .hd svg{visibility:hidden}
+html:not(.dk) .p{--ba:url(assets/lg/pil_1.webp);--bb:url(assets/lg/pid_1.webp)}
+html:not(.dk) .p2{--ba:url(assets/lg/pil_2.webp);--bb:url(assets/lg/pid_2.webp)}
+html:not(.dk) .p .go{border-image:var(--ba) 44.1176% 16.425% fill/60px 68px/40px stretch}
+html:not(.dk) .p .go:active{opacity:1;border-image-source:var(--bb)}
+
+/* 차례 그림(앱 안 «설치 안내»와 같은 그림 · 같은 이름표) */
+.cs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px;list-style:none;text-align:left}
+.ap.g .in{max-width:min(400px,calc(100vw - 40px))}
+.c{display:flex;flex-direction:column;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge);overflow:hidden}
+.c.wide{grid-column:1/-1}
+.c.hz{grid-column:1/-1;flex-direction:row;align-items:center}
+.c.hz .cp{width:150px;flex:none}
+.cp{display:block;background:var(--pic);line-height:0}
+.cp svg{display:block;width:100%;height:auto;max-height:var(--ph,none)}
+.c.hz .cp svg{max-height:none}
+.cc{display:flex;align-items:flex-start;gap:8px;padding:10px 12px 12px}
+.c.hz .cc{flex:1;padding:12px 14px}
+.n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--accB);color:var(--acc);font-size:13px;line-height:18px;font-weight:600;flex:none;font-variant-numeric:tabular-nums}
+.cx{flex:1;min-width:0}
+.ct{display:block;font-size:15px;line-height:22px;font-weight:600;color:var(--ink)}
+.cs2{display:block;margin-top:1px;font-size:13px;line-height:18px;font-weight:600;color:var(--ink2)}
+.dr-kk{display:inline-flex;align-items:center;justify-content:center;height:22px;min-width:30px;padding:0 6px;border-radius:6px;background:var(--fill);color:var(--ink);vertical-align:-5px}
+.dr-ic{display:block;flex:none}
+.g .t{margin-top:22px;font-size:25px;line-height:32px}
+.g .s{margin-top:6px}
+.g .hd{width:168px}
+.g .nt{margin-top:14px;font-size:14px;line-height:20px;color:var(--ink2)}
+.ap.dn{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+.ap.dnc{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+.dr-fa{position:fixed;z-index:3;display:block;width:36px;height:44px;color:var(--acc);pointer-events:none}
+.dr-fa.dr-dn{right:22px;bottom:calc(4px + env(safe-area-inset-bottom,0px));animation:dn 1.6s ease-in-out infinite}
+.dr-fa.dr-dnc{left:calc(50% - 18px);bottom:calc(4px + env(safe-area-inset-bottom,0px));animation:dn 1.6s ease-in-out infinite}
+.dr-fa.dr-up{position:absolute;right:12px;top:4px;animation:up 1.6s ease-in-out infinite}
+.fan{position:fixed;z-index:3;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--accB);color:var(--acc);font-size:13px;line-height:18px;font-weight:600}
+.fan.dn{right:62px;bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+.fan.dnc{left:calc(50% - 47px);bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+.fan.up{position:absolute;right:52px;top:12px}
+@keyframes dn{0%,100%{transform:translateY(-6px)}50%{transform:translateY(0)}}
+@keyframes up{0%,100%{transform:translateY(6px)}50%{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.dr-fa.dr-dn,.dr-fa.dr-dnc,.dr-fa.dr-up{animation:none}}
+.pan{margin-top:24px;padding:14px 16px 16px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge);text-align:left}
+.pan>p{font-size:15px;line-height:20px;font-weight:600;color:var(--ink)}
+.pan ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;list-style:none}
+.pan li{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pan .cp{border-radius:10px;overflow:hidden}
+.pan .pc{display:flex;align-items:center;gap:6px;font-size:13px;line-height:18px;font-weight:600;color:var(--ink)}
+.hm{width:190px;margin:30px auto 0;border-radius:18px;overflow:hidden;background:var(--pic);line-height:0;box-shadow:0 1px 1px rgba(84,60,16,.10),0 9px 16px -8px rgba(84,60,16,.30)}
+.hm svg{display:block;width:100%;height:auto}
+
+/* 낮은 화면: 내리지 않고 한 화면에 · 큰 화면: 가운데 */
+.ap.g{padding-top:calc(28px + env(safe-area-inset-top,0px))}
+@media (min-height:940px){.ap:not(.g){min-height:860px;margin-top:calc((100vh - 860px)/2.4);margin-top:calc((100dvh - 860px)/2.4)}}
+@media (max-height:740px){.hd{width:220px}.t{margin-top:24px}}
+@media (max-height:600px){.ap:not(.g){padding-top:calc(7vh + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}.hd{width:188px}.t{margin-top:16px;font-size:25px;line-height:32px}.s{margin-top:6px}.bt{padding-top:14px}.two{margin-top:10px}.ch{height:58px}.h{margin-top:10px}.ft{margin-top:14px}}
+@media (max-height:860px){.ap.g .hd{width:128px}.ap.g .t{margin-top:12px}.ap.g .cs{gap:8px;margin-top:12px}.ap.g .cc{padding:6px 10px 8px}.ap.g .c.hz .cp{width:112px}.ap.g .c.hz .cc{padding:8px 12px}.ap.g .nt{margin-top:8px}.ap.g{padding-top:calc(14px + env(safe-area-inset-top,0px))}}
+@media (max-height:680px){.ap.g .hd{display:none}.ap.g .t{margin-top:0;font-size:23px;line-height:30px}}
+</style>
+</head>
+<body>
+
+<main id="ap" class="ap"><div class="in"><div class="hd" id="hd"><span class="sr">히즈클래스</span><svg class="fish" viewBox="0 0 848 412" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M314 0 L370 0 L411 5 L448 14 L466 20 L468 22 L474 23 L481 27 L484 27 L497 34 L500 34 L546 58 L547 60 L554 63 L555 65 L557 65 L558 67 L572 75 L574 78 L579 80 L581 83 L583 83 L597 95 L599 95 L614 109 L616 109 L620 114 L622 114 L630 123 L632 123 L677 168 L679 168 L701 146 L701 144 L721 125 L721 123 L737 107 L737 105 L743 100 L743 98 L748 94 L748 92 L753 88 L753 86 L758 82 L758 80 L763 76 L763 74 L768 70 L768 68 L772 65 L775 59 L783 51 L783 49 L793 38 L793 36 L796 34 L796 32 L806 19 L848 17 L841 38 L832 57 L832 60 L805 113 L803 114 L796 128 L792 132 L791 136 L789 137 L789 139 L787 140 L787 142 L785 143 L785 145 L783 146 L782 150 L779 152 L773 163 L770 165 L770 167 L767 169 L767 171 L758 181 L755 187 L739 204 L741 209 L749 217 L749 219 L752 221 L752 223 L755 225 L755 227 L767 241 L769 246 L772 248 L772 250 L774 251 L774 253 L786 269 L787 273 L791 277 L792 281 L794 282 L795 286 L800 292 L802 298 L804 299 L808 309 L810 310 L823 336 L823 339 L827 345 L827 348 L831 354 L831 357 L843 382 L847 395 L802 394 L799 386 L793 379 L792 375 L789 373 L787 368 L784 366 L782 361 L772 350 L769 344 L764 340 L761 334 L756 330 L756 328 L751 324 L751 322 L746 318 L746 316 L741 312 L741 310 L735 305 L735 303 L728 297 L728 295 L721 289 L721 287 L714 281 L714 279 L706 272 L706 270 L679 242 L673 245 L636 283 L634 283 L611 305 L609 305 L606 309 L600 312 L589 322 L584 324 L582 327 L580 327 L579 329 L577 329 L576 331 L574 331 L573 333 L571 333 L570 335 L568 335 L567 337 L565 337 L549 349 L545 350 L544 352 L540 353 L534 358 L526 361 L525 363 L511 369 L510 371 L500 376 L497 376 L487 382 L479 384 L475 387 L472 387 L470 389 L447 397 L407 407 L372 412 L319 412 L294 409 L266 402 L261 402 L258 400 L250 399 L241 395 L231 393 L229 391 L217 388 L203 381 L200 381 L170 366 L169 364 L150 354 L149 352 L147 352 L146 350 L132 342 L130 339 L125 337 L122 333 L120 333 L117 329 L115 329 L112 325 L110 325 L102 317 L100 317 L94 310 L92 310 L52 271 L52 269 L43 261 L43 259 L36 253 L36 251 L31 247 L31 245 L26 241 L26 239 L13 225 L8 216 L0 207 L0 204 L11 192 L11 190 L15 187 L15 185 L19 182 L19 180 L23 177 L23 175 L27 172 L27 170 L32 166 L32 164 L44 152 L44 150 L61 133 L61 131 L98 95 L100 95 L105 89 L107 89 L122 75 L127 73 L129 70 L134 68 L136 65 L138 65 L145 59 L149 58 L150 56 L154 55 L160 50 L168 47 L169 45 L191 34 L194 34 L200 30 L203 30 L207 27 L210 27 L214 24 L220 23 L227 19 L267 7Z M336 31 L301 34 L265 42 L241 50 L227 57 L224 57 L191 74 L187 78 L183 79 L182 81 L180 81 L179 83 L165 91 L163 94 L161 94 L147 106 L145 106 L131 119 L129 119 L124 125 L122 125 L116 132 L114 132 L63 182 L63 184 L42 205 L57 221 L57 223 L66 231 L66 233 L114 281 L116 281 L116 283 L118 283 L130 295 L132 295 L135 299 L137 299 L140 303 L146 306 L149 310 L151 310 L161 319 L163 319 L173 327 L177 328 L181 332 L187 334 L188 336 L198 340 L199 342 L217 351 L220 351 L226 355 L229 355 L233 358 L236 358 L238 360 L261 368 L289 375 L313 379 L373 380 L408 375 L432 369 L459 360 L473 353 L476 353 L486 347 L489 347 L495 344 L496 342 L517 332 L518 330 L522 329 L523 327 L527 326 L528 324 L532 323 L533 321 L535 321 L536 319 L538 319 L539 317 L553 309 L555 306 L557 306 L559 303 L561 303 L563 300 L569 297 L572 293 L574 293 L577 289 L579 289 L598 271 L600 271 L611 259 L613 259 L663 207 L661 202 L650 191 L650 189 L634 174 L634 172 L622 160 L620 160 L605 144 L603 144 L596 136 L594 136 L588 129 L586 129 L576 119 L574 119 L571 115 L569 115 L555 103 L547 99 L545 96 L543 96 L536 90 L532 89 L528 85 L524 84 L523 82 L519 81 L518 79 L508 75 L507 73 L491 65 L488 65 L480 60 L462 54 L460 52 L416 39 L380 33Z M105 192 L114 192 L118 194 L122 199 L122 211 L118 216 L114 218 L104 218 L97 211 L97 200 L99 196Z"/></svg><svg class="wm" viewBox="48 -753 6216 771" aria-hidden="true" focusable="false"><path fill="currentColor" d="M48.3 0V-31.6L192.1 -45.1H216.7L364 -31.6V0ZM144.7 0Q146.7 -84.5 146.9 -170.1Q147.2 -255.6 147.2 -342.2V-392.6Q147.2 -479.1 146.9 -564.6Q146.7 -650.2 144.7 -735.2H269.7Q267.7 -651.2 267.2 -565.2Q266.7 -479.1 266.7 -392.6V-366.5Q266.7 -263.1 267.2 -174.3Q267.7 -85.6 269.7 0ZM207.2 -361V-396.1H653.5V-361ZM495.7 0V-31.6L642 -45.1H666.6L811.4 -31.6V0ZM590 0Q592.5 -84.5 593 -173.1Q593.5 -261.6 593.5 -366.5V-392.6Q593.5 -479.1 593 -564.6Q592.5 -650.2 590 -735.2H715.1Q713.5 -651.2 713 -565.2Q712.5 -479.1 712.5 -392.6V-342.2Q712.5 -256.7 713 -171.1Q713.5 -85.6 715.1 0ZM48.3 -703.7V-735.2H364V-703.7L216.7 -691.1H192.1ZM495.7 -703.7V-735.2H811.4V-703.7L666.6 -691.1H642ZM1028.3 0V-31.6L1175.1 -45.1H1200.3L1348.1 -31.6V0ZM1125.7 0Q1128.2 -84.5 1128.4 -170.1Q1128.7 -255.6 1128.7 -342.2V-392.6Q1128.7 -479.1 1128.4 -564.6Q1128.2 -650.2 1125.7 -735.2H1250.7Q1249.2 -651.2 1248.7 -565.2Q1248.2 -479.1 1248.2 -392.6V-342.7Q1248.2 -256.7 1248.7 -171.1Q1249.2 -85.6 1250.7 0ZM1028.3 -703.7V-735.2H1348.1V-703.7L1200.3 -691.1H1175.1ZM1788.8 17.6Q1727.3 17.6 1668.2 1.1Q1609.1 -15.4 1569.5 -41L1575.5 -199.3H1623.2L1665.6 -20.3L1610.8 -44.9L1602.2 -80Q1651.2 -45 1689.2 -33Q1727.2 -21 1778.6 -21Q1857 -21 1902.9 -56.5Q1948.8 -92 1948.8 -158.8Q1948.8 -194.2 1936.5 -220Q1924.3 -245.7 1895.9 -266.6Q1867.5 -287.6 1818.2 -308L1773.7 -327.1Q1680.5 -367.7 1631.9 -420.3Q1583.3 -472.8 1583.3 -554.5Q1583.3 -619.6 1615.9 -663.6Q1648.4 -707.7 1704.5 -730.5Q1760.7 -753.3 1831.4 -753.3Q1889.4 -753.3 1935.7 -738.8Q1982.1 -724.3 2020.6 -697.8L2014.6 -547.5H1965.9L1925.1 -718.4L1982.9 -692.8L1988.5 -656.1Q1948 -688.7 1916.5 -701.7Q1885 -714.7 1842.6 -714.7Q1774.6 -714.7 1731.2 -682Q1687.8 -649.3 1687.8 -587.4Q1687.8 -532.4 1719.2 -499.5Q1750.6 -466.5 1807.1 -442L1855.1 -421.5Q1930.6 -389.4 1974.6 -356.9Q2018.7 -324.4 2037.4 -285.6Q2056.2 -246.8 2056.2 -193.2Q2056.2 -129.7 2023.9 -82.1Q1991.7 -34.6 1931.8 -8.5Q1872 17.6 1788.8 17.6ZM3023.2 17.6Q2941.2 17.6 2872.4 -7.2Q2803.6 -31.9 2752.5 -80.6Q2701.4 -129.3 2673.4 -200.4Q2645.3 -271.4 2645.3 -363.6Q2645.3 -456.2 2674.1 -528.8Q2702.9 -601.3 2754.5 -651.6Q2806.1 -701.8 2875.1 -727.6Q2944.2 -753.3 3023.8 -753.3Q3088.9 -753.3 3137.9 -739.3Q3186.9 -725.2 3235.4 -697.3L3235.3 -528.5H3185.1L3140.8 -717L3203.7 -695.9V-661.9Q3163.8 -691.3 3126.1 -704Q3088.4 -716.8 3042.4 -716.8Q2964.6 -716.8 2903.4 -677.5Q2842.3 -638.3 2807.1 -560.5Q2771.9 -482.8 2771.9 -367.1Q2771.9 -251.5 2807.1 -173.7Q2842.3 -95.9 2903.2 -57.2Q2964.2 -18.5 3041.5 -18.5Q3087 -18.5 3127.3 -31.5Q3167.7 -44.5 3209.2 -75V-40.4L3148.3 -21.2L3192.6 -206.8H3242.8L3243.4 -39.5Q3194.4 -10.5 3141.4 3.5Q3088.4 17.6 3023.2 17.6ZM3459.3 0 3459.9 -31.6 3606.1 -45.1H3619.7L3619.2 0ZM3556.7 0Q3558.7 -84.5 3558.9 -168.1Q3559.2 -251.6 3559.2 -326.9V-392.6Q3559.2 -479.1 3558.9 -564.9Q3558.7 -650.7 3556.7 -735.2H3681.2Q3679.7 -651.2 3679.2 -564.9Q3678.7 -478.7 3678.7 -390.4V-329.8Q3678.7 -253.7 3679.2 -169.6Q3679.7 -85.6 3681.2 0ZM3619.2 0 3619.7 -36.1H3976.5L3918.4 -6.9L3962.7 -205.9H4010.4L4007 0ZM3459.3 -703.7V-735.2H3783.6V-703.7L3634.8 -691.1H3606.1ZM4178.5 0V-31.6L4277.6 -44.1H4295.6L4404.1 -31.6V0ZM4249.5 0 4496.1 -740.2H4570.2L4821.3 0H4699.7L4484.9 -664.1H4505.4L4501.9 -650.1L4295.6 0ZM4359 -244.3 4364.6 -277.4H4676.3L4681.9 -244.3ZM4580.4 0V-32.1L4714.9 -44.6H4756.3L4891.5 -32.1V0ZM5292.8 17.6Q5231.3 17.6 5172.2 1.1Q5113.1 -15.4 5073.5 -41L5079.5 -199.3H5127.2L5169.6 -20.3L5114.8 -44.9L5106.2 -80Q5155.2 -45 5193.2 -33Q5231.2 -21 5282.6 -21Q5361 -21 5406.9 -56.5Q5452.8 -92 5452.8 -158.8Q5452.8 -194.2 5440.5 -220Q5428.3 -245.7 5399.9 -266.6Q5371.5 -287.6 5322.2 -308L5277.7 -327.1Q5184.5 -367.7 5135.9 -420.3Q5087.3 -472.8 5087.3 -554.5Q5087.3 -619.6 5119.9 -663.6Q5152.4 -707.7 5208.5 -730.5Q5264.7 -753.3 5335.4 -753.3Q5393.4 -753.3 5439.7 -738.8Q5486.1 -724.3 5524.6 -697.8L5518.6 -547.5H5469.9L5429.1 -718.4L5486.9 -692.8L5492.5 -656.1Q5452 -688.7 5420.5 -701.7Q5389 -714.7 5346.6 -714.7Q5278.6 -714.7 5235.2 -682Q5191.8 -649.3 5191.8 -587.4Q5191.8 -532.4 5223.2 -499.5Q5254.6 -466.5 5311.1 -442L5359.1 -421.5Q5434.6 -389.4 5478.6 -356.9Q5522.7 -324.4 5541.4 -285.6Q5560.2 -246.8 5560.2 -193.2Q5560.2 -129.7 5527.9 -82.1Q5495.7 -34.6 5435.8 -8.5Q5376 17.6 5292.8 17.6ZM5996.8 17.6Q5935.3 17.6 5876.2 1.1Q5817.1 -15.4 5777.5 -41L5783.5 -199.3H5831.2L5873.6 -20.3L5818.8 -44.9L5810.2 -80Q5859.2 -45 5897.2 -33Q5935.2 -21 5986.6 -21Q6065 -21 6110.9 -56.5Q6156.8 -92 6156.8 -158.8Q6156.8 -194.2 6144.5 -220Q6132.3 -245.7 6103.9 -266.6Q6075.5 -287.6 6026.2 -308L5981.7 -327.1Q5888.5 -367.7 5839.9 -420.3Q5791.3 -472.8 5791.3 -554.5Q5791.3 -619.6 5823.9 -663.6Q5856.4 -707.7 5912.5 -730.5Q5968.7 -753.3 6039.4 -753.3Q6097.4 -753.3 6143.7 -738.8Q6190.1 -724.3 6228.6 -697.8L6222.6 -547.5H6173.9L6133.1 -718.4L6190.9 -692.8L6196.5 -656.1Q6156 -688.7 6124.5 -701.7Q6093 -714.7 6050.6 -714.7Q5982.6 -714.7 5939.2 -682Q5895.8 -649.3 5895.8 -587.4Q5895.8 -532.4 5927.2 -499.5Q5958.6 -466.5 6015.1 -442L6063.1 -421.5Q6138.6 -389.4 6182.6 -356.9Q6226.7 -324.4 6245.4 -285.6Q6264.2 -246.8 6264.2 -193.2Q6264.2 -129.7 6231.9 -82.1Q6199.7 -34.6 6139.8 -8.5Q6080 17.6 5996.8 17.6Z"/></svg></div><div id="tp"></div></div><div class="in bt" id="bt"></div><div id="ar" aria-hidden="true"></div></main>
+<noscript><p style="padding:24px;text-align:center">이 화면은 자바스크립트가 켜져 있어야 열려요.</p></noscript>
+<script>
+(function () {
+  'use strict';
+  var D = document, W = window, LOC = W.location, U = String(navigator.userAgent || '');
+  var SUPA = 'https://vcfhttzbzgtszpuahibe.supabase.co', KEY = 'sb_publishable_d-X3ubJw6n4P1zumfRZgrQ_rWDfhmWj';
+  var BASE = LOC.origin + LOC.pathname.replace(/[^\/]*$/, '');
+  var P = W.__hisPwa, el = D.getElementById('ap'), tp = D.getElementById('tp'), bt = D.getElementById('bt'), ar = D.getElementById('ar'), PIC = '';
+  /* 그림 = class.html 설치 안내의 것을 그대로 떠 옴(만드는 도구 page.py · 손으로 고치지 않음) */
+  var G = {
+    KK_DOTS: "<span class=\"dr-kk\" role=\"img\" aria-label=\"⋯ 단추\"><svg class=\"dr-ic\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"5.5\" cy=\"12\" r=\"1.9\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.9\" fill=\"currentColor\"/><circle cx=\"18.5\" cy=\"12\" r=\"1.9\" fill=\"currentColor\"/></svg></span>",
+    KK_KEBAB: "<span class=\"dr-kk\" role=\"img\" aria-label=\"⋮ 단추\"><svg class=\"dr-ic\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"12\" cy=\"5.5\" r=\"1.9\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.9\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"18.5\" r=\"1.9\" fill=\"currentColor\"/></svg></span>",
+    KK_SHARE: "<span class=\"dr-kk\" role=\"img\" aria-label=\"공유 단추\"><svg class=\"dr-ic\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3.5v11\"/><path d=\"M8 7.5l4-4 4 4\"/><path d=\"M8.5 10.5H6.5v10h11v-10h-2\"/></svg></span>",
+    IOS_MORE: "<svg viewBox=\"0 0 169 104\" width=\"169\" height=\"104\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"169\" height=\"104\" style=\"fill:var(--dr-pic)\"/><g fill=\"#DDD6C5\"><rect x=\"14\" y=\"14\" width=\"92\" height=\"6\" rx=\"3.0\" fill=\"#DDD6C5\"/><rect x=\"14\" y=\"27\" width=\"128\" height=\"6\" rx=\"3.0\" fill=\"#DDD6C5\"/><rect x=\"14\" y=\"40\" width=\"110\" height=\"6\" rx=\"3.0\" fill=\"#DDD6C5\"/></g><circle cx=\"24\" cy=\"80\" r=\"13\" fill=\"#FFFFFF\"/><path d=\"M26.5 74.5L21 80l5.5 5.5\" fill=\"none\" stroke=\"#3A3833\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"43\" y=\"67\" width=\"83\" height=\"26\" rx=\"13\" fill=\"#FFFFFF\"/><rect x=\"62\" y=\"77\" width=\"45\" height=\"6\" rx=\"3.0\" fill=\"#D8D1C0\"/><circle cx=\"145\" cy=\"80\" r=\"13\" fill=\"#FFFFFF\"/><g fill=\"#3A3833\"><circle cx=\"139.5\" cy=\"80\" r=\"1.8\"/><circle cx=\"145\" cy=\"80\" r=\"1.8\"/><circle cx=\"150.5\" cy=\"80\" r=\"1.8\"/></g><circle cx=\"145\" cy=\"80\" r=\"17.5\" fill=\"none\" stroke=\"#0C4631\" stroke-width=\"2\"/></svg>",
+    IOS_MENU: "<svg viewBox=\"0 0 169 104\" width=\"169\" height=\"104\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"169\" height=\"104\" style=\"fill:var(--dr-pic)\"/><g fill=\"#DDD6C5\"><rect x=\"14\" y=\"14\" width=\"92\" height=\"6\" rx=\"3.0\" fill=\"#DDD6C5\"/><rect x=\"14\" y=\"27\" width=\"128\" height=\"6\" rx=\"3.0\" fill=\"#DDD6C5\"/><rect x=\"14\" y=\"40\" width=\"110\" height=\"6\" rx=\"3.0\" fill=\"#DDD6C5\"/></g><rect x=\"44\" y=\"8\" width=\"116\" height=\"74\" rx=\"12\" fill=\"#FFFFFF\"/><rect x=\"48\" y=\"12\" width=\"108\" height=\"24\" rx=\"7\" fill=\"#E3EBDD\" stroke=\"#0C4631\" stroke-width=\"2\"/><g fill=\"none\" stroke=\"#3A3833\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M60 26V17M56.8 20.2l3.2-3.2 3.2 3.2\"/><path d=\"M57.5 23H54.5V31H65.5V23H62.5\"/></g><text x=\"74\" y=\"28.5\" font-family=\"Pretendard, -apple-system, sans-serif\" font-size=\"12\" font-weight=\"600\" fill=\"#1A1A18\" text-anchor=\"start\">공유</text><rect x=\"55\" y=\"44\" width=\"10\" height=\"10\" rx=\"2.5\" fill=\"#D8D1C0\"/><rect x=\"74\" y=\"46\" width=\"56\" height=\"6\" rx=\"3.0\" fill=\"#D8D1C0\"/><rect x=\"55\" y=\"62\" width=\"10\" height=\"10\" rx=\"2.5\" fill=\"#D8D1C0\"/><rect x=\"74\" y=\"64\" width=\"44\" height=\"6\" rx=\"3.0\" fill=\"#D8D1C0\"/><circle cx=\"148\" cy=\"93\" r=\"9\" fill=\"#FFFFFF\"/><g fill=\"#3A3833\"><circle cx=\"144\" cy=\"93\" r=\"1.4\"/><circle cx=\"148\" cy=\"93\" r=\"1.4\"/><circle cx=\"152\" cy=\"93\" r=\"1.4\"/></g></svg>",
+    IOS_SHARE: "<svg viewBox=\"0 0 169 104\" width=\"169\" height=\"104\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"169\" height=\"104\" style=\"fill:var(--dr-pic)\"/><rect x=\"8\" y=\"10\" width=\"153\" height=\"110\" rx=\"14\" fill=\"#F6F5F2\"/><rect x=\"18\" y=\"20\" width=\"18\" height=\"18\" rx=\"4.5\" fill=\"#D8D1C0\"/><rect x=\"42\" y=\"22\" width=\"60\" height=\"6\" rx=\"3.0\" fill=\"#D8D1C0\"/><rect x=\"42\" y=\"32\" width=\"40\" height=\"5\" rx=\"2.5\" fill=\"#E4DED0\"/><rect x=\"16\" y=\"46\" width=\"137\" height=\"52\" rx=\"9\" fill=\"#FFFFFF\"/><rect x=\"26\" y=\"55\" width=\"70\" height=\"6\" rx=\"3.0\" fill=\"#D8D1C0\"/><rect x=\"134\" y=\"53\" width=\"10\" height=\"10\" rx=\"2.5\" fill=\"#E4DED0\"/><rect x=\"18\" y=\"72\" width=\"133\" height=\"24\" rx=\"7\" fill=\"#E3EBDD\" stroke=\"#0C4631\" stroke-width=\"2\"/><text x=\"26\" y=\"88.5\" font-family=\"Pretendard, -apple-system, sans-serif\" font-size=\"12\" font-weight=\"600\" fill=\"#1A1A18\" text-anchor=\"start\">홈 화면에 추가</text><g fill=\"none\" stroke=\"#3A3833\" stroke-width=\"1.5\" stroke-linecap=\"round\"><rect x=\"133\" y=\"78\" width=\"12\" height=\"12\" rx=\"3\"/><path d=\"M139 81v6M136 84h6\"/></g></svg>",
+    IOS_ADD26: "<svg viewBox=\"0 0 169 104\" width=\"169\" height=\"104\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"169\" height=\"104\" style=\"fill:var(--dr-pic)\"/><rect x=\"8\" y=\"8\" width=\"153\" height=\"110\" rx=\"14\" fill=\"#F6F5F2\"/><rect x=\"18\" y=\"19\" width=\"22\" height=\"6\" rx=\"3.0\" fill=\"#D8D1C0\"/><rect x=\"66\" y=\"19\" width=\"38\" height=\"6\" rx=\"3.0\" fill=\"#D8D1C0\"/><text x=\"150\" y=\"26.5\" font-family=\"Pretendard, -apple-system, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#1B5499\" text-anchor=\"end\">추가</text><rect x=\"121\" y=\"12\" width=\"35\" height=\"20\" rx=\"10\" fill=\"none\" stroke=\"#0C4631\" stroke-width=\"2\"/><rect x=\"16\" y=\"38\" width=\"137\" height=\"32\" rx=\"8\" fill=\"#FFFFFF\"/><clipPath id=\"dr-ia\"><rect x=\"22\" y=\"43\" width=\"22\" height=\"22\" rx=\"4.95\"/></clipPath><image href=\"app-icon-180.png\" x=\"22\" y=\"43\" width=\"22\" height=\"22\" clip-path=\"url(#dr-ia)\"/><text x=\"52\" y=\"58.5\" font-family=\"Pretendard, -apple-system, sans-serif\" font-size=\"12\" font-weight=\"600\" fill=\"#1A1A18\" text-anchor=\"start\">히즈클래스</text><rect x=\"16\" y=\"75\" width=\"137\" height=\"24\" rx=\"8\" fill=\"#FFFFFF\"/><text x=\"24\" y=\"91\" font-family=\"Pretendard, -apple-system, sans-serif\" font-size=\"12\" font-weight=\"600\" fill=\"#1A1A18\" text-anchor=\"start\">웹 앱으로 열기</text><rect x=\"123\" y=\"80\" width=\"24\" height=\"14\" rx=\"7\" fill=\"#34C759\"/><circle cx=\"140\" cy=\"87\" r=\"5.6\" fill=\"#FFFFFF\"/></svg>",
+    IOS18_SHARE: "<svg viewBox=\"0 0 169 104\" width=\"169\" height=\"104\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"169\" height=\"104\" style=\"fill:var(--dr-pic)\"/><g fill=\"#DDD6C5\"><rect x=\"14\" y=\"10\" width=\"92\" height=\"6\" rx=\"3.0\" fill=\"#DDD6C5\"/><rect x=\"14\" y=\"23\" width=\"128\" height=\"6\" rx=\"3.0\" fill=\"#DDD6C5\"/><rect x=\"14\" y=\"36\" width=\"110\" height=\"6\" rx=\"3.0\" fill=\"#DDD6C5\"/></g><rect x=\"10\" y=\"48\" width=\"149\" height=\"20\" rx=\"10\" fill=\"#FFFFFF\"/><rect x=\"50\" y=\"55\" width=\"69\" height=\"6\" rx=\"3.0\" fill=\"#D8D1C0\"/><rect x=\"0\" y=\"74\" width=\"169\" height=\"30\" fill=\"#F6F5F2\"/><path d=\"M19.5 83.5L14 89l5.5 5.5\" fill=\"none\" stroke=\"#3A3833\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M48.5 83.5L54 89l-5.5 5.5\" fill=\"none\" stroke=\"#3A3833\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".35\"/><g fill=\"none\" stroke=\"#3A3833\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M84.5 91V82M81.3 85.2l3.2-3.2 3.2 3.2\"/><path d=\"M82.0 88H79.0V96H90.0V88H87.0\"/></g><circle cx=\"84.5\" cy=\"88.5\" r=\"12\" fill=\"none\" stroke=\"#0C4631\" stroke-width=\"2\"/><path d=\"M113 83.5h4.5a1.5 1.5 0 0 1 1.5 1.5v9l-3-2-3 2z\" fill=\"none\" stroke=\"#3A3833\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/><rect x=\"145\" y=\"83\" width=\"11\" height=\"11\" rx=\"2.5\" fill=\"none\" stroke=\"#3A3833\" stroke-width=\"1.5\"/></svg>",
+    IOS_ADD18: "<svg viewBox=\"0 0 350 84\" width=\"350\" height=\"84\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"350\" height=\"84\" style=\"fill:var(--dr-pic)\"/><rect x=\"106.5\" y=\"8\" width=\"153\" height=\"110\" rx=\"14\" fill=\"#F6F5F2\"/><rect x=\"116.5\" y=\"19\" width=\"22\" height=\"6\" rx=\"3.0\" fill=\"#D8D1C0\"/><rect x=\"164.5\" y=\"19\" width=\"38\" height=\"6\" rx=\"3.0\" fill=\"#D8D1C0\"/><text x=\"248.5\" y=\"26.5\" font-family=\"Pretendard, -apple-system, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#1B5499\" text-anchor=\"end\">추가</text><rect x=\"219.5\" y=\"12\" width=\"35\" height=\"20\" rx=\"10\" fill=\"none\" stroke=\"#0C4631\" stroke-width=\"2\"/><rect x=\"114.5\" y=\"38\" width=\"137\" height=\"32\" rx=\"8\" fill=\"#FFFFFF\"/><clipPath id=\"dr-ib\"><rect x=\"120.5\" y=\"43\" width=\"22\" height=\"22\" rx=\"4.95\"/></clipPath><image href=\"app-icon-180.png\" x=\"120.5\" y=\"43\" width=\"22\" height=\"22\" clip-path=\"url(#dr-ib)\"/><text x=\"150.5\" y=\"58.5\" font-family=\"Pretendard, -apple-system, sans-serif\" font-size=\"12\" font-weight=\"600\" fill=\"#1A1A18\" text-anchor=\"start\">히즈클래스</text><rect x=\"114.5\" y=\"75\" width=\"137\" height=\"24\" rx=\"8\" fill=\"#FFFFFF\"/><rect x=\"122.5\" y=\"84\" width=\"80\" height=\"6\" rx=\"3.0\" fill=\"#E4DED0\"/></svg>",
+    HOME_MINI: "<svg viewBox=\"0 0 150 80\" width=\"150\" height=\"80\" aria-hidden=\"true\" focusable=\"false\"><defs><linearGradient id=\"dr-hmg\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#E2E8DC\"/><stop offset=\".6\" stop-color=\"#EEE6D0\"/><stop offset=\"1\" stop-color=\"#E9DCC0\"/></linearGradient></defs><rect width=\"150\" height=\"80\" fill=\"url(#dr-hmg)\"/><rect x=\"10\" y=\"14\" width=\"34\" height=\"34\" rx=\"8\" fill=\"#FFFFFF\" fill-opacity=\".6\"/><rect x=\"16\" y=\"56\" width=\"22\" height=\"5\" rx=\"2.5\" fill=\"#D9D2C2\"/><rect x=\"58\" y=\"14\" width=\"34\" height=\"34\" rx=\"8\" fill=\"#FFFFFF\" fill-opacity=\".6\"/><rect x=\"64\" y=\"56\" width=\"22\" height=\"5\" rx=\"2.5\" fill=\"#D9D2C2\"/><clipPath id=\"dr-hm\"><rect x=\"106\" y=\"14\" width=\"34\" height=\"34\" rx=\"7.65\"/></clipPath><image href=\"app-icon-180.png\" x=\"106\" y=\"14\" width=\"34\" height=\"34\" clip-path=\"url(#dr-hm)\"/><rect x=\"102\" y=\"10\" width=\"42\" height=\"42\" rx=\"11\" fill=\"none\" stroke=\"#0C4631\" stroke-width=\"2\"/><text x=\"123\" y=\"68\" font-family=\"Pretendard, -apple-system, sans-serif\" font-size=\"10.5\" font-weight=\"600\" fill=\"#1A1A18\" text-anchor=\"middle\">히즈클래스</text></svg>",
+    CH_MORE: "<svg viewBox=\"0 0 169 104\" width=\"169\" height=\"104\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"169\" height=\"104\" style=\"fill:var(--dr-pic)\"/><rect width=\"169\" height=\"40\" fill=\"#FFFFFF\"/><rect x=\"8\" y=\"8\" width=\"104\" height=\"24\" rx=\"12\" fill=\"#F0EFEC\"/><rect x=\"22\" y=\"17\" width=\"64\" height=\"6\" rx=\"3.0\" fill=\"#D8D1C0\"/><rect x=\"121\" y=\"13\" width=\"14\" height=\"14\" rx=\"3.5\" fill=\"none\" stroke=\"#3A3833\" stroke-width=\"1.6\"/><g fill=\"#3A3833\"><circle cx=\"152\" cy=\"14\" r=\"1.8\"/><circle cx=\"152\" cy=\"20\" r=\"1.8\"/><circle cx=\"152\" cy=\"26\" r=\"1.8\"/></g><circle cx=\"152\" cy=\"20\" r=\"13.5\" fill=\"none\" stroke=\"#0C4631\" stroke-width=\"2\"/><g fill=\"#DDD6C5\"><rect x=\"14\" y=\"56\" width=\"92\" height=\"6\" rx=\"3.0\" fill=\"#DDD6C5\"/><rect x=\"14\" y=\"69\" width=\"128\" height=\"6\" rx=\"3.0\" fill=\"#DDD6C5\"/><rect x=\"14\" y=\"82\" width=\"110\" height=\"6\" rx=\"3.0\" fill=\"#DDD6C5\"/></g></svg>",
+    CH_MENU: "<svg viewBox=\"0 0 169 104\" width=\"169\" height=\"104\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"169\" height=\"104\" style=\"fill:var(--dr-pic)\"/><rect x=\"8\" y=\"4\" width=\"155\" height=\"96\" rx=\"10\" fill=\"#FFFFFF\"/><rect x=\"20\" y=\"11\" width=\"11\" height=\"11\" rx=\"2.5\" fill=\"#E4DED0\"/><rect x=\"48\" y=\"11\" width=\"11\" height=\"11\" rx=\"2.5\" fill=\"#E4DED0\"/><rect x=\"76\" y=\"11\" width=\"11\" height=\"11\" rx=\"2.5\" fill=\"#E4DED0\"/><rect x=\"104\" y=\"11\" width=\"11\" height=\"11\" rx=\"2.5\" fill=\"#E4DED0\"/><rect x=\"132\" y=\"11\" width=\"11\" height=\"11\" rx=\"2.5\" fill=\"#E4DED0\"/><rect x=\"20\" y=\"33\" width=\"84\" height=\"6\" rx=\"3.0\" fill=\"#D8D1C0\"/><rect x=\"20\" y=\"49\" width=\"64\" height=\"6\" rx=\"3.0\" fill=\"#D8D1C0\"/><rect x=\"12\" y=\"64\" width=\"147\" height=\"24\" rx=\"7\" fill=\"#E3EBDD\" stroke=\"#0C4631\" stroke-width=\"2\"/><text x=\"20\" y=\"80.5\" font-family=\"Pretendard, -apple-system, sans-serif\" font-size=\"12\" font-weight=\"600\" fill=\"#1A1A18\" text-anchor=\"start\">설치 및 바로가기 만들기</text></svg>",
+    CH_INSTALL: "<svg viewBox=\"0 0 350 104\" width=\"350\" height=\"104\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"350\" height=\"104\" style=\"fill:var(--dr-pic)\"/><rect x=\"95.0\" y=\"8\" width=\"160\" height=\"90\" rx=\"16\" fill=\"#FFFFFF\"/><clipPath id=\"dr-ci\"><rect x=\"109.0\" y=\"20\" width=\"26\" height=\"26\" rx=\"5.8500000000000005\"/></clipPath><image href=\"app-icon-180.png\" x=\"109.0\" y=\"20\" width=\"26\" height=\"26\" clip-path=\"url(#dr-ci)\"/><text x=\"143.0\" y=\"37.5\" font-family=\"Pretendard, -apple-system, sans-serif\" font-size=\"12\" font-weight=\"600\" fill=\"#1A1A18\" text-anchor=\"start\">히즈클래스</text><rect x=\"109.0\" y=\"55\" width=\"110\" height=\"6\" rx=\"3.0\" fill=\"#E4DED0\"/><rect x=\"161.0\" y=\"76\" width=\"30\" height=\"6\" rx=\"3.0\" fill=\"#D8D1C0\"/><text x=\"223.0\" y=\"81.5\" font-family=\"Pretendard, -apple-system, sans-serif\" font-size=\"12\" font-weight=\"700\" fill=\"#1B5499\" text-anchor=\"middle\">설치</text><rect x=\"205.0\" y=\"68\" width=\"36\" height=\"20\" rx=\"10\" fill=\"none\" stroke=\"#0C4631\" stroke-width=\"2\"/></svg>",
+    K_SHARE: "<svg viewBox=\"0 0 154 80\" width=\"154\" height=\"80\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"154\" height=\"80\" style=\"fill:var(--dr-pic)\"/><g fill=\"#DDD6C5\"><rect x=\"12\" y=\"10\" width=\"92\" height=\"6\" rx=\"3.0\" fill=\"#DDD6C5\"/><rect x=\"12\" y=\"23\" width=\"128\" height=\"6\" rx=\"3.0\" fill=\"#DDD6C5\"/><rect x=\"12\" y=\"36\" width=\"110\" height=\"6\" rx=\"3.0\" fill=\"#DDD6C5\"/></g><rect x=\"0\" y=\"52\" width=\"154\" height=\"28\" fill=\"#FFFFFF\"/><path d=\"M17.5 60.5L12 66l5.5 5.5\" fill=\"none\" stroke=\"#3A3833\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M40.5 60.5L46 66l-5.5 5.5\" fill=\"none\" stroke=\"#3A3833\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".35\"/><rect x=\"70\" y=\"61\" width=\"11\" height=\"10\" rx=\"2.5\" fill=\"#D8D1C0\"/><g fill=\"none\" stroke=\"#3A3833\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M134 68.5V59.5M130.8 62.7l3.2-3.2 3.2 3.2\"/><path d=\"M131.5 65.5H128.5V73.5H139.5V65.5H136.5\"/></g><circle cx=\"134\" cy=\"66\" r=\"12\" fill=\"none\" stroke=\"#0C4631\" stroke-width=\"2\"/></svg>",
+    K_SHEET: "<svg viewBox=\"0 0 154 80\" width=\"154\" height=\"80\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"154\" height=\"80\" style=\"fill:var(--dr-pic)\"/><rect x=\"6\" y=\"6\" width=\"142\" height=\"74\" rx=\"12\" fill=\"#F6F5F2\"/><rect x=\"16\" y=\"15\" width=\"70\" height=\"6\" rx=\"3.0\" fill=\"#D8D1C0\"/><rect x=\"16\" y=\"26\" width=\"46\" height=\"5\" rx=\"2.5\" fill=\"#E4DED0\"/><rect x=\"16\" y=\"38\" width=\"22\" height=\"22\" rx=\"5.5\" fill=\"#FFFFFF\" stroke=\"#D8D1C0\" stroke-width=\"1\"/><g fill=\"none\" stroke=\"#1B5499\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"27\" cy=\"49\" r=\"7\"/><path d=\"M29.8 46.2l-1.8 3.9-3.9 1.8 1.8-3.9z\"/></g><rect x=\"10\" y=\"34\" width=\"34\" height=\"44\" rx=\"9\" fill=\"none\" stroke=\"#0C4631\" stroke-width=\"2\"/><text x=\"27\" y=\"73\" font-family=\"Pretendard, -apple-system, sans-serif\" font-size=\"10\" font-weight=\"600\" fill=\"#1A1A18\" text-anchor=\"middle\">Safari</text><rect x=\"50\" y=\"38\" width=\"22\" height=\"22\" rx=\"5.5\" fill=\"#D8D1C0\"/><rect x=\"53\" y=\"67\" width=\"16\" height=\"5\" rx=\"2.5\" fill=\"#E4DED0\"/><rect x=\"84\" y=\"38\" width=\"22\" height=\"22\" rx=\"5.5\" fill=\"#D8D1C0\"/><rect x=\"87\" y=\"67\" width=\"16\" height=\"5\" rx=\"2.5\" fill=\"#E4DED0\"/><rect x=\"118\" y=\"38\" width=\"22\" height=\"22\" rx=\"5.5\" fill=\"#D8D1C0\"/><rect x=\"121\" y=\"67\" width=\"16\" height=\"5\" rx=\"2.5\" fill=\"#E4DED0\"/></svg>",
+    K_MORE_AND: "<svg viewBox=\"0 0 154 80\" width=\"154\" height=\"80\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"154\" height=\"80\" style=\"fill:var(--dr-pic)\"/><g fill=\"#DDD6C5\"><rect x=\"12\" y=\"10\" width=\"92\" height=\"6\" rx=\"3.0\" fill=\"#DDD6C5\"/><rect x=\"12\" y=\"23\" width=\"128\" height=\"6\" rx=\"3.0\" fill=\"#DDD6C5\"/><rect x=\"12\" y=\"36\" width=\"110\" height=\"6\" rx=\"3.0\" fill=\"#DDD6C5\"/></g><rect x=\"0\" y=\"52\" width=\"154\" height=\"28\" fill=\"#FFFFFF\"/><path d=\"M17.5 60.5L12 66l5.5 5.5\" fill=\"none\" stroke=\"#3A3833\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M40.5 60.5L46 66l-5.5 5.5\" fill=\"none\" stroke=\"#3A3833\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" opacity=\".35\"/><rect x=\"70\" y=\"61\" width=\"11\" height=\"10\" rx=\"2.5\" fill=\"#D8D1C0\"/><g fill=\"#3A3833\"><circle cx=\"134\" cy=\"61\" r=\"1.7\"/><circle cx=\"134\" cy=\"66\" r=\"1.7\"/><circle cx=\"134\" cy=\"71\" r=\"1.7\"/></g><circle cx=\"134\" cy=\"66\" r=\"12\" fill=\"none\" stroke=\"#0C4631\" stroke-width=\"2\"/></svg>",
+    K_MENU: "<svg viewBox=\"0 0 154 80\" width=\"154\" height=\"80\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"154\" height=\"80\" style=\"fill:var(--dr-pic)\"/><rect x=\"8\" y=\"6\" width=\"138\" height=\"68\" rx=\"10\" fill=\"#FFFFFF\"/><rect x=\"18\" y=\"16\" width=\"80\" height=\"6\" rx=\"3.0\" fill=\"#D8D1C0\"/><rect x=\"18\" y=\"31\" width=\"60\" height=\"6\" rx=\"3.0\" fill=\"#D8D1C0\"/><rect x=\"12\" y=\"44\" width=\"130\" height=\"24\" rx=\"7\" fill=\"#E3EBDD\" stroke=\"#0C4631\" stroke-width=\"2\"/><text x=\"19\" y=\"60.5\" font-family=\"Pretendard, -apple-system, sans-serif\" font-size=\"12\" font-weight=\"600\" fill=\"#1A1A18\" text-anchor=\"start\">다른 브라우저로 열기</text></svg>",
+    AR_DN: "<svg class=\"dr-fa dr-dn\" viewBox=\"0 0 36 44\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M18 5v32M7 27l11 11 11-11\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+    AR_DNC: "<svg class=\"dr-fa dr-dnc\" viewBox=\"0 0 36 44\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M18 5v32M7 27l11 11 11-11\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+    AR_UP: "<svg class=\"dr-fa dr-up\" viewBox=\"0 0 36 44\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M18 39V7M7 17L18 6l11 11\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>",
+    PAD_SHARE: "<svg viewBox=\"0 0 169 104\" width=\"169\" height=\"104\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"169\" height=\"104\" fill=\"#F1EAD8\"/><rect x=\"0\" y=\"22\" width=\"169\" height=\"34\" fill=\"#FFFFFF\"/><rect x=\"34\" y=\"30\" width=\"78\" height=\"18\" rx=\"9\" fill=\"#EFEBE0\"/><circle cx=\"142\" cy=\"39\" r=\"17\" fill=\"none\" stroke=\"#0C4631\" stroke-width=\"2.5\"/><g transform=\"translate(131 28)\" fill=\"none\" stroke=\"#1A1A18\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3.5v11\"/><path d=\"M8 7.5l4-4 4 4\"/><path d=\"M8.5 10.5H6.5v10h11v-10h-2\"/></g></svg>"
+  };
+  var INAPP = /NAVER|Instagram|\bBAND\/|FBAN|FBAV|FB_IAB|FBIOS|\bLine\/|DaumApps|KAKAOSTORY|everytimeApp|GSA\/|musical_ly|BytedanceWebview|Twitter/;
+  var OTHER_IOS = /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|Whale|YaBrowser|DuckDuckGo/;
+  var OTHER_AND = /EdgA|OPR\/|Firefox|Whale|YaBrowser|DuckDuckGo|UCBrowser|HuaweiBrowser|MiuiBrowser|HeyTapBrowser|OppoBrowser|VivoBrowser|Vivaldi|Puffin|Silk/i;
+  var ST = { k: '', c: '', w: '', name: '', v: false, f: '', inst: false, busy: false, msg: '', out: false };
+
+  /* ------------------------------------------------ 작은 것 */
+  function qs(n) {
+    var a = String(LOC.search || '').replace(/^\?/, '').split('&'), i, p;
+    for (i = 0; i < a.length; i += 1) {
+      p = a[i].indexOf('=');
+      if (p > 0 && a[i].slice(0, p) === n) { try { return decodeURIComponent(a[i].slice(p + 1)); } catch (e) { return ''; } }
+    }
+    return '';
+  }
+  function get(k) { try { return JSON.parse(W.localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+  function set(k, v) { try { W.localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function standalone() {
+    try { if (W.navigator.standalone === true) return true; } catch (e) { /* 없음 */ }
+    try { if (W.matchMedia && W.matchMedia('(display-mode: standalone)').matches) return true; } catch (e2) { /* 없음 */ }
+    return false;
+  }
+  function used(c) { var a = get('lec-inv-x'); return !!a && typeof a.join === 'function' && a.indexOf(c.slice(-8)) >= 0; }
+  function ipad() { return /iPad/.test(U) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function osOf() { return /iPhone|iPod/.test(U) || ipad() ? 'ios' : /Android/i.test(U) ? 'and' : ''; }
+  var OS = osOf();
+  function where() {
+    if (!OS) return 'pc';
+    if (/KAKAOTALK/i.test(U)) return 'kakao';
+    if (INAPP.test(U)) return 'copy';
+    if (OS === 'ios') return OTHER_IOS.test(U) || !/Safari\//.test(U) ? 'copy' : 'ok';
+    if (/; wv\)|Version\/4\.0 Chrome/.test(U)) return 'copy';
+    if (/SamsungBrowser\//.test(U) || OTHER_AND.test(U) || !/Chrome\/\d/.test(U)) return 'chrome';
+    return 'ok';
+  }
+  function link(w) { return BASE + 'class-app.html?c=' + ST.c + (w ? '&w=' + w : ''); }
+  function rpc(fn, args, ok, bad) {
+    var x = new XMLHttpRequest(), fin = false;
+    function no() { if (!fin) { fin = true; bad(); } }
+    x.open('POST', SUPA + '/rest/v1/rpc/' + fn, true);
+    x.timeout = 8000;
+    x.setRequestHeader('apikey', KEY);
+    x.setRequestHeader('Authorization', 'Bearer ' + KEY);
+    x.setRequestHeader('Content-Type', 'application/json');
+    x.onload = function () {
+      var r = null;
+      if (fin) return;
+      if (x.status !== 200) { no(); return; }
+      try { r = JSON.parse(x.responseText); } catch (e) { r = null; }
+      if (!r || typeof r !== 'object') { no(); return; }
+      fin = true;
+      ok(r);
+    };
+    x.onerror = no; x.ontimeout = no; x.onabort = no;
+    try { x.send(JSON.stringify(args)); } catch (e2) { no(); }
+  }
+
+  /* ------------------------------------------------ 화면(위 = 제목과 그림 · 아래 = 누르는 것) */
+  function T(t, s) { return '<h1 class="t" tabindex="-1">' + t + '</h1>' + (s ? '<p class="s">' + s + '</p>' : ''); }
+  function go(act, t) { return '<button class="go" type="button" data-a="' + act + '">' + t + '</button>'; }
+  function ln(act, t) { return '<button class="ln" type="button" data-a="' + act + '">' + t + '</button>'; }
+  function lnk(h, t) { return '<a class="ln" href="' + h + '">' + t + '</a>'; }
+  function open1() { return '<a class="go" href="class.html?o=1" data-a="open">앱 열기</a><p class="h">안 열리면 ' + HOME5 + '.</p>'; }
+  function home1() { return '<div class="hm" role="img" aria-label="홈 화면의 히즈클래스 아이콘 그림">' + G.HOME_MINI + '</div>'; }
+  function mine() { return T(esc(ST.name) + ' 학생의<br>히즈클래스예요', '등하원 알림 · 성장일지 · ' + (ST.v ? '수업 영상' : '학원 소식') + '을<br>이 앱 하나로 받아 보세요.'); }
+  function to() { return ST.lw ? '<b>' + (ST.lw === 'p' ? '학부모님' : '학생') + ' 폰</b>에 설치하는 링크예요.' : ''; }   /* 한쪽만 부탁한 링크(&w=) = 다른 분 폰에서 누르지 않게 */
+  function card(n, pic, t, s, cls, lab) {
+    return '<li class="c' + (cls ? ' ' + cls : '') + '"><span class="cp" role="img" aria-label="' + lab + '">' + pic + '</span><span class="cc"><span class="n" aria-hidden="true">' + n +
+      '</span><span class="cx"><span class="ct">' + t + '</span>' + (s ? '<span class="cs2">' + s + '</span>' : '') + '</span></span></li>';
+  }
+  function pan(a, al, at, b, bl, bt2) {
+    return '<div class="pan"><p>안 열리면</p><ol><li><span class="cp" role="img" aria-label="' + al + '">' + a + '</span><span class="pc"><span class="n" aria-hidden="true">1</span><span>' + at +
+      '</span></span></li><li><span class="cp" role="img" aria-label="' + bl + '">' + b + '</span><span class="pc"><span class="n" aria-hidden="true">2</span><span>' + bt2 + '</span></span></li></ol></div>';
+  }
+  var HOME5 = '홈 화면의 히즈클래스를 누르세요', HAVE = '<p class="nt">이 학생으로 이미 쓰고 있으면<br>홈 화면의 히즈클래스를 누르세요.</p>';
+  var FOOT = '<div class="ft"><b>학부모님과 학생 모두 설치해 주세요</b>다른 학생 이름이면 선생님께 알려 주세요.</div>', SPIN = '<div class="sp" aria-hidden="true"></div>';
+  var S = {
+    load: function () { return ['<div class="late">' + T('잠시만 기다려 주세요') + SPIN + '</div>', '']; },
+    kakao: function () {
+      var i = OS === 'ios';
+      return [T((i ? '사파리' : '크롬') + '에서 열어 주세요', '카톡 안에서는 설치할 수 없어요.') +
+        (!ST.out ? '' : i ? pan(G.K_SHARE, '카톡 아래 줄 그림 · 오른쪽 공유에 동그라미', '오른쪽 아래 ' + G.KK_SHARE, G.K_SHEET, '공유 창 그림 · Safari 에 동그라미', 'Safari') :
+          pan(G.K_MORE_AND, '카톡 아래 줄 그림 · 오른쪽 ⋮ 에 동그라미', '오른쪽 아래 ' + G.KK_KEBAB, G.K_MENU, '카톡 차림 그림 · 다른 브라우저로 열기에 동그라미', '다른 브라우저로 열기')),
+        ST.msg + go('out', i ? '사파리로 열기' : '크롬으로 열기') + ln('copy', '링크 복사')];
+    },
+    copy: function () {
+      var i = OS === 'ios';
+      return [T((i ? '사파리' : '크롬') + '에서 열어 주세요', '이 화면에서는 설치할 수 없어요.'), ST.msg + (i ? go('copy', '링크 복사') : go('chrome', '크롬으로 열기') + ln('copy', '링크 복사'))];
+    },
+    chrome: function () { return [T('크롬에서 열어 주세요', '히즈클래스는 크롬에서 설치해요.'), ST.msg + go('chrome', '크롬으로 열기') + ln('copy', '링크 복사') + lnk('class.html?i=1', '크롬이 없어요')]; },
+    pc: function () { return [T('폰에서 열어 주세요', '이 링크를 폰에서 누르면<br>히즈클래스가 설치돼요.'), lnk('class.html', '컴퓨터에서 이름과 번호로 들어가기')]; },
+    who: function () {
+      var fs = ST.f === 's', fp = ST.f === 'p';
+      function b(w, t, no) {   /* 이미 깔려 있으면 진짜 링크 = 누르면 앱이 바로 열림 */
+        return ST.inst && !no ? '<a class="ch" href="class.html?o=1" data-a="' + w + '">' + t + '</a>' : '<button class="ch" type="button" data-a="' + w + '"' + (no ? ' disabled' : '') + '>' + t + '</button>';
+      }
+      return [mine(), '<p class="q" id="q">이 폰은 누구 폰이에요?</p><div class="two" role="group" aria-labelledby="q">' + b('p', '학부모님 폰', fp) + b('s', '학생 폰', fs) + '</div>' +
+        (fs || fp ? '<p class="h">' + (fp ? '학부모님 폰은' : '학생 폰은') + ' 3대까지 들어왔어요.<br>더 필요하면 선생님께 말해 주세요.</p>' :
+          OS === 'and' && !ST.inst ? '<p class="h">누르면 설치 창이 떠요. <b>‘설치’</b>를 눌러 주세요.</p>' : '') + FOOT];
+    },
+    one: function () { return [mine(), (ST.msg || '<p class="h">' + (ST.lw ? to() + '<br>' : '') + '설치 창이 뜨면 <b>‘설치’</b>를 눌러 주세요.</p>') + go('ins', '설치하기') + FOOT]; },
+    hold: function () { return [T('설치 창을 여는 중이에요', '창이 뜨면 <b>‘설치’</b>를 눌러 주세요.') + SPIN, '']; },
+    wait: function () { return [T('설치하는 중이에요', '다 되면 여기에 ‘앱 열기’가 나와요.') + SPIN, '']; },
+    done: function () { return [T(ST.sure ? '설치했어요' : '홈 화면을 확인해 주세요') + home1(), open1()]; },
+    home: function () {
+      var v = get('lec-inv');
+      return [T('홈 화면의<br>히즈클래스를 누르세요') + home1(), v && /^[0-9a-f]{32}$/.test(v.c) ? lnk('class-app.html?c=' + v.c, '히즈클래스가 없으면 다시 설치하기') : ''];
+    },
+    man: function () {
+      return [T('차례대로 눌러 주세요') + '<ol class="cs">' + card(1, G.CH_MORE, '오른쪽 위 ' + G.KK_KEBAB, '', '', '1. 오른쪽 위 ⋮ 단추') + card(2, G.CH_MENU, '설치 및 바로가기 만들기', '', '', '2. 설치 및 바로가기 만들기') +
+        card(3, G.CH_INSTALL, '설치', '', 'wide', '3. 설치') + card(4, G.HOME_MINI, HOME5, '', 'hz', '4. 홈 화면의 히즈클래스 아이콘 그림') + '</ol><p class="nt">이름이 다르면 ‘앱 설치’나 ‘홈 화면에 추가’를 누르세요.<br>홈 화면에 히즈클래스가 이미 있으면 그것을 누르세요.</p>', ''];
+    },
+    ios26: function () {
+      return [T('홈 화면에 추가해 주세요', to()) + '<ol class="cs">' + card(1, G.IOS_MORE, '오른쪽 아래 ' + G.KK_DOTS, '공유가 보이면 2부터', '', '1. 오른쪽 아래 ⋯ 단추') + card(2, G.IOS_MENU, '공유', '', '', '2. 공유') +
+        card(3, G.IOS_SHARE, '홈 화면에 추가', '안 보이면 아래로 내려요', '', '3. 홈 화면에 추가') + card(4, G.IOS_ADD26, '오른쪽 위 추가', '웹 앱으로 열기는 켜 둔 채로', '', '4. 오른쪽 위 추가') +
+        card(5, G.HOME_MINI, HOME5, '', 'hz', '5. 홈 화면의 히즈클래스 아이콘 그림') + '</ol>' + HAVE, ''];
+    },
+    ios18: function () {
+      return [T('홈 화면에 추가해 주세요', to()) + '<ol class="cs">' + card(1, ipad() ? G.PAD_SHARE : G.IOS18_SHARE, ipad() ? '오른쪽 위 공유' : '아래 가운데 공유', '', '', ipad() ? '1. 오른쪽 위 공유' : '1. 아래 가운데 공유') +
+        card(2, G.IOS_SHARE, '홈 화면에 추가', '안 보이면 아래로 내려요', '', '2. 홈 화면에 추가') + card(3, G.IOS_ADD18, '오른쪽 위 추가', '', 'wide', '3. 오른쪽 위 추가') +
+        card(4, G.HOME_MINI, HOME5, '', 'hz', '4. 홈 화면의 히즈클래스 아이콘 그림') + '</ol>' + HAVE, ''];
+    },
+    err: function () {
+      var e = ST.err, t = '쓸 수 없는 링크예요', s = '선생님께 새 링크를 받아 주세요.';
+      if (e === 'net') return [T('인터넷 연결을 확인해 주세요'), go('again', '다시 해 보기')];
+      if (e === 'code') { t = '링크를 다시 눌러 주세요'; s = '주소가 잘렸을 수 있어요.<br>카톡에 온 링크를 바로 눌러 주세요.'; }
+      else if (e === 'off') t = '닫힌 링크예요';
+      else if (e === 'old') t = '날짜가 지난 링크예요';
+      else if (e === 'full') { t = '폰을 더 넣을 수 없어요'; s = '학부모님 폰 3대, 학생 폰 3대까지예요.<br>선생님께 말해 주세요.'; }
+      return [T(t, s), lnk('class.html?i=1', '이름과 등원 번호로 들어가기')];
+    }
+  };
+  var ARROW = { man: ['up', 'AR_UP'], ios26: ['dn', 'AR_DN'], ios18: ['dnc', 'AR_DNC'] };
+  function paint(k, foc) {
+    var a = ARROW[k], h = S[k]();
+    if (k === 'ios18' && ipad()) a = ['up', 'AR_UP'];
+    ST.k = k;
+    el.className = 'ap' + (a ? ' g ' + a[0] : '') + PIC;
+    el.setAttribute('data-k', k);
+    tp.innerHTML = h[0]; bt.innerHTML = h[1]; bt.hidden = !h[1];
+    ar.innerHTML = a ? G[a[1]] + '<span class="fan ' + a[0] + '">1</span>' : '';
+    try { W.scrollTo(0, 0); } catch (e) { /* 없음 */ }
+    if (foc) { try { el.querySelector('.t').focus({ preventScroll: true }); } catch (e2) { /* 없음 */ } }
+  }
+  /* 새 로그인과 같은 그림: 넷을 모두 받고 푼 뒤 한 번에 넣음(벽 · HIS CLASS 는 받은 그림 자체를 넣어 바뀌는 순간 비지 않음) · 한 장이라도 못 받으면 그림 없는 판 그대로 · 먹빛은 받지 않음 */
+  function pics() {
+    var d = (W.devicePixelRatio || 1) > 1.05 ? 2 : 1, ph = W.matchMedia && W.matchMedia('(max-width:760px)').matches, L, n, bad = false, im = [];
+    if (D.documentElement.className === 'dk') return;
+    L = [ph ? 'wall_h_2.jpg' : 'wall_w_' + d + '.jpg', 'wmC_' + d + '.webp', 'pil_' + d + '.webp', 'pid_' + d + '.webp'];
+    n = L.length;
+    function fin(ok) {
+      if (!ok) bad = true;
+      n -= 1;
+      if (n || bad) return;
+      im[0].className = 'wl';
+      D.body.insertBefore(im[0], el);
+      D.getElementById('hd').appendChild(im[1]);
+      PIC = ' p' + (d > 1 ? ' p2' : '');
+      el.className += PIC;
+    }
+    L.forEach(function (f, i) {
+      var g = new Image();
+      im[i] = g;
+      g.alt = '';
+      g.setAttribute('aria-hidden', 'true');
+      g.decoding = 'sync';
+      g.onload = function () { if (g.decode) g.decode().then(function () { fin(true); }, function () { fin(true); }); else fin(true); };
+      g.onerror = function () { fin(false); };
+      g.src = 'assets/lg/' + f;
+    });
+    pics.keep = im;
+  }
+
+  /* ------------------------------------------------ 밖으로 넘기기 · 복사 */
+  function chromeUrl(fb) {
+    return 'intent://' + link(ST.w).replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;' + (fb ? 'S.browser_fallback_url=' + encodeURIComponent(BASE + 'class.html?i=1') + ';' : '') + 'end';
+  }
+  function kakaoUrl() { return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(link(ST.w)); }
+  function leave(u) { if (typeof W.__appGo === 'function') { W.__appGo(u); return; } LOC.href = u; }
+  function copy() {
+    var t = link(ST.w);
+    function said() { ST.msg = '<p class="h" role="status">복사했어요. ' + (OS === 'ios' ? '사파리를' : '크롬을') + ' 열고<br>주소 칸에 붙여 넣어 주세요.</p>'; paint(ST.k); }
+    function old() {
+      var x = D.createElement('textarea'), ok = false;
+      x.value = t; x.setAttribute('readonly', ''); x.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      D.body.appendChild(x); x.select();
+      try { x.setSelectionRange(0, t.length); ok = D.execCommand('copy'); } catch (e) { ok = false; }
+      D.body.removeChild(x);
+      if (ok) said();
+      else { ST.msg = '<p class="h" style="word-break:break-all;-webkit-user-select:all;user-select:all">' + esc(t) + '</p>'; paint(ST.k); }
+    }
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(said, old); return; } } catch (e) { /* 없음 */ }
+    old();
+  }
+
+  /* ------------------------------------------------ 갤럭시(크롬) 설치 */
+  function rel(cb) {   /* 이 폰에 히즈클래스가 이미 깔려 있나(manifest related_applications · 크롬만 답함) */
+    try {
+      if (typeof navigator.getInstalledRelatedApps !== 'function') { cb(null); return; }
+      navigator.getInstalledRelatedApps().then(function (a) { cb(!!(a && a.length)); }, function () { cb(null); });
+    } catch (e) { cb(null); }
+  }
+  /* 앱(같은 크롬 저장 칸)이 받아 갈 것: 코드 · 누구 폰 · 때. 누를 때만 적음(보기만 한 폰에는 남지 않음) · 앱은 14일 안의 것만 씀 */
+  function mark() { set('lec-inv', { c: ST.c, w: ST.w, t: Date.now() }); }
+  function ask() {
+    var ev = P.e, r;
+    if (!ev || ST.busy) return;
+    ST.busy = true;
+    function off(k, m) { ST.busy = false; ST.msg = m || ''; paint(k); }
+    P.e = null;
+    try { r = ev.prompt(); } catch (e) { off('man'); return; }
+    if (r && typeof r.then === 'function') r.then(null, function () { if (ST.busy) { P.e = P.e || ev; off('one'); } });   /* 누른 지 오래됨 = 단추로 한 번 더 */
+    paint('hold');
+    if (!ev.userChoice || typeof ev.userChoice.then !== 'function') { off('man'); return; }
+    ev.userChoice.then(function (c) {
+      if (!ST.busy) return;
+      if (c && c.outcome === 'accepted') { ST.busy = false; wait(); } else off('one', '<p class="no" role="status">‘설치’를 눌러야 앱이 생겨요.</p>');
+    }, function () { if (ST.busy) off('one'); });
+  }
+  /* 설치를 받아들인 뒤 폰에 실제로 생길 때까지 기다림(1.5초마다 물음) · 12초가 지나도 확인이 안 되면 «홈 화면을 확인해 주세요»와 단추를 먼저 보여 주고, 2분까지 더 물어 확인되면 «설치했어요»로 바꿈 */
+  function wait() {
+    var t0 = Date.now();
+    if (ST.k === 'wait' || ST.k === 'done') return;
+    ST.sure = false;
+    paint('wait', true);
+    (function again() {
+      setTimeout(function () {
+        if (ST.k !== 'wait' && ST.k !== 'done') return;
+        rel(function (ok) {
+          var ms = Date.now() - t0, first = ST.k === 'wait';
+          if (!first && ST.k !== 'done') return;
+          if (ok) { ST.sure = true; paint('done', first); return; }
+          if (first && ms > 12000) paint('done', true);
+          if (ms < 120000) again();
+        });
+      }, 1500);
+    })();
+  }
+  function ready() {   /* 설치 창을 띄울 수 있으면 바로, 아니면 4초까지 기다렸다가 손으로 하는 길 */
+    var t0 = Date.now();
+    mark();
+    if (P.e) { ask(); return; }
+    paint('hold', true);
+    (function again() {
+      setTimeout(function () {
+        if (ST.k !== 'hold' || ST.busy) return;
+        if (P.e) ask(); else if (Date.now() - t0 > 4000) paint('man', true); else again();
+      }, 200);
+    })();
+  }
+  function pick(w) {
+    if (ST.busy) return;
+    ST.w = w; ST.lw = ''; ST.msg = '';
+    if (standalone()) { leave('class.html?c=' + ST.c + '&w=' + w); return; }
+    if (OS === 'ios') { guide(true); return; }
+    if (ST.inst) { mark(); return; }   /* 진짜 링크가 앱을 엶 */
+    ready();
+  }
+  /* 아이폰: 지금 주소가 앱의 시작 주소가 됨 → 앱 주소로 바꿔 둠(코드와 누구 폰인지 같이) */
+  function guide(foc) {
+    var m = /Version\/(\d+)/.exec(U);
+    try { W.history.replaceState(null, '', 'class.html?c=' + ST.c + '&w=' + ST.w); } catch (e) { /* 없음 */ }
+    paint(!ipad() && m && +m[1] >= 26 ? 'ios26' : 'ios18', foc);
+  }
+  function start() {   /* 한쪽만 부탁한 링크라도, 그쪽이 꽉 찼거나 앱이 이미 있는 폰이면 누구 폰인지 물음(다른 분 폰에서 눌렀을 수 있음) */
+    if (ST.w && (ST.f === ST.w || ST.inst)) ST.w = ST.lw = '';
+    if (!ST.w) paint('who');
+    else if (OS === 'ios') guide(false);
+    else paint('one');
+  }
+  function drop(c) { var a = get('lec-inv-x'); a = a && typeof a.join === 'function' ? a : []; a.push(c.slice(-8)); set('lec-inv-x', a.slice(-5)); }
+  function peek() {
+    paint('load');
+    rpc('lec_inv_peek', { p_code: ST.c }, function (r) {
+      if (r.ok !== true) { ST.err = r.err || 'code'; if (standalone()) drop(ST.c); paint('err'); return; }   /* 홈 화면 앱이면 다음부터는 바로 class.html 로 열림 */
+      ST.name = r.name || (r.t ? '김하늘' : ''); ST.v = r.v === true; ST.f = r.f === 's' || r.f === 'p' ? r.f : '';
+      start();
+    }, function () { ST.err = 'net'; paint('err'); });
+  }
+
+  P.cb = function (k) {
+    if (k === 'installed' && (ST.k === 'man' || ST.k === 'who' || ST.k === 'one')) wait();
+    else if (k === 'prompt' && ST.k === 'man') { ST.msg = ''; paint('one'); }   /* 늦게라도 설치 창을 띄울 수 있게 되면 단추로 */
+  };
+  el.addEventListener('click', function (e) {
+    var t = e.target, a;
+    while (t && t !== el && !(t.getAttribute && t.getAttribute('data-a'))) t = t.parentNode;
+    if (!t || t === el || t.disabled) return;
+    a = t.getAttribute('data-a');
+    if (a === 's' || a === 'p') pick(a);
+    else if (a === 'open') mark();
+    else if (a === 'ins') { ST.msg = ''; ready(); }
+    else if (a === 'again') peek();
+    else if (a === 'copy') copy();
+    else if (a === 'chrome') leave(chromeUrl(true));
+    else if (a === 'out') { ST.out = true; leave(kakaoUrl()); setTimeout(function () { if (ST.k === 'kakao' && !D.hidden) paint('kakao'); }, 2500); }
+  });
+
+  /* ------------------------------------------------ 처음 */
+  (function () {
+    var c = qs('c').toLowerCase(), w = qs('w'), o = qs('o') === '1', wh = where();
+    if (!/^[0-9a-f]{32}$/.test(c)) c = '';
+    ST.c = c; ST.w = ST.lw = w === 's' || w === 'p' ? w : '';
+    if (standalone()) {   /* 누구 폰인지 고르기 전에 홈 화면에 추가한 아이폰 = 이 쪽이 앱으로 열림 */
+      if (!c || used(c)) { LOC.replace('class.html'); return; }
+      if (ST.w) { LOC.replace('class.html?c=' + c + '&w=' + ST.w); return; }
+    } else if (o) { pics(); paint('home'); return; }
+    if (!c && !qs('c')) { LOC.replace('class.html'); return; }
+    pics();
+    if (!c) { ST.err = 'code'; paint('err'); return; }
+    if (wh !== 'ok' && !standalone()) {
+      paint(wh);
+      if (wh === 'kakao') setTimeout(function () { leave(OS === 'ios' ? kakaoUrl() : chromeUrl(false)); }, 60);
+      return;
+    }
+    if (OS === 'and') rel(function (ok) { ST.inst = ok === true; if (ST.inst && (ST.k === 'who' || ST.k === 'one')) start(); });
+    peek();
+  })();
+})();
+</script>
+</body>
+</html>

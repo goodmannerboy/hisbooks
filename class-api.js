@@ -1055,7 +1055,7 @@
   /* F6: 기다림 끝 — 집 정보 · 로그인 12초 · 나머지 20초 · keepalive(진도 · 나가기)는 안 걸음(페이지가 닫혀도 가야 함)
      넘으면 지금의 network 실패와 같은 길(이미 있는 «다시 해 보기» 등) · 저절로 다시 하지 않음 · 한 번 끝난 부름에 늦게 온 답은 버림
      __lecTo = {함수 이름: ms} 연습 화면 시험용(기다림 끝을 짧게) */
-  var RPC_MS = { lec_home: 12000, lec_login: 12000 }, RPC_MS0 = 20000;
+  var RPC_MS = { lec_home: 12000, lec_login: 12000, lec_inv_take: 12000 }, RPC_MS0 = 20000;
   /* 기다림 끝을 안 거는 쓰기(합친 뒤 11-21): 서버가 실은 받았는데 기다림 끝으로 «실패»가 뜨면 다시 눌러 두 번 들어가는 것 ·
      질문 · 다시 묻기(lec_ask = 같은 글이 두 줄) · 녹음 보내기(lec_rec_begin = 하루 10번에 셈 · lec_rec_done) ·
      v2 묶음 저장(lec_set_save_v2 · lec_set_log_v2 = 제 8초 끊기가 따로 있고 요청은 끝까지 감 · 큰 묶음을 도중에 거두지 않음) → 예전처럼 답을 끝까지 기다림 */
@@ -1146,6 +1146,11 @@
 
   function login(name, pin, dev) {
     return rpc('lec_login', { p_name: str(name), p_pin: str(pin), p_dev: dev == null ? devName() : str(dev) });
+  }
+  /* IV1(12-28 · §8-320) 설치 링크: 링크의 코드(32글자)를 이 폰이 만든 열쇠로 바꿈 = 이름과 번호 없이 그 학생으로 들어감 · who 's' 학생 폰 / 'p' 학부모님 폰 · has = 폰에 전부터 있던 열쇠(서버에 없으면 되살리지 않고 input)
+     → {ok, name, w, t(시험 링크)} · {ok:false, err: code · off · old · gone · full · input(이 학생에게 쓸 수 없는 열쇠 = 새 열쇠로 다시)} */
+  function invTake(code, key, who, dev, has) {
+    return rpc('lec_inv_take', { p_code: str(code), p_key: str(key), p_dev: dev == null ? devName() : str(dev), p_who: who === 'p' ? 'p' : 's', p_has: has === true });
   }
   /* F1(11-21) 서버 판: lec_home 답 맨 위 정수 srv(R1 을 넣은 서버 = 2) → Lec.srv · 없으면 0(옛 서버 = 진도는 오늘과 같은 lec_beat)
      이번 실행에서 서버가 실제로 준 답으로만 정함(저장해 둔 지난 목록 · 미리 보기 가짜 home 에서는 안 정함) · Lec.homeN = 이번 실행에서 받은 답 수
@@ -1433,6 +1438,7 @@
     rpc: rpc,
     netMsg: netMsg,   /* F6(11-21) 실패 글: 끊김 / 서버 */
     login: login,
+    invTake: invTake,
     home: home,
     afterHome: afterHome,
     consent: consent,

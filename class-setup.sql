@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 36/36 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 37/37 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -73,6 +73,8 @@
 --        파일 = 비공개 버킷 lec-aud · lec-doc(학생은 기기 열쇠 머리글 x-lec-key 로 짧게 사는 주소를 받음 · lec_file_ok) · 정답과 해설은 채점한 뒤에만
 --   (SE1) 학생으로 보기: 선생님이 자기 반 학생(원장님은 모든 학생)의 앱을 그대로 봄(보기만) · lec_see(학생, 읽기 함수, 칸) = 학생 화면의 읽기 스무 개만 그 학생으로 불러 답을 주고 부르는 동안 쓴 것은 통째로 되돌림 ·
 --        새 표 없음 · 학생 기록에 안 남음 · lec_see_ok = 그 학생에게 열린 듣기 파일(저장소 정책 lec_aud_see)
+--   (IV1) 학생마다 자기 설치 링크: lec_inv(코드는 해시만 · 14일째 밤까지 · 닫음) · lec_inv_in(그 링크로 들어온 폰 · 누구 폰 s 학생 / p 학부모님) · lec_inv_cfg(mode off/me/all · 처음 = 원장님만) ·
+--        lec_inv_peek · lec_inv_take(학생 폰: 이름과 번호 없이 들어감 · 학생 폰 3대 · 학부모님 폰 3대까지) · lec_inv_make · lec_inv_list · lec_inv_off(선생님: 만들기 · 목록 · 닫기와 폰 내보내기) · 시험 링크는 학생 기록에 손대지 않음
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -31073,10 +31075,361 @@ begin
 end
 $$;
 
+-- ===========================================================================
+-- IV1(12-28 · CLAUDE.md §8-320) 학생마다 자기 설치 링크 — 링크를 누른 폰은 이름과 번호 없이 그 학생으로 들어감
+-- ===========================================================================
+-- 새 표 셋 · 새 함수 여덟(여는 것 다섯 · 속 함수 셋) · 동의 줄이 지워질 때 도는 방아쇠 하나 · 있던 함수 · 표 · 정책은 하나도 고치지 않음
+--   lec_inv      링크 한 줄(코드는 해시만 · 학생 · 14일째 밤까지 · 닫은 때 · 시험 링크 표시)
+--   lec_inv_in   그 링크로 들어온 폰 한 줄(기기 열쇠의 해시 · 누구 폰 who = s 학생 / p 학부모님 · 기기 종류 · 때 · nw = 이 링크로 새로 들어옴 / false = 이미 들어와 있던 폰이 눌러 표시만 더함) · 기기 열쇠 줄(lec_key)은 로그인과 똑같이 생김
+--   lec_inv_cfg  한 줄: mode = off 모두 멈춤 / me 원장님만 링크를 만듦(처음) / all 선생님은 자기 반 학생만
+--   폰  lec_inv_peek(코드) = 누구의 링크인지(쓰지 않음 · 미리보기 로봇이 불러도 줄지 않음 · v = 이 학생 반에 볼 영상이 있음 · f = 이미 꽉 찬 쪽) · lec_inv_take(코드, 기기 열쇠, 기기, 누구 폰) = 들어감
+--     · 기기 열쇠는 폰이 만들어 보냄(64글자) → 답을 못 받아 같은 열쇠로 다시 불러도 폰 한 대로 셈 · 폰에 전부터 있던 열쇠를 들고 오면 p_has = true → 서버에 그 열쇠가 없을 때(로그아웃시켰거나 기록을 지운 폰) 되살리지 않고 input = 폰이 새 열쇠로 다시 부름
+--     · 링크는 학생마다 하나 = 학생과 학부모님이 같은 링크를 씀 · 살아 있는 링크를 합쳐 학생 폰 3대 · 학부모님 폰 3대까지(로그아웃한 폰은 빼고 셈 · 누구 폰인지를 바꿔 눌러도 모두 여섯 대를 넘지 않음) · 명단에 없는 학생(퇴원 · 대기 · 이름이 바뀐 학생)은 못 들어감 = 새 링크
+--     · 코드가 122비트라 맞혀 볼 수 없음 → 틀린 횟수 잠금은 두지 않음(잠금은 남이 일부러 막는 길이 됨)
+--   선생님  lec_inv_make(학생, 시험) = 코드를 한 번만 돌려줌 · lec_inv_list() = 살아 있는 링크 · 링크로 들어온 폰 · 그 밖의 폰 수 · lec_inv_off(학생, 폰) = 링크 닫기(+ 그 폰 내보내기)
+--     · 폰을 내보내면 열쇠 줄이 지워지고 알림 신청도 함께 사라짐(lec_push_sub 의 kh 가 물려 있음)
+--   시험 링크(원장님만) = 학생이 없는 링크 · 기기 열쇠를 만들지 않음 → 학생 기록에 아무것도 안 남음
+--   만든 지 30일 지난 줄은 목록을 열거나 링크를 만들 때 지움(그 링크로 들어온 폰이 아직 쓰고 있으면 둠 = 누구 폰인지를 잊지 않게) · 학생 기록을 지우면(동의 줄 지움) 그 학생 링크도 지움
+-- 끄개: update public.lec_inv_cfg set mode = 'off';   선생님께 열기: update public.lec_inv_cfg set mode = 'all';   (둘 다 원장님 허락 뒤에만)
+
+create table if not exists public.lec_inv (
+  id      uuid primary key default gen_random_uuid(),
+  ch      text not null unique,
+  sid     text not null default '',
+  test    boolean not null default false,
+  made_by text not null default '',
+  made_at timestamptz not null default now(),
+  exp_at  timestamptz not null,
+  off_at  timestamptz
+);
+create index if not exists lec_inv_sid on public.lec_inv (sid);
+
+create table if not exists public.lec_inv_in (
+  id  uuid primary key default gen_random_uuid(),
+  inv uuid not null references public.lec_inv (id) on delete cascade,
+  kh  text not null,
+  who text not null default 's' check (who in ('s', 'p')),
+  nw  boolean not null default true,
+  dev text not null default '',
+  at  timestamptz not null default clock_timestamp(),
+  unique (inv, kh)
+);
+
+create table if not exists public.lec_inv_cfg (
+  id   integer primary key default 1 check (id = 1),
+  mode text not null default 'me' check (mode in ('off', 'me', 'all'))
+);
+insert into public.lec_inv_cfg (id) values (1) on conflict (id) do nothing;
+
+revoke all on public.lec_inv, public.lec_inv_in, public.lec_inv_cfg from public, anon, authenticated;
+alter table public.lec_inv     enable row level security;
+alter table public.lec_inv_in  enable row level security;
+alter table public.lec_inv_cfg enable row level security;
+
+-- 지금 부른 선생님과 링크를 만들 수 있는지(로그인 없으면 줄 없음)
+create or replace function public.lec__inv_me()
+returns table (name text, admin boolean, can boolean)
+language sql stable security definer set search_path = public as $$
+  select s.name, s.admin, coalesce((select c.mode = 'all' or (c.mode = 'me' and s.admin) from public.lec_inv_cfg c where c.id = 1), false)
+    from public.lec__staff() s
+$$;
+
+-- 코드 하나의 지금 형편: err = '' 쓸 수 있음 · code 없는 코드 · off 닫힘 · old 날짜 지남 · gone 명단에 없음 · n · np = 링크로 이미 들어온 학생 폰 · 학부모님 폰 수(시험 링크는 둘 다 모두 센 수)
+create or replace function public.lec__inv_of(p_code text)
+returns table (id uuid, sid text, test boolean, err text, sname text, rid text, pin text, cls text[], n integer, np integer)
+language plpgsql stable security definer set search_path = public as $$
+#variable_conflict use_column
+declare
+  i record;
+  r record;
+begin
+  test := false; sname := ''; rid := ''; pin := ''; cls := '{}'; n := 0; np := 0; err := 'code';
+  if coalesce(p_code, '') !~ '^[0-9a-f]{32}$' then return next; return; end if;
+  select x.* into i from public.lec_inv x where x.ch = public.lec__kh('inv:' || p_code);
+  if not found then return next; return; end if;
+  id := i.id; sid := i.sid; test := i.test; err := '';
+  if i.off_at is not null or coalesce((select c.mode from public.lec_inv_cfg c where c.id = 1), 'off') = 'off' then
+    err := 'off';
+  elsif i.exp_at <= now() then
+    err := 'old';
+  elsif i.test then
+    n := (select count(*) from public.lec_inv_in y where y.inv = i.id); np := n;
+  else
+    select t.sname, t.rid, t.cls, coalesce(t.pins[1], '') as pin into r from public.lec__roster() t where t.skey = i.sid limit 1;
+    if not found then
+      err := 'gone';
+    else
+      sname := r.sname; rid := r.rid; pin := r.pin; cls := coalesce(r.cls, '{}');
+      select count(distinct y.kh) filter (where y.who = 's'), count(distinct y.kh) filter (where y.who = 'p') into n, np from public.lec_inv_in y join public.lec_inv x on x.id = y.inv
+       where y.nw and x.sid = i.sid and not x.test and x.off_at is null and x.exp_at > now() and exists (select 1 from public.lec_key k where k.kh = y.kh);
+    end if;
+  end if;
+  return next;
+end
+$$;
+
+create or replace function public.lec_inv_peek(p_code text)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v record;
+  m integer;
+begin
+  select * into v from public.lec__inv_of(p_code);
+  if v.err <> '' then return jsonb_build_object('ok', false, 'err', v.err); end if;
+  m := case when v.test then 20 else 3 end;
+  if (v.n >= m and v.np >= m) or (not v.test and v.n + v.np >= 2 * m) then return jsonb_build_object('ok', false, 'err', 'full'); end if;
+  return jsonb_build_object('ok', true, 'name', v.sname, 't', v.test, 'f', case when v.n >= m then 's' when v.np >= m then 'p' else '' end,
+    'v', v.test or exists (select 1 from public.lec_lecture l where public.lec__open_s(l, v.cls, public.lec__sch_of(v.sid)) and l.class_ids && v.cls));
+end
+$$;
+
+create or replace function public.lec_inv_take(p_code text, p_key text, p_dev text default '', p_who text default 's', p_has boolean default false)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v     record;
+  v_kh  text;
+  v_sid text;
+  v_ans jsonb;
+begin
+  if coalesce(p_key, '') !~ '^[0-9a-f]{64}$' or coalesce(p_who, '') not in ('s', 'p') then return jsonb_build_object('ok', false, 'err', 'input'); end if;
+  v_kh := public.lec__kh(p_key);
+  -- 같은 학생의 링크는 한 번에 하나씩(3대 셈이 어긋나지 않게) · 잠근 뒤에 형편을 봄(기다린 사이 닫혔을 수 있음)
+  select x.id, x.sid, x.test into v from public.lec_inv x where coalesce(p_code, '') ~ '^[0-9a-f]{32}$' and x.ch = public.lec__kh('inv:' || p_code);
+  if not found then return jsonb_build_object('ok', false, 'err', 'code'); end if;
+  perform pg_advisory_xact_lock(hashtext('lec_inv|' || case when v.test then v.id::text else v.sid end));
+  select * into v from public.lec__inv_of(p_code);
+  if v.err <> '' then return jsonb_build_object('ok', false, 'err', v.err); end if;
+  v_ans := jsonb_build_object('ok', true, 'name', v.sname, 'w', p_who, 't', v.test);
+  if v.test then
+    update public.lec_inv_in set who = p_who, at = clock_timestamp() where inv = v.id and kh = v_kh;
+    if found then return v_ans; end if;
+  end if;
+  -- 이미 이 학생으로 들어와 있는 폰(전에 이름과 번호로 들어왔거나, 답을 못 받아 다시 부름) = 누구 폰인지만 적음 · 다른 학생이 쓰는 열쇠 = 막음(폰이 새 열쇠를 만들어 다시 부름)
+  v_sid := (select k.sid from public.lec_key k where k.kh = v_kh);
+  if v_sid is not null then
+    if v.test or v_sid <> v.sid then return jsonb_build_object('ok', false, 'err', 'input'); end if;
+    insert into public.lec_inv_in (inv, kh, who, nw, dev) values (v.id, v_kh, p_who, false, left(coalesce(p_dev, ''), 40)) on conflict (inv, kh) do update set who = excluded.who, at = clock_timestamp();
+    return v_ans;
+  end if;
+  -- 폰에 전부터 있던 열쇠인데 서버에는 없음 = 내보냈거나 기록을 지운 폰 → 옛 열쇠를 되살리지 않음(폰이 새 열쇠를 만들어 다시 부름)
+  if coalesce(p_has, false) then return jsonb_build_object('ok', false, 'err', 'input'); end if;
+  if (case when p_who = 'p' then v.np else v.n end) >= (case when v.test then 20 else 3 end) or (not v.test and v.n + v.np >= 6) then return jsonb_build_object('ok', false, 'err', 'full'); end if;
+  if not v.test then
+    insert into public.lec_key (kh, sid, rid, pin, sname, cls, sch, dev)
+    values (v_kh, v.sid, v.rid, v.pin, v.sname, v.cls, public.lec__sch_of(v.sid), left(coalesce(p_dev, ''), 40));
+  end if;
+  insert into public.lec_inv_in (inv, kh, who, dev) values (v.id, v_kh, p_who, left(coalesce(p_dev, ''), 40)) on conflict (inv, kh) do nothing;
+  return v_ans;
+end
+$$;
+
+create or replace function public.lec_inv_make(p_sid text, p_test boolean default false)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  w      record;
+  v_sid  text := '';
+  v_name text := '';
+  v_my   text[];
+  v_test boolean := coalesce(p_test, false);
+  v_day  date := (now() at time zone 'Asia/Seoul')::date + 14;
+  v_code text := replace(gen_random_uuid()::text, '-', '');
+begin
+  select * into w from public.lec__inv_me();
+  if w.name is null or not w.can or (v_test and not w.admin) then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  delete from public.lec_inv i where i.made_at < now() - interval '30 days' and not exists (select 1 from public.lec_inv_in y join public.lec_key k on k.kh = y.kh where y.inv = i.id);
+  if not v_test then
+    v_my := public.lec__my_sids();
+    if not coalesce('*' = any (v_my) or p_sid = any (v_my), false) then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+    select t.skey, t.sname into v_sid, v_name from public.lec__roster() t where t.skey = p_sid limit 1;
+    if not found then return jsonb_build_object('ok', false, 'err', 'nomatch'); end if;
+  end if;
+  insert into public.lec_inv (ch, sid, test, made_by, exp_at)
+  values (public.lec__kh('inv:' || v_code), v_sid, v_test, w.name, (v_day + 1)::timestamp at time zone 'Asia/Seoul');
+  return jsonb_build_object('ok', true, 'code', v_code, 'name', v_name, 'until', to_char(v_day, 'YYYY-MM-DD'));
+end
+$$;
+
+create or replace function public.lec_inv_list()
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  w     record;
+  v_my  text[];
+  v_all boolean;
+begin
+  select * into w from public.lec__inv_me();
+  if w.name is null then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if not w.can then return jsonb_build_object('ok', true, 'can', false); end if;
+  delete from public.lec_inv i where i.made_at < now() - interval '30 days' and not exists (select 1 from public.lec_inv_in y join public.lec_key k on k.kh = y.kh where y.inv = i.id);
+  v_my := public.lec__my_sids(); v_all := coalesce('*' = any (v_my), false);
+  return jsonb_build_object('ok', true, 'can', true, 'test', w.admin,
+    -- 링크가 아니라 이름과 번호로 들어온 폰: n 대 · 그 가운데 알림 켠 a 대(누구 폰인지는 모름)
+    'un', coalesce((select jsonb_agg(jsonb_build_object('sid', z.sid, 'n', z.n, 'a', z.a) order by z.sid collate "C")
+                      from (select k.sid, count(*) as n, count(*) filter (where exists (select 1 from public.lec_push_sub s where s.kh = k.kh)) as a
+                              from public.lec_key k where k.made_by = '' and (v_all or k.sid = any (v_my)) and not exists (select 1 from public.lec_inv_in y where y.kh = k.kh) group by k.sid) z), '[]'::jsonb),
+    'ln', coalesce((select jsonb_agg(jsonb_build_object('sid', z.sid, 'at', z.at, 'until', z.til) order by z.sid collate "C")
+                      from (select i.sid, max(i.made_at) as at, to_char(max(i.exp_at) at time zone 'Asia/Seoul' - interval '1 day', 'YYYY-MM-DD') as til
+                              from public.lec_inv i where not i.test and i.off_at is null and i.exp_at > now() and (v_all or i.sid = any (v_my)) group by i.sid) z), '[]'::jsonb),
+    -- 링크로 들어온 폰(한 폰이 링크를 여럿 눌렀으면 맨 나중 것) · nw = 링크로 새로 들어옴 / false = 전부터 쓰던 폰이 링크를 눌러 누구 폰인지만 알게 됨
+    'ph', coalesce((select jsonb_agg(jsonb_build_object('id', z.id, 'sid', z.sid, 'name', z.sname, 'w', z.who, 'dev', z.dev, 'at', z.at, 't', z.test, 'al', z.al, 'nw', z.nw) order by z.at desc, z.id)
+                      from (select distinct on (y.kh) y.id, bool_or(y.nw) over (partition by y.kh) as nw, coalesce(k.sid, '') as sid, coalesce(k.sname, '') as sname, y.who, y.dev, y.at, i.test,
+                                   exists (select 1 from public.lec_push_sub s where s.kh = y.kh) as al
+                              from public.lec_inv_in y join public.lec_inv i on i.id = y.inv left join public.lec_key k on k.kh = y.kh
+                             where (i.test and w.admin and i.off_at is null) or (not i.test and k.kh is not null and (v_all or k.sid = any (v_my)))
+                             order by y.kh, y.at desc, y.id) z), '[]'::jsonb));
+end
+$$;
+
+-- p_sid '' = 시험 링크 모두 지움(원장님만) · p_in = 내보낼 폰(lec_inv_list 의 ph 번호) · 어느 쪽이든 그 학생의 살아 있는 링크를 닫음 · 링크를 닫는 일은 mode 와 상관없이 자기 반 선생님이면 됨(«모든 기기 로그아웃» 과 함께 부름)
+create or replace function public.lec_inv_off(p_sid text, p_in uuid default null)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  w    record;
+  v_my text[];
+  v_kh text;
+  v_l  integer := 0;
+  v_p  integer := 0;
+begin
+  select * into w from public.lec__inv_me();
+  if w.name is null then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if coalesce(p_sid, '') = '' then
+    if not w.admin then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+    delete from public.lec_inv where test;
+    get diagnostics v_l = row_count;
+    return jsonb_build_object('ok', true, 'links', v_l, 'phones', 0);
+  end if;
+  v_my := public.lec__my_sids();
+  if not coalesce('*' = any (v_my) or p_sid = any (v_my), false) then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  perform pg_advisory_xact_lock(hashtext('lec_inv|' || p_sid));
+  if p_in is not null then
+    select k.kh into v_kh from public.lec_inv_in y join public.lec_key k on k.kh = y.kh where y.id = p_in and k.sid = p_sid;
+    if not found then return jsonb_build_object('ok', false, 'err', 'nomatch'); end if;
+    delete from public.lec_key where kh = v_kh;
+    get diagnostics v_p = row_count;
+  end if;
+  update public.lec_inv i set off_at = now()
+   where i.off_at is null and not i.test and (i.sid = p_sid or i.id in (select y.inv from public.lec_inv_in y where y.kh = v_kh));
+  get diagnostics v_l = row_count;
+  return jsonb_build_object('ok', true, 'links', v_l, 'phones', v_p);
+end
+$$;
+
+-- 학생 기록을 지우면(동의 줄이 지워지면) 그 학생의 링크와 들어온 폰 줄도 지움
+create or replace function public.lec__inv_gone()
+returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.lec_inv where sid = old.sid;
+  return null;
+end
+$$;
+create or replace trigger lec_consent_inv_gone after delete on public.lec_consent for each row execute function public.lec__inv_gone();
+
+revoke all on function public.lec__inv_me(), public.lec__inv_of(text), public.lec__inv_gone() from public, anon, authenticated;
+revoke all on function public.lec_inv_peek(text), public.lec_inv_take(text, text, text, text, boolean), public.lec_inv_make(text, boolean), public.lec_inv_list(), public.lec_inv_off(text, uuid) from public, anon, authenticated;
+grant execute on function public.lec_inv_peek(text), public.lec_inv_take(text, text, text, text, boolean) to anon, authenticated;
+grant execute on function public.lec_inv_make(text, boolean), public.lec_inv_list(), public.lec_inv_off(text, uuid) to authenticated;
+
+-- 서른일곱째 스스로 점검(실제 명단에서 한 명을 골라 불러 봄 · 이름은 찍지 않음 · 끝에 통째로 되돌림 · 명단이 비면 시험 링크만)
+do $$
+declare
+  v_sid  text;
+  v_code text;
+  v_two  text;
+  v_id   uuid;
+  v_n    integer;
+  f      text;
+  r      jsonb;
+  k      text[] := (select array_agg(replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')) from generate_series(1, 6));
+begin
+  begin
+    foreach f in array array['lec_inv_make(text, boolean)', 'lec_inv_list()', 'lec_inv_off(text, uuid)'] loop
+      if has_function_privilege('anon', 'public.' || f, 'execute') or not has_function_privilege('authenticated', 'public.' || f, 'execute') then raise exception '점검 실패(IV1 · 선생님 함수 권한) %', f; end if;
+    end loop;
+    foreach f in array array['lec_inv_peek(text)', 'lec_inv_take(text, text, text, text, boolean)'] loop
+      if not has_function_privilege('anon', 'public.' || f, 'execute') then raise exception '점검 실패(IV1 · 학생 함수 권한) %', f; end if;
+    end loop;
+    foreach f in array array['lec__inv_me()', 'lec__inv_of(text)', 'lec__inv_gone()'] loop
+      if has_function_privilege('anon', 'public.' || f, 'execute') or has_function_privilege('authenticated', 'public.' || f, 'execute') then raise exception '점검 실패(IV1 · 속 함수 권한) %', f; end if;
+    end loop;
+    if exists (select 1 from unnest(array['lec_inv', 'lec_inv_in', 'lec_inv_cfg']) t(n), unnest(array['anon', 'authenticated']) a(n), unnest(array['select', 'insert', 'update', 'delete']) p(n)
+                where has_table_privilege(a.n, 'public.' || t.n, p.n))
+       or (select count(*) from pg_class c where c.relnamespace = 'public'::regnamespace and c.relname in ('lec_inv', 'lec_inv_in', 'lec_inv_cfg') and c.relrowsecurity) <> 3 then
+      raise exception '점검 실패(IV1 · 표 권한)';
+    end if;
+    -- 로그인 없이 · 학생(anon) · 학원 밖 계정
+    foreach f in array array['', '{"role": "anon"}', '{"role": "authenticated", "email": "someone@example.com"}', '{"role": "anon", "email": "benjamin@his.kr"}'] loop
+      perform set_config('request.jwt.claims', f, true);
+      if public.lec_inv_make('x', true) ->> 'err' is distinct from 'forbidden' or public.lec_inv_list() ->> 'err' is distinct from 'forbidden' or public.lec_inv_off('') ->> 'err' is distinct from 'forbidden' then raise exception '점검 실패(IV1 · 로그인 없이) %', f; end if;
+    end loop;
+    foreach f in array array['', 'x', 'ABCDEF0123456789ABCDEF0123456789', repeat('0', 32), repeat('0', 33)] loop
+      if public.lec_inv_peek(f) ->> 'err' is distinct from 'code' or public.lec_inv_take(f, k[1]) ->> 'err' is distinct from 'code' then raise exception '점검 실패(IV1 · 없는 코드)'; end if;
+    end loop;
+    if public.lec_inv_peek(null) ->> 'err' is distinct from 'code' or public.lec_inv_take(repeat('0', 32), 'x') ->> 'err' is distinct from 'input' or public.lec_inv_take(repeat('0', 32), null) ->> 'err' is distinct from 'input'
+       or public.lec_inv_take(repeat('0', 32), k[1], '', 'q') ->> 'err' is distinct from 'input' or public.lec_inv_take(repeat('0', 32), k[1], '', null) ->> 'err' is distinct from 'input' then raise exception '점검 실패(IV1 · 빈 칸)'; end if;
+    update public.lec_inv_cfg set mode = 'me';
+    -- 시험 링크(학생 없음 · 열쇠를 만들지 않음)
+    perform set_config('request.jwt.claims', '{"role": "authenticated", "email": "benjamin@his.kr"}', true);
+    r := public.lec_inv_make('', true); v_code := r ->> 'code';
+    if coalesce(v_code, '') !~ '^[0-9a-f]{32}$' or r ->> 'until' is distinct from to_char((now() at time zone 'Asia/Seoul')::date + 14, 'YYYY-MM-DD') then raise exception '점검 실패(IV1 · 시험 링크) %', r ->> 'err'; end if;
+    if public.lec_inv_peek(v_code) is distinct from '{"ok": true, "name": "", "t": true, "f": "", "v": true}'::jsonb or public.lec_inv_take(v_code, k[1], 'x', 'p') is distinct from '{"ok": true, "name": "", "w": "p", "t": true}'::jsonb
+       or public.lec_inv_take(v_code, k[1], 'x') ->> 'w' is distinct from 's' then raise exception '점검 실패(IV1 · 시험 링크로 들어감)'; end if;
+    if exists (select 1 from public.lec_key where kh = public.lec__kh(k[1])) then raise exception '점검 실패(IV1 · 시험 링크가 열쇠를 만듦)'; end if;
+    if (select count(*) from jsonb_array_elements(public.lec_inv_list() -> 'ph') p where (p ->> 't')::boolean) < 1 then raise exception '점검 실패(IV1 · 시험 폰 목록)'; end if;
+    r := public.lec_inv_off('');
+    if r ->> 'ok' is distinct from 'true' or public.lec_inv_peek(v_code) ->> 'err' is distinct from 'code' then raise exception '점검 실패(IV1 · 시험 링크 지움)'; end if;
+    if public.lec_inv_make('없는 학생|없는학생') ->> 'err' is distinct from 'nomatch' or public.lec_inv_make(null) ->> 'err' is distinct from 'nomatch' then raise exception '점검 실패(IV1 · 없는 학생)'; end if;
+    select t.skey into v_sid from public.lec__roster() t order by t.skey collate "C" limit 1;
+    if v_sid is not null then
+      delete from public.lec_inv where sid = v_sid;
+      r := public.lec_inv_make(v_sid); v_code := r ->> 'code';
+      if public.lec_inv_peek(v_code) ->> 'ok' is distinct from 'true' or coalesce(public.lec_inv_peek(v_code) ->> 'name', '') = '' then raise exception '점검 실패(IV1 · 누구 링크)'; end if;
+      for v_n in 1..3 loop
+        if public.lec_inv_take(v_code, k[v_n], '아이폰') ->> 'ok' is distinct from 'true' or public.lec_inv_take(v_code, k[v_n], '아이폰') ->> 'ok' is distinct from 'true' then raise exception '점검 실패(IV1 · 들어감 %)', v_n; end if;
+      end loop;
+      if coalesce(public.lec_home(k[1]) ->> 'err', '') in ('key', 'gone') then raise exception '점검 실패(IV1 · 들어간 폰의 첫 화면)'; end if;
+      v_two := public.lec_inv_make(v_sid) ->> 'code';
+      if public.lec_inv_take(v_code, k[4]) ->> 'err' is distinct from 'full' or public.lec_inv_take(v_two, k[4]) ->> 'err' is distinct from 'full' or public.lec_inv_peek(v_two) ->> 'f' is distinct from 's' or public.lec_inv_take(v_code, k[1]) ->> 'ok' is distinct from 'true' then raise exception '점검 실패(IV1 · 세 대까지)'; end if;
+      -- 학부모님 폰은 따로 셈 · 이미 들어와 있는 폰이 누르면 누구 폰인지만 바꿈
+      if public.lec_inv_take(v_two, k[4], '', 'p') ->> 'w' is distinct from 'p' or public.lec_inv_take(v_two, k[2], '', 'p') ->> 'ok' is distinct from 'true' then raise exception '점검 실패(IV1 · 학부모님 폰)'; end if;
+      if (select count(*) from public.lec_key where kh = any (select public.lec__kh(x) from unnest(k[1:4]) x)) <> 4 then raise exception '점검 실패(IV1 · 열쇠 수)'; end if;
+      v_id := (select y.id from public.lec_inv_in y where y.kh = public.lec__kh(k[1]));
+      if (select count(*) from jsonb_array_elements(public.lec_inv_list() -> 'ph') p where p ->> 'sid' = v_sid and ((p ->> 'id')::uuid = v_id or p ->> 'w' = 'p')) < 2 then raise exception '점검 실패(IV1 · 들어온 폰 목록)'; end if;
+      r := public.lec_inv_off(v_sid, v_id);
+      if r is distinct from '{"ok": true, "links": 2, "phones": 1}'::jsonb or (select count(*) from public.lec_key where kh in (public.lec__kh(k[1]), public.lec__kh(k[2]), public.lec__kh(k[3]))) <> 2 then raise exception '점검 실패(IV1 · 내보내기)'; end if;
+      if public.lec_inv_peek(v_code) ->> 'err' is distinct from 'off' or public.lec_inv_take(v_two, k[5]) ->> 'err' is distinct from 'off' then raise exception '점검 실패(IV1 · 닫힌 링크)'; end if;
+      r := public.lec_inv_off(v_sid);
+      if r is distinct from '{"ok": true, "links": 0, "phones": 0}'::jsonb then raise exception '점검 실패(IV1 · 닫을 것이 없을 때)'; end if;
+      v_code := public.lec_inv_make(v_sid) ->> 'code';
+      if public.lec_inv_take(v_code, k[5], '', 's', true) ->> 'err' is distinct from 'input' or exists (select 1 from public.lec_key where kh = public.lec__kh(k[5])) then raise exception '점검 실패(IV1 · 없는 옛 열쇠를 되살림)'; end if;
+      if public.lec_inv_take(v_code, k[5]) ->> 'ok' is distinct from 'true' or public.lec_inv_take(v_code, k[5], '', 's', true) ->> 'ok' is distinct from 'true' then raise exception '점검 실패(IV1 · 새 링크)'; end if;
+      update public.lec_inv set exp_at = now() - interval '1 minute' where sid = v_sid and off_at is null;
+      if public.lec_inv_peek(v_code) ->> 'err' is distinct from 'old' or public.lec_inv_take(v_code, k[6]) ->> 'err' is distinct from 'old' then raise exception '점검 실패(IV1 · 지난 링크)'; end if;
+      -- 자기 반이 아닌 선생님 · 열기 전의 선생님 · 멈춤
+      perform set_config('request.jwt.claims', '{"role": "authenticated", "email": "selftest-iv1@his.kr"}', true);
+      if public.lec_inv_make(v_sid) ->> 'err' is distinct from 'forbidden' or public.lec_inv_list() is distinct from '{"ok": true, "can": false}'::jsonb or public.lec_inv_off(v_sid) ->> 'err' is distinct from 'forbidden' then raise exception '점검 실패(IV1 · 다른 선생님)'; end if;
+      update public.lec_inv_cfg set mode = 'all';
+      if public.lec_inv_make(v_sid) ->> 'err' is distinct from 'forbidden' or public.lec_inv_make('', true) ->> 'err' is distinct from 'forbidden' or public.lec_inv_list() -> 'un' is distinct from '[]'::jsonb then raise exception '점검 실패(IV1 · 다른 반 선생님)'; end if;
+      perform set_config('request.jwt.claims', '{"role": "authenticated", "email": "benjamin@his.kr"}', true);
+      v_code := public.lec_inv_make(v_sid) ->> 'code';
+      update public.lec_inv_cfg set mode = 'off';
+      if public.lec_inv_peek(v_code) ->> 'err' is distinct from 'off' or public.lec_inv_take(v_code, k[6]) ->> 'err' is distinct from 'off' or public.lec_inv_make(v_sid) ->> 'err' is distinct from 'forbidden' then raise exception '점검 실패(IV1 · 멈춤)'; end if;
+    end if;
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 36/36 통과' as "점검",
+       '점검 37/37 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",

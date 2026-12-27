@@ -2176,6 +2176,36 @@ main.login.lgf.lgp .lg .btn.fill:hover{filter:brightness(1.06)}main.login.lgf.lg
 @media (max-width:760px) and (max-height:520px){main.login.lgf.lgp{background-position:0 76px,0 76px}main.login.lgf.lgp .lg h1{background-position:-8px -4px;background-size:66.67px 33.33px}}
 /* 로그인 3D 끝 */
 </style>
+<style id="iv1-adm">
+/* IV1 설치 링크 보내기(원장님 12-28 «만들기» · §8-320): «학생으로 보기» 칸(.see)과 같은 꼴 · 한 줄 = 이름 · 지금 상태 · 단추 하나 */
+.iv-try{display:flex;align-items:center;gap:14px;min-height:74px;padding:12px 16px;border-radius:14px;background:#E4F0E8;box-shadow:inset 0 0 0 1px #17694A}
+.iv-try .see-av{background:#17694A;color:#FFFFFF}
+.iv-try .see-av svg{width:20px;height:20px}
+.iv-c{margin-top:20px}
+.iv-h{margin:20px 0 10px;font-size:15px;line-height:20px;color:var(--ink2);text-align:left}
+.iv-h b{color:#5A4414;font-weight:700;margin-right:4px}
+.iv-l{list-style:none;margin:0;padding:0}
+.iv-l li{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:64px;padding:8px 0;border-top:1px solid var(--sep)}
+.iv-n{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:14px;min-height:44px;margin:0;padding:2px 6px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.iv-n:hover{background:var(--fill)}
+.iv-n:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.iv-l .btn,.iv-try .btn{flex:none;min-height:36px}
+.iv-m{display:flex;align-items:center;min-height:44px;margin:0;padding:0;border:0;border-top:1px solid var(--sep);width:100%;background:transparent;color:var(--ink2);font:inherit;font-size:15px;line-height:20px;text-align:left;cursor:pointer}
+.iv-m b{color:#5A4414;font-weight:700;margin-right:6px}
+.iv-m .i{width:16px;height:16px;margin-left:auto;transition:transform .18s}
+.iv-m[aria-expanded=true] .i{transform:rotate(90deg)}
+.iv-m:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:8px}
+.iv-ta{flex:1 1 100%;width:100%;margin:4px 0 0;font-size:14px;line-height:20px}
+.iv-s .iv-st{margin:0 0 10px;font-size:14px;line-height:20px;color:var(--ink)}
+.iv-s .ses{margin-top:10px}
+.iv-s .ses li{display:flex;align-items:center;gap:8px}
+.iv-s .ses li>span{flex:1 1 auto;min-width:0}
+.iv-s .ses .btn{flex:none}
+.iv-s>.ask{margin-top:10px}
+.iv-s .ask p{text-align:left}
+@media (pointer:coarse){.iv-l .btn,.iv-try .btn{min-height:44px}}
+@media (max-width:400px){.iv-n{gap:10px;padding:2px 0}.iv-try{padding:12px;gap:10px}}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -3288,7 +3318,8 @@ window.__lecAdminStart = function () {
       '<nav class="tabs" aria-label="화면">' + t('today', 'today', '오늘') + t('lec', 'lecture', '강의') + t('stat', 'watch', '시청 현황') + t('qna', 'qna', '질문', wn, wn > 0) +
       (sxOn() ? t('set', 'sets', '세트', sn > 0 ? sn : null, sn > 0, sn > 0 ? '세트 · 새 녹음 ' + sn : '') : '')   /* A3 ② */ + '</nav>' +
       '<p class="side-sec">학생 앱</p><div class="side-two"><button type="button" class="ni' + (seeOn() ? ' on' : '') + '" data-act="seeOpen" aria-haspopup="dialog" aria-expanded="' + (seeOn() ? 'true' : 'false') + '">' + nIcon('eye') + '<span class="ni-t">학생으로 보기</span></button>' +   /* SE1 */
-      '<button type="button" class="ni" data-act="copyAddr">' + nIcon('link') + '<span class="ni-t">학생용 주소 복사</span></button></div>' +
+      '<button type="button" class="ni" data-act="copyAddr">' + nIcon('link') + '<span class="ni-t">학생용 주소 복사</span></button>' +
+      (ivCan() ? '<button type="button" class="ni' + (ivOn() ? ' on' : '') + '" data-act="ivOpen" aria-haspopup="dialog" aria-expanded="' + (ivOn() ? 'true' : 'false') + '">' + nIcon('phone') + '<span class="ni-t">설치 링크 보내기</span></button>' : '') + '</div>' +   /* IV1 */
       (S.addrShow ? '<div class="addr side-url"><label for="addr-in">학생용 주소</label><input id="addr-in" type="text" readonly value="' + esc(STU_URL) + '"></div>' : '') +
       whoHtml(0) + '</div></header>';
   }
@@ -3322,6 +3353,7 @@ window.__lecAdminStart = function () {
       watch: '<circle cx="12" cy="12" r="8.2"/><path d="M12 3.8a8.2 8.2 0 0 1 8.2 8.2"/><path d="M12 8v4l2.6 1.6"/>',
       qna: '<path d="M4.5 18.8V7.5a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.6z"/>',
       sets: '<rect x="4" y="8" width="12" height="12" rx="2.2"/><path d="M8 8V6.2A2.2 2.2 0 0 1 10.2 4h7.6A2.2 2.2 0 0 1 20 6.2v7.6a2.2 2.2 0 0 1-2.2 2.2H16"/>',
+      phone: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.8h2"/>',   /* IV1 */
       link: '<path d="M10 13.5a4.5 4.5 0 0 0 6.6.4l2.6-2.6a4.6 4.6 0 0 0-6.5-6.5l-1.4 1.4"/><path d="M14 10.5a4.5 4.5 0 0 0-6.6-.4l-2.6 2.6a4.6 4.6 0 0 0 6.5 6.5l1.4-1.4"/>',
       plus: '<path d="M12 5v14M5 12h14"/>',
       refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.6"/><path d="M20 4v4.6h-4.6"/>',
@@ -3805,7 +3837,7 @@ window.__lecAdminStart = function () {
   /* 2차 인스펙터(③): 860 넘으면 열 · 칸 · 학생 서랍 = 오른쪽 붙박이(줄을 가리지 않음 · 뒤 가림 없음) · 시험 범위 · 강의 고치기 = 가운데 시트
      1600 넘으면 강의 쪽 오른쪽에 고른 강의 요약이 늘 열림(id 없음 · 줄 단추와 다른 data-act) */
   function wq() { var w = window.innerWidth || document.documentElement.clientWidth || 0; return w >= 1600 ? 2 : (w > 860 ? 1 : 0); }
-  function ipOf(d) { return !!d && d.t !== 'rng' && d.t !== 'see' && wq() > 0; }
+  function ipOf(d) { return !!d && d.t !== 'rng' && d.t !== 'see' && d.t !== 'inv' && wq() > 0; }
   function selLec() {
     if (S.drawer && ipOf(S.drawer)) return S.drawer.t === 'stu' ? '' : str(S.drawer.l);
     return curTab() === 'lec' ? S.iaL || '' : '';
@@ -4625,7 +4657,7 @@ window.__lecAdminStart = function () {
   function renderDrawer() {
     var dw = $('dw'), bk = $('dwb'), html, wasHidden, sig, ip;
     if (!S.drawer || !D) { dw.hidden = true; bk.hidden = true; dw.innerHTML = ''; dwMode(false); return; }
-    html = S.drawer.t === 'col' ? colHtml(S.drawer) : (S.drawer.t === 'cell' ? cellHtml(S.drawer) : (S.drawer.t === 'rng' ? rngHtml(S.drawer) : (S.drawer.t === 'see' ? seeHtml(S.drawer) : stuHtml(S.drawer))));
+    html = S.drawer.t === 'col' ? colHtml(S.drawer) : (S.drawer.t === 'cell' ? cellHtml(S.drawer) : (S.drawer.t === 'rng' ? rngHtml(S.drawer) : (S.drawer.t === 'see' ? seeHtml(S.drawer) : (S.drawer.t === 'inv' ? ivHtml(S.drawer) : stuHtml(S.drawer)))));
     if (!html) { S.drawer = null; S.stack = []; dw.hidden = true; bk.hidden = true; dw.innerHTML = ''; dwMode(false); return; }
     wasHidden = dw.hidden;
     ip = dwMode(true);
@@ -4637,10 +4669,10 @@ window.__lecAdminStart = function () {
   }
   /* 2차: 서랍 꼴 = 인스펙터(ip · 860 넘음 · 열 · 칸 · 학생) · 시트(sh · 시험 범위) · 좁으면 옛 서랍 · body.ins-on = 내용이 인스펙터만큼 비켜 섬 */
   function dwMode(on) {
-    var dw = $('dw'), ip = on && ipOf(S.drawer), se = on && seeOn(), sh = on && S.drawer && S.drawer.t === 'rng', b = document.body;
+    var dw = $('dw'), ip = on && ipOf(S.drawer), se = on && (seeOn() || ivOn()), sh = on && S.drawer && S.drawer.t === 'rng', b = document.body;
     dw.className = 'dw k2' + (ip ? ' ip' : '') + (sh ? ' sh wide' : '') + (se ? ' sh see' : '');
     $('dwb').className = 'dwb' + (se ? ' see' : '');
-    seeMark(se);
+    seeMark(on && seeOn()); ivMark(on && ivOn());   /* IV1 */
     dw.setAttribute('aria-modal', ip ? 'false' : 'true');
     b.className = (' ' + b.className + ' ').replace(/ ins-on /g, ' ').replace(/^\s+|\s+$/g, '') + (ip ? ' ins-on' : '');
     markSel();
@@ -5344,7 +5376,7 @@ window.__lecAdminStart = function () {
     if (ks.length) {
       if (S.ask.out === r.skey) {
         h += (key ? '<div class="row" style="margin-top:10px">' : '') + '<div class="ask" role="group" aria-label="모든 기기 로그아웃 확인"><p>' +
-          esc(r.sname + ' 학생의 기기 ' + ks.length + '대에서 모두 로그아웃해요. 개인 링크도 함께 지워져요.') + '</p><div class="row">' +
+          esc(r.sname + ' 학생의 기기 ' + ks.length + '대에서 모두 로그아웃해요. ' + (ivCan() ? '개인 링크와 보낸 설치 링크도 함께 닫혀요.' : '개인 링크도 함께 지워져요.')) + '</p><div class="row">' +
           '<button type="button" class="btn sm warn" data-act="outYes" data-s="' + sk + '">로그아웃</button><button type="button" class="btn sm txt" data-act="outNo">그만두기</button></div></div>' + (key ? '</div>' : '');
       } else {
         h += (key ? '<div class="row" style="margin-top:10px">' : '') + '<button type="button" class="btn sm" data-act="outAsk" data-s="' + sk + '">모든 기기 로그아웃</button>' + (key ? '</div>' : '');
@@ -5379,7 +5411,7 @@ window.__lecAdminStart = function () {
       }
       h += '</ul>';
     }
-    h += '</div>' + devHtml(r);
+    h += '</div>' + ivStu(r) + devHtml(r);
     if (S.me.admin) {
       h += '<div class="sec danger"><h3>기록 지우기</h3>' + (S.ask.forget === r.skey ? forgetAskHtml(r.skey, r.sname) :
         '<button type="button" class="btn sm warn" data-act="forgetAsk" data-s="' + esc(r.skey) + '">이 학생 기록 지우기</button>') + '</div>';
@@ -6701,6 +6733,237 @@ window.__lecAdminStart = function () {
       el.hidden = false;
     });
   }
+  /* --------------------------------------------------------- IV1 설치 링크 보내기(원장님 12-28 «만들기» · §8-320)
+     왼쪽 메뉴 «설치 링크 보내기» = 반 → 아직인 학생부터 → 이름 옆 단추 한 번(폰 = 공유 창 · PC = 글 복사) · 학부모님 · 학생이 같은 링크를 쓰고 누구 폰인지는 폰이 들어올 때 고름 ·
+     링크는 14일 · 서버는 코드를 지문으로만 두므로 화면을 새로 열면 새 링크를 만듦(앞 링크도 그대로 됨) · 학생 서랍 «설치 링크» = 들어온 폰 · 내보내기 · 링크 취소 ·
+     «모든 기기 로그아웃» · «기록 지우기»는 링크도 닫음(내보낸 폰이 옛 링크로 다시 못 들어오게) · 둘 다 들어왔고 알림만 꺼진 학생 = 링크 없이 «알림 켜기» 글 ·
+     서버가 can:false 라고 하거나 함수가 없으면 아무 데도 안 보임(lec_inv_cfg.mode: me = 원장님만 · all = 모든 선생님 · off = 끔) */
+  var IV = { r: null, j: '', k: 0, un: {}, ln: {}, ph: {}, tp: [], code: {}, all: {}, show: '', tx: '' };
+  function ivCan() { return !!(IV.r && IV.r.can); }
+  function ivOn() { return !!(S.drawer && S.drawer.t === 'inv'); }
+  function ivTouch() { try { return !!navigator.share && window.matchMedia('(hover:none) and (pointer:coarse)').matches; } catch (e) { return false; } }
+  function ivLoad() {   /* 못 읽으면 지금 보이는 그대로(처음이면 안 보임) */
+    var my = IV.k = IV.k + 1;
+    return DA.rpc('lec_inv_list', {}).then(function (r) {
+      var was = ivCan(), j = JSON.stringify(r);
+      if (my !== IV.k || !D || !S.me || !r || j === IV.j) return;
+      IV.j = j; IV.r = r; IV.un = {}; IV.ln = {}; IV.ph = {}; IV.tp = [];
+      (r.un || []).forEach(function (x) { IV.un[x.sid] = x; });
+      (r.ln || []).forEach(function (x) { IV.ln[x.sid] = x; });
+      (r.ph || []).forEach(function (x) { if (x.t) IV.tp.push(x); else (IV.ph[x.sid] = IV.ph[x.sid] || []).push(x); });
+      if (ivCan() !== was) renderAll();
+      else if (S.drawer && (ivOn() || S.drawer.t === 'stu')) ivDraw();
+    }, function () { /* 없음 */ });
+  }
+  setInterval(function () { if (D && S.me && ivOn() && !document.hidden && !S.busy.iv) ivLoad(); }, 15000);   /* 칸을 편 동안만: 들어온 폰이 저절로 보이게 */
+  function ivMark(on) {
+    var b = document.querySelector('.side [data-act="ivOpen"]');
+    if (!b) return;
+    b.className = 'ni' + (on ? ' on' : '');
+    b.setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+  function ivDraw() {   /* 다시 그려도 누르던 단추에 초점 그대로 */
+    var a = document.activeElement, k = a && a.getAttribute ? a.getAttribute('data-ivk') : null;
+    renderDrawer();
+    if (k) refocusIn($('dw'), 'data-ivk', k);
+  }
+  /* 한 학생: 링크로 들어온 학부모님 · 학생 폰(p · s, 알림 켠 수 pa · sa) · 전에 이름과 번호로 들어온 폰(n · a, 누구 폰인지 모름) · done = 알림 켠 폰이 두 대 몫 */
+  function ivOf(sid) {
+    var o = { p: 0, pa: 0, s: 0, sa: 0, n: 0, a: 0, ln: IV.ln[sid] || null, ph: IV.ph[sid] || [] }, u = IV.un[sid];
+    o.ph.forEach(function (x) { var k = x.w === 'p' ? 'p' : 's'; o[k] += 1; if (x.al) o[k + 'a'] += 1; });
+    if (u) { o.n = +u.n || 0; o.a = +u.a || 0; }
+    o.done = (o.pa ? 1 : 0) + (o.sa ? 1 : 0) + o.a >= 2;
+    return o;
+  }
+  function ivDay(iso) { var p = str(iso).split('-'); return p.length === 3 ? (+p[1]) + '월 ' + (+p[2]) + '일' : ''; }
+  function ivWho(x) { return x.w === 'p' ? '학부모님 폰' : '학생 폰'; }
+  function ivSay(o) {
+    var a = [], on = function (k) { return o[k + 'a'] ? '켜짐' : '꺼짐'; };
+    if (o.p && o.s) a.push(on('p') === on('s') ? '학부모님 · 학생 알림 ' + on('p') : '학부모님 알림 ' + on('p') + ' · 학생 ' + on('s'));
+    else if (o.p || o.s) { a.push(o.p ? '학부모님 알림 ' + on('p') : '학생 알림 ' + on('s')); if (!o.n) a.push((o.p ? '학생' : '학부모님') + ' 아직'); }
+    if (o.n) a.unshift('기기 ' + o.n + '대 들어옴 · 알림 ' + (o.a === o.n ? '켜짐' : (o.a ? o.a + '대' : '꺼짐')));
+    if (!a.length) a.push(o.ln ? '링크 만듦 · ' + ivDay(o.ln.until) + '까지' : '학부모님 · 학생 모두 아직');
+    else if (o.ln && !o.ph.length) a.push('링크 만듦');
+    return a.join(' · ');
+  }
+  /* 학생 서랍: 폰이 아래에 한 줄씩 있으므로 여기서는 아직인 쪽과 링크 날짜만 */
+  function ivMore(o) {
+    var a = [];
+    if (!o.ph.length) return ivSay(o);
+    if (o.ph.length && !o.n && !(o.p && o.s)) a.push((o.p ? '학생' : '학부모님') + ' 아직');
+    if (o.ln) a.push('링크는 ' + ivDay(o.ln.until) + '까지');
+    return a.join(' · ');
+  }
+  function ivUrl(code, w) {
+    return (demo ? location.href.replace(/class-admin\.html.*$/, '') + 'class-app.html?demo=1&c=' : STU_URL.replace('class.html', 'class-app.html') + '?c=') + code + (w ? '&w=' + w : '');
+  }
+  /* 카톡 글을 받을 분: 한쪽만 들어왔으면 남은 쪽 · 둘 다 들어왔고 알림만 꺼졌으면 꺼진 쪽(al = 링크 없이 «알림 켜기» 글 · 학생 서랍에서는 늘 링크) · 그 밖 = 둘 다 */
+  function ivFor(sid, ln) {
+    var o = ivOf(sid), w = '', al = false;
+    if (o.p && o.s) { al = !ln && !o.done; if (al && (o.pa || o.sa)) w = o.pa ? 's' : 'p'; }
+    else if (!o.n && (o.p || o.s)) w = o.p ? 's' : 'p';
+    return { w: w, al: al, to: w === 's' ? '학생' : (w === 'p' ? '학부모님' : '학부모님 · 학생') };
+  }
+  /* 카톡에 보낼 글: 받는 분이 얻는 것 먼저 · 한쪽만 들어왔으면 남은 쪽만(링크에도 실어 누구 폰인지 안 묻게) */
+  function ivText(sid, ln) {
+    var x = IV.code[sid || '-'], r = D.rmap[sid], f, v, a;
+    if (!sid) return x ? '[히즈어학원] 설치 시험 링크(내 폰에서 누르기)\n' + ivUrl(x.code, '') : '';
+    f = ivFor(sid, ln);
+    a = '[히즈어학원] ' + (r ? r.sname : (x ? x.name : '')) + ' 학생의 히즈클래스 앱입니다.\n';
+    if (f.al) return a + '앱은 설치되어 있고 ' + (f.w ? f.to + ' 폰의 ' : '') + '알림만 꺼져 있습니다.\n히즈클래스를 열어 ‘알림 받기’ 또는 ‘알림 켜는 법’을 눌러 주세요.';
+    if (!x) return '';
+    v = !!(r && stuLecs(r).length);
+    return a + (f.w === 's' ? (v ? '수업 영상' : '성장일지') + ' · 과제 · 시험 날짜를' : '등하원 알림 · 성장일지 · ' + (v ? '수업 영상' : '학원 소식') + '을') + ' 폰에서 바로 보실 수 있습니다.\n' +
+      '아래 링크를 눌러 ' + (f.w ? f.to + ' 폰에도' : '학부모님과 학생 모두') + ' 설치해 주세요.\n이 학생만 쓰는 링크이며 ' + ivDay(x.until) + '까지 열립니다.\n' + ivUrl(x.code, f.w);
+  }
+  function ivBtn(sid, ln) {
+    return '<button type="button" class="btn" data-act="ivSend" data-s="' + esc(sid) + '"' + (ln ? ' data-v="ln"' : '') + ' data-ivk="b' + esc(sid || '-') + '"' + (sid && D.rmap[sid] ? ' aria-label="' + esc(D.rmap[sid].sname + (ivTouch() ? ' 카톡으로 보내기' : ' 카톡 글 복사')) + '"' : '') + '>' +
+      (ivTouch() ? '카톡으로 보내기' : '카톡 글 복사') + '</button>';
+  }
+  function ivTa(sid) {   /* 복사가 막힌 브라우저에서만: 끌어서 고를 글 */
+    return IV.show && IV.show === (sid || '-') ? '<label class="sr" for="iv-ta">카톡에 보낼 글</label><textarea id="iv-ta" class="iv-ta" rows="6" readonly>' + esc(IV.tx) + '</textarea>' : '';
+  }
+  function ivRow(r, o) {
+    return '<li><button type="button" class="iv-n" data-act="stuOpen" data-s="' + esc(r.skey) + '" data-ivk="n' + esc(r.skey) + '"><span class="see-av" aria-hidden="true">' + esc(trim(r.sname).charAt(0)) + '</span>' +
+      '<span class="see-t"><b>' + esc(r.sname) + '</b><span>' + esc(ivSay(o)) + '</span></span></button>' + ivBtn(r.skey) + ivTa(r.skey) + '</li>';
+  }
+  function ivHtml(d) {
+    var cs = seeCls(), c = '', h, no = [], ok = [], nw = [], n, all, k;
+    if (!ivCan()) return '';
+    cs.forEach(function (x) { if (x.id === d.c) c = d.c; });
+    if (!c && cs.length) c = cs[0].id;
+    h = dHead('설치 링크 보내기', '학생마다 다른 링크예요 · 단톡방에는 올리지 마세요') + '<div class="db">';
+    if (IV.r.test) {
+      n = IV.tp.slice(0, 2).map(function (x) { return (x.dev || '폰') + ' ' + L.fmtWhen(x.at); }).join(' · ');
+      h += '<div class="iv-try"><span class="see-av" aria-hidden="true">' + nIcon('phone') + '</span><span class="see-t"><b>내 폰으로 먼저 열어 보기</b><span>' +
+        esc(n ? '들어왔어요: ' + n : '카톡 ‘나와의 채팅’에 보내고 폰에서 누르세요') + '</span></span>' + ivBtn('') + '</div>' + ivTa('');
+    }
+    if (!cs.length) return h + '<p class="mut iv-c">맡은 반에 학생이 없어요.</p></div>';
+    h += '<div class="see-c iv-c" role="group" aria-label="반">';
+    cs.forEach(function (x) {
+      n = seeStu(x.id).filter(function (r) { return !ivOf(r.skey).done; }).length;
+      h += '<button type="button" class="chip' + (x.id === c ? ' on' : '') + '" aria-pressed="' + (x.id === c ? 'true' : 'false') + '" data-act="ivCls" data-c="' + esc(x.id) + '">' + esc(x.name) + (n ? ' ' + n : '') + '</button>';
+    });
+    h += '</div>';
+    seeStu(c).forEach(function (r) {
+      var o = ivOf(r.skey);
+      (o.done ? ok : no).push(ivRow(r, o));
+      o.ph.forEach(function (x) { if (x.nw && new Date().getTime() - tsv(x.at) < 14 * 864e5) nw.push({ r: r, x: x }); });   /* nw = 링크로 새로 들어온 폰만(전부터 쓰던 폰이 링크를 누른 것은 빼고) */
+    });
+    h += no.length ? '<p class="iv-h"><b>아직 ' + no.length + '명</b> 학부모님과 학생 모두 설치하고 알림을 켜면 끝나요</p><ul class="iv-l">' + no.join('') + '</ul>' : '<p class="iv-h"><b>모두 설치했어요</b></p>';
+    if (ok.length) {
+      all = !no.length || !!IV.all[c];
+      if (no.length) h += '<button type="button" class="iv-m" data-act="ivAll" data-c="' + esc(c) + '" data-ivk="all" aria-expanded="' + (all ? 'true' : 'false') + '"><b>설치 끝 ' + ok.length + '명</b>' + nIcon('chev') + '</button>';
+      if (all) h += '<ul class="iv-l">' + ok.join('') + '</ul>';
+    }
+    if (nw.length) {
+      nw.sort(function (a, b) { return tsv(b.x.at) - tsv(a.x.at); });
+      h += '<p class="iv-h"><b>새로 들어온 폰</b> 모르는 폰이면 눌러서 내보내세요</p><ul class="iv-l">';
+      k = '+' + c; all = nw.length <= 5 || !!IV.all[k];
+      (all ? nw : nw.slice(0, 5)).forEach(function (z) {
+        h += '<li><button type="button" class="iv-n" data-act="stuOpen" data-s="' + esc(z.r.skey) + '" data-ivk="p' + esc(z.x.id) + '"><span class="see-t"><b>' + esc(z.r.sname + ' · ' + ivWho(z.x)) + '</b><span>' +
+          esc((z.x.dev || '폰') + ' · ' + L.fmtWhen(z.x.at)) + '</span></span><span class="go" aria-hidden="true">›</span></button></li>';
+      });
+      h += '</ul>';
+      if (nw.length > 5) h += '<button type="button" class="iv-m" data-act="ivAll" data-c="' + esc(k) + '" data-ivk="more" aria-expanded="' + (all ? 'true' : 'false') + '"><b>' + (all ? '접기' : (nw.length - 5) + '대 더 보기') + '</b>' + nIcon('chev') + '</button>';
+    }
+    return h + '</div>';
+  }
+  /* 학생 서랍 «설치 링크» */
+  function ivStu(r) {
+    var o, sk = esc(r.skey), h, say, n, ask = S.ask.iv || '';
+    if (!ivCan()) return '';
+    o = ivOf(r.skey);
+    say = ivMore(o);
+    h = '<div class="sec iv-s"><h3>설치 링크</h3>' + (say ? '<p class="iv-st">' + esc(say) + '</p>' : '') + '<div class="row">' + ivBtn(r.skey, 1).replace('class="btn"', 'class="btn sm strong"') +
+      (o.ln ? '<button type="button" class="btn sm" data-act="ivCut" data-s="' + sk + '" data-ivk="cut">링크 취소</button>' : '') + '</div>' + ivTa(r.skey);
+    if (ask === 'cut') {
+      n = o.ph.filter(function (x) { return x.nw; }).length;
+      h += '<div class="ask" role="group" aria-label="링크 취소 확인"><p>' + esc('보낸 링크를 닫아요. ' + (n ? '링크로 들어온 폰 ' + n + '대도 내보낼까요?' : '아직 설치하지 않은 분에게는 새 링크를 보내 주세요.')) + '</p><div class="row">' +
+        (n ? '<button type="button" class="btn sm warn" data-act="ivCutYes" data-ivk="qa" data-v="all" data-s="' + sk + '">폰도 내보내기</button><button type="button" class="btn sm" data-act="ivCutYes" data-ivk="ql" data-v="" data-s="' + sk + '">링크만 닫기</button>' :
+          '<button type="button" class="btn sm warn" data-act="ivCutYes" data-ivk="ql" data-v="" data-s="' + sk + '">링크 닫기</button>') +
+        '<button type="button" class="btn sm txt" data-act="ivNo" data-ivk="qn">그만두기</button></div></div>';
+    }
+    if (o.ph.length) {
+      h += '<ul class="ses">';
+      o.ph.forEach(function (x) {
+        h += '<li><span><strong>' + esc(ivWho(x)) + '</strong><span class="mut"> · ' + esc((x.dev || '폰') + ' · ' + L.fmtWhen(x.at) + ' · 알림 ' + (x.al ? '켜짐' : '꺼짐')) + '</span></span>' +
+          (ask === x.id ? '' : '<button type="button" class="btn sm" data-act="ivOut" data-q="' + esc(x.id) + '" data-ivk="o' + esc(x.id) + '" aria-label="' + esc(ivWho(x) + ' 내보내기') + '">내보내기</button>') + '</li>';
+        if (ask === x.id) {
+          h += '<li><div class="ask" role="group" aria-label="폰 내보내기 확인"><p>이 폰에서 로그아웃하고 알림도 끊어요. 보낸 링크도 닫혀요.</p><div class="row">' +
+            '<button type="button" class="btn sm warn" data-act="ivOutYes" data-ivk="qo" data-s="' + sk + '" data-q="' + esc(x.id) + '">내보내기</button><button type="button" class="btn sm txt" data-act="ivNo" data-ivk="qn">그만두기</button></div></div></li>';
+        }
+      });
+      h += '</ul>';
+    }
+    return h + '</div>';
+  }
+  /* 단추 한 번: 링크를 만들고(이 화면에서 만든 것이 아직 살아 있으면 그대로 · «알림 켜기» 글은 링크 없음) 폰 = 공유 창 · PC = 복사 · 브라우저가 «누른 순간이 지났다»고 막으면 한 번 더 누르게(그때는 바로 됨) */
+  function ivSend(sid, btn, ln) {
+    var k = sid || '-', cb = navigator.clipboard, CI = window.ClipboardItem, touch = ivTouch(), f = sid ? ivFor(sid, ln) : {}, had = !!f.al || (!!IV.code[k] && (!sid || !!IV.ln[sid])), p, w = null;
+    if (S.busy.iv) return;
+    if (!had) delete IV.code[k];
+    S.busy.iv = 1;
+    if (btn) btn.disabled = true;
+    function end() { S.busy.iv = 0; if (btn) btn.disabled = false; ivDraw(); refocusIn($('dw'), 'data-ivk', 'b' + k); }
+    function done() {
+      IV.show = '';
+      end();
+      if (!touch) toast(sid ? (f.al ? '알림 켜기 글을 ' : '') + '복사했어요. ' + (D.rmap[sid] ? D.rmap[sid].sname + ' ' : '') + f.to + ' 카톡에 붙여 넣으세요' : '복사했어요. 카톡 ‘나와의 채팅’에 붙여 넣으세요', false, { ms: 4200 });
+      if (!had) ivLoad();
+    }
+    function bad(e) {
+      if (!had && !IV.code[k]) { end(); toast(e && e.iv ? rpcErr(e.iv) : '링크를 만들지 못했어요. ' + errText(e), true); return; }
+      if (e && e.name === 'AbortError') { end(); if (!had) ivLoad(); return; }   /* 공유 창을 그냥 닫음 */
+      if (!had) { end(); toast('링크를 만들었어요. 한 번 더 눌러 주세요'); ivLoad(); return; }
+      IV.show = k; IV.tx = ivText(sid, ln); end(); selectCopy($('iv-ta'));
+    }
+    p = had ? null : DA.rpc('lec_inv_make', sid ? { p_sid: sid, p_test: false } : { p_sid: '', p_test: true }).then(function (r) {
+      if (!r || r.ok !== true) throw { iv: r || {} };
+      IV.code[k] = r;
+      if (sid) IV.ln[sid] = { sid: sid, until: r.until };
+      return ivText(sid, ln);
+    });
+    try {
+      if (had) w = touch ? navigator.share({ text: ivText(sid, ln) }) : cb.writeText(ivText(sid, ln));
+      else if (touch) w = p.then(function (t) { return navigator.share({ text: t }); });
+      else if (CI && cb && cb.write) {   /* 기다리는 글을 그대로 넘김(사파리도 누른 그 순간으로 침) */
+        w = cb.write([new CI({ 'text/plain': p.then(function (t) { return new Blob([t], { type: 'text/plain' }); }) })])
+          .then(null, function (e) { return p.then(function (t) { if (e && e.name === 'NotAllowedError') throw e; return cb.writeText(t); }); });
+      } else w = p.then(function (t) { return cb.writeText(t); });
+    } catch (e1) { w = null; }
+    if (w && w.then) w.then(done, bad);
+    else if (p) p.then(function () { bad(null); }, bad);
+    else bad(null);
+  }
+  function ivGone(sid, id) {   /* 된 일은 다시 불러오기 전에도 화면에서 바로 빠지게(id = 그 폰만 · '*' = 링크로 새로 들어온 폰 모두 · 없으면 링크만) */
+    S.ask.iv = '';
+    delete IV.ln[sid];
+    if (id) IV.ph[sid] = (IV.ph[sid] || []).filter(function (x) { return id === '*' ? !x.nw : x.id !== id; });
+    IV.j = '';
+    if (S.drawer) renderDrawer();
+  }
+  /* 링크 닫기 · all = 닫은 뒤 목록을 새로 받아 링크로 새로 들어온 폰을 모두 내보냄(화면을 연 뒤에 들어온 폰도 · 이미 나간 폰은 넘어감) */
+  function ivShut(sid, all) {
+    delete IV.code[sid];
+    return DA.rpc('lec_inv_off', { p_sid: sid }).then(function (r) {
+      if (!r || r.ok !== true || !all) return r;
+      return DA.rpc('lec_inv_list', {}).then(function (q) {
+        var p = Promise.resolve(r);
+        ((q && q.ph) || []).forEach(function (x) {
+          if (x.sid !== sid || x.t || !x.nw) return;
+          p = p.then(function (z) { return z && z.ok === false && z.err !== 'nomatch' ? z : DA.rpc('lec_inv_off', { p_sid: sid, p_in: x.id }); });
+        });
+        return p.then(function (z) { return z && z.ok === false && z.err === 'nomatch' ? { ok: true } : z; });
+      });
+    });
+  }
+  /* «모든 기기 로그아웃» · «기록 지우기» = 설치 링크도 함께 닫음 · 서버에 이 기능이 없거나 이 선생님에게 안 보이는 기능이면 말없이 넘어감 · 못 닫았으면 true(하던 일은 그대로 함) */
+  function ivToo(sid) {
+    return ivShut(sid, false).then(function (r) { return !!(r && r.ok === false) && ivCan(); }, function (e) { return !voGone(e); })
+      .then(function (bad) { if (!bad) delete IV.ln[sid]; return bad; });
+  }
+
   /* ------------------------------------------------------------------ 설치 안내 결론안(11-16)
      공지 카드 «설치 안내»(테두리 단추) → 아래 작은 줄: TV 전체 화면(QR + 큰 글) · 그림 복사(학부모 카톡 그림 · QR 없음) · 종이 인쇄(A5 흑백) · 새 화면 없음
      QR 주소 = INS_URL · 파이썬 qrcode(ERROR_CORRECT_M) 행렬을 16진으로 넣음(33칸 · 한 줄 9자리 · 왼쪽부터 · cv2 로 판독 확인) · QR 프로그램은 넣지 않음 */
@@ -6751,6 +7014,7 @@ window.__lecAdminStart = function () {
       '<button type="button" class="btn" data-act="insTv">' + insIcon('tv') + 'TV 전체 화면</button>' +
       '<button type="button" class="btn" data-act="insImg">' + insIcon('photo') + '그림 복사</button>' +
       '<button type="button" class="btn" data-act="insPrint">' + insIcon('printer') + '종이 인쇄</button>' +
+      (id && ivCan() && S.drawer ? '<button type="button" class="btn" data-act="ivOpen" data-c="' + esc(S.drawer.c || '') + '">' + nIcon('phone') + '학생마다 링크 보내기</button>' : '') +   /* IV1 */
       '<span class="mut"><span>같이 설치: 수업 시작 2분 ·</span> <span>OT ·</span> <span>첫 영상 다음 수업 ·</span> <span>시험 3주 전</span></span></div>';
   }
   function insTog(btn) {
@@ -11839,6 +12103,7 @@ window.__lecAdminStart = function () {
       if (S.tab === 'set') sxStaff(true);
       bxRe();   /* BX1 보관함 목록 = 기다리지 않고 따로 */
       ltRe();   /* LI1 듣기 · 수업 자료 = 기다리지 않고 따로 */
+      ivLoad();   /* IV1 설치 링크 = 기다리지 않고 따로 */
       sxPvbOnce(back);   /* 세트 미리 보기에서 같은 창으로 돌아옴 = 열려 있던 세트 시트 그대로(§8-249 고침) */
     }, function (e) {
       if (my !== loadGen) return;
@@ -12040,7 +12305,8 @@ window.__lecAdminStart = function () {
       case 'forgetAsk': S.ask.forget = s; renderAll(); break;
       case 'forgetNo': S.ask.forget = null; renderAll(); break;
       case 'forgetYes':
-        act('forget', el, DA.rpc('lec_forget', { p_skey: s }), function (x) { return '진도 ' + (x.progress || 0) + '개 · 질문 ' + (x.questions || 0) + '개를 지웠어요'; },
+        act('forget', el, DA.rpc('lec_forget', { p_skey: s }).then(function (x) { return x && x.ok === false ? x : ivToo(s).then(function (bad) { x.iv = bad; return x; }); }),   /* IV1: 그 학생의 설치 링크도 닫음 */
+          function (x) { return '진도 ' + (x.progress || 0) + '개 · 질문 ' + (x.questions || 0) + '개를 지웠어요' + (x.iv ? ' · 설치 링크는 닫지 못했어요' : ''); },
           function () { S.ask.forget = null; sxClean(); /* 그 학생 녹음은 서버가 old 로 바꿈 → 파일까지 바로 정리(원장님만) */ });
         break;
       case 'newLec': openEditor(''); break;
@@ -12056,7 +12322,7 @@ window.__lecAdminStart = function () {
       case 'colF': if (S.drawer) { S.drawer.f = v; renderDrawer(); } break;
       case 'cellOpen': openDrawer({ t: 'cell', s: s, l: l }, inDw); break;
       case 'stuOpen':
-        S.ask.out = null;
+        S.ask.out = null; S.ask.iv = ''; if (IV.r) ivLoad();   /* IV1: 들어온 폰을 새로 봄 */
         /* 강의 서랍(열·칸)에서 학생을 열면 학부모 안내 문구도 그 강의로 맞춰 둠(강의를 다시 고르지 않게) */
         if (inDw && S.drawer && S.drawer.l && (S.drawer.t === 'col' || S.drawer.t === 'cell')) {
           r = S.pm[s];
@@ -12069,7 +12335,7 @@ window.__lecAdminStart = function () {
         break;
       case 'statCls': S.statCls = c; render(); break;
       case 'stBehind': S.stBehind = !S.stBehind; el.classList.toggle('on', S.stBehind); el.setAttribute('aria-pressed', S.stBehind ? 'true' : 'false'); stuFilter(); break;   /* cdl-21: 다시 그리지 않음(초점 · 찾기 글 그대로) */
-      case 'dClose': r = seeOn(); closeDrawer(); if (r) refocusIn(document, 'data-act', 'seeOpen'); break;
+      case 'dClose': r = seeOn() ? 'seeOpen' : (ivOn() ? 'ivOpen' : ''); closeDrawer(); if (r) refocusIn(document, 'data-act', r); break;
       case 'dBack': S.drawer = S.stack.pop() || null; S.cf = null; renderDrawer(); break;
       case 'cfOpen':   /* 2차(11-18): 누르면 바로 저장 → 메모 칸은 그 아래(메모는 뒤에 붙임) */
         S.cf = null; delete S.inputs.cfnote;
@@ -12095,6 +12361,16 @@ window.__lecAdminStart = function () {
           function () { if (S.cf && S.cf.s === s && S.cf.l === l) { S.cf = null; delete S.inputs.cfnote; dfDrop('cfnote'); } });
         break;
       case 'ntCopy': t = el.getAttribute('data-t') || 'nt-txt'; copyText($(t) ? $(t).value : '', function () { return $(t); }); break;   /* K: 올린 뒤 카드는 data-t="ed-nt" */
+      /* IV1 설치 링크 */
+      case 'ivOpen': IV.show = ''; openDrawer({ t: 'inv', c: c || S.ivC || '' }, inDw); ivLoad(); break;
+      case 'ivCls': if (ivOn()) { S.ivC = c; S.drawer.c = c; renderDrawer(); refocusIn($('dw'), 'data-c', c); } break;
+      case 'ivAll': IV.all[c] = !IV.all[c]; ivDraw(); break;
+      case 'ivSend': ivSend(s || '', el, v === 'ln'); break;
+      case 'ivCut': S.ask.iv = 'cut'; renderDrawer(); refocusIn($('dw'), 'data-act', 'ivCutYes'); ivLoad(); break;
+      case 'ivCutYes': act('iv', el, ivShut(s, v === 'all'), v === 'all' ? '링크를 닫고 폰도 내보냈어요' : '링크를 닫았어요', function () { ivGone(s, v === 'all' ? '*' : ''); }); break;
+      case 'ivOut': S.ask.iv = q; renderDrawer(); refocusIn($('dw'), 'data-act', 'ivOutYes'); break;
+      case 'ivOutYes': delete IV.code[s]; act('iv', el, DA.rpc('lec_inv_off', { p_sid: s, p_in: q }), '폰을 내보냈어요. 새 링크를 보내면 다시 들어올 수 있어요', function () { ivGone(s, q); }); break;
+      case 'ivNo': S.ask.iv = ''; renderDrawer(); break;
       case 'insTog': insTog(el); break;   /* 설치 안내 결론안(11-16) */
       case 'insTv': insTv(el); break;
       case 'insTvX': insTvClose(); break;
@@ -12111,7 +12387,8 @@ window.__lecAdminStart = function () {
       case 'outAsk': S.ask.out = s; renderDrawer(); break;
       case 'outNo': S.ask.out = null; renderDrawer(); break;
       case 'outYes':
-        act('out', el, DA.logoutAll(s), function (n) { return '기기 ' + (+n || 0) + '대에서 로그아웃했어요'; }, function () { S.ask.out = null; delete S.link[s]; });
+        act('out', el, ivToo(s).then(function (bad) { return DA.logoutAll(s).then(function (n) { return n && n.ok === false ? n : { n: +n || 0, bad: bad }; }); }),   /* IV1: 살아 있는 설치 링크부터 닫음(그 일이 안 돼도 로그아웃은 꼭 함) */
+          function (x) { return '기기 ' + x.n + '대에서 로그아웃했어요' + (x.bad ? ' · 설치 링크는 닫지 못했어요' : ''); }, function () { S.ask.out = null; delete S.link[s]; });
         break;
       case 'qf': S.qf = v; S.qFocus = ''; render(); break;
       case 'qLec': closeDrawer(); S.qv = 'q'; S.tab = 'qna'; S.qLec = l; S.qf = 'all'; S.qFocus = ''; render(); scrollMain(); break;

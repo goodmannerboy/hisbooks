@@ -1784,6 +1784,7 @@
     if ((OLD || NOSET || NOBOX) && /^lec_box_/.test(fn)) sig = null;   /* BX1 을 아직 안 넣은 서버(아래 BX1 절 · ?nobox=1) */
     if ((OLD || NOSET || NORX) && /^lec_rx_/.test(fn)) sig = null;   /* RX1 을 아직 안 넣은 서버(아래 RX1 절 · ?rx=0) */
     if ((OLD || NOSET || LIQ === 0) && /^lec_(more$|lis_|doc_|aud_)/.test(fn)) sig = null;   /* LI1 을 아직 안 넣은 서버(아래 LI1 절 · ?lis=0) */
+    if ((OLD || NOINV) && /^lec_inv_/.test(fn)) sig = null;   /* IV1 을 아직 안 넣은 서버(아래 IV1 절 · ?inv=0) */
     if (!sig) throw httpErr(404, 'PGRST202', 'Could not find the function public.' + fn);
     args = args && typeof args === 'object' && !isArr(args) ? args : {};
     for (k in args) {
@@ -8758,5 +8759,177 @@
     if (typeof x === 'string' || (bucket === 'lec-aud' && !ag)) return null;   /* 듣기 파일 = 동의한 학생만(lec_see_ok 와 같음) */
     for (i = 0; i < paths.length; i += 1) { u = liUrl(d, bucket, paths[i], sid, x.cls, false); if (u) o[paths[i]] = u; }
     return o;
+  };
+
+  /* ======================================================= IV1 (12-28 · §8-320) 학생마다 자기 설치 링크
+     class-setup.sql IV1 절과 같은 규칙: 표 d.inv(링크 · 코드는 해시만) · d.inv_in(링크로 들어온 폰) · 14일째 밤까지 · 살아 있는 링크를 합쳐 학생 폰 3대 · 학부모님 폰 3대
+     ?inv=0 = IV1 을 아직 안 넣은 서버(404) · LecMock.inv.mode('off' | 'me' | 'all') = 끄개 · LecMock.inv.make(학생 열쇠, 시험) = 선생님이 만든 링크의 코드 */
+  var NOINV = false, IVMODE = 'me';
+  try { NOINV = /[?&]inv=0(?:&|$)/.test(w.location.search); } catch (e) { NOINV = false; }
+  function ivDb(d) {
+    if (!isArr(d.inv)) d.inv = [];
+    if (!isArr(d.inv_in)) d.inv_in = [];
+  }
+  function ivBy(a, k, v) { var i; for (i = 0; i < a.length; i += 1) { if (a[i][k] === v) return a[i]; } return null; }
+  function ivLive(x) { return !x.off_at && tms(x.exp_at) > nowMs(); }
+  /* lec__inv_of */
+  function ivOf(d, code) {
+    var o = { i: null, r: null, err: 'code', n: 0, np: 0 };
+    ivDb(d);
+    if (!/^[0-9a-f]{32}$/.test(str(code))) return o;
+    o.i = ivBy(d.inv, 'ch', kh('inv:' + code));
+    if (!o.i) return o;
+    o.err = '';
+    if (o.i.off_at || IVMODE === 'off') o.err = 'off';
+    else if (!ivLive(o.i)) o.err = 'old';
+    else if (o.i.test) o.n = o.np = d.inv_in.filter(function (y) { return y.inv === o.i.id; }).length;
+    else {
+      o.r = ivBy(roster(d), 'skey', o.i.sid);
+      if (!o.r) { o.err = 'gone'; return o; }
+      var seen = {};
+      d.inv_in.forEach(function (y) {
+        var l = ivBy(d.inv, 'id', y.inv);
+        if (!y.nw || !l || l.test || l.sid !== o.i.sid || !ivLive(l) || !ivBy(d.key, 'kh', y.kh) || seen[y.who + y.kh]) return;
+        seen[y.who + y.kh] = 1;
+        if (y.who === 'p') o.np += 1; else o.n += 1;
+      });
+    }
+    return o;
+  }
+  function lec_inv_peek(d, a) {
+    var o = ivOf(d, a.p_code), m;
+    if (o.err) return { ok: false, err: o.err };
+    m = o.i.test ? 20 : 3;
+    if ((o.n >= m && o.np >= m) || (!o.i.test && o.n + o.np >= 2 * m)) return { ok: false, err: 'full' };
+    return {
+      ok: true, name: o.r ? o.r.sname : '', t: o.i.test, f: o.n >= m ? 's' : (o.np >= m ? 'p' : ''),
+      v: o.i.test || d.lecture.some(function (l) { return isOpen(l, o.r.cls, schOf(d, o.r.skey)) && (l.class_ids || []).some(function (c) { return (o.r.cls || []).indexOf(c) >= 0; }); })
+    };
+  }
+  function lec_inv_take(d, a) {
+    var who = a.p_who == null ? 's' : a.p_who, dev = L().left(str(a.p_dev), 40), h, o, k, y, now = pgts(nowMs()), ans;
+    if (!/^[0-9a-f]{64}$/.test(str(a.p_key)) || (who !== 's' && who !== 'p')) return { ok: false, err: 'input' };
+    h = kh(a.p_key);
+    o = ivOf(d, a.p_code);
+    if (o.err) return { ok: false, err: o.err };
+    ans = { ok: true, name: o.r ? o.r.sname : '', w: who, t: o.i.test };
+    y = d.inv_in.filter(function (z) { return z.inv === o.i.id && z.kh === h; })[0] || null;
+    if (o.i.test && y) { y.who = who; y.at = now; return ans; }
+    k = ivBy(d.key, 'kh', h);
+    if (k) {
+      if (o.i.test || k.sid !== o.i.sid) return { ok: false, err: 'input' };
+      if (y) { y.who = who; y.at = now; } else d.inv_in.push({ id: L().uuid(), inv: o.i.id, kh: h, who: who, nw: false, dev: dev, at: now });
+      return ans;
+    }
+    if (a.p_has === true) return { ok: false, err: 'input' };
+    if ((who === 'p' ? o.np : o.n) >= (o.i.test ? 20 : 3) || (!o.i.test && o.n + o.np >= 6)) return { ok: false, err: 'full' };
+    if (!o.i.test) {
+      d.key.push({ kh: h, sid: o.r.skey, rid: o.r.rid, pin: o.r.pins[0] || '', sname: o.r.sname, cls: (o.r.cls || []).slice(), sch: schOf(d, o.r.skey), dev: dev, made_by: '', created_at: now, last_at: now });
+    }
+    if (!y) d.inv_in.push({ id: L().uuid(), inv: o.i.id, kh: h, who: who, nw: true, dev: dev, at: now });
+    return ans;
+  }
+  function ivCan() { return !!ME && (IVMODE === 'all' || (IVMODE === 'me' && !!ME.admin)); }
+  function ivMine(d, sid) { var s = mySids(d); return !s || s.indexOf(sid) >= 0; }
+  function ivSweep(d) {
+    ivDb(d);
+    d.inv = d.inv.filter(function (x) { return tms(x.made_at) >= nowMs() - 30 * DAY || d.inv_in.some(function (y) { return y.inv === x.id && !!ivBy(d.key, 'kh', y.kh); }); });
+    d.inv_in = d.inv_in.filter(function (y) { return !!ivBy(d.inv, 'id', y.inv); });
+  }
+  function lec_inv_make(d, a) {
+    var test = a.p_test === true, r = null, c;
+    if (!ivCan() || (test && !ME.admin)) return { ok: false, err: 'forbidden' };
+    ivSweep(d);
+    if (!test) {
+      if (!ivMine(d, a.p_sid)) return { ok: false, err: 'forbidden' };
+      r = ivBy(roster(d), 'skey', a.p_sid);
+      if (!r) return { ok: false, err: 'nomatch' };
+    }
+    c = L().hex64().slice(0, 32);
+    d.inv.push({ id: L().uuid(), ch: kh('inv:' + c), sid: r ? r.skey : '', test: test, made_by: ME.name, made_at: pgts(nowMs()), exp_at: pgts(atMs(15, 0, 0)), off_at: null });
+    return { ok: true, code: c, name: r ? r.sname : '', until: dayStr(14) };
+  }
+  function lec_inv_list(d) {
+    var P, un = {}, ln = {}, ph = {}, nw = {}, k;
+    function al(h) { return P.sub.some(function (s) { return s.kh === h; }); }
+    function vals(o) { return Object.keys(o).sort(cmpC).map(function (x) { return o[x]; }); }
+    if (!ME) return { ok: false, err: 'forbidden' };
+    if (!ivCan()) return { ok: true, can: false };
+    ivSweep(d);
+    P = pEnsure(d);
+    d.key.forEach(function (x) {
+      if (x.made_by !== '' || !ivMine(d, x.sid) || ivBy(d.inv_in, 'kh', x.kh)) return;
+      if (!un[x.sid]) un[x.sid] = { sid: x.sid, n: 0, a: 0 };
+      un[x.sid].n += 1;
+      if (al(x.kh)) un[x.sid].a += 1;
+    });
+    d.inv.forEach(function (x) {
+      if (x.test || !ivLive(x) || !ivMine(d, x.sid)) return;
+      if (!ln[x.sid] || tms(ln[x.sid].at) < tms(x.made_at)) ln[x.sid] = { sid: x.sid, at: x.made_at, until: L().isoDay(tms(x.exp_at) - DAY) };
+    });
+    d.inv_in.forEach(function (y) {
+      var i = ivBy(d.inv, 'id', y.inv);
+      k = ivBy(d.key, 'kh', y.kh);
+      if (i.test ? (!ME.admin || i.off_at) : (!k || !ivMine(d, k.sid))) return;
+      if (y.nw) nw[y.kh] = true;
+      if (ph[y.kh] && tms(ph[y.kh].at) >= tms(y.at)) { ph[y.kh].nw = nw[y.kh] === true; return; }
+      ph[y.kh] = { id: y.id, sid: k ? k.sid : '', name: k ? k.sname : '', w: y.who, dev: y.dev, at: y.at, t: i.test, al: al(y.kh), nw: nw[y.kh] === true };
+    });
+    return {
+      ok: true, can: true, test: !!ME.admin, un: vals(un), ln: vals(ln),
+      ph: vals(ph).sort(function (x, y) { return tms(y.at) - tms(x.at) || cmpC(x.id, y.id); })
+    };
+  }
+  function lec_inv_off(d, a) {
+    var sid = str(a.p_sid), y = null, k = null, n = 0, p = 0;
+    if (!ME) return { ok: false, err: 'forbidden' };
+    ivDb(d);
+    if (sid === '') {
+      if (!ME.admin) return { ok: false, err: 'forbidden' };
+      n = d.inv.filter(function (x) { return x.test; }).length;
+      d.inv = d.inv.filter(function (x) { return !x.test; });
+      ivSweep(d);
+      return { ok: true, links: n, phones: 0 };
+    }
+    if (!ivMine(d, sid)) return { ok: false, err: 'forbidden' };
+    if (a.p_in != null) {
+      y = ivBy(d.inv_in, 'id', a.p_in);
+      k = y && ivBy(d.key, 'kh', y.kh);
+      if (!k || k.sid !== sid) return { ok: false, err: 'nomatch' };
+      d.key = d.key.filter(function (x) { return x !== k; });
+      P1gone(d, k.kh);
+      p = 1;
+    }
+    d.inv.forEach(function (x) {
+      var on = k && d.inv_in.some(function (z) { return z.inv === x.id && z.kh === k.kh; });
+      if (x.off_at || x.test || !(x.sid === sid || on)) return;
+      x.off_at = pgts(nowMs());
+      n += 1;
+    });
+    return { ok: true, links: n, phones: p };
+  }
+  /* 열쇠 줄이 지워지면 알림 신청도 함께(lec_push_sub.kh 가 물려 있음) */
+  function P1gone(d, h) { var P = pEnsure(d); P.sub = P.sub.filter(function (s) { return s.kh !== h; }); }
+  SIG.lec_inv_peek = { p_code: 'text' };
+  SIG.lec_inv_take = { p_code: 'text', p_key: 'text', p_dev: 'text?', p_who: 'text?', p_has: 'bool?' };
+  SIG.lec_inv_make = { p_sid: 'text', p_test: 'bool?' };
+  SIG.lec_inv_list = {};
+  SIG.lec_inv_off = { p_sid: 'text', p_in: 'uuid?' };
+  IMPL.lec_inv_peek = lec_inv_peek;
+  IMPL.lec_inv_take = lec_inv_take;
+  STAFF.lec_inv_make = lec_inv_make;
+  STAFF.lec_inv_list = lec_inv_list;
+  STAFF.lec_inv_off = lec_inv_off;
+  /* 방아쇠 lec__inv_gone: 학생 기록을 지우면(동의 줄) 그 학생 링크도 */
+  STAFF.lec_forget = function (d, a) {
+    var r = lec_forget(d, a);
+    if (r && r.ok) { ivDb(d); d.inv = d.inv.filter(function (x) { return x.sid !== a.p_skey; }); ivSweep(d); }
+    return r;
+  };
+  w.LecMock.inv = {
+    mode: function (m) { if (m !== undefined) IVMODE = m; return IVMODE; },
+    make: function (sid, test) { var d = load(), r = lec_inv_make(d, { p_sid: sid, p_test: test === true }); save(d); return r.ok ? r.code : r; },
+    list: function () { var d = load(), r = lec_inv_list(d); save(d); return clone(r); },
+    age: function (days) { var d = load(); ivDb(d); d.inv.forEach(function (x) { x.exp_at = pgts(tms(x.exp_at) - days * DAY); }); save(d); }
   };
 })(window);
