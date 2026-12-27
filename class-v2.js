@@ -364,7 +364,7 @@
   }
   function call(fn, args, opt) {
     var p;
-    if (w.__lecPvIn) return Promise.resolve({ ok: false, err: 'preview' });   /* 미리 보기 안쪽 = 부르지 않음 */
+    if (w.__lecPvIn && !w.__lecPvSee) return Promise.resolve({ ok: false, err: 'preview' });   /* 미리 보기 안쪽 = 부르지 않음 · SE1 «학생으로 보기» = 부름(읽는 것만 서버까지 감 · class-see.js) */
     if (Q.gone) return Promise.resolve({ ok: false, err: 'old' });            /* v2 함수가 없는 서버 = 이 화면에서는 다시 안 부름 */
     try { p = Lec.rpc(fn, args, opt); } catch (e0) { return Promise.resolve(fail(e0)); }
     return cut(Promise.resolve(p).then(function (r) {

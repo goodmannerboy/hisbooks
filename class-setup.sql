@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 35/35 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 36/36 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -71,6 +71,8 @@
 --        보내기는 학생 알림과 같은 Edge Function lec-push(sub 가 음수인 줄 = 선생님 폰) · 학생 알림의 표와 규칙은 그대로
 --   (LI1) 모의고사 듣기(풀고 채점) · 수업 자료(문서 · 사진): 표 lec_aud(시험 보관함) · lec_lis(반에 올린 듣기) · lec_lis_try(학생 답) · lec_doc(자료) · lec_doc_seen(연 학생) · lec_more_al · lec_more_log(올림 알림) ·
 --        파일 = 비공개 버킷 lec-aud · lec-doc(학생은 기기 열쇠 머리글 x-lec-key 로 짧게 사는 주소를 받음 · lec_file_ok) · 정답과 해설은 채점한 뒤에만
+--   (SE1) 학생으로 보기: 선생님이 자기 반 학생(원장님은 모든 학생)의 앱을 그대로 봄(보기만) · lec_see(학생, 읽기 함수, 칸) = 학생 화면의 읽기 스무 개만 그 학생으로 불러 답을 주고 부르는 동안 쓴 것은 통째로 되돌림 ·
+--        새 표 없음 · 학생 기록에 안 남음 · lec_see_ok = 그 학생에게 열린 듣기 파일(저장소 정책 lec_aud_see)
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -30907,10 +30909,174 @@ begin
 end
 $$;
 
+-- ===========================================================================
+-- SE1(12-28 · CLAUDE.md §8-319) 학생으로 보기 — 선생님이 학생 한 명의 앱을 그대로 봄(보기만)
+-- ===========================================================================
+-- 새 표 없음 · 있던 함수와 정책은 하나도 고치지 않음 · 새 함수 둘 · 저장소 정책 하나
+--   lec_see(학생, 함수 이름, 칸)  학생 화면이 부르는 «읽기» 함수만(아래 스무 개) 그 학생으로 불러 답을 그대로 돌려줌
+--     · 누가 = 선생님 로그인(lec__staff) · 누구를 = 원장님은 모든 학생, 다른 선생님은 자기 반 학생만(lec__my_sids) · 명단에 없는 학생(퇴원 · 대기)은 못 봄
+--     · 남지 않음 = 그 자리에서 열쇠를 하나 만들어 부른 뒤, 부르는 동안 쓴 것을 통째로 되돌림
+--       (열쇠 · 답을 봄 · 자료를 엶 · 외우기 판 · 마지막 접속 모두) → 학생 기록에도 서버에도 한 줄도 안 남음
+--     · 스무 개 밖(답 · 질문 · 응원 · 녹음 · 시험 · 동의 · 알림 · 나가기)은 부르지 못함
+--     · 히즈톡은 보낸 휴대폰에 묶여 있어 여기서는 비어 있음(선생님은 «히즈톡» 메뉴에서 봄)
+--   lec_see_ok()  그 학생에게 열린 듣기 파일의 앞머리 목록(소리 a · 문항 q · 채점했으면 해설 x) · 저장소 정책 lec_aud_see 가 한 번만 물음
+--     · 학생은 요청 머리글 x-lec-see(학생 열쇠말의 UTF-8 을 16진수로) · 원장님은 전부터 모든 듣기를 들음 · 다른 선생님은 자기 반 학생에게 열린 것만
+-- 끄개: 보기를 멈춤 = revoke execute on function public.lec_see(text, text, jsonb) from authenticated;
+
+create or replace function public.lec_see(p_sid text, p_fn text, p_args jsonb default '{}'::jsonb)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_name text;
+  v_my   text[];
+  r      record;
+  a      jsonb := case when jsonb_typeof(p_args) = 'object' then p_args else '{}'::jsonb end;
+  v_key  text := replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');
+  v_r    jsonb;
+begin
+  select s.name into v_name from public.lec__staff() s;
+  if v_name is null then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if coalesce(p_fn, '') <> all (array['lec_home', 'lec_att', 'lec_mark_me', 'lec_views_me', 'lec_hk_me', 'lec_paper', 'lec_pdf', 'lec_qna_peek', 'lec_qna_list', 'lec_family',
+                                      'lec_range_me', 'lec_feed_me', 'lec_more', 'lec_lis_open', 'lec_doc_open', 'lec_set_home', 'lec_set_home_v2', 'lec_set_items', 'lec_set_more', 'lec_set_open_v2']) then
+    return jsonb_build_object('ok', false, 'err', 'fn');
+  end if;
+  v_my := public.lec__my_sids();
+  if not coalesce('*' = any (v_my) or p_sid = any (v_my), false) then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  select t.skey, t.rid, t.sname, t.cls into r from public.lec__roster() t where t.skey = p_sid limit 1;
+  if not found then return jsonb_build_object('ok', false, 'err', 'nomatch'); end if;
+  begin
+    insert into public.lec_key (kh, sid, rid, pin, sname, cls, sch, dev, made_by)
+    values (public.lec__kh(v_key), r.skey, r.rid, '', r.sname, coalesce(r.cls, '{}'), public.lec__sch_of(r.skey), '학생으로 보기', v_name);
+    case p_fn
+      when 'lec_home'        then v_r := public.lec_home(v_key);
+      when 'lec_att'         then v_r := public.lec_att(v_key);
+      when 'lec_mark_me'     then v_r := public.lec_mark_me(v_key);
+      when 'lec_views_me'    then v_r := public.lec_views_me(v_key, (a ->> 'p_lecture')::uuid);
+      when 'lec_hk_me'       then v_r := public.lec_hk_me(v_key);
+      when 'lec_paper'       then v_r := public.lec_paper(v_key);
+      when 'lec_pdf'         then v_r := public.lec_pdf(v_key);
+      when 'lec_qna_peek'    then v_r := public.lec_qna_peek(v_key, (a ->> 'p_lecture')::uuid);
+      when 'lec_qna_list'    then v_r := public.lec_qna_list(v_key, (a ->> 'p_lecture')::uuid);
+      when 'lec_family'      then v_r := public.lec_family(v_key, coalesce(a ->> 'p_who', 's'));
+      when 'lec_range_me'    then v_r := public.lec_range_me(v_key);
+      when 'lec_feed_me'     then v_r := public.lec_feed_me(v_key, (a ->> 'p_after')::timestamptz, coalesce((a ->> 'p_n')::integer, 6), nullif(a -> 'p_pick', 'null'::jsonb));
+      when 'lec_more'        then v_r := public.lec_more(v_key);
+      when 'lec_lis_open'    then v_r := public.lec_lis_open(v_key, (a ->> 'p_id')::uuid);
+      when 'lec_doc_open'    then v_r := public.lec_doc_open(v_key, (a ->> 'p_id')::uuid);
+      when 'lec_set_home'    then v_r := public.lec_set_home(v_key);
+      when 'lec_set_home_v2' then v_r := public.lec_set_home_v2(v_key, null);
+      when 'lec_set_items'   then v_r := public.lec_set_items(v_key, (a ->> 'p_set')::uuid);
+      when 'lec_set_more'    then v_r := public.lec_set_more(v_key, (a ->> 'p_from')::integer);
+      when 'lec_set_open_v2' then v_r := public.lec_set_open_v2(v_key, (a ->> 'p_set')::uuid, a ->> 'p_md');
+    end case;
+    raise exception using errcode = 'LSEE0', message = 'LEC_SEE_UNDO';   -- 여기까지 쓴 것을 통째로 되돌림(답 v_r 만 남음)
+  exception when sqlstate 'LSEE0' then null;
+  end;
+  return jsonb_build_object('ok', true, 'r', v_r);
+end
+$$;
+
+create or replace function public.lec_see_ok() returns text[]
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_hex text := public.lec__hdr('x-lec-see');
+  v_sid text;
+  v_my  text[];
+  v_cls text[];
+begin
+  if v_hex !~ '^([0-9a-f]{2}){3,200}$' or not public.lec__is_staff() then return '{}'::text[]; end if;
+  begin
+    v_sid := convert_from(decode(v_hex, 'hex'), 'UTF8');
+  exception when others then
+    return '{}'::text[];
+  end;
+  v_my := public.lec__my_sids();
+  if not coalesce('*' = any (v_my) or v_sid = any (v_my), false) or not public.lec__agreed(v_sid) then return '{}'::text[]; end if;
+  select t.cls into v_cls from public.lec__roster() t where t.skey = v_sid limit 1;
+  if not found then return '{}'::text[]; end if;
+  return coalesce((
+    select array_agg(distinct l.aud::text || '/' || z.c)
+      from public.lec_lis l
+     cross join (values ('a'), ('q'), ('x')) as z(c)
+     where public.lec__more_open(l.hidden, l.posted_on, l.class_ids, v_cls)
+       and (z.c <> 'x' or exists (select 1 from public.lec_lis_try t where t.lis = l.id and t.sid = v_sid and t.graded_at is not null))), '{}'::text[]);
+end
+$$;
+
+revoke all on function public.lec_see(text, text, jsonb), public.lec_see_ok() from public, anon;
+grant execute on function public.lec_see(text, text, jsonb), public.lec_see_ok() to authenticated;
+
+-- 저장소 정책 하나(담당 선생님이 자기 반 학생에게 열린 듣기를 들음) · 권한이 없으면 이 덩어리만 건너뜀
+do $$
+begin
+  if to_regclass('storage.objects') is null then
+    raise notice 'SE1 · storage 표 없음(정책은 대시보드에서)';
+    return;
+  end if;
+  begin
+    execute 'drop policy if exists lec_aud_see on storage.objects';
+    execute 'create policy lec_aud_see on storage.objects for select to authenticated using (bucket_id = ''lec-aud'' '
+         || 'and (split_part(name, ''/'', 1) || ''/'' || left(split_part(name, ''/'', 2), 1)) = any ((select public.lec_see_ok())::text[]))';
+  exception when others then
+    raise notice 'SE1 · 정책을 SQL 로 못 만듦(% %)', sqlstate, sqlerrm;
+  end;
+end
+$$;
+
+-- 서른여섯째 스스로 점검(실제 명단에서 한 명을 골라 불러 봄 · 이름은 찍지 않음 · 끝에 통째로 되돌림 · 명단이 비면 권한만)
+do $$
+declare
+  v_sid  text;
+  v_md   uuid := gen_random_uuid();
+  v_n0   text;
+  v_n1   text;
+  f      text;
+  r      jsonb;
+begin
+  begin
+    if has_function_privilege('anon', 'public.lec_see(text, text, jsonb)', 'execute') or has_function_privilege('anon', 'public.lec_see_ok()', 'execute')
+       or not has_function_privilege('authenticated', 'public.lec_see(text, text, jsonb)', 'execute') or not has_function_privilege('authenticated', 'public.lec_see_ok()', 'execute') then
+      raise exception '점검 실패(SE1 · 권한)';
+    end if;
+    -- 로그인 없이 · 학생(anon) · 학원 밖 계정
+    foreach f in array array['', '{"role": "anon"}', '{"role": "authenticated", "email": "someone@example.com"}', '{"role": "anon", "email": "benjamin@his.kr"}'] loop
+      perform set_config('request.jwt.claims', f, true);
+      if public.lec_see('x', 'lec_home') ->> 'err' <> 'forbidden' then raise exception '점검 실패(SE1 · 로그인 없이) %', f; end if;
+    end loop;
+    perform set_config('request.jwt.claims', '{"role": "authenticated", "email": "benjamin@his.kr"}', true);
+    foreach f in array array['', 'lec_ask', 'lec_beat', 'lec_consent', 'lec_logout', 'lec_link', 'lec_set_card', 'lec_set_test', 'lec_set_test_v2', 'lec_rec_begin', 'lec_lis_save', 'lec_voice_me', 'lec_voice_put', 'lec_push_save', 'lec_cheer_put', 'lec__move'] loop
+      if public.lec_see('x', f) ->> 'err' <> 'fn' then raise exception '점검 실패(SE1 · 쓰기 함수) %', f; end if;
+    end loop;
+    if public.lec_see('없는 학생|없는학생', 'lec_home') ->> 'err' <> 'nomatch' or public.lec_see(null, 'lec_home') ->> 'err' <> 'nomatch' then raise exception '점검 실패(SE1 · 없는 학생)'; end if;
+    if cardinality(public.lec_see_ok()) <> 0 then raise exception '점검 실패(SE1 · 머리글 없이)'; end if;
+    select t.skey into v_sid from public.lec__roster() t left join public.lec_consent c on c.sid = t.skey and c.choice = 'agree' order by (c.sid is null), t.skey collate "C" limit 1;
+    if v_sid is not null then
+      v_n0 := (select format('%s %s %s %s %s %s', (select count(*) from public.lec_key where dev = '학생으로 보기'), (select count(*) from public.lec_key where sid = v_sid), (select count(*) from public.lec_doc_seen where sid = v_sid),
+                             (select count(*) from public.lec_set_run where sid = v_sid), (select count(*) from public.lec_v2_box where sid = v_sid), (select count(*) from public.lec_qna where sid = v_sid and stu_seen)));
+      foreach f in array array['lec_home', 'lec_att', 'lec_mark_me', 'lec_hk_me', 'lec_paper', 'lec_pdf', 'lec_family', 'lec_range_me', 'lec_feed_me', 'lec_more', 'lec_set_home', 'lec_set_home_v2'] loop
+        r := public.lec_see(v_sid, f);
+        if r ->> 'ok' is distinct from 'true' or r #>> '{r,err}' in ('key', 'gone') then raise exception '점검 실패(SE1 · 읽기) % %', f, r ->> 'err'; end if;
+      end loop;
+      r := public.lec_see(v_sid, 'lec_doc_open', jsonb_build_object('p_id', v_md));
+      if r #>> '{r,ok}' is distinct from 'false' then raise exception '점검 실패(SE1 · 없는 자료)'; end if;
+      v_n1 := (select format('%s %s %s %s %s %s', (select count(*) from public.lec_key where dev = '학생으로 보기'), (select count(*) from public.lec_key where sid = v_sid), (select count(*) from public.lec_doc_seen where sid = v_sid),
+                             (select count(*) from public.lec_set_run where sid = v_sid), (select count(*) from public.lec_v2_box where sid = v_sid), (select count(*) from public.lec_qna where sid = v_sid and stu_seen)));
+      if v_n0 is distinct from v_n1 or left(v_n1, 2) <> '0 ' then raise exception '점검 실패(SE1 · 남음) % / %', v_n0, v_n1; end if;
+      -- 자기 반이 아닌 선생님(반을 맡지 않은 이름)
+      perform set_config('request.jwt.claims', '{"role": "authenticated", "email": "selftest-se1@his.kr"}', true);
+      if public.lec_see(v_sid, 'lec_home') ->> 'err' <> 'forbidden' then raise exception '점검 실패(SE1 · 다른 반 선생님)'; end if;
+    end if;
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 35/35 통과' as "점검",
+       '점검 36/36 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",

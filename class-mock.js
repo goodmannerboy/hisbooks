@@ -8704,4 +8704,59 @@
   w.LecMock.goalSeed = function (on) { if (on !== undefined) { GOAL = !!on; load(); } return GOAL; };
   w.LecMock.cdlLaps = function (sid, lid) { return clone(cdlLaps(load(), sid, lid)); };
   w.LecMock.cdlDay = function () { return cdlDay(nowMs()); };
+
+  /* ======================================================= SE1 (12-28) 선생님 «학생으로 보기»
+     class-setup.sql SE1 절(lec_see · lec_see_ok · 파일 정책 lec_aud_see)과 같은 규칙: 선생님만 · 읽는 함수 스무 가지만 · 내 반 학생만(원장님 = 모두) ·
+     부르는 동안만 쓰는 열쇠를 넣고 학생 함수를 부른 뒤 저장소를 통째로 되돌림 = 아무것도 안 남음 · 답 = {ok: true, r: 학생 함수의 답}
+     ?nosee=1 = SE1 을 아직 안 넣은 서버(404) */
+  var SEE_FN = {}, SEE_N = 0;
+  ['lec_home', 'lec_att', 'lec_mark_me', 'lec_views_me', 'lec_hk_me', 'lec_paper', 'lec_pdf', 'lec_qna_peek', 'lec_qna_list', 'lec_family', 'lec_range_me', 'lec_feed_me',
+    'lec_more', 'lec_lis_open', 'lec_doc_open', 'lec_set_home', 'lec_set_home_v2', 'lec_set_items', 'lec_set_more', 'lec_set_open_v2'].forEach(function (f) { SEE_FN[f] = 1; });
+  function seeGone() { var q = ''; try { q = w.location.search; } catch (e) { q = ''; } return OLD || /[?&]nosee=1(?:&|$)/.test(q); }
+  /* 이 선생님이 볼 수 있는 학생이면 명단 줄 · 아니면 까닭 글 */
+  function seeWho(d, sid) {
+    var sids = mySids(d), r = roster(d), i;
+    if (sids && sids.indexOf(sid) < 0) return 'forbidden';
+    for (i = 0; i < r.length; i += 1) { if (r[i].skey === sid) return r[i]; }
+    return 'nomatch';
+  }
+  function seeRun(sid, fn, args) {
+    var d, x, raw, a = {}, k, r = null, er = null, at = new Date(nowMs()).toISOString();
+    if (seeGone()) throw httpErr(404, 'PGRST202', 'Could not find the function public.lec_see');
+    if (!ME) return { ok: false, err: 'forbidden' };
+    if (!has(SEE_FN, fn)) return { ok: false, err: 'fn' };
+    d = load();
+    x = seeWho(d, sid);
+    if (typeof x === 'string') return { ok: false, err: x };
+    for (k in args || {}) { if (has(args, k) && k !== 'p_key' && k !== 'p_box') a[k] = args[k]; }
+    raw = JSON.stringify(d);
+    SEE_N += 1;
+    a.p_key = 'see-' + SEE_N + '-' + Math.random().toString(16).slice(2);
+    d.key.push({ key: a.p_key, sid: sid, rid: x.rid, pin: '', sname: x.sname, cls: (x.cls || []).slice(), sch: schOf(d, sid), dev: '학생으로 보기', made_by: ME.name, created_at: at, last_at: at });
+    save(d);
+    try { r = rpc(fn, a); } catch (e) { er = e; }
+    save(JSON.parse(raw));
+    if (er) throw er;
+    return { ok: true, r: r };
+  }
+  SIG.lec_see = { p_sid: 'text', p_fn: 'text', p_args: 'json?' };
+  STAFF.lec_see = function (d, a) {
+    var raw = JSON.stringify(d), o, k;
+    try { return seeRun(a.p_sid, a.p_fn, a.p_args || {}); } finally {   /* 저장소를 못 쓰는 창 = d 가 곧 저장소라 그 자리에서 되돌림 */
+      o = JSON.parse(raw);
+      for (k in d) { if (has(d, k)) delete d[k]; }
+      for (k in o) { if (has(o, k)) d[k] = o[k]; }
+    }
+  };
+  /* class-see.js 의 연습 화면 다리(바로 답함) */
+  w.LecMock.see = function (sid, fn, args) { return clone(seeRun(String(sid), String(fn), args || {})); };
+  w.LecMock.seeUrls = function (sid, bucket, paths) {
+    var d = load(), x, o = {}, i, u, ag;
+    if (seeGone() || !ME) return null;
+    x = seeWho(d, sid);
+    ag = (d.consent || []).some(function (c) { return c.sid === sid && c.choice === 'agree'; });
+    if (typeof x === 'string' || (bucket === 'lec-aud' && !ag)) return null;   /* 듣기 파일 = 동의한 학생만(lec_see_ok 와 같음) */
+    for (i = 0; i < paths.length; i += 1) { u = liUrl(d, bucket, paths[i], sid, x.cls, false); if (u) o[paths[i]] = u; }
+    return o;
+  };
 })(window);

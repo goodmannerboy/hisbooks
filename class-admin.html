@@ -2006,6 +2006,52 @@ body.ins-on .mainw{margin-right:var(--ins-w)}
 .gdu{font-size:12px;line-height:16px;color:#6F6B62;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .toast .tgo.gu{min-height:44px;min-width:44px}
 #ed-goal .chip{min-height:44px;min-width:44px;justify-content:center}
+/* «학생으로 보기»(SE1 · 원장님 12-28 «만들기»): 왼쪽 메뉴 바로 옆에 뜨는 고르는 칸 — 체험 학생(눌러 보기) · 우리 학생(보기만) · 860 아래 = 가운데 시트 · 폰 = 꽉 찬 시트 */
+.dwb.see{background:transparent}
+#dw.sh.see{width:min(480px,calc(100% - 32px))}
+#dw.see,#dw.see .dh{background:#FFFFFF}
+#dw.see .dh{align-items:center;border-bottom:0;padding:22px 14px 10px 24px}
+#dw.see .dh h2{font-size:20px;line-height:28px}
+#dw.see .db{padding:2px 24px 20px}
+.see-r{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 12px;border-radius:12px;color:var(--ink);text-decoration:none}
+.see-r:hover{background:var(--fill)}
+.see-r:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.see-av{flex:0 0 36px;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#EFE6CF;color:#5A4414;font-weight:700;font-size:15px;line-height:20px}
+.see-t{flex:1 1 auto;min-width:0}
+.see-t b{display:block;font-weight:700;font-size:16px;line-height:22px;overflow-wrap:anywhere}
+.see-t span{display:block;font-size:14px;line-height:20px;color:var(--ink2)}
+.see-r .go{flex:none;font-size:18px;line-height:20px;color:var(--acc)}
+.see-r.try{min-height:74px;padding:12px 16px;border-radius:14px;background:#E4F0E8;box-shadow:inset 0 0 0 1px #17694A}
+.see-r.try:hover{background:#D9EADF}
+.see-r.try .see-av{background:#17694A;color:#FFFFFF}
+.see-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:16px 0 12px;font-size:15px;line-height:20px;color:var(--ink2)}
+.see-h b{color:#5A4414;font-weight:700}
+.see-qw{position:relative;display:block;flex:1 1 150px;max-width:220px;margin-left:auto}
+.see-qw svg{position:absolute;left:11px;top:50%;width:16px;height:16px;margin-top:-8px;fill:none;stroke:var(--ink2);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.see-q{box-sizing:border-box;width:100%;height:36px;padding:0 10px 0 34px;border:0;border-radius:10px;background:var(--fill2);font:inherit;font-size:14px;color:var(--ink)}
+.see-q::placeholder{color:var(--ink2);opacity:1}
+.see-q:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.see-c{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+#dw.see .see-c .chip{min-height:36px;padding:4px 14px;border-color:transparent;background:#F3EDDF;color:var(--ink2)}
+#dw.see .see-c .chip.on{background:#17694A;color:#FFFFFF}
+.see-l{list-style:none;margin:0;padding:0}
+.see-l li{border-top:1px solid var(--sep)}
+.see-l .see-r{min-height:56px}
+.see-0{margin:4px 0 0;font-size:14px;line-height:20px;color:var(--ink2)}
+.see-lk{margin-left:auto}
+@media (min-width:861px){
+#dw.sh.see{left:calc(var(--side-w) + 16px);right:auto;margin:0;top:72px;width:min(480px,calc(100% - var(--side-w) - 32px));max-height:calc(100vh - 104px);border-radius:20px;box-shadow:0 26px 64px rgba(60,42,8,.30),0 0 0 1px var(--sep)}
+#dw.sh.see .dh{border-radius:20px 20px 0 0}
+}
+@media (max-width:860px){.side-two{display:flex;flex-wrap:wrap;gap:0 4px}}
+@media (max-width:760px){
+#dw.sh.see{width:100%}
+#dw.see .dh{padding:12px 8px 8px 16px}
+#dw.see .db{padding:4px 16px 24px}
+#dw.see .see-c .chip{min-height:44px}
+.see-q{height:44px;font-size:16px}
+}
+@media (pointer:coarse){#dw.see .see-c .chip,.see-lk{min-height:44px}.see-q{height:44px;font-size:16px}}
 </style>
 <style id="z3-adm">
 /* 3D(§8-294 · 원장님 12-25 «권함대로 진행» 9 · 10 · 11): 로고 글자 · 고른 메뉴 · 오늘 카드 셋 · 누르는 단추만 솟음. 목록 · 표 · 입력 칸 · 질문과 답 글은 평평한 그대로 */
@@ -3241,7 +3287,8 @@ window.__lecAdminStart = function () {
       '<p class="brand">' + fishSVG() + '<span class="sr">히즈클래스 관리</span>' + WM_SVG + '</p>' +
       '<nav class="tabs" aria-label="화면">' + t('today', 'today', '오늘') + t('lec', 'lecture', '강의') + t('stat', 'watch', '시청 현황') + t('qna', 'qna', '질문', wn, wn > 0) +
       (sxOn() ? t('set', 'sets', '세트', sn > 0 ? sn : null, sn > 0, sn > 0 ? '세트 · 새 녹음 ' + sn : '') : '')   /* A3 ② */ + '</nav>' +
-      '<p class="side-sec">학생 앱</p><button type="button" class="ni" data-act="copyAddr">' + nIcon('link') + '<span class="ni-t">학생용 주소 복사</span></button>' +
+      '<p class="side-sec">학생 앱</p><div class="side-two"><button type="button" class="ni' + (seeOn() ? ' on' : '') + '" data-act="seeOpen" aria-haspopup="dialog" aria-expanded="' + (seeOn() ? 'true' : 'false') + '">' + nIcon('eye') + '<span class="ni-t">학생으로 보기</span></button>' +   /* SE1 */
+      '<button type="button" class="ni" data-act="copyAddr">' + nIcon('link') + '<span class="ni-t">학생용 주소 복사</span></button></div>' +
       (S.addrShow ? '<div class="addr side-url"><label for="addr-in">학생용 주소</label><input id="addr-in" type="text" readonly value="' + esc(STU_URL) + '"></div>' : '') +
       whoHtml(0) + '</div></header>';
   }
@@ -3283,6 +3330,7 @@ window.__lecAdminStart = function () {
       chev: '<path d="M9.5 6.5 15 12l-5.5 5.5"/>',
       arrow: '<path d="M8 16 16 8M9.5 8H16v6.5"/>',
       clock: '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l2.8 1.8"/>',
+      eye: '<path d="M3.5 12s3-6 8.5-6 8.5 6 8.5 6-3 6-8.5 6-8.5-6-8.5-6z"/><circle cx="12" cy="12" r="2.6"/>',
       eyeoff: '<path d="M3.5 12s3-6 8.5-6c1.6 0 3 .5 4.2 1.2M20.5 12s-3 6-8.5 6c-1.6 0-3-.5-4.2-1.2"/><path d="M4.5 4.5l15 15"/>',
       pencil: '<path d="M4.5 19.5l1-4L15.8 5.2a2 2 0 0 1 2.9 0l.1.1a2 2 0 0 1 0 2.9L8.5 18.5z"/><path d="M14 7l3 3"/>',
       copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6.7a2.2 2.2 0 0 0-2.2-2.2H6.7a2.2 2.2 0 0 0-2.2 2.2v6.6a2.2 2.2 0 0 0 2.2 2.2h1.8"/>',
@@ -3757,7 +3805,7 @@ window.__lecAdminStart = function () {
   /* 2차 인스펙터(③): 860 넘으면 열 · 칸 · 학생 서랍 = 오른쪽 붙박이(줄을 가리지 않음 · 뒤 가림 없음) · 시험 범위 · 강의 고치기 = 가운데 시트
      1600 넘으면 강의 쪽 오른쪽에 고른 강의 요약이 늘 열림(id 없음 · 줄 단추와 다른 data-act) */
   function wq() { var w = window.innerWidth || document.documentElement.clientWidth || 0; return w >= 1600 ? 2 : (w > 860 ? 1 : 0); }
-  function ipOf(d) { return !!d && d.t !== 'rng' && wq() > 0; }
+  function ipOf(d) { return !!d && d.t !== 'rng' && d.t !== 'see' && wq() > 0; }
   function selLec() {
     if (S.drawer && ipOf(S.drawer)) return S.drawer.t === 'stu' ? '' : str(S.drawer.l);
     return curTab() === 'lec' ? S.iaL || '' : '';
@@ -4577,7 +4625,7 @@ window.__lecAdminStart = function () {
   function renderDrawer() {
     var dw = $('dw'), bk = $('dwb'), html, wasHidden, sig, ip;
     if (!S.drawer || !D) { dw.hidden = true; bk.hidden = true; dw.innerHTML = ''; dwMode(false); return; }
-    html = S.drawer.t === 'col' ? colHtml(S.drawer) : (S.drawer.t === 'cell' ? cellHtml(S.drawer) : (S.drawer.t === 'rng' ? rngHtml(S.drawer) : stuHtml(S.drawer)));
+    html = S.drawer.t === 'col' ? colHtml(S.drawer) : (S.drawer.t === 'cell' ? cellHtml(S.drawer) : (S.drawer.t === 'rng' ? rngHtml(S.drawer) : (S.drawer.t === 'see' ? seeHtml(S.drawer) : stuHtml(S.drawer))));
     if (!html) { S.drawer = null; S.stack = []; dw.hidden = true; bk.hidden = true; dw.innerHTML = ''; dwMode(false); return; }
     wasHidden = dw.hidden;
     ip = dwMode(true);
@@ -4589,8 +4637,10 @@ window.__lecAdminStart = function () {
   }
   /* 2차: 서랍 꼴 = 인스펙터(ip · 860 넘음 · 열 · 칸 · 학생) · 시트(sh · 시험 범위) · 좁으면 옛 서랍 · body.ins-on = 내용이 인스펙터만큼 비켜 섬 */
   function dwMode(on) {
-    var dw = $('dw'), ip = on && ipOf(S.drawer), sh = on && S.drawer && S.drawer.t === 'rng', b = document.body;
-    dw.className = 'dw k2' + (ip ? ' ip' : '') + (sh ? ' sh wide' : '');
+    var dw = $('dw'), ip = on && ipOf(S.drawer), se = on && seeOn(), sh = on && S.drawer && S.drawer.t === 'rng', b = document.body;
+    dw.className = 'dw k2' + (ip ? ' ip' : '') + (sh ? ' sh wide' : '') + (se ? ' sh see' : '');
+    $('dwb').className = 'dwb' + (se ? ' see' : '');
+    seeMark(se);
     dw.setAttribute('aria-modal', ip ? 'false' : 'true');
     b.className = (' ' + b.className + ' ').replace(/ ins-on /g, ' ').replace(/^\s+|\s+$/g, '') + (ip ? ' ins-on' : '');
     markSel();
@@ -4625,6 +4675,113 @@ window.__lecAdminStart = function () {
     return '<div class="dh">' + (S.stack.length ? '<button type="button" class="btn sm txt" data-act="dBack">← 뒤로</button>' : '') + (pre || '') +
       '<div class="dt"><h2 id="dw-t">' + esc(title) + '</h2>' + (sub ? '<div class="mut dh-m">' + sub + '</div>' : '') + '</div>' +
       '<button type="button" class="x" data-act="dClose" aria-label="닫기">×</button></div>';
+  }
+
+  /* SE1 «학생으로 보기»(원장님 12-28): 체험 학생 = 지어낸 학생의 앱을 모두 눌러 봄(연습 자료 · 서버에 안 감) · 우리 학생 = 그 학생의 앱 그대로 보기만
+     (서버 lec_see 가 읽은 뒤 되돌림 → 그 학생 기록에 아무것도 안 남음) · 원장님 = 모든 학생 · 다른 선생님 = 자기 반(D.roster) · 링크 = 새 탭(폰 · 홈 화면 앱 = 같은 창) */
+  function seeOn() { return !!(S.drawer && S.drawer.t === 'see'); }
+  function seeMark(on) {
+    var b = document.querySelector('.side [data-act="seeOpen"]');
+    if (!b) return;
+    b.className = 'ni' + (on ? ' on' : '');
+    b.setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+  /* 연습 화면은 보는 사람(as)과 연습 자료 꼬리(lis · jn …)도 실어 보냄 = 지금 보는 연습 자료 그대로 */
+  function seeTail() {
+    if (!demo) return '';
+    return '&demo=1' + (S.as && S.as !== 'benjamin' ? '&as=' + encodeURIComponent(S.as) : '') +
+      (location.search.match(/[?&](?:lis|jn|hk|goal|vo|nt|rx|fake|t|nosee)=[0-9]+(?=&|$)/g) || []).join('').replace(/\?/g, '&');
+  }
+  function seeCls() {   /* 학생이 있는 반만 · 이름 차례 그대로(반 관리와 같음) */
+    return D.my.filter(function (c) { return D.roster.some(function (r) { return r.cls.indexOf(c.id) >= 0; }); });
+  }
+  function seeStu(cid) {
+    var out = D.roster.filter(function (r) { return r.cls.indexOf(cid) >= 0; });
+    out.sort(function (a, b) { return cmpKo(a.sname, b.sname) || (a.skey < b.skey ? -1 : 1); });
+    return out;
+  }
+  /* 이름 찾기: 한글을 치는 중(«김하늘»을 치다 만 «기» · «김한»)에도 맞게 낱자로 풀어 견줌 */
+  function seeJm(t) {
+    var V = 'ㅏ,ㅐ,ㅑ,ㅒ,ㅓ,ㅔ,ㅕ,ㅖ,ㅗ,ㅗㅏ,ㅗㅐ,ㅗㅣ,ㅛ,ㅜ,ㅜㅓ,ㅜㅔ,ㅜㅣ,ㅠ,ㅡ,ㅡㅣ,ㅣ'.split(','),
+      F = ',ㄱ,ㄲ,ㄱㅅ,ㄴ,ㄴㅈ,ㄴㅎ,ㄷ,ㄹ,ㄹㄱ,ㄹㅁ,ㄹㅂ,ㄹㅅ,ㄹㅌ,ㄹㅍ,ㄹㅎ,ㅁ,ㅂ,ㅂㅅ,ㅅ,ㅆ,ㅇ,ㅈ,ㅊ,ㅋ,ㅌ,ㅍ,ㅎ'.split(','), out = '', i, c;
+    t = str(t).toLowerCase().replace(/\s+/g, '');
+    for (i = 0; i < t.length; i += 1) {
+      c = t.charCodeAt(i) - 44032;
+      out += c < 0 || c > 11171 ? t.charAt(i) : 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'.charAt(Math.floor(c / 588)) + V[Math.floor(c % 588 / 28)] + F[c % 28];
+    }
+    return out;
+  }
+  function seeChips(c) {
+    return seeCls().map(function (x) {
+      return '<button type="button" class="chip' + (x.id === c ? ' on' : '') + '" aria-pressed="' + (x.id === c ? 'true' : 'false') + '" data-act="seeCls" data-c="' + esc(x.id) + '">' + esc(x.name) + '</button>';
+    }).join('');
+  }
+  /* 반을 누르거나 이름을 적기 전에는 아무 이름도 안 보임(상담 자리에서 다른 학생 이름이 보이지 않게) · 동의 전인지도 이 칸에는 안 적음 */
+  function seeList(c, q) {
+    var nt = pvSame() ? '' : ' · 새 탭', ls, j = seeJm(q);
+    if (!c && !j) return '<p class="see-0">반을 누르거나 이름을 적어 주세요.</p>';
+    ls = j ? D.roster.filter(function (r) { return seeJm(r.sname).indexOf(j) >= 0; }).sort(function (a, b) { return cmpKo(a.sname, b.sname) || (a.skey < b.skey ? -1 : 1); }) : seeStu(c);
+    if (!ls.length) return '<p class="see-0" role="status">찾는 학생이 없어요</p>';
+    return '<ul class="see-l">' + ls.map(function (r) {
+      var sub = j || r.cls.length > 1 ? clsNames(r.cls) : '';   /* 고른 반과 같은 글은 줄마다 되풀이하지 않음 */
+      return '<li><a class="see-r" href="class.html?preview=stu-pick' + esc(seeTail()) + '" target="_blank" rel="noopener" data-act="seeGo" data-s="' + esc(r.skey) + '" aria-label="' + esc(r.sname + ' 학생으로 보기' + nt) + '">' +
+        '<span class="see-av" aria-hidden="true">' + esc(trim(r.sname).charAt(0)) + '</span><span class="see-t"><b>' + esc(r.sname) + '</b>' + (sub ? '<span>' + esc(sub) + '</span>' : '') + '</span><span class="go" aria-hidden="true">›</span></a></li>';
+    }).join('') + '</ul>';
+  }
+  function seeHtml(d) {
+    var h = dHead('누구로 볼까요?', '') + '<div class="db">' +
+      '<a class="see-r try" href="class.html?preview=stu-try' + esc(seeTail()) + '" target="_blank" rel="noopener" aria-label="' + esc('체험 학생으로 보기' + (pvSame() ? '' : ' · 새 탭')) + '"><span class="see-av" aria-hidden="true">체</span>' +
+      '<span class="see-t"><b>체험 학생</b><span>무엇이든 눌러 볼 수 있어요 · 지어낸 학생</span></span><span class="go" aria-hidden="true">›</span></a>' +
+      '<div class="see-h"><span><b>우리 학생</b> · 보기만</span>';
+    if (!D.roster.length) return h + '</div><p class="see-0">맡은 반에 학생이 없어요.</p></div>';
+    return h + '<span class="see-qw"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>' +
+      '<input type="search" class="see-q" data-k="seeq" placeholder="학생 찾기" aria-label="학생 찾기" autocomplete="off" spellcheck="false"></span></div>' +
+      '<div class="see-c" role="group" aria-label="반">' + seeChips(d.c) + '</div><div class="see-b">' + seeList(d.c, S.inputs.seeq) + '</div></div>';
+  }
+  /* 이름을 치는 동안 칸은 그대로 두고(한글 조합이 끊기지 않게) 반 단추와 이름만 다시 그림 · 이름을 치면 반은 풀리고, 반을 누르면 친 이름은 지워짐 */
+  function seeFill() {
+    var dw = $('dw'), a = dw.querySelector('.see-c'), b = dw.querySelector('.see-b');
+    if (!seeOn() || !a || !b) return;
+    if (trim(str(S.inputs.seeq))) S.drawer.c = '';
+    a.innerHTML = seeChips(S.drawer.c);
+    b.innerHTML = seeList(S.drawer.c, S.inputs.seeq);
+  }
+  function seeClear(c) { delete S.inputs.seeq; if (seeOn()) { S.drawer.c = c || ''; renderDrawer(); } }
+  /* 누른 그 순간 이름표(누구인지)를 이 브라우저에만 적고 주소에는 번호만 실음(주소 · 방문 기록에 이름이 남지 않게) ·
+     PC = 새 탭(localStorage → 여는 쪽이 읽자마자 지움 · 못 읽었으면 1분 뒤 지움) · 폰 · 홈 화면 앱 = 같은 창(sessionStorage · 아래 pvSame 잡기가 보냄) ·
+     거두기 = 이 탭에 남은 것은 모두 · 새 탭으로 넘긴 것은 10분 넘은 것 · 로그아웃이면 모두 */
+  var SEE_K = 'his-class-see:';
+  function seePrune(all) {
+    [function () { return window.localStorage; }, function () { return window.sessionStorage; }].forEach(function (get, n) {
+      var st, i, k, o, a = [], now = new Date().getTime();
+      try {
+        st = get();
+        for (i = 0; i < st.length; i += 1) { k = st.key(i); if (k && k.indexOf(SEE_K) === 0) a.push(k); }
+        for (i = 0; i < a.length; i += 1) {
+          try { o = JSON.parse(st.getItem(a[i]) || 'null'); } catch (e1) { o = null; }
+          if (all || n || !o || !(Math.abs(now - (+o.at || 0)) < 600000)) st.removeItem(a[i]);
+        }
+      } catch (e) { /* 없음 */ }
+    });
+  }
+  function seeGo(ev) {
+    var a = ev.target, r, id, same;
+    while (a && a !== document && !(a.getAttribute && a.getAttribute('data-act') === 'seeGo')) a = a.parentNode;
+    if (!a || a === document || (ev.type === 'auxclick' && ev.button !== 1)) return;
+    function stop(t) { ev.preventDefault(); ev.stopImmediatePropagation(); if (t) toast(t, true); }
+    r = D && D.rmap[a.getAttribute('data-s') || ''];
+    if (!r) { stop('화면을 새로 고친 뒤 다시 골라 주세요'); return; }
+    same = ev.type === 'click' && !ev.button && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey && pvSame();
+    id = sxPvId();
+    seePrune();
+    try {
+      (same ? window.sessionStorage : window.localStorage).setItem(SEE_K + id, JSON.stringify({ v: 1, at: new Date().getTime(), s: r.skey, n: r.sname }));
+    } catch (e) { stop('학생 앱을 열지 못했어요. 다시 눌러 주세요'); return; }
+    if (!same) {
+      setTimeout(function () { if (seeOn()) { seeClear(); refocusIn($('dw'), 'data-act', 'seeCls'); } }, 0);   /* 새 탭을 연 뒤 이 칸은 처음 모습(닫고 돌아왔을 때 다른 학생 이름이 보이지 않게) */
+      setTimeout(function () { try { window.localStorage.removeItem(SEE_K + id); } catch (e1) { /* 없음 */ } }, 60000);
+    }
+    a.setAttribute('href', 'class.html?preview=stu-' + id + seeTail());
   }
 
   /* C2 시험 범위 고르기: 학교 · 학년 · 시험 → 그 반들의 강의(시험 70일 전부터 수업한 강의는 처음부터 체크 · 그 전 강의는 접어 둠) → 저장 한 번 */
@@ -5203,7 +5360,8 @@ window.__lecAdminStart = function () {
     lk = D.locked[r.skey];
     all = D.rmapAll[r.skey] || r;
     h = dHead(r.sname, clsNames(all.cls));
-    h += '<div class="db"><div class="srow2">' + recTag(rec, r.skey) + (lk ? '<span class="tag t-coral">로그인 잠김</span>' : '') + '</div>';
+    h += '<div class="db"><div class="srow2">' + recTag(rec, r.skey) + (lk ? '<span class="tag t-coral">로그인 잠김</span>' : '') +
+      '<a class="stu see-lk" href="class.html?preview=stu-pick' + esc(seeTail()) + '" target="_blank" rel="noopener" data-act="seeGo" data-s="' + esc(r.skey) + '" aria-label="' + esc(r.sname + ' 학생으로 보기' + (pvSame() ? '' : ' · 새 탭')) + '">학생으로 보기' + nIcon('arrow') + '</a></div>';   /* SE1 */
     if (lk) {
       h += '<div class="box coral"><p>' + esc('로그인이 잠겨 있어요 · ' + leftTime(lk.secs) + ' 남음') + '</p>' +
         '<button type="button" class="btn sm strong" data-act="unlock" data-s="' + esc(r.skey) + '">잠금 풀기</button></div>';
@@ -11784,6 +11942,7 @@ window.__lecAdminStart = function () {
     if (S.busy.out) return;
     S.busy.out = 1;
     qvOff();
+    seePrune(true);   /* SE1 */
     var done = function () {
       try { sessionStorage.removeItem('__cloud_booted'); sessionStorage.removeItem('__his_active'); } catch (e) {}
       location.reload();
@@ -11889,6 +12048,9 @@ window.__lecAdminStart = function () {
       case 'colOpen': openDrawer({ t: 'col', l: l, c: c, f: 'auto' }, inDw); break;   /* A4 ② */
       case 'mxMore': mxMore(); break;
       case 'iaCol': openDrawer({ t: 'col', l: l, c: c, f: 'auto' }); break;   /* 2차 1600 인스펙터 «학생별 진도» */
+      case 'seeOpen': seeClear(); openDrawer({ t: 'see', c: '' }, false); break;   /* SE1 */
+      case 'seeCls': if (seeOn()) { seeClear(S.drawer.c === c ? '' : c); refocusIn($('dw'), 'data-c', c); } break;   /* 한 번 더 누르면 이름을 접음 */
+      case 'seeGo': break;   /* 위 잡기(seeGo)가 이름표를 적고 링크가 엶 */
       case 'iaQ': closeDrawer(); S.qv = 'q'; S.tab = 'qna'; S.qLec = l; S.qf = 'all'; S.qFocus = ''; render(); scrollMain(); break;
       case 'colCls': if (S.drawer) { S.drawer.c = c; S.cf = null; renderDrawer(); } break;
       case 'colF': if (S.drawer) { S.drawer.f = v; renderDrawer(); } break;
@@ -11907,7 +12069,7 @@ window.__lecAdminStart = function () {
         break;
       case 'statCls': S.statCls = c; render(); break;
       case 'stBehind': S.stBehind = !S.stBehind; el.classList.toggle('on', S.stBehind); el.setAttribute('aria-pressed', S.stBehind ? 'true' : 'false'); stuFilter(); break;   /* cdl-21: 다시 그리지 않음(초점 · 찾기 글 그대로) */
-      case 'dClose': closeDrawer(); break;
+      case 'dClose': r = seeOn(); closeDrawer(); if (r) refocusIn(document, 'data-act', 'seeOpen'); break;
       case 'dBack': S.drawer = S.stack.pop() || null; S.cf = null; renderDrawer(); break;
       case 'cfOpen':   /* 2차(11-18): 누르면 바로 저장 → 메모 칸은 그 아래(메모는 뒤에 붙임) */
         S.cf = null; delete S.inputs.cfnote;
@@ -12196,6 +12358,7 @@ window.__lecAdminStart = function () {
     if (bxIn(t, k)) return;   /* BX1 */
     if (LT && LT.input(t)) return;   /* LI1 */
     if (k === 'stuq') { stuFilter(); return; }
+    if (k === 'seeq') { seeFill(); return; }   /* SE1 */
     /* 시험 문항 수(11-18): 글은 S.sd.tn 에만(서랍을 열 때마다 새로 · S.inputs 에 안 남김) */
     if (t && t.id === 'sd-tn' && S.sd && S.sd.t === 'put') { S.sd.tn = t.value; delete S.inputs['sd:tn']; return; }
     if (t && (t.id === 'sd-rn' || t.id === 'sd-vn') && S.sd && (S.sd.t === 'put' || S.sd.t === 'bxp')) {
@@ -12389,7 +12552,7 @@ window.__lecAdminStart = function () {
     if (ev.key === 'Escape' || ev.keyCode === 27) {
       if (S.toastGo && !S.ed && !S.drawer) { k = S.toastGo; toastOff(); S.tab = k; S.qFocus = ''; render(); scrollMain(); return; }   /* A1 */
       if (edAway()) return;   /* P3: Esc = 닫되 채운 새 강의 칸은 남김(빈 칸이면 그냥 닫힘) */
-      if (S.drawer) closeDrawer();
+      if (S.drawer) { k = seeOn(); closeDrawer(); if (k) refocusIn(document, 'data-act', 'seeOpen'); }
     }
   }
   function inTxt(ev) { var t = ev.target; return !!(t && t.id === 'ed-txt'); }
@@ -12766,11 +12929,12 @@ window.__lecAdminStart = function () {
     o.open = pvPlain(S.open);
     /* 보던 자리의 글(학생 찾기 따위) · 쓰던 글(DF_RE)과 시트 칸(세트 sd: · 종이 시험 lp1: · lp2: = 열 때마다 새로 채움)은 뺌 */
     for (k in S.inputs) {
-      if (has(S.inputs, k) && !DF_RE.test(k) && !/^(sd|lp\d):/.test(k) && typeof S.inputs[k] === 'string' && trim(S.inputs[k])) o.inp[k] = S.inputs[k];
+      if (has(S.inputs, k) && !DF_RE.test(k) && !/^(?:(?:sd|lp\d):|seeq$)/.test(k) && typeof S.inputs[k] === 'string' && trim(S.inputs[k])) o.inp[k] = S.inputs[k];
     }
-    if (dr && /^(col|cell|stu)$/.test(str(dr.t))) {
+    if (dr && /^(col|cell|stu|see)$/.test(str(dr.t))) {
       o.dw = {};
       for (i = 0; i < ks.length; i += 1) { if (dr[ks[i]] != null && typeof dr[ks[i]] !== 'object') o.dw[ks[i]] = str(dr[ks[i]]); }
+      if (dr.t === 'see') o.dw.c = '';   /* SE1: 닫고 돌아오면 고르는 칸은 처음 모습(다른 학생 이름이 바로 보이지 않게) */
       o.dy = dw && !dw.hidden ? Math.round(dw.scrollTop || 0) : 0;
       if (dr.t === 'stu' && dr.s && S.pm[dr.s]) o.pm = pvPlain(S.pm[dr.s]);
       if (dr.t === 'cell' && S.cf) o.cf = pvPlain(S.cf);
@@ -12893,6 +13057,10 @@ window.__lecAdminStart = function () {
   sxPvPrune();
   document.addEventListener('click', sxPvGo, true);
   document.addEventListener('auxclick', sxPvGo, true);
+  seePrune();
+  document.addEventListener('click', seeGo, true);   /* SE1 · 아래 pvSame 잡기보다 먼저 */
+  document.addEventListener('auxclick', seeGo, true);
+  window.addEventListener('pageshow', function (ev) { if (ev && ev.persisted) { seePrune(); seeClear(); } });
   window.addEventListener('pageshow', function (ev) { if (ev && ev.persisted) sxPvPrune(); });
   document.addEventListener('click', function (ev) {
     var a = ev.target, h;

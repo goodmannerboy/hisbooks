@@ -3563,7 +3563,7 @@
     if (gone(e)) return { ok: false, err: 'old' };
     return { ok: false, err: e && e.message === 'network' ? 'network' : 'error' };
   }
-  function pv() { return !!w.__lecPvIn; }
+  function pv() { return !!w.__lecPvIn && !w.__lecPvSee; }   /* SE1(12-28) «학생으로 보기» = 부름(읽는 것만 서버까지 감 · class-see.js) */
   /* opt = Lec.rpc 옵션(F5 11-21: 숨을 때 · 화면을 거둘 때 외우기 표시 = {keepalive: true}) */
   function stuCall(fn, args, opt) {
     var p;

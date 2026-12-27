@@ -813,7 +813,9 @@
     page(0);
   }
 
-  function shell(id, demo, load, news, hkq) {
+  /* see(SE1 · 12-28) = 선생님 «학생으로 보기»(class-see.js)가 이 띠 · 기기 틀을 쓸 때만: {t 제목, sub 한 줄, src 안쪽 주소, mic 마이크, end 닫을 때 할 일} ·
+     그때 load 의 답 = {ok: true, id} 또는 {ok: false, msg, retry} · 없으면(강의 · 세트 미리 보기) 예전 그대로 */
+  function shell(id, demo, load, news, hkq, see) {
     var L = w.Lec, cur = 'phone', fr = null, P = null, isSet = /^set-/.test(id);
     /* 폰 · 홈 화면 앱(11-18 · §8-220): 선생님 화면이 새 창 대신 같은 창으로 엶(&same=1) → «닫기» = 뒤로 한 번(H0 = 들어올 때 기록 길이 · 앞 기록이 있나만 봄) */
     var same = flag('same'), H0 = 0;
@@ -821,10 +823,10 @@
     try { var sv = w.localStorage.getItem(DEV_KEY); if (sv && (sv === 'pc' || has(DEVS, sv))) cur = sv; } catch (e) { /* 없음 */ }
     css('pvs-css', SHELL_CSS);
     d.documentElement.className += ' pvs';
-    d.title = '학생 화면 미리 보기 · 히즈클래스';
+    d.title = (see ? '학생으로 보기' : '학생 화면 미리 보기') + ' · 히즈클래스';   /* 학생 이름은 창 제목에 안 적음 */
     var band = d.createElement('div'), st = d.createElement('div');
     band.className = 'pvb';
-    band.innerHTML = '<div class="pvt"><b>학생 화면 미리 보기</b><span class="pvs2" id="pvSub">기록은 남지 않아요</span><span class="pvc" id="pvChip" hidden></span></div>' +
+    band.innerHTML = '<div class="pvt"><b>' + esc(see ? see.t : '학생 화면 미리 보기') + '</b><span class="pvs2" id="pvSub">' + esc(see ? see.sub : '기록은 남지 않아요') + '</span><span class="pvc" id="pvChip" hidden></span></div>' +
       '<div class="pvg" role="group" aria-label="기기 고르기">' +
       '<button type="button" data-pv="phone" aria-pressed="false">폰</button><button type="button" data-pv="tab" aria-pressed="false">태블릿</button><button type="button" data-pv="pc" aria-pressed="false">PC</button></div>' +
       '<button type="button" class="pvr" id="pvRot" data-pv="rot" hidden>가로로</button>' +
@@ -893,6 +895,7 @@
     function close() {
       var rf = str(d.referrer);
       if (isSet) setDrop(id);   /* 세트 미리 보기: 이 탭 사본도 지움(뒤로 · 새 탭 모두) */
+      if (see && see.end) see.end();
       /* 같은 창(폰 · 홈 화면 앱): 선생님 화면에서 왔으면 뒤로 한 번(선생님 화면이 보던 쪽 · 강의 · 스크롤을 되살림) ·
          안에서 영상을 바꿔도(#v= · #rng · #rec) 기록 없이 바꿔치기라 늘 한 칸 → 기기 «뒤로» · 쓸기도 곧장 선생님 화면 ·
          «들어올 때 길이까지 go(-n)»은 안에서 쓸어 뒤로 간 뒤 누르면 선생님 화면을 지나침(뒤로 가도 길이는 안 줄어듦)이라 안 씀 ·
@@ -921,6 +924,13 @@
     function go() {
       msg('불러오는 중이에요.');
       load(function (r) {
+        if (see) {   /* SE1 */
+          if (!r || r.ok !== true) { msg((r && r.msg) || '학생 앱을 열지 못했어요.', !(r && r.retry === false)); return; }
+          msg('');
+          w.__lecPv = P = r;
+          frame();
+          return;
+        }
         if (!r) { msg('강의를 열지 못했어요.', true); return; }   /* 못 읽음(권한 오류 포함) · 연결 상태를 말하지 않고 할 일(다시 시도)만 */
         P = isSet ? (r.label ? setBuild(L, r.label, id) : null) : build(L, r.lectures || [], r.classes || [], id, r.ex || null);
         if (!P && isSet) { msg('미리 볼 세트가 없어요. 선생님 화면에서 «학생 화면으로 보기»를 다시 눌러 주세요.'); return; }
@@ -948,11 +958,11 @@
       if (fr) return;
       fr = d.createElement('iframe');
       fr.className = 'pvf';
-      fr.title = '학생 화면 미리 보기';
+      fr.title = see ? see.t : '학생 화면 미리 보기';
       /* 세트: 마이크 허용(녹음을 해 보게 · 올리지 않음) · 첫 화면 = 목록(학생 화면이 그 세트를 바로 엶) */
-      fr.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write' + (isSet ? '; microphone' : ''));
+      fr.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write' + (isSet || (see && see.mic) ? '; microphone' : ''));
       fr.setAttribute('allowfullscreen', '');
-      fr.src = 'class.html?preview=' + encodeURIComponent(id) + '&in=1' + (demo ? '&demo=1' : '') +
+      fr.src = see ? see.src : 'class.html?preview=' + encodeURIComponent(id) + '&in=1' + (demo ? '&demo=1' : '') +
         (flag('fake') ? '&fake=1' : '') + (flag('t') ? '&t=1' : '') + (isSet ? '' : '#v=' + encodeURIComponent(id));
       st.appendChild(fr);
       lay();
@@ -1279,6 +1289,7 @@
     else w.__lecStartQ = 1;   /* 12-09: 바깥 창이 받아 둔 파일이라 이 문서 끝(__lecStart 정의)보다 먼저 옴 = class.html 맨 끝 줄이 시작 */
   }
 
+  w.__lecPvK = { shell: shell, plain: plain, css: css, json: json, flag: flag, esc: esc, INNER_CSS: INNER_CSS };   /* SE1: class-see.js 가 받아 씀 */
   w.__lecPv0 = function (inner, id) {
     id = str(id);
     if (!id) { plain(); return; }
