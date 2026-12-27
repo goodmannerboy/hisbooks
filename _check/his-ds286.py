@@ -104,6 +104,8 @@ def static():
     want = pn(TB)
     if 'var ARC_ON = ' in T and 'var ARC_ON = ' not in TB:   # v33.431 저장 공간 첫 판(§8-287)이 관문에 더한 저장 세 자리(조각 꼴 «본 줄» · __his_mine · 대신 쓰는 rs)
         want['localStorage.setItem('] += 3
+    if 'xbSkip(' in T and 'xbSkip(' not in TB:               # v33.447 시험 현황판(§8-315) — «안 봄» 한 번 저장하는 자리 하나(채점 창을 열 때 저장하던 자리는 옛 목록에서 옮겨 와 수가 그대로)
+        want['_persistSoon('] += 1
     if '_rsPut(' in T and '_rsPut(' not in TB:               # v33.439 반 휴강 · 학생 결석 한 칸(§8-305) — 고른 날 여러 개의 결석을 한 번에 저장하는 자리 하나
         want['_persistSoon('] += 1
     if '_impAsk(' in T and '_impAsk(' not in TB:             # v33.443 파일 불러오기는 묻고 사본을 남긴 뒤 새로 엶(§8-310) — 그 자리에서 바로 저장하던 것 하나가 빠짐
