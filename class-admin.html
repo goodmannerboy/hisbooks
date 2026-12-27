@@ -1742,7 +1742,7 @@ body.ins-on .mainw{margin-right:var(--ins-w)}
 .bx-xw{max-height:320px;overflow-y:auto;margin:0 0 10px;padding:0 6px 0 22px}
 .bx-more{margin:8px 0 0;font-size:13px;color:var(--ink2)}
 .bx-no{margin:10px 0 0;padding:0 0 0 18px;font-size:13px;line-height:1.6;color:var(--ink2)}
-@media (max-width:1100px){#bx-r{scroll-margin-top:72px}}
+@media (max-width:1100px){#bx-r,.sx-r{scroll-margin-top:72px}}
 @media (max-width:860px){
   .sxt.bx-t,.sxt.bx-t tbody{display:block}
   .sxt.bx-t thead{display:block}
@@ -6797,6 +6797,11 @@ window.__lecAdminStart = function () {
   }
   function sxFocus(act, s) { sxFocusBy(act, 'data-s', s); }
   function sxFocusV(act, v) { sxFocusBy(act, 'data-v', v); }
+  /* 폰 · 좁은 창 = 결과 표가 목록 아래에 놓이므로, 고르면 그 결과로 바로(넓은 창은 옆에 있어 그대로) */
+  function sxSee() {
+    var l = app.querySelector('.sx-l'), r = app.querySelector('.sx-r');
+    if (l && r && r.getBoundingClientRect().top >= l.getBoundingClientRect().bottom - 1) { try { r.scrollIntoView({ block: 'start' }); } catch (e) { /* 없음 */ } }
+  }
   function sxItem(id) {
     var a = S.set ? S.set.items : [], i;
     for (i = 0; i < a.length; i += 1) { if (a[i] && a[i].id === id) return a[i]; }
@@ -11580,7 +11585,7 @@ window.__lecAdminStart = function () {
     ltGet().then(function (M) {
       if (!S.me || !D) return false;
       if (!LT) LT = M.create({ S: S, L: L, D: function () { return D; }, DA: function () { return DA; }, esc: esc, str: str, trim: trim, isArr: isArr, isDay: isDay, today: today, addDays: addDays,
-        cmpKo: cmpKo, eul: eul, clsNames: clsNames, sxStu: sxStu, sxLast: sxLast, sxClsAll: sxClsAll, lecSort: lecSort, pubHtml: pubHtml, ring: ring, nIcon: nIcon, kIcon: kIcon, toast: toast, render: render, focus: sxFocus, fix: sxFix,
+        cmpKo: cmpKo, eul: eul, clsNames: clsNames, sxStu: sxStu, sxLast: sxLast, sxClsAll: sxClsAll, lecSort: lecSort, pubHtml: pubHtml, ring: ring, nIcon: nIcon, kIcon: kIcon, toast: toast, render: render, focus: sxFocus, see: sxSee, fix: sxFix,
         paintSd: sxPaintSd, close: sxClose, closeDrawer: closeDrawer, closeEditor: closeEditor, edAway: edAway, openEd: function () { openEditor(''); }, openPut: function () { sxOpenPut(''); } });
       return LT.load();
     }).then(function (ch) {
@@ -12014,6 +12019,7 @@ window.__lecAdminStart = function () {
         if (S.setSel !== s) { S.setSel = s; S.setSt = null; S.setStErr = ''; S.pp = null; S.setAsk = ''; }
         render();
         sxFocus('sxSel', s);
+        sxSee();
         sxStaff(true);
         break;
       case 'sxHide':

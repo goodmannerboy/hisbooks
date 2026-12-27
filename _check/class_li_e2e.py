@@ -6,7 +6,7 @@ python _check/class_li_e2e.py 풀기 자료   (이름이 든 것만)
 - 소리 · 그림 · 문항은 모두 연습용으로 직접 지은 것 · 문서 읽기 시험만 pdf.js 를 바깥에서 받고 나머지 바깥 요청은 막음
 - HIS_LI_SHOTS=폴더 면 그림을 남김
 """
-import sys, os, time, threading, http.server, socketserver, subprocess, tempfile, urllib.parse
+import sys, os, re, time, threading, http.server, socketserver, subprocess, tempfile, urllib.parse
 sys.dont_write_bytecode = True
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -31,7 +31,10 @@ class S(socketserver.ThreadingTCPServer):
 
 class Run:
     def __enter__(self):
-        self.s = S(('127.0.0.1', 0), H)
+        while 1:   # 크롬이 막는 문 번호(6566 등)가 걸리면 다시 고름
+            self.s = S(('127.0.0.1', 0), H)
+            if self.s.server_address[1] not in (1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667, 6668, 6669, 6679, 6697, 10080): break
+            self.s.server_close()
         threading.Thread(target=self.s.serve_forever, daemon=True).start()
         self.url = 'http://127.0.0.1:%d/' % self.s.server_address[1]
         self.pw = sync_playwright().start()
@@ -160,7 +163,7 @@ def t_a2():
         R.login(p)
         p.click('#setGrp .srow[data-act=s1lis]'); p.wait_for_selector('.lisw #lsA')
         ck('제목 · 번호', '10월 고1 듣기' in txt(p) and '1 / 17' in txt(p, '#lsC'))
-        ck('그림이 보임', p.evaluate("() => { const i = document.querySelector('#lsQ img'); return i.complete && i.naturalWidth === 780; }"))
+        ck('그림이 보임', p.evaluate("() => { const i = document.querySelector('#lsQ img'); return i.complete && i.naturalWidth === 984; }"))
         # 재생
         p.click('#lsP'); p.wait_for_function('() => window.__au && window.__au.currentTime > .3', timeout=6000)
         a = p.evaluate(AU); ck('재생됨', a and not a['p'] and a['t'] > 0.3, a); ck('이름', '1번 듣는 중' in txt(p, '.lsp'), txt(p, '.lsp'))
@@ -197,24 +200,24 @@ def t_a2():
         # 채점
         p.click('[data-l=end]'); p.wait_for_selector('.lisw .big')
         ck('채점 화면', '14 / 17' in txt(p, '.big') and '틀린 문항 3개' in txt(p, '.big'), txt(p, '.big'))
-        ck('틀린 줄', '8번 | 언급되지 않은 것 | 내 답 1' in txt(p, '.wl'), txt(p, '.wl'))
+        ck('틀린 줄', '8번 | 언급되지 않은 것 | 내 답 ①' in txt(p, '.wl'), txt(p, '.wl'))
         shot(p, 'a2_res')
         # 다시 듣기
         p.click('[data-l=rt]'); p.wait_for_timeout(900)
-        a = p.evaluate(AU); ck('8번부터 다시 들림', 84 <= a['t'] < 86.5 and not a['p'], a); ck('1 / 3', txt(p, '#lsC') == '1 / 3')
+        a = p.evaluate(AU); ck('8번 대본부터 다시 들림', 85.5 <= a['t'] < 89 and not a['p'], a); ck('1 / 3', txt(p, '#lsC') == '1 / 3')
         ck('틀린 답은 다시 못 누름', p.evaluate("() => document.querySelector('#lsA [data-l=p1]').disabled"))
         p.click('#lsA [data-l=p5]'); p.wait_for_timeout(300)
         ck('맞았어요 + 해설', '맞았어요' in txt(p, '#lsM') and '8번 해설' in txt(p, '#lsM') and p.evaluate("() => { const i = document.querySelector('#lsM img'); return i.complete && i.naturalWidth > 0; }"), txt(p, '#lsM'))
-        ck('다음 단추', '다음 · 11번' in txt(p, '#lsF')); shot(p, 'a2_rt')
+        ck('다음 단추', '다음 11번' in txt(p, '#lbR'), txt(p, '#lbR')); shot(p, 'a2_rt')
         p.click('[data-l=next]'); p.wait_for_timeout(500)
-        ck('11번', '11번' in txt(p, '.lsp') and txt(p, '#lsC') == '2 / 3'); p.click('#lsA [data-l=p1]'); p.wait_for_timeout(200)
-        ck('다시 틀림 = 정답을 알려 줌', '정답은 3번이에요' in txt(p, '#lsM'), txt(p, '#lsM'))
+        ck('11번', txt(p, '#lsC') == '2 / 3' and 121 <= p.evaluate(AU)['t'] < 126, p.evaluate(AU)); p.click('#lsA [data-l=p1]'); p.wait_for_timeout(200)
+        ck('다시 틀림 = 정답을 알려 줌', '정답은 ③번이에요' in txt(p, '#lsM'), txt(p, '#lsM'))
         # 기기 뒤로 = 결과
         p.go_back(); p.wait_for_timeout(500); ck('뒤로 = 결과', p.locator('.big').count() == 1 and '다시 맞힘' in txt(p, '.wl'), p.evaluate('location.hash'))
         ck('소리 멈춤', p.evaluate(AU)['p'])
         # 해설지
-        p.click('[data-l=xs]'); p.wait_for_timeout(500); ck('해설지', txt(p, '.sht') == '해설지' and p.locator('.lxs .lq').count() == 17, p.locator('.lxs .lq').count()); shot(p, 'a2_xs')
-        p.click('.lxs img >> nth=0'); p.wait_for_timeout(300); ck('크게 보기', p.locator('.lisz').count() == 1); shot(p, 'a2_zoom')
+        p.click('[data-l=xs]'); p.wait_for_timeout(500); ck('해설지', txt(p, '.sht') == '해설지' and p.locator('.lxs .lq').count() == 16 and '16·17번' in txt(p, '.lxs').replace(' ', ''), txt(p, '.lxs')[-80:]); shot(p, 'a2_xs')
+        p.click('.lxs img >> nth=0', position={'x': 24, 'y': 10}); p.wait_for_timeout(300); ck('머리를 누르면 크게 보기', p.locator('.lisz').count() == 1); shot(p, 'a2_zoom')
         p.go_back(); p.wait_for_timeout(300); ck('뒤로 = 크게 보기만 닫힘', p.locator('.lisz').count() == 0 and txt(p, '.sht') == '해설지')
         p.go_back(); p.wait_for_timeout(300); ck('뒤로 = 결과', p.locator('.big').count() == 1)
         p.go_back(); p.wait_for_timeout(600); ck('뒤로 = 목록', p.locator('#setGrp').count() == 1 and p.evaluate('location.hash') in ('', '#'), p.evaluate('location.hash'))
@@ -223,7 +226,7 @@ def t_a2():
         # 다시 열어 다 맞힘
         p.click('#setGrp .srow[data-act=s1lis]'); p.wait_for_selector('.big'); p.click('[data-l=rt]'); p.wait_for_timeout(300)
         p.click('#lsA [data-l=p3]'); p.wait_for_timeout(100); p.click('[data-l=next]'); p.wait_for_timeout(200); p.click('#lsA [data-l=p4]'); p.wait_for_timeout(100)
-        ck('마지막 = 결과 보기', '결과 보기' in txt(p, '#lsF')); p.click('[data-l=next]'); p.wait_for_timeout(500)
+        ck('마지막 = 결과 보기', '결과 보기' in txt(p, '#lbR')); p.click('[data-l=next]'); p.wait_for_timeout(500)
         ck('다시 모두 맞힘', '다시 모두 맞혔어요' in txt(p, '.big') and '목록으로' in txt(p, '#app'), txt(p, '.big'))
         p.click('.ft [data-l=back]'); p.wait_for_timeout(600)
         ck('끝난 듣기는 뒤로', p.locator('#setGrp').count() == 1 and '2026년 10월' not in txt(p, '#setGrp .s1g'), txt(p, '#setGrp'))
@@ -542,7 +545,7 @@ def t_c4():
         d.locator('.more').click(); d.locator('.menu [data-act=ltDhide]').click(); p.wait_for_timeout(700)
         d = p.locator('tr.lr[data-row^="doc:"]').first; ck('공개' in d.locator('.pub').inner_text(), '다시 보이기')
         d.locator('td.num').click(); p.wait_for_timeout(700); ck('본 학생' in txt(p, '#sd-t'), '줄을 누르면 본 학생', txt(p, '#sd-t')); p.keyboard.press('Escape')
-        p.wait_for_timeout(200); d = p.locator('tr.lr[data-row^="doc:"]').first; d.locator('td.num').dblclick(); p.wait_for_timeout(500); ck('문서 고치기' in txt(p, '#sd-t'), '두 번 누르면 고치기', txt(p, '#sd-t')); p.keyboard.press('Escape'); p.wait_for_timeout(200)
+        p.wait_for_timeout(200); d = p.locator('tr.lr[data-row^="doc:"]').first; d.locator('td.num').dblclick(); p.wait_for_timeout(500); ck('수업 자료 고치기' in txt(p, '#sd-t'), '두 번 누르면 고치기', txt(p, '#sd-t')); p.keyboard.press('Escape'); p.wait_for_timeout(200)
         d = p.locator('tr.lr[data-row^="doc:"]').first; d.locator('.more').click(); d.locator('.menu [data-act=ltDdel]').click(); p.wait_for_timeout(300); shot(p, 'c4_del')
         p.click('#sd [data-act=ltDdelYes]'); p.wait_for_timeout(1200); ck(p.locator('tr.lr[data-row^="doc:"]').count() == n0 - 1 and p.locator('#sd').is_hidden(), '지우기', str(p.locator('tr.lr[data-row^="doc:"]').count()))
         end(p, 'c4')
@@ -566,7 +569,7 @@ def t_c5():
         ck(d.count() == 5, 'Joey = 맡은 반 문서 5개가 보임', str(d.count()))
         d.first.locator('.more').click(); p.wait_for_timeout(200); m = d.first.locator('.menu').inner_text().replace('\n', ' | '); print(m); ck('지우기' not in m and '고치기' not in m, '남이 올린 문서 = 고치기 · 지우기 없음', m); p.keyboard.press('Escape'); p.wait_for_timeout(150)
         d.first.locator('.ttl-a').click(); p.wait_for_timeout(600); ck('본 학생' in txt(p, '#sd-t'), '남이 올린 문서 이름 = 본 학생', txt(p, '#sd-t')); shot(p, 'c5_joey'); p.keyboard.press('Escape'); p.wait_for_timeout(200)
-        p.click('[data-act=newLec]'); p.wait_for_timeout(300); ck(txt(p, '#ed .lt-tabs') == '영상 | 문서 파일', 'Joey = 새 강의에 두 갈래', txt(p, '#ed .lt-tabs')); p.click('#ed .x')
+        p.click('[data-act=newLec]'); p.wait_for_timeout(300); ck(txt(p, '#ed .lt-tabs') == '영상 | 수업 자료', 'Joey = 새 강의에 두 갈래', txt(p, '#ed .lt-tabs')); p.click('#ed .x')
         ck(p.locator('.tabs .ni').count() == 4, '세트 탭은 전처럼 원장님만', str(p.locator('.tabs .ni').count()))
         tab(p, 3); ck(p.locator('.lt-nv').count() == 1, 'Joey 시청 현황에도 안 들어온 학생'); p.click('.lt-nv'); p.wait_for_timeout(200); print(txt(p, '.lt-nb'))
         end(p, 'Joey'); c.close()
@@ -792,7 +795,7 @@ def t_b7():
         ck([x[0] for x in u if x[0][0] == 'p'] == ['p01.webp', 'p02.webp', 'p03.webp'], '쪽 그림 석 장', u); print('  저장용 파일', [x for x in u if x[0][0] == 'f'], n); esc(p)
         # 2) 둘 가운데 하나만 올라가고 끊김 → 반을 바꿔 다시
         p.evaluate("() => { __ids0(); __bad = 2; }"); opn(p); p.set_input_files('#lt-file', [f('korea.pdf'), f('관계대명사 정리.pdf')]); rd(p); p.wait_for_timeout(500); p.wait_for_function("() => document.querySelectorAll('#sd .pdc').length === 2 && !document.querySelector('#sd .pdc.up')", timeout=30000)
-        p.fill('#lt-nm-1', '첫째'); p.fill('#lt-nm-2', '둘째'); cls(p, 0); p.click('#lt-go'); msg(p, '못했'); t = txt(p, '#sd'); ck('올라간 문서: 첫째' in t and '아래 파일만 다시' in t and p.locator('#sd .pdc').count() == 1, '올라간 것은 칸에서 빠지고 이름으로 알림', t); shot(p, 'b7_part')
+        p.fill('#lt-nm-1', '첫째'); p.fill('#lt-nm-2', '둘째'); cls(p, 0); p.click('#lt-go'); msg(p, '못했'); t = txt(p, '#sd'); ck('올라간 자료: 첫째' in t and '아래 파일만 다시' in t and p.locator('#sd .pdc').count() == 1, '올라간 것은 칸에서 빠지고 이름으로 알림', t); shot(p, 'b7_part')
         a = p.evaluate(DOC); ck(any(x.startswith('첫째|c-g1a|ok') for x in a), '첫째는 그대로 올라가 있음', a)
         cls(p, 0); cls(p, 1); p.evaluate("() => { __bad = 0; }"); p.click('#lt-go'); p.wait_for_selector('#sd .lt-ok'); t = txt(p, '#sd .lt-ok'); ck('둘째' in t and '첫째' not in t, '마지막 카드 = 이번에 올린 것만', t); esc(p); a = p.evaluate(DOC)
         ck(sum(x.startswith('첫째|c-g1a|ok') for x in a) == 1 and sum(x.startswith('둘째|') and x.endswith('|ok|4') for x in a) == 1 and not [x for x in a if x.startswith('둘째|c-g1a')], '첫째 = 처음 반 · 둘째 = 바꾼 반', a)
@@ -879,7 +882,89 @@ def t_d3():
     print('끝:', '모두 맞음' if not bad else bad)
 
 
-ALL = {'풀기': t_a2, '자료': t_a3, '알림': t_b1, '끊김': t_b2, '화면꼴': t_b3, '옛서버': t_b4, '화면꼴2': t_b5, '선생님첫모습': t_c1, '문서올리기': t_c2, '듣기올리기': t_c3, '문서줄': t_c4, '선생님폰': t_c5, '폰창': t_c6, '잘못된파일': t_c7, '올리다끊김': t_c8, '인터넷없음': t_c9, '올리고풀고': t_d1, '조용히': t_d2, '안들어온학생': t_b6, '올리기고침': t_b7, '학생고침': t_d3}
+def t_f1():
+    """중학 듣기평가(20문항 · 영어 대본): 선생님이 학년을 골라 올림 → 학생이 20문항을 풀고 채점 → 틀린 문제 다시 듣기(음악은 빼고) → 대본"""
+    PRE = "(() => { const A = window.Audio; window.Audio = function () { const a = new A(); window.__au = a; window.__sk = []; a.addEventListener('seeking', () => window.__sk.push(a.currentTime)); return a; }; })();"
+    with Run() as R:
+        c, p = tea(R, pre=PRE)
+        tab(p, 5); p.click('[data-act=sxNew]'); p.wait_for_timeout(300); p.click('#sd [data-act=ltTab][data-v=lis]'); p.wait_for_timeout(400)
+        g = [x.inner_text().strip() for x in p.locator('#sd [data-act=ltGr]').all()]; ck(g == ['중2', '고1', '고2', '고3'], '학년 차례 = 중학 먼저', g)
+        ys = lambda: [x.inner_text().strip() for x in p.locator('#sd [data-act=ltYr], #sd [data-act=ltMore]').all()]; au = lambda: [x.inner_text().replace('\n', ' ').strip() for x in p.locator('#sd [data-act=ltAud]').all()]
+        p.click('#sd [data-act=ltGr] >> text=고1'); p.wait_for_timeout(200); ck(ys() == ['2026년', '2025년', '2024년', '2023년', '지난 연도 더'], '연도 = 최근 네 해와 «지난 연도 더»', ys()); ck([x[:3].strip() for x in au()] == ['10월', '9월'], '시험 = 고른 해의 것만 · 이름은 달만', au())
+        p.click('#sd [data-act=ltMore]'); p.wait_for_timeout(200); ck(ys()[-1] == '2021년' and len(ys()) == 6, '«지난 연도 더» = 모든 해', ys()); p.click('#sd [data-act=ltYr] >> text=2021년'); p.wait_for_timeout(200); ck(au() == ['9월'], '지난 해를 누르면 그해 시험', au()); p.click('#sd [data-act=ltAud] >> nth=0'); p.wait_for_timeout(200); shot(p, 'f1_year')
+        ck(p.evaluate("() => document.querySelector('#sd [data-act=ltYr][data-v=\"2021\"]').getAttribute('aria-pressed')") == 'true' and '17' in txt(p, '#sd'), '고른 해가 눌린 채로 남음', txt(p, '#sd')[:300])
+        p.click('#sd [data-act=ltGr] >> text=중2'); p.wait_for_timeout(250); ck(ys() == [], '한 해뿐이면 연도 줄 없음', ys()); a = [x.inner_text().replace('\n', ' ') for x in p.locator('#sd [data-act=ltAud]').all()]
+        ck(len(a) == 1 and '2026년 2회' in a[0] and '듣기평가' not in a[0], '회차 이름 = 해와 회만', a); p.click('#sd [data-act=ltAud] >> nth=0'); p.wait_for_timeout(200)
+        ck('20' in txt(p, '#sd') and '영어 대본' in txt(p, '#sd'), '문제 20개 · 영어 대본', txt(p, '#sd')[:400]); ck(len(re.sub(r'\D', '', txt(p, '.lt-an'))) == 20, '정답 20개', txt(p, '.lt-an'))
+        p.click('#sd [data-act=ltAnsE]'); p.wait_for_timeout(200); v = p.input_value('#lt-ans'); p.fill('#lt-ans', '1' * 17); p.click('#sd [data-act=ltAnsOk]'); ck('20개' in txt(p, '#lt-msg'), '정답 17개를 넣으면 20개라고 알림', txt(p, '#lt-msg')); p.fill('#lt-ans', v); p.click('#sd [data-act=ltAnsOk]'); p.wait_for_timeout(300)
+        p.click('#sd [data-act=ltCls] >> nth=0'); p.wait_for_timeout(150); shot(p, 'f1_put'); p.click('#sd [data-act=ltPut]')
+        p.wait_for_function("() => /올렸어요/.test((document.querySelector('#sd-t')||{}).textContent||'')"); p.wait_for_timeout(300); ck(p.evaluate('() => document.documentElement.scrollWidth <= innerWidth'), '선생님 화면 가로 넘침 없음')
+        q = c.new_page(); q.set_default_timeout(8000); q._er, q._con = p._er, p._con; q.on('pageerror', lambda e: p._er.append(str(e)[:400])); q.on('console', lambda m: p._con.append(m.text[:300]) if m.type == 'error' and 'ERR_FAILED' not in m.text else None)
+        q.set_viewport_size({'width': 390, 'height': 844}); q._q = 'class.html?demo=1&t=1&lis=1'; R.login(q)
+        n = q.locator('#setGrp .srow[data-act=s1lis]', has_text='중2'); ck(n.count() == 1, '홈에 «2회 중2 듣기평가»', txt(q, '#setGrp')); print(n.first.inner_text().replace('\n', ' | ')); shot(q, 'f1_home'); n.first.click(); q.wait_for_selector('.lisw #lsA'); q.wait_for_timeout(500)
+        ck('1 / 20' in txt(q, '#lsC') and '듣기평가 듣기' not in txt(q), '1 / 20', txt(q, '#lsC')); shot(q, 'f1_solve')
+        an = [(i * 3 + 1) % 5 + 1 for i in range(20)]; bad = (5, 13, 20)
+        for i in range(20): q.click('#lsA [data-l=p%d]' % (an[i] % 5 + 1 if i + 1 in bad else an[i])); q.wait_for_timeout(480)
+        shot(q, 'f1_end'); q.click('[data-l=end]'); q.wait_for_selector('.big'); q.wait_for_timeout(500); t = txt(q, '#app'); ck('17 / 20' in t or '17/20' in t.replace(' ', ''), '20문항 채점 = 17개 맞음', t[:300]); shot(q, 'f1_result')
+        ck(all(('%d번' % b) in t or str(b) in t for b in bad) and '대본' in t and '해설지' not in t, '틀린 번호 셋 · «대본»이라고 부름', t[:500])
+        q.click('[data-l=rt]'); q.wait_for_timeout(700); ck(txt(q, '#lsC').startswith('1 / 3'), '틀린 셋만 다시', txt(q, '#lsC')); q.click('#lsA [data-l=p%d]' % an[4]); q.wait_for_timeout(900); ck('맞았어요' in txt(q, '#lsM'), '맞힘 = 대본이 보임', txt(q, '#lsM')); shot(q, 'f1_rt')
+        q.evaluate("() => { __au.currentTime = 48.2; if (__au.paused) document.querySelector('#lsP').click(); }"); q.wait_for_timeout(300); q.evaluate("() => { __au.currentTime = 48.2; }"); q.wait_for_timeout(2200); a = q.evaluate("() => ({ t: __au.currentTime, p: __au.paused })"); ck(a['p'] and 48.5 <= a['t'] <= 49.6, '문항이 끝나면 멈춤(뒤 음악은 안 나옴)', a)
+        q.go_back(); q.wait_for_selector('.big'); q.click('[data-l=xs]'); q.wait_for_timeout(500); ck(q.locator('.lxp').count() == 20 and '대본' in txt(q, '#app'), '대본 20개', (q.locator('.lxp').count(), txt(q, '#app')[:160])); shot(q, 'f1_sheet')
+        ck(q.evaluate('() => document.documentElement.scrollWidth <= innerWidth'), '학생 화면 가로 넘침 없음'); q.close()
+        p.reload(); p.wait_for_selector('.tabs .ni'); p.wait_for_timeout(1200); tab(p, 5); p.locator('[data-act=ltSel]', has_text='중2').first.click(); p.wait_for_timeout(900); t = txt(p, '.sx-r'); ck('김하늘' in t and '17' in t, '선생님 화면에 결과', t[:400]); shot(p, 'f1_res')
+        end(p, 'f1')
+
+
+def t_e1():
+    """채점 뒤 문장마다 다시 듣기: 문장 누르기 · 지금 문장 표시 · 문장 다시 · 속도(기억) · 빈칸 · 해설지 소리 · 푸는 동안은 늘 1배 · 문장 자료가 없는 회차 = 5초 뒤로"""
+    bad = []
+    def ck(n, c, x=''):
+        print(('○ ' if c else '✕ ') + n, '' if c else x)
+        if not c: bad.append(n)
+    PRE = "(() => { const A = window.Audio; window.Audio = function () { const a = new A(); window.__au = a; window.__sk = []; a.addEventListener('seeking', () => window.__sk.push(a.currentTime)); return a; }; })();"
+    AU = "() => ({ t: __au.currentTime, p: __au.paused, v: __au.playbackRate, s: +(__sk[__sk.length - 1] || 0).toFixed(2) })"   # s = 마지막으로 옮겨 간 자리(느린 컴퓨터에서도 같은 값)
+    SE = "() => ({ i: document.querySelectorAll('.lxp i').length, b: document.querySelectorAll('.lxp .lbk').length, o: document.querySelectorAll('.lxp .lbk.on').length })"
+    def hit(p, x, y, n=0):   # 해설 그림(폭 984)의 자리를 누름
+        b = p.locator('.lxp').nth(n).bounding_box(); f_ = b['width'] / 984; p.mouse.click(b['x'] + x * f_, b['y'] + y * f_); p.wait_for_timeout(450)
+    with Run() as R:
+        c, p = R.page(q='&lis=1', pre=PRE); R.login(p); p.evaluate("() => localStorage.setItem('lec-lisr', '1.25')")
+        p.click('#setGrp .srow[data-act=s1lis]'); p.wait_for_selector('.lisw #lsA'); p.wait_for_timeout(700); p.click('#lsP'); p.wait_for_timeout(700)
+        ck('푸는 동안 = 1배 · 아래 띠 없음', p.evaluate(AU)['v'] == 1 and not p.evaluate(AU)['p'] and p.locator('.lbar').count() == 0, p.evaluate(AU))
+        p.click('#lsP'); p.wait_for_timeout(200)   # 멈추고 고름(들리는 동안은 소리가 있는 문항에 머무름)
+        for i in range(17): p.click('#lsA [data-l=p2]'); p.wait_for_timeout(480)
+        p.click('[data-l=end]'); p.wait_for_selector('.big'); p.click('[data-l=rt]'); p.wait_for_timeout(700); a = p.evaluate(AU)
+        ck('다시 듣기 = 우리말 지시문을 건너뛰고 대본부터', 1.5 <= a['s'] <= 2 and not a['p'], a); ck('고른 속도를 기억', a['v'] == 1.25 and '1.25배' in txt(p, '#lbV'), a)
+        ck('고르기 전 = 빈칸 단추 없음 · 다음 없음', not p.locator('#lbB').is_visible() and p.locator('[data-l=next]').count() == 0); p.click('#lbV'); p.wait_for_timeout(120)
+        ck('속도 1.25 → 1', p.evaluate(AU)['v'] == 1 and txt(p, '#lbV').startswith('1배'), txt(p, '#lbV')); p.click('#lsA [data-l=p3]'); p.wait_for_timeout(900)
+        ck('맞힘 + 해설 + 안내', '맞았어요' in txt(p, '#lsM') and '문장을 누르면 거기부터 들려요' in txt(p, '#lsM'), txt(p, '#lsM')); shot(p, 'e1_rt')
+        hit(p, 300, 346); a = p.evaluate(AU); ck('셋째 문장을 누르면 거기부터', 5.8 <= a['s'] <= 6 and p.evaluate(SE)['i'] == 1, (a, p.evaluate(SE)))
+        hit(p, 200, 271); a = p.evaluate(AU); ck('두 줄 문장 = 둘째 줄을 눌러도 문장 처음부터 · 두 줄 모두 표시', 3.8 <= a['s'] <= 4 and p.evaluate(SE)['i'] == 2, (a, p.evaluate(SE)))
+        hit(p, 200, 271); p.click('#lbS'); p.wait_for_timeout(300); a = p.evaluate(AU); ck('막 시작한 문장에서 «문장 다시» = 앞 문장', 1.8 <= a['s'] <= 2, a)
+        hit(p, 300, 421); p.wait_for_timeout(1400); t0 = p.evaluate(AU)['t']; p.click('#lbS'); p.wait_for_timeout(200); a = p.evaluate(AU); ck('한참 듣다 «문장 다시» = 그 문장 처음', t0 > 9.4 and 7.8 <= a['s'] <= 8, (t0, a))
+        p.keyboard.press('ArrowLeft'); p.wait_for_timeout(200); a = p.evaluate(AU); ck('왼쪽 화살표 = 앞 문장', 5.8 <= a['s'] <= 6, a); p.keyboard.press('ArrowRight'); p.wait_for_timeout(200); a = p.evaluate(AU); ck('오른쪽 화살표 = 다음 문장', 7.8 <= a['s'] <= 8, a)
+        p.click('#lbB'); p.wait_for_timeout(200); ck('빈칸 넷 · 안내가 바뀜', p.evaluate(SE)['b'] == 4 and '빈칸을 누르면 낱말이 보여요' in txt(p, '#lsM'), p.evaluate(SE)); shot(p, 'e1_blank')
+        t0 = p.evaluate(AU)['t']; p.locator('.lxp .lbk').first.click(); p.wait_for_timeout(150); a = p.evaluate(AU); ck('빈칸을 누르면 낱말만 보임(소리는 그대로)', p.evaluate(SE)['o'] == 1 and a['t'] >= t0, (p.evaluate(SE), t0, a))
+        p.click('#lbB'); p.wait_for_timeout(150); ck('빈칸 끄기', p.evaluate(SE)['b'] == 0); hit(p, 100, 590); ck('낱말 풀이를 누르면 크게 보기', p.locator('.lisz').count() == 1); p.go_back(); p.wait_for_timeout(300)
+        p.click('#lbV'); p.wait_for_timeout(120); ck('속도 1 → 0.75 · 기기에 남음', p.evaluate(AU)['v'] == .75 and p.evaluate("() => localStorage.getItem('lec-lisr')") == '0.75', p.evaluate(AU))
+        p.click('[data-l=next]'); p.wait_for_timeout(700); a = p.evaluate(AU); ck('다음 문항 = 그 대본부터 · 같은 속도', 13.5 <= a['s'] <= 14 and a['v'] == .75 and txt(p, '#lsC').startswith('2 / '), a)
+        p.go_back(); p.wait_for_selector('.big'); ck('결과로 = 소리 멈춤 · 띠 없음', p.evaluate(AU)['p'] and p.locator('.lbar').count() == 0)
+        p.click('[data-l=xs]'); p.wait_for_timeout(500); ck('해설지에도 띠 · 1번', p.locator('.lbar').count() == 1 and txt(p, '#lbR').startswith('1번'), txt(p, '#lbR')); p.evaluate("() => { const e = document.querySelector('#lsX4'); scrollTo(0, e.getBoundingClientRect().top + scrollY - 60); }"); p.wait_for_timeout(500)
+        ck('보고 있는 문항으로 바뀜', txt(p, '#lbR').startswith('5번'), txt(p, '#lbR')); y0 = p.evaluate('scrollY'); p.click('#lsP'); p.wait_for_timeout(1500); a = p.evaluate(AU)
+        ck('듣기 = 보고 있는 5번부터 · 첫 문장이 화면에', 49.5 <= a['s'] <= 50 and p.evaluate("() => { const r = document.querySelector('.lxp i').getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight - 90; }"), (a, y0, p.evaluate('scrollY'))); shot(p, 'e1_xs')
+        ck('가로 넘침 없음', p.evaluate('() => document.documentElement.scrollWidth <= innerWidth')); p.go_back(); p.wait_for_selector('.big'); p.go_back(); p.wait_for_selector('#setGrp')
+        # 문장 자료가 없는 회차(9월)
+        p.evaluate("() => { const e = [...document.querySelectorAll('[data-act=s1lis]')].find(e => /9월/.test(e.innerText)); if (e) e.click(); }"); p.wait_for_timeout(500)
+        if not p.locator('.big').count(): p.evaluate("() => { const e = document.querySelector('[data-act=setMore], [data-act=s1more], [data-act=s1all]'); if (e) e.click(); }"); p.wait_for_timeout(700); p.evaluate("() => { const e = [...document.querySelectorAll('[data-act=s1lis]')].find(e => /9월/.test(e.innerText)); if (e) e.click(); }"); p.wait_for_timeout(700)
+        ck('9월 회차 열림', p.locator('.big').count() == 1, txt(p, '#app')[:200])
+        if p.locator('.big').count():
+            p.click('[data-l=rt]'); p.wait_for_timeout(700); ck('자료 없음 = «5초 뒤로»', '5초 뒤로' in txt(p, '#lbS'), txt(p, '#lbS')); p.click('#lsA [data-l=p2]'); p.wait_for_timeout(900)
+            ck('자료 없음 = 안내 · 빈칸 없음', p.locator('.lxh').count() == 0 and not p.locator('#lbB').is_visible()); p.wait_for_timeout(4200); t0 = p.evaluate(AU)['t']; p.click('#lbS'); p.wait_for_timeout(250); a = p.evaluate(AU); ck('5초 앞으로 돌아감', abs(a['s'] - max(36, t0 - 5)) < .4, (t0, a))
+            p.click('#lsM img'); p.wait_for_timeout(300); ck('자료 없음 = 누르면 크게 보기', p.locator('.lisz').count() == 1)
+        print('오류', p._er, p._con); ck('화면 오류 없음', not p._er and not p._con)
+    print('\n끝:', '모두 맞음' if not bad else '✕ %d' % len(bad), bad)
+
+
+ALL = {'문장': t_e1, '중학': t_f1, '풀기': t_a2, '자료': t_a3, '알림': t_b1, '끊김': t_b2, '화면꼴': t_b3, '옛서버': t_b4, '화면꼴2': t_b5, '선생님첫모습': t_c1, '문서올리기': t_c2, '듣기올리기': t_c3, '문서줄': t_c4, '선생님폰': t_c5, '폰창': t_c6, '잘못된파일': t_c7, '올리다끊김': t_c8, '인터넷없음': t_c9, '올리고풀고': t_d1, '조용히': t_d2, '안들어온학생': t_b6, '올리기고침': t_b7, '학생고침': t_d3}
 
 if __name__ == '__main__':
     want = [a for a in sys.argv[1:] if a in ALL]

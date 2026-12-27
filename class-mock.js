@@ -8437,14 +8437,35 @@
   var LI_TY = ['목적', '의견', '요지', '그림과 다른 것', '할 일', '지불할 금액', '못 하는 까닭', '언급되지 않은 것', '내용과 다른 것', '표에서 고르기', '알맞은 응답', '알맞은 응답', '긴 대화의 응답', '긴 대화의 응답', '상황에 맞는 말', '긴 담화 · 주제', '긴 담화 · 언급되지 않은 것'];
   var LI_ANS = [3, 1, 5, 2, 4, 1, 3, 5, 2, 4, 3, 1, 2, 5, 4, 2, 3], LI_F = {};
   function liId(k, n) { return 'a11d0000-0' + k + '00-4000-8000-' + ('000000000000' + n).slice(-12); }
+  /* 문장 자료 {s: [[시작 초, 끝 초, 줄마다 [x0, y0, x1, y1]]], b: [[문장, x0, y0, x1, y1]]} — 연습 회차 하나(고1 10월)만 넣어 둠(없는 회차 = «5초 뒤로»).
+     낱말마다 자리를 먼저 정하고 그 자리에 맞춰 그려서(liX) 표시가 글과 꼭 맞음 · 문장은 여기서 지음 */
+  var LI_SAY = [['W:', 0, 'Hello, this is a sample talk.'], ['', 1, 'It was written for this page,'], ['', 1, 'so no real test is here.'], ['M:', 2, 'You can tap any sentence.'], ['', 3, 'Then it plays from there.']], LI_BL = /^(sample|written|sentence\.|plays)$/;
+  function liWords(l) { var a = l[2].split(' '), i, x = 84, r = []; for (i = 0; i < a.length; i += 1) { r.push([a[i], x, x + a[i].length * 22]); x += a[i].length * 22 + 14; } return r; }
+  function liSay(t) {
+    var o = { s: [], b: [] }, i, j, k, a, y;
+    for (i = 0; i < LI_SAY.length; i += 1) {
+      k = LI_SAY[i][1]; a = liWords(LI_SAY[i]); y = 135 + i * 75;
+      if (!o.s[k]) o.s[k] = [t + 2 + k * 2, t + 3.6 + k * 2];
+      o.s[k].push([a[0][1], y - 42, a[a.length - 1][2], y + 14]);
+      for (j = 0; j < a.length; j += 1) if (LI_BL.test(a[j][0])) o.b.push([k, a[j][1], y - 42, a[j][2], y + 14]);
+    }
+    return o;
+  }
+  /* 중학 듣기평가(20문항 · 해설 없이 영어 대본만) 연습 회차 하나 — 이름과 순서는 우리가 고른 유형 이름이고 문항 · 소리는 지어낸 것 */
+  var LI_TM = ['알맞은 그림', '하지 않은 것', '목적', '숫자 정보', '언급되지 않은 것', '장래 희망', '심정', '할 일', '제안', '이유', '방법', '장소', '위치', '부탁한 일', '제안', '숫자 정보', '한 일', '직업', '알맞은 응답', '알맞은 응답'];
+  function liAum(n, g, yy, mm, no) {
+    var i, at = [], qs = [], xs = [], an = [];
+    for (i = 0; i < 20; i += 1) { at.push(i * 10); an.push((i * 3 + 1) % 5 + 1); qs.push([984, i === 0 || i === 12 ? 830 : 460 + (i % 3) * 30]); xs.push([984, 460, liSay(at[i])]); xs[i][2].z = at[i] + 9; }
+    return { id: liId(1, n), grade: g, yy: yy, mm: mm, title: yy + '년 ' + no + '회 ' + g + ' 듣기평가', dur: 210, at: at, ans: an, ty: LI_TM.slice(), q: qs, x: xs, st: 'ok' };
+  }
   function liAud(n, g, yy, mm, q) {
     var i, at = [], qs = [], xs = [];
-    for (i = 0; i < 17; i += 1) { at.push(i === 16 ? 180 : i * 12); qs.push(q ? [780, i === 3 || i === 9 ? 620 : 380 + (i % 3) * 30] : null); xs.push(q ? [780, 300 + (i % 4) * 40] : null); }
+    for (i = 0; i < 17; i += 1) { at.push(i === 16 ? 180 : i * 12); qs.push(q ? [984, i === 3 || i === 9 ? 830 : 500 + (i % 3) * 30] : null); xs.push(q ? n === 1 ? [984, 640, liSay(at[i])] : [984, 400 + (i % 4) * 40] : null); }
     return { id: liId(1, n), grade: g, yy: yy, mm: mm, title: yy + '년 ' + mm + '월 ' + g, dur: 210, at: at, ans: LI_ANS.slice(), ty: LI_TY.slice(), q: qs, x: xs, st: 'ok' };
   }
   function liEnsure(d) {
     var on = LIQ === 1, t0, ch = false, r;
-    if (!d.li) { d.li = { aud: [liAud(1, '고1', 2026, 10, true), liAud(2, '고1', 2026, 9, true), liAud(3, '고2', 2026, 10, true), liAud(4, '고3', 2026, 9, false)], lis: [], tr: {}, doc: [], see: {}, seed: 0 }; ch = true; }
+    if (!d.li) { d.li = { aud: [liAud(1, '고1', 2026, 10, true), liAud(2, '고1', 2026, 9, true), liAud(3, '고2', 2026, 10, true), liAud(4, '고3', 2026, 9, false), liAum(5, '중2', 2026, 9, 2)].concat([2025, 2024, 2023, 2022, 2021].map(function (y, i) { return liAud(6 + i, '고1', y, 9, true); })), lis: [], tr: {}, doc: [], see: {}, seed: 0 }; ch = true; }
     if (on === !!d.li.seed) return ch;   /* 연습 자료의 날짜는 처음 넣은 날 그대로 */
     d.li.seed = on ? 1 : 0;
     d.li.lis = d.li.lis.filter(function (x) { return !x.demo; });
@@ -8480,11 +8501,11 @@
     if (!t) return null;
     p = t.pick || [];
     m = { p: p.filter(function (v) { return v > 0; }).length, g: !!t.graded_at, hs: 10 * (String(t.seen || '').split('1').length - 1) };
-    if (m.g) { for (i = 0; i < 17; i += 1) { if (p[i] !== au.ans[i]) bad.push(i + 1); } m.bad = bad; m.ok = 17 - bad.length; m.fx = bad.filter(function (n) { return t.fix && t.fix[n - 1] === au.ans[n - 1]; }).length; }
+    if (m.g) { for (i = 0; i < au.ans.length; i += 1) { if (p[i] !== au.ans[i]) bad.push(i + 1); } m.bad = bad; m.ok = au.ans.length - bad.length; m.fx = bad.filter(function (n) { return t.fix && t.fix[n - 1] === au.ans[n - 1]; }).length; }
     return m;
   }
   function liOpen(d, r, sid) {
-    var au = liOf(d.li.aud, r.aud), t = d.li.tr[r.id + '|' + sid] || null, o = { ok: true, id: r.id, title: r.title, n: 17, dur: au.dur, at: au.at, q: au.q, aud: au.id, pick: t && t.pick || null, seen: t && t.seen || '', me: liMe(t, au) };
+    var au = liOf(d.li.aud, r.aud), t = d.li.tr[r.id + '|' + sid] || null, o = { ok: true, id: r.id, title: r.title, n: au.ans.length, dur: au.dur, at: au.at, q: au.q, aud: au.id, pick: t && t.pick || null, seen: t && t.seen || '', me: liMe(t, au) };
     if (t && t.graded_at) { o.ans = au.ans; o.ty = au.ty; o.x = au.x; o.fix = t.fix || null; }
     return o;
   }
@@ -8492,7 +8513,7 @@
     var st = sStart(d, a.p_key);
     if (st.e) return st.e;
     return { ok: true, today: today(),
-      lis: d.li.lis.filter(function (x) { return liVis(x, st.k.cls); }).sort(liOrd).slice(0, 60).map(function (x) { return { id: x.id, title: x.title, on: x.posted_on, n: 17, me: liMe(d.li.tr[x.id + '|' + st.k.sid], liOf(d.li.aud, x.aud)) }; }),
+      lis: d.li.lis.filter(function (x) { return liVis(x, st.k.cls); }).sort(liOrd).slice(0, 60).map(function (x) { return { id: x.id, title: x.title, on: x.posted_on, n: liOf(d.li.aud, x.aud).ans.length, me: liMe(d.li.tr[x.id + '|' + st.k.sid], liOf(d.li.aud, x.aud)) }; }),
       doc: d.li.doc.filter(function (x) { return liVis(x, st.k.cls); }).sort(liOrd).slice(0, 60).map(function (x) { return { id: x.id, title: x.title, k: x.kind, on: x.posted_on, n: x.pg.length, seen: !!d.li.see[x.id + '|' + st.k.sid] }; }) };
   };
   IMPL.lec_lis_open = function (d, a) {
@@ -8509,9 +8530,9 @@
     k = r.id + '|' + st.k.sid;
     t = d.li.tr[k] || (d.li.tr[k] = { pick: null, fix: null, seen: '', first_at: pgts(nowMs()), graded_at: null });
     /* 0 으로 온 칸 = 앞 답 그대로 · 다시 맞힌 문항은 틀린 답이 덮지 않음(서버와 같음) */
-    if (isArr(p.pick) && p.pick.length === 17 && !t.graded_at) t.pick = p.pick.map(function (v, j) { return v >= 1 && v <= 5 ? v : (t.pick && t.pick[j]) || 0; });
+    if (isArr(p.pick) && p.pick.length === liOf(d.li.aud, r.aud).ans.length && !t.graded_at) t.pick = p.pick.map(function (v, j) { return v >= 1 && v <= 5 ? v : (t.pick && t.pick[j]) || 0; });
     if (p.seen) { s = ''; o = String(p.seen); for (i = 0; i < 21; i += 1) s += o.charAt(i) === '1' || String(t.seen).charAt(i) === '1' ? '1' : '0'; t.seen = s; }
-    if (isArr(p.fix) && p.fix.length === 17 && t.graded_at) { i = liOf(d.li.aud, r.aud).ans; t.fix = p.fix.map(function (v, j) { var f = (t.fix && t.fix[j]) || 0; return v >= 1 && v <= 5 && f !== i[j] ? v : f; }); }
+    if (isArr(p.fix) && p.fix.length === liOf(d.li.aud, r.aud).ans.length && t.graded_at) { i = liOf(d.li.aud, r.aud).ans; t.fix = p.fix.map(function (v, j) { var f = (t.fix && t.fix[j]) || 0; return v >= 1 && v <= 5 && f !== i[j] ? v : f; }); }
     t.last_at = pgts(nowMs());
     if (p.end && !t.graded_at) {
       if (!t.pick || t.pick.indexOf(0) >= 0) return { ok: false, err: 'left' };
@@ -8546,7 +8567,7 @@
   STAFF.lec_aud_list = liAdm(function (d) {
     return { ok: true, aud: d.li.aud.map(function (x) { return { id: x.id, grade: x.grade, yy: x.yy, mm: x.mm, title: x.title, dur: x.dur, ans: x.ans, q: x.q.some(function (v) { return v; }), x: x.x.some(function (v) { return v; }) }; }).sort(function (a, b) { return a.grade < b.grade ? -1 : a.grade > b.grade ? 1 : b.yy * 100 + b.mm - a.yy * 100 - a.mm; }) };
   });
-  STAFF.lec_aud_ans = liAdm(function (d, a) { var x = liOf(d.li.aud, a.p_id); if (!x) return { ok: false, err: 'none' }; if (!isArr(a.p_ans) || a.p_ans.length !== 17) return { ok: false, err: 'input' }; x.ans = a.p_ans; return { ok: true, ans: x.ans }; });
+  STAFF.lec_aud_ans = liAdm(function (d, a) { var x = liOf(d.li.aud, a.p_id); if (!x) return { ok: false, err: 'none' }; if (!isArr(a.p_ans) || a.p_ans.length !== x.ans.length) return { ok: false, err: 'input' }; x.ans = a.p_ans; return { ok: true, ans: x.ans }; });
   STAFF.lec_lis_put = liAdm(function (d, a) {
     var p = a.p_d || {}, x = p.id ? liOf(d.li.lis, p.id) : null, au;
     if (p.id && !x) return { ok: false, err: 'none' };
@@ -8562,14 +8583,14 @@
     return { ok: true, today: today(), lis: d.li.lis.slice().sort(liOrd).map(function (x) {
       var r = liIn(d, x.class_ids), g = 0, t = 0;
       r.forEach(function (s) { var y = d.li.tr[x.id + '|' + s.skey]; if (y && y.graded_at) g += 1; if (y) t += 1; });
-      return { id: x.id, aud: x.aud, title: x.title, class_ids: x.class_ids, posted_on: x.posted_on, hidden: x.hidden, n: 17, d: g, t: t };
+      return { id: x.id, aud: x.aud, title: x.title, class_ids: x.class_ids, posted_on: x.posted_on, hidden: x.hidden, n: liOf(d.li.aud, x.aud).ans.length, d: g, t: t };
     }) };
   });
   STAFF.lec_lis_staff = liAdm(function (d, a) {
     var x = liOf(d.li.lis, a.p_id), au;
     if (!x) return { ok: false, err: 'none' };
     au = liOf(d.li.aud, x.aud);
-    return { ok: true, today: today(), lis: { id: x.id, aud: x.aud, title: x.title, class_ids: x.class_ids, posted_on: x.posted_on, hidden: x.hidden, n: 17, need: Math.max(1, au.dur - au.at[0]), ans: au.ans, ty: au.ty },
+    return { ok: true, today: today(), lis: { id: x.id, aud: x.aud, title: x.title, class_ids: x.class_ids, posted_on: x.posted_on, hidden: x.hidden, n: au.ans.length, need: Math.max(1, au.dur - au.at[0]), ans: au.ans, ty: au.ty },
       rows: liRows(d, d.li.tr, x.id, function (s, n, t) { var m = liMe(t, au); m.sid = s; m.sname = n; m.last = t.last_at; return m; }) };
   });
   STAFF.lec_doc_put = liStf(function (d, a) {
@@ -8623,19 +8644,26 @@
   function liTx(g, a, x, y, size, gap) { var i; g.font = size + 'px "Pretendard Variable",sans-serif'; for (i = 0; i < a.length; i += 1) g.fillText(a[i], x, y + i * gap); }
   function liQ(i, z) {
     return liPic(z[0], z[1], function (g) {
-      liTx(g, [(i + 1) + '. 연습 문항입니다. 알맞은 답을 고르시오.'], 24, 52, 30, 0);
-      if (z[1] > 600) { g.strokeRect(150, 90, 480, 300); g.beginPath(); g.arc(300, 240, 70, 0, 7); g.moveTo(560, 180); g.lineTo(460, 320); g.lineTo(600, 330); g.stroke(); }
-      liTx(g, ['① 첫째 보기', '② 둘째 보기', '③ 셋째 보기', '④ 넷째 보기', '⑤ 다섯째 보기'], 40, z[1] > 600 ? 440 : 116, 28, z[1] > 600 ? 38 : 50);
+      liTx(g, [(i + 1) + '. 연습 문항입니다. 알맞은 답을 고르시오.'], 10, 56, 44, 0);
+      if (z[1] > 700) { g.lineWidth = 3; g.strokeRect(150, 100, 680, 330); g.beginPath(); g.arc(340, 270, 90, 0, 7); g.moveTo(690, 180); g.lineTo(570, 350); g.lineTo(760, 360); g.stroke(); }
+      liTx(g, ['① 첫째 보기', '② 둘째 보기', '③ 셋째 보기', '④ 넷째 보기', '⑤ 다섯째 보기'], 30, z[1] > 700 ? 500 : 140, 44, 75);
     });
   }
-  function liX(i, z, a) { return liPic(z[0], z[1], function (g) { liTx(g, [(i + 1) + '. [정답] ' + '①②③④⑤'.charAt(a - 1), 'W: This is a sample line for the practice page.', 'M: Every word here was written for this demo.', '여: 연습 화면에 쓰려고 지은 문장입니다.', '남: 실제 시험 문장은 들어 있지 않습니다.'], 24, 52, 28, 50); }); }
+  function liX(i, z, a) { return liPic(z[0], z[1], function (g) {
+    if (z[2]) {
+      liTx(g, [(i + 1) + '. [정답] ' + '①②③④⑤'.charAt(a - 1)], 10, 60, 44, 0);
+      LI_SAY.forEach(function (l, n) { liTx(g, [l[0]], 10, 135 + n * 75, 44, 0); liWords(l).forEach(function (o) { g.save(); g.translate(o[1], 135 + n * 75); g.scale((o[2] - o[1]) / Math.max(1, g.measureText(o[0]).width), 1); g.fillText(o[0], 0, 0); g.restore(); }); });
+      liTx(g, ['sample 견본', 'sentence 문장'], 10, 515, 44, 75);
+      return;
+    }
+    liTx(g, [(i + 1) + '. [정답] ' + '①②③④⑤'.charAt(a - 1), 'W: This is a sample line for the practice page.', 'M: Every word here was written for this demo.', '여: 연습 화면에 쓰려고 지은 문장입니다.', '남: 실제 시험 문장은 들어 있지 않습니다.'], 10, 60, 40, 75); }); }
   function liP(t, i, z) { return liPic(z[0], z[1], function (g) { var k; liTx(g, [t], 110, 170, 54, 0); liTx(g, [(i + 1) + '쪽'], z[0] - 190, 170, 32, 0); g.fillStyle = '#D9D4C6'; for (k = 0; k * 58 + 260 < z[1] - 120; k += 1) g.fillRect(110, 250 + k * 58, (z[0] - 220) * (k % 4 === 3 ? 0.55 : 1), 16); }); }
   function liWav(dur, at) {   /* 번호마다 다른 높이의 짧은 소리 · 사이는 조용함 */
     var sr = 8000, n = dur * sr, b = new Uint8Array(44 + n), v = new DataView(b.buffer), i, j, k, f;
     function s4(o, s) { for (var q = 0; q < 4; q += 1) b[o + q] = s.charCodeAt(q); }
     s4(0, 'RIFF'); v.setUint32(4, 36 + n, true); s4(8, 'WAVE'); s4(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); s4(36, 'data'); v.setUint32(40, n, true);
     for (i = 44; i < 44 + n; i += 1) b[i] = 128;
-    for (j = 0; j < 16; j += 1) { f = 300 + j * 30; for (k = 0; k < 6; k += 1) { for (i = 0; i < 2400; i += 1) b[44 + (at[j] + k) * sr + i] = 128 + Math.round(22 * Math.sin(2 * Math.PI * f * i / sr) * Math.min(1, i / 200, (2400 - i) / 200)); } }
+    for (j = 0; j < at.length; j += 1) { if (j && at[j] === at[j - 1]) continue; f = 300 + j * 30; for (k = 0; k < 10; k += 1) { for (i = 0; i < 2400; i += 1) b[44 + (at[j] + k) * sr + i] = 128 + Math.round(22 * Math.sin(2 * Math.PI * f * i / sr) * Math.min(1, i / 200, (2400 - i) / 200)); } }
     return w.URL.createObjectURL(new w.Blob([b], { type: 'audio/wav' }));
   }
   function liUrl(d, bk, p, sid, cls, staffOn) {

@@ -14,6 +14,8 @@
   var PAUSE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#0D241A" aria-hidden="true"><rect x="5.5" y="4" width="4.6" height="16" rx="1.4"/><rect x="13.9" y="4" width="4.6" height="16" rx="1.4"/></svg>';
   var PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#0D241A" aria-hidden="true"><path d="M8 4.6v14.8a.9.9 0 0 0 1.4.75l11-7.4a.9.9 0 0 0 0-1.5l-11-7.4A.9.9 0 0 0 8 4.6z"/></svg>';
   var REDO = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E7D3A0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.2 3.6v3.6h3.6"/></svg>';
+  var BK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.2 3.6v3.6h3.6"/></svg>';
+  var BL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h3.5M4 18h9"/><rect x="11" y="9" width="9" height="6" rx="1.6" fill="currentColor" stroke="none"/></svg>';
   var CSS = [
     '.lisw{padding-bottom:calc(16px + env(safe-area-inset-bottom))!important}',
     '.lisw .sw{display:flex;flex-direction:column;min-height:calc(100vh - 16px - env(safe-area-inset-bottom));min-height:calc(100svh - 16px - env(safe-area-inset-bottom))}',
@@ -34,7 +36,8 @@
     '.lisw .lpb:focus-visible,.lisw .lrp:focus-visible,.lisw .lpk:focus-visible{outline:2px solid #E7D3A0;outline-offset:3px}',
     /* 문항 · 해설 그림 */
     '.lisw .sq.lq{display:block;min-height:0;height:auto;margin:0;padding:14px 12px;background:#fff!important;color:#1A1A18;text-align:left}',
-    '.lisw .lq img{display:block;width:100%;height:auto;cursor:zoom-in}',
+    '.lisw .lq img{display:block;width:100%;max-width:400px;height:auto;margin:0;cursor:zoom-in}',
+    '@media (max-width:380px){.wrap.lisw{padding-left:12px;padding-right:12px}.lisw .sq.lq{padding-left:10px;padding-right:10px}}',
     '.lisw .lq .lqt{margin:0;padding:18px 4px;font-size:16px;line-height:24px;text-align:center;color:#57534A}',
     '.lisw .lq .lqt b{display:block;font-size:28px;line-height:36px;font-weight:700;color:#1A1A18}',
     '.lisw .lq .lqh{display:flex;align-items:baseline;gap:8px;margin:0 2px 8px;font-size:14px;line-height:20px;font-weight:600;color:#14532D}',
@@ -50,6 +53,7 @@
     '.lisw .a5 .sopt{margin:0!important;padding:0!important;min-height:56px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center}',
     ':root .lisw .a5 .sopt.pk,:root.k3.k3 .lisw .a5 .sopt.pk{background:#0B3D2E!important;color:#fff!important;border-color:#0B3D2E!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 0 #062A1F,0 6px 8px -2px rgba(0,0,0,.25)!important}',
     ':root.dk .lisw .a5 .sopt.pk{background:#E7D3A0!important;color:#0D241A!important;border-color:#E7D3A0!important;box-shadow:none!important}',
+    '.lisw .a5 .sopt .cn{flex:none;width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1.5px currentColor;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:32px;font-weight:600}',
     '.lisw .a5 .sopt small{position:absolute;right:7px;top:6px;line-height:0}',
     '.lisw .a5 .sopt small svg{width:13px;height:13px}',
     /* 문항 칸 */
@@ -57,6 +61,7 @@
     '.lisw .n6 button{min-width:0;height:44px;margin:0;padding:0;border:0;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge);display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:14px;color:var(--ink2);font-variant-numeric:tabular-nums;cursor:pointer}',
     '.lisw .n6 button b{flex:none;width:21px;height:21px;border-radius:50%;box-shadow:inset 0 0 0 1.3px var(--ink);display:flex;align-items:center;justify-content:center;font-size:13px;line-height:21px;font-weight:600;color:var(--ink)}',
     '.lisw .n6 button.on{box-shadow:inset 0 0 0 2px var(--acc);color:var(--ink)}',
+    '@media (min-width:381px){.lisw .n6.n7{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.lisw .n6.n7 button{gap:3px}}',   /* 20문항 = 세 줄 */
     '.lisw .n6.r button{height:52px;font-size:16px;color:var(--ink)}',
     '.lisw .n6.r button svg{flex:none;color:var(--gT)}',
     '.lisw .n6.r button.x{background:var(--cB);box-shadow:inset 0 0 0 1px rgba(142,47,23,.28);color:var(--cT);font-weight:600}',
@@ -77,6 +82,46 @@
     '.lisw .okl{display:flex;align-items:center;gap:7px;margin:14px 2px 10px;font-size:17px;line-height:24px;font-weight:600;color:var(--gT)}',
     '.lisw .okl.no{color:var(--ink)}',
     '.lisw .lxs>.sq{margin-top:12px}',
+    /* 채점한 뒤의 소리 막대(화면 맨 아래에 붙음) · 해설 속 문장 */
+    '.lisw.lb{padding-bottom:calc(124px + env(safe-area-inset-bottom))!important}',
+    '.lisw.lb .sw{min-height:0}',
+    '.lisw .lbar{position:fixed;left:0;right:0;bottom:0;z-index:20;box-sizing:border-box;margin:0;padding:2px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));border-radius:18px 18px 0 0;background:#0D241A;color:#F3EFE0;box-shadow:0 -1px 0 rgba(255,255,255,.08),0 -8px 24px rgba(13,36,26,.22)}',
+    '.lisw .lbt,.lisw .lbr{display:flex;align-items:center;max-width:480px;margin:0 auto}',
+    '.lisw .lbt{gap:10px;height:32px;font-size:12px;line-height:16px;color:#C9D4CB;font-variant-numeric:tabular-nums}',
+    '.lisw .lbt>span{flex:none;min-width:26px}',
+    '.lisw .lbt>span:last-child{text-align:right}',
+    '.lisw .lbt .lpk{flex:1 1 auto;height:32px}',
+    '.lisw .lbt .lpk:before,.lisw .lbt .lpk u{top:14px}',
+    '.lisw .lbt .lpk u:after{content:"";position:absolute;right:-6px;top:-4px;width:12px;height:12px;border-radius:50%;background:#E7D3A0}',
+    '.lisw .lbr{gap:2px}',
+    '.lisw .lbr .lpb{flex:none;width:52px;height:52px;margin-right:4px}',
+    '.lisw .lbar.nx .lpb{background:#17352A;box-shadow:inset 0 0 0 1.5px #E7D3A0}',   /* «다음» 이 나오면 채운 단추는 «다음» 하나만 */
+    '.lisw .lbar.nx .lpb svg{fill:#E7D3A0}',
+    '.lisw .lbb{flex:none;box-sizing:border-box;min-width:54px;height:52px;margin:0;padding:0 2px;border:0;border-radius:12px;background:none;color:#DCE4DC;font:inherit;font-size:12px;line-height:16px;text-align:center;white-space:nowrap;cursor:pointer}',
+    '.lisw .lbb i{display:flex;align-items:center;justify-content:center;height:22px;margin:0 0 2px;font-style:normal;font-size:16px;line-height:22px;font-weight:600;font-variant-numeric:tabular-nums}',
+    '.lisw .lbb:active{background:#21463A}',
+    '.lisw .lbb[hidden]{display:none}',
+    '.lisw .lbb.on{color:#E7D3A0;background:#17352A}',
+    '.lisw .lbg{flex:1 1 auto;min-width:0;margin-left:6px;text-align:right;font-size:14px;line-height:19px;color:#C9D4CB}',
+    '.lisw .lbg.no{color:#F2B8A2}',
+    '.lisw .lbn{flex:1 1 auto;box-sizing:border-box;min-width:0;max-width:220px;height:48px;margin:0 0 0 auto;padding:0 6px;border:0;border-radius:14px;background:#E7D3A0;color:#0D241A;font:inherit;font-size:16px;line-height:22px;font-weight:600;white-space:nowrap;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}',
+    '.lisw .lbn:active{background:#D8C38D}',
+    '.lisw .lbx{flex:1 1 auto;min-width:0;height:52px;margin:0 0 0 auto;padding:0 4px;border:0;background:none;color:#F3EFE0;font:inherit;font-size:16px;line-height:22px;font-weight:600;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}',
+    '.lisw .lbb:focus-visible,.lisw .lbn:focus-visible,.lisw .lbx:focus-visible{outline:2px solid #E7D3A0;outline-offset:2px}',
+    '.lisw .lbx small{display:block;font-size:12px;line-height:16px;font-weight:400;color:#C9D4CB;overflow:hidden;text-overflow:ellipsis}',
+    '.lisw .lq .lxh{margin:-4px 2px 8px;font-size:14px;line-height:20px;color:#57534A}',
+    '.lisw .cq{font-style:normal;font-size:1.3em;line-height:1;vertical-align:-.1em;margin:0 1px}',
+    '.lisw .lxt{margin:0 2px 12px;font-size:14px;line-height:20px;color:var(--ink2)}',
+    '.lisw .lxp{position:relative;max-width:400px;margin:0}',
+    '.lisw .lxp.s img{cursor:pointer}',
+    '.lisw .lxp i,.lisw .lxp .lbk{position:absolute;box-sizing:border-box;margin:0;padding:0}',
+    '.lisw .lxp i{border-radius:4px;background:#CFE8D6;mix-blend-mode:multiply;pointer-events:none}',
+    '.lisw .lxp .lbk{z-index:1;border:0;border-bottom:2px solid #14532D;border-radius:4px 4px 0 0;background:#EDEFE6;cursor:pointer}',
+    '.lisw .lxp .lbk:after{content:"";position:absolute;left:-3px;right:-3px;top:-4px;bottom:-4px}',
+    '.lisw .lxp .lbk.on{border-radius:0;background:none;pointer-events:none}',
+    '.lisw .lxp .lbk:focus-visible{outline:2px solid #14532D;outline-offset:1px}',
+    '.lisw .lxp .lqre~i,.lisw .lxp .lqre~.lbk{display:none}',
+    '@media (max-width:374px){.lisw .lbar{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}.lisw .lbr{gap:0}.lisw .lbb{min-width:50px}.lisw .lbr .lpb{width:48px;height:48px}.lisw .lbn{padding:0 4px;font-size:15px}}',
     /* 맨 아래 */
     '.lisw .sw>.ft{margin-top:auto;padding-top:16px}',
     '.lisw .ft .btn-fill{width:100%;margin:0}',
@@ -124,7 +169,9 @@
   function zero(n) { var a = [], i; for (i = 0; i < n; i += 1) a.push(0); return a; }
   function count(a) { var n = 0, i; for (i = 0; i < a.length; i += 1) { if (a[i]) n += 1; } return n; }
   /* «2026년 10월 고1» → «10월 고1 듣기»(좁은 머리) */
-  function shortT(t) { t = String(t || '').replace(/^\d{4}년\s*/, ''); return /듣기$/.test(t) ? t : t + ' 듣기'; }
+  function shortT(t) { return lisT(String(t || '').replace(/^\d{4}년\s*/, '')); }
+  function lisT(t) { t = String(t || ''); return /듣기(평가)?$/.test(t) ? t : t + ' 듣기'; }
+  function xn() { return /듣기평가$/.test(String(X.r && X.r.title || '')) ? '대본' : '해설'; }   /* 중학 듣기평가 = 해설 없이 영어 대본만 있음 */
   function same(i, j) { return i >= 0 && j >= 0 && X.at[i] === X.at[j]; }   /* 16 · 17번 = 한 글 */
   function nm(i) {
     var a = i, b = i;
@@ -139,10 +186,26 @@
     return k;
   }
   function endOf(i) {
-    var j;
+    var j, x = X.xs && X.xs[i];
+    x = x && x[2];
+    if (x && x.z > X.at[i]) return x.z;   /* 중학 듣기평가 = 문항 뒤 음악은 빼고 */
     for (j = i + 1; j < X.n; j += 1) { if (X.at[j] > X.at[i]) return X.at[j] - 0.4; }
     return X.dur;
   }
+  /* 해설 그림의 셋째 칸 {s: [[시작 초, 끝 초, [x0, y0, x1, y1](줄마다)…]…], b: 가릴 낱말 [[문장, x0, y0, x1, y1]…], z: 문항이 끝나는 초(있을 때만)} = 이 PC 가 대본을 소리에 맞춰 둔 것(없는 시험지는 전 그대로) */
+  function sy(k) { var x = X.xs && X.xs[k]; x = x && x[2]; return x && isArr(x.s) && x.s.length ? x : null; }
+  function kk() { return X.v === 'rt' ? X.rt.a[X.rt.i] : X.v === 'xs' ? X.xk : X.cur; }
+  function a0(k) { var s = sy(k); return s ? Math.max(X.at[k], s.s[0][0] - 0.15) : X.at[k]; }   /* 다시 들을 때 = 우리말 안내를 건너뛰고 영어부터 */
+  function e1(k) { var s = sy(k); return s ? Math.min(endOf(k), s.s[s.s.length - 1][1] + 0.4) : endOf(k); }
+  function sAt(k, t) {   /* t 초에 들리는 문장 · 없으면 -1 */
+    var s = sy(k), i, r = -1;
+    if (!s || t > e1(k) + 0.6) return -1;
+    for (i = 0; i < s.s.length; i += 1) { if (s.s[i][0] <= t + 0.06) r = i; }
+    return r;
+  }
+  var CN = ['', '①', '②', '③', '④', '⑤'];   /* 답 = 시험지와 같은 동그라미 숫자(문항 번호와 헷갈리지 않게) */
+  function cq(v) { return '<i class="cq">' + (CN[v] || '') + '</i>'; }   /* 글 속의 동그라미 숫자는 조금 크게 */
+  function cn(v) { return '<b class="cn">' + v + '</b>'; }
   function wrong() { var a = [], i; for (i = 0; i < X.n; i += 1) { if (X.pick[i] !== X.ans[i]) a.push(i); } return a; }
   function fixed(i) { return !!X.fix[i] && X.fix[i] === X.ans[i]; }
   function pth(k, i) { return X.r.aud + '/' + (k === 'a' ? 'a.m4a' : k + p2(i + 1) + '.webp'); }
@@ -248,7 +311,7 @@
     if (!sz) return null;
     if (X.im[id]) { if (X.im[id].rt === 2) reimg(X.im[id]); return X.im[id]; }
     im = X.im[id] = new w.Image();
-    im.alt = (i + 1) + '번 ' + (k === 'q' ? '문항' : '해설');
+    im.alt = (i + 1) + '번 ' + (k === 'q' ? '문항' : xn());
     im.width = +sz[0] || 780; im.height = +sz[1] || 400;
     im.setAttribute('data-l', 'z'); im.setAttribute('data-p', pth(k, i));
     guard(im);
@@ -299,7 +362,7 @@
     on('loadedmetadata', function () { if (me.want != null) { try { a.currentTime = me.want; } catch (e) { /* 없음 */ } me.want = null; } });
     on('timeupdate', tick);
     on('seeked', function () { me.last = -1; tick(); });
-    on('playing', function () { me.wait = false; me.ntry = 0; pPl(); wake(true); });
+    on('playing', function () { me.wait = false; me.ntry = 0; rate(); pPl(); wake(true); });
     on('waiting', function () { me.wait = true; setTimeout(function () { if (X === me && me.wait) pPl(); }, 600); });
     on('pause', function () { me.last = -1; me.wait = false; pPl(); wake(false); if (me.v !== 'load') { if (me.sd) { me.sd = false; dirty(1000); } } });
     on('ended', function () { me.last = -1; me.wait = false; me.from = me.v === 'q' ? me.cur : null; pPl(); wake(false); });
@@ -319,6 +382,21 @@
     a.src = X.url[pth('a')] || '';
     return a;
   }
+  /* 듣는 속도: 채점한 뒤에만(푸는 동안은 늘 시험과 같은 1배) · 고른 값은 이 기기에 둠(영상 배속과 같은 화면 취향) */
+  var RK = 'lec-lisr', RT = [1, 0.75, 1.25];
+  function rate() {
+    var a = X.au, v = 1;
+    if (X.v === 'rt' || X.v === 'xs') { if (!X.sp) { try { X.sp = +w.localStorage.getItem(RK) || 1; } catch (e) { X.sp = 1; } if (RT.indexOf(X.sp) < 0) X.sp = 1; } v = X.sp; }
+    if (!a) return v;
+    try { a.defaultPlaybackRate = v; if (a.playbackRate !== v) a.playbackRate = v; } catch (e2) { /* 없음 */ }
+    return v;
+  }
+  function speed() {
+    rate();
+    X.sp = RT[(RT.indexOf(X.sp) + 1) % RT.length];
+    try { if (X.sp === 1) w.localStorage.removeItem(RK); else w.localStorage.setItem(RK, String(X.sp)); } catch (e) { /* 없음 */ }
+    rate(); bPl();
+  }
   function playing() { return !!(X.au && !X.au.paused && !X.au.ended && !X.au.error); }   /* 못 연 소리는 paused 가 false 로 남음 */
   function seek(t) {
     var a = au();
@@ -334,6 +412,7 @@
     if (t != null) seek(t);
     else if (a.readyState < 1 && X.want == null) X.want = X.t;
     X.pi = itemAt(X.t);
+    rate();
     if (X.o.sess) X.o.sess();   /* 아이폰 무음 스위치가 켜져 있어도 들림 */
     p = a.play();
     if (p && p.then) p.then(null, function (e) {
@@ -352,6 +431,7 @@
       if (X.last >= 0 && t > X.last && t - X.last < 2.5) { c = Math.floor(t / 10); if (!X.seen[c]) { X.seen[c] = 1; X.sd = true; } }
       X.last = t;
       if (X.stop && t >= X.stop) { X.stop = 0; pause(); }
+      if (X.v === 'rt' || X.v === 'xs') soon(t);
       if (X.sd && Date.now() - X.sat > 60000) { X.sd = false; dirty(10); }
     }
     i = itemAt(t);
@@ -380,7 +460,7 @@
     var s = w.navigator.mediaSession, me = X;
     if (!s) return;
     try {
-      if (w.MediaMetadata) s.metadata = new w.MediaMetadata({ title: String(X.r.title || '') + ' 듣기', artist: '히즈클래스' });
+      if (w.MediaMetadata) s.metadata = new w.MediaMetadata({ title: lisT(X.r.title), artist: '히즈클래스' });
       s.setActionHandler('play', function () { if (X === me) press(); });
       s.setActionHandler('pause', function () { if (X === me) pause(); });
     } catch (e) { /* 없음 */ }
@@ -394,7 +474,7 @@
   function press() {
     var i;
     if (playing()) { pause(); return; }
-    if (X.v === 'rt') { i = X.rt.a[X.rt.i]; if (X.au && X.t >= X.at[i] && X.t < endOf(i) - 1) play(null, endOf(i)); else play(X.at[i], endOf(i)); return; }
+    if (X.v === 'rt' || X.v === 'xs') { i = kk(); if (X.au && X.t >= X.at[i] && X.t < e1(i) - 0.7) play(null, e1(i)); else play(a0(i), e1(i)); return; }
     if (X.from != null) { i = X.from; play(X.at[i]); if (!same(i, X.cur)) show(i); return; }
     if (X.t >= X.dur - 1) play(X.at[X.cur]); else { play(X.au ? null : X.t); if (!same(X.pi, X.cur)) show(X.pi); }
   }
@@ -404,6 +484,150 @@
   function head(b, t, c, pct) {
     return '<div class="shd t"><button class="backb" type="button" data-l="back"><span class="ar" aria-hidden="true">‹</span>' + b + '</button><h1 class="sht">' + esc(t) + '</h1><span class="sc" id="lsC">' + (c || '') + '</span></div>' +
       '<div class="sbar" aria-hidden="true"><b id="lsB" style="width:' + (pct || 0) + '%"></b></div>';
+  }
+  function wide() { var e = X.o.app.firstChild; if (e) e.className += ' lb'; }   /* 아래 막대만큼 자리를 비움 */
+  function barHTML() {
+    return '<div class="lbar" role="group" aria-label="다시 듣기"><div class="lbt"><span id="lsT">0:00</span><div class="lpk" id="lsK" role="slider" tabindex="0" aria-label="듣는 자리" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><u id="lsU"></u></div><span id="lsE">0:00</span></div>' +
+      '<div class="lbr"><button class="lpb" id="lsP" type="button" data-l="play" aria-label="듣기">' + PLAY + '</button>' +
+      '<button class="lbb" id="lbS" type="button" data-l="sb"></button><button class="lbb" id="lbV" type="button" data-l="sp"></button><button class="lbb" id="lbB" type="button" data-l="bl" hidden><i>' + BL + '</i>빈칸</button><span class="lbz" id="lbR" style="display:contents"></span></div></div>';
+  }
+  /* 막대 그리기: 문항이 바뀜 · 고름 · 멈춤 · 속도 */
+  function bPl() {
+    var b = $('lsP'), k = kk(), s = sy(k), on = playing(), v = rate(), e, h, r = X.rt, n;
+    if (!b || !$('lbS')) return;
+    if (b.getAttribute('data-on') !== (on ? '1' : '0')) { b.setAttribute('data-on', on ? '1' : '0'); b.innerHTML = on ? PAUSE : PLAY; }
+    b.setAttribute('aria-label', on ? '멈추기' : nm(k) + ' 듣기');
+    e = $('lbS');
+    if (e.getAttribute('data-s') !== (s ? '1' : '0')) { e.setAttribute('data-s', s ? '1' : '0'); e.innerHTML = '<i>' + BK + '</i>' + (s ? '문장 다시' : '5초 뒤로'); }
+    e = $('lbV'); h = '<i>' + v + '배</i>속도';
+    if (e.getAttribute('data-v') !== String(v)) { e.setAttribute('data-v', String(v)); e.innerHTML = h; }
+    e.className = 'lbb' + (v !== 1 ? ' on' : ''); e.setAttribute('aria-label', '듣는 속도 ' + v + '배');
+    e = $('lbB'); n = s && isArr(s.b) && s.b.length && (X.v === 'xs' || r.p);
+    e.hidden = !n; e.className = 'lbb' + (X.bl ? ' on' : ''); e.setAttribute('aria-pressed', X.bl ? 'true' : 'false');
+    e = $('lbR');
+    if (X.msg) h = '<span class="lbg no" role="alert">' + esc(X.msg) + '</span>';
+    else if (X.v === 'xs') h = '<button class="lbx" type="button" data-l="xg" aria-label="' + nm(k) + ' ' + xn() + '로 가기">' + nm(k) + '<small>' + esc(X.ty[k] || '') + '</small></button>';
+    else if (!r.p) h = '<span class="lbg">다시 골라 보세요</span>';
+    else { n = r.i + 1 < r.a.length ? r.a[r.i + 1] : -1; h = '<button class="lbn" type="button" data-l="next">' + (n >= 0 ? '다음 ' + (n + 1) + '번' : '결과 보기') + '</button>'; }
+    if (X.br !== h || !e.firstChild) { X.br = h; e.innerHTML = h; e.parentNode.parentNode.className = 'lbar' + (/data-l="next"/.test(h) ? ' nx' : ''); }
+    bTm();
+  }
+  function bTm() {
+    var a = $('lsT'), k = kk(), z0 = a0(k), z1 = e1(k), t, c;
+    if (!a || !$('lsE') || X.dr != null) return;
+    t = X.want != null ? X.want : X.t; c = Math.max(0, Math.min(z1 - z0, t - z0));
+    if (t < X.at[k] - 0.5 || t > endOf(k) + 1) c = 0;
+    a.textContent = mmss(c); $('lsE').textContent = mmss(z1 - z0);
+    $('lsU').style.width = (c * 100 / Math.max(1, z1 - z0)).toFixed(2) + '%';
+    a = $('lsK'); a.setAttribute('aria-valuemax', String(Math.round(z1 - z0))); a.setAttribute('aria-valuenow', String(Math.floor(c))); a.setAttribute('aria-valuetext', nm(k) + ' ' + mmss(c));
+    cue();
+  }
+  /* 문장 다시(-1) · 다음 문장(1): 문장이 막 시작했을 때 다시 누르면 앞 문장 · 문장 자료가 없으면 5초 */
+  function hop(d) {
+    var k = kk(), s = sy(k), t = X.want != null ? X.want : X.t, i;
+    if (!s) { play(Math.max(X.at[k], Math.min(endOf(k) - 1, t + 5 * d)), endOf(k)); return; }
+    if (t < X.at[k] - 0.5 || t > endOf(k) + 1) { play(a0(k), e1(k)); return; }
+    i = -1;
+    while (i + 1 < s.s.length && s.s[i + 1][0] <= t + 0.06) i += 1;
+    if (d > 0) i += 1; else if (i >= 0 && t - s.s[i][0] < 1.5) i -= 1;
+    i = Math.max(0, Math.min(s.s.length - 1, i));
+    play(s.s[i][0], e1(k));
+  }
+  /* 다음 문장이 시작하는 때에 맞춰 표시를 옮김(timeupdate 는 0.25초마다라 늦음) */
+  function soon(t) {
+    var s = sy(kk()), i, d, me = X;
+    if (!s || X.cu) return;
+    for (i = 0; i < s.s.length; i += 1) {
+      d = s.s[i][0] - t;
+      if (d > 0.02 && d < 0.4) { X.cu = setTimeout(function () { me.cu = 0; if (X !== me || !playing() || me.want != null) return; me.t = me.au.currentTime; bTm(); }, d * 1000 / rate()); return; }
+    }
+  }
+  function box(b, u, v) { return 'left:' + (b[0] * 100 / u).toFixed(3) + '%;top:' + (b[1] * 100 / v).toFixed(3) + '%;width:' + ((b[2] - b[0]) * 100 / u).toFixed(3) + '%;height:' + ((b[3] - b[1]) * 100 / v).toFixed(3) + '%'; }
+  function xp(k) { return X.v === 'xs' ? X.xw && X.xw[k] : X.v === 'rt' && X.rt.p ? X.xw && X.xw[k] : null; }
+  /* 해설 그림 + 문장 자리 */
+  function xPic(k, im) {
+    var p = D.createElement('div'), s = sy(k);
+    p.className = 'lxp' + (s ? ' s' : ''); p.k = k;
+    p.appendChild(im);
+    if (!X.xw) X.xw = {};
+    X.xw[k] = p;
+    if (s && X.bl) blanks(p);
+    return p;
+  }
+  function blanks(p) {   /* 가릴 낱말 */
+    var s = sy(p.k), a = p.querySelectorAll('.lbk'), i, z = X.xs[p.k], h = '';
+    for (i = 0; i < a.length; i += 1) p.removeChild(a[i]);
+    if (!X.bl || !s || !isArr(s.b)) return;
+    for (i = 0; i < s.b.length; i += 1) h += '<button type="button" class="lbk" data-l="bk" aria-label="' + (i + 1) + '번째 빈칸 보기" style="' + box(s.b[i].slice(1), z[0], z[1]) + '"></button>';
+    p.insertAdjacentHTML('beforeend', h);
+  }
+  function blToggle() {
+    var k, a, i;
+    X.bl = !X.bl;
+    for (k in X.xw) { if (Object.prototype.hasOwnProperty.call(X.xw, k)) blanks(X.xw[k]); }
+    a = X.o.app.querySelectorAll('.lxh');
+    for (i = 0; i < a.length; i += 1) a[i].textContent = tip();
+    bPl();
+  }
+  function tip() { return X.bl ? '빈칸을 누르면 낱말이 보여요.' : '문장을 누르면 거기부터 들려요.'; }
+  /* 지금 들리는 문장 표시 + 따라가기(앞 문장이 화면에 보이던 때만) */
+  function cue() {
+    var k = kk(), n = sAt(k, X.want != null ? X.want : X.t), p = xp(k), a, i, s, z, h = '', o, was = X.sn;
+    if (X.t < X.at[k] - 0.5) n = -1;
+    if (X.sn === n && X.sk === k && X.se === p) return;
+    if (X.se) { a = X.se.querySelectorAll('i'); for (i = 0; i < a.length; i += 1) X.se.removeChild(a[i]); }
+    o = X.sk === k && X.se === p; X.sn = n; X.sk = k; X.se = p;
+    if (n < 0 || !p) return;
+    s = sy(k).s[n]; z = X.xs[k];
+    for (i = 2; i < s.length; i += 1) h += '<i style="' + box(s[i], z[0], z[1]) + '"></i>';
+    p.insertAdjacentHTML('beforeend', h);
+    if (o && was >= 0 && playing() && s[2]) follow(p, s, z, sy(k).s[was]);
+  }
+  function follow(p, s, z, q) {
+    var r = p.getBoundingClientRect(), f = r.height / z[1], vh = (w.innerHeight || 700) - 112, y0, y1, a, b;
+    if (!q || !q[2] || Date.now() - (X.us || 0) < 2500) return;   /* 학생이 막 손으로 움직였으면 그대로 둠 */
+    a = r.top + q[2][1] * f; b = r.top + q[q.length - 1][3] * f;
+    if (b < 0 || a > vh) return;
+    y0 = r.top + s[2][1] * f; y1 = r.top + s[s.length - 1][3] * f;
+    if (y1 <= vh - 28 && y0 >= 8) return;
+    glide((w.pageYOffset || 0) + y0 - Math.max(12, Math.round(vh * 0.3)));
+  }
+  /* 듣기를 눌렀는데 들릴 문장이 화면 밖이면 그 자리로(막 스크롤해 둔 해설지에서도 글과 소리가 함께) */
+  function eye() {
+    var k = kk(), p = xp(k), s = sy(k), n, r, y, vh = (w.innerHeight || 700) - 112;
+    if (!p || !s) return;
+    n = Math.max(0, sAt(k, X.want != null ? X.want : X.t));
+    if (X.t < X.at[k] - 0.5 || X.t > endOf(k) + 1) n = 0;
+    if (!s.s[n] || !s.s[n][2]) return;
+    r = p.getBoundingClientRect(); y = r.top + s.s[n][2][1] * r.height / X.xs[k][1];
+    if (y >= 8 && y <= vh - 60) return;
+    X.us = 0; glide((w.pageYOffset || 0) + y - (n ? Math.round(vh * 0.3) : 96));
+  }
+  function glide(y) {
+    var c = w.matchMedia && w.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    X.gl = Date.now();
+    try { w.scrollTo({ top: Math.max(0, y), behavior: c ? 'auto' : 'smooth' }); } catch (e) { smooth(y); }
+  }
+  /* 해설 그림을 누름: 대본의 문장 = 거기부터 들음 · 그 밖(머리 · 낱말 풀이) = 크게 보기 */
+  function tapX(p, e) {
+    var s = sy(p.k), im = p.querySelector('img'), r, x, y, i, j, b, d, m = 1e9, n = -1, z, g;
+    if (!s || !im) return false;
+    r = p.getBoundingClientRect(); z = X.xs[p.k];
+    if (!r.width || !r.height) return false;
+    x = (e.clientX - r.left) * z[0] / r.width; y = (e.clientY - r.top) * z[1] / r.height;
+    for (i = 0; i < s.s.length; i += 1) {
+      for (j = 2; j < s.s[i].length; j += 1) {
+        b = s.s[i][j]; g = (b[3] - b[1]) * 0.16;
+        if (y < b[1] - g || y > b[3] + g) continue;
+        d = Math.max(0, b[0] - x, x - b[2]) + Math.max(0, b[1] - y, y - b[3]) * 3;
+        if (d < m) { m = d; n = i; }
+      }
+    }
+    if (n < 0) return false;
+    if (X.v === 'xs') X.xk = p.k;
+    X.us = 0;
+    play(s.s[n][0], e1(p.k));
+    return true;
   }
   function player() {
     return '<div class="lsp"><button class="lpb" type="button" data-l="play" id="lsP"></button><div class="lpm"><b id="lsL"></b>' +
@@ -473,14 +697,14 @@
   /* ------------------------------------------------------------ 듣기 1: 듣고 고르기 */
   function drawQ() {
     X.v = 'q';
-    frame(head('그만', shortT(X.r.title), '', 0) + player() + '<div class="sq lq" id="lsQ"></div>' + a5HTML() + '<div class="n6" id="lsN"></div><div class="ft" id="lsF"></div>');
+    frame(head('그만', shortT(X.r.title), '', 0) + player() + '<div class="sq lq" id="lsQ"></div>' + a5HTML() + '<div class="n6' + (X.n > 18 ? ' n7' : '') + '" id="lsN"></div><div class="ft" id="lsF"></div>');
     X.fk = '';
     pAll();
     pre(X.cur);
   }
   function a5HTML() {
     var h = '<div class="a5" id="lsA" role="group">', i;
-    for (i = 1; i <= 5; i += 1) h += '<button type="button" class="sopt" data-l="p' + i + '">' + i + '</button>';
+    for (i = 1; i <= 5; i += 1) h += '<button type="button" class="sopt" data-l="p' + i + '">' + cn(i) + '</button>';
     return h + '</div>';
   }
   function show(i, auto) {
@@ -519,7 +743,7 @@
       if (X.v === 'q') { a = X.pick[k] === v; e.className = 'sopt' + (a ? ' pk' : ''); e.setAttribute('aria-pressed', a ? 'true' : 'false'); continue; }
       o = X.rt.p ? (v === X.ans[k] ? ' ok' : (v === X.rt.p || v === X.pick[k] ? ' no' : '')) : (v === X.pick[k] ? ' no' : '');
       e.className = 'sopt' + o;
-      e.innerHTML = v + (o === ' ok' ? '<small>' + CK + '</small>' : o === ' no' ? '<small>' + XX + '</small>' : '');
+      e.innerHTML = cn(v) + (o === ' ok' ? '<small>' + CK + '</small>' : o === ' no' ? '<small>' + XX + '</small>' : '');
       e.setAttribute('aria-label', v + '번' + (o === ' ok' ? ' 정답' : o === ' no' ? ' 틀림' : ''));
       e.disabled = !!X.rt.p || v === X.pick[k];
     }
@@ -541,7 +765,8 @@
   }
   function pFt() {
     var f = $('lsF'), n, h, k;
-    if (!f || X.v !== 'q') { if (f && X.v === 'rt') rtFt(); return; }
+    if (X.v === 'rt' || X.v === 'xs') { bPl(); return; }
+    if (!f || X.v !== 'q') return;
     n = X.n - count(X.pick);
     h = '<p class="err" role="alert">' + esc(X.msg || '') + '</p>' + (n ? '<button class="off" type="button" data-l="left">' + n + '문항 남았어요</button>'
       : '<p class="lsh">채점하면 답을 바꿀 수 없어요</p><button class="btn-fill" type="button" data-l="end"' + (X.busy ? ' disabled' : '') + '>' + (X.busy ? '채점하는 중' : '채점하기') + '</button>');
@@ -550,20 +775,22 @@
     X.fk = k; f.innerHTML = h;
   }
   function pPl() {
-    var b = $('lsP'), l = $('lsL'), r = $('lsR'), on, i, rt = X.v === 'rt', t;
+    var b = $('lsP'), l = $('lsL'), r = $('lsR'), on, i, t;
+    if (X.v === 'rt' || X.v === 'xs') { bPl(); return; }
     if (!b) return;
     on = playing();
-    i = rt ? X.rt.a[X.rt.i] : (!on && X.from != null ? X.from : (X.pi < 0 ? X.cur : X.pi));
-    t = nm(i) + (on ? (X.wait ? ' 불러오는 중' : rt ? ' 다시 듣는 중' : ' 듣는 중') : rt ? ' 다시 듣기' : ' 듣기');
+    i = !on && X.from != null ? X.from : (X.pi < 0 ? X.cur : X.pi);
+    t = nm(i) + (on ? (X.wait ? ' 불러오는 중' : ' 듣는 중') : ' 듣기');
     if (b.getAttribute('data-on') !== (on ? '1' : '0')) { b.setAttribute('data-on', on ? '1' : '0'); b.innerHTML = on ? PAUSE : PLAY; }
     b.setAttribute('aria-label', on ? '멈추기' : t);
     if (l.textContent !== t) l.textContent = t;
-    r.setAttribute('aria-label', nm(rt ? i : X.cur) + ' 처음부터 다시 듣기');
+    r.setAttribute('aria-label', nm(X.cur) + ' 처음부터 다시 듣기');
     pTm();
   }
   function pTm() {
     var a = $('lsT'), u = $('lsU'), k = $('lsK'), t;
-    if (!a) return;
+    if (X.v === 'rt' || X.v === 'xs') { bTm(); return; }
+    if (!a || X.dr != null) return;   /* 끄는 동안 = 손가락 자리 그대로 */
     t = !playing() && X.from != null && X.v === 'q' ? X.at[X.from] : (X.want != null ? X.want : X.t);
     a.textContent = mmss(t);
     u.style.width = (X.dur ? Math.min(100, t * 100 / X.dur) : 0).toFixed(2) + '%';
@@ -628,19 +855,19 @@
     for (i = 0; i < b.length; i += 1) { if (!fixed(b[i])) left.push(b[i]); }
     X.left = left;
     h = head('목록', shortT(X.r.title), '채점 끝', 100) +
-      '<div class="sq big" role="status"><b>' + (X.n - b.length) + ' <em>/ ' + X.n + '</em></b><span>' + (!b.length ? '모두 맞았어요' : left.length ? '틀린 문항 ' + b.length + '개' : '틀린 문항 ' + b.length + '개 · 다시 모두 맞혔어요') + '</span></div><div class="n6 r">';
+      '<div class="sq big" role="status"><b>' + (X.n - b.length) + ' <em>/ ' + X.n + '</em></b><span>' + (!b.length ? '모두 맞았어요' : left.length ? '틀린 문항 ' + b.length + '개' : '틀린 문항 ' + b.length + '개 · 다시 모두 맞혔어요') + '</span></div><div class="n6 r' + (X.n > 18 ? ' n7' : '') + '">';
     for (i = 0; i < X.n; i += 1) {
       k = X.pick[i] !== X.ans[i];
-      h += '<button type="button" data-l="c' + i + '"' + (k ? ' class="x"' : '') + ' aria-label="' + (i + 1) + '번 ' + (k ? '틀림 · 다시 듣기' : '맞음 · 해설 보기') + '">' + (i + 1) + (k ? XX : CK) + '</button>';
+      h += '<button type="button" data-l="c' + i + '"' + (k ? ' class="x"' : '') + ' aria-label="' + (i + 1) + '번 ' + (k ? '틀림 · 다시 듣기' : '맞음 · ' + xn() + ' 보기') + '">' + (i + 1) + (k ? XX : CK) + '</button>';
     }
     h += '</div>';
     if (b.length) {
       h += '<div class="wl">';
-      for (i = 0; i < b.length; i += 1) h += '<button type="button" data-l="c' + b[i] + '"><b>' + (b[i] + 1) + '번</b><span>' + esc(X.ty[b[i]] || '') + '</span>' + (fixed(b[i]) ? '<em class="ok">' + CK + '다시 맞힘</em>' : '<em>내 답 ' + X.pick[b[i]] + '</em>') + '</button>';
+      for (i = 0; i < b.length; i += 1) h += '<button type="button" data-l="c' + b[i] + '"><b>' + (b[i] + 1) + '번</b><span>' + esc(X.ty[b[i]] || '') + '</span>' + (fixed(b[i]) ? '<em class="ok">' + CK + '다시 맞힘</em>' : '<em><span>내 답 ' + cq(X.pick[b[i]]) + '</span></em>') + '</button>';
       h += '</div>';
     }
     h += '<div class="ft">' + (left.length ? '<button class="btn-fill" type="button" data-l="rt">틀린 ' + left.length + '문항 다시 듣기</button>' : '<button class="btn-fill" type="button" data-l="back">목록으로</button>') +
-      (hasX() ? '<button class="absln" type="button" data-l="xs"><span class="k">해설지 보기</span></button>' : '') + '</div>';
+      (hasX() ? '<button class="absln" type="button" data-l="xs"><span class="k">' + (xn() === '대본' ? '대본' : '해설지') + ' 보기</span></button>' : '') + '</div>';
     frame(h);
   }
   function hasX() { var i; for (i = 0; i < X.n; i += 1) { if (X.xs[i]) return true; } return false; }
@@ -657,30 +884,28 @@
   }
   function rtDraw(go) {
     var k = X.rt.a[X.rt.i];
-    X.v = 'rt'; X.rt.p = 0;
-    frame(head('그만', '틀린 문항', (X.rt.i + 1) + ' / ' + X.rt.a.length, Math.round((X.rt.i + 1) * 100 / X.rt.a.length)) + player() +
-      '<div class="sq lq" id="lsQ"></div>' + a5HTML() + '<div id="lsM"></div><div class="ft" id="lsF"></div>');
+    X.v = 'rt'; X.rt.p = 0; X.xw = {}; X.sn = -1; X.sk = -1; X.se = null; X.br = ''; X.msg = '';
+    frame(head('그만', '틀린 문항', (X.rt.i + 1) + ' / ' + X.rt.a.length, Math.round((X.rt.i + 1) * 100 / X.rt.a.length)) +
+      '<div class="sq lq" id="lsQ"></div>' + a5HTML() + '<div id="lsM"></div>' + barHTML());
+    wide();
     smooth(0);
-    if (go) { if (playing() && same(X.pi, k)) X.stop = endOf(k); else play(X.at[k], endOf(k)); }
-    pPl(); pTm(); pQ(); pA(); rtFt();
-  }
-  function rtFt() {
-    var f = $('lsF'), r = X.rt, n = r.i + 1 < r.a.length ? r.a[r.i + 1] : -1;
-    if (!f) return;
-    f.innerHTML = '<p class="err" role="alert">' + esc(X.msg || '') + '</p>' + (r.p ? '<button class="btn-fill" type="button" data-l="next">' + (n >= 0 ? '다음 · ' + (n + 1) + '번' : '결과 보기') + '</button>' : '<span class="off">다시 골라 보세요</span>');
+    if (go) { if (playing() && same(X.pi, k)) X.stop = e1(k); else play(a0(k), e1(k)); }   /* 16번 → 17번 = 같은 글이라 이어 들음 */
+    bPl(); pQ(); pA();
   }
   function rtPick(v) {
-    var k = X.rt.a[X.rt.i], m = $('lsM'), ok, im;
+    var k = X.rt.a[X.rt.i], m = $('lsM'), ok, a;
     if (X.rt.p || v === X.pick[k]) return;
     X.rt.p = v; ok = v === X.ans[k];
     if (ok || !fixed(k)) { X.fix[k] = v; mk(k); dirty(600); }
-    pA(); rtFt();
-    m.innerHTML = '<p class="okl' + (ok ? '' : ' no') + '" role="status">' + (ok ? CK + '맞았어요' : '정답은 ' + X.ans[k] + '번이에요') + '</p>';
+    pA();
+    m.innerHTML = '<p class="okl' + (ok ? '' : ' no') + '" role="status">' + (ok ? CK + '맞았어요' : '<span>정답은 ' + cq(X.ans[k]) + '번이에요</span>') + '</p>';
     if (X.xs[k]) {
-      im = pic('x', k);
-      m.insertAdjacentHTML('beforeend', '<div class="sq lq"><p class="lqh">' + (k + 1) + '번 해설</p></div>');
-      m.lastChild.appendChild(im);
+      m.insertAdjacentHTML('beforeend', '<div class="sq lq"><p class="lqh">' + (k + 1) + '번 ' + xn() + '</p>' + (sy(k) ? '<p class="lxh">' + tip() + '</p>' : '') + '</div>');
+      m.lastChild.appendChild(xPic(k, pic('x', k)));
     }
+    bPl();
+    a = $('lsA');   /* 답 단추가 맨 위로 오게 = 맞음 · 틀림과 해설이 한눈에 */
+    if (a) { X.us = 0; glide((w.pageYOffset || 0) + a.getBoundingClientRect().top - 14); }
   }
   function rtNext() {
     if (!X.rt.p) return;
@@ -694,8 +919,10 @@
     var h, k, e, dup;
     pause();
     if (X.v !== 'xs') { X.y = w.pageYOffset || 0; push('x'); }
-    X.v = 'xs';
-    h = head('결과', '해설지', X.n + '문항', 100) + '<div class="lxs">';
+    X.v = 'xs'; X.xw = {}; X.sn = -1; X.sk = -1; X.se = null; X.br = ''; X.msg = '';
+    X.xk = i != null ? i : 0;
+    while (X.xk < X.n - 1 && !X.xs[X.xk]) X.xk += 1;
+    h = head('결과', xn() === '대본' ? '영어 대본' : '해설지', X.n + '문항', 100) + (hasS() ? '<p class="lxt lxh">' + tip() + '</p>' : '') + '<div class="lxs">';
     for (k = 0; k < X.n; k += 1) {
       if (!X.xs[k]) continue;
       dup = k > 0 && X.xs[k - 1] && same(k, k - 1) && X.xs[k][0] === X.xs[k - 1][0] && X.xs[k][1] === X.xs[k - 1][1];   /* 16~17번 해설이 한 덩이인 시험지 = 한 번만 */
@@ -703,12 +930,24 @@
       e = k + 1 < X.n && X.xs[k + 1] && same(k, k + 1) && X.xs[k][0] === X.xs[k + 1][0] && X.xs[k][1] === X.xs[k + 1][1];
       h += '<div class="sq lq" id="lsX' + k + '"><p class="lqh">' + (e ? nm(k) : (k + 1) + '번') + '<span>' + esc(e ? '' : X.ty[k] || '') + '</span>' + mark(k, e) + '</p></div>';
     }
-    frame(h + '</div>');
+    frame(h + '</div>' + (X.url[pth('a')] ? barHTML() : ''));
+    if ($('lbS')) wide();
     k = listOf('x', X.xs);
     for (e = 0; e < k.length; e += 1) { if (!X.url[k[e]]) { xsAgain(k); break; } }
-    for (k = 0; k < X.n; k += 1) { e = $('lsX' + k); if (e) e.appendChild(lazy(k)); }
+    for (k = 0; k < X.n; k += 1) { e = $('lsX' + k); if (e) e.appendChild(xPic(k, lazy(k))); }
     e = i != null ? $('lsX' + i) || $('lsX' + (i - 1)) : null;
+    X.gl = Date.now();
     smooth(e ? e.getBoundingClientRect().top + (w.pageYOffset || 0) - 12 : 0);
+    bPl();
+  }
+  function hasS() { var i; for (i = 0; i < X.n; i += 1) { if (sy(i)) return true; } return false; }
+  /* 소리가 멈춰 있을 때 = 화면에 보이는 문항이 «지금 문항»(▶ 를 누르면 보고 있는 것이 들림) */
+  function xsSee() {
+    var i, e, r, y = (w.innerHeight || 700) * 0.3, k = -1;
+    if (!X || X.v !== 'xs' || playing()) return;
+    for (i = 0; i < X.n; i += 1) { e = $('lsX' + i); if (!e) continue; r = e.getBoundingClientRect(); if (r.top > y) { if (k < 0) k = i; break; } k = i; }
+    if (k < 0 || k === X.xk || same(k, X.xk) && !$('lsX' + X.xk)) return;
+    X.xk = k; bPl();
   }
   function xsAgain(a) {   /* 채점할 때 해설 주소를 못 받았음 */
     var me = X;
@@ -717,14 +956,14 @@
   function mark(k, two) {
     var a = [k], i, s = [], no = false;
     if (two) a.push(k + 1);
-    for (i = 0; i < a.length; i += 1) { if (X.pick[a[i]] !== X.ans[a[i]]) no = true; s.push((two ? (a[i] + 1) + '번 ' : '') + '정답 ' + X.ans[a[i]] + (X.pick[a[i]] !== X.ans[a[i]] ? ' · 내 답 ' + X.pick[a[i]] : '')); }
+    for (i = 0; i < a.length; i += 1) { if (X.pick[a[i]] !== X.ans[a[i]]) no = true; s.push((two ? (a[i] + 1) + '번 ' : '') + '정답 ' + cq(X.ans[a[i]]) + (X.pick[a[i]] !== X.ans[a[i]] ? ' · 내 답 ' + cq(X.pick[a[i]]) : '')); }
     return '<em' + (no ? ' class="no"' : '') + '>' + s.join(' / ') + '</em>';
   }
   function lazy(k) {   /* 화면에 가까워질 때 받음 */
     var im = X.im['x' + k];
     if (im) { if (im.rt === 2) reimg(im); return im; }
     im = X.im['x' + k] = guard(new w.Image());
-    im.loading = 'lazy'; im.alt = (k + 1) + '번 해설'; im.width = +X.xs[k][0] || 780; im.height = +X.xs[k][1] || 400; im.setAttribute('data-l', 'z'); im.setAttribute('data-p', pth('x', k));
+    im.loading = 'lazy'; im.alt = (k + 1) + '번 ' + xn(); im.width = +X.xs[k][0] || 780; im.height = +X.xs[k][1] || 400; im.setAttribute('data-l', 'z'); im.setAttribute('data-p', pth('x', k));
     if (X.url[pth('x', k)]) im.src = X.url[pth('x', k)];
     return im;
   }
@@ -785,7 +1024,8 @@
     r = im.getBoundingClientRect();
     fx = e && r.width ? (e.clientX - r.left) / r.width : 0.5; fy = e && r.height ? (e.clientY - r.top) / r.height : 0; y0 = e ? e.clientY : 0;
     nw = +im.getAttribute('width') || im.naturalWidth || 780;
-    nw = vw < 700 ? Math.max(vw * 1.7, Math.min(nw, vw * 2.4)) : Math.min(vw - 24, Math.max(nw, r.width * 1.5));
+    if (X.k !== 'doc') nw = vw < 700 ? vw * 1.7 : Math.min(vw - 24, r.width * 1.7);   /* 듣기 그림은 처음부터 큰 글자 = 두 배면 충분 */
+    else nw = vw < 700 ? Math.max(vw * 1.7, Math.min(nw, vw * 2.4)) : Math.min(vw - 24, Math.max(nw, r.width * 1.5));
     z = X.z = D.createElement('div');
     z.className = 'lisz'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-modal', 'true'); z.setAttribute('aria-label', '크게 보기');
     z.innerHTML = '<div class="lzs"><img alt=""></div><button class="lzx" type="button">닫기</button>';
@@ -843,9 +1083,14 @@
     e.preventDefault();
     if (a === 'back') back();
     else if (a === 'again') { X.sub = ''; if (X.k === 'doc') docLoad(); else lisLoad(); }
-    else if (a === 'z') zoom(n, e);
-    else if (a === 'play') press();
-    else if (a === 'redo') { i = X.v === 'rt' ? X.rt.a[X.rt.i] : X.cur; X.due = null; play(X.at[i], X.v === 'rt' ? endOf(i) : 0); }
+    else if (a === 'z') { if (!(n.parentNode && /(^| )lxp( |$)/.test(n.parentNode.className) && tapX(n.parentNode, e))) zoom(n, e); }
+    else if (a === 'sb') hop(-1);
+    else if (a === 'sp') speed();
+    else if (a === 'bl') blToggle();
+    else if (a === 'bk') n.className = 'lbk on';
+    else if (a === 'xg') { i = $('lsX' + X.xk) || $('lsX' + (X.xk - 1)); if (i) glide(i.getBoundingClientRect().top + (w.pageYOffset || 0) - 12); }
+    else if (a === 'play') { i = X.v !== 'q' && !playing(); press(); if (i) eye(); }
+    else if (a === 'redo') { X.due = null; play(X.at[X.cur], 0); }
     else if (a === 'img') { i = n.im; if (i && n.parentNode) { n.parentNode.replaceChild(i, n); reimg(i); } }
     else if (a === 'left') cell(nextEmpty(-1));
     else if (a === 'end') grade();
@@ -857,7 +1102,11 @@
     else if (/^c\d+$/.test(a)) { i = +a.slice(1); if (X.pick[i] === X.ans[i]) { if (X.xs[i]) xsOpen(i); } else rtOpen(i); }
   }
   /* 가는 줄: 누르거나 끌어 듣는 자리 옮기기 */
-  function barT(e) { var r = $('lsK').getBoundingClientRect(); return Math.max(0, Math.min(X.dur - 1, (e.clientX - r.left) * X.dur / Math.max(1, r.width))); }
+  function barT(e) {   /* 푸는 동안 = 처음부터 끝까지 · 채점한 뒤 = 그 문항만 */
+    var r = $('lsK').getBoundingClientRect(), k, f = (e.clientX - r.left) / Math.max(1, r.width);
+    if (X.v === 'q') return Math.max(0, Math.min(X.dur - 1, f * X.dur));
+    k = kk(); return a0(k) + Math.max(0, Math.min(0.995, f)) * (e1(k) - a0(k));
+  }
   function down(e) {
     var k = X && $('lsK');
     if (!k || !k.contains(e.target) || (e.button != null && e.button > 0)) return;
@@ -867,10 +1116,10 @@
   }
   function move(e) { if (X && X.dr != null) { X.dr = barT(e); bar(X.dr); } }
   function up(e) { if (X && X.dr != null) { var t = e.type === 'pointercancel' ? null : X.dr; X.dr = null; if (t != null) jump(t); else pTm(); } }
-  function bar(t) { $('lsU').style.width = (t * 100 / X.dur).toFixed(2) + '%'; $('lsT').textContent = mmss(t); }
+  function bar(t) { var k = kk(), z = X.v === 'q' ? 0 : a0(k), l = X.v === 'q' ? X.dur : e1(k) - z; $('lsU').style.width = ((t - z) * 100 / Math.max(1, l)).toFixed(2) + '%'; $('lsT').textContent = mmss(t - z); }
   function jump(t) {
     X.from = null; X.due = null;
-    if (X.v === 'rt') X.stop = 0;
+    if (X.v !== 'q') X.stop = e1(kk());
     seek(t); X.pi = itemAt(t);
     if (X.v === 'q' && !same(X.pi, X.cur)) show(X.pi, 1); else { pPl(); pTm(); }
   }
@@ -878,9 +1127,10 @@
     var t = e.target, b = t && /^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
     if (!X || e.altKey || e.ctrlKey || e.metaKey) return;
     if (X.z) { if (e.key === 'Escape') back(); return; }
-    if (X.k !== 'lis' || (X.v !== 'q' && X.v !== 'rt')) return;
-    if (/^[1-5]$/.test(e.key)) { pick(+e.key); return; }
-    if (t && t.id === 'lsK' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); jump(Math.max(0, Math.min(X.dur - 1, X.t + (e.key === 'ArrowLeft' ? -5 : 5)))); return; }
+    if (X.k !== 'lis' || (X.v !== 'q' && X.v !== 'rt' && (X.v !== 'xs' || !$('lbS')))) return;
+    if (/^[1-5]$/.test(e.key)) { if (X.v !== 'xs') pick(+e.key); return; }
+    if (t && t.id === 'lsK' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); if (X.v === 'q') jump(Math.max(0, Math.min(X.dur - 1, X.t + (e.key === 'ArrowLeft' ? -5 : 5)))); else jump(Math.max(a0(kk()), Math.min(e1(kk()) - 0.5, X.t + (e.key === 'ArrowLeft' ? -5 : 5)))); return; }
+    if (X.v !== 'q' && !(b && t.tagName !== 'BUTTON') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); hop(e.key === 'ArrowLeft' ? -1 : 1); return; }
     if (e.key === ' ' && !b) { e.preventDefault(); press(); }
   }
   function hide() { if (X && X.k === 'lis' && X.r) { if (X.sd) { X.sd = false; X.d = true; } lput(); save(true); } }
@@ -892,6 +1142,10 @@
   D.addEventListener('pointercancel', up);
   D.addEventListener('visibilitychange', function () { if (!X) return; if (D.visibilityState === 'hidden') hide(); else if (X.k === 'doc') svNew(); else if (playing()) wake(true); });
   w.addEventListener('pagehide', hide);
+  function hand() { if (X) X.us = Date.now(); }   /* 손으로 화면을 움직임 = 따라가기를 잠깐 쉼 */
+  D.addEventListener('touchmove', hand, { passive: true });
+  D.addEventListener('wheel', hand, { passive: true });
+  w.addEventListener('scroll', function () { if (!X || X.v !== 'xs' || X.sw1) return; var me = X; X.sw1 = setTimeout(function () { me.sw1 = 0; if (X === me) xsSee(); }, 120); }, { passive: true });
 
   /* ------------------------------------------------------------ 열고 닫기
      o = {kind 'lis'|'doc', id, key, title, api(L), app, esc, net(), note(), ios(), hold(n), sess(), stage(on), drawn(),
@@ -909,6 +1163,8 @@
     if (me.k === 'lis' && me.r) { hide(); me.o.on.me(me.id, meNow()); }
     if (me.tm) clearTimeout(me.tm);
     if (me.mv) clearTimeout(me.mv);
+    if (me.cu) clearTimeout(me.cu);
+    if (me.sw1) clearTimeout(me.sw1);
     wake(false);
     if (me.z) unzoom();
     X = null;

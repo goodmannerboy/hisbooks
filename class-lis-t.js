@@ -407,7 +407,7 @@
         return '<button type="button" role="menuitem" tabindex="-1" class="' + (c || '') + '" data-act="' + act + '" data-l="' + id + '"' + (v == null ? '' : ' data-v="' + v + '"') + '>' + o.nIcon(ic) + '<span>' + lb + '</span></button>';
       }
       return '<div class="menu" role="menu" aria-label="' + esc(d.title) + ' 더 보기">' + (can ? it('ltDoc', 'pencil', '고치기') : '') + it('ltDsee', 'watch', '본 학생') +
-        (can ? it('ltDhide', 'eyeoff', d.hidden ? '학생에게 다시 보이기' : '학생에게 숨기기', '', d.hidden ? '0' : '1') + '<hr>' + it('ltDdel', 'trash', '문서 지우기', 'red-t') : '') + '</div>';
+        (can ? it('ltDhide', 'eyeoff', d.hidden ? '학생에게 다시 보이기' : '학생에게 숨기기', '', d.hidden ? '0' : '1') + '<hr>' + it('ltDdel', 'trash', '수업 자료 지우기', 'red-t') : '') + '</div>';
     }
 
     /* ---- 세트 화면의 듣기 줄 · 결과 ---- */
@@ -506,7 +506,7 @@
       }).join('') + '</div>';
     }
     function tabs(v) {
-      if (v === 'vid' || v === 'doc') return hasDoc() ? seg([['vid', '영상'], ['doc', '문서 파일']], v) : '';
+      if (v === 'vid' || v === 'doc') return hasDoc() ? seg([['vid', '영상'], ['doc', '수업 자료']], v) : '';
       return hasLis() ? seg([['set', '어휘 · 구문 · 문법'], ['lis', '듣기']], v) : '';
     }
     function head(t, sub) {
@@ -534,27 +534,35 @@
     }
 
     /* 듣기 올리기: 학년 → 시험 → 반 · 듣기 · 문항 · 정답해설지는 이미 들어 있음(답을 새로 적는 단계 없음) */
-    function audLab(a) { return trim(str(a.title).replace(a.grade, '')) || str(a.title); }
-    function audTx(a) { return '듣기 ' + L.fmtDur(a.dur) + ' · ' + (a.q ? '문제 17개' : '문항 번호 17개') + (a.x ? ' · 정답해설지' : ''); }
+    function audLab(a, y) { var t = trim(str(a.title).replace(a.grade, '').replace('듣기평가', '').replace(/\s+/g, ' ')); return (y && trim(t.replace(a.yy + '년', ''))) || t || str(a.title); }   /* y = 연도를 위 줄에서 골랐으니 «3월»만 */
+    function audN(a) { return (a && a.ans || []).length || 17; }   /* 고등 모의고사 17문항 · 중학 듣기평가 20문항 */
+    function grN(g) { return (str(g).charAt(0) === '중' ? 0 : 10) + (+str(g).charAt(1) || 0); }
+    function audTx(a) { return '듣기 ' + L.fmtDur(a.dur) + ' · ' + (a.q ? '문제 ' : '문항 번호 ') + audN(a) + '개' + (!a.x ? '' : str(a.grade).charAt(0) === '중' ? ' · 정답 · 영어 대본' : ' · 정답해설지'); }
     function ansTx(a) { return (a.ans || []).join('').replace(/(\d{5})(?=\d)/g, '$1 '); }   /* 다섯 개씩 끊어 읽음 */
     function ansRow(a) {
       if (!S.sd.ansE) return fr('정답', '<div class="lt-d1"><span class="lt-an">' + ansTx(a) + '</span><button type="button" class="btn sm txt" data-act="ltAnsE">고치기</button></div>');
-      return fr('정답', '<div class="lt-ai"><input type="text" id="lt-ans" inputmode="numeric" autocomplete="off" maxlength="26" aria-label="1번부터 17번까지 정답 숫자" value="' + esc(S.sd.ansV) + '"><div class="sx-row" style="margin-top:8px">' +
+      return fr('정답', '<div class="lt-ai"><input type="text" id="lt-ans" inputmode="numeric" autocomplete="off" maxlength="' + (audN(a) + 9) + '" aria-label="1번부터 ' + audN(a) + '번까지 정답 숫자" value="' + esc(S.sd.ansV) + '"><div class="sx-row" style="margin-top:8px">' +
         '<button type="button" class="btn sm strong" data-act="ltAnsOk">정답 저장</button><button type="button" class="btn sm txt" data-act="ltAnsNo">그만두기</button><span class="mut sm">이미 채점한 결과도 함께 바뀌어요</span></div></div>');
     }
     function lisForm() {
-      var sd = S.sd, ed = !!sd.id, a = audOf(sd.aud), h, gs = [], list, up;
-      h = head(ed ? '듣기 고치기' : '새 세트', ed ? '' : '모의고사 듣기를 골라 반에 올려요') + (ed ? '' : tabs('lis'));
+      var sd = S.sd, ed = !!sd.id, a = audOf(sd.aud), h, gs = [], ys = [], list, up;
+      h = head(ed ? '듣기 고치기' : '새 세트', ed ? '' : '듣기를 골라 반에 올려요') + (ed ? '' : tabs('lis'));
       if (!isArr(T.aud) || !T.aud.length) return h + '<p class="empty">' + (isArr(T.aud) ? '보관함에 듣기가 아직 없어요.' : '듣기 목록을 불러오는 중이에요') + '</p></div>';
       h += '<div class="lt-g">';
       if (ed) h += fr('시험', esc(sd.title));
       else {
         T.aud.forEach(function (x) { if (gs.indexOf(x.grade) < 0) gs.push(x.grade); });
+        gs.sort(function (p, q) { return grN(p) - grN(q); });
         list = T.aud.filter(function (x) { return x.grade === sd.gr; });
+        list.forEach(function (x) { if (ys.indexOf(+x.yy) < 0) ys.push(+x.yy); });
+        ys.sort(function (p, q) { return q - p; });
+        if (ys.indexOf(sd.yr) < 0) sd.yr = ys[0];
+        list = list.filter(function (x) { return +x.yy === sd.yr; });
         up = {}; (T.lis || []).forEach(function (x) { up[x.aud] = 1; });
         h += fr('학년', chips('학년', gs.map(function (g) { return chip('ltGr', 'v', g, g, g === sd.gr); })), true) +
-          fr('시험', chips('시험', list.filter(function (x, i) { return sd.more || i < 5 || x.id === sd.aud; }).map(function (x) { return chip('ltAud', 'v', x.id, audLab(x), x.id === sd.aud, up[x.id] ? '<span class="lt-up">올림</span>' : ''); })
-            .concat(list.length > 5 && !sd.more ? [chip('ltMore', 'v', '1', '지난 시험 더', false)] : [])), true);
+          (ys.length > 1 ? fr('연도', chips('연도', ys.filter(function (y, i) { return sd.more || i < 4 || y === sd.yr; }).map(function (y) { return chip('ltYr', 'v', y, y + '년', y === sd.yr); })
+            .concat(ys.length > 4 && !sd.more ? [chip('ltMore', 'v', '1', '지난 연도 더', false)] : []))) : '') +
+          fr('시험', chips('시험', list.map(function (x) { return chip('ltAud', 'v', x.id, audLab(x, ys.length > 1), x.id === sd.aud, up[x.id] ? '<span class="lt-up">올림</span>' : ''); })), true);
       }
       if (a) h += fr('함께 올라가요', '<p>' + esc(audTx(a)) + '</p>') + ansRow(a);
       h += '</div><div class="lt-g">' + clsRow();
@@ -570,7 +578,7 @@
       var x = id ? lisOf(id) : null, i;
       if (id && !x) return;
       o.closeDrawer(); o.closeEditor();
-      S.sd = { t: 'lis', id: x ? x.id : '', aud: x ? x.aud : '', title: x ? x.title : '', gr: '', cls: {}, on: x ? str(x.posted_on) : o.addDays(today(), 1), dm: false, more: false, ansE: false, ansV: '', busy: false, msg: '' };
+      S.sd = { t: 'lis', id: x ? x.id : '', aud: x ? x.aud : '', title: x ? x.title : '', gr: '', cls: {}, on: x ? str(x.posted_on) : o.addDays(today(), 1), dm: false, yr: 0, more: false, ansE: false, ansV: '', busy: false, msg: '' };
       if (x) live(x.class_ids).forEach(function (c) { S.sd.cls[c] = true; });
       else if (isArr(T.aud) && T.aud.length) S.sd.gr = T.aud[0].grade;
       i = o.sxClsAll();
@@ -604,7 +612,7 @@
     function ansOk(el) {
       var sd = S.sd, v = str(($('lt-ans') || {}).value).replace(/\s+/g, ''), a = audOf(sd.aud), n;
       if (!a) return;
-      if (!/^[1-5]{17}$/.test(v)) { say('정답은 1에서 5까지 숫자로 17개를 적어 주세요 · 지금 ' + v.length + '개'); return; }
+      if (!/^[1-5]+$/.test(v) || v.length !== audN(a)) { say('정답은 1에서 5까지 숫자로 ' + audN(a) + '개를 적어 주세요 · 지금 ' + v.length + '개'); return; }
       n = v.split('').map(Number);
       el.disabled = true; say('');
       call('lec_aud_ans', { p_id: a.id, p_ans: n }).then(function (r) {
@@ -653,13 +661,13 @@
       var sd = S.sd, ed = !!sd.id, h, d;
       if (ed) {
         d = docOf(sd.id);
-        h = head('문서 고치기', '');
+        h = head('수업 자료 고치기', '');
         if (sd.ask) h += '<div class="box coral sx-ask" role="alert" style="margin:0 0 14px"><p>' + esc('«' + sd.title0 + '»' + o.eul(sd.title0) + ' 지울까요? 학생 화면에서도 바로 사라지고 되돌릴 수 없어요.') + '</p><div class="sx-row"><button type="button" class="btn sm warn" data-act="ltDdelYes">지우기</button><button type="button" class="btn sm" data-act="ltDdelNo">그만두기</button></div></div>';
         h += '<div class="lt-g">' + fr('파일', '<p>' + esc((d && d.k === 'img' ? '사진 ' : '문서 ') + (d ? d.n : '') + (d && d.k === 'img' ? '장' : '쪽')) + '</p>') + fr('이름', nameIn('lt-nm', sd.title), true) + '</div><div class="lt-g">' + clsRow() + svRow() + '</div>';
         return h + foot('', sd.busy ? '저장하는 중' : '저장', 'ltDput');
       }
       h = head('새 강의', '') + tabs('doc');
-      if (sd.okd) h += '<p class="lt-kp">' + esc('올라간 문서: ' + cut(sd.okd[0], 30) + (sd.okd.length > 1 ? ' 외 ' + (sd.okd.length - 1) + '개' : '') + ' · 아래 파일만 다시 올려 주세요') + '</p>';
+      if (sd.okd) h += '<p class="lt-kp">' + esc('올라간 자료: ' + cut(sd.okd[0], 30) + (sd.okd.length > 1 ? ' 외 ' + (sd.okd.length - 1) + '개' : '') + ' · 아래 파일만 다시 올려 주세요') + '</p>';
       if (sd.kept) h += '<p class="lt-kp">아까 고른 파일이에요 · <button type="button" class="lnk" data-act="ltKeepDel">지우기</button></p>';
       if (!sd.busy) h += '<div class="lt-drop" id="lt-drop"><p><b><span class="lt-mou">파일을 여기에 끌어다 놓으세요</span><span class="lt-tch">올릴 파일을 골라 주세요</span></b><span class="mut">PDF · 사진<br>한글 · 워드 · 엑셀은 PDF로 저장해서 올려 주세요</span></p><button type="button" class="btn sm" data-act="ltPick">파일 고르기</button>' +
         '<input id="lt-file" class="sr" type="file" accept=".pdf,application/pdf,image/*" multiple tabindex="-1" aria-hidden="true"></div>';
@@ -668,7 +676,7 @@
         h += '<div class="lt-g">' + fr('고른 파일', '<div id="lt-f-' + it.u + '">' + fileHtml(it) + '</div>') + fr('이름', nameIn('lt-nm-' + it.u, it.title), true) + '</div>';
       });
       h += '<div class="lt-g">' + clsRow() + svRow() + '</div>';
-      return h + foot(docSum(), sd.busy ? '올리는 중 ' + sd.dn + '/' + sd.tot : '문서 올리기', 'ltDput');
+      return h + foot(docSum(), sd.busy ? '올리는 중 ' + sd.dn + '/' + sd.tot : '수업 자료 올리기', 'ltDput');
     }
     function docSum() {
       var a = S.sd.items || [], c = clsIds(), t = a.length ? trim(a[0].title) : '';
@@ -933,7 +941,7 @@
         case 'ltSel':
           S.bxFrom = '';
           if (S.setSel !== s) { S.setSel = s; S.pp = null; S.setAsk = ''; T.ask = ''; }
-          o.render(); o.focus('ltSel', s); staff(true);
+          o.render(); o.focus('ltSel', s); if (o.see) o.see(); staff(true);
           break;
         case 'ltEdit': openLis(s); break;
         case 'ltHide':
@@ -945,7 +953,8 @@
         case 'ltDelYes': once('d' + s, el, call('lec_lis_del', { p_id: s }), '지웠어요', function () { T.ask = ''; T.st = null; if (selId() === s) S.setSel = ''; T.lis = T.lis.filter(function (y) { return y.id !== s; }); o.fix(); }); break;
         case 'ltGr': sd.gr = v; sd.aud = ''; sd.more = false; sd.ansE = false; re('[data-act="ltGr"][data-v="' + v + '"]'); break;
         case 'ltAud': sd.aud = v; sd.ansE = false; re('[data-act="ltAud"][data-v="' + v + '"]'); break;
-        case 'ltMore': sd.more = true; re('[data-act="ltAud"]:nth-of-type(6)'); break;
+        case 'ltYr': sd.yr = +v; sd.aud = ''; sd.ansE = false; re('[data-act="ltYr"][data-v="' + v + '"]'); break;
+        case 'ltMore': sd.more = true; re('[data-act="ltYr"]:nth-of-type(5)'); break;
         case 'ltOn': sd.dm = v === 'day'; re(sd.dm ? '#lt-on' : '[data-act="ltOn"][data-v="now"]'); break;
         case 'ltAnsE': x = audOf(sd.aud); sd.ansE = true; sd.ansV = ansTx(x); re('#lt-ans'); break;
         case 'ltAnsNo': sd.ansE = false; re('[data-act="ltAnsE"]'); break;

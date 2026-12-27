@@ -29910,7 +29910,7 @@ $$;
 
 create table if not exists public.lec_aud (
   id          uuid primary key default gen_random_uuid(),
-  grade       text not null check (grade in ('고1', '고2', '고3', '중3')),
+  grade       text not null check (grade in ('중1', '중2', '중3', '고1', '고2', '고3')),
   yy          integer not null check (yy between 2010 and 2100),
   mm          integer not null check (mm between 1 and 12),
   title       text not null check (char_length(title) between 1 and 60),
@@ -29927,6 +29927,9 @@ create table if not exists public.lec_aud (
   constraint lec_aud_n check (cardinality(ans) between 1 and 60 and cardinality(at) = cardinality(ans))
 );
 create unique index if not exists lec_aud_one on public.lec_aud (grade, yy, mm) where st = 'ok';
+-- LI2(12-27 · CLAUDE.md §8-314): 중1 · 중2 도 받음(중학 영어듣기능력평가 20문항) · 이미 만든 표는 조건만 갈아 끼움
+alter table public.lec_aud drop constraint if exists lec_aud_grade_check;
+alter table public.lec_aud add constraint lec_aud_grade_check check (grade in ('중1', '중2', '중3', '고1', '고2', '고3'));
 
 create table if not exists public.lec_lis (
   id          uuid primary key default gen_random_uuid(),
