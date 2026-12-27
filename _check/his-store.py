@@ -23,6 +23,8 @@
   7 더 지울 것이 없이 가득 참 — 이 기기엔 못 써도 클라우드에는 올라감 · 이 기기의 읽기는 최신 값 · «본 줄» 기록 지움
   8 가득 찬 채 다른 기기가 고친 것을 받아도 되덮지 않음 · 9 가만히 두면 보내기 0
  10 가득 찬 채 다시 열어도 클라우드의 최신 값으로 뜨고 되덮지 않음 · 11 자리가 나면 다시 이 기기에 씀
+    (§8-318 부터 가득 찬 기기는 지난 달을 바로 압축해 넣는다 → 6~11 은 «압축을 못 하는 기기»(옛 사파리 · ?hisarc=0)로 본다: '__his_arc_off'.
+     빨간 띠 없이 «저장됨»인지도 7 에서 본다. 압축으로 자리를 내는 길은 his-arc.py B2, 아이폰 엔진은 his-phone.py)
  12 옛 판이 «본 줄» 기록만 남기고 본 데이터는 못 쓴 기기(사파리) — 다른 기기가 다 꺼진 채 새 판으로 열어도 클라우드를 안 비움
 """
 import importlib.util
@@ -176,7 +178,7 @@ def main():
     print("=" * 62)
     with sync_playwright() as p:
         br = p.chromium.launch()
-        ca, a = device(br, port, "PC", data, drafts(old))
+        ca, a = device(br, port, "PC", data, dict(drafts(old), __his_arc_off="1"))
         if not boot(a):
             print("  앱이 뜨지 않았습니다 — 인터넷(React 받기)을 확인하세요.", a._errs[:2])
             br.close()
@@ -265,6 +267,9 @@ def main():
         while time.time() < t7 + 40 and cloud_note() != "가득 2":
             ST.spin([a], 1)
         ck("이 기기엔 못 써도 클라우드에는 올라감", cloud_note() == "가득 2", "%r · %.0f초" % ((cloud_note() or "")[:6], time.time() - t7))
+        ok7 = ST.until(a, "() => window.__L._saveState === 'saved' && !window.__L._saveFail", 12)
+        ck("클라우드에 다 올라갔으면 «저장됨» · 빨간 띠 없음(§8-318)", ok7 and a.evaluate("() => { var b = document.getElementById('__his_store_banner'); return !b || b.getAttribute('data-kind') !== 'fail'; }"),
+           a.evaluate("() => { var b = document.getElementById('__his_store_banner'); return [window.__L._saveState, !!window.__L._saveFail, b ? b.getAttribute('data-kind') : '띠 없음']; }"))
         real2 = a.evaluate("() => { try { return JSON.parse(window.__ogGet('his-sys-v4')).kioskNote.slice(0, 4); } catch (e) { return 'x'; } }")
         ov2 = a.evaluate("() => { try { return JSON.parse(localStorage.getItem('his-sys-v4')).kioskNote; } catch (e) { return 'x'; } }")
         ck("이 기기 저장소는 그대로(가득) · 이 기기의 읽기는 최신 값", real2 == "가득 1" and ov2 == "가득 2", "저장소 %r · 읽기 %r" % (real2, ov2))

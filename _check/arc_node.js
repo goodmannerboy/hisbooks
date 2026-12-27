@@ -9,7 +9,7 @@ function extract(file, arcOn, min) {
   const t = fs.readFileSync(file, 'utf8');
   const pick = (mark) => { const i = t.indexOf(mark); if (i < 0) throw new Error('no ' + mark); let s = t.lastIndexOf('<script', i); s = t.indexOf('>', s) + 1; const e = t.indexOf('<\\/script>', i); return JSON.parse('"' + t.slice(s, e).replace(/\r/g, '').replace(/\n/g, '\\n') + '"'); };
   let gate = pick("var DATA_KEY = 'his-sys-v4'"), app = pick('let data = null;');
-  if (arcOn) { if (gate.split('var ARC_ON = 0,').length !== 2) throw new Error('ARC_ON'); gate = gate.replace('var ARC_ON = 0,', 'var ARC_ON = 1,'); }   // 시험만 켠다(운영 코드에 켜는 문 없음)
+  if (arcOn !== undefined) { if (gate.split(/var ARC_ON = [01],/).length !== 2) throw new Error('ARC_ON'); gate = gate.replace(/var ARC_ON = [01],/, 'var ARC_ON = ' + (arcOn ? 1 : 0) + ','); }   // 안 적으면 그 판 그대로(§8-318 부터 켜져 나간다) · true = 켬 · false = 끔
   if (min) gate = gate.replace('ARC_MIN = 4000', 'ARC_MIN = ' + min);
   gate = gate.replace('return { ok: !!SP, get: get,', 'return { _t: { unz: unz, pack: pack, unpack: unpack, inflate: inflate, plan: plan, zip: zip, land: land, gc: gc, demote: demote, work: work, keys: keys, h32: h32 }, ok: !!SP, get: get,');
   // 시험이 들여다볼 창 하나(내보낸 코드에는 없음)
@@ -41,16 +41,26 @@ const norm = (x) => { if (Array.isArray(x)) return x.map(norm); if (x && typeof 
 class Cloud {
   constructor(clock) { this.rows = {}; this.clock = clock; this.log = []; this.hist = {}; this.fail = false; this.lag = 40; }
   put(id, data, at) { this.rows[id] = { id, data: norm(JSON.parse(JSON.stringify(data))), updated_at: at || new RealDate(this.clock.now).toISOString() }; }
-  hit(r, f) { return f.every(([op, k, v]) => { const x = r[k]; if (op === 'eq') return x === v; if (op === 'like') return String(x).startsWith(String(v).replace(/%$/, '')); if (op === 'lt') return String(x) < String(v); if (op === 'in') return v.includes(x); if (op === 'or') return r.id === 'main' || r.id.startsWith('pt-'); return true; }); }
+  // 시각 칸은 진짜 서버(timestamptz)처럼: 내줄 때는 «+00:00» 꼴 · 견줄 때는 글자가 아니라 순간으로(마이크로초까지)
+  static pgK(s) { const m = /\.(\d+)/.exec(String(s)); return RealDate.parse(String(s).replace(/\.\d+/, '')) + '.' + ((m ? m[1] : '') + '000000').slice(0, 6); }
+  static pgT(s) { return String(s).replace(/\.(\d*?)0*Z$/, (m, d) => (d ? '.' + d : '') + '+00:00').replace(/Z$/, '+00:00'); }
+  hit(r, f) { return f.every(([op, k, v]) => { const x = r[k]; if (op === 'eq') return (k === 'updated_at') ? Cloud.pgK(x) === Cloud.pgK(v) : x === v; if (op === 'like') return String(x).startsWith(String(v).replace(/%$/, '')); if (op === 'lt') return String(x) < String(v); if (op === 'in') return v.includes(x); if (op === 'or') return r.id === 'main' || r.id.startsWith('pt-'); return true; }); }
   call(dev, b) { const data = b.table === 'app_state'; const isD = (x) => x === 'main' || String(x).startsWith('pt-');
     if (this.fail) return { data: null, error: { message: 'HTTP 503' }, status: 503 }; if (!data) return { data: b.single ? null : [], error: null, status: 200 };
-    if (b.op === 'upsert') { const L = Array.isArray(b.payload) ? b.payload : [b.payload]; const d = L.filter((x) => isD(x.id)); if (d.length) this.log.push({ t: this.clock.now, dev, k: 'push', ids: d.map((x) => x.id), n: JSON.stringify(d).length });
-      L.forEach((x) => { this.rows[x.id] = { id: x.id, data: norm(JSON.parse(JSON.stringify(x.data))), updated_at: x.updated_at, client_id: x.client_id }; if (isD(x.id)) (this.hist[x.id] = this.hist[x.id] || []).push({ dev, data: this.rows[x.id].data }); }); return { data: null, error: null, status: 200 }; }
+    const wr = (L) => { const d = L.filter((x) => isD(x.id)); if (d.length) this.log.push({ t: this.clock.now, dev, k: 'push', ids: d.map((x) => x.id), n: JSON.stringify(d).length });
+      L.forEach((x) => { this.rows[x.id] = { id: x.id, data: norm(JSON.parse(JSON.stringify(x.data))), updated_at: x.updated_at, client_id: x.client_id }; if (isD(x.id)) (this.hist[x.id] = this.hist[x.id] || []).push({ dev, data: this.rows[x.id].data }); }); };
+    // (§8-318) 앱은 «읽은 그대로일 때만» 고친다: update … eq id · eq updated_at → 맞은 줄의 id 만 돌려준다(그 사이 바뀌었으면 빈 목록). dup = 없을 때만 넣기
+    const ret = (r, at) => (/updated_at/.test(b.ret || '') ? { id: r.id, updated_at: Cloud.pgT(at) } : { id: r.id });
+    if (b.op === 'upsert') { let L = Array.isArray(b.payload) ? b.payload : [b.payload]; if (b.dup) L = L.filter((x) => !this.rows[x.id]); wr(L); return { data: b.dup ? L.map((x) => ret(x, x.updated_at)) : null, error: null, status: 200 }; }
+    if (b.op === 'update') { if (this.noPatch) return { data: null, error: { message: 'method not allowed', code: '' }, status: 405 };   // noPatch = 이 꼴을 안 받는 서버 · deaf = 거름이 안 먹어 늘 0줄이라 하는 서버(시험용)
+      const L = this.deaf ? [] : Object.values(this.rows).filter((r) => this.hit(r, b.f)); if (!L.length) this.log.push({ t: this.clock.now, dev, k: 'miss', ids: b.f.filter((x) => x[1] === 'id').map((x) => x[2]) });
+      wr(L.map((r) => Object.assign({}, r, b.payload))); return { data: L.map((r) => ret(r, b.payload.updated_at)), error: null, status: 200 }; }
     if (b.op === 'delete') { Object.keys(this.rows).forEach((id) => { if (this.hit(this.rows[id], b.f)) delete this.rows[id]; }); return { data: null, error: null, status: 200 }; }
     const out = Object.values(this.rows).filter((r) => this.hit(r, b.f)); const wd = b.cols === '*' || /\bdata\b/.test(b.cols);
     if (out.some((r) => isD(r.id)) || b.f.some((x) => x[0] === 'or')) this.log.push({ t: this.clock.now, dev, k: wd ? 'pull' : 'check', ids: wd ? out.map((r) => r.id) : [] });
-    const o2 = JSON.parse(JSON.stringify(out.map((r) => (wd ? r : { id: r.id, updated_at: r.updated_at })))); return { data: b.single ? (o2[0] || null) : o2, error: null, status: 200 }; }
-  count(k, since, dev) { return this.log.filter((x) => x.k === k && x.t >= (since || 0) && (!dev || x.dev === dev)).length; }
+    const o2 = JSON.parse(JSON.stringify(out.map((r) => (wd ? Object.assign({}, r, { updated_at: Cloud.pgT(r.updated_at) }) : { id: r.id, updated_at: Cloud.pgT(r.updated_at) })))); return { data: b.single ? (o2[0] || null) : o2, error: null, status: 200 }; }
+  // 올린 횟수는 «차례»로 센다 — 줄마다 요청이 따로라(§8-318 · 달별 줄 먼저 · main 나중) 같은 기기가 1.5초 안에 잇따라 올린 것은 한 차례
+  count(k, since, dev) { const L = this.log.filter((x) => x.k === k && x.t >= (since || 0) && (!dev || x.dev === dev)); if (k !== 'push') return L.length; const last = {}; let n = 0; L.forEach((x) => { if (!(x.dev in last) || x.t - last[x.dev] > 1500) n++; last[x.dev] = x.t; }); return n; }
 }
 
 class Crash extends Error {}
@@ -85,8 +95,8 @@ function openTab(o) {
     var performance = { now: function(){ return __now() % 1e7; } };
     class MutationObserver { observe(){} disconnect(){} } class ResizeObserver { observe(){} disconnect(){} unobserve(){} } class IntersectionObserver { observe(){} disconnect(){} unobserve(){} } class Image {}
     window.supabase = { createClient: function(){ function B(t){ this.b = { table: t, op: 'select', cols: '*', f: [], single: false }; } var P = B.prototype;
-      P.select = function(c){ if (this.b.op === 'select') this.b.cols = c || '*'; return this; }; ['eq', 'like', 'lt', 'in'].forEach(function(k){ P[k] = function(a, v){ this.b.f.push([k, a, v]); return this; }; }); P.or = function(s){ this.b.f.push(['or', '', s]); return this; }; P.order = function(){ return this; }; P.limit = function(){ return this; }; P.maybeSingle = function(){ this.b.single = true; return this; };
-      P.upsert = function(p){ this.b.op = 'upsert'; this.b.payload = JSON.parse(JSON.stringify(p)); return this; }; P['delete'] = function(){ this.b.op = 'delete'; return this; }; P.then = function(a, c){ return __q(this.b).then(a, c); };
+      P.select = function(c){ if (this.b.op === 'select') this.b.cols = c || '*'; else this.b.ret = c || '*'; return this; }; ['eq', 'like', 'lt', 'in'].forEach(function(k){ P[k] = function(a, v){ this.b.f.push([k, a, v]); return this; }; }); P.or = function(s){ this.b.f.push(['or', '', s]); return this; }; P.order = function(){ return this; }; P.limit = function(){ return this; }; P.maybeSingle = function(){ this.b.single = true; return this; };
+      P.upsert = function(p, o){ this.b.op = 'upsert'; this.b.dup = !!(o && o.ignoreDuplicates); this.b.payload = JSON.parse(JSON.stringify(p)); return this; }; P.update = function(p){ this.b.op = 'update'; this.b.payload = JSON.parse(JSON.stringify(p)); return this; }; P['delete'] = function(){ this.b.op = 'delete'; return this; }; P.then = function(a, c){ return __q(this.b).then(a, c); };
       return { from: function(t){ return new B(t); }, rpc: function(){ return Promise.resolve({ data: null, error: { code: 'PGRST202' }, status: 404 }); }, channel: function(){ var c = { on: function(){ return c; }, subscribe: function(){ return c; } }; return c; }, storage: { from: function(){ return { upload: function(){ return Promise.resolve({}); }, list: function(){ return Promise.resolve({ data: [] }); } }; } },
         auth: { getSession: function(){ return Promise.resolve({ data: { session: { user: { email: 'benjamin@his.kr', user_metadata: {} } } }, error: null }); }, signOut: function(){ return Promise.resolve({}); } } }; } };`, ctx);
   ctx.location = { search: o.search || '', origin: 'http://x', pathname: '/', href: 'http://x/', hostname: 'x', reload() { own.reloads++; own.dead = true; }, replace() { own.reloads++; own.dead = true; } };
@@ -97,6 +107,7 @@ function openTab(o) {
   own.set = (t) => { ctx.__v = t; try { vm.runInContext("localStorage.setItem('his-sys-v4', __v)", ctx); } finally { ctx.__v = null; } };
   own.ev = (s) => vm.runInContext(s, ctx);
   own.close = () => { own.dead = true; };
+  own.show = () => { try { vm.runInContext("document.visibilityState='visible'; document.hidden=false;", ctx); (lis['d:visibilitychange'] || []).forEach((f) => f()); (lis.focus || []).forEach((f) => f()); } catch (e) {} };
   own.hide = () => { try { vm.runInContext("document.visibilityState='hidden'; document.hidden=true;", ctx); (lis['d:visibilitychange'] || []).forEach((f) => f()); (lis.pagehide || []).forEach((f) => f()); } catch (e) {} };
   return own;
 }

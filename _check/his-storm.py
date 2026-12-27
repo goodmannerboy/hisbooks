@@ -59,10 +59,10 @@ FAKE_LIB = r"""
   B.prototype.or = function (s) { this.f.push(['or', '', s]); return this; };
   B.prototype.order = function () { return this; };
   B.prototype.maybeSingle = function () { this.single = true; return this; };
-  B.prototype.upsert = function (p) { this.op = 'upsert'; this.payload = p; return this; };
+  B.prototype.upsert = function (p, o) { this.op = 'upsert'; this.dup = !!(o && o.ignoreDuplicates); this.payload = p; return this; };
   B.prototype.update = function (p) { this.op = 'update'; this.payload = p; return this; };
   B.prototype['delete'] = function () { this.op = 'delete'; return this; };
-  B.prototype.then = function (ok, bad) { return call({ table: this.table, op: this.op, cols: this.cols, f: this.f, single: this.single, payload: this.payload }).then(ok, bad); };
+  B.prototype.then = function (ok, bad) { return call({ table: this.table, op: this.op, cols: this.cols, f: this.f, single: this.single, payload: this.payload, dup: !!this.dup }).then(ok, bad); };
   window.supabase = { createClient: function () { return {
     from: function (t) { return new B(t); },
     channel: function () { var c = { on: function () { return c; }, subscribe: function () { return c; } }; return c; },
@@ -145,6 +145,11 @@ class Cloud(object):
             self.log.append((time.time() - self.t0, b.get("dev", "?"), kind))
             if kind == "push" and op == "upsert":
                 self.pushes.append((time.time() - self.t0, b.get("dev", "?"), [str((x or {}).get("id")) for x in ups]))
+            if op == "upsert" and b.get("dup"):       # 없을 때만 넣기(ignoreDuplicates) — 이미 있는 줄은 그대로 두고 · 넣은 줄의 id 만
+                p = [x for x in ups if x.get("id") not in self.rows]
+                for pp in p:
+                    self.rows[pp.get("id")] = {k: (jsonb_norm(v) if k == "data" else v) for k, v in pp.items() if k != "id"}
+                return {"data": [{"id": x.get("id"), "updated_at": x.get("updated_at")} for x in p], "error": None}
             if op == "upsert" and isinstance(p, list):
                 for pp in p:
                     row = dict(self.rows.get(pp.get("id")) or {})
@@ -160,12 +165,14 @@ class Cloud(object):
                         row[k] = jsonb_norm(v) if k == "data" else v
                 self.rows[p.get("id")] = row
                 return {"data": None, "error": None}
-            if op == "update":
-                for rid, row in self.rows.items():
-                    if self.match(rid, row, f):
-                        for k, v in p.items():
-                            row[k] = jsonb_norm(v) if k == "data" else v
-                return {"data": None, "error": None}
+            if op == "update":                        # (§8-318) 앱은 «읽은 그대로일 때만» 고친다(eq id · eq updated_at) → 맞은 줄의 id 만 돌려준다. 그 사이 바뀌었으면 빈 목록
+                hit = [rid for rid, row in self.rows.items() if self.match(rid, row, f)]
+                for rid in hit:
+                    for k, v in p.items():
+                        self.rows[rid][k] = jsonb_norm(v) if k == "data" else v
+                if kind == "push" and hit:
+                    self.pushes.append((time.time() - self.t0, b.get("dev", "?"), [str(x) for x in hit]))
+                return {"data": [{"id": x, "updated_at": self.rows[x].get("updated_at")} for x in hit], "error": None}
             if op == "delete":
                 for rid in [r for r, row in self.rows.items() if self.match(r, row, f)]:
                     del self.rows[rid]

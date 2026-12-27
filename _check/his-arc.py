@@ -6,7 +6,7 @@
     py _check/his-arc.py --base <…> --index <파일>                # 다른 판
 
 크롬 없는 시험(글자 하나까지 · 쓰다 꺼짐 모든 자리 · 옛 판 · 깨짐 · 가득 참 · 지우기 · 시간)은 _check/arc_tests.js(node). 기록: CLAUDE.md §8-287.
-ARC_ON = 1 판은 여기서 글자를 바꿔 임시 파일로 만든다(운영 코드에 켜는 문은 없다). 자료는 모두 지어낸 것. 실제 클라우드에는 아무것도 보내지 않는다.
+§8-318 부터 운영이 켜져 있다(ARC_ON = 1 · 기기마다 7일 뒤, 가득 차면 바로). 여기서는 기다림만 줄인 «켠 판»과 «끈 판»(ARC_ON = 0)을 임시 파일로 만든다. 자료는 모두 지어낸 것. 실제 클라우드에는 아무것도 보내지 않는다.
 B10 의 나머지(his-sync · his-storm 을 조각 꼴 기기로)는 그 스크립트를 --index <켠 판> 으로 따로 돌린다.
 """
 import copy, importlib.util, json, os, random, shutil, sys, tempfile, time
@@ -20,7 +20,7 @@ ST = SO.ST
 arg = lambda n, d=None: sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d
 NEW, BASE, ONLY = ST.INDEX, arg("--base"), [x for x in (arg("--only", "") or "").split(",") if x]
 DK, MARK, R0, R3, T0 = "his-sys-v4", "his-sys-v4~on", "__his_rows", "__his_rows3", "__his_arc_t0"
-OLD = str(int((time.time() - 4 * 86400) * 1000))
+OLD = str(int((time.time() - 8 * 86400) * 1000))
 
 # «N번째 저장 연산에서 멈춤» — 그 뒤의 저장은 모두 안 됨(탭이 그 자리에서 죽은 것과 같음)
 CUT_JS = r"""(function(){ try { var P = Storage.prototype, S = P.setItem, R = P.removeItem, G = P.getItem; window.__ops = 0; window.__raw = function(k){ return G.call(localStorage, k); }; window.__rawSet = function(k, v){ return S.call(localStorage, k, v); };
@@ -55,10 +55,12 @@ def seed(n=6, big=False):
     return d
 
 
-def turn_on(src, dst):
+def make(src, dst, on):
     t = open(src, encoding="utf-8", newline="").read()
-    assert t.count("var ARC_ON = 0,") == 1, "ARC_ON 자리를 못 찾음"
-    t = t.replace("var ARC_ON = 0,", "var ARC_ON = 1,").replace("ARC_MIN = 4000", "ARC_MIN = 300")
+    assert t.count("var ARC_ON = 1,") == 1, "ARC_ON 자리를 못 찾음"
+    if not on:
+        open(dst, "w", encoding="utf-8", newline="").write(t.replace("var ARC_ON = 1,", "var ARC_ON = 0,")); return
+    t = t.replace("ARC_MIN = 4000", "ARC_MIN = 300")
     # 켠 뒤 30초를 기다리지 않게(시험만)
     assert t.count("soon(30000);") == 1
     open(dst, "w", encoding="utf-8", newline="").write(t.replace("soon(30000);", "soon(4000);"))
@@ -67,7 +69,7 @@ def turn_on(src, dst):
 def main():
     if not BASE:
         print("--base <바탕 index.html> 가 필요합니다"); return 2
-    tmp = tempfile.mkdtemp(prefix="hisarc"); ON = os.path.join(tmp, "on.html"); turn_on(NEW, ON)
+    tmp = tempfile.mkdtemp(prefix="hisarc"); ON, OFF = os.path.join(tmp, "on.html"), os.path.join(tmp, "off.html"); make(NEW, ON, 1); make(NEW, OFF, 0)
     res = []
 
     def ck(name, ok, extra=""):
@@ -126,7 +128,7 @@ def main():
 
     def B2(br):
         w = W(br, seed()); _, a = w.dev(ON, old=False); quiet(w, a, 25); k = a.evaluate(KEYS)
-        ck("B2 72시간 전 — 조각 · 표식 없음, t0 만", MARK not in k and R3 not in k and T0 in k and not [x for x in k if x.startswith(DK + "~")]); w.end()
+        ck("B2 켠 지 7일 전 — 조각 · 표식 없음, t0 만", MARK not in k and R3 not in k and T0 in k and not [x for x in k if x.startswith(DK + "~")]); w.end()
 
     def B3(br):
         w = W(br, seed()); _, a = w.dev(ON, wait=False); quiet(w, a, 30); k = a.evaluate(KEYS); t = w.cl.now(); quiet(w, a, 20)
@@ -166,7 +168,7 @@ def main():
 
     def B7(br):
         w = W(br, seed()); _, a = w.dev(ON); n0 = w.n(); seen = []
-        for idx in (BASE, ON, NEW, ON, BASE, NEW):
+        for idx in (BASE, ON, OFF, ON, BASE, NEW):
             w.go(a, idx); quiet(w, a, 14); seen.append((full_n(a), w.n() == n0, a.evaluate("() => window.__L.state.data.classes.length")))
         ck("B7 옛 판 ↔ 새 판 — 화면 · 클라우드 그대로", all(x == (n0[0], True, 2) for x in seen), seen); w.end()
 
@@ -192,8 +194,10 @@ def main():
                 ST.spin([a, b], 5); q = w.cl.now() - 28
                 if q > 0 and not w.cl.count("push", q) and not w.cl.count("pull", q):
                     break
-            t = w.cl.now(); note(a, "둘"); ST.spin([a, b], 34); r[nm] = (w.cl.count("push", t), w.cl.count("pull", t), b.evaluate("() => window.__L.state.data.kioskNote")); w.end()
-        ck("B10 두 기기 — 보내기 · 받기 수가 바탕과 같음", r["바탕"] == r["이 판"] == r["켠 판"] and r["켠 판"][2] == "둘", r)
+            t = w.cl.now(); note(a, "둘"); ST.spin([a, b], 34)
+            # (§8-318) 줄마다 «읽은 그대로일 때만» 고치므로 요청은 올린 줄 수만큼 나간다 → 요청 수가 아니라 올린 줄로 견준다
+            r[nm] = (sorted(y for x in w.cl.pushes if x[0] >= t for y in x[2]), w.cl.count("pull", t), b.evaluate("() => window.__L.state.data.kioskNote")); w.end()
+        ck("B10 두 기기 — 올린 줄 · 받기 수가 바탕과 같음", r["바탕"] == r["이 판"] == r["켠 판"] and r["켠 판"][2] == "둘", r)
 
     def B11(br):
         out = []

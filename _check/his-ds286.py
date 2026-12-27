@@ -119,6 +119,8 @@ def static():
         want['this.persist('] += 1; want['localStorage.setItem('] += 1
     if 'resetData' in TB and 'resetData' not in T:           # «모든 데이터 초기화»를 뺌
         want['this.persist('] -= 1
+    if '_b3Save(' in T and '_b3Save(' not in TB:             # v33.450 여러 기기의 옛 값 되올림을 막음(§8-318) — 떠날 때 바탕 적기 하나 · 못 올린 것이 든 칸 표식 하나 · 지나온 옛 값의 지문(옛 판이 섞인 동안) 하나 · 켜는 사이 다른 탭이 저장한 것을 합쳐 다시 올리기 하나
+        want['localStorage.setItem('] += 4
     ck('저장 · 서버를 부르는 자리 수 = 바탕과 같음(§8-287 이 관문에 더한 셋 · §8-305 의 하나만 빼고)', pn(T) == want, (want, pn(T)))
     # 1
     ck('1 카드 머리 색은 변수로 · 커서가 든 카드만 딥그린', '.bulk-stu-card:focus-within{' in T and 'background:var(--bh-bg)' in T)
