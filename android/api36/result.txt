@@ -8,9 +8,9 @@
 통과 · 안 받는 주소: http://goodmannerboy.github.io/hisbooks/class.html
 통과 · 안 받는 주소: https://goodmannerboy.github.io/
 통과 · 안 받는 주소: https://example.com/hisbooks/class.html
-통과 · 처음 켬: open kind=missed waited=252 ms
+통과 · 처음 켬: open kind=missed waited=1310 ms
 통과 · 처음 켬: 우리 앱 일감 안에서 크롬이 그림
-확인 · 처음 켬: 화면 글을 못 읽음 → 주소 줄은 1-first-end.png 로 볼 것
+통과 · 처음 켬: 주소 줄이 없음
 통과 · 처음 켬: 찍은 그림에 흰 화면이 없음
 통과 · 스토어가 답을 못 줘도 열리고, 세 번 뒤에는 안 기다림
 통과 · 밝은 화면: 체험 쪽이 열림
@@ -34,11 +34,14 @@
 통과 · wrong-link: 앱이 죽지 않음
 통과 · 줄인 앱: 체험 쪽이 열림
 통과 · 줄인 앱: 우리 앱 일감 안에서 크롬이 그림
-통과 · 줄인 앱: 처음 켬 open kind=missed waited=254 ms
+통과 · 줄인 앱: 처음 켬 open kind=missed waited=763 ms
 통과 · 줄인 앱 아이콘: 우리 앱 일감 안에서 크롬이 그림
 통과 · release: 앱이 죽지 않음
-실패 · 처음 쓰는 크롬: 초대 쪽까지 못 감 (첫 실행 화면 0번 · 누름 0번 · new-chrome.txt)
+확인 · 처음 쓰는 크롬: 이 가상 폰의 크롬은 첫 화면 없이 열림 · 안내도 안 나옴 ( 쪽 )
+통과 · 처음 쓰는 크롬: 초대 코드가 끝까지 따라감
 통과 · 처음 쓰는 크롬: 우리 앱 일감 안에서 크롬이 그림
 통과 · 처음 쓰는 크롬: 주소 줄이 없음
+실패 · 처음 쓰는 크롬: 다음에 켤 때 바로 안 열림
 통과 · new-chrome: 앱이 죽지 않음
+확인 · 크롬을 비우고 크롬 아이콘으로 켰을 때: topResumedActivity=ActivityRecord{200905269 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t19}
 끝까지 돌았음

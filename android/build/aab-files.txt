@@ -2,13 +2,13 @@ Archive:  out/apk/app-release.aab
   Length      Date    Time    Name
 ---------  ---------- -----   ----
       634  1970-01-01 00:00   BundleConfig.pb
-      250  1970-01-01 00:00   BUNDLE-METADATA/com.android.tools.build.profiles/baseline.prof
-       84  1970-01-01 00:00   BUNDLE-METADATA/com.android.tools.build.profiles/baseline.profm
+      242  1970-01-01 00:00   BUNDLE-METADATA/com.android.tools.build.profiles/baseline.prof
+       87  1970-01-01 00:00   BUNDLE-METADATA/com.android.tools.build.profiles/baseline.profm
      5177  1970-01-01 00:00   BUNDLE-METADATA/com.android.tools.build.libraries/dependencies.pb
-  1838399  1970-01-01 00:00   BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map
+  1848333  1970-01-01 00:00   BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map
        56  1970-01-01 00:00   BUNDLE-METADATA/com.android.tools.build.gradle/app-metadata.properties
      1501  1970-01-01 00:00   BUNDLE-METADATA/com.android.tools/r8.json
-   228016  1970-01-01 00:00   base/dex/classes.dex
+   229600  1970-01-01 00:00   base/dex/classes.dex
         7  1970-01-01 00:00   base/root/META-INF/androidx.core_core-ktx.version
         7  1970-01-01 00:00   base/root/META-INF/androidx.core_core.version
        74  1970-01-01 00:00   base/root/META-INF/androidx.lifecycle_lifecycle-viewmodel.version
@@ -71,7 +71,9 @@ Archive:  out/apk/app-release.aab
     14935  1970-01-01 00:00   base/res/drawable-xxhdpi-v4/splash_logo.png
      1323  1970-01-01 00:00   base/res/drawable-xxxhdpi-v4/ic_notify.png
     21144  1970-01-01 00:00   base/res/drawable-xxxhdpi-v4/splash_logo.png
+      411  1970-01-01 00:00   base/res/drawable/go_button.xml
       414  1970-01-01 00:00   base/res/drawable/start_window.xml
+     4726  1970-01-01 00:00   base/res/layout/first_chrome.xml
       580  1970-01-01 00:00   base/res/mipmap-anydpi-v26/ic_launcher.xml
      5912  1970-01-01 00:00   base/res/mipmap-hdpi-v4/ic_launcher.png
      2595  1970-01-01 00:00   base/res/mipmap-hdpi-v4/ic_launcher_background.png
@@ -99,6 +101,6 @@ Archive:  out/apk/app-release.aab
        56  1970-01-01 00:00   base/root/META-INF/com/android/build/gradle/app-metadata.properties
        46  1970-01-01 00:00   base/root/META-INF/version-control-info.textproto
     14416  1970-01-01 00:00   base/manifest/AndroidManifest.xml
-    88399  1970-01-01 00:00   base/resources.pb
+    89291  1970-01-01 00:00   base/resources.pb
 ---------                     -------
-  2540364                     99 files
+  2557906                     101 files

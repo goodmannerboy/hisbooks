@@ -1,76 +1,290 @@
-12-28 23:11:16.818   576  1641 I wm_finish_activity: [0,92966799,13,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,app-request]
-12-28 23:11:16.819   576  1641 I wm_pause_activity: [0,92966799,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,userLeaving=false,finish]
-12-28 23:11:16.822   988   988 I wm_on_top_resumed_lost_called: [92966799,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,topStateChangedWhenResumed]
-12-28 23:11:16.824   988   988 I wm_on_paused_called: [92966799,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performPause,0]
-12-28 23:11:16.824   576  1838 I wm_add_to_stopping: [0,92966799,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,completeFinishing]
-12-28 23:11:16.827   576  1838 I wm_set_resumed_activity: [0,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,resumeTopActivity - onActivityStateChanged]
-12-28 23:11:16.829   576  1838 I wm_resume_activity: [0,99567236,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity]
-12-28 23:11:16.885   576  1946 I wm_finish_activity: [0,99567236,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,app-request]
-12-28 23:11:16.886   576  1946 I wm_pause_activity: [0,99567236,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,userLeaving=false,finish]
-12-28 23:11:16.891   576   604 I wm_destroy_activity: [0,92966799,13,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,finish-imm:transit]
-12-28 23:11:16.905  5580  5580 I wm_on_activity_result_called: [99567236,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,ACTIVITY_RESULT]
-12-28 23:11:16.909   576  1838 I wm_add_to_stopping: [0,99567236,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,completeFinishing]
-12-28 23:11:16.911   576  1838 I wm_set_resumed_activity: [0,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,resumeTopActivity - onActivityStateChanged]
-12-28 23:11:16.916   576  1838 I wm_resume_activity: [0,12198360,13,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity]
-12-28 23:11:16.921   988   988 I wm_on_stop_called: [92966799,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,LIFECYCLER_STOP_ACTIVITY,0]
-12-28 23:11:16.922   988   988 I wm_on_destroy_called: [92966799,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performDestroy,0]
-12-28 23:11:16.934  5603  5603 I cr_A11yState: Enabled accessibility services list updated.
-12-28 23:11:16.934  5603  5603 I cr_A11yState: Informing listeners of changes.
-12-28 23:11:16.934  5603  5603 I cr_A11yState: New AccessibilityState: State{isScreenReaderEnabled=false, isTouchExplorationEnabled=false, isPerformGesturesEnabled=false, isAnyAccessibilityServiceEnabled=false, isAccessibilityToolPresent=false, isSpokenFeedbackServicePresent=false, isTextShowPasswordEnabled=true, isOnlyPasswordManagersEnabled=false}
-12-28 23:11:16.936   576   605 I input_focus: [Focus request 1adbf1c com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,reason=UpdateInputWindows]
-12-28 23:11:16.997   576   604 I wm_destroy_activity: [0,99567236,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,finish-imm:transit]
-12-28 23:11:17.020  5603  5603 I cr_MessagesMetrics: Triggered message stacking animation type 1.
-12-28 23:11:17.033  5603  5603 I cr_VideoPersist: Exited picture in picture with reason: 0
-12-28 23:11:17.033  5603  5603 I wm_on_resume_called: [12198360,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,RESUME_ACTIVITY,110]
-12-28 23:11:17.033  5603  5603 I wm_on_top_resumed_gained_called: [12198360,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,topWhenResuming]
-12-28 23:11:17.080   576   701 I input_focus: [Focus entering 1adbf1c com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity (server),reason=setFocusedWindow]
-12-28 23:11:17.201   443   443 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#393 parentId=392} producedId=5 frameNumber=35 -> producedId=5 frameNumber=13
-12-28 23:11:17.217  5580  5580 I wm_on_stop_called: [99567236,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,LIFECYCLER_STOP_ACTIVITY,19]
-12-28 23:11:17.218  5580  5580 I wm_on_destroy_called: [99567236,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,performDestroy,0]
-12-28 23:11:17.221   443   443 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#393 parentId=392} producedId=5 frameNumber=35 -> producedId=5 frameNumber=14
-12-28 23:11:17.353   443   443 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#393 parentId=392} producedId=5 frameNumber=35 -> producedId=5 frameNumber=15
-12-28 23:11:17.514   443   443 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#393 parentId=392} producedId=5 frameNumber=35 -> producedId=5 frameNumber=16
-12-28 23:11:17.584   443   443 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#393 parentId=392} producedId=5 frameNumber=35 -> producedId=5 frameNumber=17
-12-28 23:11:17.646   443   443 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#393 parentId=392} producedId=5 frameNumber=35 -> producedId=5 frameNumber=18
-12-28 23:11:17.711   443   443 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#393 parentId=392} producedId=5 frameNumber=35 -> producedId=5 frameNumber=19
-12-28 23:11:17.762   443   443 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#393 parentId=392} producedId=5 frameNumber=35 -> producedId=5 frameNumber=20
-12-28 23:11:22.227   576   681 D ActivityManager: sync unfroze 1603 com.google.android.googlequicksearchbox:search for 6
-12-28 23:11:22.228   576   681 D ActivityManager: sync unfroze 2955 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 for 6
-12-28 23:11:22.229   576   689 I am_unfreeze: [1603,com.google.android.googlequicksearchbox:search,6]
-12-28 23:11:22.231   576   689 I am_unfreeze: [2955,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,6]
-12-28 23:11:22.232   576  1957 W ProcessStats: Tracking association SourceState{ed16cc9 com.google.android.googlequicksearchbox:search/10144 ImpBg #7089} whose proc state 6 is better than process ProcessState{2ff37b8 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/10144 pkg=com.google.android.googlequicksearchbox} proc state 14 (9 skipped)
-12-28 23:11:22.265   576  1946 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-28 23:11:22.849   576   689 D ActivityManager: freezing 2766 com.google.android.rkpdapp
-12-28 23:11:22.849   576   689 I am_freeze: [2766,com.google.android.rkpdapp]
-12-28 23:11:26.909   576   689 D ActivityManager: freezing 988 com.google.android.permissioncontroller
-12-28 23:11:26.909   576   689 I am_freeze: [988,com.google.android.permissioncontroller]
-12-28 23:11:26.950   576   689 I am_compact: [988,com.google.android.permissioncontroller,ANON,163976,102804,59252,1792,-18560,-6400,-12160,12160,40,FULL,129205,905,19,116476,-348]
-12-28 23:11:27.659  5603  5603 W cr_MessageQueueManager: Removed message with ID 29 and key org.chromium.ui.modelutil.PropertyModel@2f5fd63 from queue because of reason 3.
-12-28 23:11:27.660  5603  5603 I cr_MessagesMetrics: Triggered message stacking animation type 4.
-12-28 23:11:27.679   443   443 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#393 parentId=392} producedId=5 frameNumber=35 -> producedId=5 frameNumber=21
-12-28 23:11:27.706   576   689 D ActivityManager: freezing 1882 android.process.acore
-12-28 23:11:27.707   576   689 I am_freeze: [1882,android.process.acore]
-12-28 23:11:27.733   443   443 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#393 parentId=392} producedId=5 frameNumber=35 -> producedId=5 frameNumber=22
-12-28 23:11:27.756   443   443 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#393 parentId=392} producedId=5 frameNumber=35 -> producedId=5 frameNumber=23
-12-28 23:11:27.778   576   689 I am_compact: [1882,android.process.acore,ANON,124072,68992,54440,896,-7040,0,-7040,6784,71,SOME,0,925,19,116824,-724]
-12-28 23:11:27.778   576   689 D ActivityManager: freezing 1996 com.google.android.as.oss
-12-28 23:11:27.778   576   689 I am_freeze: [1996,com.google.android.as.oss]
-12-28 23:11:27.795   443   443 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#393 parentId=392} producedId=5 frameNumber=35 -> producedId=5 frameNumber=24
-12-28 23:11:27.828   443   443 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#393 parentId=392} producedId=5 frameNumber=35 -> producedId=5 frameNumber=25
-12-28 23:11:27.839   576   689 I am_compact: [1996,com.google.android.as.oss,ANON,122280,66560,54824,640,-7296,0,-7296,7296,60,SOME,0,905,19,117548,-1812]
-12-28 23:11:27.846   576   689 D ActivityManager: freezing 2292 com.google.android.gms.unstable
-12-28 23:11:27.846   576   689 I am_freeze: [2292,com.google.android.gms.unstable]
-12-28 23:11:27.888   576   689 I am_compact: [2292,com.google.android.gms.unstable,ANON,207200,145084,60732,16528,-13824,0,-13824,13824,42,FULL,112698,905,19,119360,-5628]
-12-28 23:11:27.921   443   443 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#393 parentId=392} producedId=5 frameNumber=35 -> producedId=5 frameNumber=26
-12-28 23:11:27.962   443   443 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#393 parentId=392} producedId=5 frameNumber=35 -> producedId=5 frameNumber=27
-12-28 23:11:27.999   443   443 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#393 parentId=392} producedId=5 frameNumber=35 -> producedId=5 frameNumber=28
-12-28 23:11:28.048   443   443 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#393 parentId=392} producedId=5 frameNumber=35 -> producedId=5 frameNumber=29
-12-28 23:11:28.099   443   443 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#393 parentId=392} producedId=5 frameNumber=35 -> producedId=5 frameNumber=30
-12-28 23:11:28.167   443   443 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#393 parentId=392} producedId=5 frameNumber=35 -> producedId=5 frameNumber=31
-12-28 23:11:32.291   576   689 D ActivityManager: freezing 1603 com.google.android.googlequicksearchbox:search
-12-28 23:11:32.292   576   689 I am_freeze: [1603,com.google.android.googlequicksearchbox:search]
-12-28 23:11:32.292   576   689 D ActivityManager: freezing 2955 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
-12-28 23:11:32.293   576   689 I am_freeze: [2955,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0]
-12-28 23:11:32.340   576   689 I am_compact: [1603,com.google.android.googlequicksearchbox:search,ANON,358900,286716,65016,35068,-18304,0,-18304,18432,47,FULL,162826,905,19,124988,-7428]
-12-28 23:11:35.665  5603  5686 I cr_media: Create MediaDrmBridge with level L3 and origin 35AF9D2DC0C3986C574CDE8E6CD504A6
-12-28 23:11:35.748  5603  5686 I cr_media: Provisioning origin ID 35AF9D2DC0C3986C574CDE8E6CD504A6
+12-28 23:33:45.336   582  1187 I wm_finish_activity: [0,123939114,13,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,app-request]
+12-28 23:33:45.337   582  1187 I wm_pause_activity: [0,123939114,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,userLeaving=false,finish]
+12-28 23:33:45.339   986   986 I wm_on_top_resumed_lost_called: [123939114,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,topStateChangedWhenResumed]
+12-28 23:33:45.339   986   986 I wm_on_paused_called: [123939114,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performPause,0]
+12-28 23:33:45.340   582  1187 I wm_add_to_stopping: [0,123939114,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,completeFinishing]
+12-28 23:33:45.341   582  1187 I wm_set_resumed_activity: [0,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,resumeTopActivity - onActivityStateChanged]
+12-28 23:33:45.342   582  1187 I wm_resume_activity: [0,113613828,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity]
+12-28 23:33:45.348   582  2021 I wm_finish_activity: [0,113613828,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,app-request]
+12-28 23:33:45.348   582  2021 I wm_pause_activity: [0,113613828,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,userLeaving=false,finish]
+12-28 23:33:45.349  5550  5550 I wm_on_activity_result_called: [113613828,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,ACTIVITY_RESULT]
+12-28 23:33:45.356   582  2532 I wm_add_to_stopping: [0,113613828,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,completeFinishing]
+12-28 23:33:45.357   582  2532 I wm_set_resumed_activity: [0,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,resumeTopActivity - onActivityStateChanged]
+12-28 23:33:45.358   582  2532 I wm_resume_activity: [0,31387927,13,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity]
+12-28 23:33:45.372  5568  5568 I cr_A11yState: Enabled accessibility services list updated.
+12-28 23:33:45.377  5568  5568 I cr_A11yState: Informing listeners of changes.
+12-28 23:33:45.377  5568  5568 I cr_A11yState: New AccessibilityState: State{isScreenReaderEnabled=false, isTouchExplorationEnabled=false, isPerformGesturesEnabled=false, isAnyAccessibilityServiceEnabled=false, isAccessibilityToolPresent=false, isSpokenFeedbackServicePresent=false, isTextShowPasswordEnabled=true, isOnlyPasswordManagersEnabled=false}
+12-28 23:33:45.379   582   609 I input_focus: [Focus request 143449c com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,reason=UpdateInputWindows]
+12-28 23:33:45.435   582   608 I wm_destroy_activity: [0,123939114,13,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,finish-imm:transit]
+12-28 23:33:45.436   582   703 I input_focus: [Focus entering 143449c com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity (server),reason=setFocusedWindow]
+12-28 23:33:45.487   582   608 I wm_destroy_activity: [0,113613828,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,finish-imm:transit]
+12-28 23:33:45.488  5568  5568 I cr_MessagesMetrics: Triggered message stacking animation type 1.
+12-28 23:33:45.488  5568  5568 I cr_VideoPersist: Exited picture in picture with reason: 0
+12-28 23:33:45.488  5568  5568 I wm_on_resume_called: [31387927,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,RESUME_ACTIVITY,118]
+12-28 23:33:45.489  5568  5568 I wm_on_top_resumed_gained_called: [31387927,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,topWhenResuming]
+12-28 23:33:45.525  5550  5550 I wm_on_stop_called: [113613828,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,LIFECYCLER_STOP_ACTIVITY,0]
+12-28 23:33:45.525  5550  5550 I wm_on_destroy_called: [113613828,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,performDestroy,0]
+12-28 23:33:45.527   986   986 I wm_on_stop_called: [123939114,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,LIFECYCLER_STOP_ACTIVITY,1]
+12-28 23:33:45.527   986   986 I wm_on_destroy_called: [123939114,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performDestroy,0]
+12-28 23:33:55.487   582   691 D ActivityManager: freezing 986 com.google.android.permissioncontroller
+12-28 23:33:55.488   582   691 I am_freeze: [986,com.google.android.permissioncontroller]
+12-28 23:33:55.527   582   691 I am_compact: [986,com.google.android.permissioncontroller,ANON,146264,102612,41732,19452,-18688,-6400,-12288,12288,39,FULL,105831,905,19,159068,-3992]
+12-28 23:33:56.058  5568  5568 W cr_MessageQueueManager: Removed message with ID 29 and key org.chromium.ui.modelutil.PropertyModel@a4e9276 from queue because of reason 3.
+12-28 23:33:56.058  5568  5568 I cr_MessagesMetrics: Triggered message stacking animation type 4.
+12-28 23:34:04.759  5568  5633 I cr_media: Create MediaDrmBridge with level L3 and origin 16B7D29BF30964377F5DF3F8BD62FC57
+12-28 23:34:04.797   582   601 D ActivityManager: sync unfroze 2437 com.google.android.gms.unstable for 6
+12-28 23:34:04.797   582   691 I am_unfreeze: [2437,com.google.android.gms.unstable,6]
+12-28 23:34:04.877  5568  5633 I cr_media: Provisioning origin ID 16B7D29BF30964377F5DF3F8BD62FC57
+12-28 23:34:04.915  5568  5628 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+12-28 23:34:04.969  5568  5633 I cr_media: Create MediaDrmBridge with level L1 and origin 16B7D29BF30964377F5DF3F8BD62FC57
+12-28 23:34:04.986  5568  5633 E cr_media: Failed to set security level L1
+12-28 23:34:04.986  5568  5633 E cr_media: java.lang.IllegalArgumentException: {}: BAD_VALUE
+12-28 23:34:04.986  5568  5633 E cr_media: cdm err: 0, oem err: 0, ctx: 0
+12-28 23:34:04.986  5568  5633 E cr_media: ============================== Beginning of DRM Plugin Log ==============================
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.463 I [cdm_engine.cpp(1092):IsSecurityLevelSupported] level = L1
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.466 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.466 I [oemcrypto_adapter_dynamic.cpp(826):Initialize] Level 3 Build Info (v18): {"soc_vendor":"L3_33100","soc_model":"X86 64 bit","ta_ver":"18.1.0+Feb 20 2024_20:28:28_","uses_opk":false,"tee_os":"none","tee_os_ver":"0.0.0","form_factor":"L3","implementer":"Widevine","fused":false}
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.466 I [(0):] Level3 Library 33100 Feb 20 2024 20:28:28
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.486 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.486 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.550 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.551 I [oemcrypto_adapter_dynamic.cpp(841):Initialize] L3 Initialized. Trying L1.
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.552 W [oemcrypto_adapter_dynamic.cpp(854):Initialize] Could not load oemcrypto from path liboemcrypto.so.  dlopen failed: library "liboemcrypto.so" not found
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.552 W [oemcrypto_adapter_dynamic.cpp(858):Initialize] Could not load oemcrypto. Falling back to L3.
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.553 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.553 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.553 I [oemcrypto_adapter_dynamic.cpp(890):Level1Terminate] L1 Terminate not needed
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.553 W [oemcrypto_adapter_dynamic.cpp(1531):OEMCrypto_InitializeAndCheckKeybox] Keybox error: 25. Falling back to L3.
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.553 E [oemcrypto_adapter_dynamic.cpp(1326):ValidateOrInstallL1KeyboxOrCert] L1 not initialized. Falling back to L3
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.555 I [(0):] L3 Terminate.
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.558 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.559 I [oemcrypto_adapter_dynamic.cpp(826):Initialize] Level 3 Build Info (v18): {"soc_vendor":"L3_33100","soc_model":"X86 64 bit","ta_ver":"18.1.0+Feb 20 2024_20:28:28_","uses_opk":false,"tee_os":"none","tee_os_ver":"0.0.0","form_factor":"L3","implementer":"Widevine","fused":false}
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.560 I [(0):] Level3 Library 33100 Feb 20 2024 20:28:28
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.565 I [oemcrypto_adapter_dynamic.cpp(890):Level1Terminate] L1 Terminate not needed
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.565 I [oemcrypto_adapter_dynamic.cpp(841):Initialize] L3 Initialized. Trying L1.
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.565 W [oemcrypto_adapter_dynamic.cpp(854):Initialize] Could not load oemcrypto from path liboemcrypto.so.  dlopen failed: library "liboemcrypto.so" not found
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.565 W [oemcrypto_adapter_dynamic.cpp(858):Initialize] Could not load oemcrypto. Falling back to L3.
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.565 E [oemcrypto_adapter_dynamic.cpp(1326):ValidateOrInstallL1KeyboxOrCert] L1 not initialized. Falling back to L3
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.565 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.565 W [oemcrypto_adapter_dynamic.cpp(1531):OEMCrypto_InitializeAndCheckKeybox] Keybox error: 25. Falling back to L3.
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:31:47.581 I [(0):] L3 Terminate.
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.761 I No hidl drm factories found
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.761 E Failed to find passthrough drm factories
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.830 I [cdm_engine.cpp(1092):IsSecurityLevelSupported] level = L1
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.830 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.830 I [oemcrypto_adapter_dynamic.cpp(826):Initialize] Level 3 Build Info (v18): {"soc_vendor":"L3_33100","soc_model":"X86 64 bit","ta_ver":"18.1.0+Feb 20 2024_20:28:28_","uses_opk":false,"tee_os":"none","tee_os_ver":"0.0.0","form_factor":"L3","implementer":"Widevine","fused":false}
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.830 I [(0):] Level3 Library 33100 Feb 20 2024 20:28:28
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.835 E [oemcrypto_adapter_dynamic.cpp(1326):ValidateOrInstallL1KeyboxOrCert] L1 not initialized. Falling back to L3
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.835 E Failed to find passthrough drm factories
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.835 I [oemcrypto_adapter_dynamic.cpp(841):Initialize] L3 Initialized. Trying L1.
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.835 W [oemcrypto_adapter_dynamic.cpp(854):Initialize] Could not load oemcrypto from path liboemcrypto.so.  dlopen failed: library "liboemcrypto.so" not found
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.835 W [oemcrypto_adapter_dynamic.cpp(858):Initialize] Could not load oemcrypto. Falling back to L3.
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.835 I No hidl drm factories found
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.835 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.835 W [oemcrypto_adapter_dynamic.cpp(1531):OEMCrypto_InitializeAndCheckKeybox] Keybox error: 25. Falling back to L3.
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.835 I [oemcrypto_adapter_dynamic.cpp(890):Level1Terminate] L1 Terminate not needed
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.836 I [cdm_engine.cpp(1092):IsSecurityLevelSupported] level = L1
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.839 I [(0):] L3 Terminate.
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.839 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.840 I [(0):] Level3 Library 33100 Feb 20 2024 20:28:28
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.840 I [oemcrypto_adapter_dynamic.cpp(826):Initialize] Level 3 Build Info (v18): {"soc_vendor":"L3_33100","soc_model":"X86 64 bit","ta_ver":"18.1.0+Feb 20 2024_20:28:28_","uses_opk":false,"tee_os":"none","tee_os_ver":"0.0.0","form_factor":"L3","implementer":"Widevine","fused":false}
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.841 E [oemcrypto_adapter_dynamic.cpp(1326):ValidateOrInstallL1KeyboxOrCert] L1 not initialized. Falling back to L3
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.841 I [oemcrypto_adapter_dynamic.cpp(890):Level1Terminate] L1 Terminate not needed
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.841 W [oemcrypto_adapter_dynamic.cpp(1531):OEMCrypto_InitializeAndCheckKeybox] Keybox error: 25. Falling back to L3.
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.841 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.841 I [oemcrypto_adapter_dynamic.cpp(841):Initialize] L3 Initialized. Trying L1.
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.841 W [oemcrypto_adapter_dynamic.cpp(854):Initialize] Could not load oemcrypto from path liboemcrypto.so.  dlopen failed: library "liboemcrypto.so" not found
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.841 W [oemcrypto_adapter_dynamic.cpp(858):Initialize] Could not load oemcrypto. Falling back to L3.
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.842 W [cdm_usage_table.cpp(199):RestoreTable] Could not retrieve usage table
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.842 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.842 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.842 W [device_files.cpp(2048):RetrieveHashedFile] File does not exist: path = /data/vendor/mediadrm/IDM1013/L3/usgtable.bin, error = FileNotFound_ENoEnt
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.842 W [device_files.cpp(1745):RetrieveUsageTableInfo] Unable to retrieve usage table file
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.843 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.843 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.845 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.856 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.856 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.856 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.858 I [cdm_engine.cpp(1118):GetProvisioningRequest] cert_type = Widevine
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.943 I [cdm_engine.cpp(1194):HandleProvisioningResponse] response_size = 4820, security_level = Default
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.967 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.971 I No hidl drm factories found
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.971 E Failed to find passthrough drm factories
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.972 I [cdm_engine.cpp(1092):IsSecurityLevelSupported] level = L1
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.973 E Failed to find passthrough drm factories
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.973 I No hidl drm factories found
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.973 I [cdm_engine.cpp(1092):IsSecurityLevelSupported] level = L1
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.984 I [(0):] L3 Terminate.
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.984 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.984 I [oemcrypto_adapter_dynamic.cpp(826):Initialize] Level 3 Build Info (v18): {"soc_vendor":"L3_33100","soc_model":"X86 64 bit","ta_ver":"18.1.0+Feb 20 2024_20:28:28_","uses_opk":false,"tee_os":"none","tee_os_ver":"0.0.0","form_factor":"L3","implementer":"Widevine","fused":false}
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.984 I [(0):] Level3 Library 33100 Feb 20 2024 20:28:28
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.985 I [oemcrypto_adapter_dynamic.cpp(841):Initialize] L3 Initialized. Trying L1.
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.985 W [oemcrypto_adapter_dynamic.cpp(854):Initialize] Could not load oemcrypto from path liboemcrypto.so.  dlopen failed: library "liboemcrypto.so" not found
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.985 W [oemcrypto_adapter_dynamic.cpp(858):Initialize] Could not load oemcrypto. Falling back to L3.
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.985 E [oemcrypto_adapter_dynamic.cpp(1326):ValidateOrInstallL1KeyboxOrCert] L1 not initialized. Falling back to L3
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.985 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.986 W [oemcrypto_adapter_dynamic.cpp(1531):OEMCrypto_InitializeAndCheckKeybox] Keybox error: 25. Falling back to L3.
+12-28 23:34:04.986  5568  5633 E cr_media:   12-28 23:34:04.986 I [oemcrypto_adapter_dynamic.cpp(890):Level1Terminate] L1 Terminate not needed
+12-28 23:34:04.986  5568  5633 E cr_media: ============================== End of DRM Plugin Log ==============================
+12-28 23:34:04.986  5568  5633 E cr_media: 	at android.media.MediaDrm.setPropertyString(Native Method)
+12-28 23:34:04.986  5568  5633 E cr_media: 	at org.chromium.media.MediaDrmBridge.create(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:104)
+12-28 23:34:04.986  5568  5633 E cr_media: Security level L1 not supported!
+12-28 23:34:04.988  5568  5633 I cr_media: Create MediaDrmBridge with level L3 and origin 0AD14E662F325A1B4A478B0829CFE3A5
+12-28 23:34:05.016  5568  5633 I cr_media: Provisioning origin ID 0AD14E662F325A1B4A478B0829CFE3A5
+12-28 23:34:05.019  5568  5628 W chromium: [WARNING:ev_root_ca_metadata.cc(119)] Not implemented
+12-28 23:34:05.063  5568  5633 I cr_media: Create MediaDrmBridge with level L1 and origin 0AD14E662F325A1B4A478B0829CFE3A5
+12-28 23:34:05.069  5568  5633 E cr_media: Failed to set security level L1
+12-28 23:34:05.069  5568  5633 E cr_media: java.lang.IllegalArgumentException: {}: BAD_VALUE
+12-28 23:34:05.069  5568  5633 E cr_media: cdm err: 0, oem err: 0, ctx: 0
+12-28 23:34:05.069  5568  5633 E cr_media: ============================== Beginning of DRM Plugin Log ==============================
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:31:47.565 W [oemcrypto_adapter_dynamic.cpp(858):Initialize] Could not load oemcrypto. Falling back to L3.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:31:47.565 I [oemcrypto_adapter_dynamic.cpp(890):Level1Terminate] L1 Terminate not needed
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:31:47.565 W [oemcrypto_adapter_dynamic.cpp(1531):OEMCrypto_InitializeAndCheckKeybox] Keybox error: 25. Falling back to L3.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:31:47.565 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:31:47.565 E [oemcrypto_adapter_dynamic.cpp(1326):ValidateOrInstallL1KeyboxOrCert] L1 not initialized. Falling back to L3
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:31:47.581 I [(0):] L3 Terminate.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.761 E Failed to find passthrough drm factories
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.761 I No hidl drm factories found
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.830 I [(0):] Level3 Library 33100 Feb 20 2024 20:28:28
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.830 I [oemcrypto_adapter_dynamic.cpp(826):Initialize] Level 3 Build Info (v18): {"soc_vendor":"L3_33100","soc_model":"X86 64 bit","ta_ver":"18.1.0+Feb 20 2024_20:28:28_","uses_opk":false,"tee_os":"none","tee_os_ver":"0.0.0","form_factor":"L3","implementer":"Widevine","fused":false}
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.830 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.830 I [cdm_engine.cpp(1092):IsSecurityLevelSupported] level = L1
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.835 I [oemcrypto_adapter_dynamic.cpp(890):Level1Terminate] L1 Terminate not needed
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.835 E Failed to find passthrough drm factories
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.835 I No hidl drm factories found
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.835 I [oemcrypto_adapter_dynamic.cpp(841):Initialize] L3 Initialized. Trying L1.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.835 W [oemcrypto_adapter_dynamic.cpp(854):Initialize] Could not load oemcrypto from path liboemcrypto.so.  dlopen failed: library "liboemcrypto.so" not found
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.835 W [oemcrypto_adapter_dynamic.cpp(858):Initialize] Could not load oemcrypto. Falling back to L3.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.835 E [oemcrypto_adapter_dynamic.cpp(1326):ValidateOrInstallL1KeyboxOrCert] L1 not initialized. Falling back to L3
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.835 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.835 W [oemcrypto_adapter_dynamic.cpp(1531):OEMCrypto_InitializeAndCheckKeybox] Keybox error: 25. Falling back to L3.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.836 I [cdm_engine.cpp(1092):IsSecurityLevelSupported] level = L1
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.839 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.839 I [(0):] L3 Terminate.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.840 I [(0):] Level3 Library 33100 Feb 20 2024 20:28:28
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.840 I [oemcrypto_adapter_dynamic.cpp(826):Initialize] Level 3 Build Info (v18): {"soc_vendor":"L3_33100","soc_model":"X86 64 bit","ta_ver":"18.1.0+Feb 20 2024_20:28:28_","uses_opk":false,"tee_os":"none","tee_os_ver":"0.0.0","form_factor":"L3","implementer":"Widevine","fused":false}
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.841 I [oemcrypto_adapter_dynamic.cpp(841):Initialize] L3 Initialized. Trying L1.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.841 W [oemcrypto_adapter_dynamic.cpp(854):Initialize] Could not load oemcrypto from path liboemcrypto.so.  dlopen failed: library "liboemcrypto.so" not found
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.841 W [oemcrypto_adapter_dynamic.cpp(858):Initialize] Could not load oemcrypto. Falling back to L3.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.841 E [oemcrypto_adapter_dynamic.cpp(1326):ValidateOrInstallL1KeyboxOrCert] L1 not initialized. Falling back to L3
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.841 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.841 W [oemcrypto_adapter_dynamic.cpp(1531):OEMCrypto_InitializeAndCheckKeybox] Keybox error: 25. Falling back to L3.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.841 I [oemcrypto_adapter_dynamic.cpp(890):Level1Terminate] L1 Terminate not needed
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.842 W [device_files.cpp(2048):RetrieveHashedFile] File does not exist: path = /data/vendor/mediadrm/IDM1013/L3/usgtable.bin, error = FileNotFound_ENoEnt
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.842 W [device_files.cpp(1745):RetrieveUsageTableInfo] Unable to retrieve usage table file
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.842 W [cdm_usage_table.cpp(199):RestoreTable] Could not retrieve usage table
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.842 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.842 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.843 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.843 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.845 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.856 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.856 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.856 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.858 I [cdm_engine.cpp(1118):GetProvisioningRequest] cert_type = Widevine
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.943 I [cdm_engine.cpp(1194):HandleProvisioningResponse] response_size = 4820, security_level = Default
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.967 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.971 E Failed to find passthrough drm factories
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.971 I No hidl drm factories found
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.972 I [cdm_engine.cpp(1092):IsSecurityLevelSupported] level = L1
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.973 E Failed to find passthrough drm factories
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.973 I No hidl drm factories found
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.973 I [cdm_engine.cpp(1092):IsSecurityLevelSupported] level = L1
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.984 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.984 I [(0):] Level3 Library 33100 Feb 20 2024 20:28:28
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.984 I [oemcrypto_adapter_dynamic.cpp(826):Initialize] Level 3 Build Info (v18): {"soc_vendor":"L3_33100","soc_model":"X86 64 bit","ta_ver":"18.1.0+Feb 20 2024_20:28:28_","uses_opk":false,"tee_os":"none","tee_os_ver":"0.0.0","form_factor":"L3","implementer":"Widevine","fused":false}
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.984 I [(0):] L3 Terminate.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.985 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.985 E [oemcrypto_adapter_dynamic.cpp(1326):ValidateOrInstallL1KeyboxOrCert] L1 not initialized. Falling back to L3
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.985 W [oemcrypto_adapter_dynamic.cpp(858):Initialize] Could not load oemcrypto. Falling back to L3.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.985 W [oemcrypto_adapter_dynamic.cpp(854):Initialize] Could not load oemcrypto from path liboemcrypto.so.  dlopen failed: library "liboemcrypto.so" not found
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.985 I [oemcrypto_adapter_dynamic.cpp(841):Initialize] L3 Initialized. Trying L1.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.986 I [oemcrypto_adapter_dynamic.cpp(890):Level1Terminate] L1 Terminate not needed
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.986 W [oemcrypto_adapter_dynamic.cpp(1531):OEMCrypto_InitializeAndCheckKeybox] Keybox error: 25. Falling back to L3.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.989 I No hidl drm factories found
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.989 E Failed to find passthrough drm factories
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.992 I [(0):] L3 Terminate.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.992 I [cdm_engine.cpp(1092):IsSecurityLevelSupported] level = L1
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.992 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.992 I [oemcrypto_adapter_dynamic.cpp(826):Initialize] Level 3 Build Info (v18): {"soc_vendor":"L3_33100","soc_model":"X86 64 bit","ta_ver":"18.1.0+Feb 20 2024_20:28:28_","uses_opk":false,"tee_os":"none","tee_os_ver":"0.0.0","form_factor":"L3","implementer":"Widevine","fused":false}
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.992 I [(0):] Level3 Library 33100 Feb 20 2024 20:28:28
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.993 E [oemcrypto_adapter_dynamic.cpp(1326):ValidateOrInstallL1KeyboxOrCert] L1 not initialized. Falling back to L3
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.993 I No hidl drm factories found
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.993 E Failed to find passthrough drm factories
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.993 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.993 W [oemcrypto_adapter_dynamic.cpp(1531):OEMCrypto_InitializeAndCheckKeybox] Keybox error: 25. Falling back to L3.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.993 I [oemcrypto_adapter_dynamic.cpp(890):Level1Terminate] L1 Terminate not needed
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.993 I [oemcrypto_adapter_dynamic.cpp(841):Initialize] L3 Initialized. Trying L1.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.993 W [oemcrypto_adapter_dynamic.cpp(854):Initialize] Could not load oemcrypto from path liboemcrypto.so.  dlopen failed: library "liboemcrypto.so" not found
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.993 W [oemcrypto_adapter_dynamic.cpp(858):Initialize] Could not load oemcrypto. Falling back to L3.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.994 I [cdm_engine.cpp(1092):IsSecurityLevelSupported] level = L1
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.995 I [(0):] L3 Terminate.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.996 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.996 I [oemcrypto_adapter_dynamic.cpp(826):Initialize] Level 3 Build Info (v18): {"soc_vendor":"L3_33100","soc_model":"X86 64 bit","ta_ver":"18.1.0+Feb 20 2024_20:28:28_","uses_opk":false,"tee_os":"none","tee_os_ver":"0.0.0","form_factor":"L3","implementer":"Widevine","fused":false}
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.996 I [(0):] Level3 Library 33100 Feb 20 2024 20:28:28
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.997 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.997 W [oemcrypto_adapter_dynamic.cpp(1531):OEMCrypto_InitializeAndCheckKeybox] Keybox error: 25. Falling back to L3.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.997 I [oemcrypto_adapter_dynamic.cpp(890):Level1Terminate] L1 Terminate not needed
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.997 I [cdm_usage_table.cpp(203):RestoreTable] Found usage table to restore: entry_count = 0
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.997 I [oemcrypto_adapter_dynamic.cpp(841):Initialize] L3 Initialized. Trying L1.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.997 W [oemcrypto_adapter_dynamic.cpp(854):Initialize] Could not load oemcrypto from path liboemcrypto.so.  dlopen failed: library "liboemcrypto.so" not found
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.997 W [oemcrypto_adapter_dynamic.cpp(858):Initialize] Could not load oemcrypto. Falling back to L3.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.997 E [oemcrypto_adapter_dynamic.cpp(1326):ValidateOrInstallL1KeyboxOrCert] L1 not initialized. Falling back to L3
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.998 I [cdm_engine.cpp(1118):GetProvisioningRequest] cert_type = Widevine
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.998 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.998 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:04.998 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:05.045 I [cdm_engine.cpp(1194):HandleProvisioningResponse] response_size = 4820, security_level = Default
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:05.062 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:05.063 I No hidl drm factories found
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:05.064 E Failed to find passthrough drm factories
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:05.064 E Failed to find passthrough drm factories
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:05.064 I No hidl drm factories found
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:05.064 I [cdm_engine.cpp(1092):IsSecurityLevelSupported] level = L1
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:05.065 I [cdm_engine.cpp(1092):IsSecurityLevelSupported] level = L1
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:05.066 I [(0):] L3 Terminate.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:05.067 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:05.067 I [oemcrypto_adapter_dynamic.cpp(826):Initialize] Level 3 Build Info (v18): {"soc_vendor":"L3_33100","soc_model":"X86 64 bit","ta_ver":"18.1.0+Feb 20 2024_20:28:28_","uses_opk":false,"tee_os":"none","tee_os_ver":"0.0.0","form_factor":"L3","implementer":"Widevine","fused":false}
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:05.067 I [(0):] Level3 Library 33100 Feb 20 2024 20:28:28
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:05.068 I [oemcrypto_adapter_dynamic.cpp(841):Initialize] L3 Initialized. Trying L1.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:05.068 W [oemcrypto_adapter_dynamic.cpp(854):Initialize] Could not load oemcrypto from path liboemcrypto.so.  dlopen failed: library "liboemcrypto.so" not found
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:05.068 W [oemcrypto_adapter_dynamic.cpp(858):Initialize] Could not load oemcrypto. Falling back to L3.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:05.068 E [oemcrypto_adapter_dynamic.cpp(1326):ValidateOrInstallL1KeyboxOrCert] L1 not initialized. Falling back to L3
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:05.068 I [file_utils.cpp(38):Exists] stat failed: ENOENT
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:05.068 W [oemcrypto_adapter_dynamic.cpp(1531):OEMCrypto_InitializeAndCheckKeybox] Keybox error: 25. Falling back to L3.
+12-28 23:34:05.069  5568  5633 E cr_media:   12-28 23:34:05.068 I [oemcrypto_adapter_dynamic.cpp(890):Level1Terminate] L1 Terminate not needed
+12-28 23:34:05.069  5568  5633 E cr_media: ============================== End of DRM Plugin Log ==============================
+12-28 23:34:05.069  5568  5633 E cr_media: 	at android.media.MediaDrm.setPropertyString(Native Method)
+12-28 23:34:05.069  5568  5633 E cr_media: 	at org.chromium.media.MediaDrmBridge.create(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:104)
+12-28 23:34:05.069  5568  5633 E cr_media: Security level L1 not supported!
+12-28 23:34:05.164   582  1090 I am_uid_running: 90012
+12-28 23:34:05.179   582  1090 I am_proc_start: [0,6135,90012,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11,,{com.android.chrome/org.chromium.content.app.SandboxedProcessService0:11}]
+12-28 23:34:05.179   582  1090 I ActivityManager: Start proc 6135:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11/u0ai12 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:11}
+12-28 23:34:05.179   582  1090 I am_proc_bound: [0,6135,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11]
+12-28 23:34:05.192  6135  6135 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11 isIsolated=true
+12-28 23:34:05.197   582  1090 I am_uid_active: 90012
+12-28 23:34:05.200  6135  6135 I cr_ChildProcessService: Creating new ChildProcessService pid=6135
+12-28 23:34:05.204  6135  6145 I cr_LibraryLoader: Successfully loaded native library
+12-28 23:34:05.204  6135  6145 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms, 0 samples were dropped.
+12-28 23:34:05.223  6135  6145 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-28 23:34:05.224   582   601 I ActivityManager: Killing 6135:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11/u0a145i-8988 (adj 0): isolated not needed
+12-28 23:34:05.224   582   601 I am_kill : [0,6135,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11,0,isolated not needed,0]
+12-28 23:34:05.234  5568  5568 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=6135)
+12-28 23:34:05.237   582   601 I am_proc_died: [0,6135,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11,0,10]
+12-28 23:34:05.238   582   601 I am_uid_stopped: 90012
+12-28 23:34:05.538   582   601 I am_uid_running: 90013
+12-28 23:34:05.553   582   601 I am_proc_start: [0,6152,90013,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12,,{com.android.chrome/org.chromium.content.app.SandboxedProcessService0:12}]
+12-28 23:34:05.553   582   601 I ActivityManager: Start proc 6152:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12/u0ai13 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:12}
+12-28 23:34:05.553   582   601 I am_proc_bound: [0,6152,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12]
+12-28 23:34:05.566  6152  6152 I cr_SplitCompatApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12 isIsolated=true
+12-28 23:34:05.570   582   601 I am_uid_active: 90013
+12-28 23:34:05.574  6152  6152 I cr_ChildProcessService: Creating new ChildProcessService pid=6152
+12-28 23:34:05.577  6152  6162 I cr_LibraryLoader: Successfully loaded native library
+12-28 23:34:05.578  6152  6162 I cr_CachingUmaRecorder: Flushed 3 samples from 3 histograms, 0 samples were dropped.
+12-28 23:34:05.585  6152  6162 I chromium: [INFO:child_process_service.cc(70)] ChildProcessService: Exiting child process.
+12-28 23:34:05.587   582  2480 I ActivityManager: Killing 6152:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12/u0a145i-8987 (adj 0): isolated not needed
+12-28 23:34:05.587   582  2480 I am_kill : [0,6152,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12,0,isolated not needed,0]
+12-28 23:34:05.591  5568  5568 W chromium: [WARNING:compositor_view.cc(339)] Child process died (type=6) pid=6152)
+12-28 23:34:05.595   582  2480 I am_proc_died: [0,6152,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12,0,10]
+12-28 23:34:05.595   582  2480 I am_uid_stopped: 90013

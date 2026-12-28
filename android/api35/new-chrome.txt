@@ -1,63 +1,18 @@
+크롬 비우기: Success · 앱 비우기: Success
+ro.test_harness = 
+persist.sys.test_harness = 
+ro.debuggable = 1
+device_demo_mode = null
 [1]
-topResumedActivity=ActivityRecord{3bbb779 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t19}
-title | Chrome에 오신 것을 환영합니다 | [0,931][1080,1022] 
-subtitle | 로그인하여 여러 기기에서 쉽게 인터넷을 사용하세요 | [0,1022][1080,1160] 
-signin_fre_continue_button | 기기에 계정 추가 | [63,1893][1017,2019] | 단추
-signin_fre_dismiss_button | 계정 없이 사용 | [63,2019][1017,2145] | 단추
-signin_fre_footer | 계속하면 서비스 약관에 동의하는 것으로 간주됩니다. 앱 개선을 위해 Chrome에서 사용 및 비정상 종료 데이터를 Google에 전송합니다. 관리 | [63,2177][1017,2274] 
-열린 쪽: 
-누름 540 1956
-[2]
-topResumedActivity=ActivityRecord{62efc37 u0 com.google.android.gms/.auth.uiflows.minutemaid.MinuteMaidActivity t19}
-suc_layout_title | Checking info… | [63,401][1017,486] 
-열린 쪽: 
-[3]
-topResumedActivity=ActivityRecord{62efc37 u0 com.google.android.gms/.auth.uiflows.minutemaid.MinuteMaidActivity t19}
-- | Sign in - Google Accounts | [0,128][1080,2339] 
-- | Sign in | [446,380][635,461] 
-- | Use your Google Account. The account will be added to this device and available to other Google apps. | [68,487][1013,666] 
-learnMore | Learn more about using your account | [170,671][910,734] | 단추
-- | Forgot email? | [52,989][304,1044] | 단추
-- | Next | [808,2175][1021,2272] | 단추
-- | Create account | [42,2175][354,2272] | 단추
-열린 쪽: 
-[4]
-topResumedActivity=ActivityRecord{62efc37 u0 com.google.android.gms/.auth.uiflows.minutemaid.MinuteMaidActivity t19}
-- | Sign in - Google Accounts | [0,128][1080,2339] 
-- | Sign in | [446,380][635,461] 
-- | Use your Google Account. The account will be added to this device and available to other Google apps. | [68,487][1013,666] 
-learnMore | Learn more about using your account | [170,671][910,734] | 단추
-- | Forgot email? | [52,989][304,1044] | 단추
-- | Next | [808,2175][1021,2272] | 단추
-- | Create account | [42,2175][354,2272] | 단추
-열린 쪽: 
-[5]
-topResumedActivity=ActivityRecord{62efc37 u0 com.google.android.gms/.auth.uiflows.minutemaid.MinuteMaidActivity t19}
-- | Sign in - Google Accounts | [0,128][1080,2339] 
-- | Sign in | [446,380][635,461] 
-- | Use your Google Account. The account will be added to this device and available to other Google apps. | [68,487][1013,666] 
-learnMore | Learn more about using your account | [170,671][910,734] | 단추
-- | Forgot email? | [52,989][304,1044] | 단추
-- | Next | [808,2175][1021,2272] | 단추
-- | Create account | [42,2175][354,2272] | 단추
-열린 쪽: 
-[6]
-topResumedActivity=ActivityRecord{62efc37 u0 com.google.android.gms/.auth.uiflows.minutemaid.MinuteMaidActivity t19}
-- | Sign in - Google Accounts | [0,128][1080,2339] 
-- | Sign in | [446,380][635,461] 
-- | Use your Google Account. The account will be added to this device and available to other Google apps. | [68,487][1013,666] 
-learnMore | Learn more about using your account | [170,671][910,734] | 단추
-- | Forgot email? | [52,989][304,1044] | 단추
-- | Next | [808,2175][1021,2272] | 단추
-- | Create account | [42,2175][354,2272] | 단추
-열린 쪽: 
-[7]
-topResumedActivity=ActivityRecord{62efc37 u0 com.google.android.gms/.auth.uiflows.minutemaid.MinuteMaidActivity t19}
-- | Sign in - Google Accounts | [0,128][1080,2339] 
-- | Sign in | [446,380][635,461] 
-- | Use your Google Account. The account will be added to this device and available to other Google apps. | [68,487][1013,666] 
-learnMore | Learn more about using your account | [170,671][910,734] | 단추
-- | Forgot email? | [52,989][304,1044] | 단추
-- | Next | [808,2175][1021,2272] | 단추
-- | Create account | [42,2175][354,2272] | 단추
-열린 쪽: 
+topResumedActivity=ActivityRecord{1d14fc0 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity t18}
+- | 웹 보기 | [0,128][1080,2337] 
+snackbar_message | Chrome에서 실행 중 | [63,2246][849,2300] 
+snackbar_button | 확인 | [849,2210][1080,2336] | 단추
+열린 쪽: https://goodmannerboy.github.io/hisbooks/class.html 
+지나온 길: 쪽
+[끝]
+- | 히즈클래스 | [0,128][1080,2339] 
+- | 히즈클래스 | [252,303][832,555] 
+- | 인터넷 연결을 확인해 주세요 | [70,621][1010,713] 
+- | 다시 해 보기 | [70,1991][1010,2141] | 단추
+- | 이름과 등원 번호로 들어가기 | [278,2159][803,2277] | 단추

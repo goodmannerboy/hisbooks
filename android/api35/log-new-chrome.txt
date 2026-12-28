@@ -1,65 +1,80 @@
-I/Icing   ( 1537): doRemovePackageData io.github.goodmannerboy.hisclass
-I/TopTaskTracker( 1227): onTaskMovedToFront: (moved taskInfo to front) taskId=18, baseIntent=Intent { act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=https://goodmannerboy.github.io/... flg=0x10000000 cmp=io.github.goodmannerboy.hisclass/.StartActivity }
-D/nativeloader( 7392): Configuring clns-7 for other apk /data/app/~~uM-NTRzLrKTy16e-IZTTtg==/io.github.goodmannerboy.hisclass-0mWWrTdGloydXzptaJPGXQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~uM-NTRzLrKTy16e-IZTTtg==/io.github.goodmannerboy.hisclass-0mWWrTdGloydXzptaJPGXQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-I/HisClass( 7392): open kind=link waited=0
-D/TwaLauncher( 7392): Storing delegation token for established TWA session (provider=com.android.chrome).
-I/ActivityTaskManager(  576): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s177ms
-I/ImeTracker(  576): io.github.goodmannerboy.hisclass:800c6b1f: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
-I/ImeTracker(  576): io.github.goodmannerboy.hisclass:800c6b1f: onCancelled at PHASE_SERVER_SHOULD_HIDE
-I/GoogleInputMethodService( 1455): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
-D/TwaLauncher( 7392): Launching Trusted Web Activity.
-W/InputManager-JNI(  576): Input channel object '4920546 Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
-W/.apps.wellbeing( 1422): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~uM-NTRzLrKTy16e-IZTTtg==/io.github.goodmannerboy.hisclass-0mWWrTdGloydXzptaJPGXQ==/base.apk' with 1 weak references
-I/ContentCaptureHelper( 7358): Setting logging level to DEBUG
-W/InputManager-JNI(  576): Input channel object '80c93f3 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
-I/ContentCaptureHelper( 7358): Setting logging level to DEBUG
-I/ContentCaptureHelper( 7358): Setting logging level to DEBUG
-D/AndroidRuntime( 7517): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime( 7517): Using default boot image
-I/AndroidRuntime( 7517): Leaving lock profiling enabled
-D/AndroidRuntime( 7517): Calling main entry com.android.commands.uiautomator.Launcher
-D/ProfileInstaller( 7392): Installing profile for io.github.goodmannerboy.hisclass
-D/AndroidRuntime( 7517): Shutting down VM
-I/ContentCaptureHelper( 3565): Setting logging level to DEBUG
-I/ContentCaptureHelper( 3565): Setting logging level to DEBUG
-I/ContentCaptureHelper( 3565): Setting logging level to DEBUG
-I/ContentCaptureHelper( 3565): Setting logging level to DEBUG
-I/ContentCaptureHelper( 3565): Setting logging level to DEBUG
-I/ContentCaptureHelper( 3565): Setting logging level to DEBUG
-D/AndroidRuntime( 7639): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime( 7639): Using default boot image
-I/AndroidRuntime( 7639): Leaving lock profiling enabled
-D/AndroidRuntime( 7639): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime( 7639): Shutting down VM
-D/AndroidRuntime( 7786): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime( 7786): Using default boot image
-I/AndroidRuntime( 7786): Leaving lock profiling enabled
-D/AndroidRuntime( 7786): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime( 7786): Shutting down VM
-D/AndroidRuntime( 7817): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime( 7817): Using default boot image
-I/AndroidRuntime( 7817): Leaving lock profiling enabled
-D/AndroidRuntime( 7817): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime( 7817): Shutting down VM
-D/AndroidRuntime( 7844): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime( 7844): Using default boot image
-I/AndroidRuntime( 7844): Leaving lock profiling enabled
-D/AndroidRuntime( 7844): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime( 7844): Shutting down VM
-D/AndroidRuntime( 7871): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime( 7871): Using default boot image
-I/AndroidRuntime( 7871): Leaving lock profiling enabled
-D/AndroidRuntime( 7871): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime( 7871): Shutting down VM
-D/AndroidRuntime( 7895): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime( 7895): Using default boot image
-I/AndroidRuntime( 7895): Leaving lock profiling enabled
-D/AndroidRuntime( 7895): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime( 7895): Shutting down VM
-W/.gms.persistent( 1305): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~uM-NTRzLrKTy16e-IZTTtg==/io.github.goodmannerboy.hisclass-0mWWrTdGloydXzptaJPGXQ==/base.apk' with 1 weak references
-W/s.nexuslauncher( 1227): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~uM-NTRzLrKTy16e-IZTTtg==/io.github.goodmannerboy.hisclass-0mWWrTdGloydXzptaJPGXQ==/base.apk' with 1 weak references
-D/AndroidRuntime( 7980): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime( 7980): Using default boot image
-I/AndroidRuntime( 7980): Leaving lock profiling enabled
-D/AndroidRuntime( 7980): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime( 7980): Shutting down VM
+I/TopTaskTracker( 1256): onTaskMovedToFront: (moved taskInfo to front) taskId=18, baseIntent=Intent { act=android.intent.action.VIEW cat=[android.intent.category.BROWSABLE] dat=https://goodmannerboy.github.io/... flg=0x10000000 cmp=io.github.goodmannerboy.hisclass/.StartActivity }
+D/nativeloader( 7429): Configuring clns-7 for other apk /data/app/~~BYOStFh3dqTxB3V2pS-xEQ==/io.github.goodmannerboy.hisclass-CZOfpNnGMjb9jM6vfxaMJg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~BYOStFh3dqTxB3V2pS-xEQ==/io.github.goodmannerboy.hisclass-CZOfpNnGMjb9jM6vfxaMJg==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+I/HisClass( 7429): open kind=link waited=0
+I/ActivityTaskManager(  582): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s18ms
+D/TwaLauncher( 7429): Storing delegation token for established TWA session (provider=com.android.chrome).
+I/ImeTracker(  582): io.github.goodmannerboy.hisclass:d152feac: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/ImeTracker(  582): io.github.goodmannerboy.hisclass:d152feac: onCancelled at PHASE_SERVER_SHOULD_HIDE
+I/GoogleInputMethodService( 1388): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+W/InputManager-JNI(  582): Input channel object 'f2423aa Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
+D/TwaLauncher( 7429): Launching Trusted Web Activity.
+I/ContentCaptureHelper( 7379): Setting logging level to DEBUG
+I/ContentCaptureHelper( 7379): Setting logging level to DEBUG
+W/TWAConnectionPool( 7379): No TWA candidates for https://goodmannerboy.github.io/hisbooks/class-app.html?c=0123456789abcdef0123456789abcdef&w=s&app=1 have been registered.
+W/cr_TWAClient( 7379): Failed to connect to TWA to execute command
+W/cr_TWAClient( 7379): java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: No service exists for scope
+W/cr_TWAClient( 7379): 	at C0.d(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:21)
+W/cr_TWAClient( 7379): 	at C0.get(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:81)
+W/cr_TWAClient( 7379): 	at Gn4.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:9)
+W/cr_TWAClient( 7379): 	at android.os.MessageQueue.nativePollOnce(Native Method)
+W/cr_TWAClient( 7379): 	at android.os.MessageQueue.next(MessageQueue.java:346)
+W/cr_TWAClient( 7379): 	at android.os.Looper.loopOnce(Looper.java:189)
+W/cr_TWAClient( 7379): 	at android.os.Looper.loop(Looper.java:317)
+W/cr_TWAClient( 7379): 	at android.app.ActivityThread.main(ActivityThread.java:8705)
+W/cr_TWAClient( 7379): 	at java.lang.reflect.Method.invoke(Native Method)
+W/cr_TWAClient( 7379): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:580)
+W/cr_TWAClient( 7379): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:886)
+W/cr_TWAClient( 7379): Caused by: java.lang.IllegalArgumentException: No service exists for scope
+W/cr_TWAClient( 7379): 	at En4.b(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:70)
+W/cr_TWAClient( 7379): 	at SD1.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:375)
+W/cr_TWAClient( 7379): 	at Jn4.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:28)
+W/cr_TWAClient( 7379): 	at Jk0.a(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:30)
+W/cr_TWAClient( 7379): 	at Jk0.c(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:33)
+W/cr_TWAClient( 7379): 	at Jk0.c0(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:7)
+W/cr_TWAClient( 7379): 	at Ik.o(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:99)
+W/cr_TWAClient( 7379): 	at hR.o(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:99)
+W/cr_TWAClient( 7379): 	at ly.o(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:51)
+W/cr_TWAClient( 7379): 	at org.chromium.chrome.browser.customtabs.CustomTabActivity.o(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:57)
+W/cr_TWAClient( 7379): 	at QH.N(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:1)
+W/cr_TWAClient( 7379): 	at hS.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:15)
+W/cr_TWAClient( 7379): 	at ON.run(chromium-TrichromeChromeGoogle6432.aab-stable-636771938:52)
+W/cr_TWAClient( 7379): 	... 8 more
+W/cr_TWAClient( 7379): Unable to check notification permission.
+W/InputManager-JNI(  582): Input channel object 'f89c1d6 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
+I/ContentCaptureHelper( 7379): Setting logging level to DEBUG
+W/.apps.wellbeing( 1431): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~BYOStFh3dqTxB3V2pS-xEQ==/io.github.goodmannerboy.hisclass-CZOfpNnGMjb9jM6vfxaMJg==/base.apk' with 1 weak references
+D/ProfileInstaller( 7429): Installing profile for io.github.goodmannerboy.hisclass
+D/AndroidRuntime( 7573): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 7573): Using default boot image
+I/AndroidRuntime( 7573): Leaving lock profiling enabled
+D/AndroidRuntime( 7573): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7573): Shutting down VM
+W/.android.chrome( 7379): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~BYOStFh3dqTxB3V2pS-xEQ==/io.github.goodmannerboy.hisclass-CZOfpNnGMjb9jM6vfxaMJg==/base.apk' with 1 weak references
+D/AndroidRuntime( 7782): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 7782): Using default boot image
+I/AndroidRuntime( 7782): Leaving lock profiling enabled
+D/AndroidRuntime( 7782): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7782): Shutting down VM
+D/AndroidRuntime( 7806): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 7806): Using default boot image
+I/AndroidRuntime( 7806): Leaving lock profiling enabled
+D/AndroidRuntime( 7806): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7806): Shutting down VM
+D/CarrierSvcBindHelper( 1159): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+I/AndroidRuntime( 7496): VM exiting with result code 0, cleanup skipped.
+W/s.nexuslauncher( 1256): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~BYOStFh3dqTxB3V2pS-xEQ==/io.github.goodmannerboy.hisclass-CZOfpNnGMjb9jM6vfxaMJg==/base.apk' with 1 weak references
+I/TopTaskTracker( 1256): onTaskMovedToFront: (moved taskInfo to front) taskId=19, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=io.github.goodmannerboy.hisclass/.StartActivity }
+D/nativeloader( 7846): Configuring clns-7 for other apk /data/app/~~BYOStFh3dqTxB3V2pS-xEQ==/io.github.goodmannerboy.hisclass-CZOfpNnGMjb9jM6vfxaMJg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~BYOStFh3dqTxB3V2pS-xEQ==/io.github.goodmannerboy.hisclass-CZOfpNnGMjb9jM6vfxaMJg==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+I/HisClass( 7846): open kind=missed waited=9
+D/TwaLauncher( 7846): Storing delegation token for established TWA session (provider=com.android.chrome).
+I/ActivityTaskManager(  582): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s13ms
+I/ImeTracker(  582): io.github.goodmannerboy.hisclass:46da7857: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/ImeTracker(  582): io.github.goodmannerboy.hisclass:46da7857: onCancelled at PHASE_SERVER_SHOULD_HIDE
+I/GoogleInputMethodService( 1388): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+D/TwaLauncher( 7846): Launching Trusted Web Activity.
+I/ContentCaptureHelper( 7865): Setting logging level to DEBUG
+W/InputManager-JNI(  582): Input channel object '99a5a38 Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
+W/InputManager-JNI(  582): Input channel object 'a329757 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
+I/ContentCaptureHelper( 7865): Setting logging level to DEBUG
+I/ContentCaptureHelper( 7865): Setting logging level to DEBUG
+D/ProfileInstaller( 7846): Installing profile for io.github.goodmannerboy.hisclass
