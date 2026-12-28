@@ -1015,15 +1015,12 @@
       q = x.parent == null ? null : findQna(d, x.parent);
       if (q && q.deleted) continue;
       var mine = x.sid != null && x.sid === k.sid;
-      var vis;
-      if (x.parent == null) vis = !x.private || mine;
-      else vis = !!q && (!q.private || (q.sid != null && q.sid === k.sid));
-      if (!vis) continue;
+      if (x.parent == null ? !mine : !(q && q.sid != null && q.sid === k.sid)) continue;   /* 내 질문과 거기 달린 글만 */
       rows.push({
         o: i, ca: tms(x.created_at),
         v: {
           id: x.id, parent: x.parent, at_s: x.at_s, body: x.body,
-          private: q ? q.private : x.private,
+          private: true,
           kind: q && q.kind != null ? q.kind : (x.kind != null ? x.kind : 'content'),
           created_at: x.created_at, mine: mine, teacher: x.teacher != null,
           who: x.teacher != null ? x.teacher : (mine ? '나' : X.mask(x.sname)),
@@ -1066,7 +1063,7 @@
       id: id, lecture_id: l.id, parent: top ? null : a.p_parent, sid: k.sid, sname: k.sname, teacher: null,
       at_s: top && a.p_at != null && a.p_at >= 0 && a.p_at <= MAX_DUR ? a.p_at : null,
       body: body,
-      private: top ? (a.p_private == null ? false : a.p_private) : !!q.private,
+      private: true,   /* p_private 는 받기만 함 */
       kind: top ? kind : (q.kind == null ? 'content' : q.kind),
       stu_seen: false, deleted: false, created_at: pgts(nowN)
     });
@@ -7746,8 +7743,8 @@
     }
     return { ok: true, at: hit, marks: mkOf(d, k.sid, l.id) };
   }
-  /* DH1-5 질문 수 미리 보기(검수 지적 1 · class-setup.sql lec_qna_peek 와 같은 규칙): 읽음 표시 없음 · lec_qna_list 가 보여 주는 처음 질문 가운데
-     선생님 글 아님 · 내용 질문 · 장면 초 있음 · 지운 것 아님 · «선생님만 보기»는 쓴 학생만 → {ok, ats:[초 차례]} · 손잡이 qnPeekN() = 부른 수 */
+  /* DH1-5 질문 수 미리 보기(검수 지적 1 · class-setup.sql lec_qna_peek 와 같은 규칙): 읽음 표시 없음 · lec_qna_list 가 보여 주는 처음 질문(내 것) 가운데
+     선생님 글 아님 · 내용 질문 · 장면 초 있음 · 지운 것 아님 → {ok, ats:[초 차례]} · 손잡이 qnPeekN() = 부른 수 */
   var QPN = 0;
   function lec_qna_peek(d, a) {
     var k, l, i, x, out = [];
@@ -7761,7 +7758,7 @@
       x = d.qna[i];
       if (x.lecture_id !== l.id || x.deleted || x.parent != null || x.teacher != null || x.at_s == null) continue;
       if ((x.kind != null ? x.kind : 'content') === 'tech') continue;
-      if (x.private && !(x.sid != null && x.sid === k.sid)) continue;
+      if (x.sid == null || x.sid !== k.sid) continue;
       out.push(x.at_s);
     }
     out.sort(function (p, q) { return p - q; });

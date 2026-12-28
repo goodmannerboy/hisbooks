@@ -972,13 +972,7 @@ html.stg .band .bt{background:rgba(255,255,255,.34)}
 .qf textarea:focus,.rf textarea:focus{outline:none;box-shadow:0 0 0 3px rgba(217,181,74,.25)}
 .cnt{position:absolute;right:10px;bottom:6px;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums;pointer-events:none}
 .qrow{display:flex;align-items:center;gap:8px;margin:10px 0 0}
-.chk{position:relative;flex:1 1 auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:13px;color:var(--ink2);cursor:pointer}
-.chk input{position:absolute;left:0;top:50%;width:34px;height:20px;margin:-10px 0 0;opacity:0;cursor:pointer}
-.chk i{position:relative;flex:0 0 auto;width:34px;height:20px;border-radius:999px;background:var(--track);transition:background-color .16s}
-.chk i:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#F4ECD7;transition:transform .16s}
-.chk input:checked + i{background:var(--fillB)}
-.chk input:checked + i:after{background:var(--acc);transform:translateX(14px)}
-.chk input:focus-visible + i{outline:2px solid var(--focus);outline-offset:2px}
+.qrow .sub{flex:1 1 auto;min-width:0}
 .qrow .go{flex:0 0 auto;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--fillB);color:var(--fillT);font-size:15px;font-weight:700}
 .qrow .go[disabled]{opacity:.55;cursor:default}
 .qf .err{margin:8px 0 0;min-height:0}
@@ -993,7 +987,6 @@ html.stg .band .bt{background:rgba(255,255,255,.34)}
 .qh .st{margin-left:auto}
 .pill{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.1;white-space:nowrap;background:var(--nB);color:var(--nT)}
 .pill.k-t{background:var(--sB);color:var(--sT)}
-.pill.pv{background:var(--cB);color:var(--cT)}
 .pill.q-wait{background:var(--aB);color:var(--aT)}
 .pill.q-new{background:var(--gB);color:var(--gT)}
 .pill.q-read{background:var(--nB);color:var(--nT)}
@@ -1216,15 +1209,8 @@ html.stg .qf textarea,html.stg .rf textarea{border:1px solid rgba(255,255,255,.1
 html.stg .qf textarea:focus,html.stg .rf textarea:focus{outline:2px solid var(--acc);outline-offset:0;border-color:transparent;box-shadow:none}
 html.stg .qf textarea::placeholder,html.stg .rf textarea::placeholder{color:var(--ink3)}
 html.stg .cnt{color:var(--ink3)}
-/* «선생님만 보기» 줄: 이름 먼저 · 스위치 51×31 오른쪽 끝(켜면 #3E9B6C) · 그 아래 «올리기» 오른쪽 */
-html.stg .qrow{flex-wrap:wrap;justify-content:flex-end;gap:10px}
-html.stg .chk{flex:1 0 100%;justify-content:space-between;min-height:52px;margin:0;padding:0 2px 0 4px;border-top:1px solid var(--line);font-size:15px;line-height:20px;color:var(--ink)}
-html.stg .chk input{left:auto;right:2px;width:51px;height:31px;margin:-15.5px 0 0}
-html.stg .chk i{order:2;width:51px;height:31px;border-radius:16px;background:rgba(255,255,255,.2)}
-html.stg .chk i:after{width:27px;height:27px;background:#FFFFFF;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-html.stg .chk input:checked + i{background:#3E9B6C}
-html.stg .chk input:checked + i:after{background:#FFFFFF;transform:translateX(20px)}
-html.stg .chk input:focus-visible + i{outline:2px solid var(--acc)}
+/* 올리는 줄: 왼쪽 «질문은 선생님만 봐요» · 오른쪽 «올리기» */
+html.stg .qrow{gap:10px}
 html.stg .qrow .go{min-height:44px;padding:0 22px;border-radius:22px;font-size:17px;font-weight:600}
 html.stg .qnote{border:0;border-radius:16px;background:var(--card);font-size:15px}
 html.stg .qnote a{font-weight:600;color:var(--acc)}
@@ -2476,8 +2462,7 @@ html.dk .g3u .rg56{--ddB:#2A1A1E;--ddT:#4A2630;--ddP:#D9546D;--ddI:#F5CBD3}
 html.dk:not(.stg) .mb i,
 html.dk:not(.stg) .sbar b,
 html.dk:not(.stg) .art-bar i,
-html.dk:not(.stg) .chk input:checked + i:after,
-html.dk .g3u .mb i,html.dk .g3u .sbar b,html.dk .g3u .art-bar i,html.dk .g3u .chk input:checked + i:after{background:#E7D3A0}
+html.dk .g3u .mb i,html.dk .g3u .sbar b,html.dk .g3u .art-bar i{background:#E7D3A0}
 html.dk:not(.stg) .art:not(.has-i) .art-bar,html.dk .g3u .art:not(.has-i) .art-bar{background:rgba(242,236,223,.14)}
 html.dk:not(.stg) .ring .rgP,html.dk .g3u .ring .rgP{stroke:#E7D3A0}
 html.dk:not(.stg) .sopt.pick,html.dk .g3u .sopt.pick{border-color:#E7D3A0}
@@ -12456,7 +12441,7 @@ window.__lecStart = function () {
     S.tab = S.wantTab === 'qna' ? 'qna' : 'toc'; /* 2차 홈 «새 답변» 줄 = 바로 «질문» 쪽 */
     S.wantTab = '';
     seenAdd(l.id); /* N1: 이 폰에서 연 강의 = «새 강의» 꼬리표 뗌(«기록 없이 보기»도) */
-    S.q = { kind: 'content', at: null, frozen: false, useAt: true, priv: false, items: null, reply: null, del: null, busy: false };
+    S.q = { kind: 'content', at: null, frozen: false, useAt: true, items: null, reply: null, del: null, busy: false };
     qdBack(l.id);
     var rec = recMode() === 'agree';
     /* 결론안 K 보기 화면(무대 색): 폰 = «‹ 목록»·제목 → 영상(폭 끝까지 · 고정) → 영상 끝 띠 → 지문 띠 → «지금 05번» 줄 → 10초·배속 → 멈추고 풀기 판
@@ -14904,7 +14889,7 @@ window.__lecStart = function () {
   }
 
   /* ------------------------------------------------------------ 질문 */
-  /* 11-30 (나) 쓰던 질문: 강의마다 글 · 장면 시각 · 종류 · «선생님만 보기»를 이 화면 메모리에만(저장소 · 서버 없음) · 학생 열쇠로 나눔
+  /* 11-30 (나) 쓰던 질문: 강의마다 글 · 장면 시각 · 종류를 이 화면 메모리에만(저장소 · 서버 없음) · 학생 열쇠로 나눔
      목차↔질문 · 목록으로 나갔다 옴 · 다음 강의 뒤에도 남고 · 올리거나 나가면 지움
      QB = 질문을 올리는 중인 강의(같은 열쇠 · 값 = 보낸 때) · 글을 비우거나 나갔다 와도 답이 올 때까지 남음 = 두 번 안 올라가게
      30초가 지나도록 대답이 없으면 나갔다 온 뒤에는 다시 올릴 수 있음(옛 앱처럼 · 앱을 껐다 켜지 않아도 됨) ·
@@ -14916,13 +14901,13 @@ window.__lecStart = function () {
     var ta = $('qBody'), q = S.q, k;
     if (!T || !q || !ta) return;
     k = qdKey(T.lec.id);
-    if (ta.value) QD[k] = { t: ta.value, at: q.useAt ? q.at : null, useAt: q.useAt, kind: q.kind, priv: q.priv };
+    if (ta.value) QD[k] = { t: ta.value, at: q.useAt ? q.at : null, useAt: q.useAt, kind: q.kind };
     else delete QD[k];
   }
   function qdBack(id) {
     var d = QD[qdKey(id)];
     if (!d) return;
-    S.q.kind = d.kind; S.q.priv = d.priv; S.q.useAt = d.useAt;
+    S.q.kind = d.kind; S.q.useAt = d.useAt;
     if (d.at != null) { S.q.at = d.at; S.q.frozen = true; }
   }
   function qdFill() {
@@ -14938,14 +14923,14 @@ window.__lecStart = function () {
     var h = '';
     if (rec) {
       if (T.hv) h += '<div class="qlist qnew" id="qNew"></div>';   /* cdl-14 답이 막 온 내 질문 = 쓰기 칸 위(첫 화면) */
-      /* 결론안 K 질문 칸: 장면 칩(저절로) · 종류 칩 · 글 칸(금 2px · 글자 수는 칸 안 오른쪽 아래) · «선생님만 보기» 스위치 · «올리기» */
+      /* 결론안 K 질문 칸: 장면 칩(저절로) · 종류 칩 · 글 칸(금 2px · 글자 수는 칸 안 오른쪽 아래) · «질문은 선생님만 봐요» · «올리기» */
       h += '<div class="qf" id="qf"><button type="button" class="scn" id="qScn" data-act="scene"></button>' +
         '<div class="kinds" role="group" aria-label="질문 종류">' +
         '<button type="button" class="kc' + (S.q.kind === 'content' ? ' on' : '') + '" data-act="kind" data-k="content" aria-pressed="' + (S.q.kind === 'content' ? 'true' : 'false') + '">내용</button>' +
         '<button type="button" class="kc' + (S.q.kind === 'tech' ? ' on' : '') + '" data-act="kind" data-k="tech" aria-pressed="' + (S.q.kind === 'tech' ? 'true' : 'false') + '">영상·진도 문제</button></div>' +
         '<div class="qta"><textarea id="qBody" maxlength="2000" placeholder="어디가 / 무엇이 / 내 생각은" aria-label="질문"></textarea>' +
         '<span class="cnt" id="qCnt">0/1000</span></div>' +
-        '<div class="qrow"><label class="chk"><span class="cl">선생님만 보기</span><input type="checkbox" role="switch" id="qPriv"' + (S.q.priv ? ' checked' : '') + '><i aria-hidden="true"></i></label>' +
+        '<div class="qrow"><span class="sub">질문은 선생님만 봐요</span>' +
         '<button type="button" class="go" id="qPost" data-act="post">올리기</button></div>' +
         '<p class="err" id="qErr" role="alert"></p></div>';
     } else {
@@ -15003,7 +14988,6 @@ window.__lecStart = function () {
       qs = it.mine ? L.qState(it) : null;
       h += '<article class="q" data-qid="' + esc(it.id) + '"><div class="qh"><span class="who">' + esc(whoOf(it)) + '</span>' +
         '<span class="pill ' + (it.kind === 'tech' ? 'k-t">영상·진도 문제' : 'k-c">내용') + '</span>' +
-        (it.private ? '<span class="pill pv">선생님만 보기</span>' : '') +
         '<span class="when">' + esc(L.fmtWhen(it.created_at)) + '</span>' +
         (qs ? '<span class="pill st q-' + esc(qs.k) + '">' + esc(qs.label) + '</span>' : '') + /* 무대 꼬리표 색(결론안 K) */
         '</div>';
@@ -15076,7 +15060,6 @@ window.__lecStart = function () {
     if (n < 1 || n > 1000) { setHTML('qErr', esc(M.qinput)); return; }
     if (PV) { pvNo(); return; }
     var at = S.q.useAt ? (S.q.at == null ? Math.floor(lecTime()) : S.q.at) : null;
-    var pv = $('qPriv');
     S.q.busy = true; btn.disabled = true; setHTML('qErr', '');
     var lid = T.lec.id, k = S.key, q = S.q, dk = qdKey(lid), t0 = Date.now();
     QB[dk] = q.post = t0;
@@ -15092,7 +15075,7 @@ window.__lecStart = function () {
       if (btn) btn.disabled = qbOn(dk);
       return true;
     }
-    L.ask(k, lid, body, at, pv ? pv.checked : false, null, S.q.kind).then(function (r) {
+    L.ask(k, lid, body, at, true, null, S.q.kind).then(function (r) {
       var on = back(!!(r && r.ok));
       if (k !== S.key || !S.q) return;
       if (!on) { if (r && r.err === 'key') reLogin(); return; }
@@ -15125,7 +15108,7 @@ window.__lecStart = function () {
     if (PV) { pvNo(); return; }
     S.q.busy = true;
     var k = S.key, q = S.q;   /* q = 보낼 때의 것: 늦은 답이 그 뒤에 연 화면의 «올리는 중»이나 쓰던 답을 풀지 않게 */
-    L.ask(k, T.lec.id, body, null, false, pid, null).then(function (r) {
+    L.ask(k, T.lec.id, body, null, true, pid, null).then(function (r) {
       q.busy = false;
       if (k !== S.key || !S.q) return;
       if (r && r.ok) { q.reply = null; q.replyText = ''; S.q.items = null; loadQna(); return; }
@@ -15481,10 +15464,6 @@ window.__lecStart = function () {
       pinPaint();
       if (v.length === 4 && was === 3) doLogin(); /* 결론안 K: 넷째 자리를 치면 바로 들어감(한 번에 붙여 넣은 번호는 «들어가기»로) */
     }
-  });
-  document.addEventListener('change', function (e) {
-    var t = e.target;
-    if (t && t.id === 'qPriv' && S.q) { S.q.priv = !!t.checked; qdSave(); }
   });
   document.addEventListener('focusin', function (e) {
     var t = e.target;

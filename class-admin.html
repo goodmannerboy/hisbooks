@@ -4219,7 +4219,7 @@ window.__lecAdminStart = function () {
     who.push(L.fmtWhen(r.created_at));
     h = '<article class="th' + (S.qFocus === r.id ? ' focus' : '') + (sel === r.id ? ' on' + (pr.indexOf('class="qpr-b"') >= 0 ? ' vp' : '') + (qvV && qvK.indexOf(r.id + '|') === 0 ? ' ' + qvV : '') : '') + '" data-th="' + rid + '">';   /* 장면 크기는 앞에 잰 값으로 먼저 그림(장면 단추의 초점이 다시 그려도 남게) → qvFit 이 다시 잼 */
     h += '<div class="thh"><span class="tag" style="background:' + st.bg + ';color:' + st.fg + '">' + st.label + '</span>' + kindTag(x.kind) +
-      (r['private'] ? '<span class="tag t-line">선생님만 보기</span>' : '') + '<span class="qw">' + esc(who.join(' · ')) + '</span><span class="sp"></span>' +
+      '<span class="qw">' + esc(who.join(' · ')) + '</span><span class="sp"></span>' +
       '<span class="qr"><button type="button" class="lnk" data-act="qLec" data-l="' + esc(l.id) + '" title="' + esc(L.fmtDay(dayOf(l)) + ' 수업 · 이 강의 질문만 보기') + '">' + esc(l.title) + '</button>';
     if (r.at_s != null && isFinite(+r.at_s) && l.yt) {
       h += '<span class="qv-d" aria-hidden="true">·</span><a class="lnk qv-a" href="https://youtu.be/' + encodeURIComponent(l.yt) + '?t=' + Math.max(0, Math.floor(+r.at_s)) +
@@ -4230,7 +4230,7 @@ window.__lecAdminStart = function () {
     if (sel === r.id) h += x.kind === 'tech' ? pr : (qvOk(x) ? qvHtml(x) : '');
     h += '<div class="ans"><label class="sr" for="ans-' + rid + '">' + esc((r.sname || '학생') + ' 학생 질문에 답 적기') + '</label>' +
       '<textarea id="ans-' + rid + '" data-k="ans:' + rid + '" rows="2" maxlength="1000"' + (S.busy['ans' + r.id] ? ' readonly' : '') + ' placeholder="답을 적어 주세요" aria-keyshortcuts="Control+Enter Meta+Enter"></textarea><div class="row">' +
-      '<span class="mut sm">' + (r['private'] ? '이 답도 선생님만 보기로 남아요<span class="kbh"> · </span>' : '') + '<span class="kbh">Ctrl+Enter로 바로 달려요</span></span><span class="sp"></span>' +   /* cdl-19: 폰(터치)에선 글쇠 안내 숨김 */
+      '<span class="mut sm">답은 이 학생만 봐요<span class="kbh"> · </span><span class="kbh">Ctrl+Enter로 바로 달려요</span></span><span class="sp"></span>' +   /* cdl-19: 폰(터치)에선 글쇠 안내 숨김 */
       '<button type="button" class="btn sm strong" data-act="answer" data-q="' + rid + '"' + (S.busy['ans' + r.id] ? ' disabled' : '') + ' title="Ctrl+Enter 로도 달 수 있어요">답 달기</button></div></div>';
     return h + '</article>';
   }

@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 38/38 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 39/39 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -77,6 +77,7 @@
 --        lec_inv_peek · lec_inv_take(학생 폰: 이름과 번호 없이 들어감 · 학생 폰 3대 · 학부모님 폰 3대까지) · lec_inv_make · lec_inv_list · lec_inv_off(선생님: 만들기 · 목록 · 닫기와 폰 내보내기) · 시험 링크는 학생 기록에 손대지 않음
 --   (LT1) 선생님도 자기 반에 듣기 올리기: lec_aud_list(선생님이면 누구나) · lec_lis_put(선생님 = 맡은 반만 · 'cls') · lec_lis_del(올린 선생님과 원장님 · 'owner') · lec_lis_list · lec_lis_staff(선생님 = 내 반 것과 내 반 학생만 · by) ·
 --        lec__acct_on · lec__lis_who(살아 있는 선생님 계정만) · lec__cls_of · lec__my_cls(맡은 반) · 정답 고치기와 세트는 그대로 원장님만
+--   (QP1) 학생 질문은 선생님만 봄: lec_qna_list · lec_qna_peek(내 질문과 거기 달린 글만 · 전에 올라온 것도) · lec_ask(늘 private = true) · 표와 있던 줄은 그대로
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -31720,10 +31721,191 @@ begin
 end
 $$;
 
+-- ---------------------------------------------------------------------------
+-- QP1(12-28) 학생 질문은 선생님만 봄 — 앞의 질문 함수 셋을 여기서 다시 정함(나중 것이 씀)
+--   lec_qna_list   내 질문과 거기 달린 글(내가 덧붙인 글 · 선생님 답)만 · 전에 올라온 질문도 같음 · private 칸은 늘 true
+--   lec_qna_peek   내 질문의 장면 초만
+--   lec_ask        새 글은 늘 private = true 로 적음(p_private 는 받기만 하고 쓰지 않음 = 전에 받은 앱도 그대로 됨)
+--   그대로: 읽음 표시 · 답변 표시 · 오류 말 · 칸 이름 · 표 · 정책 · 권한 · 알림 · 선생님 쪽 · 있던 줄의 값
+
+-- 질문 목록(내 것만). 읽으면 내 질문의 새 답변을 읽음으로
+create or replace function public.lec_qna_list(p_key text, p_lecture uuid)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k        public.lec_key;
+  l        public.lec_lecture;
+  v_unread uuid[];
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  select * into l from public.lec_lecture x
+   where x.id = p_lecture and public.lec__open_s(x, k.cls, k.sch);
+  if not found then return jsonb_build_object('ok', false, 'err', 'lecture'); end if;
+
+  -- 이번에 처음 읽는 답이 달린 내 질문(unread): 읽음 표시 전에 모아 둠
+  with u as (
+    update public.lec_qna a set stu_seen = true
+      from public.lec_qna q
+     where a.parent = q.id and q.sid = k.sid and a.lecture_id = l.id
+       and a.teacher is not null and not a.stu_seen
+    returning a.parent, a.deleted)
+  select coalesce(array_agg(distinct u.parent) filter (where not u.deleted), '{}') into v_unread from u;
+
+  -- answered: 처음 질문은 지우지 않은 선생님 답이 하나라도 있으면 · 덧붙인 글은 그 뒤에 선생님 답이 달렸으면
+  return jsonb_build_object('ok', true, 'items', coalesce((
+    select jsonb_agg(jsonb_build_object(
+             'id', x.id, 'parent', x.parent, 'at_s', x.at_s, 'body', x.body,
+             'private', true,
+             'kind', coalesce(q.kind, x.kind),
+             'created_at', x.created_at,
+             'mine', coalesce(x.sid = k.sid, false),
+             'teacher', x.teacher is not null,
+             'who', case when x.teacher is not null then x.teacher
+                         when x.sid = k.sid then '나'
+                         else public.lec__mask(x.sname) end,
+             'answered', case when x.teacher is not null then false
+                              when x.parent is null then exists (
+                                select 1 from public.lec_qna t
+                                 where t.parent = x.id and t.teacher is not null and not t.deleted)
+                              else exists (
+                                select 1 from public.lec_qna t
+                                 where t.parent = x.parent and t.teacher is not null and not t.deleted
+                                   and t.created_at > x.created_at) end,
+             'unread', x.parent is null and x.id = any (v_unread)
+           ) order by x.created_at)
+      from public.lec_qna x
+      left join public.lec_qna q on q.id = x.parent
+     where x.lecture_id = l.id and not x.deleted
+       and (q.id is null or not q.deleted)
+       and (case when x.parent is null then x.sid = k.sid else q.sid = k.sid end)
+  ), '[]'::jsonb));
+end
+$$;
+
+-- 질문 나온 장면 미리 보기(내 질문의 장면 초만 · 읽음 표시 없음)
+create or replace function public.lec_qna_peek(p_key text, p_lecture uuid)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  k  public.lec_key;
+  l  public.lec_lecture;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  select * into l from public.lec_lecture x
+   where x.id = p_lecture and public.lec__open_s(x, k.cls, k.sch);
+  if not found then return jsonb_build_object('ok', false, 'err', 'lecture'); end if;
+  return jsonb_build_object('ok', true, 'ats', coalesce((
+    select jsonb_agg(x.at_s order by x.at_s, x.created_at)
+      from public.lec_qna x
+     where x.lecture_id = l.id and x.parent is null and not x.deleted
+       and x.teacher is null and x.at_s is not null and coalesce(x.kind, 'content') <> 'tech'
+       and x.sid = k.sid
+  ), '[]'::jsonb));
+end
+$$;
+
+-- 질문 올리기(내 질문 아래 덧붙이기는 p_parent) · 한 시간에 20개까지 · 늘 선생님만 봄
+create or replace function public.lec_ask(
+  p_key text, p_lecture uuid, p_body text, p_at integer, p_private boolean, p_parent uuid,
+  p_kind text default 'content')
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k      public.lec_key;
+  l      public.lec_lecture;
+  q      public.lec_qna;
+  v_body text := btrim(coalesce(p_body, ''));
+  v_kind text := coalesce(p_kind, 'content');
+  v_cnt  integer;
+  v_id   uuid;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  select * into l from public.lec_lecture x
+   where x.id = p_lecture and public.lec__open_s(x, k.cls, k.sch);
+  if not found then return jsonb_build_object('ok', false, 'err', 'lecture'); end if;
+  if public.lec__ended_k(l, k) then return jsonb_build_object('ok', false, 'err', 'ended'); end if;
+  if not public.lec__agreed(k.sid) then return jsonb_build_object('ok', false, 'err', 'no_consent'); end if;
+  if char_length(v_body) < 1 or char_length(v_body) > 1000 or v_kind not in ('content', 'tech') then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  select count(*) into v_cnt from public.lec_qna where sid = k.sid and created_at > now() - interval '1 hour';
+  if v_cnt >= 20 then return jsonb_build_object('ok', false, 'err', 'many'); end if;
+  if p_parent is not null then
+    select * into q from public.lec_qna where id = p_parent and lecture_id = l.id and parent is null and not deleted;
+    if not found or q.sid is distinct from k.sid then
+      return jsonb_build_object('ok', false, 'err', 'parent');
+    end if;
+  end if;
+  insert into public.lec_qna (lecture_id, parent, sid, sname, at_s, body, private, kind)
+  values (l.id, p_parent, k.sid, k.sname,
+          case when p_parent is null and p_at between 0 and 21600 then p_at end,
+          v_body,
+          true,
+          case when p_parent is null then v_kind else coalesce(q.kind, 'content') end)
+  returning id into v_id;
+  return jsonb_build_object('ok', true, 'id', v_id);
+end
+$$;
+
+-- 서른아홉째 스스로 점검(가짜 반 · 가짜 강의 · 가짜 학생 둘 · 끝에 통째로 되돌림 · 밖으로 나가는 것 없음)
+do $$
+declare
+  v_x   text := 'selftest-qp1-' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 12);
+  v_ka  text := v_x || '-ka';
+  v_kb  text := v_x || '-kb';
+  v_sa  text := v_x || '-a|점검가';
+  v_sb  text := v_x || '-b|점검나';
+  v_l   uuid;
+  v_q   uuid;
+  v_a   uuid;
+  v_t0  timestamptz := now() - interval '2 hours';
+  f     text;
+  b     boolean;
+  r     jsonb;
+begin
+  begin
+    foreach f in array array['lec_qna_list(text, uuid)', 'lec_qna_peek(text, uuid)', 'lec_ask(text, uuid, text, integer, boolean, uuid, text)'] loop
+      if not has_function_privilege('anon', 'public.' || f, 'execute') or not has_function_privilege('authenticated', 'public.' || f, 'execute') then raise exception '점검 실패(QP1 · 권한) %', f; end if;
+    end loop;
+    insert into public.lec_lecture (title, yt, dur, class_ids, lesson_on)
+    values (v_x, 'selftest000', 600, array[v_x], (now() at time zone 'Asia/Seoul')::date) returning id into v_l;
+    insert into public.lec_key (kh, sid, rid, pin, sname, cls) values
+      (public.lec__kh(v_ka), v_sa, v_x || '-a', '', '점검가', array[v_x]), (public.lec__kh(v_kb), v_sb, v_x || '-b', '', '점검나', array[v_x]);
+    insert into public.lec_consent (sid, choice, ver) values (v_sa, 'agree', public.lec__consent_ver()), (v_sb, 'agree', public.lec__consent_ver());
+    -- 전에 모두 보이게 올라온 질문 하나와 답 하나: 쓴 학생은 그대로 · 다른 학생에게는 없음
+    insert into public.lec_qna (lecture_id, sid, sname, at_s, body, private, created_at) values (v_l, v_sa, '점검가', 30, '점검 질문', false, v_t0) returning id into v_q;
+    insert into public.lec_qna (lecture_id, parent, teacher, body, private, created_at) values (v_l, v_q, 'selftest', '점검 답', false, v_t0 + interval '1 minute') returning id into v_a;
+    if public.lec_qna_list(v_kb, v_l) is distinct from '{"ok": true, "items": []}'::jsonb or public.lec_qna_peek(v_kb, v_l) is distinct from '{"ok": true, "ats": []}'::jsonb
+       or public.lec_qna_peek(v_ka, v_l) is distinct from '{"ok": true, "ats": [30]}'::jsonb or (select a.stu_seen from public.lec_qna a where a.id = v_a) then raise exception '점검 실패(QP1 · 다른 학생)'; end if;
+    r := public.lec_qna_list(v_ka, v_l);
+    if jsonb_array_length(r -> 'items') is distinct from 2 or r #>> '{items,0,id}' is distinct from v_q::text or r #>> '{items,1,id}' is distinct from v_a::text
+       or (r #> '{items,0}') - 'id' - 'created_at' is distinct from '{"parent": null, "at_s": 30, "body": "점검 질문", "private": true, "kind": "content", "mine": true, "teacher": false, "who": "나", "answered": true, "unread": true}'::jsonb
+       or r #>> '{items,1,private}' is distinct from 'true' or r #>> '{items,1,who}' is distinct from 'selftest' or not (select a.stu_seen from public.lec_qna a where a.id = v_a)
+       or public.lec_qna_list(v_ka, v_l) #>> '{items,0,unread}' is distinct from 'false' then raise exception '점검 실패(QP1 · 쓴 학생)'; end if;
+    -- 올리기: 무엇을 보내도 true · 전에 모두 보이던 질문에 덧붙여도 true · 남의 질문에는 못 덧붙임
+    foreach b in array array[false, null, true] loop
+      r := public.lec_ask(v_kb, v_l, '점검 질문', 40, b, null);
+      if not coalesce((select x.private from public.lec_qna x where x.id = (r ->> 'id')::uuid), false) then raise exception '점검 실패(QP1 · 올리기) %', b; end if;
+    end loop;
+    r := public.lec_ask(v_ka, v_l, '점검 덧붙임', null, false, v_q);
+    if not coalesce((select x.private and x.parent = v_q from public.lec_qna x where x.id = (r ->> 'id')::uuid), false)
+       or public.lec_ask(v_kb, v_l, '점검 덧붙임', null, false, v_q) ->> 'err' is distinct from 'parent' then raise exception '점검 실패(QP1 · 덧붙이기)'; end if;
+    if jsonb_array_length(public.lec_qna_list(v_ka, v_l) -> 'items') <> 3 or jsonb_array_length(public.lec_qna_list(v_kb, v_l) -> 'items') <> 3
+       or public.lec_qna_peek(v_ka, v_l) -> 'ats' is distinct from '[30]'::jsonb or public.lec_qna_peek(v_kb, v_l) -> 'ats' is distinct from '[40, 40, 40]'::jsonb then raise exception '점검 실패(QP1 · 저마다 자기 것)'; end if;
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 38/38 통과' as "점검",
+       '점검 39/39 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",
