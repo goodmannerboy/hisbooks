@@ -294,8 +294,8 @@ final class PartsTests: XCTestCase {
         // 1 오다 끊긴 쪽: 통째로 다시 읽음
         pages.how = { _ in .cut }
         screen.open(route.start)
-        await until("오다 끊김") { !again.isHidden }
-        XCTAssertEqual(words.text, RetryView.offline)
+        await until("오다 끊김") { !again.isHidden && words.text == RetryView.offline }
+        XCTAssertEqual(web.url?.absoluteString, route.start.absoluteString, "쪽이 오기 시작한 뒤에 끊김")
         pages.how = { _ in .whole }
         screen.open(route.lecture("1"))
         XCTAssertFalse(again.isHidden || button.isEnabled, "여는 중임이 보임")
@@ -326,6 +326,19 @@ final class PartsTests: XCTestCase {
         XCTAssertTrue(again.isHidden, "10초 뒤에 다시 뜨지 않음")
         let three = try await seen()
         XCTAssertEqual(three, ["end", "#v=3"])
+
+        // 4 같은 쪽을 새로 읽던 것이 매달렸다가 늦게 와도 강의를 덮지 않음
+        _ = try await web.callAsyncJavaScript("document.body.id = 'mine'; return 1", arguments: [:], in: nil, contentWorld: .page)
+        pages.how = { _ in .late }
+        screen.open(route.lecture("3"))
+        await until("새로 읽기가 매달림") { !again.isHidden }
+        screen.open(route.lecture("4"))
+        XCTAssertTrue(again.isHidden, "새로 읽던 것은 그만둠")
+        await until("그만두고 그 자리에서 옮김") { at(route.lecture("4")) }
+        try await Task.sleep(nanoseconds: 6_000_000_000)
+        XCTAssertTrue(again.isHidden)
+        let four = try await seen()
+        XCTAssertEqual(four, ["mine", "#v=4"])
     }
 
     private func until(_ what: String, line: UInt = #line, _ done: () -> Bool) async {
@@ -488,9 +501,9 @@ final class PartsTests: XCTestCase {
     }
 }
 
-/// 시험 안에서만 도는 작은 웹 서버(이 기계 안): 쪽마다 멀쩡함 · 오다 끊김 · 고장 쪽 · 답 없음
+/// 시험 안에서만 도는 작은 웹 서버(이 기계 안): 쪽마다 멀쩡함 · 오다 끊김 · 고장 쪽 · 답 없음 · 14초 늦음
 private final class Pages {
-    enum How { case whole, cut, broken, silent }
+    enum How { case whole, cut, broken, silent, late }
 
     var how: (String) -> How = { _ in .whole }
     /// 지금까지 달라고 한 쪽
@@ -542,9 +555,11 @@ private final class Pages {
         let top = "HTTP/1.1 " + (kind == .broken ? "503 x" : "200 OK") + "\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: \(body.count)"
             + "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"
         let part: Data = kind == .cut ? body.prefix(4000) : body
-        // 앞부분이 그려진 뒤에 끊음
-        line.send(content: Data(top.utf8) + part, completion: .contentProcessed { _ in
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { line.cancel() }
-        })
+        DispatchQueue.main.asyncAfter(deadline: .now() + (kind == .late ? 14 : 0)) {
+            // 앞부분이 그려진 뒤에 끊음
+            line.send(content: Data(top.utf8) + part, completion: .contentProcessed { _ in
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { line.cancel() }
+            })
+        }
     }
 }

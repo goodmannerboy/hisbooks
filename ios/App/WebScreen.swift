@@ -162,6 +162,7 @@ final class WebScreen: UIViewController {
         let now = web.isLoading ? web.backForwardList.currentItem?.url : web.url   // 여는 중의 web.url 은 가려는 주소
         let same = inside != .none && (now.map { WebScreen.samePage($0, url) } ?? false)
         if same && inside == .whole {
+            if web.isLoading { web.stopLoading() }   // 같은 쪽을 새로 읽던 것은 저절로 안 그쳐, 늦게 오면 강의를 덮음
             round += 1
             shown()
         } else {
