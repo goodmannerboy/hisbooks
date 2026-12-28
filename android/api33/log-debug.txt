@@ -1,179 +1,158 @@
-W/ziparchive( 5685): Unable to open '/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.dm': No such file or directory
-W/ziparchive( 5685): Unable to open '/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.dm': No such file or directory
-D/nativeloader( 5685): Configuring classloader-namespace for other apk /data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-V/GraphicsEnvironment( 5685): ANGLE Developer option for 'io.github.goodmannerboy.hisclass' set to: 'default'
-V/GraphicsEnvironment( 5685): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
-I/HisClass( 5685): open kind=missed waited=500
-W/ziparchive(  509): Unable to open '/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.dm': No such file or directory
-I/ActivityTaskManager(  509): Displayed io.github.goodmannerboy.hisclass/.StartActivity: +1s571ms
-I/GoogleInputMethodService( 1639): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=-1 fieldName=null extras=null}, false)
-E/AppSearchIcing(  509): icing-search-engine.cc:988: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT
-W/AppSearchIcing(  509): icing-search-engine.cc:217: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.
-D/TwaLauncher( 5685): Storing delegation token for established TWA session (provider=com.android.chrome).
-D/TwaLauncher( 5685): Launching Trusted Web Activity.
-W/InputManager-JNI(  509): Input channel object '207a2f0 Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
-W/InputManager-JNI(  509): Input channel object '47ab344 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
-I/TWAConnectionPool( 5725): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?app=1
-D/MediaPlayerList( 1056): Name of package changed: io.github.goodmannerboy.hisclass
-D/CarrierSvcBindHelper( 1087): onPackageModified: io.github.goodmannerboy.hisclass
-D/ProfileInstaller( 5685): Installing profile for io.github.goodmannerboy.hisclass
-D/ImsResolver( 1087): maybeAddedImsService, packageName: io.github.goodmannerboy.hisclass
-I/AndroidRuntime( 4696): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6037): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6082): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6116): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6135): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6154): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6173): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6196): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6215): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6234): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6253): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6273): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6292): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6311): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6330): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6352): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6374): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6393): VM exiting with result code 0, cleanup skipped.
-D/AndroidRuntime( 6431): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime( 6431): Using default boot image
-I/AndroidRuntime( 6431): Leaving lock profiling enabled
-D/AndroidRuntime( 6431): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime( 6431): Shutting down VM
-I/ContentCaptureHelper( 1131): Setting logging level to DEBUG
-D/CarrierSvcBindHelper( 1087): onHandleForceStop: [io.github.goodmannerboy.hisclass]
-W/ziparchive( 6667): Unable to open '/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.dm': No such file or directory
-W/ziparchive( 6667): Unable to open '/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.dm': No such file or directory
-D/nativeloader( 6667): Configuring classloader-namespace for other apk /data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-V/GraphicsEnvironment( 6667): ANGLE Developer option for 'io.github.goodmannerboy.hisclass' set to: 'default'
-V/GraphicsEnvironment( 6667): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
-I/HisClass( 6667): open kind=missed waited=669
-W/ziparchive(  509): Unable to open '/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.dm': No such file or directory
-I/ActivityTaskManager(  509): Displayed io.github.goodmannerboy.hisclass/.StartActivity: +1s560ms
-E/AppSearchIcing(  509): icing-search-engine.cc:988: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT
-W/AppSearchIcing(  509): icing-search-engine.cc:217: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.
-I/GoogleInputMethodService( 1639): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=-1 fieldName=null extras=null}, false)
-D/TwaLauncher( 6667): Storing delegation token for established TWA session (provider=com.android.chrome).
-W/InputManager-JNI(  509): Input channel object '10af722 Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
-D/TwaLauncher( 6667): Launching Trusted Web Activity.
-W/InputManager-JNI(  509): Input channel object '7212a56 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
-I/TWAConnectionPool( 6699): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?app=1
-D/ProfileInstaller( 6667): Installing profile for io.github.goodmannerboy.hisclass
-I/AndroidRuntime( 6871): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6892): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6911): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6930): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6949): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 6968): VM exiting with result code 0, cleanup skipped.
-D/CarrierSvcBindHelper( 1087): onHandleForceStop: [io.github.goodmannerboy.hisclass]
-I/AndroidRuntime( 6756): VM exiting with result code 0, cleanup skipped.
-W/ziparchive( 7030): Unable to open '/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.dm': No such file or directory
-W/ziparchive( 7030): Unable to open '/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.dm': No such file or directory
-D/nativeloader( 7030): Configuring classloader-namespace for other apk /data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-V/GraphicsEnvironment( 7030): ANGLE Developer option for 'io.github.goodmannerboy.hisclass' set to: 'default'
-V/GraphicsEnvironment( 7030): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
-I/HisClass( 7030): open kind=missed waited=814
-W/ziparchive(  509): Unable to open '/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.dm': No such file or directory
-I/ActivityTaskManager(  509): Displayed io.github.goodmannerboy.hisclass/.StartActivity: +1s822ms
-E/AppSearchIcing(  509): icing-search-engine.cc:988: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT
-W/AppSearchIcing(  509): icing-search-engine.cc:217: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.
-I/GoogleInputMethodService( 1639): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=-1 fieldName=null extras=null}, false)
-D/TwaLauncher( 7030): Storing delegation token for established TWA session (provider=com.android.chrome).
-W/InputManager-JNI(  509): Input channel object 'e6bba1d Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
-D/TwaLauncher( 7030): Launching Trusted Web Activity.
-W/InputManager-JNI(  509): Input channel object '737960a io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
-I/TWAConnectionPool( 7061): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?app=1
-D/ProfileInstaller( 7030): Installing profile for io.github.goodmannerboy.hisclass
-I/AndroidRuntime( 7260): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 7279): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 7298): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 7340): VM exiting with result code 0, cleanup skipped.
+W/ziparchive( 5030): Unable to open '/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.dm': No such file or directory
+W/ziparchive( 5030): Unable to open '/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.dm': No such file or directory
+D/nativeloader( 5030): Configuring classloader-namespace for other apk /data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment( 5030): ANGLE Developer option for 'io.github.goodmannerboy.hisclass' set to: 'default'
+V/GraphicsEnvironment( 5030): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
+I/HisClass( 5030): open kind=missed waited=1091
+W/ziparchive(  517): Unable to open '/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.dm': No such file or directory
+I/ActivityTaskManager(  517): Displayed io.github.goodmannerboy.hisclass/.StartActivity: +3s120ms
+I/GoogleInputMethodService( 1604): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=-1 fieldName=null extras=null}, false)
+E/AppSearchIcing(  517): icing-search-engine.cc:988: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT
+W/AppSearchIcing(  517): icing-search-engine.cc:217: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.
+W/InputManager-JNI(  517): Input channel object 'e6e8d34 Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
+D/TwaLauncher( 5030): Storing delegation token for established TWA session (provider=com.android.chrome).
+D/TwaLauncher( 5030): Launching Trusted Web Activity.
+I/AiAiEcho( 1721): EchoSearch: AppFetcherImpl is initialized with [19] apps [time=82, reason=io.github.goodmannerboy.hisclass is added]
+W/InputManager-JNI(  517): Input channel object '667fc78 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
+D/ProfileInstaller( 5030): Installing profile for io.github.goodmannerboy.hisclass
+I/TWAConnectionPool( 5108): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?app=1
+D/MediaPlayerList( 1043): Name of package changed: io.github.goodmannerboy.hisclass
+D/CarrierSvcBindHelper( 1074): onPackageModified: io.github.goodmannerboy.hisclass
+D/ImsResolver( 1074): maybeAddedImsService, packageName: io.github.goodmannerboy.hisclass
+D/AndroidRuntime( 5939): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 5939): Using default boot image
+I/AndroidRuntime( 5939): Leaving lock profiling enabled
+D/AndroidRuntime( 5939): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 5939): Shutting down VM
+D/CarrierSvcBindHelper( 1074): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+I/AndroidRuntime( 4816): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 6004): VM exiting with result code 0, cleanup skipped.
+W/ziparchive( 6053): Unable to open '/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.dm': No such file or directory
+W/ziparchive( 6053): Unable to open '/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.dm': No such file or directory
+D/nativeloader( 6053): Configuring classloader-namespace for other apk /data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment( 6053): ANGLE Developer option for 'io.github.goodmannerboy.hisclass' set to: 'default'
+V/GraphicsEnvironment( 6053): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
+I/HisClass( 6053): open kind=missed waited=897
+W/ziparchive(  517): Unable to open '/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.dm': No such file or directory
+I/ActivityTaskManager(  517): Displayed io.github.goodmannerboy.hisclass/.StartActivity: +1s844ms
+E/AppSearchIcing(  517): icing-search-engine.cc:988: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT
+W/AppSearchIcing(  517): icing-search-engine.cc:217: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.
+I/GoogleInputMethodService( 1604): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=-1 fieldName=null extras=null}, false)
+W/InputManager-JNI(  517): Input channel object 'fa163ee Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
+D/TwaLauncher( 6053): Storing delegation token for established TWA session (provider=com.android.chrome).
+D/TwaLauncher( 6053): Launching Trusted Web Activity.
+W/InputManager-JNI(  517): Input channel object 'ad5cf53 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
+D/ProfileInstaller( 6053): Installing profile for io.github.goodmannerboy.hisclass
+I/TWAConnectionPool( 6113): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?app=1
+D/CarrierSvcBindHelper( 1074): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+W/ziparchive( 6453): Unable to open '/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.dm': No such file or directory
+W/ziparchive( 6453): Unable to open '/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.dm': No such file or directory
+D/nativeloader( 6453): Configuring classloader-namespace for other apk /data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment( 6453): ANGLE Developer option for 'io.github.goodmannerboy.hisclass' set to: 'default'
+V/GraphicsEnvironment( 6453): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
+I/HisClass( 6453): open kind=missed waited=862
+W/ziparchive(  517): Unable to open '/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.dm': No such file or directory
+I/ActivityTaskManager(  517): Displayed io.github.goodmannerboy.hisclass/.StartActivity: +1s871ms
+E/AppSearchIcing(  517): icing-search-engine.cc:988: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT
+W/AppSearchIcing(  517): icing-search-engine.cc:217: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.
+I/GoogleInputMethodService( 1604): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=-1 fieldName=null extras=null}, false)
+W/InputManager-JNI(  517): Input channel object '3596f94 Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
+D/TwaLauncher( 6453): Storing delegation token for established TWA session (provider=com.android.chrome).
+D/TwaLauncher( 6453): Launching Trusted Web Activity.
+W/InputManager-JNI(  517): Input channel object '4a536e2 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
+I/TWAConnectionPool( 6484): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?app=1
+D/ProfileInstaller( 6453): Installing profile for io.github.goodmannerboy.hisclass
+D/CarrierSvcBindHelper( 1074): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+W/ziparchive( 6688): Unable to open '/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.dm': No such file or directory
+W/ziparchive( 6688): Unable to open '/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.dm': No such file or directory
+D/nativeloader( 6688): Configuring classloader-namespace for other apk /data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment( 6688): ANGLE Developer option for 'io.github.goodmannerboy.hisclass' set to: 'default'
+V/GraphicsEnvironment( 6688): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
+I/HisClass( 6688): open kind=plain waited=0
+E/AppSearchIcing(  517): icing-search-engine.cc:988: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT
+W/AppSearchIcing(  517): icing-search-engine.cc:217: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.
+D/TwaLauncher( 6688): Storing delegation token for established TWA session (provider=com.android.chrome).
+W/ziparchive(  517): Unable to open '/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.dm': No such file or directory
+I/ActivityTaskManager(  517): Displayed io.github.goodmannerboy.hisclass/.StartActivity: +2s430ms
+I/GoogleInputMethodService( 1604): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=-1 fieldName=null extras=null}, false)
+W/InputManager-JNI(  517): Input channel object 'bda4d8d Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
+D/TwaLauncher( 6688): Launching Trusted Web Activity.
+W/InputManager-JNI(  517): Input channel object '2740149 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
+I/TWAConnectionPool( 6727): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?app=1
+D/ProfileInstaller( 6688): Installing profile for io.github.goodmannerboy.hisclass
+D/CarrierSvcBindHelper( 1074): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+I/AndroidRuntime( 6989): VM exiting with result code 0, cleanup skipped.
+W/ziparchive( 7064): Unable to open '/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.dm': No such file or directory
+W/ziparchive( 7064): Unable to open '/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.dm': No such file or directory
+D/nativeloader( 7064): Configuring classloader-namespace for other apk /data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment( 7064): ANGLE Developer option for 'io.github.goodmannerboy.hisclass' set to: 'default'
+V/GraphicsEnvironment( 7064): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
+I/HisClass( 7064): open kind=link waited=0
+E/AppSearchIcing(  517): icing-search-engine.cc:988: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT
+W/AppSearchIcing(  517): icing-search-engine.cc:217: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.
+I/AndroidRuntime( 7092): VM exiting with result code 0, cleanup skipped.
+W/ziparchive(  517): Unable to open '/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.dm': No such file or directory
+I/ActivityTaskManager(  517): Displayed io.github.goodmannerboy.hisclass/.StartActivity: +2s420ms
+D/TwaLauncher( 7064): Storing delegation token for established TWA session (provider=com.android.chrome).
+I/GoogleInputMethodService( 1604): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=-1 fieldName=null extras=null}, false)
+D/TwaLauncher( 7064): Launching Trusted Web Activity.
+W/InputManager-JNI(  517): Input channel object '737d466 Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
+I/AndroidRuntime( 7158): VM exiting with result code 0, cleanup skipped.
+W/InputManager-JNI(  517): Input channel object '34b8350 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
+I/TWAConnectionPool( 7109): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?demo=1&app=1
+I/AndroidRuntime( 7280): VM exiting with result code 0, cleanup skipped.
 I/AndroidRuntime( 7359): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 7378): VM exiting with result code 0, cleanup skipped.
-D/CarrierSvcBindHelper( 1087): onHandleForceStop: [io.github.goodmannerboy.hisclass]
-W/ziparchive( 7477): Unable to open '/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.dm': No such file or directory
-W/ziparchive( 7477): Unable to open '/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.dm': No such file or directory
-D/nativeloader( 7477): Configuring classloader-namespace for other apk /data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-V/GraphicsEnvironment( 7477): ANGLE Developer option for 'io.github.goodmannerboy.hisclass' set to: 'default'
-V/GraphicsEnvironment( 7477): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
-I/HisClass( 7477): open kind=plain waited=0
-E/AppSearchIcing(  509): icing-search-engine.cc:988: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT
-W/AppSearchIcing(  509): icing-search-engine.cc:217: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.
-W/ziparchive(  509): Unable to open '/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.dm': No such file or directory
-I/ActivityTaskManager(  509): Displayed io.github.goodmannerboy.hisclass/.StartActivity: +1s397ms
-D/TwaLauncher( 7477): Storing delegation token for established TWA session (provider=com.android.chrome).
-I/GoogleInputMethodService( 1639): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=-1 fieldName=null extras=null}, false)
-D/TwaLauncher( 7477): Launching Trusted Web Activity.
-W/InputManager-JNI(  509): Input channel object '77e4b72 Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
-W/InputManager-JNI(  509): Input channel object '9ecc1ef io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
-I/TWAConnectionPool( 7502): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?app=1
-I/AppLinksAsyncVerifierV2( 1434): Verification result: checking for a statement with source https://goodmannerboy.github.io, relation delegate_permission/common.handle_all_urls, and target io.github.goodmannerboy.hisclass --> false. [CONTEXT service_id=244 ]
-I/AppLinksHostsVerifierV2( 1434): Verification io.github.goodmannerboy.hisclass complete. Successful hosts: . Failed hosts: goodmannerboy.github.io. Error hosts: . [CONTEXT service_id=244 ]
-I/AndroidRuntime( 7754): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 7774): VM exiting with result code 0, cleanup skipped.
-D/ProfileInstaller( 7477): Installing profile for io.github.goodmannerboy.hisclass
-D/CarrierSvcBindHelper( 1087): onHandleForceStop: [io.github.goodmannerboy.hisclass]
-W/ziparchive( 7892): Unable to open '/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.dm': No such file or directory
-W/ziparchive( 7892): Unable to open '/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.dm': No such file or directory
-D/nativeloader( 7892): Configuring classloader-namespace for other apk /data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-V/GraphicsEnvironment( 7892): ANGLE Developer option for 'io.github.goodmannerboy.hisclass' set to: 'default'
-V/GraphicsEnvironment( 7892): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
-I/HisClass( 7892): open kind=link waited=0
-E/AppSearchIcing(  509): icing-search-engine.cc:988: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT
-W/AppSearchIcing(  509): icing-search-engine.cc:217: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.
-W/ziparchive(  509): Unable to open '/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.dm': No such file or directory
-I/ActivityTaskManager(  509): Displayed io.github.goodmannerboy.hisclass/.StartActivity: +1s970ms
-D/TwaLauncher( 7892): Storing delegation token for established TWA session (provider=com.android.chrome).
-I/GoogleInputMethodService( 1639): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=-1 fieldName=null extras=null}, false)
-D/TwaLauncher( 7892): Launching Trusted Web Activity.
-W/InputManager-JNI(  509): Input channel object '9503faf Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
-W/InputManager-JNI(  509): Input channel object '4d33371 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
-I/TWAConnectionPool( 7917): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?demo=1&app=1
-D/ProfileInstaller( 7892): Installing profile for io.github.goodmannerboy.hisclass
-D/AndroidRuntime( 8433): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime( 8433): Using default boot image
-I/AndroidRuntime( 8433): Leaving lock profiling enabled
-D/AndroidRuntime( 8433): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime( 8433): Shutting down VM
-I/HisClass( 7892): open kind=link waited=0
-E/AppSearchIcing(  509): icing-search-engine.cc:988: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT
-W/AppSearchIcing(  509): icing-search-engine.cc:217: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.
-W/ziparchive(  509): Unable to open '/data/app/~~6o-JkHkdj3M5-t8cL7Nyig==/io.github.goodmannerboy.hisclass-m3wl9tjmlvjEdi3KwCrwRA==/base.dm': No such file or directory
-I/ActivityTaskManager(  509): Displayed io.github.goodmannerboy.hisclass/.StartActivity: +707ms
-D/TwaLauncher( 7892): Storing delegation token for established TWA session (provider=com.android.chrome).
-D/TwaLauncher( 7892): Launching Trusted Web Activity.
-W/InputManager-JNI(  509): Input channel object '9598414 Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
-I/TWAConnectionPool( 7917): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?demo=1&t=2&app=1
-I/AndroidRuntime( 8524): VM exiting with result code 0, cleanup skipped.
-W/InputManager-JNI(  509): Input channel object '8855e46 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
-I/AppLinksAsyncVerifierV2( 8191): Verification result: checking for a statement with source https://goodmannerboy.github.io, relation delegate_permission/common.handle_all_urls, and target io.github.goodmannerboy.hisclass --> false. [CONTEXT service_id=244 ]
-I/AppLinksHostsVerifierV2( 8191): Verification io.github.goodmannerboy.hisclass complete. Successful hosts: . Failed hosts: goodmannerboy.github.io. Error hosts: . [CONTEXT service_id=244 ]
-D/AndroidRuntime( 8681): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime( 8681): Using default boot image
-I/AndroidRuntime( 8681): Leaving lock profiling enabled
-D/AndroidRuntime( 8681): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime( 8681): Shutting down VM
-I/AndroidRuntime( 8738): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 8767): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 8786): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 8805): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 8824): VM exiting with result code 0, cleanup skipped.
-D/AndroidRuntime( 8880): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime( 8880): Using default boot image
-I/AndroidRuntime( 8880): Leaving lock profiling enabled
-D/AndroidRuntime( 8880): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime( 8880): Shutting down VM
-V/GrantPermissionsViewModel( 5229): Logged buttons presented and clicked permissionGroupName=android.permission-group.NOTIFICATIONS uid=10174 selectedPrecision=0 package=io.github.goodmannerboy.hisclass presentedButtons=9 clickedButton=1 sessionId=-1233257694646131824 targetSdk=36
-V/GrantPermissionsViewModel( 5229): Permission grant result requestId=-1233257694646131824 callingUid=10174 callingPackage=io.github.goodmannerboy.hisclass permission=android.permission.POST_NOTIFICATIONS isImplicit=false result=4
-W/InputManager-JNI(  509): Input channel object 'b173a8b io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity (client)' was disposed without first being removed with the input manager!
-I/AndroidRuntime( 8971): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 8993): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 9013): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 9098): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 9117): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 9144): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 9164): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 9183): VM exiting with result code 0, cleanup skipped.
-I/AndroidRuntime( 9202): VM exiting with result code 0, cleanup skipped.
-I/TWAConnectionPool( 7917): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html
+D/ProfileInstaller( 7064): Installing profile for io.github.goodmannerboy.hisclass
+I/AndroidRuntime( 7381): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 7403): VM exiting with result code 0, cleanup skipped.
+I/ContentCaptureHelper( 1109): Setting logging level to DEBUG
+I/AndroidRuntime( 7430): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 7449): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 7468): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 7487): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 7506): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 7526): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 7545): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 7564): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 7583): VM exiting with result code 0, cleanup skipped.
+D/AndroidRuntime( 7817): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 7817): Using default boot image
+I/AndroidRuntime( 7817): Leaving lock profiling enabled
+D/AndroidRuntime( 7817): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7817): Shutting down VM
+I/AndroidRuntime( 7842): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 7865): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 7884): VM exiting with result code 0, cleanup skipped.
+I/HisClass( 7064): open kind=link waited=0
+E/AppSearchIcing(  517): icing-search-engine.cc:988: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT
+W/AppSearchIcing(  517): icing-search-engine.cc:217: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.
+W/ziparchive(  517): Unable to open '/data/app/~~UogC4_esNbg0yVD-HQnxIA==/io.github.goodmannerboy.hisclass-wUgDWCEttSPx6rYMxQUNNA==/base.dm': No such file or directory
+D/TwaLauncher( 7064): Storing delegation token for established TWA session (provider=com.android.chrome).
+I/ActivityTaskManager(  517): Displayed io.github.goodmannerboy.hisclass/.StartActivity: +954ms
+D/TwaLauncher( 7064): Launching Trusted Web Activity.
+W/InputManager-JNI(  517): Input channel object 'e57b3f3 Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
+I/TWAConnectionPool( 7109): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?demo=1&t=2&app=1
+W/InputManager-JNI(  517): Input channel object 'f237c12 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
+I/AndroidRuntime( 8000): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 8019): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 8038): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 8057): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 8089): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 8109): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 8128): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime( 8147): VM exiting with result code 0, cleanup skipped.
+D/AndroidRuntime( 8182): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 8182): Using default boot image
+I/AndroidRuntime( 8182): Leaving lock profiling enabled
+D/AndroidRuntime( 8182): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 8182): Shutting down VM
+D/AndroidRuntime( 8617): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 8617): Using default boot image
+I/AndroidRuntime( 8617): Leaving lock profiling enabled
+D/AndroidRuntime( 8617): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 8617): Shutting down VM
+V/GrantPermissionsViewModel( 5654): Logged buttons presented and clicked permissionGroupName=android.permission-group.NOTIFICATIONS uid=10174 selectedPrecision=0 package=io.github.goodmannerboy.hisclass presentedButtons=9 clickedButton=1 sessionId=-8147284673603005657 targetSdk=36
+V/GrantPermissionsViewModel( 5654): Permission grant result requestId=-8147284673603005657 callingUid=10174 callingPackage=io.github.goodmannerboy.hisclass permission=android.permission.POST_NOTIFICATIONS isImplicit=false result=4
+W/InputManager-JNI(  517): Input channel object '8f879b0 io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity (client)' was disposed without first being removed with the input manager!
+I/AndroidRuntime( 8925): VM exiting with result code 0, cleanup skipped.
+I/TWAConnectionPool( 7109): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html
