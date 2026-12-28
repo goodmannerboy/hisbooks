@@ -1,0 +1,93 @@
+{
+  "BuildMachineOSBuild" => "26A434"
+  "CFBundleDevelopmentRegion" => "ko"
+  "CFBundleDisplayName" => "히즈클래스"
+  "CFBundleExecutable" => "HisClass"
+  "CFBundleIcons" => {
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+      ]
+      "CFBundleIconName" => "AppIcon"
+    }
+  }
+  "CFBundleIcons~ipad" => {
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+        1 => "AppIcon76x76"
+      ]
+      "CFBundleIconName" => "AppIcon"
+    }
+  }
+  "CFBundleIdentifier" => "io.github.goodmannerboy.hisclass"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleLocalizations" => [
+    0 => "ko"
+  ]
+  "CFBundleName" => "히즈클래스"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "1.0.0"
+  "CFBundleSupportedPlatforms" => [
+    0 => "iPhoneOS"
+  ]
+  "CFBundleURLTypes" => [
+    0 => {
+      "CFBundleTypeRole" => "Editor"
+      "CFBundleURLName" => "io.github.goodmannerboy.hisclass"
+      "CFBundleURLSchemes" => [
+        0 => "hisclass"
+      ]
+    }
+  ]
+  "CFBundleVersion" => "1"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "24B8118"
+  "DTPlatformName" => "iphoneos"
+  "DTPlatformVersion" => "27.2"
+  "DTSDKBuild" => "24B8118"
+  "DTSDKName" => "iphoneos27.2"
+  "DTXcode" => "2720"
+  "DTXcodeBuild" => "27B52"
+  "ITSAppUsesNonExemptEncryption" => false
+  "LSRequiresIPhoneOS" => true
+  "MinimumOSVersion" => "15.0"
+  "NSMicrophoneUsageDescription" => "말하기 녹음을 선생님께 보내거나 영어로 말한 문장을 확인할 때 마이크를 써요."
+  "NSPhotoLibraryAddUsageDescription" => "그림을 사진 앱에 저장할 때 써요."
+  "NSSpeechRecognitionUsageDescription" => "영어로 말한 문장을 글자로 바꿔 맞는지 보여 줄 때 써요."
+  "UIApplicationSceneManifest" => {
+    "UIApplicationSupportsMultipleScenes" => false
+    "UISceneConfigurations" => {
+      "UIWindowSceneSessionRoleApplication" => [
+        0 => {
+          "UISceneConfigurationName" => "Main"
+          "UISceneDelegateClassName" => "HisClass.SceneDelegate"
+        }
+      ]
+    }
+  }
+  "UIDeviceFamily" => [
+    0 => 1
+    1 => 2
+  ]
+  "UILaunchScreen" => {
+    "UIColorName" => "Paper"
+    "UIImageName" => "LaunchLogo"
+    "UIImageRespectsSafeAreaInsets" => false
+  }
+  "UIRequiredDeviceCapabilities" => [
+    0 => "arm64"
+  ]
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationLandscapeLeft"
+    2 => "UIInterfaceOrientationLandscapeRight"
+  ]
+  "UISupportedInterfaceOrientations~ipad" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationPortraitUpsideDown"
+    2 => "UIInterfaceOrientationLandscapeLeft"
+    3 => "UIInterfaceOrientationLandscapeRight"
+  ]
+  "UIViewControllerBasedStatusBarAppearance" => true
+}
