@@ -463,6 +463,15 @@ new_chrome_icon() {
   done
   echo "지나온 길:$road" | tee -a "$log"
   if echo "$road" | grep -qE '안내 (\? )*크롬 (\? )*안내$'; then ok "처음 쓰는 크롬 · 아이콘: 안내 → 크롬 첫 화면 → 뒤로 → 안내 ($road )"; else bad "처음 쓰는 크롬 · 아이콘: 뒤로 뒤에 안내가 안 나옴 ($road )"; fi
+  # 안내의 어두운 모습 · 글자를 가장 크게 한 모습(크롬은 아직 «처음»이라 다시 켜면 또 안내)
+  sh_ cmd uimode night yes
+  sh_ "am force-stop $PKG"; icon; sleep 7
+  if screen | grep -q '크롬(Chrome) 화면이'; then shot 9-new-icon-dark; else see '처음 쓰는 크롬 · 아이콘: 어두운 모습을 못 찍음'; fi
+  sh_ cmd uimode night no
+  sh_ settings put system font_scale 2.0
+  sh_ "am force-stop $PKG"; icon; sleep 7
+  if screen | grep -q '크롬(Chrome) 화면이'; then shot 9-new-icon-big; else see '처음 쓰는 크롬 · 아이콘: 큰 글자 모습을 못 찍음'; fi
+  sh_ settings put system font_scale 1.0
   crash new-chrome-icon
 }
 grep -q '첫 화면 없이 열림' "$OUT/result.txt" || new_chrome_icon
