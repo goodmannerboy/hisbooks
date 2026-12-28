@@ -1,0 +1,105 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-28 17:29:57.610 E  HisClass[57532:26518] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 6634412E-FFA0-49C0-B52E-E3105EE00A85])
+2026-12-28 17:29:57.618 E  HisClass[57532:264bc] [com.apple.containermanager:unspecified] _container_query_get_result_at_index: error = 2→(98) NOT_CODESIGNED;
+2026-12-28 17:29:57.619 E  HisClass[57532:264bc] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:29:57.619 E  HisClass[57532:264bc] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:29:57.644 F  HisClass[57532:264bc] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/AB895EDA-6113-4970-82CF-66DA1F50AABB/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:29:57.802 E  HisClass[57532:26517] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-28 17:29:58.650 E  HisClass[57532:264c4] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-28 17:29:59.203 F  HisClass[57532:262ff] (WebKit) Networking process (0x116070100) took 1.604660 seconds to launch
+2026-12-28 17:30:01.274 E  HisClass[57532:262ff] [com.apple.WebKit:ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-28 17:30:01.276 E  HisClass[57532:262ff] [com.apple.WebKit:ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-28 17:30:01.311 E  HisClass[57532:262ff] [com.apple.WebKit:ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-28 17:30:01.323 F  HisClass[57532:262ff] [com.apple.WebKit:Process] WebContent process (0x1161200c0) took 1.654586 seconds to launch
+2026-12-28 17:30:01.415 F  HisClass[57532:262ff] [com.apple.WebKit:Process] GPU process (0x11615c1e0) took 1.716334 seconds to launch
+2026-12-28 17:30:01.572 E  HisClass[57532:262ff] [com.apple.WebKit:ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-28 17:30:02.151 E  HisClass[57532:26636] [com.apple.Accessibility:AXRuntimeCommon] WebContent[57812] Could not register system wide server: -25204
+2026-12-28 17:30:02.700 E  HisClass[57532:26636] [com.apple.Accessibility:AXRuntimeCommon] WebContent[57812] _AXAddToElementCache was called even though the element was in the cache: <WKAccessibilityWebPageObject: 0x600002109220>
+2026-12-28 17:30:03.622 E  HisClass[57532:262ff] [com.apple.containermanager:unspecified] _container_query_get_result_at_index: error = 2→(98) NOT_CODESIGNED;
+2026-12-28 17:30:03.625 E  HisClass[57532:262ff] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:30:05.638 E  HisClass[57532:26636] [com.apple.WebKit:ResourceLoadStatistics] WebContent[57812] Unable to hide query parameters from script (missing data)
+2026-12-28 17:30:05.646 E  HisClass[57532:262ff] [com.apple.WebKit:ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-28 17:30:07.282 E  HisClass[57532:26636] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[57812] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:30:08.241 E  HisClass[57532:26636] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[57812] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:30:08.251 E  HisClass[57532:26636] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[57812] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:30:08.295 E  HisClass[57532:26636] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[57812] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:30:08.316 E  HisClass[57532:26636] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[57812] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:30:08.334 E  HisClass[57532:26636] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[57812] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:30:08.347 E  HisClass[57532:26636] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[57812] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:30:08.350 E  HisClass[57532:262ff] [com.apple.WebKit:ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-28 17:30:27.078 E  HisClass[58227:26d48] [com.apple.containermanager:unspecified] _container_query_get_result_at_index: error = 2→(98) NOT_CODESIGNED;
+2026-12-28 17:30:27.079 E  HisClass[58227:26d48] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:30:27.079 E  HisClass[58227:26d48] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:30:27.081 F  HisClass[58227:26d48] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/AB895EDA-6113-4970-82CF-66DA1F50AABB/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:30:27.112 E  HisClass[58227:26da7] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 6D822217-4B9E-4645-8F7A-3B58F2145E80])
+2026-12-28 17:30:28.632 F  HisClass[58227:26b17] (WebKit) Networking process (0x113058100) took 1.563248 seconds to launch
+2026-12-28 17:30:30.241 F  HisClass[58227:26b17] [com.apple.WebKit:Process] WebContent process (0x1131240c0) took 1.300782 seconds to launch
+2026-12-28 17:30:30.446 F  HisClass[58227:26b17] [com.apple.WebKit:Process] GPU process (0x11316c1e0) took 1.478203 seconds to launch
+2026-12-28 17:30:30.460 E  HisClass[58227:26b17] [com.apple.containermanager:unspecified] _container_query_get_result_at_index: error = 2→(98) NOT_CODESIGNED;
+2026-12-28 17:30:30.461 E  HisClass[58227:26b17] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:30:30.969 E  HisClass[58227:26ec3] [com.apple.Accessibility:AXRuntimeCommon] WebContent[58599] Could not register system wide server: -25204
+2026-12-28 17:30:30.970 E  HisClass[58227:26ec3] [com.apple.Accessibility:AXRuntimeCommon] WebContent[58599] _AXAddToElementCache was called even though the element was in the cache: <WKAccessibilityWebPageObject: 0x600002101c20>
+2026-12-28 17:30:31.223 E  HisClass[58227:26ec3] [com.apple.WebKit:ResourceLoadStatistics] WebContent[58599] Unable to hide query parameters from script (missing data)
+2026-12-28 17:30:34.107 E  HisClass[58227:26ec3] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[58599] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:30:34.516 E  HisClass[58227:26ec3] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[58599] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:30:34.751 E  HisClass[58227:26ec3] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[58599] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:30:34.978 E  HisClass[58227:26ec3] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[58599] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:30:34.978 E  HisClass[58227:26ec3] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[58599] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:30:34.980 E  HisClass[58227:26ec3] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[58599] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:30:34.983 E  HisClass[58227:26ec3] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[58599] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:30:46.084 E  HisClass[58227:26ec3] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[58599] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:30:46.087 E  HisClass[58227:26ec3] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[58599] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:30:46.113 E  HisClass[58227:26ec3] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[58599] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:31:04.510 E  HisClass[59389:27977] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: AD2DD590-8C55-4E05-9095-BD125BF02E58])
+2026-12-28 17:31:04.510 E  HisClass[59389:27918] [com.apple.containermanager:unspecified] _container_query_get_result_at_index: error = 2→(98) NOT_CODESIGNED;
+2026-12-28 17:31:04.571 E  HisClass[59389:27918] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:31:04.571 E  HisClass[59389:27918] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:31:04.571 F  HisClass[59389:27918] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/AB895EDA-6113-4970-82CF-66DA1F50AABB/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:31:06.074 F  HisClass[59389:276d6] (WebKit) Networking process (0x11f058100) took 1.575473 seconds to launch
+2026-12-28 17:31:07.919 F  HisClass[59389:276d6] [com.apple.WebKit:Process] WebContent process (0x11f1440c0) took 1.476595 seconds to launch
+2026-12-28 17:31:08.146 F  HisClass[59389:276d6] [com.apple.WebKit:Process] GPU process (0x11f18c1e0) took 1.671817 seconds to launch
+2026-12-28 17:31:08.872 E  HisClass[59389:279e5] [com.apple.Accessibility:AXRuntimeCommon] WebContent[59707] Could not register system wide server: -25204
+2026-12-28 17:31:08.873 E  HisClass[59389:279e5] [com.apple.Accessibility:AXRuntimeCommon] WebContent[59707] _AXAddToElementCache was called even though the element was in the cache: <WKAccessibilityWebPageObject: 0x6000021085f0>
+2026-12-28 17:31:10.791 E  HisClass[59389:276d6] [com.apple.Accessibility:AXRuntimeCommon] Unknown client: HisClass
+2026-12-28 17:31:20.352 E  HisClass[59727:27cc8] [com.apple.containermanager:unspecified] _container_query_get_result_at_index: error = 2→(98) NOT_CODESIGNED;
+2026-12-28 17:31:20.352 E  HisClass[59727:27cc8] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:31:20.353 E  HisClass[59727:27cc8] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:31:20.353 F  HisClass[59727:27cc8] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/AB895EDA-6113-4970-82CF-66DA1F50AABB/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:31:20.360 E  HisClass[59727:27ccf] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 523E654B-1AEC-483D-A342-F0EBFAEFB3C1])
+2026-12-28 17:31:21.888 F  HisClass[59727:27a7e] (WebKit) Networking process (0x11e058100) took 1.546929 seconds to launch
+2026-12-28 17:31:23.352 F  HisClass[59727:27a7e] [com.apple.WebKit:Process] WebContent process (0x11e1300c0) took 1.160997 seconds to launch
+2026-12-28 17:31:23.803 F  HisClass[59727:27a7e] [com.apple.WebKit:Process] GPU process (0x11e1701e0) took 1.582315 seconds to launch
+2026-12-28 17:31:24.185 E  HisClass[59727:27dee] [com.apple.Accessibility:AXRuntimeCommon] WebContent[60098] Could not register system wide server: -25204
+2026-12-28 17:31:24.185 E  HisClass[59727:27dee] [com.apple.Accessibility:AXRuntimeCommon] WebContent[60098] _AXAddToElementCache was called even though the element was in the cache: <WKAccessibilityWebPageObject: 0x600002105c20>
+2026-12-28 17:31:28.187 E  HisClass[59727:27d40] [com.apple.FrontBoard:Common] Snapshot request 0x600000cb8cc0 complete with error: <NSError: 0x600000c37870; domain: BSActionErrorDomain; code: 6 ("anulled")>
+2026-12-28 17:31:33.398 E  HisClass[59727:27a7e] [com.apple.Accessibility:AXRuntimeCommon] Unknown client: HisClass
+2026-12-28 17:31:34.440 E  HisClass[59727:27dee] [com.apple.WebKit:ResourceLoadStatistics] WebContent[60098] Unable to filter tracking query parameters (missing data)
+2026-12-28 17:31:34.534 E  HisClass[59727:27a7e] [com.apple.containermanager:unspecified] _container_query_get_result_at_index: error = 2→(98) NOT_CODESIGNED;
+2026-12-28 17:31:34.535 E  HisClass[59727:27a7e] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:31:34.635 E  HisClass[59727:27dee] [com.apple.WebKit:ResourceLoadStatistics] WebContent[60098] Unable to hide query parameters from script (missing data)
+2026-12-28 17:31:35.302 E  HisClass[59727:27dee] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[60098] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:31:35.699 E  HisClass[59727:27dee] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[60098] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:31:36.226 E  HisClass[59727:27dee] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[60098] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:31:36.240 E  HisClass[59727:27dee] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[60098] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:31:36.260 E  HisClass[59727:27dee] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[60098] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:31:36.279 E  HisClass[59727:27dee] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[60098] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:31:36.315 E  HisClass[59727:27dee] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[60098] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:31:48.898 E  HisClass[60625:28632] [com.apple.containermanager:unspecified] _container_query_get_result_at_index: error = 2→(98) NOT_CODESIGNED;
+2026-12-28 17:31:48.899 E  HisClass[60625:28632] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:31:48.899 E  HisClass[60625:28632] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:31:48.901 F  HisClass[60625:28632] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/AB895EDA-6113-4970-82CF-66DA1F50AABB/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:31:50.424 E  HisClass[60625:28632] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: D5D08CE0-31CA-4A6C-B0C6-E3F8129ED590])
+2026-12-28 17:31:50.465 F  HisClass[60625:2838f] [com.apple.WebKit:Process] WebContent process (0x10f0b40c0) took 1.555731 seconds to launch
+2026-12-28 17:31:50.848 F  HisClass[60625:2838f] [com.apple.WebKit:Process] GPU process (0x10f10c1e0) took 1.894702 seconds to launch
+2026-12-28 17:31:51.668 E  HisClass[60625:2838f] [com.apple.containermanager:unspecified] _container_query_get_result_at_index: error = 2→(98) NOT_CODESIGNED;
+2026-12-28 17:31:51.669 E  HisClass[60625:2838f] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:31:52.102 E  HisClass[60625:2875a] [com.apple.Accessibility:AXRuntimeCommon] WebContent[60979] Could not register system wide server: -25204
+2026-12-28 17:31:52.102 E  HisClass[60625:2875a] [com.apple.Accessibility:AXRuntimeCommon] WebContent[60979] _AXAddToElementCache was called even though the element was in the cache: <WKAccessibilityWebPageObject: 0x600002108500>
+2026-12-28 17:31:52.261 E  HisClass[60625:2875a] [com.apple.WebKit:ResourceLoadStatistics] WebContent[60979] Unable to hide query parameters from script (missing data)
+2026-12-28 17:31:54.664 E  HisClass[60625:2875a] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[60979] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:31:54.693 E  HisClass[60625:2875a] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[60979] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:31:54.725 E  HisClass[60625:2875a] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[60979] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:31:55.278 E  HisClass[60625:2875a] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[60979] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:31:55.383 E  HisClass[60625:2875a] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[60979] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:31:55.385 E  HisClass[60625:2875a] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[60979] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:31:55.392 E  HisClass[60625:2875a] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[60979] makeImagePlus:3798: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
