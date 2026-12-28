@@ -361,43 +361,82 @@ else
 fi
 
 # ---------------------------------------------------------------- 크롬을 한 번도 안 연 폰(삼성 인터넷만 쓰던 폰)에서 초대 링크로 처음 켬
+# 바라는 차례 = 우리 안내 → 크롬 첫 화면 → («뒤로») → 우리 안내 → 크롬 첫 화면 → («계정 없이 사용») → 초대 쪽
 new_chrome() {
-  local i xml at seen=0 taps=0
+  local i xml at road='' backed=''
+  local log="$OUT/new-chrome.txt"
   sh_ "am force-stop $PKG"
-  sh_ pm clear com.android.chrome
-  sh_ pm clear "$PKG"
+  {
+    echo "크롬 비우기: $(sh_ pm clear com.android.chrome) · 앱 비우기: $(sh_ pm clear "$PKG")"
+    for i in ro.test_harness persist.sys.test_harness ro.debuggable; do echo "$i = $(sh_ getprop $i)"; done
+    echo "device_demo_mode = $(sh_ settings get global device_demo_mode)"
+  } > "$log" 2>&1
   sh_ cmd locale set-app-locales com.android.chrome --user 0 --locales ko-KR
   printf '%s\n' "chrome --disable-digital-asset-link-verification-for-url=https://goodmannerboy.github.io --host-resolver-rules=\"MAP *.supabase.co ~NOTFOUND\"" > "$OUT/chrome-command-line-new.txt"
   adb push "$OUT/chrome-command-line-new.txt" /data/local/tmp/chrome-command-line
   sh_ chmod 644 /data/local/tmp/chrome-command-line
   adb logcat -c
   link "${H}class-app.html?c=0123456789abcdef0123456789abcdef&w=s"
-  for i in 1 2 3 4 5 6 7; do
+  for i in 1 2 3 4 5 6 7 8 9; do
     sleep 4
     shot "7-new-chrome-$i"
     xml=$(screen)
-    { echo "[$i]"; front; echo "$xml" | look words; echo "열린 쪽: $(urls 2> /dev/null | tr '\n' ' ')"; } >> "$OUT/new-chrome.txt" 2>&1
-    # 첫 실행 화면이면 «동의하고 계속»에 해당하는 단추를 누름
-    if front | grep -q 'firstrun'; then
-      seen=$((seen + 1))
-      at=$(echo "$xml" | look find '(terms_accept|lightweight_fre.*accept|fre_.*continue|continue_button|dismiss_button|accept_button|positive_button|button_primary|primary_button)$')
-      [ -n "$at" ] && { taps=$((taps + 1)); echo "누름 $at" >> "$OUT/new-chrome.txt"; sh_ input tap $at; }
-    elif [ "$i" -ge 2 ] && urls | grep -qE '/class-app\.html'; then
+    { echo "[$i]"; front; echo "$xml" | look words; echo "열린 쪽: $(urls 2> /dev/null | tr '\n' ' ')"; } >> "$log" 2>&1
+    if echo "$xml" | grep -q '크롬(Chrome) 화면이'; then
+      road="$road 안내"
+      at=$(echo "$xml" | look word '^계속하기$')
+      echo "누름 계속하기 $at" >> "$log"
+      [ -n "$at" ] && sh_ input tap $at
+    elif front | grep -q 'firstrun'; then
+      road="$road 크롬"
+      if [ -z "$backed" ]; then
+        backed=1
+        echo '누름 뒤로' >> "$log"
+        sh_ input keyevent KEYCODE_BACK
+      else
+        at=$(echo "$xml" | look find '(signin_fre_dismiss_button|terms_accept|dismiss_button|negative_button|button_secondary)$')
+        [ -z "$at" ] && at=$(echo "$xml" | look word '^(계정 없이 사용|로그아웃 상태 유지|나중에|사용 안함|동의하고 계속)$')
+        echo "누름 크롬 아래 단추 $at" >> "$log"
+        [ -n "$at" ] && sh_ input tap $at
+      fi
+    elif urls | grep -qE '/class(-app)?\.html'; then
+      road="$road 쪽"
       break
+    else
+      road="$road ?"
     fi
   done
-  if ! page '/class-app\.html' 40; then
-    bad "처음 쓰는 크롬: 초대 쪽까지 못 감 (첫 실행 화면 $seen번 · 누름 $taps번 · new-chrome.txt)"
-  elif [ "$seen" -eq 0 ]; then
-    ok '처음 쓰는 크롬: 끼어드는 화면 없이 초대 쪽이 열림'
-  else
-    see "처음 쓰는 크롬: 크롬 첫 실행 화면이 끼어듦 · 단추 $taps번 누르고 초대 쪽이 열림 (7-new-chrome-*.png)"
-  fi
+  echo "지나온 길:$road" | tee -a "$log"
+  case "$road" in
+    ' 안내 크롬 안내 크롬'*' 쪽') ok "처음 쓰는 크롬: 안내 → 크롬 첫 화면 → 뒤로 → 안내 → 크롬 첫 화면 → 초대 쪽 ($road )" ;;
+    ' 쪽'|' ? 쪽') see "처음 쓰는 크롬: 이 가상 폰의 크롬은 첫 화면 없이 열림 · 안내도 안 나옴 ($road )" ;;
+    *' 쪽') bad "처음 쓰는 크롬: 초대 쪽까지는 갔지만 차례가 다름 ($road )" ;;
+    *) bad "처음 쓰는 크롬: 초대 쪽까지 못 감 ($road )" ;;
+  esac
+  sleep 6
   shot 7-new-chrome-end
+  # 서버를 막아 둔 가상 폰이라, 코드가 제대로 따라갔으면 «인터넷 연결을 확인해 주세요»에서 멈춤(코드가 없으면 이름 칸이 뜸)
+  xml=$(screen)
+  { echo '[끝]'; echo "$xml" | look words; } >> "$log" 2>&1
+  if echo "$xml" | grep -q '인터넷 연결을 확인해 주세요'; then ok '처음 쓰는 크롬: 초대 코드가 끝까지 따라감'; else bad '처음 쓰는 크롬: 초대 코드가 안 따라감 (7-new-chrome-end.png)'; fi
   in_our_task '처음 쓰는 크롬'
   no_bar '처음 쓰는 크롬' 7-new-chrome-end
+  # 다음부터는 안내 없이 바로 열림
+  stop
+  icon
+  if page '/class\.html(#.*)?$' 40 && ! screen | grep -q '크롬(Chrome) 화면이'; then ok '처음 쓰는 크롬: 다음에 켤 때는 안내 없이 바로 열림'; else bad '처음 쓰는 크롬: 다음에 켤 때 바로 안 열림'; fi
+  shot 7-new-chrome-next
   crash new-chrome
 }
 new_chrome
+
+# 첫 화면이 안 나온 폰이면, 크롬을 비우고 아이콘으로 켜도 안 나오는지만 적어 둠(우리 앱 탓인지 폰 탓인지 가림)
+if grep -q '첫 화면 없이 열림' "$OUT/result.txt"; then
+  sh_ pm clear com.android.chrome
+  sh_ 'am start -n com.android.chrome/com.google.android.apps.chrome.Main -a android.intent.action.MAIN -c android.intent.category.LAUNCHER'
+  sleep 8
+  shot 8-chrome-alone
+  see "크롬을 비우고 크롬 아이콘으로 켰을 때: $(front)"
+fi
 
 echo '끝까지 돌았음' >> "$OUT/result.txt"

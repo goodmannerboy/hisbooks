@@ -2,5 +2,9 @@
 <resources>
     <string name="app_name">히즈클래스</string>
     <string name="notify_channel">히즈클래스 알림</string>
+    <!-- 크롬 단추의 이름은 판마다 달라서(Use without an account · Stay signed out) 자리로 말함 -->
+    <string name="first_chrome_title">크롬(Chrome) 화면이\n한 번 나와요</string>
+    <string name="first_chrome_line">그 화면의 맨 아래 단추를 누르면\n히즈클래스로 이어져요</string>
+    <string name="first_chrome_go">계속하기</string>
     <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://goodmannerboy.github.io\"}}]</string>
 </resources>

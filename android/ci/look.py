@@ -5,6 +5,7 @@
   look.py bar                    화면 글(uiautomator)을 받아 크롬 주소 줄이 보이면 yes
   look.py find 이름표식          화면 글에서 그 표식(정규식)이 붙은 칸의 가운데 «x y»
   look.py words                  화면 글(uiautomator)을 받아 보이는 글을 «이름표 | 글 | 자리» 한 줄씩
+  look.py word 글                화면 글에서 그 글(정규식)이 보이는 칸의 가운데 «x y»
   look.py urls                   크롬에 열린 주소들
   look.py list                   크롬이 알려 주는 것 모두(갈래와 주소)
   look.py eval 주소조각 식 [press]   그 쪽에서 식을 돌린 값(쪽이 보일 때까지 30초 기다림 · press = 손으로 누른 것으로 침)
@@ -88,13 +89,18 @@ def find(mark):
             return
 
 
-def words():
+def words(want=None):
     for m in re.finditer(r'<node [^>]*>', sys.stdin.read()):
         def of(k, n=m.group(0)):
             v = re.search(' ' + k + r'="([^"]*)"', n)
             return html.unescape(v.group(1)) if v else ''
         t = of('text') or of('content-desc')
-        if t:
+        if want is not None:
+            n = [int(v) for v in re.findall(r'-?\d+', of('bounds'))]
+            if t and len(n) == 4 and re.search(want, t):
+                print((n[0] + n[2]) // 2, (n[1] + n[3]) // 2)
+                return
+        elif t:
             print(of('resource-id').split('/')[-1] or '-', '|', t.replace('\n', ' '), '|', of('bounds'),
                   '| 단추' if of('clickable') == 'true' else '')
 
@@ -232,6 +238,8 @@ def main():
         find(a[1])
     elif a[0] == 'words':
         words()
+    elif a[0] == 'word':
+        words(a[1])
     elif a[0] == 'urls':
         print('\n'.join(p['url'] for p in pages()))
     elif a[0] == 'list':
