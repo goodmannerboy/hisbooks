@@ -18,6 +18,7 @@
 
 ## 배포 순서 (Claude가 옆에서 도와드림)
 1. **DB 셋업** — Supabase 대시보드 → SQL Editor → `setup.sql` 실행 (`<PROJECT_REF>`·`<SERVICE_ROLE_KEY>` 실제 값으로)
+   `x-region` 한 줄은 서울에서만 돌게 하는 것이니 빼지 말 것(솔라피가 2027-03-15 부터 해외 IP 의 문자 요청을 막음 · CLAUDE.md §8-331)
 2. **함수 배포** — 대시보드 → Edge Functions › noshow-alert › Code 에 글을 통째로 넣고 Deploy → 화면을 새로 열어 정말 새 글인지 확인 (저장소에 올리는 것만으로는 서버가 안 바뀜)
 3. **비밀키 설정** — `supabase secrets set SOLAPI_API_KEY=... SOLAPI_API_SECRET=... SOLAPI_SENDER=... SOLAPI_PFID=... SOLAPI_TEMPLATE_ID=...`
    ⚠️ 실제 키 입력은 **원장님이 직접** (보안상 Claude가 키를 다루지 않음)

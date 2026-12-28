@@ -24,6 +24,7 @@ select cron.schedule(
   select net.http_post(
     url     := 'https://vcfhttzbzgtszpuahibe.supabase.co/functions/v1/noshow-alert',
     headers := jsonb_build_object(
+                 'x-region',      'ap-northeast-2',
                  'Authorization', 'Bearer <SERVICE_ROLE_KEY>',
                  'Content-Type',  'application/json'),
     body    := '{}'::jsonb

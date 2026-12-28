@@ -5511,7 +5511,7 @@ begin
       begin
         execute 'select net.http_post(url := $1, body := $2, headers := $3, timeout_milliseconds := $4)'
           using 'https://vcfhttzbzgtszpuahibe.supabase.co/functions/v1/lec-push', '{}'::jsonb,
-                '{"Content-Type": "application/json"}'::jsonb, 30000;
+                '{"Content-Type": "application/json", "x-region": "ap-northeast-2"}'::jsonb, 30000;
       exception when others then
         raise warning 'lec_push_tick: % %', sqlstate, sqlerrm;
       end;
@@ -17717,7 +17717,7 @@ begin
       begin
         execute 'select net.http_post(url := $1, body := $2, headers := $3, timeout_milliseconds := $4)'
           using 'https://vcfhttzbzgtszpuahibe.supabase.co/functions/v1/lec-push', '{}'::jsonb,
-                '{"Content-Type": "application/json"}'::jsonb, 30000;
+                '{"Content-Type": "application/json", "x-region": "ap-northeast-2"}'::jsonb, 30000;
       exception when others then
         raise warning 'lec_push_tick: % %', sqlstate, sqlerrm;
       end;
@@ -29472,7 +29472,7 @@ language plpgsql volatile security definer set search_path = public as $$
 begin
   execute 'select net.http_post(url := $1, body := $2, headers := $3, timeout_milliseconds := $4)'
     using 'https://vcfhttzbzgtszpuahibe.supabase.co/functions/v1/lec-push', '{}'::jsonb,
-          '{"Content-Type": "application/json"}'::jsonb, 30000;
+          '{"Content-Type": "application/json", "x-region": "ap-northeast-2"}'::jsonb, 30000;
 exception when others then
   raise warning 'lec__tp_post: % %', sqlstate, sqlerrm;
 end
@@ -30258,7 +30258,7 @@ begin
       begin
         execute 'select net.http_post(url := $1, body := $2, headers := $3, timeout_milliseconds := $4)'
           using 'https://vcfhttzbzgtszpuahibe.supabase.co/functions/v1/lec-push', '{}'::jsonb,
-                '{"Content-Type": "application/json"}'::jsonb, 30000;
+                '{"Content-Type": "application/json", "x-region": "ap-northeast-2"}'::jsonb, 30000;
       exception when others then
         raise warning 'lec_push_tick: % %', sqlstate, sqlerrm;
       end;
