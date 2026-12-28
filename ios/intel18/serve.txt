@@ -129,3 +129,5 @@
 "POST /__host/web HTTP/1.0" 200 -
 "POST /__host/web HTTP/1.0" 200 -
 "GET /hisbooks/class.html HTTP/1.1" 302 -
+"GET /hisbooks/class.html HTTP/1.1" 302 -
+"GET /hisbooks/class.html?demo=1&push=on HTTP/1.0" 200 -
