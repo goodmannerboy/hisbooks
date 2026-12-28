@@ -732,7 +732,7 @@ def t_edge(page, tag):
     for who in ('joey', 'dana'):
         goto(page, '?demo=1&as=' + who)
         page.wait_for_timeout(300)
-        C('다른 선생님(%s) = 부름 0' % who, not rpc(page, 'lec_box_list') and not page.query_selector('nav.tabs [data-v=set]'))
+        C('다른 선생님(%s) = 부름 0' % who, not rpc(page, 'lec_box_list') and page.evaluate("[...document.querySelectorAll('nav.tabs [data-v=set]')].map((e) => e.textContent.trim()).join()") in ('', '듣기'))   # §8-324: 다른 선생님의 그 자리 = «듣기»만(보관함 · 세트 없음)
     # 보관함 답이 끝내 안 옴
     goto(page)
     tab(page, False)

@@ -240,7 +240,7 @@
 
   function create(o) {
     var S = o.S, L = o.L, esc = o.esc, str = o.str, trim = o.trim, isArr = o.isArr, isDay = o.isDay, today = o.today, st0 = doc.createElement('style'),
-      T = { noDoc: false, noLis: false, doc: null, lis: null, aud: null, trash: [], st: null, stErr: '', ask: '', busy: {}, tidy: {}, gen: 0, sgen: 0, keep: null, from: '', nv: null, kAt: 0, kDay: '', nvw: 0 };
+      T = { noDoc: false, noLis: false, shut: false, bad: false, see: '', doc: null, lis: null, aud: null, trash: [], st: null, stErr: '', ask: '', busy: {}, tidy: {}, gen: 0, sgen: 0, keep: null, from: '', err: 0, nv: null, kAt: 0, kDay: '', nvw: 0 };
     st0.textContent = CSS;
     doc.head.appendChild(st0);
 
@@ -248,7 +248,11 @@
     function D() { return o.D(); }
     function adm() { return !!(S.me && S.me.admin); }
     function hasDoc() { return isArr(T.doc); }
-    function hasLis() { return adm() && isArr(T.lis); }
+    function hasLis() { return isArr(T.lis); }
+    /* LT1(12-28): 다른 선생님 = 자기 반에 올리고 자기 반 학생만 봄 · 고치기와 지우기는 자기가 올린 것만(서버도 같은 규칙) */
+    function mine(ids) { ids = ids || []; return adm() ? ids : ids.filter(function (c) { return D().myIds.indexOf(c) >= 0; }); }
+    function canLis(x) { return adm() || (!!x && !!x.by && x.by === S.me.name); }
+    function byTx(x) { return x.by && x.by !== S.me.name ? ' · ' + (o.who ? o.who(x.by) : x.by + ' 선생님') + '이 올림' : ''; }   /* o.who 없음 = 올리기 전부터 열어 둔 화면 */
     function at(el, k) { return (el && el.getAttribute(k)) || ''; }
     function findId(a, id) { var i; for (i = 0; isArr(a) && i < a.length; i += 1) { if (a[i].id === id) return a[i]; } return null; }
     function docOf(id) { return findId(T.doc, str(id).replace(/^doc:/, '')); }
@@ -276,6 +280,7 @@
       if (e === 'forbidden') return '원장님 계정만 할 수 있어요';
       if (e === 'staff') return '선생님 계정으로 로그인한 뒤 할 수 있어요';
       if (e === 'owner') return '올린 선생님과 원장님만 할 수 있어요';
+      if (e === 'cls') return '맡은 반에만 올릴 수 있어요. 창을 닫고 «다시 불러오기»를 눌러 주세요';
       if (e === 'old') return '서버 준비(SQL)를 먼저 넣어 주세요';
       if (e === 'none') return '지워졌거나 바뀌었어요. «다시 불러오기»를 눌러 주세요';
       if (e === 'input') return '입력을 확인해 주세요';
@@ -284,20 +289,26 @@
       if (e === 'up') return '파일을 다 올리지 못했어요. 인터넷을 확인하고 한 번 더 눌러 주세요';
       return '하지 못했어요. 잠시 뒤 다시 해 주세요';
     }
-    /* 자료 목록 · 듣기 목록(원장님) · 듣기 보관함(원장님) → 바뀌었으면 true */
+    /* 자료 목록 · 듣기 목록 · 듣기 보관함 → 바뀌었으면 true(다른 선생님은 화면이 이 목록뿐이라 못 받은 것 T.err 도 셈) */
     function load() {
-      var my = T.gen = T.gen + 1, b0 = JSON.stringify([T.doc, T.lis, T.aud]);
+      var my = T.gen = T.gen + 1, b0 = JSON.stringify([T.doc, T.lis, T.aud, T.err, T.noLis, T.shut]);
       if (!S.me || !D()) return Promise.resolve(false);
       T.kDay = today();   /* 기기 목록도 방금 함께 받음 */
-      return Promise.all([T.noDoc ? null : call('lec_doc_list'), !adm() || T.noLis ? null : call('lec_lis_list'), !adm() || T.noLis ? null : call('lec_aud_list')]).then(function (a) {
+      return Promise.all([T.noDoc ? null : call('lec_doc_list'), T.noLis ? null : call('lec_lis_list'), T.noLis ? null : call('lec_aud_list')]).then(function (a) {
         if (my !== T.gen) return false;
         if (a[0]) { if (a[0].ok && isArr(a[0].doc)) { T.doc = a[0].doc; T.trash = isArr(a[0].trash) ? a[0].trash : []; tidy(); } else if (a[0].err === 'old') { T.noDoc = true; T.doc = null; } }
-        if (a[1]) { if (a[1].ok && isArr(a[1].lis)) T.lis = a[1].lis; else if (a[1].err === 'old') { T.noLis = true; T.lis = null; } }
+        /* 다른 선생님께 forbidden = 듣기를 아직 원장님께만 여는 옛 서버 → 듣기 자리를 안 그림 */
+        if (a[1]) { if (a[1].ok && isArr(a[1].lis)) { T.lis = a[1].lis; T.shut = false; } else if (a[1].err === 'old') { T.noLis = true; T.lis = null; } else if (a[1].err === 'forbidden' && !adm()) { T.shut = true; T.lis = null; } }
         if (a[2] && a[2].ok && isArr(a[2].aud)) T.aud = a[2].aud;
-        if (hasLis() && !S.setSel && T.lis.length) S.setSel = 'lis:' + T.lis[0].id;   /* 세트가 하나도 없는 때 */
-        return JSON.stringify([T.doc, T.lis, T.aud]) !== b0;
+        T.aBad = !!a[2] && !isArr(T.aud);
+        T.err = !adm() && !T.noLis && !T.shut && !hasLis() ? 1 : 0;
+        T.bad = !!a[1] && !a[1].ok && !T.noLis && !T.shut;
+        if (adm()) { if (hasLis() && !S.setSel && T.lis.length) S.setSel = 'lis:' + T.lis[0].id; } else pick();   /* 원장님 = 세트가 하나도 없는 때 */
+        return JSON.stringify([T.doc, T.lis, T.aud, T.err, T.noLis, T.shut]) !== b0;
       });
     }
+    /* 다른 선생님 = 세트 줄이 없으니 고른 듣기가 없으면 맨 위 듣기 */
+    function pick() { if (!adm() && !lisOf(selId())) { S.setSel = hasLis() && T.lis.length ? 'lis:' + T.lis[0].id : ''; T.ask = ''; } }
     function reload() { return load().then(function () { o.render(); if (S.tab === 'set' && selId()) staff(true); }); }
 
     /* ---- 앱에 안 들어온 학생 = 들어온 기기가 없음 · 마지막으로 들어온 지 3일 넘음 ----
@@ -424,15 +435,15 @@
       return out;
     }
     function lisMeta(x, full) {
-      var a = audOf(x.aud), t = (o.clsNames(x.class_ids) || '반 없음') + ' · ' + (+x.n || 17) + '문항';
+      var a = audOf(x.aud), c = mine(x.class_ids), t = (o.clsNames(c.length ? c : x.class_ids) || '반 없음') + ' · ' + (+x.n || 17) + '문항';   /* 아래 학생 수와 같은 반 */
       if (full && a && a.dur) t += ' · ' + Math.round(a.dur / 60) + '분';
-      return t + ' · ' + L.fmtDay(x.posted_on) + (str(x.posted_on) > today() ? ' 공개' : '');
+      return t + ' · ' + L.fmtDay(x.posted_on) + (str(x.posted_on) > today() ? ' 공개' : '') + byTx(x);
     }
     function setRow(m) {
-      var x = m.__lis, on = S.setSel === 'lis:' + x.id, N = stu(x.class_ids).length, d = Math.min(+x.d || 0, N);
+      var x = m.__lis, on = S.setSel === 'lis:' + x.id, N = stu(mine(x.class_ids)).length, d = Math.min(+x.d || 0, N);
       return '<button type="button" class="sx-it' + (on ? ' on' : '') + '" data-act="ltSel" data-s="lis:' + esc(x.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-        '<span class="t"><span class="sx-k">듣기</span>' + esc(x.title) + (x.hidden ? ' <span class="tag t-neutral">숨김</span>' : '') + '</span>' +
-        '<span class="m">' + esc(lisMeta(x, true)) + '</span><span class="s' + (d ? ' g' : '') + '">' + esc('채점 ' + d + ' / ' + N + ' · 안 함 ' + Math.max(0, N - (+x.t || 0))) + '</span></button>';
+        '<span class="t">' + kd() + esc(x.title) + (x.hidden ? ' <span class="tag t-neutral">숨김</span>' : '') + '</span>' +
+        '<span class="m">' + esc(lisMeta(x, true)) + '</span><span class="s' + (d ? ' g' : '') + '">' + esc(adm() || mine(x.class_ids).length ? '채점 ' + d + ' / ' + N + ' · 안 함 ' + Math.max(0, N - (+x.t || 0)) : '지금 맡은 반이 아니에요') + '</span></button>';
     }
     function staff(force) {
       var id = selId(), my;
@@ -443,6 +454,8 @@
         if (my !== T.sgen) return;
         if (r.ok && isArr(r.rows)) T.st = { id: id, r: r }; else T.stErr = id;
         o.render();
+        if (T.see === id && o.see) o.see();   /* 폰: 표가 온 뒤에야 끝까지 내려갈 수 있음 */
+        T.see = '';
       });
     }
     function heard(m, need) {
@@ -450,23 +463,24 @@
       return '<span class="lt-h am">' + (m.hs < 60 ? '1분도 안 들음' : Math.round(m.hs / 60) + '분만 들음') + '</span>';
     }
     function resHtml() {
-      var x = lisOf(selId()), id, h, st, rows, by = {}, need, N, g = 0, w = 0, cnt = [], top, i, on;
-      if (!x) return '<p class="empty">왼쪽에서 세트를 고르면 결과 표가 나와요.</p>';
+      var x = lisOf(selId()), id, h, st, rows, by = {}, need, N, g = 0, w = 0, cnt = [], top, i, on, al;
+      if (!x) return '<p class="empty">' + (adm() ? '왼쪽에서 세트를 고르면 결과 표가 나와요.' : '왼쪽에서 듣기를 고르면 결과 표가 나와요.') + '</p>';
       id = esc(x.id); st = T.st && T.st.id === x.id ? T.st.r : null;
-      h = '<div class="sx-hd"><div class="sx-tt"><span class="sx-k">듣기</span><h2>' + esc(x.title) + '</h2>' + (x.hidden ? '<span class="tag t-neutral">숨김 · 학생에게 안 보여요</span>' : '') +
-        '<span class="mut">' + esc(lisMeta(x)) + '</span></div><div class="sx-ac"><button type="button" class="btn sm txt" data-act="ltEdit" data-s="' + id + '">고치기</button>' +
+      h = '<div class="sx-hd"><div class="sx-tt">' + kd() + '<h2>' + esc(x.title) + '</h2>' + (x.hidden ? '<span class="tag t-neutral">숨김 · 학생에게 안 보여요</span>' : '') +
+        '<span class="mut">' + esc(lisMeta(x)) + '</span></div>' + (!canLis(x) ? '' : '<div class="sx-ac"><button type="button" class="btn sm txt" data-act="ltEdit" data-s="' + id + '">고치기</button>' +
         '<button type="button" class="btn sm txt" data-act="ltHide" data-s="' + id + '" data-v="' + (x.hidden ? '0' : '1') + '">' + (x.hidden ? '다시 보이기' : '숨기기') + '</button>' +
-        '<button type="button" class="btn sm txt" data-act="ltDelAsk" data-s="' + id + '">지우기</button></div></div>';
-      if (T.ask === x.id) {
+        '<button type="button" class="btn sm txt" data-act="ltDelAsk" data-s="' + id + '">지우기</button></div>') + '</div>';
+      if (T.ask === x.id && canLis(x)) {
         h += '<div class="box coral sx-ask" role="alert"><p>' + esc('«' + x.title + '» 듣기를 지울까요? 학생이 고른 답과 채점 결과도 함께 지워지고 되돌릴 수 없어요.') + '</p><div class="sx-row">' +
           '<button type="button" class="btn sm warn" data-act="ltDelYes" data-s="' + id + '">지우기</button><button type="button" class="btn sm" data-act="ltDelNo">그만두기</button></div></div>';
       }
       if (!st) return h + '<p class="empty">' + (T.stErr === x.id ? '결과를 불러오지 못했어요. «다시 불러오기»를 눌러 주세요.' : '결과를 불러오는 중이에요') + '</p>';
       need = +(st.lis && st.lis.need) || 1;
-      rows = stu(x.class_ids).map(function (r) { return by[r.skey] = { r: r, name: r.sname, m: null }; });
+      rows = stu(mine(x.class_ids)).map(function (r) { return by[r.skey] = { r: r, name: r.sname, m: null }; });
       N = rows.length;
-      if (!N && !st.rows.length) return h + '<p class="empty">이 반에 학생이 없어요.</p>';
-      st.rows.forEach(function (m) { if (by[m.sid]) by[m.sid].m = m; else rows.push({ out: true, name: m.sname, m: m }); });
+      /* 다른 선생님: 내 학생이 남의 반에서 푼 것은 그 반 선생님 표에 나옴(내 반 수와 섞지 않음) */
+      al = {}; if (!adm()) stu(x.class_ids).forEach(function (r) { al[r.skey] = 1; });
+      st.rows.forEach(function (m) { if (by[m.sid]) by[m.sid].m = m; else if (!al[m.sid]) rows.push({ out: true, name: m.sname, m: m }); });
       rows.forEach(function (y) {
         var m = y.m;
         y.o = !m ? 3 : (m.g ? (m.hs >= need * 0.9 ? 0 : 1) : 2);
@@ -474,6 +488,7 @@
         if (m && m.g) (m.bad || []).forEach(function (q) { cnt[q] = (cnt[q] || 0) + 1; });
         if (m && m.g) g += 1; else if (m) w += 1;
       });
+      if (!rows.length) return h + '<p class="empty">' + (adm() || mine(x.class_ids).length ? '이 반에 학생이 없어요.' : '지금 맡은 반이 아니라서 결과가 보이지 않아요.') + '</p>';
       rows.sort(function (a, b) { return a.o - b.o || o.cmpKo(a.name, b.name); });
       h += '<div class="sx-sum"><span class="s3w" aria-hidden="true"><span class="s3">' + o.ring(N ? g / N : 0, N && g >= N ? 'done' : '') + '<span class="s3t"><b>' + g + '/' + N + '</b><span class="s3l">채점</span></span></span>' +
         n3(w, '듣는 중') + n3(Math.max(0, N - g - w), '안 함') + '</span><span class="sr">' + esc(N + '명 중 ' + g + '명 채점 · ' + w + '명 듣는 중 · ' + Math.max(0, N - g - w) + '명 안 함') + '</span></div>';
@@ -497,6 +512,17 @@
     }
     function n3(v, lb) { return '<span class="s3"><b' + (v ? ' class="o"' : '') + '>' + v + '</b><span class="s3l">' + lb + '</span></span>'; }
 
+    function kd() { return adm() ? '<span class="sx-k">듣기</span>' : ''; }   /* 다른 선생님 화면은 듣기뿐이라 갈래 이름을 안 붙임 */
+    /* LT1: 다른 선생님의 «듣기» 쪽 = 올리기 단추 · 올린 듣기 줄 · 고른 듣기의 결과 */
+    function page() {
+      var a = T.lis, my = D().my.length, no = '맡은 반이 없어요. 히즈북스에서 반의 담당 선생님 이름을 확인해 주세요.';
+      if (!isArr(a)) return '<section class="card"><p class="empty">' + (T.err ? '듣기를 불러오지 못했어요. «다시 불러오기»를 눌러 주세요.' : '듣기를 불러오는 중이에요') + '</p></section>';
+      if (!my && !a.length) return '<section class="card"><p class="empty">' + no + '</p></section>';
+      return '<div class="sx"><section class="sx-l" aria-label="올린 듣기">' + (my ? '<button type="button" class="btn fill wide" data-act="ltNew">＋ 듣기 올리기</button>' : '<p class="empty">' + no + '</p>') +
+        (a.length ? a.map(function (x) { return setRow({ __lis: x }); }).join('') : '<p class="empty" style="text-align:left">아직 올린 듣기가 없어요.<br>시험과 볼 반만 고르면 돼요. 소리와 문제, 정답은 들어 있어요.</p>') +
+        '</section>' + (a.length ? '<section class="card sx-r" aria-label="결과 표">' + resHtml() + '</section>' : '') + '</div>';
+    }
+
     /* ---- 서랍 ---- */
     function is(t) { return /^(lis|doc|lup|dsee|dvw)$/.test(str(t)); }
     function cur(t, id) { return !!S.sd && S.sd.t === t && (id === undefined || S.sd.id === id); }
@@ -507,7 +533,7 @@
     }
     function tabs(v) {
       if (v === 'vid' || v === 'doc') return hasDoc() ? seg([['vid', '영상'], ['doc', '수업 자료']], v) : '';
-      return hasLis() ? seg([['set', '어휘 · 구문 · 문법'], ['lis', '듣기']], v) : '';
+      return adm() && hasLis() ? seg([['set', '어휘 · 구문 · 문법'], ['lis', '듣기']], v) : '';   /* 세트는 원장님만 → 다른 선생님은 듣기 하나뿐 */
     }
     function head(t, sub) {
       return '<div class="dh"><div class="dt"><h2 id="sd-t">' + esc(t) + '</h2>' + (sub ? '<p class="mut">' + esc(sub) + '</p>' : '') + '</div><button type="button" class="x" data-act="sdClose" aria-label="닫기">×</button></div><div class="db">';
@@ -519,7 +545,7 @@
     function chips(lb, a) { return '<div class="chips" role="group" aria-label="' + lb + '">' + a.join('') + '</div>'; }
     function clsRow() {
       var ids = o.sxClsAll();
-      return fr('볼 반', ids.length ? chips('볼 반', ids.map(function (c) { return chip('ltCls', 'c', c, D().cname[c] || '지워진 반', !!S.sd.cls[c]); })) : '<span class="lt-m">반이 없어요. 히즈북스에서 반을 먼저 만들어 주세요.</span>', true);
+      return fr('볼 반', ids.length ? chips('볼 반', ids.map(function (c) { return chip('ltCls', 'c', c, D().cname[c] || '지워진 반', !!S.sd.cls[c]); })) : '<span class="lt-m">' + (adm() ? '반이 없어요. 히즈북스에서 반을 먼저 만들어 주세요.' : '맡은 반이 없어요. 히즈북스에서 반의 담당 선생님 이름을 확인해 주세요.') + '</span>', true);
     }
     function clsIds() { return live(o.sxClsAll().filter(function (c) { return !!S.sd.cls[c]; })); }
     function foot(sum, btn, act) {
@@ -540,14 +566,14 @@
     function audTx(a) { return '듣기 ' + L.fmtDur(a.dur) + ' · ' + (a.q ? '문제 ' : '문항 번호 ') + audN(a) + '개' + (!a.x ? '' : str(a.grade).charAt(0) === '중' ? ' · 정답 · 영어 대본' : ' · 정답해설지'); }
     function ansTx(a) { return (a.ans || []).join('').replace(/(\d{5})(?=\d)/g, '$1 '); }   /* 다섯 개씩 끊어 읽음 */
     function ansRow(a) {
-      if (!S.sd.ansE) return fr('정답', '<div class="lt-d1"><span class="lt-an">' + ansTx(a) + '</span><button type="button" class="btn sm txt" data-act="ltAnsE">고치기</button></div>');
+      if (!S.sd.ansE) return fr('정답', '<div class="lt-d1"><span class="lt-an">' + ansTx(a) + '</span>' + (adm() ? '<button type="button" class="btn sm txt" data-act="ltAnsE">고치기</button>' : '') + '</div>');   /* 정답은 모든 반이 함께 쓰는 것이라 원장님만 고침 */
       return fr('정답', '<div class="lt-ai"><input type="text" id="lt-ans" inputmode="numeric" autocomplete="off" maxlength="' + (audN(a) + 9) + '" aria-label="1번부터 ' + audN(a) + '번까지 정답 숫자" value="' + esc(S.sd.ansV) + '"><div class="sx-row" style="margin-top:8px">' +
         '<button type="button" class="btn sm strong" data-act="ltAnsOk">정답 저장</button><button type="button" class="btn sm txt" data-act="ltAnsNo">그만두기</button><span class="mut sm">이미 채점한 결과도 함께 바뀌어요</span></div></div>');
     }
     function lisForm() {
       var sd = S.sd, ed = !!sd.id, a = audOf(sd.aud), h, gs = [], ys = [], list, up;
-      h = head(ed ? '듣기 고치기' : '새 세트', ed ? '' : '듣기를 골라 반에 올려요') + (ed ? '' : tabs('lis'));
-      if (!isArr(T.aud) || !T.aud.length) return h + '<p class="empty">' + (isArr(T.aud) ? '보관함에 듣기가 아직 없어요.' : '듣기 목록을 불러오는 중이에요') + '</p></div>';
+      h = head(ed ? '듣기 고치기' : adm() ? '새 세트' : '듣기 올리기', ed || !adm() ? '' : '듣기를 골라 반에 올려요') + (ed ? '' : tabs('lis'));
+      if (!isArr(T.aud) || !T.aud.length) return h + '<p class="empty">' + (isArr(T.aud) ? '보관함에 듣기가 아직 없어요.' : T.aBad ? '시험 목록을 불러오지 못했어요. 이 창을 닫고 «다시 불러오기»를 눌러 주세요.' : '듣기 목록을 불러오는 중이에요') + '</p></div>';
       h += '<div class="lt-g">';
       if (ed) h += fr('시험', esc(sd.title));
       else {
@@ -562,7 +588,7 @@
         h += fr('학년', chips('학년', gs.map(function (g) { return chip('ltGr', 'v', g, g, g === sd.gr); })), true) +
           (ys.length > 1 ? fr('연도', chips('연도', ys.filter(function (y, i) { return sd.more || i < 4 || y === sd.yr; }).map(function (y) { return chip('ltYr', 'v', y, y + '년', y === sd.yr); })
             .concat(ys.length > 4 && !sd.more ? [chip('ltMore', 'v', '1', '지난 연도 더', false)] : []))) : '') +
-          fr('시험', chips('시험', list.map(function (x) { return chip('ltAud', 'v', x.id, audLab(x, ys.length > 1), x.id === sd.aud, up[x.id] ? '<span class="lt-up">올림</span>' : ''); })), true);
+          fr('시험', sd.gr ? chips('시험', list.map(function (x) { return chip('ltAud', 'v', x.id, audLab(x, ys.length > 1), x.id === sd.aud, up[x.id] ? '<span class="lt-up">올림</span>' : ''); })) : '<span class="lt-m">학년을 먼저 골라 주세요</span>', true);
       }
       if (a) h += fr('함께 올라가요', '<p>' + esc(audTx(a)) + '</p>') + ansRow(a);
       h += '</div><div class="lt-g">' + clsRow();
@@ -574,21 +600,34 @@
       var a = audOf(S.sd.aud), c = clsIds(), t = S.sd.id ? S.sd.title : (a ? a.title : '');
       return t && c.length ? t + ' → ' + o.clsNames(c) : '';
     }
+    /* 다른 선생님 = 맡은 반 이름에 든 학년이 하나뿐이면 그 학년부터(고1 반만 맡은 선생님이 늘 «고1»을 다시 누르지 않게) · 아니면 비워 두고 고르게 함 */
+    function grOf(n) {   /* «고1 A반» · «○○고2» · «중등 3학년» · «고1반»은 읽음 · 반 번호(«○○고 1반» · «집중 1반»)와 두 학년이 든 이름(«고1·2» · «중2 · 중3 통합»)은 안 읽음 */
+      var s = str(n).replace(/집중|최고|중\s+[1-3](?=[주시회차])/g, ' '), g = '', two = false;
+      function add(v) { if (g && g !== v) two = true; g = v; return ' '; }
+      s = s.replace(/(^|[^가-힣])(중|고)([1-3])\s*반/g, function (m, a, b, c) { return add(b + c); });
+      s.replace(/(중|고)(?:등)?(?:학교)?\s*([1-3])(?!\s*반|\d)(\s*[,·~\/&]\s*[1-3])?/g, function (m, b, c, d) { if (d) two = true; return add(b + c); });
+      return two ? '' : g;
+    }
+    function grMy() {
+      var g = '';
+      if (adm() || !D().my.every(function (c) { var v = grOf(c.name); if (!v || (g && g !== v)) return false; g = v; return true; })) return '';
+      return T.aud.some(function (a) { return a.grade === g; }) ? g : '';
+    }
     function openLis(id) {
       var x = id ? lisOf(id) : null, i;
       if (id && !x) return;
       o.closeDrawer(); o.closeEditor();
       S.sd = { t: 'lis', id: x ? x.id : '', aud: x ? x.aud : '', title: x ? x.title : '', gr: '', cls: {}, on: x ? str(x.posted_on) : o.addDays(today(), 1), dm: false, yr: 0, more: false, ansE: false, ansV: '', busy: false, msg: '' };
       if (x) live(x.class_ids).forEach(function (c) { S.sd.cls[c] = true; });
-      else if (isArr(T.aud) && T.aud.length) S.sd.gr = T.aud[0].grade;
+      else if (isArr(T.aud) && T.aud.length) S.sd.gr = adm() ? T.aud[0].grade : grMy();
       i = o.sxClsAll();
       if (!x && i.length === 1) S.sd.cls[i[0]] = true;
-      o.paintSd(x ? '' : '[data-act="ltTab"][data-v="lis"]');
+      o.paintSd(x ? '' : adm() ? '[data-act="ltTab"][data-v="lis"]' : S.sd.gr ? '[data-act="ltGr"].on' : '[data-act="ltGr"]');
     }
     function lisPut() {
       var sd = S.sd, c = clsIds(), on = sd.id || sd.dm ? sd.on : today(), x = sd.id ? lisOf(sd.id) : null, p, k, dp;
       if (sd.busy) return;
-      if (!sd.id && !audOf(sd.aud)) { say('올릴 시험을 골라 주세요'); return; }
+      if (!sd.id && !audOf(sd.aud)) { say(sd.gr ? '올릴 시험을 골라 주세요' : '학년을 골라 주세요'); return; }
       if (!c.length) { say('볼 반을 골라 주세요'); return; }
       if (!isDay(on)) { say('공개일을 골라 주세요'); return; }
       if (!sd.id) {
@@ -930,10 +969,11 @@
     function click(a, el) {
       var s = at(el, 'data-s'), l = at(el, 'data-l'), v = at(el, 'data-v'), c = at(el, 'data-c'), sd = S.sd, x;
       if (S.menu && el.getAttribute('role') === 'menuitem') { S.menu = ''; o.render(); }
+      if (a === 'ltNew') T.from = '#main [data-act="ltNew"]';
       if (/^(ltDoc|ltDsee|ltDvw|ltDdel|ltEdit)$/.test(a)) T.from = '#main ' + (l ? 'tr[data-row="' + l + '"] ' + (a === 'ltDvw' ? '.stu' : a === 'ltDsee' ? '.cqb,tr[data-row="' + l + '"] .rb' : '.ttl-a') : '[data-act="ltEdit"]');
       switch (a) {
         case 'ltTab': tab(v); break;
-        case 'ltAgain': o.close(); if (v === 'doc') openDoc(''); else openLis(''); break;
+        case 'ltAgain': x = T.from; o.close(); T.from = x; if (v === 'doc') openDoc(''); else openLis(''); break;
         case 'ltStop': if (sd && !sd.busy) { sd.stop = true; o.close(); } break;
         case 'ltNv': nvGo(el); break;
         case 'ltNvRe': upNv(sd); break;
@@ -941,8 +981,9 @@
         case 'ltSel':
           S.bxFrom = '';
           if (S.setSel !== s) { S.setSel = s; S.pp = null; S.setAsk = ''; T.ask = ''; }
-          o.render(); o.focus('ltSel', s); if (o.see) o.see(); staff(true);
+          o.render(); o.focus('ltSel', s); if (o.see) o.see(); T.see = s.slice(4); staff(true);
           break;
+        case 'ltNew': openLis(''); break;
         case 'ltEdit': openLis(s); break;
         case 'ltHide':
           x = lisOf(s);
@@ -950,7 +991,7 @@
           break;
         case 'ltDelAsk': T.ask = s; S.pp = null; o.render(); o.focus('ltDelNo', null); break;
         case 'ltDelNo': T.ask = ''; o.render(); o.focus('ltDelAsk', selId()); break;
-        case 'ltDelYes': once('d' + s, el, call('lec_lis_del', { p_id: s }), '지웠어요', function () { T.ask = ''; T.st = null; if (selId() === s) S.setSel = ''; T.lis = T.lis.filter(function (y) { return y.id !== s; }); o.fix(); }); break;
+        case 'ltDelYes': once('d' + s, el, call('lec_lis_del', { p_id: s }), '지웠어요', function () { T.ask = ''; T.st = null; if (selId() === s) S.setSel = ''; T.lis = T.lis.filter(function (y) { return y.id !== s; }); o.fix(); pick(); }); break;
         case 'ltGr': sd.gr = v; sd.aud = ''; sd.more = false; sd.ansE = false; re('[data-act="ltGr"][data-v="' + v + '"]'); break;
         case 'ltAud': sd.aud = v; sd.ansE = false; re('[data-act="ltAud"][data-v="' + v + '"]'); break;
         case 'ltYr': sd.yr = +v; sd.aud = ''; sd.ansE = false; re('[data-act="ltYr"][data-v="' + v + '"]'); break;
@@ -1033,7 +1074,7 @@
     return {
       load: load, n: function () { return docs().length; }, mix: mix, row: row, edit: function (id) { if (!/^doc:/.test(str(id))) return false; openDoc(id); return true; },
       open: function (id) { if (!/^doc:/.test(str(id))) return false; openSee(id); return true; },
-      setMix: setMix, setRow: setRow, setN: function () { return hasLis() ? T.lis.length : 0; }, sel: function () { return !!selId() && hasLis(); }, has: function (id) { return /^lis:/.test(str(id)) && !!lisOf(id); }, res: resHtml, staff: staff,
+      page: page, off: function () { return T.noLis || T.shut; }, bad: function () { return T.bad; }, setMix: setMix, setRow: setRow, setN: function () { return hasLis() ? T.lis.length : 0; }, sel: function () { return !!selId() && hasLis(); }, has: function (id) { return /^lis:/.test(str(id)) && !!lisOf(id); }, res: resHtml, staff: staff,
       is: is, sd: sdHtml, tabs: tabs, hold: hold, closed: closed,
       click: click, input: input, change: change, key: key, dropOk: dropOk, drag: drag, drop: drop,
       nvOf: nvOf, nvChip: nvChip, nvBar: nvBar, nvTag: nvTag, nvBlock: nvBlock

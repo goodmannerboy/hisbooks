@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 37/37 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 38/38 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -75,6 +75,8 @@
 --        새 표 없음 · 학생 기록에 안 남음 · lec_see_ok = 그 학생에게 열린 듣기 파일(저장소 정책 lec_aud_see)
 --   (IV1) 학생마다 자기 설치 링크: lec_inv(코드는 해시만 · 14일째 밤까지 · 닫음) · lec_inv_in(그 링크로 들어온 폰 · 누구 폰 s 학생 / p 학부모님) · lec_inv_cfg(mode off/me/all · 처음 = 원장님만) ·
 --        lec_inv_peek · lec_inv_take(학생 폰: 이름과 번호 없이 들어감 · 학생 폰 3대 · 학부모님 폰 3대까지) · lec_inv_make · lec_inv_list · lec_inv_off(선생님: 만들기 · 목록 · 닫기와 폰 내보내기) · 시험 링크는 학생 기록에 손대지 않음
+--   (LT1) 선생님도 자기 반에 듣기 올리기: lec_aud_list(선생님이면 누구나) · lec_lis_put(선생님 = 맡은 반만 · 'cls') · lec_lis_del(올린 선생님과 원장님 · 'owner') · lec_lis_list · lec_lis_staff(선생님 = 내 반 것과 내 반 학생만 · by) ·
+--        lec__acct_on · lec__lis_who(살아 있는 선생님 계정만) · lec__cls_of · lec__my_cls(맡은 반) · 정답 고치기와 세트는 그대로 원장님만
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -31426,10 +31428,302 @@ begin
 end
 $$;
 
+-- ---------------------------------------------------------------------------
+-- LT1(12-28 · CLAUDE.md §8-324) 선생님도 자기 반에 듣기 올리기 — 앞(LI1)의 듣기 함수 다섯을 여기서 다시 정함(나중 것이 씀)
+--   선생님        lec__lis_who    원장님 · Joey · Dana · 선생님 목록에 있고 빼지 않은 계정(목록에서 뺀 계정 · 목록에 없는 계정 = 'forbidden')
+--   보관함 보기   lec_aud_list    선생님이면 누구나
+--   올리기        lec_lis_put     선생님 = 맡은 반에만(다른 반이 하나라도 섞이면 'cls' · 아무것도 안 올라감) · 원장님 = 모든 반
+--   고치기 · 숨기기 · 지우기      올린 선생님과 원장님만('owner')
+--   목록 · 결과   lec_lis_list · lec_lis_staff    선생님 = 내 반에 올라간 듣기와 내가 올린 듣기 · 학생과 수는 내 반 학생만 · by = 올린 사람
+--   그대로: 정답 고치기(lec_aud_ans)와 세트는 원장님만 · 학생 쪽 함수 · 알림 · 표 · 정책 · 권한 · 원장님이 보는 답(by 칸만 더함)
+--   맡은 반 = 반의 담당 칸이 내 이름(앱의 «내 반» · lec__sids_of 와 같은 셈)
+
+-- 살아 있는 선생님 계정인지(선생님 목록 · 아이디): 처음부터 있는 셋은 늘 맞음 · 그 밖은 목록에 있고, 빼지 않았고, 이름이 있을 때만
+create or replace function public.lec__acct_on(p_ta jsonb, p_u text) returns boolean
+language sql immutable set search_path = public as $$
+  select coalesce(p_u in ('benjamin', 'joey', 'dana') or (jsonb_typeof(p_ta -> p_u) = 'object' and not public.lec__truthy(p_ta -> p_u -> 'del') and public.lec__truthy(p_ta -> p_u -> 'name')), false)
+$$;
+
+-- 듣기를 쓰는 선생님(이름 · 관리자) = 원장님 · Joey · Dana · 목록에 살아 있는 계정(빈 답 = 'forbidden')
+create or replace function public.lec__lis_who() returns table (name text, admin boolean)
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_u text;
+begin
+  select s.name, s.admin into name, admin from public.lec__staff() s;
+  if not found then return; end if;
+  if not admin then
+    v_u := split_part(lower(btrim(current_setting('request.jwt.claims', true)::jsonb ->> 'email', ' ' || chr(9) || chr(10) || chr(11) || chr(12) || chr(13))), '@', 1);   -- lec__staff 를 지난 로그인이라 늘 «아이디@his.kr»
+    if v_u not in ('joey', 'dana')
+       and not public.lec__acct_on(coalesce((select a.data -> 'teacherAccounts' from public.app_state a where a.id = 'pt-etc'),
+                                            (select a.data -> 'teacherAccounts' from public.app_state a where a.id = 'main')), v_u) then return; end if;
+  end if;
+  return next;
+end
+$$;
+
+-- 맡은 반 id(받은 main · 선생님 이름 · 관리자): 관리자 = {*} · 이름 없음 = 빈 목록 · 표를 안 읽음(스스로 점검이 가짜 main 으로 봄)
+create or replace function public.lec__cls_of(p_main jsonb, p_name text, p_admin boolean) returns text[]
+language sql immutable set search_path = public as $$
+  select case
+           when coalesce(p_name, '') = '' then '{}'::text[]
+           when coalesce(p_admin, false) then array['*']::text[]
+           else coalesce((select array_agg(distinct k.id) from public.lec__cls(p_main) k where k.owner = p_name), '{}'::text[])
+         end
+$$;
+
+-- 지금 로그인한 선생님이 맡은 반: 선생님 아님 = {} · 원장님 = {*}(main 을 안 읽음) · 다른 선생님 = main 을 한 번 읽음
+create or replace function public.lec__my_cls() returns text[]
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_name  text;
+  v_admin boolean;
+  v_main  jsonb;
+begin
+  select s.name, s.admin into v_name, v_admin from public.lec__staff() s;
+  if v_name is null then return '{}'::text[]; end if;
+  if v_admin then return array['*']::text[]; end if;
+  select a.data into v_main from public.app_state a where a.id = 'main';
+  return public.lec__cls_of(v_main, v_name, false);
+end
+$$;
+
+create or replace function public.lec_aud_list() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.lec__lis_who()) then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  return jsonb_build_object('ok', true, 'aud', (
+    select coalesce(jsonb_agg(jsonb_build_object('id', a.id, 'grade', a.grade, 'yy', a.yy, 'mm', a.mm, 'title', a.title, 'dur', a.dur, 'ans', to_jsonb(a.ans),
+                                                 'q', jsonb_array_length(a.q) > 0, 'x', jsonb_array_length(a.x) > 0) order by a.grade, a.yy desc, a.mm desc), '[]'::jsonb)
+      from public.lec_aud a where a.st = 'ok'));
+end
+$$;
+
+-- 반에 올리기 · 고치기: {id?, aud, class_ids, posted_on, hidden}
+create or replace function public.lec_lis_put(p_d jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  a      public.lec_aud;
+  l      public.lec_lis;
+  v_me   text;
+  v_adm  boolean;
+  v_my   text[];
+  v_id   uuid := case when coalesce(p_d ->> 'id', '') ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then (p_d ->> 'id')::uuid end;
+  v_cls  text[] := public.lec__more_cls(p_d -> 'class_ids');
+  v_on   date := public.lec__more_day(p_d -> 'posted_on');
+  v_hid  boolean := coalesce(p_d -> 'hidden' = 'true'::jsonb, false);
+begin
+  select s.name, s.admin into v_me, v_adm from public.lec__lis_who() s;
+  if not found then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if v_id is null and coalesce(p_d ->> 'id', '') <> '' then return jsonb_build_object('ok', false, 'err', 'none'); end if;   -- 알아볼 수 없는 번호로 온 고치기가 새로 올리기가 되지 않게
+  if not v_adm then v_my := public.lec__my_cls(); end if;
+  if v_id is null then
+    if v_cls is null or v_on is null then return jsonb_build_object('ok', false, 'err', 'input'); end if;
+    if not v_adm and not v_cls <@ v_my then return jsonb_build_object('ok', false, 'err', 'cls'); end if;
+    select * into a from public.lec_aud x where x.id::text = p_d ->> 'aud' and x.st = 'ok';
+    if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+    insert into public.lec_lis (aud, title, class_ids, posted_on, hidden, created_by)
+    values (a.id, a.title, v_cls, v_on, v_hid, v_me) returning id into v_id;
+  else
+    select * into l from public.lec_lis x where x.id = v_id for update;
+    if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+    if not (v_adm or l.created_by = v_me) then return jsonb_build_object('ok', false, 'err', 'owner'); end if;
+    if not v_adm and v_cls is not null and not v_cls <@ (v_my || l.class_ids) then return jsonb_build_object('ok', false, 'err', 'cls'); end if;   -- 이미 들어 있던 반은 그대로 둘 수 있음(원장님이 더한 반 · 담당이 바뀐 반)
+    update public.lec_lis x set class_ids = coalesce(v_cls, x.class_ids), posted_on = coalesce(v_on, x.posted_on), hidden = v_hid, updated_at = now()
+     where x.id = v_id returning x.class_ids, x.posted_on into v_cls, v_on;   -- 반이 지워졌거나 400일이 지난 것도 숨기기 · 고치기가 됨(못 쓰는 값 = 있던 값 그대로)
+  end if;
+  perform public.lec__more_mark('lis', v_id, v_cls, v_on, v_hid);
+  return jsonb_build_object('ok', true, 'id', v_id);
+end
+$$;
+
+create or replace function public.lec_lis_del(p_id uuid) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_me   text;
+  v_adm  boolean;
+  v_by   text;
+begin
+  select s.name, s.admin into v_me, v_adm from public.lec__lis_who() s;
+  if not found then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  select x.created_by into v_by from public.lec_lis x where x.id = p_id for update;
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  if not (v_adm or v_by = v_me) then return jsonb_build_object('ok', false, 'err', 'owner'); end if;
+  delete from public.lec_more_al where id = p_id;
+  delete from public.lec_more_log where id = p_id;
+  delete from public.lec_lis where id = p_id;
+  return jsonb_build_object('ok', true);
+end
+$$;
+
+-- 올린 듣기 목록 · d 채점한 학생 · t 시작한 학생(지금 학원 명단에서 그 반에 든 학생만 · 선생님 = 그 가운데 내 반만) · by 올린 사람
+create or replace function public.lec_lis_list() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_me   text;
+  v_adm  boolean;
+  v_my   text[];
+begin
+  select s.name, s.admin into v_me, v_adm from public.lec__lis_who() s;
+  if not found then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if not v_adm then v_my := public.lec__my_cls(); end if;
+  return jsonb_build_object('ok', true, 'today', to_char(public.lec__set_today(), 'YYYY-MM-DD'), 'lis', (
+    with r as materialized (select z.skey, z.cls from public.lec__roster() z)
+    select coalesce(jsonb_agg(jsonb_build_object('id', l.id, 'aud', l.aud, 'title', l.title, 'class_ids', to_jsonb(l.class_ids), 'posted_on', l.posted_on, 'hidden', l.hidden, 'by', l.created_by,
+                                                 'n', cardinality(a.ans), 'd', coalesce(c.d, 0), 't', coalesce(c.t, 0)) order by l.posted_on desc, l.created_at desc), '[]'::jsonb)
+      from public.lec_lis l
+      join public.lec_aud a on a.id = l.aud
+     cross join lateral (select case when v_adm then l.class_ids else array(select u.c from unnest(l.class_ids) as u(c) where u.c = any (v_my)) end as cls) k
+      left join lateral (select count(*) as t, count(*) filter (where y.graded_at is not null) as d from public.lec_lis_try y
+                          where y.lis = l.id and exists (select 1 from r where r.skey = y.sid and r.cls && k.cls)) c on true
+     where v_adm or l.created_by = v_me or cardinality(k.cls) > 0));
+end
+$$;
+
+-- 듣기 하나의 결과: 학생마다 맞은 수 · 틀린 번호 · 다시 맞힌 것 · 들은 시간(선생님 = 내 반 학생만 · 많이 틀린 문항은 화면이 셈)
+create or replace function public.lec_lis_staff(p_id uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  l       public.lec_lis;
+  a       public.lec_aud;
+  v_me    text;
+  v_adm   boolean;
+  v_sids  text[];
+begin
+  select s.name, s.admin into v_me, v_adm from public.lec__lis_who() s;
+  if not found then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  select * into l from public.lec_lis x where x.id = p_id;
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  if not v_adm then
+    if l.created_by <> v_me and not l.class_ids && public.lec__my_cls() then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+    v_sids := public.lec__my_sids();
+  end if;
+  select * into a from public.lec_aud x where x.id = l.aud;
+  return jsonb_build_object('ok', true, 'today', to_char(public.lec__set_today(), 'YYYY-MM-DD'),
+    'lis', jsonb_build_object('id', l.id, 'aud', l.aud, 'title', l.title, 'class_ids', to_jsonb(l.class_ids), 'posted_on', l.posted_on, 'hidden', l.hidden, 'by', l.created_by,
+                              'n', cardinality(a.ans), 'need', greatest(1, a.dur - a.at[1]), 'ans', to_jsonb(a.ans), 'ty', to_jsonb(a.ty)),
+    'rows', (select coalesce(jsonb_agg(jsonb_build_object('sid', t.sid, 'last', t.last_at,
+                      'sname', coalesce((select xk.sname from public.lec_key xk where xk.sid = t.sid order by xk.last_at desc limit 1), substr(t.sid, strpos(t.sid, '|') + 1)))
+                      || public.lec__lis_me(a.ans, t) order by t.sid), '[]'::jsonb)
+               from public.lec_lis_try t where t.lis = l.id and (v_adm or t.sid = any (v_sids))));
+end
+$$;
+
+revoke all on function public.lec__acct_on(jsonb, text), public.lec__lis_who(), public.lec__cls_of(jsonb, text, boolean), public.lec__my_cls() from public, anon, authenticated;
+revoke all on function public.lec_aud_list(), public.lec_lis_put(jsonb), public.lec_lis_del(uuid), public.lec_lis_list(), public.lec_lis_staff(uuid) from public, anon;
+grant execute on function public.lec_aud_list(), public.lec_lis_put(jsonb), public.lec_lis_del(uuid), public.lec_lis_list(), public.lec_lis_staff(uuid) to authenticated;
+
+-- 서른여덟째 스스로 점검(가짜 회차 · 가짜 반 · 맡은 반이 있는 선생님은 그 반 하나로 · 이름은 찍지 않음 · 끝에 통째로 되돌림 · 밖으로 나가는 것 없음)
+do $$
+declare
+  v_x    text := 'selftest-lt1-' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 12);
+  v_d    text := to_char(public.lec__set_today(), 'YYYY-MM-DD');
+  v_ans  jsonb := '[1,2,3,4,5,1,2,3,4,5,1,2,3,4,5,1,2]';
+  c_adm  constant text := '{"role": "authenticated", "email": "benjamin@his.kr"}';
+  c_joe  constant text := '{"role": "authenticated", "email": "joey@his.kr"}';
+  v_m    jsonb;
+  v_aud  uuid;
+  v_top  uuid;
+  v_id   uuid;
+  v_c    text;
+  v_u    text;
+  v_in   text;
+  v_out  text;
+  f      text;
+  r      jsonb;
+  n0     integer;
+begin
+  begin
+    -- 권한 · 속 함수
+    foreach f in array array['lec_aud_list()', 'lec_lis_put(jsonb)', 'lec_lis_del(uuid)', 'lec_lis_list()', 'lec_lis_staff(uuid)', 'lec_aud_ans(uuid, jsonb)'] loop
+      if has_function_privilege('anon', 'public.' || f, 'execute') or not has_function_privilege('authenticated', 'public.' || f, 'execute') then raise exception '점검 실패(LT1 · 화면 함수 권한) %', f; end if;
+    end loop;
+    foreach f in array array['lec__acct_on(jsonb, text)', 'lec__lis_who()', 'lec__cls_of(jsonb, text, boolean)', 'lec__my_cls()'] loop
+      if has_function_privilege('anon', 'public.' || f, 'execute') or has_function_privilege('authenticated', 'public.' || f, 'execute') then raise exception '점검 실패(LT1 · 속 함수 권한) %', f; end if;
+    end loop;
+    -- 맡은 반 셈(가짜 main · 담당 칸의 앞뒤 빈칸 · 이름 없는 반 · 담당 없는 반 · 이름이 비면 아무 반도 아님)
+    v_m := '{"classes": [{"id": "A", "owner": "Joey"}, {"id": "B", "owner": " Joey "}, {"id": "C", "owner": "Dana"}, {"id": "D"}, {"id": "", "owner": "Joey"}, {"id": "E", "owner": ""}, "x"]}';
+    if public.lec__cls_of(v_m, 'Joey', false) is distinct from array['A', 'B'] or public.lec__cls_of(v_m, 'Dana', false) is distinct from array['C'] or public.lec__cls_of(v_m, 'joey', false) is distinct from '{}'::text[]
+       or public.lec__cls_of(v_m, '', false) is distinct from '{}'::text[] or public.lec__cls_of(v_m, null, true) is distinct from '{}'::text[] or public.lec__cls_of(v_m, 'Benjamin', true) is distinct from array['*']
+       or public.lec__cls_of(null, 'Joey', false) is distinct from '{}'::text[] then raise exception '점검 실패(LT1 · 맡은 반 셈)'; end if;
+    -- 선생님 계정(가짜 목록): 처음부터 있는 셋과 목록에 있는 계정만 · 뺀 계정 · 이름 없는 계정 · 목록에 없는 계정은 아님
+    v_m := '{"kim": {"name": "김선생"}, "gone": {"name": "나간이", "del": 1}, "mina": {"name": "mina", "del": true}, "noname": {"name": ""}, "odd": "x"}';
+    select string_agg(x.u, ' ' order by x.o) into v_in from unnest(array['benjamin', 'joey', 'dana', 'kim', 'gone', 'mina', 'noname', 'odd', 'none', '']) with ordinality as x(u, o) where public.lec__acct_on(v_m, x.u);
+    if v_in is distinct from 'benjamin joey dana kim' or public.lec__acct_on(null, 'kim') or not public.lec__acct_on(null, 'joey') or public.lec__acct_on(v_m, null) then raise exception '점검 실패(LT1 · 선생님 계정) %', v_in; end if;
+    -- 로그인 없이 · 학생(anon) · 학원 밖 계정 · 학원 주소지만 선생님 목록에 없는 계정
+    foreach f in array array['', '{"role": "anon"}', '{"role": "anon", "email": "benjamin@his.kr"}', '{"role": "authenticated", "email": "someone@example.com"}', '{"role": "authenticated"}', '{"role": "authenticated", "email": "selftest-lt1@his.kr"}'] loop
+      perform set_config('request.jwt.claims', f, true);
+      if public.lec_aud_list() is distinct from '{"ok": false, "err": "forbidden"}'::jsonb or public.lec_lis_list() is distinct from '{"ok": false, "err": "forbidden"}'::jsonb
+         or public.lec_lis_put('{}') ->> 'err' is distinct from 'forbidden' or public.lec_lis_del(gen_random_uuid()) ->> 'err' is distinct from 'forbidden'
+         or public.lec_lis_staff(gen_random_uuid()) ->> 'err' is distinct from 'forbidden' or cardinality(public.lec__my_cls()) <> 0 then raise exception '점검 실패(LT1 · 선생님 아님) %', f; end if;
+    end loop;
+    -- 원장님: 가짜 회차를 가짜 반에 올림 = 앞과 같음
+    insert into public.lec_aud (grade, yy, mm, title, dur, at, ans, st)
+    select '고1', 2099, 11, '2099년 11월 고1', 1440, array(select g * 80 from generate_series(0, 16) g), public.lec__lis_arr(v_ans, 17), 'ok' returning id into v_aud;
+    perform set_config('request.jwt.claims', c_adm, true);
+    if public.lec__my_cls() is distinct from array['*'] then raise exception '점검 실패(LT1 · 원장님 반)'; end if;
+    v_top := (public.lec_lis_put(jsonb_build_object('aud', v_aud, 'class_ids', jsonb_build_array(v_x || 'A'), 'posted_on', v_d)) ->> 'id')::uuid;
+    select count(*) into n0 from public.lec_lis;
+    if v_top is null or jsonb_array_length(public.lec_lis_list() -> 'lis') <> n0
+       or not exists (select 1 from jsonb_array_elements(public.lec_lis_list() -> 'lis') e where e ->> 'id' = v_top::text and e ->> 'by' = 'Benjamin') then raise exception '점검 실패(LT1 · 원장님 올리기)'; end if;
+    if public.lec_lis_put(jsonb_build_object('id', 'x' || v_top, 'aud', v_aud, 'class_ids', jsonb_build_array(v_x || 'A'), 'posted_on', v_d)) ->> 'err' is distinct from 'none' or (select count(*) from public.lec_lis) <> n0 then raise exception '점검 실패(LT1 · 알아볼 수 없는 번호)'; end if;
+    -- 맡지 않은 반(가짜 반이라 누구의 반도 아님): 보관함은 보임 · 그 반에는 못 올림 · 원장님이 올린 것은 안 보이고 못 바꿈 · 정답은 원장님만
+    perform set_config('request.jwt.claims', c_joe, true);
+    if public.lec_aud_list() ->> 'ok' is distinct from 'true' or jsonb_array_length(public.lec_aud_list() -> 'aud') <> (select count(*) from public.lec_aud where st = 'ok') then raise exception '점검 실패(LT1 · 보관함)'; end if;
+    if public.lec_lis_put(jsonb_build_object('aud', v_aud, 'class_ids', jsonb_build_array(v_x || 'A'), 'posted_on', v_d)) ->> 'err' is distinct from 'cls'
+       or public.lec_lis_put(jsonb_build_object('aud', v_aud, 'class_ids', jsonb_build_array('*'), 'posted_on', v_d)) ->> 'err' is distinct from 'input'
+       or public.lec_lis_put(jsonb_build_object('id', v_top, 'hidden', true)) ->> 'err' is distinct from 'owner' or public.lec_lis_del(v_top) ->> 'err' is distinct from 'owner'
+       or public.lec_lis_staff(v_top) ->> 'err' is distinct from 'none' or public.lec_lis_list() ->> 'ok' is distinct from 'true' or exists (select 1 from jsonb_array_elements(public.lec_lis_list() -> 'lis') e where e ->> 'id' = v_top::text)
+       or public.lec_lis_put(jsonb_build_object('id', gen_random_uuid(), 'hidden', true)) ->> 'err' is distinct from 'none' or public.lec_lis_del(gen_random_uuid()) ->> 'err' is distinct from 'none'
+       or public.lec_aud_ans(v_aud, v_ans) ->> 'err' is distinct from 'forbidden' then raise exception '점검 실패(LT1 · 맡지 않은 반)'; end if;
+    if not exists (select 1 from public.lec_lis where id = v_top and not hidden) then raise exception '점검 실패(LT1 · 남의 줄이 바뀜)'; end if;
+    -- 맡은 반이 있는 선생님(실제 명단에서 한 반 · 없으면 건너뜀): 자기 반에 올림 · 섞이면 하나도 안 올라감 · 결과 = 내 반 학생만 · 고치기 · 지우기
+    with k as materialized (select z.id, z.owner from public.lec__cls((select a.data from public.app_state a where a.id = 'main')) z)
+    select k.id, lower(k.owner) into v_c, v_u from k where k.owner in ('Joey', 'Dana') and not exists (select 1 from k y where y.id = k.id and y.owner is distinct from k.owner) order by k.id collate "C" limit 1;
+    if v_c is not null then
+      perform set_config('request.jwt.claims', format('{"role": "authenticated", "email": "%s@his.kr"}', v_u), true);
+      if not v_c = any (public.lec__my_cls()) then raise exception '점검 실패(LT1 · 내 반)'; end if;
+      select count(*) into n0 from public.lec_lis;
+      r := public.lec_lis_put(jsonb_build_object('aud', v_aud, 'class_ids', jsonb_build_array(v_c, v_x || 'B'), 'posted_on', v_d));
+      if r ->> 'err' is distinct from 'cls' or (select count(*) from public.lec_lis) <> n0 then raise exception '점검 실패(LT1 · 섞인 반)'; end if;
+      v_id := (public.lec_lis_put(jsonb_build_object('aud', v_aud, 'class_ids', jsonb_build_array(v_c), 'posted_on', v_d)) ->> 'id')::uuid;
+      if v_id is null or (select x.created_by = initcap(v_u) and x.class_ids = array[v_c] and not x.hidden from public.lec_lis x where x.id = v_id) is distinct from true then raise exception '점검 실패(LT1 · 내 반에 올리기)'; end if;
+      select t.skey into v_in from public.lec__roster() t where v_c = any (t.cls) order by t.skey collate "C" limit 1;
+      v_out := v_x || 's|밖';
+      insert into public.lec_lis_try (lis, sid, pick, graded_at) select v_id, s, public.lec__lis_arr(v_ans, 17), now() from unnest(array[v_in, v_out]) s where s is not null;
+      r := public.lec_lis_staff(v_id);
+      if r ->> 'ok' is distinct from 'true' or jsonb_array_length(r -> 'rows') <> (case when v_in is null then 0 else 1 end) or strpos(r::text, v_out) > 0 then raise exception '점검 실패(LT1 · 내 반 결과)'; end if;
+      select e into r from jsonb_array_elements(public.lec_lis_list() -> 'lis') e where e ->> 'id' = v_id::text;
+      if r is null or (r ->> 'd')::integer <> (case when v_in is null then 0 else 1 end) or exists (select 1 from jsonb_array_elements(public.lec_lis_list() -> 'lis') e where e ->> 'id' = v_top::text) then raise exception '점검 실패(LT1 · 내 목록)'; end if;
+      r := public.lec_lis_put(jsonb_build_object('id', v_id, 'class_ids', jsonb_build_array(v_c, v_x || 'B'), 'posted_on', v_d));
+      if r ->> 'err' is distinct from 'cls' or (select x.class_ids from public.lec_lis x where x.id = v_id) is distinct from array[v_c] then raise exception '점검 실패(LT1 · 내 것에 남의 반)'; end if;
+      r := public.lec_lis_put(jsonb_build_object('id', v_id, 'class_ids', jsonb_build_array(v_c), 'posted_on', v_d, 'hidden', true));
+      if r ->> 'ok' is distinct from 'true' or (select x.hidden from public.lec_lis x where x.id = v_id) is distinct from true then raise exception '점검 실패(LT1 · 내 것 고치기)'; end if;
+      -- 다른 선생님은 못 봄 · 못 바꿈 → 원장님은 모두
+      perform set_config('request.jwt.claims', format('{"role": "authenticated", "email": "%s@his.kr"}', case v_u when 'joey' then 'dana' else 'joey' end), true);
+      if public.lec_lis_del(v_id) ->> 'err' is distinct from 'owner' or public.lec_lis_staff(v_id) ->> 'err' is distinct from 'none' or exists (select 1 from jsonb_array_elements(public.lec_lis_list() -> 'lis') e where e ->> 'id' = v_id::text) then raise exception '점검 실패(LT1 · 다른 선생님)'; end if;
+      perform set_config('request.jwt.claims', c_adm, true);
+      if jsonb_array_length(public.lec_lis_staff(v_id) -> 'rows') <> (case when v_in is null then 1 else 2 end)
+         or public.lec_lis_put(jsonb_build_object('id', v_id, 'class_ids', jsonb_build_array(v_c, v_x || 'A'), 'posted_on', v_d)) ->> 'ok' is distinct from 'true' then raise exception '점검 실패(LT1 · 원장님은 모두)'; end if;
+      -- 원장님이 더한 반은 그대로 두고 고칠 수 있음 · 새 남의 반은 안 됨 · 지우면 채점 · 알림 줄도 함께
+      perform set_config('request.jwt.claims', format('{"role": "authenticated", "email": "%s@his.kr"}', v_u), true);
+      if public.lec_lis_put(jsonb_build_object('id', v_id, 'class_ids', jsonb_build_array(v_c, v_x || 'A'), 'posted_on', v_d)) ->> 'ok' is distinct from 'true'
+         or public.lec_lis_put(jsonb_build_object('id', v_id, 'class_ids', jsonb_build_array(v_c, v_x || 'A', v_x || 'B'), 'posted_on', v_d)) ->> 'err' is distinct from 'cls' then raise exception '점검 실패(LT1 · 원장님이 더한 반)'; end if;
+      r := public.lec_lis_del(v_id);
+      if r ->> 'ok' is distinct from 'true' or exists (select 1 from public.lec_lis x where x.id = v_id) or exists (select 1 from public.lec_lis_try t where t.lis = v_id) or exists (select 1 from public.lec_more_al m where m.id = v_id)
+         or public.lec_lis_del(v_id) ->> 'err' is distinct from 'none' then raise exception '점검 실패(LT1 · 내 것 지우기)'; end if;
+    end if;
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 37/37 통과' as "점검",
+       '점검 38/38 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",

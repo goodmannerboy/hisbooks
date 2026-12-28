@@ -8473,8 +8473,8 @@
     d.li.doc = d.li.doc.filter(function (x) { return !x.demo; });
     if (!on) return true;
     r = roster(d).filter(function (x) { return (x.cls || []).indexOf('c-g1a') >= 0; });
-    d.li.lis.push({ id: liId(2, 1), aud: liId(1, 1), title: '2026년 10월 고1', class_ids: ['c-g1a'], posted_on: dayStr(0), hidden: false, demo: 1, at: 2 },
-      { id: liId(2, 2), aud: liId(1, 2), title: '2026년 9월 고1', class_ids: ['c-g1a'], posted_on: dayStr(-9), hidden: false, demo: 1, at: 1 });
+    d.li.lis.push({ id: liId(2, 1), aud: liId(1, 1), title: '2026년 10월 고1', class_ids: ['c-g1a'], posted_on: dayStr(0), hidden: false, by: 'Benjamin', demo: 1, at: 2 },
+      { id: liId(2, 2), aud: liId(1, 2), title: '2026년 9월 고1', class_ids: ['c-g1a'], posted_on: dayStr(-9), hidden: false, by: 'Benjamin', demo: 1, at: 1 });
     d.li.doc.push(liDoc(1, '관계대명사 정리', 'doc', 4, 0), liDoc(2, '분사구문 연습 문제', 'doc', 2, -4), liDoc(3, '수업 판서', 'img', 1, -6), liDoc(4, '시제 한눈에', 'doc', 1, -12), liDoc(5, '접속사 정리', 'doc', 3, -20));
     t0 = pgts(nowMs() - 2 * 3600000);
     function tr(n, i, p, g, mins, fx) { if (r[i]) d.li.tr[liId(2, n) + '|' + r[i].skey] = { pick: p, fix: fx || null, seen: liSeen(mins * 60), first_at: t0, last_at: t0, graded_at: g ? t0 : null }; }
@@ -8565,34 +8565,47 @@
   function liIn(d, cls) { return roster(d).filter(function (r) { return (r.cls || []).some(function (c) { return cls.indexOf(c) >= 0; }); }); }
   function liAdm(fn) { return function (d, a) { return sAdmin() ? fn(d, a) : { ok: false, err: 'forbidden' }; }; }
   function liStf(fn) { return function (d, a) { return ME ? fn(d, a) : { ok: false, err: 'forbidden' }; }; }
-  STAFF.lec_aud_list = liAdm(function (d) {
+  /* LT1(12-28): 듣기 올리기 = 선생님 누구나 자기 반에(운영 서버와 같은 규칙) · 정답 고치기는 원장님만 · 남의 반만 있는 줄은 선생님께 안 보임 */
+  function liMy(d) { return sAdmin() ? null : d.classes.filter(function (c) { return !!ME && trimWs(c.owner) === ME.name; }).map(function (c) { return c.id; }); }
+  function liKeep(d, x) { var my = liMy(d); return my ? x.class_ids.filter(function (c) { return my.indexOf(c) >= 0; }) : x.class_ids; }
+  function liSee(d, x) { return sAdmin() || x.by === ME.name || liKeep(d, x).length > 0; }
+  STAFF.lec_aud_list = liStf(function (d) {
     return { ok: true, aud: d.li.aud.map(function (x) { return { id: x.id, grade: x.grade, yy: x.yy, mm: x.mm, title: x.title, dur: x.dur, ans: x.ans, q: x.q.some(function (v) { return v; }), x: x.x.some(function (v) { return v; }) }; }).sort(function (a, b) { return a.grade < b.grade ? -1 : a.grade > b.grade ? 1 : b.yy * 100 + b.mm - a.yy * 100 - a.mm; }) };
   });
   STAFF.lec_aud_ans = liAdm(function (d, a) { var x = liOf(d.li.aud, a.p_id); if (!x) return { ok: false, err: 'none' }; if (!isArr(a.p_ans) || a.p_ans.length !== x.ans.length) return { ok: false, err: 'input' }; x.ans = a.p_ans; return { ok: true, ans: x.ans }; });
-  STAFF.lec_lis_put = liAdm(function (d, a) {
-    var p = a.p_d || {}, x = p.id ? liOf(d.li.lis, p.id) : null, au;
+  STAFF.lec_lis_put = liStf(function (d, a) {
+    var p = a.p_d || {}, x = p.id ? liOf(d.li.lis, p.id) : null, au, my = liMy(d);
     if (p.id && !x) return { ok: false, err: 'none' };
+    if (x && my && x.by !== ME.name) return { ok: false, err: 'owner' };
+    if (my && isArr(p.class_ids) && p.class_ids.some(function (c) { return my.indexOf(c) < 0 && !(x && x.class_ids.indexOf(c) >= 0); })) return { ok: false, err: 'cls' };
     if (!x && (!liCls(d, p.class_ids) || !liDay(p.posted_on))) return { ok: false, err: 'input' };
-    if (!x) { au = liOf(d.li.aud, p.aud); if (!au) return { ok: false, err: 'none' }; x = { id: liNew(), aud: au.id, title: au.title, at: nowMs() }; d.li.lis.push(x); }
+    if (!x) { au = liOf(d.li.aud, p.aud); if (!au) return { ok: false, err: 'none' }; x = { id: liNew(), aud: au.id, title: au.title, by: ME.name, at: nowMs() }; d.li.lis.push(x); }
     if (liCls(d, p.class_ids)) x.class_ids = p.class_ids;
     if (liDay(p.posted_on)) x.posted_on = p.posted_on;
     x.hidden = !!p.hidden;
     return { ok: true, id: x.id };
   });
-  STAFF.lec_lis_del = liAdm(function (d, a) { var n = d.li.lis.length; d.li.lis = d.li.lis.filter(function (x) { return x.id !== a.p_id; }); return n === d.li.lis.length ? { ok: false, err: 'none' } : { ok: true }; });
-  STAFF.lec_lis_list = liAdm(function (d) {
-    return { ok: true, today: today(), lis: d.li.lis.slice().sort(liOrd).map(function (x) {
-      var r = liIn(d, x.class_ids), g = 0, t = 0;
+  STAFF.lec_lis_del = liStf(function (d, a) {
+    var x = liOf(d.li.lis, a.p_id);
+    if (!x) return { ok: false, err: 'none' };
+    if (!sAdmin() && x.by !== ME.name) return { ok: false, err: 'owner' };
+    d.li.lis = d.li.lis.filter(function (y) { return y !== x; });
+    return { ok: true };
+  });
+  STAFF.lec_lis_list = liStf(function (d) {
+    return { ok: true, today: today(), lis: d.li.lis.filter(function (x) { return liSee(d, x); }).sort(liOrd).map(function (x) {
+      var r = liIn(d, liKeep(d, x)), g = 0, t = 0;
       r.forEach(function (s) { var y = d.li.tr[x.id + '|' + s.skey]; if (y && y.graded_at) g += 1; if (y) t += 1; });
-      return { id: x.id, aud: x.aud, title: x.title, class_ids: x.class_ids, posted_on: x.posted_on, hidden: x.hidden, n: liOf(d.li.aud, x.aud).ans.length, d: g, t: t };
+      return { id: x.id, aud: x.aud, title: x.title, class_ids: x.class_ids, posted_on: x.posted_on, hidden: x.hidden, by: x.by || '', n: liOf(d.li.aud, x.aud).ans.length, d: g, t: t };
     }) };
   });
-  STAFF.lec_lis_staff = liAdm(function (d, a) {
-    var x = liOf(d.li.lis, a.p_id), au;
-    if (!x) return { ok: false, err: 'none' };
+  STAFF.lec_lis_staff = liStf(function (d, a) {
+    var x = liOf(d.li.lis, a.p_id), au, my = liMy(d), mk = {};
+    if (!x || !liSee(d, x)) return { ok: false, err: 'none' };
+    if (my) liIn(d, my).forEach(function (s) { mk[s.skey] = 1; });
     au = liOf(d.li.aud, x.aud);
-    return { ok: true, today: today(), lis: { id: x.id, aud: x.aud, title: x.title, class_ids: x.class_ids, posted_on: x.posted_on, hidden: x.hidden, n: au.ans.length, need: Math.max(1, au.dur - au.at[0]), ans: au.ans, ty: au.ty },
-      rows: liRows(d, d.li.tr, x.id, function (s, n, t) { var m = liMe(t, au); m.sid = s; m.sname = n; m.last = t.last_at; return m; }) };
+    return { ok: true, today: today(), lis: { id: x.id, aud: x.aud, title: x.title, class_ids: x.class_ids, posted_on: x.posted_on, hidden: x.hidden, by: x.by || '', n: au.ans.length, need: Math.max(1, au.dur - au.at[0]), ans: au.ans, ty: au.ty },
+      rows: liRows(d, d.li.tr, x.id, function (s, n, t) { var m = liMe(t, au); m.sid = s; m.sname = n; m.last = t.last_at; return m; }).filter(function (m) { return !my || mk[m.sid]; }) };
   });
   STAFF.lec_doc_put = liStf(function (d, a) {
     var p = a.p_d || {}, x = p.id ? liOf(d.li.doc, p.id) : null;

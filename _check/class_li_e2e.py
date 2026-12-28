@@ -570,7 +570,7 @@ def t_c5():
         d.first.locator('.more').click(); p.wait_for_timeout(200); m = d.first.locator('.menu').inner_text().replace('\n', ' | '); print(m); ck('지우기' not in m and '고치기' not in m, '남이 올린 문서 = 고치기 · 지우기 없음', m); p.keyboard.press('Escape'); p.wait_for_timeout(150)
         d.first.locator('.ttl-a').click(); p.wait_for_timeout(600); ck('본 학생' in txt(p, '#sd-t'), '남이 올린 문서 이름 = 본 학생', txt(p, '#sd-t')); shot(p, 'c5_joey'); p.keyboard.press('Escape'); p.wait_for_timeout(200)
         p.click('[data-act=newLec]'); p.wait_for_timeout(300); ck(txt(p, '#ed .lt-tabs') == '영상 | 수업 자료', 'Joey = 새 강의에 두 갈래', txt(p, '#ed .lt-tabs')); p.click('#ed .x')
-        ck(p.locator('.tabs .ni').count() == 4, '세트 탭은 전처럼 원장님만', str(p.locator('.tabs .ni').count()))
+        m = p.locator('.tabs .ni').all_inner_texts(); ck(len(m) == 5 and '듣기' in m[4] and '세트' not in ''.join(m), '세트는 전처럼 원장님만 · 그 자리에 «듣기»(LT1)', str(m))
         tab(p, 3); ck(p.locator('.lt-nv').count() == 1, 'Joey 시청 현황에도 안 들어온 학생'); p.click('.lt-nv'); p.wait_for_timeout(200); print(txt(p, '.lt-nb'))
         end(p, 'Joey'); c.close()
         c, p = tea(R, 1366, 900, '&lis=1&as=dana'); tab(p, 2); ck(p.locator('tr.lr[data-row^="doc:"]').count() == 0, 'Dana = 맡지 않은 반 문서는 안 보임'); end(p, 'Dana')

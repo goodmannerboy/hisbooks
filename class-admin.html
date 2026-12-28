@@ -3412,7 +3412,7 @@ window.__lecAdminStart = function () {
   /* ------------------------------------------------------------------- 그리기 */
   /* 2차 디자인(11-18 · 원장님 «두 앱 넣어»): 탭 + 덮는 서랍 → 왼쪽 사이드바 + 쪽마다 큰 제목 + 오른쪽 인스펙터 + 가운데 시트
      첫 쪽 = «오늘» 고정(결론안 §6-2) · 사이드바 차례 = 이름 자리 → 쪽(오늘 · 강의 · 시청 현황 · 질문 · 세트) → 학생 앱 → 맨 아래 이름 · 로그아웃(첫 Tab 이 로그아웃이 아님) */
-  function curTab() { return S.tab === 'set' && !sxOn() ? 'lec' : (S.tab || 'today'); }
+  function curTab() { return S.tab === 'set' && !sxOn() && !lsOn() ? 'lec' : (S.tab || 'today'); }
   function render() {
     if (!S.me || !D) return;
     var tb = curTab(), ni = niFrom(), bf = tb === 'set' ? bxKeepF() : null;
@@ -3501,6 +3501,7 @@ window.__lecAdminStart = function () {
   var WM_SVG = '<svg class="wm" viewBox="48 -753 6216 771" aria-hidden="true" focusable="false"><defs><linearGradient id="z3Wm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2F8F68"/><stop offset=".5" stop-color="#15603F"/><stop offset="1" stop-color="#0B4029"/></linearGradient></defs><path fill="currentColor" d="M48.3 0V-31.6L192.1 -45.1H216.7L364 -31.6V0ZM144.7 0Q146.7 -84.5 146.9 -170.1Q147.2 -255.6 147.2 -342.2V-392.6Q147.2 -479.1 146.9 -564.6Q146.7 -650.2 144.7 -735.2H269.7Q267.7 -651.2 267.2 -565.2Q266.7 -479.1 266.7 -392.6V-366.5Q266.7 -263.1 267.2 -174.3Q267.7 -85.6 269.7 0ZM207.2 -361V-396.1H653.5V-361ZM495.7 0V-31.6L642 -45.1H666.6L811.4 -31.6V0ZM590 0Q592.5 -84.5 593 -173.1Q593.5 -261.6 593.5 -366.5V-392.6Q593.5 -479.1 593 -564.6Q592.5 -650.2 590 -735.2H715.1Q713.5 -651.2 713 -565.2Q712.5 -479.1 712.5 -392.6V-342.2Q712.5 -256.7 713 -171.1Q713.5 -85.6 715.1 0ZM48.3 -703.7V-735.2H364V-703.7L216.7 -691.1H192.1ZM495.7 -703.7V-735.2H811.4V-703.7L666.6 -691.1H642ZM1028.3 0V-31.6L1175.1 -45.1H1200.3L1348.1 -31.6V0ZM1125.7 0Q1128.2 -84.5 1128.4 -170.1Q1128.7 -255.6 1128.7 -342.2V-392.6Q1128.7 -479.1 1128.4 -564.6Q1128.2 -650.2 1125.7 -735.2H1250.7Q1249.2 -651.2 1248.7 -565.2Q1248.2 -479.1 1248.2 -392.6V-342.7Q1248.2 -256.7 1248.7 -171.1Q1249.2 -85.6 1250.7 0ZM1028.3 -703.7V-735.2H1348.1V-703.7L1200.3 -691.1H1175.1ZM1788.8 17.6Q1727.3 17.6 1668.2 1.1Q1609.1 -15.4 1569.5 -41L1575.5 -199.3H1623.2L1665.6 -20.3L1610.8 -44.9L1602.2 -80Q1651.2 -45 1689.2 -33Q1727.2 -21 1778.6 -21Q1857 -21 1902.9 -56.5Q1948.8 -92 1948.8 -158.8Q1948.8 -194.2 1936.5 -220Q1924.3 -245.7 1895.9 -266.6Q1867.5 -287.6 1818.2 -308L1773.7 -327.1Q1680.5 -367.7 1631.9 -420.3Q1583.3 -472.8 1583.3 -554.5Q1583.3 -619.6 1615.9 -663.6Q1648.4 -707.7 1704.5 -730.5Q1760.7 -753.3 1831.4 -753.3Q1889.4 -753.3 1935.7 -738.8Q1982.1 -724.3 2020.6 -697.8L2014.6 -547.5H1965.9L1925.1 -718.4L1982.9 -692.8L1988.5 -656.1Q1948 -688.7 1916.5 -701.7Q1885 -714.7 1842.6 -714.7Q1774.6 -714.7 1731.2 -682Q1687.8 -649.3 1687.8 -587.4Q1687.8 -532.4 1719.2 -499.5Q1750.6 -466.5 1807.1 -442L1855.1 -421.5Q1930.6 -389.4 1974.6 -356.9Q2018.7 -324.4 2037.4 -285.6Q2056.2 -246.8 2056.2 -193.2Q2056.2 -129.7 2023.9 -82.1Q1991.7 -34.6 1931.8 -8.5Q1872 17.6 1788.8 17.6ZM3023.2 17.6Q2941.2 17.6 2872.4 -7.2Q2803.6 -31.9 2752.5 -80.6Q2701.4 -129.3 2673.4 -200.4Q2645.3 -271.4 2645.3 -363.6Q2645.3 -456.2 2674.1 -528.8Q2702.9 -601.3 2754.5 -651.6Q2806.1 -701.8 2875.1 -727.6Q2944.2 -753.3 3023.8 -753.3Q3088.9 -753.3 3137.9 -739.3Q3186.9 -725.2 3235.4 -697.3L3235.3 -528.5H3185.1L3140.8 -717L3203.7 -695.9V-661.9Q3163.8 -691.3 3126.1 -704Q3088.4 -716.8 3042.4 -716.8Q2964.6 -716.8 2903.4 -677.5Q2842.3 -638.3 2807.1 -560.5Q2771.9 -482.8 2771.9 -367.1Q2771.9 -251.5 2807.1 -173.7Q2842.3 -95.9 2903.2 -57.2Q2964.2 -18.5 3041.5 -18.5Q3087 -18.5 3127.3 -31.5Q3167.7 -44.5 3209.2 -75V-40.4L3148.3 -21.2L3192.6 -206.8H3242.8L3243.4 -39.5Q3194.4 -10.5 3141.4 3.5Q3088.4 17.6 3023.2 17.6ZM3459.3 0 3459.9 -31.6 3606.1 -45.1H3619.7L3619.2 0ZM3556.7 0Q3558.7 -84.5 3558.9 -168.1Q3559.2 -251.6 3559.2 -326.9V-392.6Q3559.2 -479.1 3558.9 -564.9Q3558.7 -650.7 3556.7 -735.2H3681.2Q3679.7 -651.2 3679.2 -564.9Q3678.7 -478.7 3678.7 -390.4V-329.8Q3678.7 -253.7 3679.2 -169.6Q3679.7 -85.6 3681.2 0ZM3619.2 0 3619.7 -36.1H3976.5L3918.4 -6.9L3962.7 -205.9H4010.4L4007 0ZM3459.3 -703.7V-735.2H3783.6V-703.7L3634.8 -691.1H3606.1ZM4178.5 0V-31.6L4277.6 -44.1H4295.6L4404.1 -31.6V0ZM4249.5 0 4496.1 -740.2H4570.2L4821.3 0H4699.7L4484.9 -664.1H4505.4L4501.9 -650.1L4295.6 0ZM4359 -244.3 4364.6 -277.4H4676.3L4681.9 -244.3ZM4580.4 0V-32.1L4714.9 -44.6H4756.3L4891.5 -32.1V0ZM5292.8 17.6Q5231.3 17.6 5172.2 1.1Q5113.1 -15.4 5073.5 -41L5079.5 -199.3H5127.2L5169.6 -20.3L5114.8 -44.9L5106.2 -80Q5155.2 -45 5193.2 -33Q5231.2 -21 5282.6 -21Q5361 -21 5406.9 -56.5Q5452.8 -92 5452.8 -158.8Q5452.8 -194.2 5440.5 -220Q5428.3 -245.7 5399.9 -266.6Q5371.5 -287.6 5322.2 -308L5277.7 -327.1Q5184.5 -367.7 5135.9 -420.3Q5087.3 -472.8 5087.3 -554.5Q5087.3 -619.6 5119.9 -663.6Q5152.4 -707.7 5208.5 -730.5Q5264.7 -753.3 5335.4 -753.3Q5393.4 -753.3 5439.7 -738.8Q5486.1 -724.3 5524.6 -697.8L5518.6 -547.5H5469.9L5429.1 -718.4L5486.9 -692.8L5492.5 -656.1Q5452 -688.7 5420.5 -701.7Q5389 -714.7 5346.6 -714.7Q5278.6 -714.7 5235.2 -682Q5191.8 -649.3 5191.8 -587.4Q5191.8 -532.4 5223.2 -499.5Q5254.6 -466.5 5311.1 -442L5359.1 -421.5Q5434.6 -389.4 5478.6 -356.9Q5522.7 -324.4 5541.4 -285.6Q5560.2 -246.8 5560.2 -193.2Q5560.2 -129.7 5527.9 -82.1Q5495.7 -34.6 5435.8 -8.5Q5376 17.6 5292.8 17.6ZM5996.8 17.6Q5935.3 17.6 5876.2 1.1Q5817.1 -15.4 5777.5 -41L5783.5 -199.3H5831.2L5873.6 -20.3L5818.8 -44.9L5810.2 -80Q5859.2 -45 5897.2 -33Q5935.2 -21 5986.6 -21Q6065 -21 6110.9 -56.5Q6156.8 -92 6156.8 -158.8Q6156.8 -194.2 6144.5 -220Q6132.3 -245.7 6103.9 -266.6Q6075.5 -287.6 6026.2 -308L5981.7 -327.1Q5888.5 -367.7 5839.9 -420.3Q5791.3 -472.8 5791.3 -554.5Q5791.3 -619.6 5823.9 -663.6Q5856.4 -707.7 5912.5 -730.5Q5968.7 -753.3 6039.4 -753.3Q6097.4 -753.3 6143.7 -738.8Q6190.1 -724.3 6228.6 -697.8L6222.6 -547.5H6173.9L6133.1 -718.4L6190.9 -692.8L6196.5 -656.1Q6156 -688.7 6124.5 -701.7Q6093 -714.7 6050.6 -714.7Q5982.6 -714.7 5939.2 -682Q5895.8 -649.3 5895.8 -587.4Q5895.8 -532.4 5927.2 -499.5Q5958.6 -466.5 6015.1 -442L6063.1 -421.5Q6138.6 -389.4 6182.6 -356.9Q6226.7 -324.4 6245.4 -285.6Q6264.2 -246.8 6264.2 -193.2Q6264.2 -129.7 6231.9 -82.1Q6199.7 -34.6 6139.8 -8.5Q6080 17.6 5996.8 17.6Z"/></svg>';
   /* 사이드바(2차 · 11-27 §8-243): 이름 자리 = 물고기(fishSVG · 글자 없음) + «HIS CLASS» 글자(로그인 머리 · 학생 앱과 같은 WM_SVG) · «관리» 뺌 · 화면 읽기는 «히즈클래스 관리» */
   /* 이름 · 로그아웃 줄 · 11-22 결론안 (바): 폰(760 이하)은 사이드바 줄을 숨기고 내용 뒤 맨 아래 줄(m = who-m)을 보임 → 보이는 차례 = 화면 읽기 · Tab 차례 · PC 는 그대로 */
+  function whoTx(n) { var k; for (k in ACCOUNTS) { if (ACCOUNTS[k].name === n && ACCOUNTS[k].admin) return n + ' 원장님'; } return n + ' 선생님'; }   /* LT1: 듣기를 올린 사람 */
   function whoHtml(m) {
     var who = S.me.admin ? S.me.name + ' 원장님' : S.me.name + ' 선생님';
     return '<div class="who' + (m ? ' who-m' : '') + '"><span class="av" aria-hidden="true">' + esc(who.charAt(0)) + '</span><span class="who-b"><span class="who-n">' + esc(who) + '</span>' +
@@ -3518,7 +3519,7 @@ window.__lecAdminStart = function () {
     return '<header class="hd side" aria-label="히즈클래스 관리 메뉴"><div class="side-in' + (hb ? ' hb' : '') + '">' + hb +
       '<p class="brand">' + fishSVG() + '<span class="sr">히즈클래스 관리</span>' + WM_SVG + '</p>' +
       '<nav class="tabs" aria-label="화면">' + t('today', 'today', '오늘') + t('lec', 'lecture', '강의') + t('stat', 'watch', '시청 현황') + t('qna', 'qna', '질문', wn, wn > 0) +
-      (sxOn() ? t('set', 'sets', '세트', sn > 0 ? sn : null, sn > 0, sn > 0 ? '세트 · 새 녹음 ' + sn : '') : '')   /* A3 ② */ + '</nav>' +
+      (sxOn() ? t('set', 'sets', '세트', sn > 0 ? sn : null, sn > 0, sn > 0 ? '세트 · 새 녹음 ' + sn : '') : lsOn() ? t('set', 'ear', '듣기') : '')   /* A3 ② · LT1 */ + '</nav>' +
       '<p class="side-sec">학생 앱</p><div class="side-two"><button type="button" class="ni' + (seeOn() ? ' on' : '') + '" data-act="seeOpen" aria-haspopup="dialog" aria-expanded="' + (seeOn() ? 'true' : 'false') + '">' + nIcon('eye') + '<span class="ni-t">학생으로 보기</span></button>' +   /* SE1 */
       '<button type="button" class="ni" data-act="copyAddr">' + nIcon('link') + '<span class="ni-t">학생용 주소 복사</span></button>' +
       (ivCan() ? '<button type="button" class="ni' + (ivOn() ? ' on' : '') + '" data-act="ivOpen" aria-haspopup="dialog" aria-expanded="' + (ivOn() ? 'true' : 'false') + '">' + nIcon('phone') + '<span class="ni-t">설치 링크 보내기</span></button>' : '') + '</div>' +   /* IV1 */
@@ -3535,7 +3536,7 @@ window.__lecAdminStart = function () {
     else if (tb === 'lec') { h = '강의'; n = D.vis.length + '개' + (LT && LT.n() ? ' · 문서 ' + LT.n() + '개' : ''); tools = rl + rg + nl; }
     else if (tb === 'stat') { h = '시청 현황'; tools = rl; }
     else if (tb === 'qna') { h = '질문'; tools = rl; }
-    else { h = '세트'; tools = rl; }
+    else { h = sxOn() ? '세트' : '듣기'; tools = rl; }
     return '<header class="pgh pg-' + tb + '"><h1>' + h + '</h1>' + (n ? '<span class="pgh-n">' + esc(n) + '</span>' : '') + '<div class="tools">' + tools + '</div></header>';
   }
   /* «2026-11-18» → «11월 18일 수요일» */
@@ -3556,6 +3557,7 @@ window.__lecAdminStart = function () {
       qna: '<path d="M4.5 18.8V7.5a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H8.6z"/>',
       sets: '<rect x="4" y="8" width="12" height="12" rx="2.2"/><path d="M8 8V6.2A2.2 2.2 0 0 1 10.2 4h7.6A2.2 2.2 0 0 1 20 6.2v7.6a2.2 2.2 0 0 1-2.2 2.2H16"/>',
       phone: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.8h2"/>',   /* IV1 */
+      ear: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.4" y="13.6" width="4.2" height="6.4" rx="1.8"/><rect x="16.4" y="13.6" width="4.2" height="6.4" rx="1.8"/>',   /* LT1 머리에 쓰는 이어폰 */
       link: '<path d="M10 13.5a4.5 4.5 0 0 0 6.6.4l2.6-2.6a4.6 4.6 0 0 0-6.5-6.5l-1.4 1.4"/><path d="M14 10.5a4.5 4.5 0 0 0-6.6-.4l-2.6 2.6a4.6 4.6 0 0 0 6.5 6.5l1.4-1.4"/>',
       plus: '<path d="M12 5v14M5 12h14"/>',
       refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.6"/><path d="M20 4v4.6h-4.6"/>',
@@ -7458,6 +7460,8 @@ window.__lecAdminStart = function () {
   var SX_WHY = ['', '끊어 읽기', '강세 · 억양', '빠진 말 · 틀린 말', '소리'];
   var SX_ITEM = { w: '어휘', m: '뜻', e: '영어 문장', t: '해석', s: '문제', a: '답', blank: '빈 칸', opt: '보기', len: '글자 수' };
   function sxOn() { return !!(S.me && S.me.admin); }
+  /* LT1(12-28 원장님 «선생님도 올릴수 있도록» · §8-324): 다른 선생님은 «세트» 자리에 «듣기»(자기 반에 올리기 · 결과 · 그리기 = class-lis-t.js) · 서버가 옛 판이면 없음 */
+  function lsOn() { return !!(S.me && !S.me.admin) && !(LT && LT.off && LT.off()); }
   function sxLim(k) { return +((L.SET_LIM && L.SET_LIM[k]) || SX_LIM[k] || 0); }
   function sxRs(k) { return str((L.SET_RS && L.SET_RS[k]) || SX_RS[k]); }
   function sxWhy(i) { return str((isArr(L.REC_WHY) ? L.REC_WHY : SX_WHY)[+i || 0]); }
@@ -7698,6 +7702,7 @@ window.__lecAdminStart = function () {
   /* 세트 탭: 왼쪽 목록 380 · 오른쪽 결과 표 */
   function setHtml() {
     var list, cur, h, i;
+    if (!sxOn()) return LT && LT.page ? LT.page() : '<section class="card"><p class="empty">' + (S.ltErr ? '듣기를 불러오지 못했어요. «다시 불러오기»를 눌러 주세요.' : '듣기를 불러오는 중이에요') + '</p></section>';   /* LT1 */
     if (S.setOld) return '<section class="card"><p class="empty">세트를 쓰려면 서버 준비(SQL)를 먼저 넣어 주세요.</p></section>';
     if (!S.set) return '<section class="card"><p class="empty">' + (S.setErr ? '세트를 불러오지 못했어요. «다시 불러오기»를 눌러 주세요.' : '세트를 불러오는 중이에요') + '</p></section>';
     if (S.bxV === 'box' && bxOn()) return bxHtml();
@@ -12261,19 +12266,21 @@ window.__lecAdminStart = function () {
     });
     return ltReq;
   }
-  function ltRe() {
+  function ltRe(note) {
+    function bad() { if (note && S.me && D && S.tab === 'set' && lsOn()) toast('듣기를 불러오지 못했어요', true); }   /* LT1: 다른 선생님의 «듣기» 쪽 = 목록이나 부품을 못 받은 때(«새로 불러왔어요» 대신) */
     ltGet().then(function (M) {
       if (!S.me || !D) return false;
       if (!LT) LT = M.create({ S: S, L: L, D: function () { return D; }, DA: function () { return DA; }, esc: esc, str: str, trim: trim, isArr: isArr, isDay: isDay, today: today, addDays: addDays,
         cmpKo: cmpKo, eul: eul, clsNames: clsNames, sxStu: sxStu, sxLast: sxLast, sxClsAll: sxClsAll, lecSort: lecSort, pubHtml: pubHtml, ring: ring, nIcon: nIcon, kIcon: kIcon, toast: toast, render: render, focus: sxFocus, see: sxSee, fix: sxFix,
-        paintSd: sxPaintSd, close: sxClose, closeDrawer: closeDrawer, closeEditor: closeEditor, edAway: edAway, openEd: function () { openEditor(''); }, openPut: function () { sxOpenPut(''); } });
+        paintSd: sxPaintSd, close: sxClose, closeDrawer: closeDrawer, closeEditor: closeEditor, edAway: edAway, openEd: function () { openEditor(''); }, openPut: function () { sxOpenPut(''); }, who: whoTx });
       return LT.load();
     }).then(function (ch) {
       if (!S.me || !D || !LT) return;
       if (ch) render();
       ltSeg();
       if (S.tab === 'set' && LT.sel()) sxStaff(!ch);
-    }, function () {});
+      if (LT.bad && LT.bad()) bad();
+    }, function () { if (S.me && D && !LT && !sxOn()) { S.ltErr = true; if (S.tab === 'set') render(); } bad(); });
   }
   /* 부품이 늦게 온 때: 이미 열어 둔 «새 강의» · «새 세트» 창에 갈래만 끼워 넣음(쓰던 칸은 그대로) */
   function ltSeg() {
@@ -12304,7 +12311,7 @@ window.__lecAdminStart = function () {
       sxInit();
       if (S.tab === 'set') sxStaff(true);
       bxRe();   /* BX1 보관함 목록 = 기다리지 않고 따로 */
-      ltRe();   /* LI1 듣기 · 수업 자료 = 기다리지 않고 따로 */
+      ltRe(note);   /* LI1 듣기 · 수업 자료 = 기다리지 않고 따로 */
       ivLoad();   /* IV1 설치 링크 = 기다리지 않고 따로 */
       sxPvbOnce(back);   /* 세트 미리 보기에서 같은 창으로 돌아옴 = 열려 있던 세트 시트 그대로(§8-249 고침) */
     }, function (e) {
