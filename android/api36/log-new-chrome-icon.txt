@@ -1,0 +1,58 @@
+D/MediaProvider( 1861): Deleted 0 Android/media items belonging to io.github.goodmannerboy.hisclass on /data/user/0/com.google.android.providers.media.module/databases/external.db
+I/FuseDaemon( 1861): Successfully deleted rows in leveldb for owner_id:  and ownerPackageIdentifier: io.github.goodmannerboy.hisclass::0
+D/MediaGrants( 1861): Removed 0 media_grants for 0 user for [io.github.goodmannerboy.hisclass, io.github.goodmannerboy.hisclass]. Reason: Package orphaned
+D/PersistedStoragePackageUninstalledReceiver( 1108): Received android.intent.action.PACKAGE_DATA_CLEARED for io.github.goodmannerboy.hisclass for u0
+I/Icing   ( 1542): doRemovePackageData io.github.goodmannerboy.hisclass
+D/nativeloader( 8788): Configuring clns-9 for other apk /data/app/~~3aGJWK_ciKpxLKcUrgeSTA==/io.github.goodmannerboy.hisclass--BsilAJBJN6tPmGeWGHOqg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~3aGJWK_ciKpxLKcUrgeSTA==/io.github.goodmannerboy.hisclass--BsilAJBJN6tPmGeWGHOqg==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment( 8788): io.github.goodmannerboy.hisclass is not listed in per-application setting
+V/GraphicsEnvironment( 8788): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
+I/ActivityTaskManager(  668): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s904ms
+I/ImeTracker(  668): io.github.goodmannerboy.hisclass:4e534c14: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/GoogleInputMethodService( 1731): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+I/ImeTracker( 8788): io.github.goodmannerboy.hisclass:4e534c14: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+D/AndroidRuntime( 8819): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 8819): Using default boot image
+I/AndroidRuntime( 8819): Leaving lock profiling enabled
+D/AndroidRuntime( 8819): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 8819): Shutting down VM
+D/ProfileInstaller( 8788): Installing profile for io.github.goodmannerboy.hisclass
+I/HisClass( 8788): open kind=missed waited=5149 chrome=new
+D/TwaLauncher( 8788): Storing delegation token for established TWA session (provider=com.android.chrome).
+D/TwaLauncher( 8788): Launching Trusted Web Activity.
+I/ContentCaptureHelper( 8754): Setting logging level to DEBUG
+I/ContentCaptureHelper( 8754): Setting logging level to DEBUG
+D/AndroidRuntime( 8932): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 8932): Using default boot image
+I/AndroidRuntime( 8932): Leaving lock profiling enabled
+D/AndroidRuntime( 8932): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 8932): Shutting down VM
+D/AndroidRuntime( 8962): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 8962): Using default boot image
+I/AndroidRuntime( 8962): Leaving lock profiling enabled
+D/AndroidRuntime( 8962): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 8962): Shutting down VM
+D/AndroidRuntime( 8986): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 8986): Using default boot image
+I/AndroidRuntime( 8986): Leaving lock profiling enabled
+D/AndroidRuntime( 8986): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 8986): Shutting down VM
+D/AndroidRuntime( 9008): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 9008): Using default boot image
+I/AndroidRuntime( 9008): Leaving lock profiling enabled
+D/AndroidRuntime( 9008): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 9008): Shutting down VM
+D/AndroidRuntime( 9030): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 9030): Using default boot image
+I/AndroidRuntime( 9030): Leaving lock profiling enabled
+D/AndroidRuntime( 9030): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 9030): Shutting down VM
+D/AndroidRuntime( 9052): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 9052): Using default boot image
+I/AndroidRuntime( 9052): Leaving lock profiling enabled
+D/AndroidRuntime( 9052): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 9052): Shutting down VM
+D/AndroidRuntime( 9074): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 9074): Using default boot image
+I/AndroidRuntime( 9074): Leaving lock profiling enabled
+D/AndroidRuntime( 9074): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 9074): Shutting down VM

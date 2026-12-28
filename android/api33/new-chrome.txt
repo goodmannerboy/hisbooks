@@ -4,15 +4,144 @@ persist.sys.test_harness =
 ro.debuggable = 1
 device_demo_mode = null
 [1]
-topResumedActivity=ActivityRecord{bfece0d u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity} t19}
-- | 웹 보기 | [0,128][1080,2337] 
-snackbar_message | Chrome에서 실행 중 | [63,2246][849,2300] 
-snackbar_button | 확인 | [849,2210][1080,2336] | 단추
-열린 쪽: https://goodmannerboy.github.io/hisbooks/class.html 
-지나온 길: 쪽
+topResumedActivity=ActivityRecord{b69eead u0 io.github.goodmannerboy.hisclass/.StartActivity} t19}
+first_chrome_title | 크롬(Chrome) 화면이 한 번 나와요 | [63,1131][1017,1309] 
+- | 그 화면의 맨 아래 단추를 누르면 히즈클래스로 이어져요 | [63,1341][1017,1484] 
+first_chrome_go | 계속하기 | [172,1579][907,1721] | 단추
+열린 쪽: 
+누름 계속하기 539 1650
+[2]
+topResumedActivity=ActivityRecord{c8113ed u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity} t20}
+title | Chrome에 오신 것을 환영합니다 | [151,1174][928,1259] 
+tos_and_privacy | Chrome을 사용하면 Google 서비스 약관과 Chrome 및 ChromeOS 추가 서비스 약관에 동의하는 것으로 간주됩니다. | [63,1343][1017,1473] 
+send_report_checkbox | 사용 통계와 비정상 종료 보고서를 Google로 전송하여 Chrome을 개선하는 데 동참하세요. | [63,1515][1017,1645] | 단추
+terms_accept | 동의하고 계속 | [370,2148][709,2274] | 단추
+열린 쪽: 
+누름 뒤로
+[3]
+topResumedActivity=ActivityRecord{dff53dd u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}
+date | Mon, Dec 28 | [57,292][1023,354] | 단추
+- | Gmail | [309,1479][519,1751] | 단추
+- | Photos | [561,1479][771,1751] | 단추
+- | YouTube | [813,1479][1023,1751] | 단추
+- | Home | [0,128][1080,2337] 
+- | Phone | [76,1873][249,2068] | 단추
+- | Messages | [328,1873][501,2068] | 단추
+- | Chrome | [580,1873][753,2068] | 단추
+- | 히즈클래스 | [832,1873][1004,2068] | 단추
+search_container_hotseat | Search | [75,2125][1004,2290] | 단추
+g_icon | Google app | [86,2144][212,2270] | 단추
+mic_icon | Voice search | [741,2125][867,2290] | 단추
+lens_icon | Google Lens | [867,2125][993,2290] | 단추
+열린 쪽: 
+[4]
+topResumedActivity=ActivityRecord{dff53dd u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}
+date | Mon, Dec 28 | [57,292][1023,354] | 단추
+- | Gmail | [309,1479][519,1751] | 단추
+- | Photos | [561,1479][771,1751] | 단추
+- | YouTube | [813,1479][1023,1751] | 단추
+- | Home | [0,128][1080,2337] 
+- | Phone | [76,1873][249,2068] | 단추
+- | Messages | [328,1873][501,2068] | 단추
+- | Chrome | [580,1873][753,2068] | 단추
+- | 히즈클래스 | [832,1873][1004,2068] | 단추
+search_container_hotseat | Search | [75,2125][1004,2290] | 단추
+g_icon | Google app | [86,2144][212,2270] | 단추
+mic_icon | Voice search | [741,2125][867,2290] | 단추
+lens_icon | Google Lens | [867,2125][993,2290] | 단추
+열린 쪽: 
+[5]
+topResumedActivity=ActivityRecord{dff53dd u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}
+date | Mon, Dec 28 | [57,292][1023,354] | 단추
+- | Gmail | [309,1479][519,1751] | 단추
+- | Photos | [561,1479][771,1751] | 단추
+- | YouTube | [813,1479][1023,1751] | 단추
+- | Home | [0,128][1080,2337] 
+- | Phone | [76,1873][249,2068] | 단추
+- | Messages | [328,1873][501,2068] | 단추
+- | Chrome | [580,1873][753,2068] | 단추
+- | 히즈클래스 | [832,1873][1004,2068] | 단추
+search_container_hotseat | Search | [75,2125][1004,2290] | 단추
+g_icon | Google app | [86,2144][212,2270] | 단추
+mic_icon | Voice search | [741,2125][867,2290] | 단추
+lens_icon | Google Lens | [867,2125][993,2290] | 단추
+열린 쪽: 
+[6]
+topResumedActivity=ActivityRecord{dff53dd u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}
+date | Mon, Dec 28 | [57,292][1023,354] | 단추
+- | Gmail | [309,1479][519,1751] | 단추
+- | Photos | [561,1479][771,1751] | 단추
+- | YouTube | [813,1479][1023,1751] | 단추
+- | Home | [0,128][1080,2337] 
+- | Phone | [76,1873][249,2068] | 단추
+- | Messages | [328,1873][501,2068] | 단추
+- | Chrome | [580,1873][753,2068] | 단추
+- | 히즈클래스 | [832,1873][1004,2068] | 단추
+search_container_hotseat | Search | [75,2125][1004,2290] | 단추
+g_icon | Google app | [86,2144][212,2270] | 단추
+mic_icon | Voice search | [741,2125][867,2290] | 단추
+lens_icon | Google Lens | [867,2125][993,2290] | 단추
+열린 쪽: 
+[7]
+topResumedActivity=ActivityRecord{dff53dd u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}
+date | Mon, Dec 28 | [57,292][1023,354] | 단추
+- | Gmail | [309,1479][519,1751] | 단추
+- | Photos | [561,1479][771,1751] | 단추
+- | YouTube | [813,1479][1023,1751] | 단추
+- | Home | [0,128][1080,2337] 
+- | Phone | [76,1873][249,2068] | 단추
+- | Messages | [328,1873][501,2068] | 단추
+- | Chrome | [580,1873][753,2068] | 단추
+- | 히즈클래스 | [832,1873][1004,2068] | 단추
+search_container_hotseat | Search | [75,2125][1004,2290] | 단추
+g_icon | Google app | [86,2144][212,2270] | 단추
+mic_icon | Voice search | [741,2125][867,2290] | 단추
+lens_icon | Google Lens | [867,2125][993,2290] | 단추
+열린 쪽: 
+[8]
+topResumedActivity=ActivityRecord{dff53dd u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}
+date | Mon, Dec 28 | [57,292][1023,354] | 단추
+- | Gmail | [309,1479][519,1751] | 단추
+- | Photos | [561,1479][771,1751] | 단추
+- | YouTube | [813,1479][1023,1751] | 단추
+- | Home | [0,128][1080,2337] 
+- | Phone | [76,1873][249,2068] | 단추
+- | Messages | [328,1873][501,2068] | 단추
+- | Chrome | [580,1873][753,2068] | 단추
+- | 히즈클래스 | [832,1873][1004,2068] | 단추
+search_container_hotseat | Search | [75,2125][1004,2290] | 단추
+g_icon | Google app | [86,2144][212,2270] | 단추
+mic_icon | Voice search | [741,2125][867,2290] | 단추
+lens_icon | Google Lens | [867,2125][993,2290] | 단추
+열린 쪽: 
+[9]
+topResumedActivity=ActivityRecord{dff53dd u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}
+date | Mon, Dec 28 | [57,292][1023,354] | 단추
+- | Gmail | [309,1479][519,1751] | 단추
+- | Photos | [561,1479][771,1751] | 단추
+- | YouTube | [813,1479][1023,1751] | 단추
+- | Home | [0,128][1080,2337] 
+- | Phone | [76,1873][249,2068] | 단추
+- | Messages | [328,1873][501,2068] | 단추
+- | Chrome | [580,1873][753,2068] | 단추
+- | 히즈클래스 | [832,1873][1004,2068] | 단추
+search_container_hotseat | Search | [75,2125][1004,2290] | 단추
+g_icon | Google app | [86,2144][212,2270] | 단추
+mic_icon | Voice search | [741,2125][867,2290] | 단추
+lens_icon | Google Lens | [867,2125][993,2290] | 단추
+열린 쪽: 
+지나온 길: 안내 크롬 ? ? ? ? ? ? ?
 [끝]
-- | 히즈클래스 | [0,128][1080,2339] 
-- | 히즈클래스 | [252,303][832,555] 
-ivT | 인터넷 연결을 확인해 주세요 | [70,621][1010,713] 
-- | 다시 해 보기 | [70,1991][1010,2141] | 단추
-- | 이름과 등원 번호로 들어가기 | [278,2159][803,2277] | 단추
+date | Mon, Dec 28 | [57,292][1023,354] | 단추
+- | Gmail | [309,1479][519,1751] | 단추
+- | Photos | [561,1479][771,1751] | 단추
+- | YouTube | [813,1479][1023,1751] | 단추
+- | Home | [0,128][1080,2337] 
+- | Phone | [76,1873][249,2068] | 단추
+- | Messages | [328,1873][501,2068] | 단추
+- | Chrome | [580,1873][753,2068] | 단추
+- | 히즈클래스 | [832,1873][1004,2068] | 단추
+search_container_hotseat | Search | [75,2125][1004,2290] | 단추
+g_icon | Google app | [86,2144][212,2270] | 단추
+mic_icon | Voice search | [741,2125][867,2290] | 단추
+lens_icon | Google Lens | [867,2125][993,2290] | 단추
