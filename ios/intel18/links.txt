@@ -1,0 +1,32 @@
+앱 https://goodmannerboy.github.io/hisbooks/class.html
+{ s = applinks, a = ABCDE12345.io.github.goodmannerboy.hisclass, d = goodmannerboy.github.io }: Pattern "https://goodmannerboy.github.io/hisbooks/class.html" matched.
+앱 https://goodmannerboy.github.io/hisbooks/class.html#v=5eed0000-0000-4000-8000-000000000001
+{ s = applinks, a = ABCDE12345.io.github.goodmannerboy.hisclass, d = goodmannerboy.github.io }: Pattern "https://goodmannerboy.github.io/hisbooks/class.html#v=5eed0000-0000-4000-8000-000000000001" matched.
+앱 https://goodmannerboy.github.io/hisbooks/class.html?n=1#v=5eed0000-0000-4000-8000-000000000001
+{ s = applinks, a = ABCDE12345.io.github.goodmannerboy.hisclass, d = goodmannerboy.github.io }: Pattern "https://goodmannerboy.github.io/hisbooks/class.html?n=1#v=5eed0000-0000-4000-8000-000000000001" matched.
+앱 https://goodmannerboy.github.io/hisbooks/class.html?n=1#n=5eed0000-0000-4000-8000-000000000001,5eed0000-0000-4000-8000-000000000001
+{ s = applinks, a = ABCDE12345.io.github.goodmannerboy.hisclass, d = goodmannerboy.github.io }: Pattern "https://goodmannerboy.github.io/hisbooks/class.html?n=1#n=5eed0000-0000-4000-8000-000000000001,5eed0000-0000-4000-8000-000000000001" matched.
+앱 https://goodmannerboy.github.io/hisbooks/class-app.html?c=0123456789abcdef0123456789abcdef&w=s
+{ s = applinks, a = ABCDE12345.io.github.goodmannerboy.hisclass, d = goodmannerboy.github.io }: Pattern "https://goodmannerboy.github.io/hisbooks/class-app.html?c=0123456789abcdef0123456789abcdef&w=s" matched.
+앱 https://goodmannerboy.github.io/hisbooks/class-app.html?c=0123456789abcdef0123456789abcdef
+{ s = applinks, a = ABCDE12345.io.github.goodmannerboy.hisclass, d = goodmannerboy.github.io }: Pattern "https://goodmannerboy.github.io/hisbooks/class-app.html?c=0123456789abcdef0123456789abcdef" matched.
+밖 https://goodmannerboy.github.io/hisbooks/class.html?demo=1
+{ s = applinks, a = ABCDE12345.io.github.goodmannerboy.hisclass, d = goodmannerboy.github.io }: Pattern "https://goodmannerboy.github.io/hisbooks/class.html?demo=1" blocked match.
+밖 https://goodmannerboy.github.io/hisbooks/class.html?demo=1&trial=1#v=5eed0000-0000-4000-8000-000000000001
+{ s = applinks, a = ABCDE12345.io.github.goodmannerboy.hisclass, d = goodmannerboy.github.io }: Pattern "https://goodmannerboy.github.io/hisbooks/class.html?demo=1&trial=1#v=5eed0000-0000-4000-8000-000000000001" blocked match.
+밖 https://goodmannerboy.github.io/hisbooks/class.html?preview=1
+{ s = applinks, a = ABCDE12345.io.github.goodmannerboy.hisclass, d = goodmannerboy.github.io }: Pattern "https://goodmannerboy.github.io/hisbooks/class.html?preview=1" blocked match.
+밖 https://goodmannerboy.github.io/hisbooks/class.html?in=1
+{ s = applinks, a = ABCDE12345.io.github.goodmannerboy.hisclass, d = goodmannerboy.github.io }: Pattern "https://goodmannerboy.github.io/hisbooks/class.html?in=1" blocked match.
+밖 https://goodmannerboy.github.io/hisbooks/class.html#k=abc
+{ s = applinks, a = ABCDE12345.io.github.goodmannerboy.hisclass, d = goodmannerboy.github.io }: Pattern "https://goodmannerboy.github.io/hisbooks/class.html#k=abc" blocked match.
+밖 https://goodmannerboy.github.io/hisbooks/class-app.html?demo=1&c=0123456789abcdef0123456789abcdef
+{ s = applinks, a = ABCDE12345.io.github.goodmannerboy.hisclass, d = goodmannerboy.github.io }: Pattern "https://goodmannerboy.github.io/hisbooks/class-app.html?demo=1&c=0123456789abcdef0123456789abcdef" blocked match.
+밖 https://goodmannerboy.github.io/hisbooks/class-privacy.html
+Input JSON did not match input URL.
+밖 https://goodmannerboy.github.io/hisbooks/class-admin.html
+Input JSON did not match input URL.
+밖 https://goodmannerboy.github.io/hisbooks/
+Input JSON did not match input URL.
+밖 https://goodmannerboy.github.io/
+Input JSON did not match input URL.
