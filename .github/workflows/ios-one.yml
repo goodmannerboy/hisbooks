@@ -58,6 +58,16 @@ jobs:
         id: release
         timeout-minutes: ${{ inputs.release }}
         run: bash ios/ci/run.sh release
+      # 앱스토어에 올리는 순서(release.sh)를 열쇠 없이 되는 데까지. 한 대에서만 · 시험 값이 Info.plist 에 들어가기 전에
+      - name: 올리기 순서 시험
+        if: ${{ inputs.name == 'intel18' }}
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          WHAT: 시험
+          VERSION: ''
+          BUILD: ${{ github.run_number }}
+        run: bash ios/ci/release.sh
       - name: 여기까지 남기기(배포 판)
         if: ${{ !cancelled() }}
         continue-on-error: true

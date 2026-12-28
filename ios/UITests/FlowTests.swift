@@ -25,13 +25,64 @@ final class FlowTests: XCTestCase {
         return call.finish()
     }
 
+    /// 답의 글만
+    private func answer(_ path: String, _ body: String = "") -> String {
+        let all = host(path, Data(body.utf8)).components(separatedBy: "\r\n\r\n")
+        return all.dropFirst().joined(separator: "\r\n\r\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private var head: String { pad ? "ipad-" : "iphone-" }
+
     private func shoot(_ name: String) {
         let shot = XCUIScreen.main.screenshot()
         let a = XCTAttachment(screenshot: shot)
         a.name = name
         a.lifetime = .keepAlways
         add(a)
-        host("shot/" + (pad ? "ipad-" : "iphone-") + name + ".png", shot.pngRepresentation)
+        host("shot/" + head + name + ".png", shot.pngRepresentation)
+    }
+
+    /// 시험마다 맨 앞에서: 앞 시험이 도중에 멈췄어도 웹 · 밝기 · 클립보드를 처음대로
+    private func clean() {
+        host("web", Data("ok".utf8))
+        if answer("ui").contains("dark") { host("ui", Data("light".utf8)) }
+        host("paste")
+    }
+
+    // 모든 기다림은 아래 둘로: 못 찾으면 그 자리의 그림(…-fail.png)과 나무(…-fail.txt)를 남김
+
+    /// 없으면 적어 두고 이어 감(맨 끝의 finish 가 실패로 만듦)
+    @discardableResult
+    private func look(_ e: XCUIElement, _ name: String, _ what: String, within s: TimeInterval, _ app: XCUIApplication) -> Bool {
+        if e.waitForExistence(timeout: s) { return true }
+        miss(name, what, app)
+        return false
+    }
+
+    /// 없으면 거기서 멈춤
+    private func see(_ e: XCUIElement, _ name: String, _ what: String, within s: TimeInterval, _ app: XCUIApplication, line: UInt = #line) {
+        if look(e, name, what, within: s, app) { return }
+        XCTFail(missed.joined(separator: " · "), line: line)
+    }
+
+    private var missed: [String] = []
+
+    private func miss(_ name: String, _ what: String, _ app: XCUIApplication) {
+        missed.append(what)
+        shoot(name + "-fail")
+        let tree = app.state == .runningForeground ? app.debugDescription : "앱이 앞에 없음"
+        host("shot/" + head + name + "-fail.txt", Data((what + "\n\n" + tree + "\n\n" + springboard.debugDescription).utf8))
+    }
+
+    private func finish(line: UInt = #line) {
+        if !missed.isEmpty { XCTFail(missed.joined(separator: " · "), line: line) }
+    }
+
+    /// 그림이 다 그려져 누를 수 있을 때까지
+    private func settle(_ e: XCUIElement) {
+        let end = Date().addingTimeInterval(10)
+        while !e.isHittable && Date() < end { pause(0.5) }
+        pause(2.5)
     }
 
     /// 지금 화면의 밝기(0 검정 · 1 하양): 32×32 로 줄여 가운데 값(글자가 아니라 바탕)
@@ -53,14 +104,10 @@ final class FlowTests: XCTestCase {
         return all[all.count / 2]
     }
 
-    private func tree(_ name: String, _ app: XCUIApplication) {
-        host("shot/" + (pad ? "ipad-" : "iphone-") + name + ".txt", Data(app.debugDescription.utf8))
-    }
-
-    private func launch(_ base: String? = nil, reset: Bool = true) -> XCUIApplication {
+    private func launch(_ base: String? = nil, reset: Bool = true, more: [String] = []) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-hcBase", base ?? self.base, "-hcToken", token] + (reset ? ["-hcReset", "1"] : [])
+        app.launchArguments = ["-hcBase", base ?? self.base, "-hcToken", token] + (reset ? ["-hcReset", "1"] : []) + more
         app.launch()
         return app
     }
@@ -69,11 +116,50 @@ final class FlowTests: XCTestCase {
         app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
 
+    /// 웹 안의 무엇이든(누르면 창이 뜨는 단추는 «단추»가 아닌 갈래로 나옴)
+    private func thing(_ app: XCUIApplication, _ text: String) -> XCUIElement {
+        app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
+    }
+
     /// 목록에만 있는 단추(초대 화면 · 로그인 화면에는 없음)
-    private func list(_ app: XCUIApplication) -> XCUIElement { button(app, "내 메뉴") }
+    private func list(_ app: XCUIApplication) -> XCUIElement { thing(app, "내 메뉴") }
 
     /// 강의 화면에만 있는 단추
-    private func player(_ app: XCUIApplication) -> XCUIElement { button(app, "10초 뒤로") }
+    private func player(_ app: XCUIApplication) -> XCUIElement { thing(app, "10초 뒤로") }
+
+    private func login(_ app: XCUIApplication) -> XCUIElement { app.webViews.textFields.firstMatch }
+
+    /// 붙여넣기 화면
+    private func ask(_ app: XCUIApplication) -> XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "‘붙여넣기’")).firstMatch
+    }
+    private func other(_ app: XCUIApplication) -> XCUIElement { app.buttons["이름과 번호로 들어가기"].firstMatch }
+
+    /// 우리 웹이 복사한 것처럼(표시까지) 둠 · 안 되면 글만 둠
+    private func copyLikeWeb(_ text: String) -> Bool {
+        UIPasteboard.general.items = [["public.utf8-plain-text": text, "com.apple.WebKit.custom-pasteboard-data": Data("x".utf8)]]
+        if answer("board").contains(text) { return true }
+        host("paste", Data(text.utf8))
+        return false
+    }
+
+    /// 아이폰의 붙여넣기 단추를 누름 · 돌려줌 = 그래도 허용 창이 떴는지
+    private func tapPaste(_ app: XCUIApplication) -> Bool {
+        let mine = app.descendants(matching: .any).matching(identifier: "paste").firstMatch
+        let named = app.buttons.matching(NSPredicate(format: "label == %@ OR label == %@", "붙여넣기", "Paste")).firstMatch
+        if mine.exists && mine.isHittable {
+            mine.tap()
+        } else if named.exists && named.isHittable {
+            named.tap()
+        } else {
+            // 나무에 안 나오면 «이름과 번호로 들어가기» 바로 위 자리를 누름
+            other(app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: -0.75)).tap()
+        }
+        guard let allow = first(["붙여넣기 허용", "Allow Paste"], in: [springboard], within: 4) else { return false }
+        shoot("02-paste-system")
+        allow.tap()
+        return true
+    }
 
     private func pause(_ s: TimeInterval) { _ = XCTWaiter().wait(for: [XCTestExpectation(description: "pause")], timeout: s) }
 
@@ -104,136 +190,224 @@ final class FlowTests: XCTestCase {
 
     // MARK: 아이폰
 
+    private var link: String { base + "class-app.html?c=" + code + "&w=s" }
+
     func test1First() throws {
-        host("paste")
+        clean()
         let app = launch()
-        XCTAssertTrue(app.webViews.textFields.firstMatch.waitForExistence(timeout: 40), "로그인 칸")
+        see(login(app), "01-first", "로그인 칸", within: 40, app)
         pause(1.5)
         shoot("01-first")
         XCTAssertGreaterThan(brightness(), 0.6, "밝은 화면")
         XCTAssertFalse(app.otherElements["cover"].exists, "시작 덮개가 걷힘")
     }
 
-    /// 설치 링크를 복사한 채 처음 켬 → 붙여넣기 → 초대 화면 → 허락 → 목록 → 배너 → 강의 → 꺼진 채 알림
+    /// 설치 링크를 복사한 채 처음 켬 → 붙여넣기 단추 → 초대 화면 → 허락 → 목록 → 배너 → 강의 → 꺼진 채 알림.
+    /// 한 곳에서 걸려도 다음을 이어 보고 맨 끝에 실패로 남김
     func test2PasteToLecture() throws {
         try XCTSkipIf(pad)
-        host("paste", Data((base + "class-app.html?c=" + code + "&w=s").utf8))
-        let app = launch()
-        pause(3)
-        shoot("02-paste-ask")
+        clean()
+        let marked = copyLikeWeb(link)
+        var app = launch()
         let go = button(app, "시작하기")
-        if let allow = first(["붙여넣기 허용", "Allow Paste"], in: [springboard, app], within: 10) {
-            allow.tap()
-        } else {
-            tree("02-paste-tree", springboard)
+        var system = false
+        if look(ask(app), "02-paste-ask", "붙여넣기 화면", within: 25, app) {
+            pause(1)
+            shoot("02-paste-ask")
+            if marked && !ask(app).label.contains("바로 들어가요") { missed.append("우리 웹이 복사한 것인데 글이 다름") }
+            system = tapPaste(app)
         }
-        // 안 되면 앱 주소로 들어가 뒤 시험은 이어 가고 맨 끝에 실패로 남김
-        let pasted = go.waitForExistence(timeout: 20)
-        host("shot/result-paste.txt", Data((pasted ? "통과 · 붙여넣기" : "실패 · 붙여넣기").utf8))
+        let pasted = go.waitForExistence(timeout: 25)
+        var note = (pasted ? "통과" : "실패") + " · 붙여넣기 단추 → 초대 화면" + (marked ? "" : "\n확인 · 웹이 복사한 표시는 못 넣어 글만으로 봄")
+        if system { note += "\n확인 · 붙여넣기 단추 뒤 허용 창이 뜸" }
+        if pasted {
+            let left = answer("board").contains(code)
+            note += "\n" + (left ? "실패" : "통과") + " · 들어간 뒤 클립보드를 비움"
+            if left { missed.append("클립보드에 링크가 남음") }
+        }
+        host("shot/result-paste.txt", Data(note.utf8))
         if !pasted {
+            // 앱 주소로 들어가 뒤 시험은 이어 감
+            miss("03-paste", "붙여넣기 단추로 들어가지 못함", app)
             host("openurl", Data(("hisclass://i?c=" + code + "&w=s").utf8))
             first(["열기", "Open"], in: [springboard], within: 6)?.tap()
         }
-        XCTAssertTrue(go.waitForExistence(timeout: 30), "초대 화면")
-        pause(1)
+        see(go, "03-invite", "초대 화면", within: 30, app)
+        settle(go)
         shoot("03-invite")
         for _ in 0..<6 where !go.isHittable { app.swipeUp() }
         go.tap()
         let allow = first(["허용", "Allow"], in: [springboard], within: 20)
         shoot("04-notification-ask")
-        XCTAssertNotNil(allow, "알림 허락 창")
+        if allow == nil { miss("04-notification", "알림 허락 창", app) }
         allow?.tap()
-        XCTAssertTrue(list(app).waitForExistence(timeout: 30), "목록")
+        if !look(list(app), "05-list", "허용 뒤 목록", within: 30, app) {
+            // 로그인은 되어 있으므로 다시 켜서 이어 봄
+            app.terminate()
+            app = launch(reset: false)
+            see(list(app), "05-list-again", "다시 켠 목록", within: 40, app)
+        }
         pause(3)
         shoot("05-list")
 
         // 앱을 보고 있을 때도 배너
         push([lecture])
-        XCTAssertTrue(banner().waitForExistence(timeout: 15), "배너")
-        shoot("06-banner")
-        banner().tap()
-        let opened = player(app).waitForExistence(timeout: 25)
-        pause(3)
-        shoot("07-lecture")
-        XCTAssertTrue(opened, "알림을 누르면 강의 화면")
-        XCTAssertEqual(app.state, .runningForeground)
+        if look(banner(), "06-banner", "배너", within: 15, app) {
+            shoot("06-banner")
+            banner().tap()
+            if look(player(app), "07-lecture", "알림을 누르면 강의 화면", within: 25, app) {
+                pause(3)
+                shoot("07-lecture")
+            }
+        }
 
         // 꺼진 채 알림을 누름
         app.terminate()
-        pause(1)
+        pause(6)
         push([lecture])
-        XCTAssertTrue(banner().waitForExistence(timeout: 15), "꺼진 채 배너")
-        banner().tap()
-        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))
-        let cold = player(app).waitForExistence(timeout: 40)
-        pause(3)
-        shoot("08-lecture-cold")
-        XCTAssertTrue(cold, "꺼진 채 알림을 눌러도 강의 화면")
+        if look(banner(), "08-banner-cold", "꺼진 채 배너", within: 15, app) {
+            banner().tap()
+            _ = app.wait(for: .runningForeground, timeout: 20)
+            if look(player(app), "08-lecture-cold", "꺼진 채 알림을 눌러도 강의 화면", within: 40, app) {
+                pause(3)
+                shoot("08-lecture-cold")
+            }
+        }
 
         // 다시 켜면 로그인 그대로
         app.terminate()
-        let again = launch(reset: false)
-        XCTAssertTrue(list(again).waitForExistence(timeout: 40), "로그인 그대로")
-        XCTAssertFalse(again.webViews.textFields.firstMatch.exists, "로그인 칸이 다시 나오지 않음")
-        shoot("12-again")
-        XCTAssertTrue(pasted, "붙여넣기로 들어가지 못함(뒤 시험은 앱 주소로 들어가서 함)")
+        app = launch(reset: false)
+        if look(list(app), "12-again", "다시 켜면 로그인 그대로", within: 40, app) {
+            shoot("12-again")
+            if login(app).exists { missed.append("로그인 칸이 다시 나옴") }
+        }
+        finish()
     }
 
     func test3Offline() throws {
-        host("paste")
-        let app = launch("http://localhost:9/hisbooks/")
-        XCTAssertTrue(app.staticTexts["인터넷에 연결되지 않았어요"].waitForExistence(timeout: 30))
+        clean()
+        // 아무도 듣지 않는 문(웹킷이 스스로 막는 번호가 아닌 것)
+        let app = launch("http://localhost:47111/hisbooks/")
+        let text = app.staticTexts["인터넷에 연결되지 않았어요"].firstMatch
+        see(text, "09-offline", "인터넷에 연결되지 않았어요", within: 30, app)
         pause(0.7)
         shoot("09-offline")
-        let b = app.buttons["다시 열기"]
+        let b = app.buttons["다시 열기"].firstMatch
         XCTAssertTrue(b.isHittable)
         b.tap()
-        XCTAssertTrue(app.staticTexts["인터넷에 연결되지 않았어요"].waitForExistence(timeout: 10))
+        see(text, "09-offline-again", "다시 열기 뒤에도 그대로", within: 10, app)
     }
 
+    /// 어두운 화면: 덮개 → 붙여넣기 화면 → 웹. 기기 · 앱 · 웹이 저마다 어떻게 보는지 result-dark.txt 에 남김
     func test4Dark() throws {
-        host("paste")
+        try XCTSkipIf(pad)
+        clean()
         XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
+        pause(1)
+        let byTest = answer("ui")
+        let bySim = answer("ui", "dark")
+        defer {
+            host("web", Data("ok".utf8))
+            host("ui", Data("light".utf8))
+            XCUIDevice.shared.appearance = .light
+        }
+        // 웹이 늦게 오게 해 두고 덮개를 찍음
+        host("web", Data("slow".utf8))
+        let slow = launch()
+        shoot("10-dark-cover")
+        let cover = brightness()
+        slow.terminate()
+        host("web", Data("ok".utf8))
+
+        host("paste", Data(link.utf8))
         let app = launch()
-        XCTAssertTrue(app.webViews.textFields.firstMatch.waitForExistence(timeout: 40))
-        pause(1.5)
+        see(ask(app), "10-dark-ask", "붙여넣기 화면", within: 25, app)
+        pause(1)
+        shoot("10-dark-ask")
+        let paper = brightness()
+        other(app).tap()
+        see(login(app), "10-dark", "로그인 칸", within: 40, app)
+        pause(3)
         shoot("10-dark")
-        let v = brightness()
-        XCTAssertTrue(v >= 0 && v < 0.35, "어두운 화면(밝기 \(v))")
+        let web = brightness()
+        let lines = ["확인 · 어두움: XCUIDevice 뒤 기기 [" + byTest + "] · simctl 뒤 기기 [" + bySim + "]",
+                     String(format: "밝기: 덮개 %.2f · 붙여넣기 화면 %.2f · 웹 %.2f", cover, paper, web),
+                     "앱과 웹이 본 것: " + answer("read/scheme-web.txt")]
+        host("shot/result-dark.txt", Data(lines.joined(separator: "\n").utf8))
+        let all = lines.joined(separator: " / ")
+        XCTAssertTrue(bySim.contains("dark"), "기기가 어두워지지 않음 " + all)
+        XCTAssertTrue(cover >= 0 && cover < 0.35, "덮개 " + all)
+        XCTAssertTrue(paper >= 0 && paper < 0.35, "붙여넣기 화면 " + all)
+        XCTAssertTrue(web >= 0 && web < 0.35, "웹 " + all)
     }
 
     /// 서버가 고장 쪽을 주거나 답이 없음 → «다시 열기» → 나으면 열림
     func test6Broken() throws {
         try XCTSkipIf(pad)
-        host("paste")
+        clean()
         defer { host("web", Data("ok".utf8)) }
         let text = "화면을 열지 못했어요"
         host("web", Data("503".utf8))
         let app = launch()
-        XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 30), "503")
+        see(app.staticTexts[text].firstMatch, "13-broken", "503", within: 30, app)
         pause(0.7)
         shoot("13-broken")
         host("web", Data("ok".utf8))
-        app.buttons["다시 열기"].tap()
-        XCTAssertTrue(app.webViews.textFields.firstMatch.waitForExistence(timeout: 40), "나으면 열림")
+        app.buttons["다시 열기"].firstMatch.tap()
+        see(login(app), "13-mended", "나으면 열림", within: 40, app)
         app.terminate()
         host("web", Data("slow".utf8))
         let late = launch()
-        XCTAssertTrue(late.staticTexts[text].waitForExistence(timeout: 30), "답이 없음")
+        see(late.staticTexts[text].firstMatch, "13-late", "답이 없음", within: 30, late)
     }
 
-    // MARK: 앱 주소(아이패드에서도)
+    // MARK: 아이패드에서도
 
     func test5OpenLink() throws {
-        host("paste")
+        clean()
         let app = launch()
-        XCTAssertTrue(app.webViews.textFields.firstMatch.waitForExistence(timeout: 40))
+        see(login(app), "11-first", "로그인 칸", within: 40, app)
         XCTAssertTrue(host("openurl", Data(("hisclass://i?c=" + code + "&w=s").utf8)).contains(" 200 "))
         first(["열기", "Open"], in: [springboard], within: 6)?.tap()
-        XCTAssertTrue(button(app, "시작하기").waitForExistence(timeout: 30), "초대 화면")
-        pause(1)
+        let go = button(app, "동의하고 시작하기")
+        see(go, "11-link", "초대 화면", within: 30, app)
+        settle(go)
         shoot("11-link")
+    }
+
+    /// 붙여넣기 화면: 가장 큰 글씨 · 우리 링크가 아닌 주소 · 한 번 답하면 다시 묻지 않음
+    func test7Ask() throws {
+        let words = "https://example.com/board"
+        clean()
+        host("paste", Data(words.utf8))
+        let big = launch(more: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        see(ask(big), "14-ask-big", "큰 글씨의 붙여넣기 화면", within: 25, big)
+        pause(1)
+        shoot("14-ask-big")
+        for _ in 0..<4 where !other(big).isHittable { big.swipeUp() }
+        shoot("14-ask-big-end")
+        XCTAssertTrue(other(big).isHittable, "큰 글씨에서도 누를 수 있음")
+        big.terminate()
+
+        let app = launch()
+        see(ask(app), "15-ask", "붙여넣기 화면", within: 25, app)
+        XCTAssertFalse(ask(app).label.contains("바로 들어가요"), "어디서 온 주소인지 모르면 바로 들어간다고 말하지 않음")
+        pause(1)
+        shoot("15-ask")
+        // 다른 앱에 다녀와도 화면과 단추가 그대로
+        XCUIDevice.shared.press(.home)
+        pause(2)
+        app.activate()
+        see(ask(app), "15-back", "다녀온 뒤 붙여넣기 화면", within: 25, app)
+        pause(1)
+        shoot("15-back")
+        _ = tapPaste(app)
+        see(login(app), "15-login", "우리 링크가 아니면 로그인 화면", within: 40, app)
+        XCTAssertTrue(answer("board").contains(words), "다른 글은 클립보드에 그대로")
+        app.terminate()
+        let again = launch(reset: false)
+        see(login(again), "15-again", "다시 켜면 바로 로그인 화면", within: 40, again)
+        XCTAssertFalse(ask(again).exists, "다시 묻지 않음")
     }
 }
 

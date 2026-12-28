@@ -32,4 +32,21 @@ enum Config {
 #else
     static let base: URL = home
 #endif
+
+    /// 켜지는 차례를 한 줄씩 파일에 남김(시험 기계가 거둠). 배포 판에서는 아무 일도 안 함
+    @inline(__always)
+    static func step(_ text: @autoclosure () -> String) {
+#if DEBUG
+        let p = ProcessInfo.processInfo
+        let line = Data((String(format: "%.1f %d ", p.systemUptime, p.processIdentifier) + text() + "\n").utf8)
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("steps.txt")
+        if let h = try? FileHandle(forWritingTo: file) {
+            h.seekToEndOfFile()
+            h.write(line)
+            h.closeFile()
+        } else {
+            try? line.write(to: file)
+        }
+#endif
+    }
 }

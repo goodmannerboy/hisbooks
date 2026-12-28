@@ -15,7 +15,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene else { return }
+        Config.step("켜짐")
         prepare {
+            Config.step("준비 끝 · 앞에 있음 \(scene.activationState == .foregroundActive)")
             let w = UIWindow(windowScene: scene)
             w.backgroundColor = Look.paper
             w.rootViewController = self.screen
@@ -26,6 +28,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             self.take(connectionOptions.urlContexts)
             self.ready = true
             if scene.activationState == .foregroundActive { self.wake() }
+            // 무슨 일이 있어도 덮개에 머물지 않음(살피는 중이면 2.5초 안에 답이 옴 · 붙여넣기 화면은 누를 때까지 둠)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 6) {
+                if !self.clip.busy && !self.screen.asking { self.openStart() }
+            }
         }
     }
 
@@ -37,37 +43,68 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         if ready { wake() }
     }
 
-    /// 알림을 누름
+    /// 알림을 누름(붙여넣기 화면이 떠 있었으면 걷음)
     func notice(_ ids: [String]) {
-        if screen.started { screen.notice(ids) } else { first = route.notice(ids) }
+        let asking = screen.asking
+        if asking { clip.skip() }
+        if screen.started { screen.notice(ids) } else if asking { screen.open(route.notice(ids)) } else { first = route.notice(ids) }
     }
 
     /// `hisclass://i?c=…` 로 열림
     private func take(_ urls: Set<UIOpenURLContext>) {
         guard let i = urls.compactMap({ route.invite(fromScheme: $0.url) }).first else { return }
-        clip.leave(.general)
-        if screen.started { screen.open(route.invite(i)) } else { first = route.invite(i) }
+        clip.leave()
+        if screen.started || screen.asking { screen.open(route.invite(i)) } else { first = route.invite(i) }
     }
 
     /// 앞으로 올 때마다: 허락 상태를 다시 읽고 · 클립보드에 설치 링크가 있는지 봄
     private func wake() {
-        Push.shared.readPermission { _ in
+        Push.shared.readPermission(within: 2) { p in
+            Config.step("허락 " + p)
             self.screen.refresh(again: false)
             if !self.awake {
                 self.awake = true
                 Push.shared.wake()
-                // 무슨 일이 있어도 빈 화면으로 두지 않음(붙여넣기 창에 답하는 중이면 그 답을 기다림)
-                DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
-                    if !self.clip.busy { self.openStart() }
-                }
             }
             if self.first != nil { self.openStart(); return }
             if self.clip.busy { return }
-            self.clip.look(everIn: self.screen.everIn) { invite in
-                if let i = invite { self.screen.open(self.route.invite(i)) } else { self.openStart() }
-            }
+            self.clip.look(everIn: self.screen.everIn) { self.found($0) }
         }
         screen.cameBack()
+    }
+
+    private func found(_ f: Clip.Found) {
+        Config.step("클립보드 \(f)")
+        switch f {
+        case .invite(let i):
+            screen.open(route.invite(i))
+        case .ask(let ours):
+            ask(ours)
+        case .nothing:
+            screen.endAsk()
+            openStart()
+        case .unsure:
+            if !screen.asking { openStart() }
+        }
+    }
+
+    /// 읽지 않고 «붙여넣기» 단추를 보임
+    private func ask(_ ours: Bool) {
+        guard #available(iOS 16.0, *) else { openStart(); return }
+        screen.ask(ours: ours, pasted: { [weak self] text in
+            guard let self = self, self.screen.asking else { return }
+            if let i = self.clip.took(text) {
+                self.screen.open(self.route.invite(i))
+            } else {
+                self.screen.endAsk()
+                self.openStart()
+            }
+        }, skipped: { [weak self] in
+            guard let self = self else { return }
+            self.clip.skip()
+            self.screen.endAsk()
+            self.openStart()
+        })
     }
 
     private func openStart() {
@@ -77,12 +114,25 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         screen.open(u)
     }
 
+#if DEBUG
+    private var cleared = false
+#endif
+
     private func prepare(_ go: @escaping () -> Void) {
 #if DEBUG
         if Config.reset {
             if let id = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: id) }
             Keeper.standard.wipe()
-            WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(), modifiedSince: .distantPast) { go() }
+            // 끝났다는 답이 안 올 수 있어(iOS 27 가상 기기 · 스크린 타임 기록을 지우는 자리로 보임) 그것은 빼고, 길어도 8초만 기다림
+            let types = WKWebsiteDataStore.allWebsiteDataTypes().filter { !$0.contains("ScreenTime") }
+            let on = { (how: String) in
+                if self.cleared { return }
+                self.cleared = true
+                Config.step(how)
+                go()
+            }
+            WKWebsiteDataStore.default().removeData(ofTypes: types, modifiedSince: .distantPast) { on("지움") }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 8) { on("지우기 답 없음") }
             return
         }
 #endif

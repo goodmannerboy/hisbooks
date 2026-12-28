@@ -30,6 +30,7 @@ L1, L2 = '5eed0000-0000-4000-8000-000000000001', '5eed0000-0000-4000-8000-000000
 EP = 'https://api.push.apple.com/3/device/'
 Q = '?demo=1&push=on'
 INIT = {'v': {}}
+MISS = set()   # 서버가 못 준 파일
 
 
 class Files(http.server.SimpleHTTPRequestHandler):
@@ -56,10 +57,19 @@ class Files(http.server.SimpleHTTPRequestHandler):
         self.path = self.path[len('/hisbooks'):]
         super().do_GET()
 
+    def do_HEAD(self):   # 웹이 새 판이 나왔는지 묻는 부름
+        if self.path.startswith('/hisbooks/'):
+            self.path = self.path[len('/hisbooks'):]
+        super().do_HEAD()
+
     def translate_path(self, path):
         p = super().translate_path(path)
         q = os.path.join(os.environ.get('HC_WEB') or SITE, os.path.relpath(p, SITE))
         return q if os.path.isfile(q) else p
+
+    def send_error(self, code, *a, **k):
+        MISS.add(self.path)
+        super().send_error(code, *a, **k)
 
     def log_message(self, *a):
         pass
@@ -555,6 +565,8 @@ def main():
                 q.close()
         br.close()
     srv.shutdown()
+    if MISS:
+        print('없는 파일 ' + ' '.join(sorted(MISS)))
     print('모두 %d · 통과 %d · 실패 %d' % (good + bad, good, bad))
     return 1 if bad else 0
 

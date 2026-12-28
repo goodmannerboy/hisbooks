@@ -12,16 +12,22 @@ on:
         description: 앱 판 번호(비우면 project.yml 그대로)
         type: string
         default: ''
+      # 애플 칩 맥은 붐비면 아무도 안 잡아 15분 뒤 저절로 취소됨(12-28 에 여러 번) → 늘 잡힌 인텔 맥이 기본
+      mac:
+        description: 맥(15분이 지나도 시작하지 않으면 다른 맥으로)
+        type: choice
+        options: ['인텔 맥 · Xcode 26.3', '애플 칩 맥 · Xcode 26.6', '애플 칩 맥 · Xcode 27.2']
+        default: '인텔 맥 · Xcode 26.3'
 permissions:
   contents: read
 concurrency:
   group: ios-release
 jobs:
   release:
-    runs-on: macos-26
-    timeout-minutes: 40
+    runs-on: ${{ startsWith(inputs.mac, '인텔') && 'macos-15-intel' || endsWith(inputs.mac, '26.6') && 'macos-26' || 'xcode-27' }}
+    timeout-minutes: 60
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_${{ startsWith(inputs.mac, '인텔') && '26.3' || endsWith(inputs.mac, '26.6') && '26.6' || '27.2' }}.app/Contents/Developer
     steps:
       - name: 비밀 칸 보기
         id: keys

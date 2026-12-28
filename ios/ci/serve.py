@@ -7,9 +7,10 @@
 파일은 고치지 않고 내보낼 때만 바꿈:
   · class.html 은 늘 연습 자료(demo=1)로 염
   · 서버 주소는 이 기계 안의 빈 자리로 바꿈
-  · class.html 이 열리면 음성 인식 이름이 있는지 적어 둠(speech-web.txt)
+  · class.html 이 열리면 음성 인식 이름이 있는지(speech-web.txt) · 밝기를 어떻게 보는지(scheme-web.txt) 적어 둠
   · 연습 자료에 정해진 설치 코드 한 줄을 넣음(김하늘)
 /__host/… 는 화면 시험이 부르는 길: 클립보드 · 알림 · 주소 열기 · 그림 저장(시뮬레이터 번호는 <내놓을 폴더>/.udid)
+/__host/ui 에 dark · light 를 보내면 기기의 밝기를 바꾸고 지금 값을 돌려줌(빈 글 = 읽기만) · /__host/board = 기기의 클립보드 글 · /__host/read/이름 = 남긴 글
 /__host/web 에 ok · 503 · slow 를 보내면 그 뒤로 웹이 멀쩡함 · 고장 쪽 · 40초 늦음
 """
 import http.server
@@ -30,7 +31,10 @@ SEED = ("    if (code === '" + CODE + "' && !ivBy(d.inv, 'ch', kh('inv:' + code)
         "ch: kh('inv:' + code), sid: 's1001|김하늘', test: false, made_by: '', made_at: pgts(nowMs()), exp_at: pgts(nowMs() + 9e8), off_at: null });\n")
 
 SPEECH = ("<script>try{fetch('/__host/shot/speech-web.txt',{method:'POST',body:('webkitSpeechRecognition' in window)?'있음':'없음'})"
-          ".catch(function(){})}catch(e){}</script>")
+          ".catch(function(){})}catch(e){}"
+          "setTimeout(function(){try{var s=null;try{s=localStorage['lec-scheme']||null}catch(e){}"
+          "fetch('/__host/shot/scheme-web.txt',{method:'POST',body:JSON.stringify({web:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',"
+          "app:window.__hcStyle||'',cls:document.documentElement.className,scheme:s})}).catch(function(){})}catch(e){}},1200)</script>")
 
 
 def dress(name, raw, port):
@@ -104,11 +108,21 @@ def make(site, out, port):
                     with open(os.path.join(out, name), 'wb') as f:
                         f.write(body)
                     return self.put(200, b'0')
+                if what.startswith('/__host/read/'):
+                    with open(os.path.join(out, re.sub(r'[^A-Za-z0-9._-]', '', what.rsplit('/', 1)[1])), 'rb') as f:
+                        return self.put(200, f.read())
                 if what == '/__host/web':
                     mood['v'] = body.decode('utf-8')
                     return self.put(200, b'0')
                 if what == '/__host/paste':
                     code, text = simctl('pbcopy', input=body)
+                elif what == '/__host/board':
+                    code, text = simctl('pbpaste')
+                elif what == '/__host/ui':
+                    if body in (b'dark', b'light'):
+                        code, text = simctl('ui', 'appearance', body.decode('utf-8'))
+                        time.sleep(1)
+                    code, text = simctl('ui', 'appearance')
                 elif what == '/__host/openurl':
                     code, text = simctl('openurl', body.decode('utf-8'))
                 elif what == '/__host/push':

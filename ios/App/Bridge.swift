@@ -25,6 +25,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     }
 
     var everIn: Bool { UserDefaults.standard.bool(forKey: Bridge.everKey) }
+    /// 지금 로그인되어 있음
+    var signedIn: Bool { Keeper.hasLogin(keeper.read()) }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage,
                                replyHandler: @escaping @MainActor @Sendable (Any?, String?) -> Void) {

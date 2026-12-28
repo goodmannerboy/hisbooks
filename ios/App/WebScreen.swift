@@ -3,7 +3,7 @@ import SafariServices
 import UIKit
 import WebKit
 
-/// 화면 하나: 상태 줄 아래에 웹, 그 위에 시작 덮개와 «다시 열기».
+/// 화면 하나: 상태 줄 아래에 웹, 그 위에 «다시 열기»와 시작 덮개, 맨 위에 붙여넣기 화면.
 final class WebScreen: UIViewController {
     private let route: Route
     private let bridge: Bridge
@@ -11,6 +11,8 @@ final class WebScreen: UIViewController {
     private lazy var web = makeWeb()
     private let cover = CoverView()
     private let retryView = RetryView()
+    /// 붙여넣기 화면(AskView · iOS 16 부터)
+    private var askView: UIView?
     private let network = NWPathMonitor()
     private var online = true
 
@@ -30,6 +32,7 @@ final class WebScreen: UIViewController {
     private var closePanel: (() -> Void)?
 
     var everIn: Bool { bridge.everIn }
+    var asking: Bool { askView != nil }
 
     init(route: Route, keeper: Keeper) {
         self.route = route
@@ -37,7 +40,7 @@ final class WebScreen: UIViewController {
         super.init(nibName: nil, bundle: nil)
         bridge.changed = { [weak self] in self?.putScript() }
         bridge.drawn = { [weak self] in self?.lift() }
-        Push.shared.tokenChanged = { [weak self] in self?.refresh(again: true) }
+        Push.shared.changed = { [weak self] again in self?.refresh(again: again) }
         scripts.addScriptMessageHandler(bridge, contentWorld: .page, name: Bridge.name)
     }
 
@@ -113,7 +116,7 @@ final class WebScreen: UIViewController {
     }
 
     override var preferredStatusBarStyle: UIStatusBarStyle {
-        let c = (cover.superview == nil && retryView.isHidden ? view.backgroundColor : nil) ?? Look.paper
+        let c = (cover.superview == nil && retryView.isHidden && !asking ? view.backgroundColor : nil) ?? Look.paper
         return WebScreen.isDark(c.resolvedColor(with: traitCollection)) ? .lightContent : .darkContent
     }
 
@@ -127,6 +130,7 @@ final class WebScreen: UIViewController {
 
     func open(_ url: URL) {
         loadViewIfNeeded()
+        endAsk()
         if !started {
             started = true
             putScript()
@@ -134,6 +138,7 @@ final class WebScreen: UIViewController {
         }
         clearFront()
         wanted = url
+        Config.step("엶 " + url.lastPathComponent)
         web.load(URLRequest(url: url))
     }
 
@@ -172,6 +177,7 @@ final class WebScreen: UIViewController {
     /// 시작 덮개를 걷음
     private func lift() {
         guard cover.superview != nil, started else { return }
+        Config.step("덮개 걷음")
         cover.isUserInteractionEnabled = false
         UIView.animate(withDuration: 0.2, animations: { self.cover.alpha = 0 }, completion: { _ in
             self.cover.removeFromSuperview()
@@ -180,6 +186,7 @@ final class WebScreen: UIViewController {
     }
 
     private func fail(_ text: String) {
+        Config.step("못 엶 " + text)
         failed = true
         round += 1
         retryView.show(text)
@@ -192,6 +199,11 @@ final class WebScreen: UIViewController {
     private func putScript() {
         scripts.removeAllUserScripts()
         scripts.addUserScript(bridge.script())
+#if DEBUG
+        // 시험 서버가 앱이 보는 밝기와 웹이 보는 밝기를 함께 적음
+        let styles = [view.traitCollection, web.traitCollection].map { $0.userInterfaceStyle == .dark ? "dark" : "light" }.joined(separator: " ")
+        scripts.addUserScript(WKUserScript(source: "window.__hcStyle = '" + styles + "';", injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
+#endif
     }
 
     /// 허락 상태를 다시 알림 · again = 토큰이 바뀜(웹이 다시 저장)
@@ -203,6 +215,7 @@ final class WebScreen: UIViewController {
 
     /// 앱이 켜져 있을 때 알림을 누름: 웹이 받으면 그대로 · 못 받으면 주소로 엶
     func notice(_ ids: [String]) {
+        endAsk()
         clearFront()
         let url = route.notice(ids)
         guard !failed, !reloadLater, let now = web.url, route.isOurs(now) else { open(url); return }
@@ -210,6 +223,38 @@ final class WebScreen: UIViewController {
         web.evaluateJavaScript("window.__hcOpen ? window.__hcOpen([" + list + "]) === true : false") { [weak self] value, _ in
             if value as? Bool != true { self?.open(url) }
         }
+    }
+
+    // MARK: 붙여넣기 화면
+
+    @available(iOS 16.0, *)
+    func ask(ours: Bool, pasted: @escaping (String?) -> Void, skipped: @escaping () -> Void) {
+        loadViewIfNeeded()
+        if let v = askView as? AskView { v.ours = ours; return }
+        clearFront()
+        view.endEditing(true)
+        let v = AskView(ours: ours, signedIn: bridge.signedIn)
+        v.pasted = pasted
+        v.skipped = skipped
+        v.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(v)
+        NSLayoutConstraint.activate([
+            v.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            v.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            v.topAnchor.constraint(equalTo: view.topAnchor),
+            v.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
+        askView = v
+        setNeedsStatusBarAppearanceUpdate()
+        v.tell()
+    }
+
+    func endAsk() {
+        guard let v = askView else { return }
+        askView = nil
+        v.removeFromSuperview()
+        setNeedsStatusBarAppearanceUpdate()
+        UIAccessibility.post(notification: .screenChanged, argument: nil)
     }
 
     // MARK: 웹 위에 뜨는 것

@@ -1,22 +1,27 @@
 #!/bin/bash
 # 앱스토어 판: 조립 → 권한 붙이기 → 배포 서명으로 내보내기 → 확인 → 올리기(ios-release.yml 이 부름)
+# WHAT = 확인만 · 올리기 · 시험(열쇠 없이 2번까지만. store-app 에 올릴 때마다 돌아 이 길이 살아 있는지 봄)
 # 누구나 볼 수 있는 기록에 계정 이름이 남지 않게 xcodebuild 의 말은 파일로만 받고 걸러서 보임
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 W=$(mktemp -d)
 KEY="$W/key"
 trap 'rm -f "$KEY"' EXIT
-printf '%s\n' "$ASC_KEY_P8" > "$KEY"
-chmod 600 "$KEY"
-unset ASC_KEY_P8
+if [ "$WHAT" != 시험 ]; then
+  printf '%s\n' "$ASC_KEY_P8" > "$KEY"
+  chmod 600 "$KEY"
+  unset ASC_KEY_P8
+fi
 
-say() { echo "$*" | tee -a "$GITHUB_STEP_SUMMARY"; }
-stop() { say "멈춤: $1"; exit 1; }
+say() { echo "$*" | tee -a "$GITHUB_STEP_SUMMARY"; [ -z "${OUT:-}" ] || echo "$*" >> "$OUT/result.txt"; }
+stop() { if [ "$WHAT" = 시험 ]; then say "실패 올리기 순서 · $1"; else say "멈춤: $1"; fi; exit 1; }
 show() { grep -E 'error:|\*\* .* \*\*' "$1" | sed -E 's/(Distribution|Development): [^"]*/\1/g; s/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/(메일)/g; s/(team|Team|account|Account) "[^"]*"/\1/g' | sort -u | head -20; }
-xc() { local log="$W/$1.txt"; shift; xcodebuild "$@" > "$log" 2>&1; local rc=$?; show "$log"; return $rc; }
+xc() { local log="$W/$1.txt"; shift; xcodebuild "$@" > "$log" 2>&1; local rc=$?; show "$log" | tee ${OUT:+-a "$OUT/release.txt"}; return $rc; }
 
-which xcodegen > /dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install -q xcodegen > /dev/null
-xcodegen generate -q || stop "프로젝트 만들기"
+val() { /usr/libexec/PlistBuddy -c "Print :$1" "$2" 2> /dev/null; }
+. ci/xg.sh
+
+xg generate -q > "$W/project.txt" 2>&1 || { tail -5 "$W/project.txt"; stop "프로젝트 만들기"; }
 
 # 1 서명 없이 묶음 만들기(등록된 기기 · 개발 인증서가 없어도 됨)
 if [ -n "$VERSION" ]; then [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || stop "판 번호 꼴"; fi
@@ -31,6 +36,17 @@ APP="$A/Products/Applications/HisClass.app"
 cp Config/HisClass.entitlements "$W/app.entitlements"
 plutil -replace aps-environment -string production "$W/app.entitlements"
 codesign --force --sign - --entitlements "$W/app.entitlements" --generate-entitlement-der "$APP" 2> /dev/null || stop "권한 붙이기"
+
+if [ "$WHAT" = 시험 ]; then
+  codesign -d --entitlements - --xml "$APP" > "$W/got.plist" 2> /dev/null
+  [ "$(val aps-environment "$W/got.plist")" = production ] || stop "알림 권한이 안 붙음"
+  [ "$(val ApplicationProperties:CFBundleIdentifier "$A/Info.plist")" = io.github.goodmannerboy.hisclass ] || stop "묶음이 앱 꼴이 아님"
+  [ "$(val CFBundleVersion "$APP/Info.plist")" = "$BUILD" ] || stop "묶음 번호"
+  if val hcBase "$APP/Info.plist" > /dev/null; then stop "시험 값이 남음"; fi
+  [ "$(lipo -archs "$APP/HisClass" | tr -d ' ')" = arm64 ] || stop "폰에서 도는 앱이 아님"
+  say "통과 올리기 순서(조립 · 알림 권한까지. 애플 서명은 열쇠가 있어야 봄)"
+  exit 0
+fi
 
 # 3 내보내기: 배포 인증서와 프로필은 애플이 맡음(API 열쇠로)
 options() {
@@ -57,7 +73,6 @@ mkdir "$W/open" && unzip -q "$IPA" -d "$W/open" || stop "풀기"
 OPEN="$W/open/Payload/HisClass.app"
 codesign --verify --strict "$OPEN" 2> /dev/null || stop "서명이 맞지 않음"
 codesign -d --entitlements - --xml "$OPEN" > "$W/got.plist" 2> /dev/null
-val() { /usr/libexec/PlistBuddy -c "Print :$1" "$2" 2> /dev/null; }
 [ "$(val aps-environment "$W/got.plist")" = production ] || stop "알림 권한이 production 이 아님"
 [ "$(val get-task-allow "$W/got.plist")" != true ] || stop "개발용 서명"
 [ "$(val CFBundleIdentifier "$OPEN/Info.plist")" = io.github.goodmannerboy.hisclass ] || stop "앱 이름표(bundle id)"

@@ -38,23 +38,116 @@ final class PartsTests: XCTestCase {
 
     /// 앱 주소로 열리면 우리 웹이 복사한 설치 링크만 비움
     func testClipLeavesOthersAlone() async {
-        let clip = Clip(route: Route(base: Config.base))
-        let link = "https://goodmannerboy.github.io/hisbooks/class-app.html?c=0123456789abcdef0123456789abcdef&w=s"
         let mark = [Clip.webMark: Data("x".utf8)]
         let rows: [(String, Bool, Bool)] = [(link, true, true), (link, false, false), ("장보기 목록", true, false)]
         for (text, marked, cleared) in rows {
             let board = UIPasteboard.withUniqueName()
+            let clip = Clip(route: Route(base: Config.base), store: spare(), board: { board })
             var item: [String: Any] = ["public.utf8-plain-text": text]
             if marked { item.merge(mark) { a, _ in a } }
             board.items = [item]
             let done = XCTestExpectation(description: text)
             var gone = false
-            clip.leave(board) { gone = $0; done.fulfill() }
+            clip.leave { gone = $0; done.fulfill() }
             await fulfillment(of: [done], timeout: 5)
             XCTAssertEqual(gone, cleared, text)
             XCTAssertEqual(board.hasStrings, !cleared, text)
             UIPasteboard.remove(withName: board.name)
         }
+    }
+
+    private var link: String { Config.home.absoluteString + "class-app.html?c=0123456789abcdef0123456789abcdef&w=s" }
+
+    /// 비어 있는 저장 칸(앱의 것을 건드리지 않게)
+    private func spare() -> UserDefaults {
+        UserDefaults(suiteName: "test-" + UUID().uuidString) ?? .standard
+    }
+
+    private func look(_ clip: Clip, everIn: Bool = false) async -> Clip.Found? {
+        let done = XCTestExpectation(description: "look")
+        var got: Clip.Found?
+        clip.look(everIn: everIn) { got = $0; done.fulfill() }
+        await fulfillment(of: [done], timeout: 5)
+        return got
+    }
+
+    /// 주소가 있으면 읽지 않고 «붙여넣기» 화면을 보이게 함 · 답하기 전에는 다시 켜도 또 보임
+    func testClipAsksWithoutReading() async {
+        let board = UIPasteboard.withUniqueName()
+        defer { UIPasteboard.remove(withName: board.name) }
+        let clip = Clip(route: Route(base: Config.home), store: spare(), asks: true, board: { board })
+        board.string = "장보기 목록"
+        let words = await look(clip)
+        XCTAssertEqual(words, .nothing, "주소가 아님")
+        board.string = link
+        let known = await look(clip, everIn: true)
+        XCTAssertEqual(known, .nothing, "로그인한 적이 있으면 우리 웹이 복사한 것에만")
+        board.string = link
+        let one = await look(clip)
+        XCTAssertEqual(one, .ask(ours: false))
+        let two = await look(clip)
+        XCTAssertEqual(two, .ask(ours: false), "답하기 전")
+        XCTAssertTrue(board.hasStrings, "비우지 않음")
+        clip.skip()
+        let three = await look(clip)
+        XCTAssertEqual(three, .nothing, "그냥 들어간 뒤")
+        board.items = [["public.utf8-plain-text": link, Clip.webMark: Data("x".utf8)]]
+        let four = await look(clip, everIn: true)
+        XCTAssertEqual(four, .ask(ours: true), "우리 웹이 복사한 것")
+    }
+
+    /// 붙여넣기 단추가 없는 iOS 15 의 길
+    func testClipReadsOnOldSystem() async {
+        let board = UIPasteboard.withUniqueName()
+        defer { UIPasteboard.remove(withName: board.name) }
+        let clip = Clip(route: Route(base: Config.home), store: spare(), asks: false, board: { board })
+        board.string = link
+        let one = await look(clip)
+        XCTAssertEqual(one, .invite(Invite(code: "0123456789abcdef0123456789abcdef", who: "s")))
+        XCTAssertFalse(board.hasStrings, "우리 링크는 비움")
+        XCTAssertFalse(clip.busy)
+    }
+
+    /// 붙여넣기 단추로 받은 글
+    func testClipTakesPastedText() {
+        let board = UIPasteboard.withUniqueName()
+        defer { UIPasteboard.remove(withName: board.name) }
+        let clip = Clip(route: Route(base: Config.home), store: spare(), asks: true, board: { board })
+        board.string = "https://example.com/a?c=0123456789abcdef0123456789abcdef"
+        XCTAssertNil(clip.took(board.string))
+        XCTAssertTrue(board.hasStrings, "다른 글은 그대로")
+        XCTAssertNil(clip.took(nil))
+        board.string = link
+        XCTAssertEqual(clip.took(board.string), Invite(code: "0123456789abcdef0123456789abcdef", who: "s"))
+        XCTAssertFalse(board.hasStrings, "우리 링크는 비움")
+    }
+
+    func testAskView() async throws {
+        guard #available(iOS 16.0, *) else { throw XCTSkip("iOS 16 부터") }
+        XCTAssertEqual(AskView.other(signedIn: false), "이름과 번호로 들어가기")
+        XCTAssertEqual(AskView.other(signedIn: true), "그대로 열기")
+        let v = AskView(ours: true, signedIn: false)
+        v.frame = CGRect(x: 0, y: 0, width: 320, height: 568)
+        v.layoutIfNeeded()
+        let button = try XCTUnwrap(pasteControl(in: v))
+        XCTAssertTrue(button.target === v)
+        XCTAssertGreaterThanOrEqual(button.bounds.height, 52)
+        XCTAssertGreaterThanOrEqual(button.bounds.width, 200)
+        let done = XCTestExpectation(description: "pasted")
+        var got: String?
+        v.pasted = { got = $0; done.fulfill() }
+        v.paste(itemProviders: [NSItemProvider(object: link as NSString)])
+        await fulfillment(of: [done], timeout: 5)
+        XCTAssertEqual(got, link)
+    }
+
+    @available(iOS 16.0, *)
+    private func pasteControl(in v: UIView) -> UIPasteControl? {
+        for s in v.subviews {
+            if let p = s as? UIPasteControl { return p }
+            if let p = pasteControl(in: s) { return p }
+        }
+        return nil
     }
 
     // MARK: 알림

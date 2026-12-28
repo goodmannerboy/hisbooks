@@ -8,8 +8,8 @@ final class Push {
 
     /// 'default' · 'granted' · 'denied'
     private(set) var permission = "default"
-    /// 앱이 켜져 있는 동안 토큰이 바뀜(웹이 다시 저장하게)
-    var tokenChanged: (() -> Void)?
+    /// 앱이 켜져 있는 동안 바뀜: true = 토큰(웹이 다시 저장하게) · false = 늦게 온 허락 상태
+    var changed: ((Bool) -> Void)?
 
     private static let onKey = "push.on"
     private static let tokenKey = "push.token"
@@ -17,6 +17,7 @@ final class Push {
     /// 이번 실행에서 애플이 준 토큰
     private var fresh = ""
     private var waiting: [Int: (String) -> Void] = [:]
+    private var reading: [Int: (String) -> Void] = [:]
     private var ticket = 0
 
     /// 웹이 구독 중인지
@@ -56,14 +57,21 @@ final class Push {
         }
     }
 
-    func readPermission(_ done: @escaping (String) -> Void) {
+    /// 답이 늦으면 아는 값으로 먼저 이어 감(첫 화면과 웹이 이 답에 매이지 않게)
+    func readPermission(within seconds: Double = 10, _ done: @escaping (String) -> Void) {
+        ticket += 1
+        let mine = ticket
+        reading[mine] = done
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             let p = Push.word(settings.authorizationStatus)
             DispatchQueue.main.async {
+                let late = self.reading[mine] == nil && self.permission != p
                 self.permission = p
-                done(p)
+                self.reading.removeValue(forKey: mine)?(p)
+                if late { self.changed?(false) }
             }
         }
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { self.reading.removeValue(forKey: mine)?(self.permission) }
     }
 
     func ask(_ done: @escaping (String) -> Void) {
@@ -141,7 +149,7 @@ final class Push {
         answer(fresh)
         if isOn && !told.isEmpty && told != fresh {
             told = fresh
-            tokenChanged?()
+            changed?(true)
         }
     }
 
