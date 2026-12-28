@@ -1,0 +1,894 @@
+Command line invocation:
+    /Applications/Xcode_27.2.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/hisbooks/hisbooks/ios/../dd/Build/Products/HisClass_iphonesimulator27.2-arm64.xctestrun -destination id=05C22DCA-6EC8-42A1-8643-809849D2E8EC -resultBundlePath /Users/runner/work/hisbooks/hisbooks/ios/../dd/iphone-7179.xcresult -parallel-testing-enabled NO "-only-testing:HisClassUITests"
+
+Writing result bundle at path:
+	/Users/runner/work/hisbooks/hisbooks/dd/iphone-7179.xcresult
+
+2026-12-28 16:37:06.566042+0000 HisClassUITests-Runner[8230:28847] [Default] Running tests...
+objc[8230]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.0qql0r/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10275c310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.0qql0r/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x102790398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-28 16:37:17.766.
+Test Suite 'HisClassUITests.xctest' started at 2026-12-28 16:37:17.768.
+Test Suite 'FlowTests' started at 2026-12-28 16:37:17.769.
+Test Case '-[HisClassUITests.FlowTests test1First]' started.
+    t =     0.01s Start Test at 2026-12-28 16:37:17.780
+    t =     1.43s Set Up
+    t =     4.15s Open io.github.goodmannerboy.hisclass
+    t =     4.16s     Launch io.github.goodmannerboy.hisclass
+2026-12-28 16:37:23.332 xcodebuild[7659:27227] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-28 16:37:23.334 xcodebuild[7659:27227] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     9.58s         Setting up automation session
+    t =    17.40s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =    19.37s Waiting 40.0s for TextField (First Match) to exist
+    t =    20.44s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    20.44s         Checking existence of `TextField (First Match)`
+    t =    21.14s         Capturing element debug description
+    t =    21.46s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    21.46s         Checking existence of `TextField (First Match)`
+    t =    21.90s         Capturing element debug description
+    t =    22.42s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    22.42s         Checking existence of `TextField (First Match)`
+    t =    22.49s         Capturing element debug description
+    t =    23.43s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    23.43s         Checking existence of `TextField (First Match)`
+    t =    23.53s         Capturing element debug description
+    t =    24.38s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    24.38s         Checking existence of `TextField (First Match)`
+    t =    24.45s         Capturing element debug description
+    t =    25.38s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    25.38s         Checking existence of `TextField (First Match)`
+    t =    25.44s         Capturing element debug description
+    t =    26.38s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    26.38s         Checking existence of `TextField (First Match)`
+    t =    26.64s         Capturing element debug description
+    t =    27.38s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    27.38s         Checking existence of `TextField (First Match)`
+    t =    27.44s         Capturing element debug description
+    t =    28.38s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    28.39s         Checking existence of `TextField (First Match)`
+    t =    28.52s         Capturing element debug description
+    t =    29.37s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    29.38s         Checking existence of `TextField (First Match)`
+    t =    29.44s         Capturing element debug description
+    t =    30.41s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    30.41s         Checking existence of `TextField (First Match)`
+    t =    30.48s         Capturing element debug description
+    t =    31.38s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    31.40s         Checking existence of `TextField (First Match)`
+    t =    32.17s         Capturing element debug description
+    t =    32.38s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    32.39s         Checking existence of `TextField (First Match)`
+    t =    32.58s         Capturing element debug description
+    t =    33.38s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    33.38s         Checking existence of `TextField (First Match)`
+    t =    33.45s         Capturing element debug description
+    t =    34.40s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    34.40s         Checking existence of `TextField (First Match)`
+    t =    34.48s         Capturing element debug description
+    t =    35.42s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    35.42s         Checking existence of `TextField (First Match)`
+    t =    35.49s         Capturing element debug description
+    t =    36.45s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    36.45s         Checking existence of `TextField (First Match)`
+    t =    36.60s         Capturing element debug description
+    t =    37.41s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    37.41s         Checking existence of `TextField (First Match)`
+    t =    37.46s         Capturing element debug description
+    t =    38.41s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    38.41s         Checking existence of `TextField (First Match)`
+    t =    38.53s         Capturing element debug description
+    t =    39.38s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    39.38s         Checking existence of `TextField (First Match)`
+    t =    39.45s         Capturing element debug description
+    t =    40.40s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    40.40s         Checking existence of `TextField (First Match)`
+    t =    40.46s         Capturing element debug description
+    t =    41.37s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    41.37s         Checking existence of `TextField (First Match)`
+    t =    41.44s         Capturing element debug description
+    t =    42.40s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    42.40s         Checking existence of `TextField (First Match)`
+    t =    42.45s         Capturing element debug description
+    t =    43.39s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    43.39s         Checking existence of `TextField (First Match)`
+    t =    43.96s         Capturing element debug description
+    t =    44.38s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    44.38s         Checking existence of `TextField (First Match)`
+    t =    44.45s         Capturing element debug description
+    t =    45.38s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    45.38s         Checking existence of `TextField (First Match)`
+    t =    45.43s         Capturing element debug description
+    t =    46.38s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    46.38s         Checking existence of `TextField (First Match)`
+    t =    46.47s         Capturing element debug description
+    t =    47.41s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    47.41s         Checking existence of `TextField (First Match)`
+    t =    47.54s         Capturing element debug description
+    t =    48.38s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    48.38s         Checking existence of `TextField (First Match)`
+    t =    48.44s         Capturing element debug description
+    t =    49.38s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    49.38s         Checking existence of `TextField (First Match)`
+    t =    49.46s         Capturing element debug description
+    t =    50.38s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    50.38s         Checking existence of `TextField (First Match)`
+    t =    50.91s         Capturing element debug description
+    t =    51.41s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    51.41s         Checking existence of `TextField (First Match)`
+    t =    51.56s         Capturing element debug description
+    t =    52.40s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    52.40s         Checking existence of `TextField (First Match)`
+    t =    52.44s         Capturing element debug description
+    t =    53.38s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    53.38s         Checking existence of `TextField (First Match)`
+    t =    53.43s         Capturing element debug description
+    t =    54.37s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    54.37s         Checking existence of `TextField (First Match)`
+    t =    54.42s         Capturing element debug description
+    t =    55.45s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    55.45s         Checking existence of `TextField (First Match)`
+    t =    55.51s         Capturing element debug description
+    t =    56.42s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    56.42s         Checking existence of `TextField (First Match)`
+    t =    56.50s         Capturing element debug description
+    t =    57.42s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    57.42s         Checking existence of `TextField (First Match)`
+    t =    57.51s         Capturing element debug description
+    t =    58.38s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    58.39s         Checking existence of `TextField (First Match)`
+    t =    58.50s         Capturing element debug description
+    t =    59.38s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    59.38s         Checking existence of `TextField (First Match)`
+    t =    59.47s         Capturing element debug description
+    t =    59.47s     Checking existence of `TextField (First Match)`
+    t =    59.58s Collecting debug information to assist test failure triage
+    t =    59.58s     Requesting snapshot of accessibility hierarchy for app with pid 8652
+/Users/runner/work/hisbooks/hisbooks/ios/UITests/FlowTests.swift:110: error: -[HisClassUITests.FlowTests test1First] : XCTAssertTrue failed - 로그인 칸
+    t =    60.44s Tear Down
+Test Case '-[HisClassUITests.FlowTests test1First]' failed (60.802 seconds).
+Test Case '-[HisClassUITests.FlowTests test2PasteToLecture]' started.
+    t =     0.00s Start Test at 2026-12-28 16:38:18.583
+    t =     0.10s Set Up
+    t =     3.23s Open io.github.goodmannerboy.hisclass
+    t =     3.24s     Launch io.github.goodmannerboy.hisclass
+    t =     3.24s         Terminate io.github.goodmannerboy.hisclass:8652
+2026-12-28 16:38:22.918 xcodebuild[7659:27227] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-28 16:38:22.918 xcodebuild[7659:27227] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     5.17s         Setting up automation session
+    t =    13.91s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =    18.87s Added attachment named '02-paste-ask'
+    t =    18.90s Checking existence of `"붙여넣기 허용" Button`
+    t =    19.27s Checking existence of `"Allow Paste" Button`
+    t =    19.37s Checking existence of `"붙여넣기 허용" Button`
+    t =    19.47s Checking existence of `"Allow Paste" Button`
+    t =    20.05s Checking existence of `"붙여넣기 허용" Button`
+    t =    20.10s Checking existence of `"Allow Paste" Button`
+    t =    20.17s Checking existence of `"붙여넣기 허용" Button`
+    t =    20.26s Checking existence of `"Allow Paste" Button`
+    t =    20.85s Checking existence of `"붙여넣기 허용" Button`
+    t =    20.93s Checking existence of `"Allow Paste" Button`
+    t =    20.98s Checking existence of `"붙여넣기 허용" Button`
+    t =    21.09s Checking existence of `"Allow Paste" Button`
+    t =    21.66s Checking existence of `"붙여넣기 허용" Button`
+    t =    21.73s Checking existence of `"Allow Paste" Button`
+    t =    21.80s Checking existence of `"붙여넣기 허용" Button`
+    t =    21.90s Checking existence of `"Allow Paste" Button`
+    t =    22.54s Checking existence of `"붙여넣기 허용" Button`
+    t =    22.62s Checking existence of `"Allow Paste" Button`
+    t =    22.69s Checking existence of `"붙여넣기 허용" Button`
+    t =    22.88s Checking existence of `"Allow Paste" Button`
+    t =    23.47s Checking existence of `"붙여넣기 허용" Button`
+    t =    23.53s Checking existence of `"Allow Paste" Button`
+    t =    23.61s Checking existence of `"붙여넣기 허용" Button`
+    t =    23.74s Checking existence of `"Allow Paste" Button`
+    t =    24.30s Checking existence of `"붙여넣기 허용" Button`
+    t =    24.38s Checking existence of `"Allow Paste" Button`
+    t =    24.46s Checking existence of `"붙여넣기 허용" Button`
+    t =    24.64s Checking existence of `"Allow Paste" Button`
+    t =    25.28s Checking existence of `"붙여넣기 허용" Button`
+    t =    25.37s Checking existence of `"Allow Paste" Button`
+    t =    25.47s Checking existence of `"붙여넣기 허용" Button`
+    t =    25.62s Checking existence of `"Allow Paste" Button`
+    t =    26.24s Checking existence of `"붙여넣기 허용" Button`
+    t =    26.42s Checking existence of `"Allow Paste" Button`
+    t =    26.60s Checking existence of `"붙여넣기 허용" Button`
+    t =    26.71s Checking existence of `"Allow Paste" Button`
+    t =    27.31s Checking existence of `"붙여넣기 허용" Button`
+    t =    27.46s Checking existence of `"Allow Paste" Button`
+    t =    27.56s Checking existence of `"붙여넣기 허용" Button`
+    t =    27.95s Checking existence of `"Allow Paste" Button`
+    t =    28.63s Checking existence of `"붙여넣기 허용" Button`
+    t =    28.69s Checking existence of `"Allow Paste" Button`
+    t =    28.75s Checking existence of `"붙여넣기 허용" Button`
+    t =    28.80s Checking existence of `"Allow Paste" Button`
+    t =    29.38s Requesting snapshot of accessibility hierarchy for app with pid 3273
+    t =    29.97s Requesting snapshot of accessibility hierarchy for app with pid 3273
+    t =    30.05s Waiting 20.0s for Button (First Match) to exist
+    t =    31.11s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    31.11s         Checking existence of `Button (First Match)`
+    t =    31.31s         Capturing element debug description
+    t =    32.06s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    32.06s         Checking existence of `Button (First Match)`
+    t =    32.25s         Capturing element debug description
+    t =    33.10s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    33.11s         Checking existence of `Button (First Match)`
+    t =    33.15s         Capturing element debug description
+    t =    34.09s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    34.09s         Checking existence of `Button (First Match)`
+    t =    34.13s         Capturing element debug description
+    t =    35.07s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    35.07s         Checking existence of `Button (First Match)`
+    t =    35.15s         Capturing element debug description
+    t =    36.11s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    36.11s         Checking existence of `Button (First Match)`
+    t =    36.18s         Capturing element debug description
+    t =    37.10s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    37.11s         Checking existence of `Button (First Match)`
+    t =    37.19s         Capturing element debug description
+    t =    38.10s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    38.10s         Checking existence of `Button (First Match)`
+    t =    38.18s         Capturing element debug description
+    t =    39.13s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    39.13s         Checking existence of `Button (First Match)`
+    t =    39.22s         Capturing element debug description
+    t =    40.07s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    40.07s         Checking existence of `Button (First Match)`
+    t =    40.16s         Capturing element debug description
+    t =    41.10s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    41.11s         Checking existence of `Button (First Match)`
+    t =    41.16s         Capturing element debug description
+    t =    42.13s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    42.14s         Checking existence of `Button (First Match)`
+    t =    42.22s         Capturing element debug description
+    t =    43.10s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    43.10s         Checking existence of `Button (First Match)`
+    t =    43.15s         Capturing element debug description
+    t =    44.07s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    44.07s         Checking existence of `Button (First Match)`
+    t =    44.12s         Capturing element debug description
+    t =    45.06s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    45.06s         Checking existence of `Button (First Match)`
+    t =    45.13s         Capturing element debug description
+    t =    46.06s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    46.06s         Checking existence of `Button (First Match)`
+    t =    46.10s         Capturing element debug description
+    t =    47.06s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    47.06s         Checking existence of `Button (First Match)`
+    t =    47.09s         Capturing element debug description
+    t =    48.05s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    48.06s         Checking existence of `Button (First Match)`
+    t =    48.11s         Capturing element debug description
+    t =    49.06s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    49.06s         Checking existence of `Button (First Match)`
+    t =    49.13s         Capturing element debug description
+    t =    50.06s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    50.06s         Checking existence of `Button (First Match)`
+    t =    50.09s         Capturing element debug description
+    t =    50.10s     Checking existence of `Button (First Match)`
+    t =    50.18s Collecting debug information to assist test failure triage
+    t =    50.18s     Requesting snapshot of accessibility hierarchy for app with pid 11003
+    t =    53.03s Checking existence of `"열기" Button`
+    t =    53.19s Checking existence of `"Open" Button`
+    t =    53.83s Checking existence of `"열기" Button`
+    t =    53.93s Checking existence of `"Open" Button`
+    t =    54.54s Checking existence of `"열기" Button`
+    t =    54.60s Checking existence of `"Open" Button`
+    t =    55.18s Checking existence of `"열기" Button`
+    t =    55.23s Checking existence of `"Open" Button`
+    t =    55.80s Checking existence of `"열기" Button`
+    t =    56.22s Checking existence of `"Open" Button`
+    t =    57.61s Checking existence of `"열기" Button`
+    t =    57.87s Tap "열기" Button
+    t =    57.87s     Wait for com.apple.springboard to idle
+    t =    57.87s     Find the "열기" Button
+    t =    57.98s     Check for interrupting elements affecting "열기" Button
+    t =    58.14s     Synthesize event
+    t =    58.67s     Wait for com.apple.springboard to idle
+    t =    59.09s Waiting 30.0s for Button (First Match) to exist
+    t =    60.11s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    60.11s         Checking existence of `Button (First Match)`
+    t =    60.28s         Capturing element debug description
+    t =    61.11s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    61.11s         Checking existence of `Button (First Match)`
+    t =    61.17s         Capturing element debug description
+    t =    62.11s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    62.11s         Checking existence of `Button (First Match)`
+    t =    62.23s         Capturing element debug description
+    t =    63.17s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    63.17s         Checking existence of `Button (First Match)`
+    t =    63.24s         Capturing element debug description
+    t =    64.10s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    64.11s         Checking existence of `Button (First Match)`
+    t =    64.19s         Capturing element debug description
+    t =    65.10s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    65.11s         Checking existence of `Button (First Match)`
+    t =    65.19s         Capturing element debug description
+    t =    66.11s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    66.11s         Checking existence of `Button (First Match)`
+    t =    66.19s         Capturing element debug description
+    t =    67.13s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    67.13s         Checking existence of `Button (First Match)`
+    t =    67.18s         Capturing element debug description
+    t =    68.10s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    68.11s         Checking existence of `Button (First Match)`
+    t =    68.14s         Capturing element debug description
+    t =    69.17s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    69.17s         Checking existence of `Button (First Match)`
+    t =    69.22s         Capturing element debug description
+    t =    70.13s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    70.13s         Checking existence of `Button (First Match)`
+    t =    70.20s         Capturing element debug description
+    t =    71.14s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    71.14s         Checking existence of `Button (First Match)`
+    t =    71.20s         Capturing element debug description
+    t =    72.17s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    72.17s         Checking existence of `Button (First Match)`
+    t =    72.23s         Capturing element debug description
+    t =    73.18s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    73.18s         Checking existence of `Button (First Match)`
+    t =    73.23s         Capturing element debug description
+    t =    74.12s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    74.12s         Checking existence of `Button (First Match)`
+    t =    74.16s         Capturing element debug description
+    t =    75.10s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    75.11s         Checking existence of `Button (First Match)`
+    t =    75.15s         Capturing element debug description
+    t =    76.10s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    76.11s         Checking existence of `Button (First Match)`
+    t =    76.14s         Capturing element debug description
+    t =    77.17s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    77.17s         Checking existence of `Button (First Match)`
+    t =    77.22s         Capturing element debug description
+    t =    78.13s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    78.13s         Checking existence of `Button (First Match)`
+    t =    78.22s         Capturing element debug description
+    t =    79.15s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    79.15s         Checking existence of `Button (First Match)`
+    t =    79.18s         Capturing element debug description
+    t =    80.10s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    80.11s         Checking existence of `Button (First Match)`
+    t =    80.18s         Capturing element debug description
+    t =    81.11s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    81.11s         Checking existence of `Button (First Match)`
+    t =    81.19s         Capturing element debug description
+    t =    82.14s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    82.14s         Checking existence of `Button (First Match)`
+    t =    82.23s         Capturing element debug description
+    t =    83.17s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    83.18s         Checking existence of `Button (First Match)`
+    t =    83.25s         Capturing element debug description
+    t =    84.10s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    84.10s         Checking existence of `Button (First Match)`
+    t =    84.16s         Capturing element debug description
+    t =    85.11s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    85.11s         Checking existence of `Button (First Match)`
+    t =    85.22s         Capturing element debug description
+    t =    86.13s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    86.13s         Checking existence of `Button (First Match)`
+    t =    86.17s         Capturing element debug description
+    t =    87.14s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    87.14s         Checking existence of `Button (First Match)`
+    t =    87.27s         Capturing element debug description
+    t =    88.12s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    88.12s         Checking existence of `Button (First Match)`
+    t =    88.23s         Capturing element debug description
+    t =    89.14s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    89.14s         Checking existence of `Button (First Match)`
+    t =    89.23s         Capturing element debug description
+    t =    89.23s     Checking existence of `Button (First Match)`
+    t =    89.30s Collecting debug information to assist test failure triage
+    t =    89.31s     Requesting snapshot of accessibility hierarchy for app with pid 11003
+/Users/runner/work/hisbooks/hisbooks/ios/UITests/FlowTests.swift:137: error: -[HisClassUITests.FlowTests test2PasteToLecture] : XCTAssertTrue failed - 초대 화면
+    t =    89.36s Tear Down
+Test Case '-[HisClassUITests.FlowTests test2PasteToLecture]' failed (89.617 seconds).
+Test Case '-[HisClassUITests.FlowTests test3Offline]' started.
+    t =     0.00s Start Test at 2026-12-28 16:39:48.200
+    t =     0.10s Set Up
+    t =     2.32s Open io.github.goodmannerboy.hisclass
+    t =     2.32s     Launch io.github.goodmannerboy.hisclass
+    t =     2.32s         Terminate io.github.goodmannerboy.hisclass:11003
+2026-12-28 16:39:51.584 xcodebuild[7659:27227] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-28 16:39:51.584 xcodebuild[7659:27227] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     3.63s         Setting up automation session
+    t =    11.99s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =    13.69s Waiting 30.0s for "인터넷에 연결되지 않았어요" StaticText to exist
+    t =    14.77s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    14.77s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    15.10s         Capturing element debug description
+    t =    15.73s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    15.73s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    15.77s         Capturing element debug description
+    t =    16.70s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    16.70s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    16.73s         Capturing element debug description
+    t =    17.70s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    17.71s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    17.73s         Capturing element debug description
+    t =    18.70s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    18.70s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    18.73s         Capturing element debug description
+    t =    19.75s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    19.75s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    19.78s         Capturing element debug description
+    t =    20.75s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    20.75s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    20.99s         Capturing element debug description
+    t =    21.74s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    21.74s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    21.77s         Capturing element debug description
+    t =    22.71s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    22.72s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    22.89s         Capturing element debug description
+    t =    23.70s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    23.71s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    23.84s         Capturing element debug description
+    t =    24.70s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    24.71s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    24.78s         Capturing element debug description
+    t =    25.70s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    25.71s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    25.74s         Capturing element debug description
+    t =    26.70s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    26.70s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    26.76s         Capturing element debug description
+    t =    27.69s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    27.69s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    27.72s         Capturing element debug description
+    t =    28.75s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    28.75s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    28.80s         Capturing element debug description
+    t =    29.75s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    29.76s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    29.80s         Capturing element debug description
+    t =    30.70s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    30.70s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    30.74s         Capturing element debug description
+    t =    31.70s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    31.70s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    31.74s         Capturing element debug description
+    t =    32.77s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    32.77s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    32.81s         Capturing element debug description
+    t =    33.75s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    33.76s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    33.78s         Capturing element debug description
+    t =    34.70s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    34.71s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    34.74s         Capturing element debug description
+    t =    35.70s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    35.70s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    35.73s         Capturing element debug description
+    t =    36.75s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    36.75s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    36.78s         Capturing element debug description
+    t =    37.72s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    37.72s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    37.81s         Capturing element debug description
+    t =    38.75s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    38.75s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    38.77s         Capturing element debug description
+    t =    39.72s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    39.72s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    39.77s         Capturing element debug description
+    t =    40.70s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    40.71s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    40.74s         Capturing element debug description
+    t =    41.69s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    41.69s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    41.72s         Capturing element debug description
+    t =    42.75s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    42.75s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    42.77s         Capturing element debug description
+    t =    43.69s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    43.69s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    43.80s         Capturing element debug description
+    t =    43.80s     Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    43.85s Collecting debug information to assist test failure triage
+    t =    43.85s     Requesting snapshot of accessibility hierarchy for app with pid 14445
+/Users/runner/work/hisbooks/hisbooks/ios/UITests/FlowTests.swift:185: error: -[HisClassUITests.FlowTests test3Offline] : XCTAssertTrue failed
+    t =    43.88s Tear Down
+Test Case '-[HisClassUITests.FlowTests test3Offline]' failed (44.189 seconds).
+Test Case '-[HisClassUITests.FlowTests test4Dark]' started.
+    t =     0.00s Start Test at 2026-12-28 16:40:32.390
+    t =     0.04s Set Up
+    t =     2.35s Setting appearance mode to Dark
+    t =     4.46s     Wait for io.github.goodmannerboy.hisclass to idle
+    t =     4.47s Open io.github.goodmannerboy.hisclass
+    t =     4.47s     Launch io.github.goodmannerboy.hisclass
+    t =     4.47s         Terminate io.github.goodmannerboy.hisclass:14445
+2026-12-28 16:40:37.936 xcodebuild[7659:27227] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-28 16:40:37.936 xcodebuild[7659:27227] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     6.01s         Setting up automation session
+    t =    11.95s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =    13.54s Waiting 40.0s for TextField (First Match) to exist
+    t =    14.59s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    14.59s         Checking existence of `TextField (First Match)`
+    t =    14.76s         Capturing element debug description
+    t =    15.61s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    15.61s         Checking existence of `TextField (First Match)`
+    t =    15.68s         Capturing element debug description
+    t =    16.56s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    16.56s         Checking existence of `TextField (First Match)`
+    t =    16.63s         Capturing element debug description
+    t =    17.56s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    17.56s         Checking existence of `TextField (First Match)`
+    t =    17.62s         Capturing element debug description
+    t =    18.58s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    18.58s         Checking existence of `TextField (First Match)`
+    t =    18.63s         Capturing element debug description
+    t =    19.58s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    19.58s         Checking existence of `TextField (First Match)`
+    t =    19.82s         Capturing element debug description
+    t =    20.55s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    20.55s         Checking existence of `TextField (First Match)`
+    t =    20.84s         Capturing element debug description
+    t =    21.56s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    21.57s         Checking existence of `TextField (First Match)`
+    t =    21.67s         Capturing element debug description
+    t =    22.56s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    22.57s         Checking existence of `TextField (First Match)`
+    t =    22.60s         Capturing element debug description
+    t =    23.63s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    23.63s         Checking existence of `TextField (First Match)`
+    t =    23.69s         Capturing element debug description
+    t =    24.56s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    24.56s         Checking existence of `TextField (First Match)`
+    t =    24.60s         Capturing element debug description
+    t =    25.64s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    25.64s         Checking existence of `TextField (First Match)`
+    t =    25.67s         Capturing element debug description
+    t =    26.56s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    26.63s         Checking existence of `TextField (First Match)`
+    t =    26.67s         Capturing element debug description
+    t =    27.58s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    27.58s         Checking existence of `TextField (First Match)`
+    t =    27.70s         Capturing element debug description
+    t =    28.55s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    28.56s         Checking existence of `TextField (First Match)`
+    t =    28.59s         Capturing element debug description
+    t =    29.55s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    29.55s         Checking existence of `TextField (First Match)`
+    t =    29.61s         Capturing element debug description
+    t =    30.63s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    30.63s         Checking existence of `TextField (First Match)`
+    t =    30.69s         Capturing element debug description
+    t =    31.64s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    31.64s         Checking existence of `TextField (First Match)`
+    t =    31.73s         Capturing element debug description
+    t =    32.56s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    32.57s         Checking existence of `TextField (First Match)`
+    t =    32.63s         Capturing element debug description
+    t =    33.58s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    33.58s         Checking existence of `TextField (First Match)`
+    t =    33.63s         Capturing element debug description
+    t =    34.56s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    34.56s         Checking existence of `TextField (First Match)`
+    t =    34.62s         Capturing element debug description
+    t =    35.55s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    35.56s         Checking existence of `TextField (First Match)`
+    t =    35.61s         Capturing element debug description
+    t =    36.56s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    36.56s         Checking existence of `TextField (First Match)`
+    t =    36.65s         Capturing element debug description
+    t =    37.60s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    37.60s         Checking existence of `TextField (First Match)`
+    t =    37.66s         Capturing element debug description
+    t =    38.61s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    38.61s         Checking existence of `TextField (First Match)`
+    t =    38.68s         Capturing element debug description
+    t =    39.63s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    39.63s         Checking existence of `TextField (First Match)`
+    t =    39.70s         Capturing element debug description
+    t =    40.55s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    40.55s         Checking existence of `TextField (First Match)`
+    t =    40.58s         Capturing element debug description
+    t =    41.63s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    41.63s         Checking existence of `TextField (First Match)`
+    t =    41.67s         Capturing element debug description
+    t =    42.59s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    42.60s         Checking existence of `TextField (First Match)`
+    t =    42.66s         Capturing element debug description
+    t =    43.56s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    43.56s         Checking existence of `TextField (First Match)`
+    t =    43.60s         Capturing element debug description
+    t =    44.55s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    44.55s         Checking existence of `TextField (First Match)`
+    t =    44.62s         Capturing element debug description
+    t =    45.57s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    45.57s         Checking existence of `TextField (First Match)`
+    t =    45.61s         Capturing element debug description
+    t =    46.56s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    46.56s         Checking existence of `TextField (First Match)`
+    t =    46.61s         Capturing element debug description
+    t =    47.55s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    47.55s         Checking existence of `TextField (First Match)`
+    t =    47.59s         Capturing element debug description
+    t =    48.70s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    48.70s         Checking existence of `TextField (First Match)`
+    t =    48.85s         Capturing element debug description
+    t =    49.59s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    49.59s         Checking existence of `TextField (First Match)`
+    t =    49.64s         Capturing element debug description
+    t =    50.59s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    50.59s         Checking existence of `TextField (First Match)`
+    t =    50.73s         Capturing element debug description
+    t =    51.56s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    51.57s         Checking existence of `TextField (First Match)`
+    t =    51.62s         Capturing element debug description
+    t =    52.56s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    52.56s         Checking existence of `TextField (First Match)`
+    t =    52.60s         Capturing element debug description
+    t =    53.56s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    53.56s         Checking existence of `TextField (First Match)`
+    t =    53.61s         Capturing element debug description
+    t =    53.61s     Checking existence of `TextField (First Match)`
+    t =    53.71s Collecting debug information to assist test failure triage
+    t =    53.71s     Requesting snapshot of accessibility hierarchy for app with pid 16740
+/Users/runner/work/hisbooks/hisbooks/ios/UITests/FlowTests.swift:199: error: -[HisClassUITests.FlowTests test4Dark] : XCTAssertTrue failed
+    t =    53.79s Tear Down
+Test Case '-[HisClassUITests.FlowTests test4Dark]' failed (54.077 seconds).
+Test Case '-[HisClassUITests.FlowTests test5OpenLink]' started.
+    t =     0.00s Start Test at 2026-12-28 16:41:26.468
+    t =     0.06s Set Up
+    t =     2.43s Open io.github.goodmannerboy.hisclass
+    t =     2.43s     Launch io.github.goodmannerboy.hisclass
+    t =     2.43s         Terminate io.github.goodmannerboy.hisclass:16740
+2026-12-28 16:41:29.978 xcodebuild[7659:27227] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-28 16:41:29.979 xcodebuild[7659:27227] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     3.84s         Setting up automation session
+    t =    10.02s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =    11.77s Waiting 40.0s for TextField (First Match) to exist
+    t =    12.84s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    12.84s         Checking existence of `TextField (First Match)`
+    t =    13.11s         Capturing element debug description
+    t =    13.84s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    13.84s         Checking existence of `TextField (First Match)`
+    t =    13.94s         Capturing element debug description
+    t =    14.82s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    14.82s         Checking existence of `TextField (First Match)`
+    t =    14.87s         Capturing element debug description
+    t =    15.79s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    15.79s         Checking existence of `TextField (First Match)`
+    t =    15.83s         Capturing element debug description
+    t =    16.77s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    16.77s         Checking existence of `TextField (First Match)`
+    t =    16.83s         Capturing element debug description
+    t =    17.80s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    17.80s         Checking existence of `TextField (First Match)`
+    t =    18.07s         Capturing element debug description
+    t =    18.82s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    18.82s         Checking existence of `TextField (First Match)`
+    t =    18.89s         Capturing element debug description
+    t =    19.82s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    19.82s         Checking existence of `TextField (First Match)`
+    t =    19.94s         Capturing element debug description
+    t =    20.78s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    20.78s         Checking existence of `TextField (First Match)`
+    t =    20.83s         Capturing element debug description
+    t =    21.77s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    21.77s         Checking existence of `TextField (First Match)`
+    t =    21.81s         Capturing element debug description
+    t =    22.77s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    22.77s         Checking existence of `TextField (First Match)`
+    t =    22.81s         Capturing element debug description
+    t =    23.82s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    23.82s         Checking existence of `TextField (First Match)`
+    t =    23.87s         Capturing element debug description
+    t =    24.82s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    24.82s         Checking existence of `TextField (First Match)`
+    t =    24.87s         Capturing element debug description
+    t =    25.77s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    25.78s         Checking existence of `TextField (First Match)`
+    t =    25.82s         Capturing element debug description
+    t =    26.87s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    26.87s         Checking existence of `TextField (First Match)`
+    t =    26.90s         Capturing element debug description
+    t =    27.82s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    27.82s         Checking existence of `TextField (First Match)`
+    t =    27.85s         Capturing element debug description
+    t =    28.77s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    28.78s         Checking existence of `TextField (First Match)`
+    t =    28.82s         Capturing element debug description
+    t =    29.78s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    29.78s         Checking existence of `TextField (First Match)`
+    t =    29.86s         Capturing element debug description
+    t =    30.79s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    30.79s         Checking existence of `TextField (First Match)`
+    t =    30.83s         Capturing element debug description
+    t =    31.77s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    31.78s         Checking existence of `TextField (First Match)`
+    t =    31.85s         Capturing element debug description
+    t =    32.77s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    32.77s         Checking existence of `TextField (First Match)`
+    t =    32.81s         Capturing element debug description
+    t =    33.85s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    33.85s         Checking existence of `TextField (First Match)`
+    t =    33.90s         Capturing element debug description
+    t =    34.85s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    34.85s         Checking existence of `TextField (First Match)`
+    t =    34.89s         Capturing element debug description
+    t =    35.84s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    35.84s         Checking existence of `TextField (First Match)`
+    t =    35.90s         Capturing element debug description
+    t =    36.79s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    36.79s         Checking existence of `TextField (First Match)`
+    t =    36.86s         Capturing element debug description
+    t =    37.78s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    37.78s         Checking existence of `TextField (First Match)`
+    t =    37.84s         Capturing element debug description
+    t =    38.78s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    38.78s         Checking existence of `TextField (First Match)`
+    t =    38.85s         Capturing element debug description
+    t =    39.78s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    39.78s         Checking existence of `TextField (First Match)`
+    t =    39.81s         Capturing element debug description
+    t =    40.82s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    40.82s         Checking existence of `TextField (First Match)`
+    t =    40.86s         Capturing element debug description
+    t =    41.79s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    41.80s         Checking existence of `TextField (First Match)`
+    t =    41.82s         Capturing element debug description
+    t =    42.78s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    42.78s         Checking existence of `TextField (First Match)`
+    t =    42.82s         Capturing element debug description
+    t =    43.82s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    43.82s         Checking existence of `TextField (First Match)`
+    t =    43.85s         Capturing element debug description
+    t =    44.79s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    44.79s         Checking existence of `TextField (First Match)`
+    t =    44.81s         Capturing element debug description
+    t =    45.78s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    45.78s         Checking existence of `TextField (First Match)`
+    t =    45.85s         Capturing element debug description
+    t =    46.83s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    46.83s         Checking existence of `TextField (First Match)`
+    t =    46.90s         Capturing element debug description
+    t =    47.84s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    47.84s         Checking existence of `TextField (First Match)`
+    t =    47.88s         Capturing element debug description
+    t =    48.82s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    48.82s         Checking existence of `TextField (First Match)`
+    t =    48.87s         Capturing element debug description
+    t =    49.81s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    49.81s         Checking existence of `TextField (First Match)`
+    t =    49.89s         Capturing element debug description
+    t =    50.84s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    50.84s         Checking existence of `TextField (First Match)`
+    t =    50.91s         Capturing element debug description
+    t =    51.78s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    51.78s         Checking existence of `TextField (First Match)`
+    t =    51.83s         Capturing element debug description
+    t =    51.84s     Checking existence of `TextField (First Match)`
+    t =    51.89s Collecting debug information to assist test failure triage
+    t =    51.89s     Requesting snapshot of accessibility hierarchy for app with pid 19000
+/Users/runner/work/hisbooks/hisbooks/ios/UITests/FlowTests.swift:231: error: -[HisClassUITests.FlowTests test5OpenLink] : XCTAssertTrue failed
+    t =    51.98s Tear Down
+Test Case '-[HisClassUITests.FlowTests test5OpenLink]' failed (52.235 seconds).
+Test Case '-[HisClassUITests.FlowTests test6Broken]' started.
+    t =     0.00s Start Test at 2026-12-28 16:42:18.704
+    t =     0.06s Set Up
+    t =     2.78s Open io.github.goodmannerboy.hisclass
+    t =     2.78s     Launch io.github.goodmannerboy.hisclass
+    t =     2.78s         Terminate io.github.goodmannerboy.hisclass:19000
+2026-12-28 16:42:22.507 xcodebuild[7659:27227] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-28 16:42:22.507 xcodebuild[7659:27227] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     4.33s         Setting up automation session
+    t =    10.68s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =    12.12s Waiting 30.0s for "화면을 열지 못했어요" StaticText to exist
+    t =    13.23s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    13.24s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    13.46s         Capturing element debug description
+    t =    14.18s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    14.18s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    14.23s         Capturing element debug description
+    t =    15.18s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    15.18s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    15.21s         Capturing element debug description
+    t =    16.13s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    16.14s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    16.15s         Capturing element debug description
+    t =    17.15s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    17.15s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    18.95s         Capturing element debug description
+    t =    19.14s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    19.14s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    19.66s         Capturing element debug description
+    t =    20.21s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    20.21s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    20.84s         Capturing element debug description
+    t =    21.15s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    21.15s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    21.37s         Capturing element debug description
+    t =    22.12s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    22.13s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    22.18s         Capturing element debug description
+    t =    23.13s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    23.14s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    23.21s         Capturing element debug description
+    t =    24.15s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    24.15s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    24.21s         Capturing element debug description
+    t =    25.13s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    25.13s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    25.15s         Capturing element debug description
+    t =    26.18s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    26.18s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    26.21s         Capturing element debug description
+    t =    27.13s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    27.13s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    27.15s         Capturing element debug description
+    t =    28.18s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    28.18s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    28.21s         Capturing element debug description
+    t =    29.15s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    29.15s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    29.17s         Capturing element debug description
+    t =    30.20s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    30.20s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    30.22s         Capturing element debug description
+    t =    31.17s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    31.18s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    31.20s         Capturing element debug description
+    t =    32.13s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    32.13s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    32.15s         Capturing element debug description
+    t =    33.20s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    33.20s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    33.22s         Capturing element debug description
+    t =    34.14s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    34.14s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    34.16s         Capturing element debug description
+    t =    35.12s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    35.12s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    35.14s         Capturing element debug description
+    t =    36.19s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    36.19s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    36.21s         Capturing element debug description
+    t =    37.13s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    37.13s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    37.16s         Capturing element debug description
+    t =    38.20s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    38.20s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    38.22s         Capturing element debug description
+    t =    39.15s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    39.15s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    39.18s         Capturing element debug description
+    t =    40.13s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    40.13s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    40.15s         Capturing element debug description
+    t =    41.18s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    41.19s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    41.22s         Capturing element debug description
+    t =    42.13s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    42.13s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    42.15s         Capturing element debug description
+    t =    42.15s     Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    42.18s Collecting debug information to assist test failure triage
+    t =    42.18s     Requesting snapshot of accessibility hierarchy for app with pid 21936
+/Users/runner/work/hisbooks/hisbooks/ios/UITests/FlowTests.swift:214: error: -[HisClassUITests.FlowTests test6Broken] : XCTAssertTrue failed - 503
+    t =    42.20s Tear Down
+Test Case '-[HisClassUITests.FlowTests test6Broken]' failed (42.458 seconds).
+Test Suite 'FlowTests' failed at 2026-12-28 16:43:01.162.
+	 Executed 6 tests, with 6 failures (0 unexpected) in 343.378 (343.393) seconds
+Test Suite 'HisClassUITests.xctest' failed at 2026-12-28 16:43:01.166.
+	 Executed 6 tests, with 6 failures (0 unexpected) in 343.378 (343.398) seconds
+Test Suite 'All tests' failed at 2026-12-28 16:43:01.166.
+	 Executed 6 tests, with 6 failures (0 unexpected) in 343.378 (343.400) seconds
+2026-12-28 16:46:57.624 xcodebuild[7659:27227] [MT] IDETestOperationsObserverDebug: 597.125 elapsed -- Testing started completed.
+2026-12-28 16:46:57.624 xcodebuild[7659:27227] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-28 16:46:57.624 xcodebuild[7659:27227] [MT] IDETestOperationsObserverDebug: 597.127 sec, +597.127 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/hisbooks/hisbooks/dd/iphone-7179.xcresult
+
+Failing tests:
+	FlowTests.test1First()
+	FlowTests.test2PasteToLecture()
+	FlowTests.test3Offline()
+	FlowTests.test4Dark()
+	FlowTests.test5OpenLink()
+	FlowTests.test6Broken()
+
+** TEST EXECUTE FAILED **
+
+Testing started
