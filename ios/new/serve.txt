@@ -194,3 +194,6 @@
 "GET /hisbooks/assets/lg/pil_2.webp HTTP/1.1" 200 -
 "GET /hisbooks/assets/lg/pid_2.webp HTTP/1.1" 200 -
 "POST /__host/shot/scheme-web.txt HTTP/1.1" 200 -
+"POST /__host/web HTTP/1.1" 200 -
+"GET /hisbooks/class.html HTTP/1.1" 302 -
+"GET /hisbooks/class.html?demo=1&push=on HTTP/1.0" 200 -
