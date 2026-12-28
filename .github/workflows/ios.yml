@@ -13,17 +13,23 @@ jobs:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: ${{ matrix.all }}
-    # 두 종류의 맥에 함께 줄을 섬(한쪽이 안 잡히거나 틀려도 다른 쪽은 끝까지). 숫자는 단계별 한도(분)
+    # 네 종류의 맥에 함께 줄을 섬(한쪽이 안 잡히거나 멈춰도 다른 쪽은 끝까지). 숫자는 단계별 한도(분)
+    #   arm = iOS 26 · new = 가장 새 iOS 27 · old = 작은 화면의 iOS 18 · intel = 인텔 맥(iOS 26)
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: arm, os: macos-26, all: 40, release: 7, build: 5, unit: 5, iphone: 12, ipad: 5 }
-          - { name: intel, os: macos-26-intel, all: 60, release: 12, build: 7, unit: 8, iphone: 18, ipad: 8 }
+          - { name: arm, os: macos-26, xcode: 'Xcode_26.6', ios: '26', phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e', pads: 'iPad (A16),iPad Air 11-inch (M4)', all: 55, release: 8, build: 6, unit: 9, iphone: 16, ipad: 8 }
+          - { name: new, os: xcode-27, xcode: 'Xcode_27.2', ios: '27', phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro', pads: 'iPad (A16),iPad Air 11-inch (M4)', all: 55, release: 8, build: 6, unit: 9, iphone: 16, ipad: 8 }
+          - { name: old, os: macos-15, xcode: 'Xcode_26.3', ios: '18', phones: 'iPhone SE (3rd generation),iPhone 16e,iPhone 16', pads: 'iPad (A16),iPad (10th generation)', all: 60, release: 9, build: 7, unit: 10, iphone: 18, ipad: 9 }
+          - { name: intel, os: macos-15-intel, xcode: 'Xcode_26.3', ios: '26', phones: 'iPhone 17,iPhone 16e,iPhone 16', pads: 'iPad (A16)', all: 75, release: 14, build: 10, unit: 12, iphone: 22, ipad: 10 }
     env:
       NAME: ${{ matrix.name }}
       OUT: ${{ github.workspace }}/out
-      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/${{ matrix.xcode }}.app/Contents/Developer
+      IOS: ${{ matrix.ios }}
+      PHONES: ${{ matrix.phones }}
+      PADS: ${{ matrix.pads }}
     steps:
       - uses: actions/checkout@v7
       # 화면 시험이 열 웹(읽기만). 운영 주소는 부르지 않고 이 기계 안에서 연습 자료로 염
@@ -47,10 +53,24 @@ jobs:
         id: release
         timeout-minutes: ${{ matrix.release }}
         run: bash ios/ci/run.sh release
+      - name: 여기까지 남기기(배포 판)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash ios/ci/run.sh leave
       - name: 시험 판 조립
         id: build
         timeout-minutes: ${{ matrix.build }}
         run: bash ios/ci/run.sh build
+      - name: 여기까지 남기기(시험 판)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash ios/ci/run.sh leave
       - name: 단위 시험
         timeout-minutes: ${{ matrix.unit }}
         run: bash ios/ci/run.sh unit
@@ -59,10 +79,24 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 1
         run: bash ios/ci/run.sh web
+      - name: 여기까지 남기기(단위 시험)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash ios/ci/run.sh leave
       - name: 아이폰 시험
         if: ${{ !cancelled() && steps.web.outcome == 'success' }}
         timeout-minutes: ${{ matrix.iphone }}
         run: bash ios/ci/run.sh iphone
+      - name: 여기까지 남기기(아이폰)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash ios/ci/run.sh leave
       - name: 아이패드 시험
         if: ${{ !cancelled() && steps.web.outcome == 'success' }}
         timeout-minutes: ${{ matrix.ipad }}

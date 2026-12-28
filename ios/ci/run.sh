@@ -24,10 +24,29 @@ xc() {
 
 errors() { grep -E 'error:' "$OUT/$1" | sort -u | head -40 | tee -a "$OUT/result.txt"; }
 
+# 프로젝트 만드는 도구(XcodeGen). brew 에는 인텔용 완성본이 없어 그 자리에서 통째로 조립하느라 오래 걸림
+# → 만든 곳이 내놓은 완성본을 받아 지문을 맞춰 보고 씀
+XG_VER=2.49.1
+XG_SUM=85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
+xg() {
+  local dir="$PWD/../xg" bin
+  if [ ! -d "$dir/in" ]; then
+    mkdir -p "$dir"
+    curl -fsSL --retry 3 --max-time 120 -o "$dir/x.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$XG_VER/xcodegen.zip" || return 1
+    echo "$XG_SUM  $dir/x.zip" | shasum -a 256 -c - || return 1
+    unzip -qo "$dir/x.zip" -d "$dir/in" || return 1
+  fi
+  bin=$(find "$dir/in" -type f -name xcodegen -path '*bin*' | head -1)
+  [ -n "$bin" ] || bin=$(find "$dir/in" -type f -name xcodegen | head -1)
+  [ -n "$bin" ] || { echo "받은 묶음에 xcodegen 이 없음"; find "$dir/in" | head; return 1; }
+  chmod +x "$bin"
+  "$bin" "$@"
+}
+
 release() {
-  plutil -lint Config/Info.plist Config/HisClass.entitlements Res/PrivacyInfo.xcprivacy || exit 1
-  which xcodegen > /dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
-  xcodegen generate || { say "실패 프로젝트 만들기"; exit 1; }
+  { sw_vers; uname -m; sysctl -n hw.ncpu hw.memsize; } | tee "$OUT/machine.txt"
+  plutil -lint Config/Info.plist Config/HisClass.entitlements Res/PrivacyInfo.xcprivacy || { say "실패 설정 파일 꼴"; exit 1; }
+  xg generate > "$OUT/project.txt" 2>&1 || { say "실패 프로젝트 만들기"; tail -20 "$OUT/project.txt" | tee -a "$OUT/result.txt"; exit 1; }
   xcodebuild -version | tee "$OUT/xcode.txt"
   xc build-release.txt -project HisClass.xcodeproj -scheme HisClass -configuration Release -sdk iphoneos \
     -destination 'generic/platform=iOS' -derivedDataPath "$DD" CODE_SIGNING_ALLOWED=NO build \
@@ -104,6 +123,7 @@ wake() {
 tests() {
   local name="$1" id="$2" plan rc; shift 2
   wake "$id"
+  xcrun simctl list devices | grep "$id" >> "$OUT/sim.txt"
   plan=$(ls "$DD"/Build/Products/*.xctestrun | head -1)
   xc "test-$name.txt" test-without-building -xctestrun "$plan" -destination "id=$id" -resultBundlePath "$DD/$name-$$.xcresult" \
     -parallel-testing-enabled NO "$@"
@@ -116,7 +136,13 @@ tests() {
   return $rc
 }
 
-phone() { find_sim "iPhone 17" "iPhone 17 Pro" "iPhone 17e" "iPhone 16e"; }
+# PHONES · PADS = 쉼표로 나눈 이름(앞 이름부터) · IOS = 쓸 iOS 의 앞 번호(비면 가장 새것)
+pick() {
+  local names
+  IFS=',' read -r -a names <<< "$1"
+  find_sim "${names[@]}"
+}
+phone() { pick "${PHONES:-iPhone 17,iPhone 17 Pro,iPhone 17e,iPhone 16e}"; }
 
 unit() {
   local id
@@ -133,17 +159,17 @@ iphone() {
 
 ipad() {
   local id
-  id=$(find_sim "iPad (A16)" "iPad Air 11-inch (M4)" "iPad Pro 11-inch (M5)") || { say "실패 아이패드 시뮬레이터 없음"; exit 1; }
+  id=$(pick "${PADS:-iPad (A16),iPad Air 11-inch (M4),iPad Pro 11-inch (M5)}") || { say "실패 아이패드 시뮬레이터 없음"; exit 1; }
   # 앞의 아이폰은 끔(메모리)
   [ -f "$OUT/.udid" ] && xcrun simctl shutdown "$(cat "$OUT/.udid")"
   serve
   tests ipad "$id" -only-testing:HisClassUITests/FlowTests/test1First -only-testing:HisClassUITests/FlowTests/test5OpenLink
 }
 
-# store-app-out 가지의 ios/<이름>/ 칸에 그림 · 기록 · 앱 파일(부딪치면 다시 받아 얹기 · 5번까지)
+# store-app-out 가지의 ios/<이름>/ 칸에 그림 · 기록 · 앱 파일(부딪치면 다시 받아 얹기 · 7번까지). 맥이 도중에 멈춰도 앞 단계 결과가 남게 단계마다 부름
 leave() {
   local url="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" dir i
-  for i in 1 2 3 4 5; do
+  for i in 1 2 3 4 5 6 7; do
     dir=$(mktemp -d)
     if ! git clone -q --depth 1 --branch store-app-out "$url" "$dir" 2>/dev/null; then
       git init -q "$dir"
@@ -158,7 +184,7 @@ leave() {
     git -C "$dir" -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
       commit -q -m "ios $NAME ${GITHUB_SHA:0:7}" || return 0
     git -C "$dir" push -q origin HEAD:store-app-out && return 0
-    sleep $((i * 5))
+    sleep $((i * 4 + RANDOM % 6))
   done
   echo "가지에 못 남김"
   return 1
