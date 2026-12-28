@@ -27,3 +27,18 @@ Test Case '-[HisClassTests.RouteTests testMayTalk]' passed (0.002 seconds).
 Test Case '-[HisClassTests.RouteTests testPlaces]' passed (0.003 seconds).
 통과 unit
 통과 웹 덧입히기
+	 Executed 6 tests, with 3 failures (0 unexpected) in 170.923 (170.932) seconds
+	 Executed 6 tests, with 3 failures (0 unexpected) in 170.923 (170.933) seconds
+	 Executed 6 tests, with 3 failures (0 unexpected) in 170.923 (170.936) seconds
+/Users/runner/work/hisbooks/hisbooks/ios/UITests/FlowTests.swift:146: error: -[HisClassUITests.FlowTests test2PasteToLecture] : XCTAssertTrue failed - 목록
+/Users/runner/work/hisbooks/hisbooks/ios/UITests/FlowTests.swift:185: error: -[HisClassUITests.FlowTests test3Offline] : XCTAssertTrue failed
+/Users/runner/work/hisbooks/hisbooks/ios/UITests/FlowTests.swift:203: error: -[HisClassUITests.FlowTests test4Dark] : XCTAssertTrue failed - 어두운 화면(밝기 0.9497529411764706)
+Test Case '-[HisClassUITests.FlowTests test1First]' passed (25.107 seconds).
+Test Case '-[HisClassUITests.FlowTests test2PasteToLecture]' failed (57.462 seconds).
+Test Case '-[HisClassUITests.FlowTests test3Offline]' failed (37.046 seconds).
+Test Case '-[HisClassUITests.FlowTests test4Dark]' failed (12.377 seconds).
+Test Case '-[HisClassUITests.FlowTests test5OpenLink]' passed (13.598 seconds).
+Test Case '-[HisClassUITests.FlowTests test6Broken]' passed (25.332 seconds).
+실패 iphone (65)
+못 봄 · 붙여넣기
+확인 · 앱 안 웹의 webkitSpeechRecognition: 있음
