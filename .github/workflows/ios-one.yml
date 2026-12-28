@@ -1,0 +1,120 @@
+name: ios-one
+# 맥 한 대에서 하는 일. ios.yml 이 부름
+on:
+  workflow_call:
+    inputs:
+      name: { type: string, required: true }
+      os: { type: string, required: true }
+      xcode: { type: string, required: true }
+      ios: { type: string, required: true }
+      phones: { type: string, required: true }
+      pads: { type: string, required: true }
+      # 단계별 한도(분)
+      all: { type: number, required: true }
+      release: { type: number, required: true }
+      build: { type: number, required: true }
+      unit: { type: number, required: true }
+      iphone: { type: number, required: true }
+      ipad: { type: number, required: true }
+    outputs:
+      got:
+        description: 맥이 잡혀 일을 시작했으면 yes(안 잡히면 빈 값)
+        value: ${{ jobs.build.outputs.got }}
+jobs:
+  build:
+    runs-on: ${{ inputs.os }}
+    timeout-minutes: ${{ inputs.all }}
+    outputs:
+      got: ${{ steps.got.outputs.got }}
+    env:
+      NAME: ${{ inputs.name }}
+      OUT: ${{ github.workspace }}/out
+      DEVELOPER_DIR: /Applications/${{ inputs.xcode }}.app/Contents/Developer
+      IOS: ${{ inputs.ios }}
+      PHONES: ${{ inputs.phones }}
+      PADS: ${{ inputs.pads }}
+    steps:
+      - id: got
+        run: echo "got=yes" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+      # 화면 시험이 열 웹(읽기만). 운영 주소는 부르지 않고 이 기계 안에서 연습 자료로 염
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: site
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.html
+            /*.js
+            /*.json
+            /*.png
+            /*.webp
+            /*.svg
+            /*.ico
+            /*.css
+            /assets/
+            /class-k3/
+      - name: 프로젝트 · 배포 판 조립
+        id: release
+        timeout-minutes: ${{ inputs.release }}
+        run: bash ios/ci/run.sh release
+      - name: 여기까지 남기기(배포 판)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash ios/ci/run.sh leave
+      - name: 시험 판 조립
+        id: build
+        timeout-minutes: ${{ inputs.build }}
+        run: bash ios/ci/run.sh build
+      - name: 여기까지 남기기(시험 판)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash ios/ci/run.sh leave
+      - name: 단위 시험
+        timeout-minutes: ${{ inputs.unit }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash ios/ci/run.sh unit
+      - name: 웹 덧입히기
+        id: web
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 1
+        run: bash ios/ci/run.sh web
+      - name: 여기까지 남기기(단위 시험)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash ios/ci/run.sh leave
+      - name: 아이폰 시험
+        if: ${{ !cancelled() && steps.web.outcome == 'success' }}
+        timeout-minutes: ${{ inputs.iphone }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash ios/ci/run.sh iphone
+      - name: 여기까지 남기기(아이폰)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash ios/ci/run.sh leave
+      - name: 아이패드 시험
+        if: ${{ !cancelled() && steps.web.outcome == 'success' }}
+        timeout-minutes: ${{ inputs.ipad }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash ios/ci/run.sh ipad
+      - name: 그림 · 기록 남기기
+        if: ${{ !cancelled() }}
+        timeout-minutes: 3
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash ios/ci/run.sh leave

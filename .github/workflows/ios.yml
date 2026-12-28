@@ -2,108 +2,446 @@ name: ios
 on:
   push:
     branches: [store-app]
-    paths: ['ios/**', 'web/**', '.github/workflows/ios.yml']
+    paths: ['ios/**', 'web/**', '.github/workflows/ios.yml', '.github/workflows/ios-one.yml']
 permissions:
   contents: write
 concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
+# arm = iOS 26 · new = 가장 새 iOS 27 · intel18 = 작은 화면의 iOS 18 · intel26 = 인텔 맥의 iOS 26
+# 애플 칩 맥은 붐비면 15분 뒤 저절로 취소됨 → 앞 차례에서 못 잡았을 때만 다음 차례가 다시 줄을 섬(잡혀서 시작했으면 다음 차례는 건너뜀)
 jobs:
-  build:
-    name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: ${{ matrix.all }}
-    # 네 종류의 맥에 함께 줄을 섬(한쪽이 안 잡히거나 멈춰도 다른 쪽은 끝까지). 숫자는 단계별 한도(분)
-    #   arm = iOS 26 · new = 가장 새 iOS 27 · old = 작은 화면의 iOS 18 · intel = 인텔 맥(iOS 26)
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: arm, os: macos-26, xcode: 'Xcode_26.6', ios: '26', phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e', pads: 'iPad (A16),iPad Air 11-inch (M4)', all: 55, release: 8, build: 6, unit: 9, iphone: 16, ipad: 8 }
-          - { name: new, os: xcode-27, xcode: 'Xcode_27.2', ios: '27', phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro', pads: 'iPad (A16),iPad Air 11-inch (M4)', all: 55, release: 8, build: 6, unit: 9, iphone: 16, ipad: 8 }
-          - { name: old, os: macos-15, xcode: 'Xcode_26.3', ios: '18', phones: 'iPhone SE (3rd generation),iPhone 16e,iPhone 16', pads: 'iPad (A16),iPad (10th generation)', all: 60, release: 9, build: 7, unit: 10, iphone: 18, ipad: 9 }
-          - { name: intel, os: macos-15-intel, xcode: 'Xcode_26.3', ios: '26', phones: 'iPhone 17,iPhone 16e,iPhone 16', pads: 'iPad (A16)', all: 75, release: 14, build: 10, unit: 12, iphone: 22, ipad: 10 }
-    env:
-      NAME: ${{ matrix.name }}
-      OUT: ${{ github.workspace }}/out
-      DEVELOPER_DIR: /Applications/${{ matrix.xcode }}.app/Contents/Developer
-      IOS: ${{ matrix.ios }}
-      PHONES: ${{ matrix.phones }}
-      PADS: ${{ matrix.pads }}
-    steps:
-      - uses: actions/checkout@v7
-      # 화면 시험이 열 웹(읽기만). 운영 주소는 부르지 않고 이 기계 안에서 연습 자료로 염
-      - uses: actions/checkout@v7
-        with:
-          ref: main
-          path: site
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*.html
-            /*.js
-            /*.json
-            /*.png
-            /*.webp
-            /*.svg
-            /*.ico
-            /*.css
-            /assets/
-            /class-k3/
-      - name: 프로젝트 · 배포 판 조립
-        id: release
-        timeout-minutes: ${{ matrix.release }}
-        run: bash ios/ci/run.sh release
-      - name: 여기까지 남기기(배포 판)
-        if: ${{ !cancelled() }}
-        continue-on-error: true
-        timeout-minutes: 3
-        env:
-          TOKEN: ${{ github.token }}
-        run: bash ios/ci/run.sh leave
-      - name: 시험 판 조립
-        id: build
-        timeout-minutes: ${{ matrix.build }}
-        run: bash ios/ci/run.sh build
-      - name: 여기까지 남기기(시험 판)
-        if: ${{ !cancelled() }}
-        continue-on-error: true
-        timeout-minutes: 3
-        env:
-          TOKEN: ${{ github.token }}
-        run: bash ios/ci/run.sh leave
-      - name: 단위 시험
-        timeout-minutes: ${{ matrix.unit }}
-        run: bash ios/ci/run.sh unit
-      - name: 웹 덧입히기
-        id: web
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 1
-        run: bash ios/ci/run.sh web
-      - name: 여기까지 남기기(단위 시험)
-        if: ${{ !cancelled() }}
-        continue-on-error: true
-        timeout-minutes: 3
-        env:
-          TOKEN: ${{ github.token }}
-        run: bash ios/ci/run.sh leave
-      - name: 아이폰 시험
-        if: ${{ !cancelled() && steps.web.outcome == 'success' }}
-        timeout-minutes: ${{ matrix.iphone }}
-        run: bash ios/ci/run.sh iphone
-      - name: 여기까지 남기기(아이폰)
-        if: ${{ !cancelled() }}
-        continue-on-error: true
-        timeout-minutes: 3
-        env:
-          TOKEN: ${{ github.token }}
-        run: bash ios/ci/run.sh leave
-      - name: 아이패드 시험
-        if: ${{ !cancelled() && steps.web.outcome == 'success' }}
-        timeout-minutes: ${{ matrix.ipad }}
-        run: bash ios/ci/run.sh ipad
-      - name: 그림 · 기록 남기기
-        if: ${{ !cancelled() }}
-        timeout-minutes: 3
-        env:
-          TOKEN: ${{ github.token }}
-        run: bash ios/ci/run.sh leave
+  intel18:
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: intel18
+      os: 'macos-15-intel'
+      xcode: 'Xcode_26.3'
+      ios: '18'
+      phones: 'iPhone SE (3rd generation),iPhone 16e,iPhone 16'
+      pads: 'iPad (A16),iPad (10th generation)'
+      all: 75
+      release: 14
+      build: 10
+      unit: 14
+      iphone: 24
+      ipad: 12
+  intel26:
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: intel26
+      os: 'macos-15-intel'
+      xcode: 'Xcode_26.3'
+      ios: '26'
+      phones: 'iPhone 17,iPhone 16e,iPhone 16'
+      pads: 'iPad (A16)'
+      all: 75
+      release: 14
+      build: 10
+      unit: 14
+      iphone: 24
+      ipad: 12
+  arm-1:
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: arm
+      os: 'macos-26'
+      xcode: 'Xcode_26.6'
+      ios: '26'
+      phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  new-1:
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: new
+      os: 'xcode-27'
+      xcode: 'Xcode_27.2'
+      ios: '27'
+      phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  arm-2:
+    needs: [arm-1]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: arm
+      os: 'macos-26'
+      xcode: 'Xcode_26.6'
+      ios: '26'
+      phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  new-2:
+    needs: [new-1]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: new
+      os: 'xcode-27'
+      xcode: 'Xcode_27.2'
+      ios: '27'
+      phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  arm-3:
+    needs: [arm-1, arm-2]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: arm
+      os: 'macos-26'
+      xcode: 'Xcode_26.6'
+      ios: '26'
+      phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  new-3:
+    needs: [new-1, new-2]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: new
+      os: 'xcode-27'
+      xcode: 'Xcode_27.2'
+      ios: '27'
+      phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  arm-4:
+    needs: [arm-1, arm-2, arm-3]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: arm
+      os: 'macos-26'
+      xcode: 'Xcode_26.6'
+      ios: '26'
+      phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  new-4:
+    needs: [new-1, new-2, new-3]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: new
+      os: 'xcode-27'
+      xcode: 'Xcode_27.2'
+      ios: '27'
+      phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  arm-5:
+    needs: [arm-1, arm-2, arm-3, arm-4]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: arm
+      os: 'macos-26'
+      xcode: 'Xcode_26.6'
+      ios: '26'
+      phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  new-5:
+    needs: [new-1, new-2, new-3, new-4]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: new
+      os: 'xcode-27'
+      xcode: 'Xcode_27.2'
+      ios: '27'
+      phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  arm-6:
+    needs: [arm-1, arm-2, arm-3, arm-4, arm-5]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: arm
+      os: 'macos-26'
+      xcode: 'Xcode_26.6'
+      ios: '26'
+      phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  new-6:
+    needs: [new-1, new-2, new-3, new-4, new-5]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: new
+      os: 'xcode-27'
+      xcode: 'Xcode_27.2'
+      ios: '27'
+      phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  arm-7:
+    needs: [arm-1, arm-2, arm-3, arm-4, arm-5, arm-6]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: arm
+      os: 'macos-26'
+      xcode: 'Xcode_26.6'
+      ios: '26'
+      phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  new-7:
+    needs: [new-1, new-2, new-3, new-4, new-5, new-6]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: new
+      os: 'xcode-27'
+      xcode: 'Xcode_27.2'
+      ios: '27'
+      phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  arm-8:
+    needs: [arm-1, arm-2, arm-3, arm-4, arm-5, arm-6, arm-7]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: arm
+      os: 'macos-26'
+      xcode: 'Xcode_26.6'
+      ios: '26'
+      phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  new-8:
+    needs: [new-1, new-2, new-3, new-4, new-5, new-6, new-7]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: new
+      os: 'xcode-27'
+      xcode: 'Xcode_27.2'
+      ios: '27'
+      phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  arm-9:
+    needs: [arm-1, arm-2, arm-3, arm-4, arm-5, arm-6, arm-7, arm-8]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: arm
+      os: 'macos-26'
+      xcode: 'Xcode_26.6'
+      ios: '26'
+      phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  new-9:
+    needs: [new-1, new-2, new-3, new-4, new-5, new-6, new-7, new-8]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: new
+      os: 'xcode-27'
+      xcode: 'Xcode_27.2'
+      ios: '27'
+      phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  arm-10:
+    needs: [arm-1, arm-2, arm-3, arm-4, arm-5, arm-6, arm-7, arm-8, arm-9]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: arm
+      os: 'macos-26'
+      xcode: 'Xcode_26.6'
+      ios: '26'
+      phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  new-10:
+    needs: [new-1, new-2, new-3, new-4, new-5, new-6, new-7, new-8, new-9]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: new
+      os: 'xcode-27'
+      xcode: 'Xcode_27.2'
+      ios: '27'
+      phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  arm-11:
+    needs: [arm-1, arm-2, arm-3, arm-4, arm-5, arm-6, arm-7, arm-8, arm-9, arm-10]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: arm
+      os: 'macos-26'
+      xcode: 'Xcode_26.6'
+      ios: '26'
+      phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  new-11:
+    needs: [new-1, new-2, new-3, new-4, new-5, new-6, new-7, new-8, new-9, new-10]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: new
+      os: 'xcode-27'
+      xcode: 'Xcode_27.2'
+      ios: '27'
+      phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  arm-12:
+    needs: [arm-1, arm-2, arm-3, arm-4, arm-5, arm-6, arm-7, arm-8, arm-9, arm-10, arm-11]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: arm
+      os: 'macos-26'
+      xcode: 'Xcode_26.6'
+      ios: '26'
+      phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8
+  new-12:
+    needs: [new-1, new-2, new-3, new-4, new-5, new-6, new-7, new-8, new-9, new-10, new-11]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    uses: ./.github/workflows/ios-one.yml
+    with:
+      name: new
+      os: 'xcode-27'
+      xcode: 'Xcode_27.2'
+      ios: '27'
+      phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
+      pads: 'iPad (A16),iPad Air 11-inch (M4)'
+      all: 55
+      release: 8
+      build: 6
+      unit: 9
+      iphone: 16
+      ipad: 8

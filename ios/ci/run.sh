@@ -104,19 +104,33 @@ serve() {
   say "실패 시험 서버"; cat "$OUT/serve-start.txt"; exit 1
 }
 
-# 한국어로 바꾸어 켬(이미 켜 두었으면 그대로)
+# 그 자리의 짐(맥이 도중에 멈추면 마지막으로 남은 줄이 단서)
+load() { echo "$(date +%T) $1 · $(uptime | sed 's/.*load/load/') · $(perl -e 'alarm 6; exec @ARGV' memory_pressure 2>/dev/null | tail -1)" | tee -a "$OUT/beat.txt"; }
+
+# 한국어로 정해 두고 켬(이미 켜 두었으면 그대로). 켜기 앞뒤로 결과를 남김 = 켜다가 맥이 멈춰도 어디까지 왔는지 앎
 wake() {
-  local id="$1"
+  local id="$1" pre="$HOME/Library/Developer/CoreSimulator/Devices/$1/data/Library/Preferences"
   [ "$(cat "$OUT/.udid" 2>/dev/null)" = "$id" ] && xcrun simctl bootstatus "$id" -b > /dev/null && return 0
-  xcrun simctl boot "$id" 2>/dev/null
+  load "가상 기기 켜는 중 $id"; leave
+  # 켜기 전에 적어 두면 한 번만 켜도 한국어로 뜸
+  mkdir -p "$pre"
+  [ -f "$pre/.GlobalPreferences.plist" ] || echo '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > "$pre/.GlobalPreferences.plist"
+  plutil -replace AppleLanguages -json '["ko-KR"]' "$pre/.GlobalPreferences.plist"
+  plutil -replace AppleLocale -string ko_KR "$pre/.GlobalPreferences.plist"
+  xcrun simctl boot "$id" 2>&1 | tee -a "$OUT/beat.txt"
   xcrun simctl bootstatus "$id" -b > /dev/null
-  xcrun simctl spawn "$id" defaults write -g AppleLanguages -array ko-KR
-  xcrun simctl spawn "$id" defaults write -g AppleLocale -string ko_KR
-  xcrun simctl shutdown "$id"
-  xcrun simctl boot "$id"
-  xcrun simctl bootstatus "$id" -b > /dev/null
+  load "켜짐"
+  if ! xcrun simctl spawn "$id" defaults read -g AppleLanguages 2>/dev/null | grep -q ko; then
+    load "한국어가 아니라 다시 켬"
+    xcrun simctl spawn "$id" defaults write -g AppleLanguages -array ko-KR
+    xcrun simctl spawn "$id" defaults write -g AppleLocale -string ko_KR
+    xcrun simctl shutdown "$id"
+    xcrun simctl boot "$id"
+    xcrun simctl bootstatus "$id" -b > /dev/null
+  fi
   xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100
   echo "$id" > "$OUT/.udid"
+  load "준비됨"; leave
 }
 
 # 이름 · 시뮬레이터 번호 · 시험할 것들
@@ -130,6 +144,7 @@ tests() {
   rc=$?
   grep -E "^Test Case .*(passed|failed)|error:|Executed [0-9]+ test" "$OUT/test-$name.txt" | sort -u >> "$OUT/result.txt"
   if [ $rc -eq 0 ]; then say "통과 $name"; else say "실패 $name ($rc)"; fi
+  load "$name 끝"
   if [ "$name" = iphone ]; then say "$(cat "$OUT/iphone-result-paste.txt" 2>/dev/null || echo '못 봄 · 붙여넣기')"; fi
   if [ "$name" = iphone ]; then say "확인 · 앱 안 웹의 webkitSpeechRecognition: $(cat "$OUT/speech-web.txt" 2>/dev/null || echo '못 봄')"; fi
   xcrun simctl spawn "$id" log show --last 12m --style compact --predicate 'process == "HisClass" AND messageType >= 16' 2>/dev/null | tail -300 > "$OUT/log-$name.txt"

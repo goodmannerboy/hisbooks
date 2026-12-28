@@ -5,7 +5,7 @@ import UIKit
 @MainActor
 final class Clip {
     /// 사파리에서 웹이 복사 이벤트로 넣은 우리 갈래 값이 담겨 오는 형
-    static let webMark = "com.apple.WebKit.custom-pasteboard-data"
+    nonisolated static let webMark = "com.apple.WebKit.custom-pasteboard-data"
 
     private static let seenKey = "clip.seen"
     private let store = UserDefaults.standard
