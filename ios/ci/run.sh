@@ -36,7 +36,7 @@ release() {
   local app="$DD/Build/Products/Release-iphoneos/HisClass.app"
   # 시험 판의 길(실행 인자)이 배포 판에 없음. 짧은 글은 기계어에 녹아 안 보이므로 그 부분에 있는 긴 글로도 봄
   strings -a "$app/HisClass" > "$DD/strings.txt"
-  if grep -qE 'hcBase|hcToken|hcReset|__hcStyle|localhost|XCTestConfigurationFilePath' "$DD/strings.txt"; then say "실패 배포 판에 시험 판의 길이 남음"; exit 1; fi
+  if grep -qE 'hcBase|hcToken|hcReset|hcStyle|localhost|XCTestConfigurationFilePath' "$DD/strings.txt"; then say "실패 배포 판에 시험 판의 길이 남음"; exit 1; fi
   plutil -p "$app/Info.plist" > "$OUT/info-release.txt"
   if grep -qE 'hcBase|hcToken|NSAppTransportSecurity' "$OUT/info-release.txt"; then say "실패 배포 판 Info.plist 에 시험 값"; exit 1; fi
   [ "$NAME" = arm ] && (cd "$DD/Build/Products/Release-iphoneos" && zip -qry "$OUT/HisClass-unsigned.app.zip" HisClass.app)
@@ -127,9 +127,22 @@ wake() {
   load "준비됨"; calm; leave
 }
 
+# 앞 단계가 시간 제한에 걸려도 그 시험은 뒤에서 이어져, 다음 시험이 띄운 앱을 껐다 켬(12-29) → 남은 것부터 끔
+alone() {
+  local old
+  old=$(cat "$OUT/.stage" 2>/dev/null)
+  if [ -n "$old" ] && kill -0 "${old%% *}" 2>/dev/null; then
+    kill -9 "${old%% *}"
+    say "실패 ${old#* } (시간 제한에 걸려 멈춤)"
+  fi
+  pkill -9 -f 'xcodebuild.*test-without-building' 2>/dev/null && sleep 3
+  echo "$$ $1" > "$OUT/.stage"
+}
+
 # 이름 · 시뮬레이터 번호 · 시험할 것들
 tests() {
   local name="$1" id="$2" plan rc; shift 2
+  alone "$name"
   wake "$id"
   xcrun simctl list devices | grep "$id" >> "$OUT/sim.txt"
   plan=$(ls "$DD"/Build/Products/*.xctestrun | head -1)
@@ -141,9 +154,15 @@ tests() {
   grep -E "Executed [0-9]+ test" "$OUT/test-$name.txt" | tail -1 >> "$OUT/result.txt"
   if [ $rc -eq 0 ]; then say "통과 $name"; else say "실패 $name ($rc)"; fi
   load "$name 끝"
+  if [ -s "$OUT/$name-first.txt" ]; then say "$(cat "$OUT/$name-first.txt")"; fi
   if [ "$name" = iphone ]; then say "$(cat "$OUT/result-paste.txt" 2>/dev/null || echo '못 봄 · 붙여넣기')"; fi
   if [ "$name" = iphone ]; then say "$(cat "$OUT/result-dark.txt" 2>/dev/null || echo '못 봄 · 어두움')"; fi
   if [ "$name" = iphone ]; then say "확인 · 앱 안 웹의 webkitSpeechRecognition: $(cat "$OUT/speech-web.txt" 2>/dev/null || echo '못 봄')"; fi
+  rm -f "$OUT/.stage"
+  # 앱이 죽었으면 그 기록
+  ls -t "$HOME"/Library/Logs/DiagnosticReports/HisClass*.ips 2>/dev/null | head -2 | while read -r f; do
+    head -c 80000 "$f" > "$OUT/crash-$name-$(basename "$f" .ips).txt"
+  done
   # 앱이 켜지는 차례를 스스로 적은 것(시험 판에만 있음)
   cp "$(xcrun simctl get_app_container "$id" io.github.goodmannerboy.hisclass data 2>/dev/null)/tmp/steps.txt" "$OUT/steps-$name.txt" 2>/dev/null
   xcrun simctl spawn "$id" log show --last 12m --style compact --predicate 'process == "HisClass" AND messageType >= 16' 2>/dev/null | tail -300 > "$OUT/log-$name.txt"
@@ -169,6 +188,29 @@ iphone() {
   id=$(phone) || { say "실패 아이폰 시뮬레이터 없음"; exit 1; }
   serve
   tests iphone "$id" -only-testing:HisClassUITests
+  local rc=$?
+  night "$id" || rc=1
+  return $rc
+}
+
+# 폰을 어둡게 쓰면 앱과 웹도 어두운지: 시험 도구를 거치지 않고 바로 켜서 봄(까닭은 FlowTests 의 test4Dark)
+night() {
+  local id="$1" app=io.github.goodmannerboy.hisclass seen
+  xcrun simctl terminate "$id" $app 2>/dev/null
+  rm -f "$OUT/scheme-web.txt"
+  # 앞 시험이 복사해 둔 링크가 있으면 붙여넣기 화면에서 멈추므로 비움
+  curl -fs -o /dev/null --data ok "http://127.0.0.1:$PORT/__host/web"
+  curl -fs -o /dev/null --data '' "http://127.0.0.1:$PORT/__host/paste"
+  xcrun simctl ui "$id" appearance dark
+  xcrun simctl launch "$id" $app
+  for _ in $(seq 1 60); do [ -s "$OUT/scheme-web.txt" ] && break; sleep 1; done
+  sleep 8
+  xcrun simctl io "$id" screenshot "$OUT/iphone-16-night.png" > /dev/null 2>&1
+  xcrun simctl ui "$id" appearance light
+  seen=$(cat "$OUT/scheme-web.txt" 2>/dev/null)
+  if [[ "$seen" == '{"web":"dark","app":"dark dark"'* ]]; then say '통과 폰을 어둡게 쓰면 앱과 웹도 어두움'; return 0; fi
+  say "실패 폰을 어둡게 썼을 때: ${seen:-웹이 안 열림}"
+  return 1
 }
 
 ipad() {

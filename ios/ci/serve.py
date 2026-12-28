@@ -10,7 +10,7 @@
   · class.html 이 열리면 음성 인식 이름이 있는지(speech-web.txt) · 밝기를 어떻게 보는지(scheme-web.txt) 적어 둠
   · 연습 자료에 정해진 설치 코드 한 줄을 넣음(김하늘)
 /__host/… 는 화면 시험이 부르는 길: 클립보드 · 알림 · 주소 열기 · 그림 저장(시뮬레이터 번호는 <내놓을 폴더>/.udid)
-/__host/ui 에 dark · light 를 보내면 기기의 밝기를 바꾸고 지금 값을 돌려줌(빈 글 = 읽기만) · /__host/board = 기기의 클립보드 글 · /__host/read/이름 = 남긴 글
+/__host/board = 기기의 클립보드 글 · /__host/read/이름 = 남긴 글
 /__host/web 에 ok · 503 · slow 를 보내면 그 뒤로 웹이 멀쩡함 · 고장 쪽 · 40초 늦음
 """
 import http.server
@@ -118,11 +118,6 @@ def make(site, out, port):
                     code, text = simctl('pbcopy', input=body)
                 elif what == '/__host/board':
                     code, text = simctl('pbpaste')
-                elif what == '/__host/ui':
-                    if body in (b'dark', b'light'):
-                        code, text = simctl('ui', 'appearance', body.decode('utf-8'))
-                        time.sleep(1)
-                    code, text = simctl('ui', 'appearance')
                 elif what == '/__host/openurl':
                     code, text = simctl('openurl', body.decode('utf-8'))
                 elif what == '/__host/push':

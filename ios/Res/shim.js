@@ -224,9 +224,9 @@
     function look() {
       var a = d.getElementById('app') || d.getElementById('ap');
       if (fin) return;
-      if ((a ? a.firstChild : d.readyState !== 'loading' && d.body) || Date.now() - t0 > 6000) {
+      if ((a ? a.firstChild : d.readyState !== 'loading' && d.body) || Date.now() - t0 > 20000) {
         w.requestAnimationFrame(function () { w.requestAnimationFrame(up); });
-        setTimeout(up, 400);
+        setTimeout(up, 4000);
       } else setTimeout(look, 40);
     }
     look();

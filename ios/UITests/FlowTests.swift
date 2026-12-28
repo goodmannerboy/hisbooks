@@ -42,10 +42,9 @@ final class FlowTests: XCTestCase {
         host("shot/" + head + name + ".png", shot.pngRepresentation)
     }
 
-    /// 시험마다 맨 앞에서: 앞 시험이 도중에 멈췄어도 웹 · 밝기 · 클립보드를 처음대로
+    /// 시험마다 맨 앞에서: 앞 시험이 도중에 멈췄어도 웹 · 클립보드를 처음대로
     private func clean() {
         host("web", Data("ok".utf8))
-        if answer("ui").contains("dark") { host("ui", Data("light".utf8)) }
         host("paste")
     }
 
@@ -85,9 +84,9 @@ final class FlowTests: XCTestCase {
         pause(2.5)
     }
 
-    /// 지금 화면의 밝기(0 검정 · 1 하양): 32×32 로 줄여 가운데 값(글자가 아니라 바탕)
-    private func brightness() -> Double {
-        guard let image = XCUIScreen.main.screenshot().image.cgImage else { return -1 }
+    /// 지금 화면을 32×32 로 줄인 밝기들(0 검정 · 1 하양)
+    private func shades() -> [Double] {
+        guard let image = XCUIScreen.main.screenshot().image.cgImage else { return [] }
         let n = 32
         var dots = [UInt8](repeating: 0, count: n * n * 4)
         dots.withUnsafeMutableBytes { p in
@@ -100,8 +99,35 @@ final class FlowTests: XCTestCase {
             let r = Double(dots[i]), g = Double(dots[i + 1]), b = Double(dots[i + 2])
             all.append((0.299 * r + 0.587 * g + 0.114 * b) / 255)
         }
-        all.sort()
-        return all[all.count / 2]
+        return all
+    }
+
+    /// 바탕의 밝기 = 가운데 값(글자가 아니라 바탕)
+    private func brightness() -> Double {
+        let all = shades().sorted()
+        return all.isEmpty ? -1 : all[all.count / 2]
+    }
+
+    /// 바탕만 있는 빈 화면이 아니라 무엇이 그려질 때까지(상태 줄은 빼고 봄)
+    private func painted(within s: TimeInterval = 15) -> Bool {
+        let end = Date().addingTimeInterval(s)
+        repeat {
+            let mid = shades().dropFirst(32 * 3).dropLast(32 * 3)
+            if let low = mid.min(), let high = mid.max(), high - low > 0.2 { return true }
+            pause(1)
+        } while Date() < end
+        return false
+    }
+
+    /// 바탕 #0E1311 = 0.07(아직 안 그려진 까만 화면은 0)
+    private func isDark(_ b: Double) -> Bool { b > 0.04 && b < 0.2 }
+
+    /// 어두워질 때까지 기다린 밝기
+    private func shade() -> Double {
+        let end = Date().addingTimeInterval(8)
+        var b = brightness()
+        while !isDark(b) && Date() < end { pause(0.5); b = brightness() }
+        return b
     }
 
     private func launch(_ base: String? = nil, reset: Bool = true, more: [String] = []) -> XCUIApplication {
@@ -196,8 +222,13 @@ final class FlowTests: XCTestCase {
         clean()
         let app = launch()
         see(login(app), "01-first", "로그인 칸", within: 40, app)
+        let from = Date()
+        let seen = painted(within: 40)
+        let line = (seen ? "통과" : "실패") + String(format: " · 첫 화면: 로그인 칸이 생긴 뒤 %.1f초에 그려진 것을 봄", Date().timeIntervalSince(from))
+        host("shot/" + head + "first.txt", Data(line.utf8))
         pause(1.5)
         shoot("01-first")
+        XCTAssertTrue(seen, line)
         XCTAssertGreaterThan(brightness(), 0.6, "밝은 화면")
         XCTAssertFalse(app.otherElements["cover"].exists, "시작 덮개가 걷힘")
     }
@@ -268,6 +299,8 @@ final class FlowTests: XCTestCase {
         if look(banner(), "08-banner-cold", "꺼진 채 배너", within: 15, app) {
             banner().tap()
             _ = app.wait(for: .runningForeground, timeout: 20)
+            // 막 켜지는 앱을 바로 들여다보면 시험 도구가 멈춤(kAXErrorServerNotFound)
+            pause(10)
             if look(player(app), "08-lecture-cold", "꺼진 채 알림을 눌러도 강의 화면", within: 40, app) {
                 pause(3)
                 shoot("08-lecture-cold")
@@ -298,47 +331,36 @@ final class FlowTests: XCTestCase {
         see(text, "09-offline-again", "다시 열기 뒤에도 그대로", within: 10, app)
     }
 
-    /// 어두운 화면: 덮개 → 붙여넣기 화면 → 웹. 기기 · 앱 · 웹이 저마다 어떻게 보는지 result-dark.txt 에 남김
+    /// 어두운 모습(시험 판의 -hcStyle dark): 덮개 · 붙여넣기 화면 · 웹.
+    /// 이 도구로 켠 앱에는 기기를 어둡게 해도 밝음이 전해져(developer.apple.com/forums/thread/812656) 기기를 따르는지는 ci/run.sh 의 night 가 따로 켜서 봄
     func test4Dark() throws {
         try XCTSkipIf(pad)
         clean()
-        XCUIDevice.shared.appearance = .dark
-        pause(1)
-        let byTest = answer("ui")
-        let bySim = answer("ui", "dark")
-        defer {
-            host("web", Data("ok".utf8))
-            host("ui", Data("light".utf8))
-            XCUIDevice.shared.appearance = .light
-        }
-        // 웹이 늦게 오게 해 두고 덮개를 찍음
+        defer { host("web", Data("ok".utf8)) }
+        let dark = ["-hcStyle", "dark"]
+        // 웹이 늦게 오게 해 두고 덮개를 찍음(지우고 켜면 그동안 창이 없어 까맘)
         host("web", Data("slow".utf8))
-        let slow = launch()
+        let slow = launch(reset: false, more: dark)
+        let cover = shade()
         shoot("10-dark-cover")
-        let cover = brightness()
         slow.terminate()
         host("web", Data("ok".utf8))
 
         host("paste", Data(link.utf8))
-        let app = launch()
+        let app = launch(more: dark)
         see(ask(app), "10-dark-ask", "붙여넣기 화면", within: 25, app)
-        pause(1)
+        let paper = shade()
         shoot("10-dark-ask")
-        let paper = brightness()
         other(app).tap()
         see(login(app), "10-dark", "로그인 칸", within: 40, app)
         pause(3)
+        let web = shade()
         shoot("10-dark")
-        let web = brightness()
-        let lines = ["확인 · 어두움: XCUIDevice 뒤 기기 [" + byTest + "] · simctl 뒤 기기 [" + bySim + "]",
-                     String(format: "밝기: 덮개 %.2f · 붙여넣기 화면 %.2f · 웹 %.2f", cover, paper, web),
-                     "앱과 웹이 본 것: " + answer("read/scheme-web.txt")]
-        host("shot/result-dark.txt", Data(lines.joined(separator: "\n").utf8))
-        let all = lines.joined(separator: " / ")
-        XCTAssertTrue(bySim.contains("dark"), "기기가 어두워지지 않음 " + all)
-        XCTAssertTrue(cover >= 0 && cover < 0.35, "덮개 " + all)
-        XCTAssertTrue(paper >= 0 && paper < 0.35, "붙여넣기 화면 " + all)
-        XCTAssertTrue(web >= 0 && web < 0.35, "웹 " + all)
+        let seen = answer("read/scheme-web.txt")
+        let right = [cover, paper, web].allSatisfy { isDark($0) } && seen.contains("\"web\":\"dark\"")
+        let line = (right ? "통과" : "실패") + String(format: " · 어두운 모습: 덮개 %.2f · 붙여넣기 %.2f · 웹 %.2f · ", cover, paper, web) + seen
+        host("shot/result-dark.txt", Data(line.utf8))
+        XCTAssertTrue(right, line)
     }
 
     /// 서버가 고장 쪽을 주거나 답이 없음 → «다시 열기» → 나으면 열림
@@ -357,7 +379,10 @@ final class FlowTests: XCTestCase {
         see(login(app), "13-mended", "나으면 열림", within: 40, app)
         app.terminate()
         host("web", Data("slow".utf8))
-        let late = launch()
+        // 덮개에 도는 표시가 나왔다가 «다시 열기»로
+        let late = launch(reset: false)
+        pause(3)
+        shoot("13-late-cover")
         see(late.staticTexts[text].firstMatch, "13-late", "답이 없음", within: 30, late)
     }
 
@@ -384,7 +409,12 @@ final class FlowTests: XCTestCase {
         see(ask(big), "14-ask-big", "큰 글씨의 붙여넣기 화면", within: 25, big)
         pause(1)
         shoot("14-ask-big")
-        for _ in 0..<4 where !other(big).isHittable { big.swipeUp() }
+        for e in [ask(big), other(big)] {
+            XCTAssertGreaterThanOrEqual(e.frame.minX, 20, "큰 글씨가 왼쪽으로 넘치지 않음")
+            XCTAssertLessThanOrEqual(e.frame.maxX, big.frame.width - 20, "큰 글씨가 오른쪽으로 넘치지 않음")
+        }
+        big.swipeUp()
+        pause(1)
         shoot("14-ask-big-end")
         XCTAssertTrue(other(big).isHittable, "큰 글씨에서도 누를 수 있음")
         big.terminate()

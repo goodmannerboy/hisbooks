@@ -7,22 +7,37 @@ enum Look {
     static let green = UIColor(named: "Green") ?? .systemGreen
 }
 
-/// 아이폰이 그리는 시작 화면과 똑같은 그림. 웹이 첫 그림을 그리면 걷음.
+/// 아이폰이 그리는 시작 화면과 똑같은 그림. 웹이 첫 그림을 그리면 걷음. 인터넷이 느려 오래 걸리면 도는 표시를 보임.
 final class CoverView: UIView {
+    private let wheel = UIActivityIndicatorView(style: .medium)
+
     init() {
         super.init(frame: .zero)
         backgroundColor = Look.paper
         let logo = UIImageView(image: UIImage(named: "LaunchLogo"))
         logo.contentMode = .center
-        logo.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(logo)
+        wheel.color = Look.green
+        for v in [logo, wheel] as [UIView] {
+            v.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(v)
+        }
         NSLayoutConstraint.activate([
             logo.centerXAnchor.constraint(equalTo: centerXAnchor),
-            logo.centerYAnchor.constraint(equalTo: centerYAnchor)
+            logo.centerYAnchor.constraint(equalTo: centerYAnchor),
+            wheel.centerXAnchor.constraint(equalTo: centerXAnchor),
+            wheel.topAnchor.constraint(equalTo: logo.bottomAnchor, constant: 36)
         ])
         isAccessibilityElement = true
         accessibilityLabel = "히즈클래스"
         accessibilityIdentifier = "cover"
+    }
+
+    /// 웹을 열기 시작함
+    func wait() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+            guard let self = self, self.superview != nil else { return }
+            self.wheel.startAnimating()
+        }
     }
 
     @available(*, unavailable)

@@ -80,7 +80,7 @@ APP = [
   function tip() {   /* 스토어에서 누를 것 */
     var i = OS === 'ios';
     return '<p class="h">누르면 ' + (i ? '앱스토어가' : '플레이 스토어가') + ' 열려요.<br><b>‘' + (i ? '받기' : '설치') + '’</b>를 누르고, 끝나면 <b>‘열기’</b>를 눌러 주세요.' +
-      (i && ST.c ? '<br><b>‘붙여넣기 허용’</b>을 누르면 바로 들어가요.' : '') + '</p>' + (i && ST.c ? HAVE.replace('nt', 'h') : '');
+      (i && ST.c ? '<br><b>‘붙여넣기’</b>를 누르면 바로 들어가요.' : '') + '</p>' + (i && ST.c ? HAVE.replace('nt', 'h') : '');
   }
 """),
  ("""<br>더 필요하면 선생님께 말해 주세요.</p>' :""", """<br>더 필요하면 선생님께 말해 주세요.</p>' + (SHOP && !ST.inst ? tip() : '') :"""),
@@ -97,7 +97,7 @@ APP = [
     },
     shop: function () {   /* 스토어로 보낸 뒤 남는 화면 · 아이폰의 여는 단추는 스토어에 다녀온 뒤에만(앱이 없으면 사파리가 오류 창을 띄움) */
       var i = OS === 'ios', far = i && !ST.back;
-      return [T('설치가 끝나면<br>앱을 열어 주세요', !ST.c ? '' : (far ? '‘붙여넣기 허용’을 누르면<br>' : '') + '이름과 번호 없이 바로 들어가요.'),
+      return [T('설치가 끝나면<br>앱을 열어 주세요', !ST.c ? '' : (far ? '‘붙여넣기’를 누르면<br>' : '') + '이름과 번호 없이 바로 들어가요.'),
         far ? go('store', '앱스토어 열기') : go('app', '히즈클래스 열기') + ln('store', (i ? '앱스토어' : '플레이 스토어') + ' 다시 열기')];
     },
     hold:"""),
@@ -203,6 +203,7 @@ CLS = [
   try { r = """, """catch (e) { st = false; }
   st = st || inApp;
   try { r = """),
+ ("""n = ['추가', '이름', '알림']""", """n = [window.__hisInApp === true ? '설치' : '추가', '이름', '알림']"""),
  ("""  /* IV1(12-28 · §8-320) 설치 링크: 이 기기에 적는 것 셋""",
   """  function inStore() { return window.__hisInApp === true; }   /* 스토어 앱 안(맨 앞에서 정함) */
   /* 스토어 앱이 있는 폰의 브라우저 = 홈 화면에 추가하는 안내 대신 설치 화면으로 */
@@ -210,6 +211,7 @@ CLS = [
     var s = window.__hisStore || {}, o = pwaOs();
     return !pvAny() && !PVT && !pwaStandalone() && !inStore() && !!(o === 'ios' ? s.ios : o === 'android' ? s.and : '');
   }
+  function pwaNm() { return shopOn() ? '히즈클래스 앱 설치' : '홈 화면에 앱으로 추가'; }
   /* IV1(12-28 · §8-320) 설치 링크: 이 기기에 적는 것 셋"""),
  ("""else if (!/^n(=|$)/.test(a[i])) b.push(a[i]);""", """else if (!/^(?:n|app)(=|$)/.test(a[i])) b.push(a[i]);"""),
  ("""test(w) && pwaStandalone() && !ivUsed(c)""", """test(w) && (pwaStandalone() || inStore()) && !ivUsed(c)"""),
@@ -227,6 +229,8 @@ CLS = [
  ("""touch: +nv.maxTouchPoints || 0, standalone: sa, off: spkOffGet() };""",
   """touch: +nv.maxTouchPoints || 0, standalone: sa && !/HisClass\\//.test(String(nv.userAgent || '')), off: spkOffGet() };   /* 우리 아이폰 앱은 말하기 확인이 됨(안 되는 것은 홈 화면 앱) */"""),
  ("""if (PW.done || pwaStandalone()) return '';""", """if (PW.done || pwaStandalone() || inStore()) return '';"""),
+ ("""icon('phone', 18) + '<span>홈 화면에 앱으로 추가</span></button>';""", """icon('phone', 18) + '<span>' + pwaNm() + '</span></button>';"""),
+ ("""icon('phone', 22) + '<span class="ct">홈 화면에 앱으로 추가</span>' + ch""", """icon('phone', 22) + '<span class="ct">' + pwaNm() + '</span>' + ch"""),
  ("""if (pwaStandalone() || PW.done) return false;""", """if (pwaStandalone() || PW.done || inStore()) return false;"""),
  ("""<span class="ct">기록 안내</span>' + ch + '</a></div>'""", """<span class="ct">기록 안내</span>' + ch + '</a>' +
         '<a class="cell" href="class-privacy.html"' + (pvAny() ? ' target="_blank" rel="noopener"' : '') + '>' + AL_LOCK + '<span class="ct">개인정보 안내</span>' + ch + '</a></div>'"""),
@@ -251,6 +255,20 @@ CLS = [
       ci('앱에 꼭 필요한 것', '동의와 상관없이 다뤄요. 학생 이름과 번호, 학교와 반, 들어온 때와 기기 종류, 학생 폰인지 학부모님 폰인지, 로그인을 틀린 때와 그때 넣은 이름, 알림 받을 주소와 보낸 기록, 읽은 공지, 학원이 적은 성장일지(출결·등하원 시각·과제·성적)') +"""),
  ("""선생님이 학습을 살펴요.</p>' + recHTML() :""",
   """선생님이 학습을 살펴요.</p>' + recHTML(true) :"""),
+ # 아이폰: 홈 화면 앱과 스토어 앱이 함께 있으면 같은 알림이 두 번 옴 → 홈 화면 앱에 «바꿔 주세요» 카드(알림 카드와 같은 꼴 · 보이는 동안은 알림 카드 자리를 대신함)
+ ("""  /* JN1(12-08 · §8-JN1) 알림 넓히기: 서버가 news""", """  /* 아이폰 · 아이패드의 홈 화면 앱: 앱스토어 앱이 나온 뒤에만(STORE.ios) · 둘 다 두면 같은 알림이 두 번 옴 · 닫으면 7일 쉼(lec-swap-x = 닫은 때) */
+  var SWX = 'lec-swap-x', SWT = 0;
+  function swCardHTML() {
+    var n = (window.__hisStore || {}).ios, t = Math.max(SWT, +L.lsGet(SWX, 0) || 0), d = Date.now() - t;
+    if (!n || pvAny() || PVT || TR || pwaOs() !== 'ios' || !pwaStandalone() || inStore() || (d >= 0 && d < 7 * 86400000)) return '';
+    return '<section class="card alc" id="swCard" aria-labelledby="swT"><div class="alh">' + icon('phone', 20) + '<h2 id="swT">앱스토어 앱으로 바꿔 주세요</h2></div>' +
+      '<p class="als">말하기 확인까지 할 수 있어요.<br>받은 뒤 이 아이콘은 지워 주세요.</p>' +
+      '<div class="alb"><a class="btn-fill" href="https://apps.apple.com/kr/app/id' + esc(n) + '">앱 받기</a><button class="btn-line" type="button" data-act="swx" style="flex:none;align-self:stretch;width:auto;min-height:44px;padding:0 20px;border-radius:999px">닫기</button></div></section>';
+  }
+  /* JN1(12-08 · §8-JN1) 알림 넓히기: 서버가 news"""),
+ ("""    h += alCardHTML(); /* N1""", """    h += swCardHTML() || alCardHTML(); /* N1"""),
+ ("""    else if (act === 'alon') {""", """    else if (act === 'swx') { SWT = Date.now(); L.lsSet(SWX, SWT); var sw = $('swCard'); if (sw) sw.outerHTML = alCardHTML(); }
+    else if (act === 'alon') {"""),
  # 체험 로그인(이름 «체험학생» · 번호 «0000»)
  ("""  function next() {
     if (!list.length) {

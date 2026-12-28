@@ -92,6 +92,8 @@ final class AskView: UIView {
             stack.centerYAnchor.constraint(equalTo: box.centerYAnchor),
             stack.topAnchor.constraint(greaterThanOrEqualTo: box.topAnchor, constant: 24),
             stack.widthAnchor.constraint(lessThanOrEqualToConstant: 400),
+            // 큰 글씨는 한 줄로 늘어나려 해 화면 밖으로 밀림 → 옆 여백 24 는 꼭 지킴
+            stack.widthAnchor.constraint(lessThanOrEqualTo: box.widthAnchor, constant: -48),
             fill,
             slot.heightAnchor.constraint(greaterThanOrEqualToConstant: 54),
             other.heightAnchor.constraint(greaterThanOrEqualToConstant: 48)
@@ -154,7 +156,7 @@ final class AskView: UIView {
     /// 붙여넣기 단추를 누름
     override func paste(itemProviders: [NSItemProvider]) {
         guard let item = itemProviders.first(where: { $0.canLoadObject(ofClass: String.self) }) else { pasted?(nil); return }
-        _ = item.loadObject(ofClass: String.self) { text, _ in
+        _ = item.loadObject(ofClass: String.self) { [weak self] text, _ in
             DispatchQueue.main.async { [weak self] in self?.pasted?(text) }
         }
     }

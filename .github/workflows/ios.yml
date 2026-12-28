@@ -50,12 +50,12 @@ jobs:
       ios: '26'
       phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   new-1:
     uses: ./.github/workflows/ios-one.yml
     with:
@@ -65,12 +65,12 @@ jobs:
       ios: '27'
       phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   arm-2:
     needs: [arm-1]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -82,12 +82,12 @@ jobs:
       ios: '26'
       phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   new-2:
     needs: [new-1]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -99,12 +99,12 @@ jobs:
       ios: '27'
       phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   arm-3:
     needs: [arm-1, arm-2]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -116,12 +116,12 @@ jobs:
       ios: '26'
       phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   new-3:
     needs: [new-1, new-2]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -133,12 +133,12 @@ jobs:
       ios: '27'
       phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   arm-4:
     needs: [arm-1, arm-2, arm-3]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -150,12 +150,12 @@ jobs:
       ios: '26'
       phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   new-4:
     needs: [new-1, new-2, new-3]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -167,12 +167,12 @@ jobs:
       ios: '27'
       phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   arm-5:
     needs: [arm-1, arm-2, arm-3, arm-4]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -184,12 +184,12 @@ jobs:
       ios: '26'
       phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   new-5:
     needs: [new-1, new-2, new-3, new-4]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -201,12 +201,12 @@ jobs:
       ios: '27'
       phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   arm-6:
     needs: [arm-1, arm-2, arm-3, arm-4, arm-5]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -218,12 +218,12 @@ jobs:
       ios: '26'
       phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   new-6:
     needs: [new-1, new-2, new-3, new-4, new-5]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -235,12 +235,12 @@ jobs:
       ios: '27'
       phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   arm-7:
     needs: [arm-1, arm-2, arm-3, arm-4, arm-5, arm-6]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -252,12 +252,12 @@ jobs:
       ios: '26'
       phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   new-7:
     needs: [new-1, new-2, new-3, new-4, new-5, new-6]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -269,12 +269,12 @@ jobs:
       ios: '27'
       phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   arm-8:
     needs: [arm-1, arm-2, arm-3, arm-4, arm-5, arm-6, arm-7]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -286,12 +286,12 @@ jobs:
       ios: '26'
       phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   new-8:
     needs: [new-1, new-2, new-3, new-4, new-5, new-6, new-7]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -303,12 +303,12 @@ jobs:
       ios: '27'
       phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   arm-9:
     needs: [arm-1, arm-2, arm-3, arm-4, arm-5, arm-6, arm-7, arm-8]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -320,12 +320,12 @@ jobs:
       ios: '26'
       phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   new-9:
     needs: [new-1, new-2, new-3, new-4, new-5, new-6, new-7, new-8]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -337,12 +337,12 @@ jobs:
       ios: '27'
       phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   arm-10:
     needs: [arm-1, arm-2, arm-3, arm-4, arm-5, arm-6, arm-7, arm-8, arm-9]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -354,12 +354,12 @@ jobs:
       ios: '26'
       phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   new-10:
     needs: [new-1, new-2, new-3, new-4, new-5, new-6, new-7, new-8, new-9]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -371,12 +371,12 @@ jobs:
       ios: '27'
       phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   arm-11:
     needs: [arm-1, arm-2, arm-3, arm-4, arm-5, arm-6, arm-7, arm-8, arm-9, arm-10]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -388,12 +388,12 @@ jobs:
       ios: '26'
       phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   new-11:
     needs: [new-1, new-2, new-3, new-4, new-5, new-6, new-7, new-8, new-9, new-10]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -405,12 +405,12 @@ jobs:
       ios: '27'
       phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   arm-12:
     needs: [arm-1, arm-2, arm-3, arm-4, arm-5, arm-6, arm-7, arm-8, arm-9, arm-10, arm-11]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -422,12 +422,12 @@ jobs:
       ios: '26'
       phones: 'iPhone 17,iPhone 17 Pro,iPhone 17e'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24
   new-12:
     needs: [new-1, new-2, new-3, new-4, new-5, new-6, new-7, new-8, new-9, new-10, new-11]
     if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
@@ -439,9 +439,9 @@ jobs:
       ios: '27'
       phones: 'iPhone 17,iPhone 17e,iPhone 18 Pro'
       pads: 'iPad (A16),iPad Air 11-inch (M4)'
-      all: 55
-      release: 8
-      build: 6
-      unit: 9
-      iphone: 16
-      ipad: 8
+      all: 110
+      release: 14
+      build: 10
+      unit: 20
+      iphone: 34
+      ipad: 24

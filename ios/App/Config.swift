@@ -9,7 +9,7 @@ enum Config {
     static let version = "1.0"
 
 #if DEBUG
-    // 시험 판에서만 있는 길: 여는 주소와 토큰을 실행 인자로 바꿈(-hcBase 주소 · -hcToken 글 · -hcReset 1). 배포 판에는 이 부분이 들어가지 않음.
+    // 시험 판에서만 있는 길: 여는 주소와 토큰을 실행 인자로 바꿈(-hcBase 주소 · -hcToken 글 · -hcReset 1 · -hcStyle dark). 배포 판에는 이 부분이 들어가지 않음.
     // 알림이나 주소로 켜질 때는 인자가 없으므로, 시험 기계는 같은 이름을 Info.plist 에도 넣어 둠(저장소의 Info.plist 에는 없음).
     static func argument(_ name: String) -> String? {
         let all = ProcessInfo.processInfo.arguments
@@ -29,6 +29,8 @@ enum Config {
     }()
     static let fakeToken: String? = argument("hcToken")
     static let reset: Bool = argument("hcReset") == "1"
+    /// 어두운 모습으로 켬(명령줄로 돌리는 화면 시험에서는 기기를 어둡게 해도 앱에 전해지지 않음)
+    static let dark: Bool = argument("hcStyle") == "dark"
 #else
     static let base: URL = home
 #endif

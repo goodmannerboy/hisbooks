@@ -21,6 +21,7 @@ final class WebScreen: UIViewController {
     /// 마지막으로 열려던 쪽(못 열면 여기로 다시)
     private var wanted: URL?
     private var failed = false
+    private var lifted = false
     /// 지금 여는 쪽의 첫 부분이 왔는지
     private var arrived = false
     private var round = 0
@@ -133,6 +134,7 @@ final class WebScreen: UIViewController {
         endAsk()
         if !started {
             started = true
+            cover.wait()
             putScript()
             watch()
         }
@@ -148,14 +150,14 @@ final class WebScreen: UIViewController {
         web.load(URLRequest(url: u))
     }
 
-    /// 빈 바탕이나 덮개로 두지 않음: 10초 안에 쪽이 안 오면 «다시 열기»(늦게라도 오면 그 쪽이 보임) · 왔으면 덮개만 걷음
+    /// 덮개에 갇히지 않음: 10초 안에 쪽이 안 오면 «다시 열기»(늦게라도 오면 그 쪽이 보임) · 왔는데 그려지지 않으면 20초 더 기다렸다가 걷음
     private func watch() {
         arrived = false
         round += 1
         let mine = round
         DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
             guard let self = self, self.round == mine else { return }
-            if self.arrived { self.lift(); return }
+            if self.arrived { self.lift(after: 20); return }
             // 뒤에 가 있던 동안은 세지 않음
             guard UIApplication.shared.applicationState == .active else { self.watch(); return }
             self.fail(RetryView.broken)
@@ -174,9 +176,15 @@ final class WebScreen: UIViewController {
         if back && failed { reopen() }
     }
 
-    /// 시작 덮개를 걷음
+    /// 웹이 그렸다고 알리지 않을 때를 위한 것
+    private func lift(after s: Double) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + s) { [weak self] in self?.lift() }
+    }
+
+    /// 시작 덮개를 걷음(한 번만)
     private func lift() {
-        guard cover.superview != nil, started else { return }
+        guard !lifted, started else { return }
+        lifted = true
         Config.step("덮개 걷음")
         cover.isUserInteractionEnabled = false
         UIView.animate(withDuration: 0.2, animations: { self.cover.alpha = 0 }, completion: { _ in
@@ -342,7 +350,7 @@ extension WebScreen: WKNavigationDelegate {
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in self?.lift() }
+        lift(after: 4)
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {

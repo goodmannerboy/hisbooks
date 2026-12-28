@@ -20,6 +20,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             Config.step("준비 끝 · 앞에 있음 \(scene.activationState == .foregroundActive)")
             let w = UIWindow(windowScene: scene)
             w.backgroundColor = Look.paper
+#if DEBUG
+            if Config.dark { w.overrideUserInterfaceStyle = .dark }
+#endif
             w.rootViewController = self.screen
             self.window = w
             w.makeKeyAndVisible()

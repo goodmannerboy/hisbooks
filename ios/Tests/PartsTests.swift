@@ -141,6 +141,40 @@ final class PartsTests: XCTestCase {
         XCTAssertEqual(got, link)
     }
 
+    /// 글씨를 가장 크게 쓰는 작은 폰에서도 글과 단추가 옆으로 넘치지 않음
+    func testAskViewWithBigText() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("iOS 17 부터") }
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        for width in [320, 375, 402] as [CGFloat] {
+            let w = UIWindow(windowScene: scene)
+            w.frame = CGRect(x: 0, y: 0, width: width, height: 568)
+            let v = AskView(ours: false, signedIn: false)
+            v.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
+            v.frame = w.bounds
+            w.addSubview(v)
+            w.isHidden = false
+            v.updateTraitsIfNeeded()
+            w.layoutIfNeeded()
+            let all = shown(in: v)
+            XCTAssertEqual(all.count, 4, "글 둘 · 단추 둘")
+            XCTAssertGreaterThan(all.map(\.bounds.height).max() ?? 0, 120, "글씨가 커졌음")
+            for s in all {
+                let r = s.convert(s.bounds, to: v)
+                XCTAssertGreaterThanOrEqual(r.minX, 23, "\(width) \(type(of: s))")
+                XCTAssertLessThanOrEqual(r.maxX, width - 23, "\(width) \(type(of: s))")
+            }
+            w.isHidden = true
+        }
+    }
+
+    /// 화면에 보이는 글과 단추
+    @available(iOS 16.0, *)
+    private func shown(in v: UIView) -> [UIView] {
+        v.subviews.flatMap { s -> [UIView] in
+            s is UILabel || s is UIButton || s is UIPasteControl ? [s] : shown(in: s)
+        }
+    }
+
     @available(iOS 16.0, *)
     private func pasteControl(in v: UIView) -> UIPasteControl? {
         for s in v.subviews {
