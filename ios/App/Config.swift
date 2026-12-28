@@ -1,0 +1,35 @@
+import Foundation
+
+/// 앱에 정해 둔 값.
+enum Config {
+    /// 웹 주소의 뿌리. 여는 쪽은 `Route.pages` 뿐.
+    static let home = URL(string: "https://goodmannerboy.github.io/hisbooks/")!
+
+    /// UA 꼬리표와 `__hcInit.ver`.
+    static let version = "1.0"
+
+#if DEBUG
+    // 시험 판에서만 있는 길: 여는 주소와 토큰을 실행 인자로 바꿈(-hcBase 주소 · -hcToken 글 · -hcReset 1). 배포 판에는 이 부분이 들어가지 않음.
+    // 알림이나 주소로 켜질 때는 인자가 없으므로, 시험 기계는 같은 이름을 Info.plist 에도 넣어 둠(저장소의 Info.plist 에는 없음).
+    static func argument(_ name: String) -> String? {
+        let all = ProcessInfo.processInfo.arguments
+        if let i = all.firstIndex(of: "-" + name), i + 1 < all.count { return all[i + 1] }
+        return Bundle.main.object(forInfoDictionaryKey: name) as? String
+    }
+
+    /// 단위 시험이 앱을 띄울 때는 아무 데도 닿지 않는 주소(바깥 서버를 부르지 않게).
+    private static var underUnitTest: Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    }
+
+    static let base: URL = {
+        if underUnitTest { return URL(string: "http://localhost:9/hisbooks/")! }
+        if let s = argument("hcBase"), let u = URL(string: s) { return u }
+        return home
+    }()
+    static let fakeToken: String? = argument("hcToken")
+    static let reset: Bool = argument("hcReset") == "1"
+#else
+    static let base: URL = home
+#endif
+}

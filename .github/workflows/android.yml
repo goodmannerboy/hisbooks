@@ -1,0 +1,233 @@
+name: android
+
+on:
+  push:
+    branches: [store-app]
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # 단위 시험 · lint · 앱 파일. 하나가 틀려도 다음 것을 만들어 봄
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      apk: ${{ steps.pack.outputs.apk }}
+    env:
+      ANDROID_USER_HOME: /home/runner/.android
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 준비
+        run: |
+          mkdir -p out/build "$ANDROID_USER_HOME"
+          { java -version 2>&1; gradle --version; ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"; } | tee out/build/tools.txt
+
+      - name: 단위 시험
+        id: unit
+        continue-on-error: true
+        run: gradle -p android :app:testDebugUnitTest --stacktrace 2>&1 | tee out/build/1-unit.txt
+
+      - name: lint
+        id: lint
+        continue-on-error: true
+        run: gradle -p android :app:lintRelease --stacktrace 2>&1 | tee out/build/2-lint.txt
+
+      - name: 시험용 앱
+        id: debug
+        continue-on-error: true
+        run: gradle -p android :app:assembleDebug --stacktrace 2>&1 | tee out/build/3-debug.txt
+
+      - name: 스토어용 묶음(서명 없음)
+        id: bundle
+        continue-on-error: true
+        run: gradle -p android :app:bundleRelease :app:assembleRelease --stacktrace 2>&1 | tee out/build/4-release.txt
+
+      - name: 모으기
+        id: pack
+        if: always()
+        run: |
+          set +e
+          R=out/build/result.txt
+          mark() { if [ "$2" = success ]; then echo "통과 · $1"; else echo "실패 · $1 ($2)"; fi >> "$R"; }
+          mark '단위 시험' '${{ steps.unit.outcome }}'
+          mark 'lint' '${{ steps.lint.outcome }}'
+          mark '시험용 앱 조립' '${{ steps.debug.outcome }}'
+          mark '스토어용 묶음 조립' '${{ steps.bundle.outcome }}'
+          mkdir -p out/apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/apk/
+          cp android/app/build/outputs/bundle/release/app-release.aab out/apk/
+          cp android/app/build/reports/lint-results-release.txt out/build/lint.txt
+          cp -r android/app/build/test-results/testDebugUnitTest out/build/unit-xml
+          BT="$ANDROID_HOME/build-tools/36.0.0"
+          # 줄인 앱도 가상 폰에서 켜 보려고, 시험용 앱과 같은 시험 서명만 입힘(스토어에는 쓰지 않음)
+          "$BT/zipalign" -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk out/apk/app-release-test.apk \
+            && "$BT/apksigner" sign --ks "$ANDROID_USER_HOME/debug.keystore" --ks-pass pass:android --key-pass pass:android out/apk/app-release-test.apk
+          rm -f out/apk/*.idsig
+          for f in app-debug app-release-test; do
+            [ -f "out/apk/$f.apk" ] || continue
+            { "$BT/aapt2" dump badging "out/apk/$f.apk"; "$BT/aapt2" dump xmltree --file AndroidManifest.xml "out/apk/$f.apk"; } > "out/build/$f-manifest.txt"
+          done
+          if [ -f out/apk/app-release.aab ]; then
+            unzip -l out/apk/app-release.aab > out/build/aab-files.txt
+            if grep -qE 'META-INF/.*\.(RSA|DSA|EC)' out/build/aab-files.txt; then
+              echo '실패 · 묶음에 서명이 들어 있음' >> "$R"
+            else
+              echo '통과 · 묶음은 서명 없음' >> "$R"
+            fi
+          fi
+          ls -l out/apk | tee out/build/files.txt
+          cat "$R"
+          if [ -f out/apk/app-debug.apk ]; then echo 'apk=yes' >> "$GITHUB_OUTPUT"; else echo 'apk=no' >> "$GITHUB_OUTPUT"; fi
+          exit 0
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: android-build
+          path: out
+          retention-days: 7
+
+  # 가상 폰 두 대(안드로이드 14 · 16)
+  phone:
+    needs: build
+    if: ${{ !cancelled() && needs.build.outputs.apk == 'yes' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 36]
+    env:
+      ANDROID_USER_HOME: /home/runner/.android
+      ANDROID_AVD_HOME: /home/runner/.android/avd
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: android-build
+          path: got
+
+      - name: 운영 서버 길 막기
+        run: |
+          # 이 기계 전체에서 자료 서버로 나가는 길을 끊음(가상 폰도 이 기계를 거쳐 나감 · 기계 안쪽 lo 는 adb 가 써서 뺌)
+          for t in iptables ip6tables; do
+            sudo "$t" -I OUTPUT ! -o lo -m string --algo bm --string supabase -j DROP
+          done
+          if curl -sS -m 6 -o /dev/null https://supabase.co; then
+            echo '막히지 않음 → 시험하지 않음'
+            exit 1
+          fi
+          curl -sS -m 20 -o /dev/null -I https://dl.google.com
+
+      - name: 가상 폰 켜기
+        timeout-minutes: 6
+        run: |
+          mkdir -p out "$ANDROID_AVD_HOME"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          IMG='system-images;android-${{ matrix.api }};google_apis;x86_64'
+          BIN="$ANDROID_HOME/cmdline-tools/latest/bin"
+          set +o pipefail
+          yes | "$BIN/sdkmanager" --licenses > /dev/null
+          yes | "$BIN/sdkmanager" --install platform-tools emulator "$IMG" > out/sdk.txt 2>&1
+          set -o pipefail
+          echo no | "$BIN/avdmanager" create avd --force -n phone -k "$IMG" -d pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -gpu swiftshader_indirect -no-snapshot \
+            -noaudio -no-boot-anim -camera-back none -camera-front none -memory 4096 -cores 4 > out/emulator.txt 2>&1 &
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          timeout 240 "$ADB" wait-for-device
+          for i in $(seq 1 120); do
+            [ "$("$ADB" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break
+            sleep 2
+          done
+          [ "$("$ADB" shell getprop sys.boot_completed | tr -d '\r')" = 1 ]
+          "$ADB" root || true
+          sleep 3
+          "$ADB" wait-for-device
+
+      - name: 시험
+        id: test
+        timeout-minutes: 14
+        run: bash android/ci/phone.sh got/apk out
+
+      - name: 끝내기
+        if: always()
+        run: |
+          set +e
+          grep -q '끝까지 돌았음' out/result.txt || { mkdir -p out; echo '실패 · 가상 폰 시험이 끝까지 못 감' >> out/result.txt; }
+          timeout 20 adb logcat -d -b crash > out/crash.txt 2>&1
+          timeout 20 adb emu kill
+          cat out/result.txt
+          exit 0
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: android-api${{ matrix.api }}
+          path: out
+          retention-days: 7
+
+  # 틀린 것이 있어도 그림과 기록은 store-app-out 가지의 android/ 칸에 올림
+  give:
+    needs: [build, phone]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: got
+
+      - name: 모아서 올리기
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p new
+          [ -d got/android-build ] && cp -r got/android-build/. new/
+          for d in got/android-api*; do [ -d "$d" ] && cp -r "$d" "new/$(basename "$d" | sed 's/android-//')"; done
+          {
+            echo "올린 것 ${GITHUB_SHA} · 돌린 번호 ${GITHUB_RUN_ID}"
+            echo "조립 ${{ needs.build.result }} · 가상 폰 ${{ needs.phone.result }}"
+            for f in build api34 api36; do echo; echo "[$f]"; cat "new/$f/result.txt" 2> /dev/null || echo '실패 · 결과 없음'; done
+          } > new/result.txt
+          cat new/result.txt
+
+          URL="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for i in 1 2 3 4 5; do
+            rm -rf box
+            if ! git clone -q --depth 1 --single-branch --branch store-app-out "$URL" box; then
+              git init -q box
+              git -C box checkout -q --orphan store-app-out
+              git -C box remote add origin "$URL"
+            fi
+            rm -rf box/android
+            cp -r new box/android
+            git -C box add -A -f android
+            git -C box -c user.name=github-actions -c 'user.email=41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -q --allow-empty -m "android 결과 ${GITHUB_RUN_ID}"
+            if git -C box push -q origin HEAD:store-app-out; then echo '올림'; exit 0; fi
+            sleep $((i * 4))
+          done
+          echo '다섯 번 해도 못 올림'
+          exit 1
+
+      - name: 판정
+        run: |
+          if grep -q '^실패' new/result.txt; then echo '틀린 것이 있음'; exit 1; fi
+          echo '모두 통과'

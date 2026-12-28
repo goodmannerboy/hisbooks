@@ -1,0 +1,55 @@
+name: ios
+on:
+  push:
+    branches: [store-app]
+    paths: ['ios/**', '.github/workflows/ios.yml']
+permissions:
+  contents: write
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      OUT: ${{ github.workspace }}/out
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v5
+      # 화면 시험이 열 웹(읽기만). 운영 주소는 부르지 않고 이 기계 안에서 연습 자료로 염
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          path: web
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*.html
+            /*.js
+            /*.json
+            /*.png
+            /*.webp
+            /*.svg
+            /*.ico
+            /*.css
+            /assets/
+            /class-k3/
+      - name: 프로젝트 · 배포 판 조립
+        timeout-minutes: 7
+        run: bash ios/ci/run.sh release
+      - name: 시험 판 조립
+        timeout-minutes: 5
+        run: bash ios/ci/run.sh build
+      - name: 아이폰 시험
+        timeout-minutes: 11
+        run: bash ios/ci/run.sh iphone
+      - name: 아이패드 시험
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        run: bash ios/ci/run.sh ipad
+      - name: 그림 · 기록 남기기
+        if: ${{ !cancelled() }}
+        timeout-minutes: 2
+        env:
+          TOKEN: ${{ github.token }}
+        run: bash ios/ci/run.sh leave

@@ -1,0 +1,87 @@
+name: HisClass
+options:
+  bundleIdPrefix: io.github.goodmannerboy
+  developmentLanguage: ko
+  useBaseInternationalization: false
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "15.0"
+configs:
+  Debug: debug
+  Release: release
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  HisClass:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: Res
+        buildPhase: resources
+        type: group
+      - path: Config
+        buildPhase: none
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.goodmannerboy.hisclass
+        PRODUCT_NAME: HisClass
+        INFOPLIST_FILE: Config/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Config/HisClass.entitlements
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+      configs:
+        Debug:
+          APS_ENV: development
+        Release:
+          APS_ENV: production
+  HisClassTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    dependencies:
+      - target: HisClass
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.goodmannerboy.hisclass.tests
+        GENERATE_INFOPLIST_FILE: YES
+  HisClassUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: HisClass
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.goodmannerboy.hisclass.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  HisClass:
+    build:
+      targets:
+        HisClass: all
+        HisClassTests: [test]
+        HisClassUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      language: ko
+      region: KR
+      targets:
+        - HisClassTests
+        - HisClassUITests
+    archive:
+      config: Release

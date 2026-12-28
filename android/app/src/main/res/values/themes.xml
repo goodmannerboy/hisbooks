@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- 창 바탕이 곧 시작 화면이라, 기다리는 동안에도 흰 화면이 없음 -->
+    <style name="Theme.HisClass.Base" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@drawable/start_window</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:windowLightStatusBar">@bool/dark_marks</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">@bool/dark_marks</item>
+    </style>
+
+    <style name="Theme.HisClass.Start" parent="Theme.HisClass.Base" />
+</resources>

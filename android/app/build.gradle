@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace = 'io.github.goodmannerboy.hisclass'
+    compileSdk = 36
+
+    // 자바만 씀
+    enableKotlin = false
+
+    defaultConfig {
+        applicationId = 'io.github.goodmannerboy.hisclass'
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 1
+        versionName = '1.0.0'
+    }
+
+    androidResources {
+        localeFilters.add('ko')
+    }
+
+    buildTypes {
+        release {
+            // 서명 설정 없음 = 서명 안 된 AAB 가 나옴
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError = true
+        checkReleaseBuilds = false
+        textReport = true
+        htmlReport = true
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+    implementation 'com.android.installreferrer:installreferrer:2.2'
+    testImplementation 'junit:junit:4.13.2'
+}

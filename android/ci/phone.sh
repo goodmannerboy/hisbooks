@@ -1,0 +1,289 @@
+#!/usr/bin/env bash
+# 가상 폰 시험. 쓰기: phone.sh <앱 파일 칸> <결과 칸>   (폰은 이미 켜져 있어야 함)
+# 하나가 틀려도 끝까지 가고, 결과는 result.txt 에 통과 · 실패 · 확인 으로 적음.
+set -u
+APKS=$1
+OUT=$2
+HERE=$(cd "$(dirname "$0")" && pwd)
+PKG=io.github.goodmannerboy.hisclass
+H=https://goodmannerboy.github.io/hisbooks/
+DEMO="${H}class.html?demo=1"
+mkdir -p "$OUT"
+: > "$OUT/result.txt"
+
+ok()  { echo "통과 · $*" | tee -a "$OUT/result.txt"; }
+bad() { echo "실패 · $*" | tee -a "$OUT/result.txt"; }
+see() { echo "확인 · $*" | tee -a "$OUT/result.txt"; }
+sh_() { timeout 60 adb shell "$@" < /dev/null; }
+look() { timeout 90 python3 "$HERE/look.py" "$@"; }
+
+shot() { echo "$1 $(look shot "$OUT/$1.png" 2>&1 | tail -1)" | tee -a "$OUT/shots.txt"; }
+screen() { sh_ 'uiautomator dump /sdcard/u.xml > /dev/null 2>&1 && cat /sdcard/u.xml'; }
+ours() { sh_ dumpsys activity activities | look task "$PKG"; }
+urls() { look urls 2> /dev/null; }
+
+icon() { sh_ "am start -n $PKG/.StartActivity -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000"; }
+link() { sh_ "am start -n $PKG/.StartActivity -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -f 0x10000000 -d '$1'"; }
+stop() { sh_ "am force-stop $PKG"; sh_ 'am force-stop com.android.chrome'; sleep 2; }
+opens() { sh_ 'logcat -d -v brief -s HisClass:I' | grep -c 'open kind=' ; }
+front() { sh_ dumpsys activity activities | tr -d '\r' | grep -E 'topResumedActivity=|ResumedActivity:' | head -1 | sed 's/^ *//'; }
+last_open() { sh_ 'logcat -d -v brief -s HisClass:I' | grep -o 'open kind=.*' | tail -1 | tr -d '\r'; }
+
+# 그 주소(정규식)가 크롬에 열려 다 그려질 때까지. 둘째 값 = 기다릴 초
+page() {
+  local end=$((SECONDS + $2))
+  while [ $SECONDS -lt $end ]; do
+    if urls | grep -qE "$1"; then
+      sleep 6
+      return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
+
+in_our_task() {
+  local list
+  list=$(ours)
+  printf '%s\n%s\n\n' "[$1]" "$list" >> "$OUT/task.txt"
+  if echo "$list" | grep -q '^com.android.chrome/'; then
+    ok "$1: 우리 앱 일감 안에서 크롬이 그림"
+  else
+    bad "$1: 우리 앱 일감 안에 크롬 화면이 없음 ($(echo "$list" | tr '\n' ' '))"
+  fi
+}
+
+no_bar() {
+  local xml
+  xml=$(screen)
+  if ! echo "$xml" | grep -q 'com.android.chrome'; then
+    see "$1: 화면 글을 못 읽음 → 주소 줄은 $2.png 로 볼 것"
+  elif [ "$(echo "$xml" | look bar)" = no ]; then
+    ok "$1: 주소 줄이 없음"
+  else
+    bad "$1: 주소 줄이 보임 ($2.png)"
+  fi
+}
+
+crash() {
+  sh_ 'logcat -d -b crash,main -v brief' > "$OUT/log-$1.txt" 2>&1
+  if grep -A3 'FATAL EXCEPTION' "$OUT/log-$1.txt" | grep -q "Process: $PKG"; then
+    bad "$1: 앱이 죽음 (log-$1.txt)"
+  else
+    ok "$1: 앱이 죽지 않음"
+  fi
+  grep -E "HisClass|TWA|Twa|$PKG|FATAL|AndroidRuntime|DEBUG" "$OUT/log-$1.txt" | tail -2000 > "$OUT/log-$1.tmp"
+  mv "$OUT/log-$1.tmp" "$OUT/log-$1.txt"
+}
+
+# ---------------------------------------------------------------- 준비
+{
+  echo "android $(sh_ getprop ro.build.version.release) · api $(sh_ getprop ro.build.version.sdk)"
+  sh_ dumpsys package com.android.chrome | grep -m1 versionName
+} | tr -d '\r' | tee "$OUT/phone.txt"
+if ! sh_ pm path com.android.chrome | grep -q package:; then
+  bad '이 가상 폰에 크롬이 없음'
+  exit 1
+fi
+
+printf '%s\n' "chrome --disable-fre --no-first-run --no-default-browser-check --disable-digital-asset-link-verification-for-url=https://goodmannerboy.github.io --host-resolver-rules=\"MAP *.supabase.co ~NOTFOUND\"" > "$OUT/chrome-command-line.txt"
+adb push "$OUT/chrome-command-line.txt" /data/local/tmp/chrome-command-line
+sh_ chmod 644 /data/local/tmp/chrome-command-line
+sh_ am set-debug-app --persistent com.android.chrome
+sh_ am force-stop com.android.chrome
+sh_ settings put global window_animation_scale 1
+sh_ settings put system accelerometer_rotation 0
+sh_ settings put secure immersive_mode_confirmations confirmed
+sh_ svc power stayon true
+sh_ wm dismiss-keyguard
+sh_ cmd uimode night no
+
+# 크롬을 빈 쪽으로 한 번 켜 둠(첫 준비가 느림) · 안쪽을 볼 길도 냄
+sh_ "am start -n com.android.chrome/com.google.android.apps.chrome.Main -a android.intent.action.VIEW -d about:blank"
+sleep 20
+shot 0-chrome
+adb forward tcp:9222 localabstract:chrome_devtools_remote
+urls > "$OUT/urls.txt" || true
+sh_ am force-stop com.android.chrome
+
+if adb install -r "$APKS/app-debug.apk"; then ok '설치됨'; else bad '설치 안 됨'; exit 1; fi
+
+# ---------------------------------------------------------------- 어떤 주소를 받는지
+sh_ "pm set-app-links-user-selection --user 0 --package $PKG true goodmannerboy.github.io"
+takes() {
+  sh_ "cmd package query-activities --brief --components -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -p $PKG -d '$1'" | grep -q "$PKG/"
+}
+for u in "${H}class.html" "${H}class.html?n=1#v=x" "${H}class-app.html?c=0123456789abcdef0123456789abcdef&w=s"; do
+  if takes "$u"; then ok "받는 주소: $u"; else bad "받아야 하는데 안 받음: $u"; fi
+done
+for u in "$H" "${H}class-admin.html" "${H}home.html" "http://goodmannerboy.github.io/hisbooks/class.html" "https://goodmannerboy.github.io/" "https://example.com/hisbooks/class.html"; do
+  if takes "$u"; then bad "받으면 안 되는데 받음: $u"; else ok "안 받는 주소: $u"; fi
+done
+
+# ---------------------------------------------------------------- 처음 켬(이 폰에는 넘겨 준 글이 없음)
+sh_ input keyevent KEYCODE_HOME
+adb logcat -c
+icon
+for i in 1 2 3 4 5 6; do shot "1-first-$i"; done
+page '/class\.html(#.*)?$' 60 || see '처음 켬: 크롬 안쪽 주소를 60초 안에 못 봄'
+shot 1-first-end
+o=$(last_open)
+w=$(echo "$o" | sed -n 's/.*waited=\([0-9]*\).*/\1/p')
+if [ -z "$w" ]; then
+  bad '처음 켬: 앱이 열기까지 가지 못함'
+elif [ "$w" -le 2900 ]; then
+  ok "처음 켬: $o ms"
+else
+  bad "처음 켬: 너무 오래 기다림 ($o ms)"
+fi
+in_our_task '처음 켬'
+no_bar '처음 켬' 1-first-end
+if grep -E '^1-first-[1-6] ' "$OUT/shots.txt" | grep -qE 'white=(0\.[89]|1\.)'; then
+  see '처음 켬: 흰 화면에 가까운 그림이 있음 (1-first-*.png)'
+else
+  ok '처음 켬: 찍은 그림에 흰 화면이 없음'
+fi
+
+# 스토어가 답을 못 주면 세 번까지만 읽어 봄
+if echo "$o" | grep -q 'kind=missed'; then
+  kinds=missed
+  for i in 2 3 4; do
+    stop
+    icon
+    sleep 9
+    kinds="$kinds $(last_open | sed 's/.*kind=\([a-z]*\).*/\1/')"
+  done
+  if [ "$kinds" = 'missed missed missed plain' ]; then
+    ok '스토어가 답을 못 줘도 열리고, 세 번 뒤에는 안 기다림'
+  else
+    bad "세 번까지만 읽기가 어긋남 ($kinds)"
+  fi
+else
+  see "스토어가 답을 준 폰임 ($o)"
+fi
+
+# ---------------------------------------------------------------- 밝은 화면
+stop
+link "$DEMO"
+if page 'demo=1(#.*)?$' 60; then ok '밝은 화면: 체험 쪽이 열림'; else bad '밝은 화면: 체험 쪽이 안 열림'; fi
+shot 2-light
+in_our_task '밝은 화면'
+no_bar '밝은 화면' 2-light
+m=$(look eval 'demo=1' "matchMedia('(display-mode: standalone)').matches" 2>&1 | tail -1)
+if [ "$m" = true ]; then ok '웹이 앱으로 열린 줄 앎(standalone)'; else bad "웹이 앱으로 열린 줄 모름 ($m)"; fi
+m=$(look eval 'demo=1' 'document.referrer' 2>&1 | tail -1)
+if [[ "$m" == *"android-app://$PKG"* ]]; then ok "웹이 우리 앱에서 열린 줄 앎 ($m)"; else bad "웹이 어느 앱에서 열렸는지 모름 ($m)"; fi
+
+# 떠 있을 때 둘째 링크
+link "$DEMO&t=2"
+if page 'demo=1&t=2(#.*)?$' 30; then
+  n=$(urls | grep -c '/hisbooks/')
+  c=$(ours | grep -c '^com.android.chrome/')
+  if [ "$n" = 1 ] && [ "$c" = 1 ]; then ok '떠 있을 때 온 링크: 그 창의 주소가 바뀜'; else bad "떠 있을 때 온 링크: 창이 늘어남 (쪽 $n · 화면 $c)"; fi
+else
+  bad '떠 있을 때 온 링크: 주소가 안 바뀜'
+fi
+in_our_task '둘째 링크'
+
+# 떠 있을 때 아이콘
+sh_ input keyevent KEYCODE_HOME
+sleep 1
+icon
+sleep 5
+f=$(front)
+if ! urls | grep -qE 'demo=1&t=2(#.*)?$'; then
+  bad '떠 있을 때 아이콘: 보던 쪽이 바뀜'
+elif [[ "$f" != *com.android.chrome/* ]]; then
+  bad "떠 있을 때 아이콘: 앱이 앞으로 안 나옴 ($f)"
+else
+  ok '떠 있을 때 아이콘: 보던 쪽 그대로 앞으로 나옴'
+fi
+
+# ---------------------------------------------------------------- 알림
+look eval 't=2' "Notification.requestPermission();1" press > /dev/null 2>&1
+sleep 5
+shot 3-ask
+at=$(screen | look find 'permission_allow_button$')
+if [ -n "$at" ]; then
+  ok '알림 허락 창이 뜸'
+  sh_ input tap $at
+  sleep 3
+elif [ "$(sh_ getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ]; then
+  bad '알림 허락 창이 안 뜸 (3-ask.png)'
+fi
+p=$(look eval 't=2' "(async()=>{const r=await navigator.serviceWorker.register('class-sw.js',{scope:'./class.html'});for(let i=0;i<40&&!r.active;i++)await new Promise(f=>setTimeout(f,250));await r.showNotification('시험 알림',{body:'가상 폰에서 띄움',icon:'app-icon-192.png',badge:'class-badge.png'});return Notification.permission})()" press 2>&1 | tail -1)
+sleep 4
+sh_ dumpsys notification --noredact > "$OUT/notify.tmp"
+if grep -E 'NotificationRecord\(' "$OUT/notify.tmp" | grep -q "pkg=$PKG"; then
+  ok '알림이 히즈클래스 이름으로 뜸'
+else
+  bad "알림이 히즈클래스 이름으로 안 뜸 ($p)"
+fi
+if grep -q '히즈클래스 알림' "$OUT/notify.tmp"; then ok '알림 갈래 이름 = 히즈클래스 알림'; else bad '알림 갈래 이름이 다름'; fi
+grep -E "$PKG|히즈클래스" "$OUT/notify.tmp" | head -60 > "$OUT/notify.txt"
+rm -f "$OUT/notify.tmp"
+sh_ cmd statusbar expand-notifications
+sleep 2
+shot 3-notify
+sh_ cmd statusbar collapse
+crash debug
+
+# ---------------------------------------------------------------- 밖에서 엉뚱한 주소를 떠안김
+stop
+link 'https://example.com/hisbooks/class.html'
+if ! page '/hisbooks/class\.html(#.*)?$' 40; then
+  bad "엉뚱한 주소를 떠안긴 뒤: 보통 쪽이 안 열림 ($(urls | tr '\n' ' '))"
+elif urls | grep -q example.com; then
+  bad '엉뚱한 주소가 열림'
+else
+  ok '엉뚱한 주소는 버리고 보통처럼 엶'
+fi
+
+# ---------------------------------------------------------------- 어두운 화면
+stop
+sh_ cmd uimode night yes
+sleep 2
+link "$DEMO"
+for i in 1 2 3; do shot "4-dark-first-$i"; done
+if page 'demo=1(#.*)?$' 60; then ok '어두운 화면: 체험 쪽이 열림'; else bad '어두운 화면: 체험 쪽이 안 열림'; fi
+shot 4-dark
+no_bar '어두운 화면' 4-dark
+sh_ cmd uimode night no
+
+# ---------------------------------------------------------------- 홈 화면 아이콘
+sh_ input keyevent KEYCODE_HOME
+sleep 2
+sh_ input swipe 540 1900 540 300 250
+sleep 3
+shot 5-icon
+sh_ input swipe 540 1900 540 300 250
+sleep 2
+shot 5-icon-2
+sh_ input keyevent KEYCODE_HOME
+
+# ---------------------------------------------------------------- 스토어에 올릴 것처럼 줄인 앱
+stop
+crash wrong-link
+if [ -f "$APKS/app-release-test.apk" ]; then
+  adb uninstall "$PKG"
+  adb logcat -c
+  if adb install -r "$APKS/app-release-test.apk"; then
+    link "$DEMO"
+    if page 'demo=1(#.*)?$' 60; then ok '줄인 앱: 체험 쪽이 열림'; else bad '줄인 앱: 체험 쪽이 안 열림'; fi
+    shot 6-release
+    in_our_task '줄인 앱'
+    stop
+    icon
+    sleep 9
+    o=$(last_open)
+    if [ "$(opens)" -ge 2 ]; then ok "줄인 앱: 처음 켬 $o ms"; else bad '줄인 앱: 아이콘으로 안 열림'; fi
+    in_our_task '줄인 앱 아이콘'
+    crash release
+  else
+    bad '줄인 앱: 설치 안 됨'
+  fi
+else
+  bad '줄인 앱 파일이 없음'
+fi
+
+echo '끝까지 돌았음' >> "$OUT/result.txt"
