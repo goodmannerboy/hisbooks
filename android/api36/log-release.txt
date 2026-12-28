@@ -1,176 +1,167 @@
-W/WifiService(  668): Couldn't get PackageInfo for package:io.github.goodmannerboy.hisclass
-D/WifiService(  668): Remove settings for package:io.github.goodmannerboy.hisclass
-D/WifiConfigManager(  668): Remove all networks for app ApplicationInfo{f109e68 io.github.goodmannerboy.hisclass}
-V/WifiScanRequestProxy(  668): Clearing scan request timestamps for uid=10216, packageName=io.github.goodmannerboy.hisclass
-I/PasspointManager(  668): No app ops listener found for io.github.goodmannerboy.hisclass
-D/MediaProvider( 1840): Deleted 0 Android/media items belonging to io.github.goodmannerboy.hisclass on /data/user/0/com.google.android.providers.media.module/databases/external.db
-I/FuseDaemon( 1840): Successfully deleted rows in leveldb for owner_id:  and ownerPackageIdentifier: io.github.goodmannerboy.hisclass::0
-D/MediaGrants( 1840): Removed 0 media_grants for 0 user for [io.github.goodmannerboy.hisclass]. Reason: Package orphaned
-I/Blockstore( 1544): [PackageIntentOperation] Deleted restore credential for package io.github.goodmannerboy.hisclass is successful: true [CONTEXT service_id=258 ]
-I/Blockstore( 1544): [DataStoreImpl] Clearing all the Blockstore Data for package io.github.goodmannerboy.hisclass [CONTEXT service_id=258 ]
-I/Blockstore( 1544): [DataStoreImpl] Removing Blockstore data for packages [io.github.goodmannerboy.hisclass] [CONTEXT service_id=258 ]
-I/ArtService(  668): Adjusting the compiler filter for 'io.github.goodmannerboy.hisclass' from 'speed-profile' to 'verify' because there is no valid profile
-I/ProximityAuth( 1425): [RecentAppsMediator] Package removed: (user=UserHandle{0}) io.github.goodmannerboy.hisclass
-I/artd    ( 7275): GetBestInfo: /data/app/~~2na1y_nSnDjCz4FgQ4Bo_w==/io.github.goodmannerboy.hisclass-mu1_7XC3G2VR2IBpYSNH2w==/base.apk has no usable artifacts
-I/artd    ( 7275): Running dex2oat: /apex/com.android.art/bin/art_exec --drop-capabilities --set-task-profile=Dex2OatBootComplete --set-priority=background --keep-fds=7:8:9:10 -- /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~2na1y_nSnDjCz4FgQ4Bo_w==/io.github.goodmannerboy.hisclass-mu1_7XC3G2VR2IBpYSNH2w==/base.apk --oat-fd=8 --oat-location=/data/app/~~2na1y_nSnDjCz4FgQ4Bo_w==/io.github.goodmannerboy.hisclass-mu1_7XC3G2VR2IBpYSNH2w==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~2na1y_nSnDjCz4FgQ4Bo_w==/io.github.goodmannerboy.hisclass-mu1_7XC3G2VR2IBpYSNH2w== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:36 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-name:io.github.goodmannerboy.hisclass,app-version-name:1.0.0,app-version-code:1,art-version:360527520
-I/artd    ( 7275): Opened FDs: 7:/data/app/~~2na1y_nSnDjCz4FgQ4Bo_w==/io.github.goodmannerboy.hisclass-mu1_7XC3G2VR2IBpYSNH2w==/base.apk 8:/data/app/~~2na1y_nSnDjCz4FgQ4Bo_w==/io.github.goodmannerboy.hisclass-mu1_7XC3G2VR2IBpYSNH2w==/oat/x86_64/base.odex.hrOh9x.tmp 9:/data/app/~~2na1y_nSnDjCz4FgQ4Bo_w==/io.github.goodmannerboy.hisclass-mu1_7XC3G2VR2IBpYSNH2w==/oat/x86_64/base.vdex.Fl4JBl.tmp 10:/data/app/~~2na1y_nSnDjCz4FgQ4Bo_w==/io.github.goodmannerboy.hisclass-mu1_7XC3G2VR2IBpYSNH2w==/oat/x86_64/base.odex.swap.PJb6Ho.tmp 
-W/TWAConnectionPool( 7298): No TWA candidates for https://goodmannerboy.github.io have been registered.
-D/LauncherAppsCallbackImpl( 1371): onPackageRemoved triggered for packageName=io.github.goodmannerboy.hisclass, user=UserHandle{0}
-D/PackageUpdatedTask( 1371): Package updated: mOp=REMOVE packages=[io.github.goodmannerboy.hisclass], user=UserHandle{0}
-W/cr_TWAClient( 7298): Failed to connect to TWA to execute command
-W/cr_TWAClient( 7298): java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: No service exists for scope
-W/cr_TWAClient( 7298): 	at N0.d(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:21)
-W/cr_TWAClient( 7298): 	at N0.get(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:81)
-W/cr_TWAClient( 7298): 	at OK4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:9)
-W/cr_TWAClient( 7298): 	at cu4.f(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:31)
-W/cr_TWAClient( 7298): 	at au4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:3)
-W/cr_TWAClient( 7298): 	at android.os.Handler.handleCallback(Handler.java:995)
-W/cr_TWAClient( 7298): 	at android.os.Handler.dispatchMessage(Handler.java:103)
-W/cr_TWAClient( 7298): 	at android.os.Looper.loopOnce(Looper.java:248)
-W/cr_TWAClient( 7298): 	at android.os.Looper.loop(Looper.java:338)
-W/cr_TWAClient( 7298): 	at android.app.ActivityThread.main(ActivityThread.java:9067)
-W/cr_TWAClient( 7298): 	at java.lang.reflect.Method.invoke(Native Method)
-W/cr_TWAClient( 7298): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
-W/cr_TWAClient( 7298): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
-W/cr_TWAClient( 7298): Caused by: java.lang.IllegalArgumentException: No service exists for scope
-W/cr_TWAClient( 7298): 	at MK4.b(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:68)
-W/cr_TWAClient( 7298): 	at org.chromium.chrome.browser.browserservices.InstalledWebappBroadcastReceiver.onReceive(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:213)
-W/cr_TWAClient( 7298): 	at android.app.ActivityThread.handleReceiver(ActivityThread.java:5029)
-W/cr_TWAClient( 7298): 	at android.app.ActivityThread.-$$Nest$mhandleReceiver(Unknown Source:0)
-W/cr_TWAClient( 7298): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2577)
-W/cr_TWAClient( 7298): 	at android.os.Handler.dispatchMessage(Handler.java:110)
-W/cr_TWAClient( 7298): 	... 6 more
-W/cr_TWAClient( 7298): Unable to check notification permission.
-I/AiAiEcho( 1854): AppFetcherImplV2 onPackageRemoved io.github.goodmannerboy.hisclass.
-W/dex2oat64( 7337): /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~2na1y_nSnDjCz4FgQ4Bo_w==/io.github.goodmannerboy.hisclass-mu1_7XC3G2VR2IBpYSNH2w==/base.apk --oat-fd=8 --oat-location=/data/app/~~2na1y_nSnDjCz4FgQ4Bo_w==/io.github.goodmannerboy.hisclass-mu1_7XC3G2VR2IBpYSNH2w==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~2na1y_nSnDjCz4FgQ4Bo_w==/io.github.goodmannerboy.hisclass-mu1_7XC3G2VR2IBpYSNH2w== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:36 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-name:io.github.goodmannerboy.hisclass,app-version-name:1.0.0,app-version-code:1,art-version:360527520
-I/dex2oat64( 7337): /apex/com.android.art/bin/dex2oat64 --output-vdex-fd=9 --class-loader-context=PCL[] --classpath-dir=/data/app/~~2na1y_nSnDjCz4FgQ4Bo_w==/io.github.goodmannerboy.hisclass-mu1_7XC3G2VR2IBpYSNH2w== --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --comments=app-name:io.github.goodmannerboy.hisclass,app-version-name:1.0.0,app-version-code:1,art-version:360527520
-D/PersistedStoragePackageUninstalledReceiver( 1097): Received android.intent.action.PACKAGE_FULLY_REMOVED for io.github.goodmannerboy.hisclass for u0
-D/PackageUpdatedTask( 1371): REMOVE: removing package=io.github.goodmannerboy.hisclass
-D/PackageUpdatedTask( 1371): OP_REMOVE: removing packages=[io.github.goodmannerboy.hisclass]
-D/ModelWriter( 1371): removing items from db . Reason: [removed because the corresponding package or component is removed. mOp=3 removedPackages=[io.github.goodmannerboy.hisclass] removedComponents=[]]
-I/Icing   ( 1544): doRemovePackageData io.github.goodmannerboy.hisclass
-I/ArtService(  668): Dexopt result: [packageName = io.github.goodmannerboy.hisclass] DexContainerFileDexoptResult{dexContainerFile=/data/app/~~2na1y_nSnDjCz4FgQ4Bo_w==/io.github.goodmannerboy.hisclass-mu1_7XC3G2VR2IBpYSNH2w==/base.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=505, dex2oatCpuTimeMillis=100, sizeBytes=252340, sizeBeforeBytes=0, extendedStatusFlags=[]}
-W/SQLiteLog( 1544): (28) double-quoted string literal: "io.github.goodmannerboy.hisclass"
-D/CarrierSvcBindHelper( 1275): onPackageAdded: io.github.goodmannerboy.hisclass
-I/SatelliteAppTracker( 1275): onPackageAdded : io.github.goodmannerboy.hisclass
-D/ImsResolver( 1275): maybeAddedImsService, packageName: io.github.goodmannerboy.hisclass
-V/ImsResolver( 1275): searchForImsServices: package=io.github.goodmannerboy.hisclass, users=[UserHandle{0}]
-V/ImsResolver( 1275): searchForImsServices: package=io.github.goodmannerboy.hisclass, users=[UserHandle{0}]
-I/SdkSandboxManager(  668): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10217, mPackageName='io.github.goodmannerboy.hisclass, mAppProcessToken='null'}
-W/VvmPkgInstalledRcvr( 1275): carrierVvmPkgAdded: carrier vvm packages doesn't contain io.github.goodmannerboy.hisclass
-I/SafetyLabelChangedBroadcastReceiver( 1097): received broadcast packageName: io.github.goodmannerboy.hisclass, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
-D/LauncherAppsCallbackImpl( 1371): onPackageAdded triggered for packageName=io.github.goodmannerboy.hisclass, user=UserHandle{0}
-D/PackageUpdatedTask( 1371): Package updated: mOp=ADD packages=[io.github.goodmannerboy.hisclass], user=UserHandle{0}
-D/NativePermissionController(  542): updatePackagesForUid, UidPackageState{uid: 10217, packageNames: [io.github.goodmannerboy.hisclass]}
-I/AiAiEcho( 1854): AppFetcherImplV2 updateApps package:[io.github.goodmannerboy.hisclass], userId:[0], reason:[package is added.].
-I/SatelliteAppTracker( 1275): onPackageModified : io.github.goodmannerboy.hisclass
-I/AiAiEcho( 1854): AppIndexer Package:[io.github.goodmannerboy.hisclass] UserProfile:[0] Enabled:[true].
-I/AiAiEcho( 1854): AppFetcherImplV2 updateApps package:[io.github.goodmannerboy.hisclass], userId:[0], reason:[package is updated.].
-D/CarrierSvcBindHelper( 1275): onPackageModified: io.github.goodmannerboy.hisclass
-D/ImsResolver( 1275): maybeAddedImsService, packageName: io.github.goodmannerboy.hisclass
-V/ImsResolver( 1275): searchForImsServices: package=io.github.goodmannerboy.hisclass, users=[UserHandle{0}]
-V/ImsResolver( 1275): searchForImsServices: package=io.github.goodmannerboy.hisclass, users=[UserHandle{0}]
-D/SatelliteController( 1275): packageStateChanged: package:io.github.goodmannerboy.hisclass DefaultSmsPackageName:com.google.android.apps.messaging
-I/ProximityAuth( 1425): [RecentAppsMediator] Package added: (user=UserHandle{0}) io.github.goodmannerboy.hisclass
-I/Blockstore( 1544): [DataStoreImpl] Clearing Blockstore Data for package io.github.goodmannerboy.hisclass [CONTEXT service_id=258 ]
-D/nativeloader( 7392): Configuring clns-9 for other apk /data/app/~~2na1y_nSnDjCz4FgQ4Bo_w==/io.github.goodmannerboy.hisclass-mu1_7XC3G2VR2IBpYSNH2w==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~2na1y_nSnDjCz4FgQ4Bo_w==/io.github.goodmannerboy.hisclass-mu1_7XC3G2VR2IBpYSNH2w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-V/GraphicsEnvironment( 7392): io.github.goodmannerboy.hisclass is not listed in per-application setting
-V/GraphicsEnvironment( 7392): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
-I/HisClass( 7392): open kind=link waited=0
-I/AppLinksAsyncVerifierV2( 1544): Verification result: checking for a statement with source https://goodmannerboy.github.io, relation delegate_permission/common.handle_all_urls, and target io.github.goodmannerboy.hisclass --> false. [CONTEXT service_id=244 ]
-I/AppLinksHostsVerifierV2( 1544): Verification io.github.goodmannerboy.hisclass complete. Successful hosts: . Failed hosts: goodmannerboy.github.io. Error hosts: . [CONTEXT service_id=244 ]
-I/AppLinksRequestHandler( 1544): Updating url filtering rules for io.github.goodmannerboy.hisclass: {goodmannerboy.github.io=[]} [CONTEXT service_id=244 ]
-D/SharedPreferencesImpl( 7392): Time required to fsync /data/user/0/io.github.goodmannerboy.hisclass/shared_prefs/TrustedWebActivityLauncherPrefs.xml: [<1: 0, <2: 0, <4: 0, <8: 0, <16: 0, <32: 0, <64: 0, <128: 0, <256: 0, <512: 1, <1024: 0, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
-D/PackageUpdatedTask( 1371): Package updated: mOp=UPDATE packages=[io.github.goodmannerboy.hisclass], user=UserHandle{0}
-D/SessionCommitReceiver( 1371): Removing unneeded PromiseIcon for package: io.github.goodmannerboy.hisclass, install reason: 0, alreadyAddedPromiseIcon: false
-D/PackageUpdatedTask( 1371): Package updated: mOp=UPDATE packages=[io.github.goodmannerboy.hisclass], user=UserHandle{0}
-I/AiAiEcho( 1854): AppIndexer Package:[io.github.goodmannerboy.hisclass] UserProfile:[0] Enabled:[true].
-I/AiAiEcho( 1854): AppFetcherImplV2 updateApps package:[io.github.goodmannerboy.hisclass], userId:[0], reason:[package is updated.].
-D/TwaLauncher( 7392): Storing delegation token for established TWA session (provider=com.android.chrome).
-I/ActivityTaskManager(  668): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s653ms
-I/ImeTracker(  668): io.github.goodmannerboy.hisclass:f4133811: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
-I/ImeTracker( 7392): io.github.goodmannerboy.hisclass:f4133811: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
-I/GoogleInputMethodService( 1811): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
-D/TwaLauncher( 7392): Launching Trusted Web Activity.
-I/ContentCaptureHelper( 7298): Setting logging level to DEBUG
-W/TWAConnectionPool( 7298): No TWA candidates for https://goodmannerboy.github.io/hisbooks/class.html?demo=1 have been registered.
-I/ContentCaptureHelper( 7298): Setting logging level to DEBUG
-W/cr_TWAClient( 7298): Failed to connect to TWA to execute command
-W/cr_TWAClient( 7298): java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: No service exists for scope
-W/cr_TWAClient( 7298): 	at N0.d(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:21)
-W/cr_TWAClient( 7298): 	at N0.get(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:81)
-W/cr_TWAClient( 7298): 	at OK4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:9)
-W/cr_TWAClient( 7298): 	at android.os.MessageQueue.nativePollOnce(Native Method)
-W/cr_TWAClient( 7298): 	at android.os.MessageQueue.nextLegacy(MessageQueue.java:913)
-W/cr_TWAClient( 7298): 	at android.os.MessageQueue.next(MessageQueue.java:1025)
-W/cr_TWAClient( 7298): 	at android.os.Looper.loopOnce(Looper.java:196)
-W/cr_TWAClient( 7298): 	at android.os.Looper.loop(Looper.java:338)
-W/cr_TWAClient( 7298): 	at android.app.ActivityThread.main(ActivityThread.java:9067)
-W/cr_TWAClient( 7298): 	at java.lang.reflect.Method.invoke(Native Method)
-W/cr_TWAClient( 7298): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
-W/cr_TWAClient( 7298): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
-W/cr_TWAClient( 7298): Caused by: java.lang.IllegalArgumentException: No service exists for scope
-W/cr_TWAClient( 7298): 	at MK4.b(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:68)
-W/cr_TWAClient( 7298): 	at oP1.a(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:355)
-W/cr_TWAClient( 7298): 	at RK4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:39)
-W/cr_TWAClient( 7298): 	at ps0.a(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:30)
-W/cr_TWAClient( 7298): 	at ps0.b(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:33)
-W/cr_TWAClient( 7298): 	at ps0.T(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:7)
-W/cr_TWAClient( 7298): 	at Yn.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:115)
-W/cr_TWAClient( 7298): 	at LY.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:99)
-W/cr_TWAClient( 7298): 	at MD.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:30)
-W/cr_TWAClient( 7298): 	at org.chromium.chrome.browser.customtabs.CustomTabActivity.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:56)
-W/cr_TWAClient( 7298): 	at MO.F(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:1)
-W/cr_TWAClient( 7298): 	at IZ.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:51)
-W/cr_TWAClient( 7298): 	at kV.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:52)
-W/cr_TWAClient( 7298): 	... 9 more
-W/cr_TWAClient( 7298): Unable to check notification permission.
-I/ContentCaptureHelper( 7298): Setting logging level to DEBUG
-D/ProfileInstaller( 7392): Installing profile for io.github.goodmannerboy.hisclass
-D/CarrierSvcBindHelper( 1275): onHandleForceStop: [io.github.goodmannerboy.hisclass]
-I/AndroidRuntime( 7469): VM exiting with result code 0, cleanup skipped.
-D/nativeloader( 7569): Configuring clns-9 for other apk /data/app/~~2na1y_nSnDjCz4FgQ4Bo_w==/io.github.goodmannerboy.hisclass-mu1_7XC3G2VR2IBpYSNH2w==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~2na1y_nSnDjCz4FgQ4Bo_w==/io.github.goodmannerboy.hisclass-mu1_7XC3G2VR2IBpYSNH2w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-V/GraphicsEnvironment( 7569): io.github.goodmannerboy.hisclass is not listed in per-application setting
-V/GraphicsEnvironment( 7569): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
-I/HisClass( 7569): open kind=missed waited=595
-I/ActivityTaskManager(  668): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s139ms
-I/ImeTracker(  668): io.github.goodmannerboy.hisclass:9f3e5e94: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
-I/ImeTracker( 7569): io.github.goodmannerboy.hisclass:9f3e5e94: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
-I/GoogleInputMethodService( 1811): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
-D/TwaLauncher( 7569): Storing delegation token for established TWA session (provider=com.android.chrome).
-D/TwaLauncher( 7569): Launching Trusted Web Activity.
-I/ContentCaptureHelper( 7592): Setting logging level to DEBUG
-W/TWAConnectionPool( 7592): No TWA candidates for https://goodmannerboy.github.io/hisbooks/class.html have been registered.
-I/ContentCaptureHelper( 7592): Setting logging level to DEBUG
-W/cr_TWAClient( 7592): Failed to connect to TWA to execute command
-W/cr_TWAClient( 7592): java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: No service exists for scope
-W/cr_TWAClient( 7592): 	at N0.d(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:21)
-W/cr_TWAClient( 7592): 	at N0.get(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:81)
-W/cr_TWAClient( 7592): 	at OK4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:9)
-W/cr_TWAClient( 7592): 	at android.os.MessageQueue.nativePollOnce(Native Method)
-W/cr_TWAClient( 7592): 	at android.os.MessageQueue.nextLegacy(MessageQueue.java:913)
-W/cr_TWAClient( 7592): 	at android.os.MessageQueue.next(MessageQueue.java:1025)
-W/cr_TWAClient( 7592): 	at android.os.Looper.loopOnce(Looper.java:196)
-W/cr_TWAClient( 7592): 	at android.os.Looper.loop(Looper.java:338)
-W/cr_TWAClient( 7592): 	at android.app.ActivityThread.main(ActivityThread.java:9067)
-W/cr_TWAClient( 7592): 	at java.lang.reflect.Method.invoke(Native Method)
-W/cr_TWAClient( 7592): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
-W/cr_TWAClient( 7592): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
-W/cr_TWAClient( 7592): Caused by: java.lang.IllegalArgumentException: No service exists for scope
-W/cr_TWAClient( 7592): 	at MK4.b(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:68)
-W/cr_TWAClient( 7592): 	at oP1.a(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:355)
-W/cr_TWAClient( 7592): 	at RK4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:39)
-W/cr_TWAClient( 7592): 	at ps0.a(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:30)
-W/cr_TWAClient( 7592): 	at ps0.b(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:33)
-W/cr_TWAClient( 7592): 	at ps0.T(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:7)
-W/cr_TWAClient( 7592): 	at Yn.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:115)
-W/cr_TWAClient( 7592): 	at LY.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:99)
-W/cr_TWAClient( 7592): 	at MD.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:30)
-W/cr_TWAClient( 7592): 	at org.chromium.chrome.browser.customtabs.CustomTabActivity.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:56)
-W/cr_TWAClient( 7592): 	at MO.F(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:1)
-W/cr_TWAClient( 7592): 	at IZ.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:51)
-W/cr_TWAClient( 7592): 	at kV.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:52)
-W/cr_TWAClient( 7592): 	... 9 more
-W/cr_TWAClient( 7592): Unable to check notification permission.
-I/ContentCaptureHelper( 7592): Setting logging level to DEBUG
-D/ProfileInstaller( 7569): Installing profile for io.github.goodmannerboy.hisclass
+D/LauncherAppsCallbackImpl( 1376): onPackageRemoved triggered for packageName=io.github.goodmannerboy.hisclass, user=UserHandle{0}
+D/PackageUpdatedTask( 1376): Package updated: mOp=REMOVE packages=[io.github.goodmannerboy.hisclass], user=UserHandle{0}
+D/PackageUpdatedTask( 1376): REMOVE: removing package=io.github.goodmannerboy.hisclass
+D/PackageUpdatedTask( 1376): OP_REMOVE: removing packages=[io.github.goodmannerboy.hisclass]
+D/ModelWriter( 1376): removing items from db . Reason: [removed because the corresponding package or component is removed. mOp=3 removedPackages=[io.github.goodmannerboy.hisclass] removedComponents=[]]
+I/AiAiEcho( 1877): AppFetcherImplV2 onPackageRemoved io.github.goodmannerboy.hisclass.
+I/ProximityAuth( 1438): [RecentAppsMediator] Package removed: (user=UserHandle{0}) io.github.goodmannerboy.hisclass
+D/MediaProvider( 1833): Deleted 0 Android/media items belonging to io.github.goodmannerboy.hisclass on /data/user/0/com.google.android.providers.media.module/databases/external.db
+I/FuseDaemon( 1833): Successfully deleted rows in leveldb for owner_id:  and ownerPackageIdentifier: io.github.goodmannerboy.hisclass::0
+I/ArtService(  671): Adjusting the compiler filter for 'io.github.goodmannerboy.hisclass' from 'speed-profile' to 'verify' because there is no valid profile
+I/Blockstore( 1546): [PackageIntentOperation] Deleted restore credential for package io.github.goodmannerboy.hisclass is successful: true [CONTEXT service_id=258 ]
+I/Blockstore( 1546): [DataStoreImpl] Clearing all the Blockstore Data for package io.github.goodmannerboy.hisclass [CONTEXT service_id=258 ]
+I/artd    ( 7653): GetBestInfo: /data/app/~~MyhZKa2IpLZAvmIrjj9QEw==/io.github.goodmannerboy.hisclass-rwqJxi2ESIHNlZnlcjAakQ==/base.apk has no usable artifacts
+I/artd    ( 7653): Running dex2oat: /apex/com.android.art/bin/art_exec --drop-capabilities --set-task-profile=Dex2OatBootComplete --set-priority=background --keep-fds=7:8:9:10 -- /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~MyhZKa2IpLZAvmIrjj9QEw==/io.github.goodmannerboy.hisclass-rwqJxi2ESIHNlZnlcjAakQ==/base.apk --oat-fd=8 --oat-location=/data/app/~~MyhZKa2IpLZAvmIrjj9QEw==/io.github.goodmannerboy.hisclass-rwqJxi2ESIHNlZnlcjAakQ==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~MyhZKa2IpLZAvmIrjj9QEw==/io.github.goodmannerboy.hisclass-rwqJxi2ESIHNlZnlcjAakQ== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:36 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-name:io.github.goodmannerboy.hisclass,app-version-name:1.0.0,app-version-code:1,art-version:360527520
+I/artd    ( 7653): Opened FDs: 7:/data/app/~~MyhZKa2IpLZAvmIrjj9QEw==/io.github.goodmannerboy.hisclass-rwqJxi2ESIHNlZnlcjAakQ==/base.apk 8:/data/app/~~MyhZKa2IpLZAvmIrjj9QEw==/io.github.goodmannerboy.hisclass-rwqJxi2ESIHNlZnlcjAakQ==/oat/x86_64/base.odex.60xacU.tmp 9:/data/app/~~MyhZKa2IpLZAvmIrjj9QEw==/io.github.goodmannerboy.hisclass-rwqJxi2ESIHNlZnlcjAakQ==/oat/x86_64/base.vdex.huhd5J.tmp 10:/data/app/~~MyhZKa2IpLZAvmIrjj9QEw==/io.github.goodmannerboy.hisclass-rwqJxi2ESIHNlZnlcjAakQ==/oat/x86_64/base.odex.swap.SWo0B1.tmp 
+I/Blockstore( 1546): [DataStoreImpl] Removing Blockstore data for packages [io.github.goodmannerboy.hisclass] [CONTEXT service_id=258 ]
+D/MediaGrants( 1833): Removed 0 media_grants for 0 user for [io.github.goodmannerboy.hisclass]. Reason: Package orphaned
+W/dex2oat64( 7730): /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~MyhZKa2IpLZAvmIrjj9QEw==/io.github.goodmannerboy.hisclass-rwqJxi2ESIHNlZnlcjAakQ==/base.apk --oat-fd=8 --oat-location=/data/app/~~MyhZKa2IpLZAvmIrjj9QEw==/io.github.goodmannerboy.hisclass-rwqJxi2ESIHNlZnlcjAakQ==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~MyhZKa2IpLZAvmIrjj9QEw==/io.github.goodmannerboy.hisclass-rwqJxi2ESIHNlZnlcjAakQ== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:36 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-name:io.github.goodmannerboy.hisclass,app-version-name:1.0.0,app-version-code:1,art-version:360527520
+W/TWAConnectionPool( 7667): No TWA candidates for https://goodmannerboy.github.io have been registered.
+I/dex2oat64( 7730): /apex/com.android.art/bin/dex2oat64 --output-vdex-fd=9 --class-loader-context=PCL[] --classpath-dir=/data/app/~~MyhZKa2IpLZAvmIrjj9QEw==/io.github.goodmannerboy.hisclass-rwqJxi2ESIHNlZnlcjAakQ== --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --comments=app-name:io.github.goodmannerboy.hisclass,app-version-name:1.0.0,app-version-code:1,art-version:360527520
+W/cr_TWAClient( 7667): Failed to connect to TWA to execute command
+W/cr_TWAClient( 7667): java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: No service exists for scope
+W/cr_TWAClient( 7667): 	at N0.d(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:21)
+W/cr_TWAClient( 7667): 	at N0.get(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:81)
+W/cr_TWAClient( 7667): 	at OK4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:9)
+W/cr_TWAClient( 7667): 	at cu4.f(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:31)
+W/cr_TWAClient( 7667): 	at au4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:3)
+W/cr_TWAClient( 7667): 	at android.os.Handler.handleCallback(Handler.java:995)
+W/cr_TWAClient( 7667): 	at android.os.Handler.dispatchMessage(Handler.java:103)
+W/cr_TWAClient( 7667): 	at android.os.Looper.loopOnce(Looper.java:248)
+W/cr_TWAClient( 7667): 	at android.os.Looper.loop(Looper.java:338)
+W/cr_TWAClient( 7667): 	at android.app.ActivityThread.main(ActivityThread.java:9067)
+W/cr_TWAClient( 7667): 	at java.lang.reflect.Method.invoke(Native Method)
+W/cr_TWAClient( 7667): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+W/cr_TWAClient( 7667): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+W/cr_TWAClient( 7667): Caused by: java.lang.IllegalArgumentException: No service exists for scope
+W/cr_TWAClient( 7667): 	at MK4.b(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:68)
+W/cr_TWAClient( 7667): 	at org.chromium.chrome.browser.browserservices.InstalledWebappBroadcastReceiver.onReceive(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:213)
+W/cr_TWAClient( 7667): 	at android.app.ActivityThread.handleReceiver(ActivityThread.java:5029)
+W/cr_TWAClient( 7667): 	at android.app.ActivityThread.-$$Nest$mhandleReceiver(Unknown Source:0)
+W/cr_TWAClient( 7667): 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2577)
+W/cr_TWAClient( 7667): 	at android.os.Handler.dispatchMessage(Handler.java:110)
+W/cr_TWAClient( 7667): 	... 6 more
+W/cr_TWAClient( 7667): Unable to check notification permission.
+I/Icing   ( 1546): doRemovePackageData io.github.goodmannerboy.hisclass
+W/SQLiteLog( 1546): (28) double-quoted string literal: "io.github.goodmannerboy.hisclass"
+D/PersistedStoragePackageUninstalledReceiver( 1102): Received android.intent.action.PACKAGE_FULLY_REMOVED for io.github.goodmannerboy.hisclass for u0
+I/ArtService(  671): Dexopt result: [packageName = io.github.goodmannerboy.hisclass] DexContainerFileDexoptResult{dexContainerFile=/data/app/~~MyhZKa2IpLZAvmIrjj9QEw==/io.github.goodmannerboy.hisclass-rwqJxi2ESIHNlZnlcjAakQ==/base.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=386, dex2oatCpuTimeMillis=110, sizeBytes=252636, sizeBeforeBytes=0, extendedStatusFlags=[]}
+D/CarrierSvcBindHelper( 1270): onPackageAdded: io.github.goodmannerboy.hisclass
+I/SafetyLabelChangedBroadcastReceiver( 1102): received broadcast packageName: io.github.goodmannerboy.hisclass, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+I/SatelliteAppTracker( 1270): onPackageAdded : io.github.goodmannerboy.hisclass
+D/NativePermissionController(  543): updatePackagesForUid, UidPackageState{uid: 10217, packageNames: [io.github.goodmannerboy.hisclass]}
+D/ImsResolver( 1270): maybeAddedImsService, packageName: io.github.goodmannerboy.hisclass
+V/ImsResolver( 1270): searchForImsServices: package=io.github.goodmannerboy.hisclass, users=[UserHandle{0}]
+W/VvmPkgInstalledRcvr( 1270): carrierVvmPkgAdded: carrier vvm packages doesn't contain io.github.goodmannerboy.hisclass
+V/ImsResolver( 1270): searchForImsServices: package=io.github.goodmannerboy.hisclass, users=[UserHandle{0}]
+D/LauncherAppsCallbackImpl( 1376): onPackageAdded triggered for packageName=io.github.goodmannerboy.hisclass, user=UserHandle{0}
+D/PackageUpdatedTask( 1376): Package updated: mOp=ADD packages=[io.github.goodmannerboy.hisclass], user=UserHandle{0}
+I/SdkSandboxManager(  671): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10217, mPackageName='io.github.goodmannerboy.hisclass, mAppProcessToken='null'}
+I/SatelliteAppTracker( 1270): onPackageModified : io.github.goodmannerboy.hisclass
+D/CarrierSvcBindHelper( 1270): onPackageModified: io.github.goodmannerboy.hisclass
+I/AiAiEcho( 1877): AppFetcherImplV2 updateApps package:[io.github.goodmannerboy.hisclass], userId:[0], reason:[package is added.].
+D/ImsResolver( 1270): maybeAddedImsService, packageName: io.github.goodmannerboy.hisclass
+V/ImsResolver( 1270): searchForImsServices: package=io.github.goodmannerboy.hisclass, users=[UserHandle{0}]
+V/ImsResolver( 1270): searchForImsServices: package=io.github.goodmannerboy.hisclass, users=[UserHandle{0}]
+D/SatelliteController( 1270): packageStateChanged: package:io.github.goodmannerboy.hisclass DefaultSmsPackageName:com.google.android.apps.messaging
+I/AiAiEcho( 1877): AppIndexer Package:[io.github.goodmannerboy.hisclass] UserProfile:[0] Enabled:[true].
+I/AiAiEcho( 1877): AppFetcherImplV2 updateApps package:[io.github.goodmannerboy.hisclass], userId:[0], reason:[package is updated.].
+I/Blockstore( 1546): [DataStoreImpl] Clearing Blockstore Data for package io.github.goodmannerboy.hisclass [CONTEXT service_id=258 ]
+D/nativeloader( 7764): Configuring clns-9 for other apk /data/app/~~MyhZKa2IpLZAvmIrjj9QEw==/io.github.goodmannerboy.hisclass-rwqJxi2ESIHNlZnlcjAakQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~MyhZKa2IpLZAvmIrjj9QEw==/io.github.goodmannerboy.hisclass-rwqJxi2ESIHNlZnlcjAakQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment( 7764): io.github.goodmannerboy.hisclass is not listed in per-application setting
+V/GraphicsEnvironment( 7764): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
+I/AppLinksAsyncVerifierV2( 1546): Verification result: checking for a statement with source https://goodmannerboy.github.io, relation delegate_permission/common.handle_all_urls, and target io.github.goodmannerboy.hisclass --> false. [CONTEXT service_id=244 ]
+I/AppLinksHostsVerifierV2( 1546): Verification io.github.goodmannerboy.hisclass complete. Successful hosts: . Failed hosts: goodmannerboy.github.io. Error hosts: . [CONTEXT service_id=244 ]
+I/AppLinksRequestHandler( 1546): Updating url filtering rules for io.github.goodmannerboy.hisclass: {goodmannerboy.github.io=[]} [CONTEXT service_id=244 ]
+I/ProximityAuth( 1438): [RecentAppsMediator] Package added: (user=UserHandle{0}) io.github.goodmannerboy.hisclass
+D/SessionCommitReceiver( 1376): Removing unneeded PromiseIcon for package: io.github.goodmannerboy.hisclass, install reason: 0, alreadyAddedPromiseIcon: false
+D/PackageUpdatedTask( 1376): Package updated: mOp=UPDATE packages=[io.github.goodmannerboy.hisclass], user=UserHandle{0}
+I/HisClass( 7764): open kind=link waited=0
+D/TwaLauncher( 7764): Storing delegation token for established TWA session (provider=com.android.chrome).
+I/AiAiEcho( 1877): AppIndexer Package:[io.github.goodmannerboy.hisclass] UserProfile:[0] Enabled:[true].
+I/AiAiEcho( 1877): AppFetcherImplV2 updateApps package:[io.github.goodmannerboy.hisclass], userId:[0], reason:[package is updated.].
+D/PackageUpdatedTask( 1376): Package updated: mOp=UPDATE packages=[io.github.goodmannerboy.hisclass], user=UserHandle{0}
+D/TwaLauncher( 7764): Launching Trusted Web Activity.
+I/ActivityTaskManager(  671): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +2s324ms
+I/ContentCaptureHelper( 7667): Setting logging level to DEBUG
+W/TWAConnectionPool( 7667): No TWA candidates for https://goodmannerboy.github.io/hisbooks/class.html?demo=1&app=1 have been registered.
+I/ContentCaptureHelper( 7667): Setting logging level to DEBUG
+W/cr_TWAClient( 7667): Failed to connect to TWA to execute command
+W/cr_TWAClient( 7667): java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: No service exists for scope
+W/cr_TWAClient( 7667): 	at N0.d(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:21)
+W/cr_TWAClient( 7667): 	at N0.get(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:81)
+W/cr_TWAClient( 7667): 	at OK4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:9)
+W/cr_TWAClient( 7667): 	at android.os.MessageQueue.nativePollOnce(Native Method)
+W/cr_TWAClient( 7667): 	at android.os.MessageQueue.nextLegacy(MessageQueue.java:913)
+W/cr_TWAClient( 7667): 	at android.os.MessageQueue.next(MessageQueue.java:1025)
+W/cr_TWAClient( 7667): 	at android.os.Looper.loopOnce(Looper.java:196)
+W/cr_TWAClient( 7667): 	at android.os.Looper.loop(Looper.java:338)
+W/cr_TWAClient( 7667): 	at android.app.ActivityThread.main(ActivityThread.java:9067)
+W/cr_TWAClient( 7667): 	at java.lang.reflect.Method.invoke(Native Method)
+W/cr_TWAClient( 7667): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+W/cr_TWAClient( 7667): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+W/cr_TWAClient( 7667): Caused by: java.lang.IllegalArgumentException: No service exists for scope
+W/cr_TWAClient( 7667): 	at MK4.b(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:68)
+W/cr_TWAClient( 7667): 	at oP1.a(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:355)
+W/cr_TWAClient( 7667): 	at RK4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:39)
+W/cr_TWAClient( 7667): 	at ps0.a(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:30)
+W/cr_TWAClient( 7667): 	at ps0.b(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:33)
+W/cr_TWAClient( 7667): 	at ps0.T(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:7)
+W/cr_TWAClient( 7667): 	at Yn.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:115)
+W/cr_TWAClient( 7667): 	at LY.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:99)
+W/cr_TWAClient( 7667): 	at MD.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:30)
+W/cr_TWAClient( 7667): 	at org.chromium.chrome.browser.customtabs.CustomTabActivity.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:56)
+W/cr_TWAClient( 7667): 	at MO.F(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:1)
+W/cr_TWAClient( 7667): 	at IZ.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:51)
+W/cr_TWAClient( 7667): 	at kV.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:52)
+W/cr_TWAClient( 7667): 	... 9 more
+W/cr_TWAClient( 7667): Unable to check notification permission.
+I/ContentCaptureHelper( 7667): Setting logging level to DEBUG
+D/ProfileInstaller( 7764): Installing profile for io.github.goodmannerboy.hisclass
+D/CarrierSvcBindHelper( 1270): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+I/AndroidRuntime( 7849): VM exiting with result code 0, cleanup skipped.
+D/nativeloader( 7955): Configuring clns-9 for other apk /data/app/~~MyhZKa2IpLZAvmIrjj9QEw==/io.github.goodmannerboy.hisclass-rwqJxi2ESIHNlZnlcjAakQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~MyhZKa2IpLZAvmIrjj9QEw==/io.github.goodmannerboy.hisclass-rwqJxi2ESIHNlZnlcjAakQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment( 7955): io.github.goodmannerboy.hisclass is not listed in per-application setting
+V/GraphicsEnvironment( 7955): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
+I/HisClass( 7955): open kind=missed waited=1009
+I/ActivityTaskManager(  671): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s231ms
+I/ImeTracker(  671): io.github.goodmannerboy.hisclass:43d5cb5c: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/ImeTracker( 7955): io.github.goodmannerboy.hisclass:43d5cb5c: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+I/GoogleInputMethodService( 1703): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+D/TwaLauncher( 7955): Storing delegation token for established TWA session (provider=com.android.chrome).
+D/TwaLauncher( 7955): Launching Trusted Web Activity.
+I/ContentCaptureHelper( 7978): Setting logging level to DEBUG
+W/TWAConnectionPool( 7978): No TWA candidates for https://goodmannerboy.github.io/hisbooks/class.html?app=1 have been registered.
+I/ContentCaptureHelper( 7978): Setting logging level to DEBUG
+W/cr_TWAClient( 7978): Failed to connect to TWA to execute command
+W/cr_TWAClient( 7978): java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: No service exists for scope
+W/cr_TWAClient( 7978): 	at N0.d(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:21)
+W/cr_TWAClient( 7978): 	at N0.get(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:81)
+W/cr_TWAClient( 7978): 	at OK4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:9)
+W/cr_TWAClient( 7978): 	at android.os.MessageQueue.nativePollOnce(Native Method)
+W/cr_TWAClient( 7978): 	at android.os.MessageQueue.nextLegacy(MessageQueue.java:913)
+W/cr_TWAClient( 7978): 	at android.os.MessageQueue.next(MessageQueue.java:1025)
+W/cr_TWAClient( 7978): 	at android.os.Looper.loopOnce(Looper.java:196)
+W/cr_TWAClient( 7978): 	at android.os.Looper.loop(Looper.java:338)
+W/cr_TWAClient( 7978): 	at android.app.ActivityThread.main(ActivityThread.java:9067)
+W/cr_TWAClient( 7978): 	at java.lang.reflect.Method.invoke(Native Method)
+W/cr_TWAClient( 7978): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+W/cr_TWAClient( 7978): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+W/cr_TWAClient( 7978): Caused by: java.lang.IllegalArgumentException: No service exists for scope
+W/cr_TWAClient( 7978): 	at MK4.b(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:68)
+W/cr_TWAClient( 7978): 	at oP1.a(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:355)
+W/cr_TWAClient( 7978): 	at RK4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:39)
+W/cr_TWAClient( 7978): 	at ps0.a(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:30)
+W/cr_TWAClient( 7978): 	at ps0.b(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:33)
+W/cr_TWAClient( 7978): 	at ps0.T(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:7)
+W/cr_TWAClient( 7978): 	at Yn.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:115)
+W/cr_TWAClient( 7978): 	at LY.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:99)
+W/cr_TWAClient( 7978): 	at MD.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:30)
+W/cr_TWAClient( 7978): 	at org.chromium.chrome.browser.customtabs.CustomTabActivity.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:56)
+W/cr_TWAClient( 7978): 	at MO.F(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:1)
+W/cr_TWAClient( 7978): 	at IZ.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:51)
+W/cr_TWAClient( 7978): 	at kV.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:52)
+W/cr_TWAClient( 7978): 	... 9 more
+W/cr_TWAClient( 7978): Unable to check notification permission.
+I/ContentCaptureHelper( 7978): Setting logging level to DEBUG
+D/ProfileInstaller( 7955): Installing profile for io.github.goodmannerboy.hisclass

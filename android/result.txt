@@ -1,4 +1,4 @@
-올린 것 74d00520f15a720722f00833d4da992e0a36b539 · 돌린 번호 52297408040
+올린 것 f74e78448bdea9ffe6d3dbaafa2885aef20f19ef · 돌린 번호 52299878114
 조립 success · 가상 폰 success
 
 [build]
@@ -19,7 +19,7 @@
 통과 · 안 받는 주소: http://goodmannerboy.github.io/hisbooks/class.html
 통과 · 안 받는 주소: https://goodmannerboy.github.io/
 통과 · 안 받는 주소: https://example.com/hisbooks/class.html
-통과 · 처음 켬: open kind=missed waited=661 ms
+통과 · 처음 켬: open kind=missed waited=500 ms
 통과 · 처음 켬: 우리 앱 일감 안에서 크롬이 그림
 통과 · 처음 켬: 주소 줄이 없음
 통과 · 처음 켬: 찍은 그림에 흰 화면이 없음
@@ -29,13 +29,15 @@
 통과 · 밝은 화면: 주소 줄이 없음
 통과 · 웹이 앱으로 열린 줄 앎(standalone)
 통과 · 웹이 우리 앱에서 열린 줄 앎 ("android-app://io.github.goodmannerboy.hisclass/")
+통과 · 앱이 연 주소에 app=1 이 있음
 통과 · 떠 있을 때 온 링크: 그 주소로 열리고 창과 일감은 하나
 통과 · 둘째 링크: 우리 앱 일감 안에서 크롬이 그림
 통과 · 둘째 링크: 주소 줄이 없음
 통과 · 떠 있을 때 아이콘: 보던 쪽 그대로 앞으로 나옴
 통과 · 알림 허락 창이 뜸
-실패 · 알림이 히즈클래스 이름으로 안 뜸 (그 주소가 열려 있지 않음: demo=1)
-실패 · 알림 갈래 이름이 다름
+통과 · 알림을 허락한 뒤: 앱이 그대로 앞에 있음
+통과 · 알림이 히즈클래스 이름으로 뜸
+통과 · 알림 갈래 이름 = 히즈클래스 알림
 통과 · debug: 앱이 죽지 않음
 통과 · 엉뚱한 주소는 버리고 보통처럼 엶
 통과 · 어두운 화면: 체험 쪽이 열림
@@ -43,7 +45,7 @@
 통과 · wrong-link: 앱이 죽지 않음
 통과 · 줄인 앱: 체험 쪽이 열림
 통과 · 줄인 앱: 우리 앱 일감 안에서 크롬이 그림
-통과 · 줄인 앱: 처음 켬 open kind=missed waited=743 ms
+통과 · 줄인 앱: 처음 켬 open kind=missed waited=624 ms
 통과 · 줄인 앱 아이콘: 우리 앱 일감 안에서 크롬이 그림
 통과 · release: 앱이 죽지 않음
 끝까지 돌았음
@@ -59,22 +61,26 @@
 통과 · 안 받는 주소: http://goodmannerboy.github.io/hisbooks/class.html
 통과 · 안 받는 주소: https://goodmannerboy.github.io/
 통과 · 안 받는 주소: https://example.com/hisbooks/class.html
-통과 · 처음 켬: open kind=missed waited=779 ms
+통과 · 처음 켬: open kind=missed waited=1034 ms
 통과 · 처음 켬: 우리 앱 일감 안에서 크롬이 그림
 통과 · 처음 켬: 주소 줄이 없음
-통과 · 처음 켬: 찍은 그림에 흰 화면이 없음
+확인 · 처음 켬: 흰 화면에 가까운 그림이 있음 (1-first-*.png)
 통과 · 스토어가 답을 못 줘도 열리고, 세 번 뒤에는 안 기다림
 통과 · 밝은 화면: 체험 쪽이 열림
 통과 · 밝은 화면: 우리 앱 일감 안에서 크롬이 그림
-확인 · 밝은 화면: 화면 글을 못 읽음 → 주소 줄은 2-light.png 로 볼 것
+통과 · 밝은 화면: 주소 줄이 없음
 통과 · 웹이 앱으로 열린 줄 앎(standalone)
 통과 · 웹이 우리 앱에서 열린 줄 앎 ("android-app://io.github.goodmannerboy.hisclass/")
+통과 · 앱이 연 주소에 app=1 이 있음
 통과 · 떠 있을 때 온 링크: 그 주소로 열리고 창과 일감은 하나
 통과 · 둘째 링크: 우리 앱 일감 안에서 크롬이 그림
 통과 · 둘째 링크: 주소 줄이 없음
 통과 · 떠 있을 때 아이콘: 보던 쪽 그대로 앞으로 나옴
 통과 · 알림 허락 창이 뜸
-실패 · 알림이 히즈클래스 이름으로 안 뜸 (그 주소가 열려 있지 않음: demo=1)
+통과 · 알림을 허락한 뒤: 앱이 그대로 앞에 있음
+실패 · 알림을 허락한 뒤: 체험 쪽을 30초 안에 못 봄 (앞 화면 = 우리 일감 안의 크롬 · 크롬에 열린 것: page  )
+확인 · 아이콘으로 다시 부른 뒤: 앞 화면 = 우리 일감 안의 크롬 · 알림 띄우기 답 그 주소가 열려 있지 않음: /hisbooks/class.html (3-again.png)
+실패 · 알림이 히즈클래스 이름으로 안 뜸 (그 주소가 열려 있지 않음: /hisbooks/class.html)
 실패 · 알림 갈래 이름이 다름
 통과 · debug: 앱이 죽지 않음
 통과 · 엉뚱한 주소는 버리고 보통처럼 엶
@@ -83,7 +89,7 @@
 통과 · wrong-link: 앱이 죽지 않음
 통과 · 줄인 앱: 체험 쪽이 열림
 통과 · 줄인 앱: 우리 앱 일감 안에서 크롬이 그림
-통과 · 줄인 앱: 처음 켬 open kind=missed waited=589 ms
+통과 · 줄인 앱: 처음 켬 open kind=missed waited=1006 ms
 통과 · 줄인 앱 아이콘: 우리 앱 일감 안에서 크롬이 그림
 통과 · release: 앱이 죽지 않음
 끝까지 돌았음
@@ -99,23 +105,25 @@
 통과 · 안 받는 주소: http://goodmannerboy.github.io/hisbooks/class.html
 통과 · 안 받는 주소: https://goodmannerboy.github.io/
 통과 · 안 받는 주소: https://example.com/hisbooks/class.html
-통과 · 처음 켬: open kind=missed waited=756 ms
+통과 · 처음 켬: open kind=missed waited=1508 ms
 통과 · 처음 켬: 우리 앱 일감 안에서 크롬이 그림
-통과 · 처음 켬: 주소 줄이 없음
-통과 · 처음 켬: 찍은 그림에 흰 화면이 없음
+확인 · 처음 켬: 화면 글을 못 읽음 → 주소 줄은 1-first-end.png 로 볼 것
+확인 · 처음 켬: 흰 화면에 가까운 그림이 있음 (1-first-*.png)
 통과 · 스토어가 답을 못 줘도 열리고, 세 번 뒤에는 안 기다림
 통과 · 밝은 화면: 체험 쪽이 열림
 통과 · 밝은 화면: 우리 앱 일감 안에서 크롬이 그림
 통과 · 밝은 화면: 주소 줄이 없음
 통과 · 웹이 앱으로 열린 줄 앎(standalone)
 통과 · 웹이 우리 앱에서 열린 줄 앎 ("android-app://io.github.goodmannerboy.hisclass/")
+통과 · 앱이 연 주소에 app=1 이 있음
 통과 · 떠 있을 때 온 링크: 그 주소로 열리고 창과 일감은 하나
 통과 · 둘째 링크: 우리 앱 일감 안에서 크롬이 그림
 통과 · 둘째 링크: 주소 줄이 없음
 통과 · 떠 있을 때 아이콘: 보던 쪽 그대로 앞으로 나옴
 통과 · 알림 허락 창이 뜸
-실패 · 알림이 히즈클래스 이름으로 안 뜸 (그 주소가 열려 있지 않음: demo=1)
-실패 · 알림 갈래 이름이 다름
+통과 · 알림을 허락한 뒤: 앱이 그대로 앞에 있음
+통과 · 알림이 히즈클래스 이름으로 뜸
+통과 · 알림 갈래 이름 = 히즈클래스 알림
 통과 · debug: 앱이 죽지 않음
 통과 · 엉뚱한 주소는 버리고 보통처럼 엶
 통과 · 어두운 화면: 체험 쪽이 열림
@@ -123,7 +131,7 @@
 통과 · wrong-link: 앱이 죽지 않음
 통과 · 줄인 앱: 체험 쪽이 열림
 통과 · 줄인 앱: 우리 앱 일감 안에서 크롬이 그림
-통과 · 줄인 앱: 처음 켬 open kind=missed waited=1012 ms
+통과 · 줄인 앱: 처음 켬 open kind=missed waited=661 ms
 통과 · 줄인 앱 아이콘: 우리 앱 일감 안에서 크롬이 그림
 통과 · release: 앱이 죽지 않음
 끝까지 돌았음
@@ -139,7 +147,7 @@
 통과 · 안 받는 주소: http://goodmannerboy.github.io/hisbooks/class.html
 통과 · 안 받는 주소: https://goodmannerboy.github.io/
 통과 · 안 받는 주소: https://example.com/hisbooks/class.html
-통과 · 처음 켬: open kind=missed waited=856 ms
+통과 · 처음 켬: open kind=missed waited=163 ms
 통과 · 처음 켬: 우리 앱 일감 안에서 크롬이 그림
 통과 · 처음 켬: 주소 줄이 없음
 통과 · 처음 켬: 찍은 그림에 흰 화면이 없음
@@ -149,11 +157,13 @@
 통과 · 밝은 화면: 주소 줄이 없음
 통과 · 웹이 앱으로 열린 줄 앎(standalone)
 통과 · 웹이 우리 앱에서 열린 줄 앎 ("android-app://io.github.goodmannerboy.hisclass/")
+통과 · 앱이 연 주소에 app=1 이 있음
 통과 · 떠 있을 때 온 링크: 그 주소로 열리고 창과 일감은 하나
 통과 · 둘째 링크: 우리 앱 일감 안에서 크롬이 그림
 통과 · 둘째 링크: 주소 줄이 없음
 통과 · 떠 있을 때 아이콘: 보던 쪽 그대로 앞으로 나옴
 통과 · 알림 허락 창이 뜸
+통과 · 알림을 허락한 뒤: 앱이 그대로 앞에 있음
 통과 · 알림이 히즈클래스 이름으로 뜸
 통과 · 알림 갈래 이름 = 히즈클래스 알림
 통과 · debug: 앱이 죽지 않음
@@ -163,7 +173,7 @@
 통과 · wrong-link: 앱이 죽지 않음
 통과 · 줄인 앱: 체험 쪽이 열림
 통과 · 줄인 앱: 우리 앱 일감 안에서 크롬이 그림
-통과 · 줄인 앱: 처음 켬 open kind=missed waited=595 ms
+통과 · 줄인 앱: 처음 켬 open kind=missed waited=1009 ms
 통과 · 줄인 앱 아이콘: 우리 앱 일감 안에서 크롬이 그림
 통과 · release: 앱이 죽지 않음
 끝까지 돌았음
