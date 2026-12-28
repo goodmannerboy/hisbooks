@@ -41,3 +41,11 @@ Test Case '-[HisClassUITests.FlowTests test7Ask]' passed (80.660 seconds).
 통과 · 어두운 모습: 덮개 0.07 · 붙여넣기 0.07 · 웹 0.07 · {"web":"dark","app":"dark dark","cls":"k3 dk lgw","scheme":null}
 확인 · 앱 안 웹의 webkitSpeechRecognition: 있음
 통과 폰을 어둡게 쓰면 앱과 웹도 어두움
+/Users/runner/work/hisbooks/hisbooks/ios/UITests/FlowTests.swift:398: error: -[HisClassUITests.FlowTests test5OpenLink] : failed - 초대 화면
+/Users/runner/work/hisbooks/hisbooks/ios/UITests/FlowTests.swift:409: error: -[HisClassUITests.FlowTests test7Ask] : failed - 큰 글씨의 붙여넣기 화면
+Test Case '-[HisClassUITests.FlowTests test1First]' passed (76.328 seconds).
+Test Case '-[HisClassUITests.FlowTests test5OpenLink]' failed (74.622 seconds).
+Test Case '-[HisClassUITests.FlowTests test7Ask]' failed (46.752 seconds).
+	 Executed 3 tests, with 2 failures (0 unexpected) in 197.702 (197.720) seconds
+실패 ipad (65)
+통과 · 첫 화면: 로그인 칸이 생긴 뒤 1.5초에 그려진 것을 봄
