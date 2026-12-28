@@ -1,2 +1,49 @@
 통과 배포 판 조립(서명 없음)
 통과 시험 판 조립
+	 Executed 12 tests, with 0 failures (0 unexpected) in 1.607 (1.681) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 1.612 (1.855) seconds
+	 Executed 18 tests, with 0 failures (0 unexpected) in 1.612 (1.856) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.005 (0.096) seconds
+2026-12-28 16:53:13.945163+0000 HisClass[11802:40316] [ProcessSuspension] 0x10f15c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=12103, error: (null)
+2026-12-28 16:53:14.498710+0000 HisClass[11802:40369] [ProcessSuspension] 0x10f15c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=12148, error: (null)
+Test Case '-[HisClassTests.PartsTests testAgentLooksLikeSafari]' passed (0.002 seconds).
+Test Case '-[HisClassTests.PartsTests testBridgeAnswersOurPage]' passed (0.864 seconds).
+Test Case '-[HisClassTests.PartsTests testBridgeRefusesOthers]' passed (0.559 seconds).
+Test Case '-[HisClassTests.PartsTests testBundle]' passed (0.006 seconds).
+Test Case '-[HisClassTests.PartsTests testClipLeavesOthersAlone]' passed (0.167 seconds).
+Test Case '-[HisClassTests.PartsTests testClipLooksOnlyWhenWorth]' passed (0.001 seconds).
+Test Case '-[HisClassTests.PartsTests testDelegatesAreWired]' passed (0.001 seconds).
+Test Case '-[HisClassTests.PartsTests testFailures]' passed (0.001 seconds).
+Test Case '-[HisClassTests.PartsTests testKeeper]' passed (0.002 seconds).
+Test Case '-[HisClassTests.PartsTests testPrivacyManifest]' passed (0.001 seconds).
+Test Case '-[HisClassTests.PartsTests testPushWords]' passed (0.003 seconds).
+Test Case '-[HisClassTests.PartsTests testScriptEscapes]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testAddresses]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testIds]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testInviteFromScheme]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testInviteFromText]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testMayTalk]' passed (0.000 seconds).
+Test Case '-[HisClassTests.RouteTests testPlaces]' passed (0.001 seconds).
+통과 unit
+통과 웹 덧입히기
+	 Executed 6 tests, with 3 failures (0 unexpected) in 178.756 (178.771) seconds
+	 Executed 6 tests, with 3 failures (0 unexpected) in 178.756 (178.772) seconds
+	 Executed 6 tests, with 3 failures (0 unexpected) in 178.756 (178.781) seconds
+/Users/runner/work/hisbooks/hisbooks/ios/UITests/FlowTests.swift:146: error: -[HisClassUITests.FlowTests test2PasteToLecture] : XCTAssertTrue failed - 목록
+/Users/runner/work/hisbooks/hisbooks/ios/UITests/FlowTests.swift:185: error: -[HisClassUITests.FlowTests test3Offline] : XCTAssertTrue failed
+/Users/runner/work/hisbooks/hisbooks/ios/UITests/FlowTests.swift:203: error: -[HisClassUITests.FlowTests test4Dark] : XCTAssertTrue failed - 어두운 화면(밝기 0.9497529411764706)
+Test Case '-[HisClassUITests.FlowTests test1First]' passed (24.329 seconds).
+Test Case '-[HisClassUITests.FlowTests test2PasteToLecture]' failed (53.371 seconds).
+Test Case '-[HisClassUITests.FlowTests test3Offline]' failed (40.835 seconds).
+Test Case '-[HisClassUITests.FlowTests test4Dark]' failed (15.523 seconds).
+Test Case '-[HisClassUITests.FlowTests test5OpenLink]' passed (17.538 seconds).
+Test Case '-[HisClassUITests.FlowTests test6Broken]' passed (27.160 seconds).
+실패 iphone (65)
+못 봄 · 붙여넣기
+확인 · 앱 안 웹의 webkitSpeechRecognition: 있음
+	 Executed 2 tests, with 0 failures (0 unexpected) in 60.453 (60.457) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 60.453 (60.459) seconds
+	 Executed 2 tests, with 0 failures (0 unexpected) in 60.453 (60.460) seconds
+Test Case '-[HisClassUITests.FlowTests test1First]' passed (33.835 seconds).
+Test Case '-[HisClassUITests.FlowTests test5OpenLink]' passed (26.618 seconds).
+통과 ipad
