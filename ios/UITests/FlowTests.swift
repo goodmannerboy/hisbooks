@@ -34,6 +34,25 @@ final class FlowTests: XCTestCase {
         host("shot/" + (pad ? "ipad-" : "iphone-") + name + ".png", shot.pngRepresentation)
     }
 
+    /// 지금 화면의 밝기(0 검정 · 1 하양): 32×32 로 줄여 가운데 값(글자가 아니라 바탕)
+    private func brightness() -> Double {
+        guard let image = XCUIScreen.main.screenshot().image.cgImage else { return -1 }
+        let n = 32
+        var dots = [UInt8](repeating: 0, count: n * n * 4)
+        dots.withUnsafeMutableBytes { p in
+            let c = CGContext(data: p.baseAddress, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4,
+                              space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            c?.draw(image, in: CGRect(x: 0, y: 0, width: n, height: n))
+        }
+        var all: [Double] = []
+        for i in stride(from: 0, to: dots.count, by: 4) {
+            let r = Double(dots[i]), g = Double(dots[i + 1]), b = Double(dots[i + 2])
+            all.append((0.299 * r + 0.587 * g + 0.114 * b) / 255)
+        }
+        all.sort()
+        return all[all.count / 2]
+    }
+
     private func tree(_ name: String, _ app: XCUIApplication) {
         host("shot/" + (pad ? "ipad-" : "iphone-") + name + ".txt", Data(app.debugDescription.utf8))
     }
@@ -46,13 +65,15 @@ final class FlowTests: XCTestCase {
         return app
     }
 
-    private func web(_ app: XCUIApplication, _ text: String) -> XCUIElement {
-        app.webViews.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
-    }
-
     private func button(_ app: XCUIApplication, _ text: String) -> XCUIElement {
         app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
+
+    /// 목록에만 있는 단추(초대 화면 · 로그인 화면에는 없음)
+    private func list(_ app: XCUIApplication) -> XCUIElement { button(app, "내 메뉴") }
+
+    /// 강의 화면에만 있는 단추
+    private func player(_ app: XCUIApplication) -> XCUIElement { button(app, "10초 뒤로") }
 
     private func pause(_ s: TimeInterval) { _ = XCTWaiter().wait(for: [XCTestExpectation(description: "pause")], timeout: s) }
 
@@ -89,6 +110,7 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(app.webViews.textFields.firstMatch.waitForExistence(timeout: 40), "로그인 칸")
         pause(1.5)
         shoot("01-first")
+        XCTAssertGreaterThan(brightness(), 0.6, "밝은 화면")
         XCTAssertFalse(app.otherElements["cover"].exists, "시작 덮개가 걷힘")
     }
 
@@ -105,14 +127,14 @@ final class FlowTests: XCTestCase {
         } else {
             tree("02-paste-tree", springboard)
         }
-        var pasted = go.waitForExistence(timeout: 20)
-        host("shot/result-paste.txt", Data((pasted ? "붙여넣기로 들어감" : "붙여넣기로 못 들어감: 앱 주소로 대신함").utf8))
+        // 안 되면 앱 주소로 들어가 뒤 시험은 이어 가고 맨 끝에 실패로 남김
+        let pasted = go.waitForExistence(timeout: 20)
+        host("shot/result-paste.txt", Data((pasted ? "통과 · 붙여넣기" : "실패 · 붙여넣기").utf8))
         if !pasted {
             host("openurl", Data(("hisclass://i?c=" + code + "&w=s").utf8))
             first(["열기", "Open"], in: [springboard], within: 6)?.tap()
-            pasted = go.waitForExistence(timeout: 30)
         }
-        XCTAssertTrue(pasted, "초대 화면")
+        XCTAssertTrue(go.waitForExistence(timeout: 30), "초대 화면")
         pause(1)
         shoot("03-invite")
         for _ in 0..<6 where !go.isHittable { app.swipeUp() }
@@ -121,7 +143,7 @@ final class FlowTests: XCTestCase {
         shoot("04-notification-ask")
         XCTAssertNotNil(allow, "알림 허락 창")
         allow?.tap()
-        XCTAssertTrue(web(app, "김하늘").waitForExistence(timeout: 30), "목록")
+        XCTAssertTrue(list(app).waitForExistence(timeout: 30), "목록")
         pause(3)
         shoot("05-list")
 
@@ -130,8 +152,10 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(banner().waitForExistence(timeout: 15), "배너")
         shoot("06-banner")
         banner().tap()
-        pause(5)
+        let opened = player(app).waitForExistence(timeout: 25)
+        pause(3)
         shoot("07-lecture")
+        XCTAssertTrue(opened, "알림을 누르면 강의 화면")
         XCTAssertEqual(app.state, .runningForeground)
 
         // 꺼진 채 알림을 누름
@@ -141,13 +165,18 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(banner().waitForExistence(timeout: 15), "꺼진 채 배너")
         banner().tap()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))
-        pause(8)
+        let cold = player(app).waitForExistence(timeout: 40)
+        pause(3)
         shoot("08-lecture-cold")
+        XCTAssertTrue(cold, "꺼진 채 알림을 눌러도 강의 화면")
 
         // 다시 켜면 로그인 그대로
         app.terminate()
         let again = launch(reset: false)
-        XCTAssertTrue(web(again, "김하늘").waitForExistence(timeout: 30), "로그인 그대로")
+        XCTAssertTrue(list(again).waitForExistence(timeout: 40), "로그인 그대로")
+        XCTAssertFalse(again.webViews.textFields.firstMatch.exists, "로그인 칸이 다시 나오지 않음")
+        shoot("12-again")
+        XCTAssertTrue(pasted, "붙여넣기로 들어가지 못함(뒤 시험은 앱 주소로 들어가서 함)")
     }
 
     func test3Offline() throws {
@@ -170,6 +199,28 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(app.webViews.textFields.firstMatch.waitForExistence(timeout: 40))
         pause(1.5)
         shoot("10-dark")
+        let v = brightness()
+        XCTAssertTrue(v >= 0 && v < 0.35, "어두운 화면(밝기 \(v))")
+    }
+
+    /// 서버가 고장 쪽을 주거나 답이 없음 → «다시 열기» → 나으면 열림
+    func test6Broken() throws {
+        try XCTSkipIf(pad)
+        host("paste")
+        defer { host("web", Data("ok".utf8)) }
+        let text = "화면을 열지 못했어요"
+        host("web", Data("503".utf8))
+        let app = launch()
+        XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 30), "503")
+        pause(0.7)
+        shoot("13-broken")
+        host("web", Data("ok".utf8))
+        app.buttons["다시 열기"].tap()
+        XCTAssertTrue(app.webViews.textFields.firstMatch.waitForExistence(timeout: 40), "나으면 열림")
+        app.terminate()
+        host("web", Data("slow".utf8))
+        let late = launch()
+        XCTAssertTrue(late.staticTexts[text].waitForExistence(timeout: 30), "답이 없음")
     }
 
     // MARK: 앱 주소(아이패드에서도)

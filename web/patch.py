@@ -1,0 +1,276 @@
+# -*- coding: utf-8 -*-
+# 고치기 전 세 파일을 읽어 고친 판을 씀(자리마다 꼭 한 번만 나와야 함 · LF 그대로 · 하나라도 어긋나면 아무것도 쓰지 않음)
+#   python patch.py                       = 옆의 base → web
+#   python patch.py <base 폴더> <쓸 폴더>  = 같은 폴더여도 됨 · 이미 고친 파일은 그대로 둠
+import os
+import sys
+
+try:
+    sys.stdout.reconfigure(encoding='utf-8'); sys.stderr.reconfigure(encoding='utf-8')
+except Exception:
+    pass
+if len(sys.argv) not in (1, 3):
+    raise SystemExit('python patch.py [<base 폴더> <쓸 폴더>]')
+if len(sys.argv) == 3:
+    B, W = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
+else:
+    W = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); B = os.path.join(os.path.dirname(W), 'base')
+OUT = []
+
+
+def run(name, eds, done):
+    """done = 이미 고친 파일에만 있는 글"""
+    f = os.path.join(B, name)
+    if not os.path.isfile(f) and len(sys.argv) == 1: f = os.path.join(B, 'site', name)
+    with open(f, encoding='utf-8', newline='') as h: t = h.read()
+    if '\r' in t: raise SystemExit(name + ' 에 CR 이 있음(LF 로 받은 파일이어야 함)')
+    if done in t:
+        OUT.append((name, t, '이미 고친 파일 · 그대로'))
+        return
+    for i, (a, b) in enumerate(eds, 1):
+        n = t.count(a)
+        if n != 1: raise SystemExit('%s %d번 자리가 %d번 나옴: %s' % (name, i, n, a[:90]))
+        t = t.replace(a, b)
+    OUT.append((name, t, '%d 자리' % len(eds)))
+
+
+APP = [
+ # 1 맨 위 설정
+ ("""(function () {
+  'use strict';
+  var D = document, W = window, LOC = W.location,""",
+  """(function () {
+  'use strict';
+  var STORE = { and: '', ios: '' };   /* 스토어 앱: and = 안드로이드 앱 번호 · ios = 앱스토어 숫자 번호 · 비어 있는 쪽 폰은 전과 같음 */
+  var D = document, W = window, LOC = W.location,"""),
+ # 2 스토어로 보내는 폰인가
+ ("""  var OS = osOf();
+""",
+  """  var OS = osOf();
+  /* APP = 스토어 앱 안(앱이 붙인 app=1 · 이 창의 기억 · 처음 연 쪽) · SHOP = 이 폰이 쓸 스토어 번호(앱 안이거나 비어 있으면 '') */
+  var APP = (function () {
+    var y = qs('app') === '1' || (!!STORE.and && OS === 'and' && String(D.referrer || '').indexOf('android-app://' + STORE.and) === 0);
+    try { if (y) W.sessionStorage.setItem('lec-store', '1'); else y = W.sessionStorage.getItem('lec-store') === '1'; } catch (e) { /* 없음 */ }
+    if (qs('app')) {   /* 복사한 주소로 다른 폰에 가지 않게 지움 */
+      try { W.history.replaceState(W.history.state, '', LOC.pathname + LOC.search.replace(/([?&])app=[^&]*(&|$)/, function (m, a, b) { return b ? a : ''; }) + LOC.hash); } catch (e2) { /* 없음 */ }
+    }
+    return y;
+  })();
+  var SHOP = APP || standalone() ? '' : OS === 'ios' ? STORE.ios : OS === 'and' ? STORE.and : '';
+  var LOGIN = SHOP || APP ? 'class.html' : 'class.html?i=1';   /* ?i=1 = 홈 화면에 추가하는 안내가 저절로 열림 */
+"""),
+ # 앱이 연 쪽이 끝내 탭으로 남아도(크롬이 없는 폰) 앱 안으로 봄
+ ("""  function standalone() {
+""", """  function standalone() {
+    if (ST.app) return true;   /* 스토어 앱이 연 쪽(탭으로 남은 폰) */
+"""),
+ # 3 다른 브라우저에서도 스토어로 갈 수 있음
+ ("""return OTHER_IOS.test(U) || !/Safari\\//.test(U) ? 'copy' : 'ok';""",
+  """return (OTHER_IOS.test(U) && !SHOP) || !/Safari\\//.test(U) ? 'copy' : 'ok';"""),
+ ("""    if (/SamsungBrowser\\//.test(U) || OTHER_AND""", """    if (SHOP) return 'ok';
+    if (/SamsungBrowser\\//.test(U) || OTHER_AND"""),
+ # 4 코드 없는 링크
+ ("""return BASE + 'class-app.html?c=' + ST.c + (w ? '&w=' + w : ''); }""",
+  """return BASE + 'class-app.html' + (ST.c ? '?c=' + ST.c + (w ? '&w=' + w : '') : ''); }"""),
+ # 5 글
+ ("""히즈클래스예요', '등하원 알림 · 성장일지 · ' + (ST.v ? '수업 영상' : '학원 소식') + '을<br>이 앱 하나로 받아 보세요.'); }
+""",
+  """히즈클래스예요', SHOP ? (ST.v ? '수업 영상 · 과제' : '성장일지 · 학원 소식') + ' · 등하원 알림을<br>이름과 번호 없이 바로 받아 보세요.' :
+    '등하원 알림 · 성장일지 · ' + (ST.v ? '수업 영상' : '학원 소식') + '을<br>이 앱 하나로 받아 보세요.'); }
+  function tip() {   /* 스토어에서 누를 것 */
+    var i = OS === 'ios';
+    return '<p class="h">누르면 ' + (i ? '앱스토어가' : '플레이 스토어가') + ' 열려요.<br><b>‘' + (i ? '받기' : '설치') + '’</b>를 누르고, 끝나면 <b>‘열기’</b>를 눌러 주세요.' +
+      (i && ST.c ? '<br><b>‘붙여넣기 허용’</b>을 누르면 바로 들어가요.' : '') + '</p>' + (i && ST.c ? HAVE.replace('nt', 'h') : '');
+  }
+"""),
+ ("""<br>더 필요하면 선생님께 말해 주세요.</p>' :""", """<br>더 필요하면 선생님께 말해 주세요.</p>' + (SHOP && !ST.inst ? tip() : '') :"""),
+ ("""          OS === 'and' && !ST.inst ? '<p class="h">누르면 설치 창이""",
+  """          SHOP && !ST.inst ? tip() : OS === 'and' && !ST.inst && !((STORE.and || APP) && standalone()) ? '<p class="h">누르면 설치 창이"""),
+ ("""    one: function () { return [mine(), (ST.msg || '<p class="h">' + (ST.lw ? to() + '<br>' : '') + '설치""",
+  """    one: function () {
+      if (SHOP && !ST.c) return [T('히즈클래스를<br>설치해 주세요', '수업 영상 · 과제 · 등하원 알림을<br>앱 하나로 받아 보세요.'), ST.inst ? open1() : tip() + go('ins', '설치하기') + lnk(LOGIN, '이름과 등원 번호로 들어가기')];
+      if (SHOP) return [mine(), (ST.lw ? '<p class="h">' + to() + '</p>' : '') + tip() + go('ins', '설치하기') + FOOT];
+      return [mine(), (ST.msg || '<p class="h">' + (ST.lw ? to() + '<br>' : '') + '설치"""),
+ ("""go('ins', '설치하기') + FOOT]; },
+    hold:""",
+  """go('ins', '설치하기') + FOOT];
+    },
+    shop: function () {   /* 스토어로 보낸 뒤 남는 화면 · 아이폰의 여는 단추는 스토어에 다녀온 뒤에만(앱이 없으면 사파리가 오류 창을 띄움) */
+      var i = OS === 'ios', far = i && !ST.back;
+      return [T('설치가 끝나면<br>앱을 열어 주세요', !ST.c ? '' : (far ? '‘붙여넣기 허용’을 누르면<br>' : '') + '이름과 번호 없이 바로 들어가요.'),
+        far ? go('store', '앱스토어 열기') : go('app', '히즈클래스 열기') + ln('store', (i ? '앱스토어' : '플레이 스토어') + ' 다시 열기')];
+    },
+    hold:"""),
+ ("""lnk('class.html?i=1', '이름과 등원 번호로 들어가기')];""", """(SHOP ? lnk('class-app.html', '앱 설치하기') : '') + lnk(LOGIN, '이름과 등원 번호로 들어가기')];"""),
+ ("""encodeURIComponent(BASE + 'class.html?i=1')""", """encodeURIComponent(BASE + LOGIN)"""),
+ # 6 스토어로 가기
+ ("""  /* ------------------------------------------------ 갤럭시(크롬) 설치 */
+""",
+  """  /* ------------------------------------------------ 스토어(STORE 가 채워진 폰만) */
+  function playUrl() { return 'https://play.google.com/store/apps/details?id=' + SHOP + (ST.c ? '&referrer=hc-' + ST.c + '-' + ST.w : ''); }
+  function appUrl() {   /* 갤럭시 = 앱이 있으면 앱이, 없으면 플레이 스토어가 열림 */
+    if (OS === 'ios') return 'hisclass://i' + (ST.c ? '?c=' + ST.c + '&w=' + ST.w : '');
+    return 'intent://' + link(ST.w).replace(/^https?:\\/\\//, '') + '#Intent;scheme=https;package=' + SHOP + ';S.browser_fallback_url=' + encodeURIComponent(playUrl()) + ';end';
+  }
+  function put(t) {   /* 누름 안에서 바로 복사: 주소 + 우리 표시(아이폰 앱이 처음 켜질 때 읽음) · 안 되면 clipboard */
+    var x = D.createElement('textarea'), ok = false;
+    function on(e) {
+      if (!e.clipboardData) return;
+      e.clipboardData.setData('text/plain', t); e.clipboardData.setData('text/x-hisclass', t); e.preventDefault();
+    }
+    x.value = t; x.setAttribute('readonly', ''); x.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    D.body.appendChild(x);
+    D.addEventListener('copy', on, true);
+    try { x.select(); x.setSelectionRange(0, t.length); ok = D.execCommand('copy'); } catch (e) { ok = false; }
+    D.removeEventListener('copy', on, true);
+    D.body.removeChild(x);
+    if (!ok) { try { navigator.clipboard.writeText(t).then(null, function () { /* 없음 */ }); } catch (e2) { /* 없음 */ } }
+  }
+  function shop() {   /* 누른 그 자리에서 바로 · 남는 화면은 스토어가 덮은 뒤에 바꿈 */
+    if (ST.busy) return;
+    ST.busy = ST.went = true;
+    if (OS === 'ios') { if (ST.c) put(link(ST.w)); } else mark();
+    leave(OS === 'ios' ? 'https://apps.apple.com/kr/app/id' + SHOP : appUrl());
+    setTimeout(function () { ST.busy = false; ST.msg = ''; paint('shop', true); }, 500);
+  }
+  if (SHOP) D.addEventListener('visibilitychange', function () {
+    if (!D.hidden || !ST.went || ST.back) return;
+    ST.back = true;
+    if (ST.k === 'shop') paint('shop');
+  });
+
+  /* ------------------------------------------------ 갤럭시(크롬) 설치 */
+"""),
+ # 이미 깔린 홈 화면 앱만(플레이 앱은 스토어 길이 바로 엶)
+ ("""then(function (a) { cb(!!(a && a.length)); },""",
+  """then(function (a) { cb(!!(a && (SHOP ? a.length && a.every(function (x) { return x.platform === 'webapp'; }) : a.length))); },"""),
+ ("""  function mark() { set(""", """  function mark() { if (ST.c) set("""),
+ ("""    if (OS === 'ios') { guide(true); return; }
+""", """    if (SHOP && !ST.inst) { shop(); return; }
+    if (OS === 'ios') { guide(true); return; }
+"""),
+ ("""    if (!ST.w) paint('who');
+    else if (OS === 'ios')""", """    if (SHOP && !ST.c) paint('one');
+    else if (!ST.w) paint('who');
+    else if (SHOP) paint('one');
+    else if (OS === 'ios')"""),
+ ("""    else if (a === 'ins') { ST.msg = ''; ready(); }
+""", """    else if (a === 'ins') { ST.msg = ''; if (SHOP) shop(); else ready(); }
+    else if (a === 'app') { if (OS === 'and') mark(); leave(appUrl()); }
+    else if (a === 'store') { if (OS === 'ios') shop(); else leave(playUrl()); }
+"""),
+ # 7 처음
+ ("""  (function () {
+    var c = qs('c').toLowerCase(),""", """  (function boot() {
+    var c = qs('c').toLowerCase(),"""),
+ ("""    ST.c = c; ST.w = ST.lw = w === 's' || w === 'p' ? w : '';
+""", """    ST.c = c; ST.w = ST.lw = w === 's' || w === 'p' ? w : '';
+    if (APP && o) { LOC.replace('class.html'); return; }
+    if (APP && !standalone()) {   /* 앱이 막 연 쪽 = 앱 화면이 될 때까지 3초까지 기다림 · 끝내 탭이면(크롬이 없는 폰) 그대로 앱 안으로 보고 코드와 함께 넘어감 */
+      paint('load');
+      (function again(n) {
+        if (!n) ST.app = true;
+        if (standalone()) boot(); else setTimeout(function () { again(n - 1); }, 200);
+      })(15);
+      return;
+    }
+    if (SHOP) { var v = get('lec-inv'); if (v && !(Date.now() - v.t < 14 * 86400000)) { try { W.localStorage.removeItem('lec-inv'); } catch (e) { /* 없음 */ } } }   /* 14일 지난 코드 */
+"""),
+ ("""    if (!c && !qs('c')) { LOC.replace('class.html'); return; }
+    pics();
+    if (!c) {""", """    if (!c && !qs('c') && !SHOP) { LOC.replace('class.html'); return; }
+    pics();
+    if (!c && qs('c')) {"""),
+ ("""    if (OS === 'and') rel(""", """    if (OS === 'and' && !(APP && standalone())) rel("""),
+ ("""=== 'one')) start(); });
+    peek();""", """=== 'one')) start(); });
+    if (!c) { start(); return; }
+    peek();"""),
+]
+
+CLS = [
+ # 맨 앞: 스토어 앱 번호 · 스토어 앱 안인지
+ ("""  var q = String(location.search || ''), m = q.match(/[?&]c=([0-9a-f]{32})""", """  var STORE = window.__hisStore = { and: '', ios: '' };   /* class-app.html 의 STORE 와 늘 같은 값 */
+  /* __hisInApp = 스토어 앱 안: 아이폰 = UA 의 HisClass/ · 안드로이드 = 앱이 붙인 app=1(아래에서 주소는 지움) 이나 처음 연 쪽 · 이 창에 기억(class-app.html 도 같은 칸) */
+  var inApp = /HisClass\\//.test(String(navigator.userAgent || '')) || /[?&]app=1(?:&|$)/.test(location.search);
+  try {
+    if (inApp || /^android-app:\\/\\/io\\.github\\.goodmannerboy\\.hisclass(\\/|$)/.test(document.referrer)) window.sessionStorage.setItem('lec-store', '1');
+    inApp = window.sessionStorage.getItem('lec-store') === '1';
+  } catch (e0) { /* 없음 */ }
+  window.__hisInApp = inApp;
+  var q = String(location.search || ''), m = q.match(/[?&]c=([0-9a-f]{32})"""),
+ ("""catch (e) { st = false; }
+  try { r = """, """catch (e) { st = false; }
+  st = st || inApp;
+  try { r = """),
+ ("""  /* IV1(12-28 · §8-320) 설치 링크: 이 기기에 적는 것 셋""",
+  """  function inStore() { return window.__hisInApp === true; }   /* 스토어 앱 안(맨 앞에서 정함) */
+  /* 스토어 앱이 있는 폰의 브라우저 = 홈 화면에 추가하는 안내 대신 설치 화면으로 */
+  function shopOn() {
+    var s = window.__hisStore || {}, o = pwaOs();
+    return !pvAny() && !PVT && !pwaStandalone() && !inStore() && !!(o === 'ios' ? s.ios : o === 'android' ? s.and : '');
+  }
+  /* IV1(12-28 · §8-320) 설치 링크: 이 기기에 적는 것 셋"""),
+ ("""else if (!/^n(=|$)/.test(a[i])) b.push(a[i]);""", """else if (!/^(?:n|app)(=|$)/.test(a[i])) b.push(a[i]);"""),
+ ("""test(w) && pwaStandalone() && !ivUsed(c)""", """test(w) && (pwaStandalone() || inStore()) && !ivUsed(c)"""),
+ ("""pwa.auto = on && !pwaStandalone();""", """pwa.auto = on && !pwaStandalone() && !inStore();"""),
+ ("""  function pwaOpen(btn, kind) {
+    if (pwa.el) return;
+""", """  function pwaOpen(btn, kind) {
+    if (pwa.el) return;
+    if (!kind && shopOn()) { location.href = 'class-app.html'; return; }
+"""),
+ ("""if (window.__lecPvIn || window.__lecPvTry) return false;""", """if (window.__lecPvIn || window.__lecPvTry || TR) return false;"""),
+ ("""if (!window.__lecPvIn && !window.__lecPvTry && navigator.serviceWorker""", """if (!window.__lecPvIn && !window.__lecPvTry && !TR && navigator.serviceWorker"""),
+ ("""if (pvAny() || !pwaStandalone() || pwaOs() === ''""", """if (pvAny() || !(pwaStandalone() || inStore()) || pwaOs() === ''"""),
+ ("""return !pvAny() && pwaStandalone() && pwaOs() !== '' && (IVALL""", """return !pvAny() && (pwaStandalone() || inStore()) && pwaOs() !== '' && (IVALL"""),
+ ("""touch: +nv.maxTouchPoints || 0, standalone: sa, off: spkOffGet() };""",
+  """touch: +nv.maxTouchPoints || 0, standalone: sa && !/HisClass\\//.test(String(nv.userAgent || '')), off: spkOffGet() };   /* 우리 아이폰 앱은 말하기 확인이 됨(안 되는 것은 홈 화면 앱) */"""),
+ ("""if (PW.done || pwaStandalone()) return '';""", """if (PW.done || pwaStandalone() || inStore()) return '';"""),
+ ("""if (pwaStandalone() || PW.done) return false;""", """if (pwaStandalone() || PW.done || inStore()) return false;"""),
+ ("""<span class="ct">기록 안내</span>' + ch + '</a></div>'""", """<span class="ct">기록 안내</span>' + ch + '</a>' +
+        '<a class="cell" href="class-privacy.html"' + (pvAny() ? ' target="_blank" rel="noopener"' : '') + '>' + AL_LOCK + '<span class="ct">개인정보 안내</span>' + ch + '</a></div>'"""),
+ ("""    denyI: '앱을 껐다""", """    denyI: inStore() ? '설정에서 히즈클래스를 찾아 마이크를 켜 주세요' : '앱을 껐다"""),
+ # 체험 로그인(이름 «체험학생» · 번호 «0000»)
+ ("""  function next() {
+    if (!list.length) {
+""", """  /* 체험 로그인(이름 «체험학생» · 번호 «0000» → ?demo=1&trial=1&lis=1&jn=1&nt=2&vo=1 = 듣기 · 일지 · 소식 · 히즈톡 자료까지): 연습 서버에 이바다로 이미 들어간 채 시작 · 저장 곳은 이 창 메모리(이 폰에 남은 것을 읽지도 쓰지도 않음 · 새로 고치면 처음 자료) */
+  var trial = demo && !pv && /[?&]trial=1(?:&|$)/.test(Q);
+  if (trial && !seeMem()) { location.replace('class.html'); return; }
+  function trialIn() {
+    var r;
+    try {
+      r = window.LecMock.rpc('lec_login', { p_name: '이바다', p_pin: '2345', p_dev: '체험' });
+      window.LecMock.rpc('lec_consent', { p_key: r.key, p_choice: 'agree', p_ver: window.Lec.CONSENT_VER });
+      window.localStorage.setItem(window.Lec.LS.key, JSON.stringify(r.key));
+    } catch (eT) { r = null; }
+    window.__hcTrial = !!(r && r.key);
+    return window.__hcTrial;
+  }
+  function next() {
+    if (!list.length) {
+      if (trial && !trialIn()) { location.replace('class.html'); return; }
+"""),
+ ("""  function pvHide() {""", """  var TR = window.__hcTrial === true;   /* 체험 로그인으로 들어온 화면 */
+  function pvHide() {"""),
+ ("""  function showLogin(err) {
+""", """  function showLogin(err) {
+    if (TR) { location.replace('class.html'); return; }   /* 체험에서 나가기 = 보통 로그인 화면으로 */
+"""),
+ ("""    if (!name || pin.length !== 4) { setHTML('lgErr', esc(M.input)); return; }
+""", """    if (!name || pin.length !== 4) { setHTML('lgErr', esc(M.input)); return; }
+    if (pin === '0000' && name.replace(/\\s+/g, '') === '체험학생' && !L.DEMO && !pvAny() && !PVT) { b.disabled = true; location.replace('class.html?demo=1&trial=1&lis=1&jn=1&nt=2&vo=1'); return; }   /* 체험 로그인 = 서버를 부르지 않음 */
+"""),
+ ("""    if (!pvAny() && ka.length < KIDS_MAX) kadd""", """    if (!pvAny() && !TR && ka.length < KIDS_MAX) kadd"""),
+]
+
+# 말하기 무대: 아이폰 앱이면 마이크를 켜는 길이 다름
+REC = [
+ ("""denyI: ['앱을""", """denyI: /HisClass\\//.test(String(w.navigator.userAgent || '')) ? ['설정에서 히즈클래스를 찾아 마이크를 켜 주세요'] : ['앱을"""),
+]
+run('class-app.html', APP, 'var STORE = {')
+run('class.html', CLS, 'window.__hisInApp = ')
+run('class-rec.js', REC, 'HisClass')
+for name, t, say in OUT:
+    with open(os.path.join(W, name), 'w', encoding='utf-8', newline='') as h: h.write(t)
+    print(name, say)

@@ -19,6 +19,9 @@ final class WebScreen: UIViewController {
     /// 마지막으로 열려던 쪽(못 열면 여기로 다시)
     private var wanted: URL?
     private var failed = false
+    /// 지금 여는 쪽의 첫 부분이 왔는지
+    private var arrived = false
+    private var round = 0
     /// 뒤에 있을 때 웹이 꺼짐 → 앞으로 오면 다시 엶
     private var reloadLater = false
     private var crashes: [Date] = []
@@ -127,8 +130,7 @@ final class WebScreen: UIViewController {
         if !started {
             started = true
             putScript()
-            // 웹이 다 그렸다는 말이 안 와도 덮개로 막아 두지 않음
-            DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in self?.lift() }
+            watch()
         }
         clearFront()
         wanted = url
@@ -137,7 +139,22 @@ final class WebScreen: UIViewController {
 
     private func reopen() {
         guard let u = wanted else { return }
+        watch()
         web.load(URLRequest(url: u))
+    }
+
+    /// 빈 바탕이나 덮개로 두지 않음: 10초 안에 쪽이 안 오면 «다시 열기»(늦게라도 오면 그 쪽이 보임) · 왔으면 덮개만 걷음
+    private func watch() {
+        arrived = false
+        round += 1
+        let mine = round
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { [weak self] in
+            guard let self = self, self.round == mine else { return }
+            if self.arrived { self.lift(); return }
+            // 뒤에 가 있던 동안은 세지 않음
+            guard UIApplication.shared.applicationState == .active else { self.watch(); return }
+            self.fail(RetryView.broken)
+        }
     }
 
     /// 앞으로 옴: 뒤에서 꺼졌거나 못 열었으면 다시
@@ -164,6 +181,7 @@ final class WebScreen: UIViewController {
 
     private func fail(_ text: String) {
         failed = true
+        round += 1
         retryView.show(text)
         lift()
         setNeedsStatusBarAppearanceUpdate()
@@ -254,7 +272,24 @@ extension WebScreen: WKNavigationDelegate {
         }
     }
 
+    /// 서버가 고장 쪽(400 이상)을 주면 그 쪽을 보이지 않고 «다시 열기»
+    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
+                 decisionHandler: @escaping @MainActor @Sendable (WKNavigationResponsePolicy) -> Void) {
+        let status = (navigationResponse.response as? HTTPURLResponse)?.statusCode
+        if WebScreen.isBroken(status: status, mainFrame: navigationResponse.isForMainFrame) {
+            decisionHandler(.cancel)
+            fail(RetryView.broken)
+            return
+        }
+        decisionHandler(navigationResponse.canShowMIMEType ? .allow : .cancel)
+    }
+
+    nonisolated static func isBroken(status: Int?, mainFrame: Bool) -> Bool {
+        mainFrame && (status ?? 200) >= 400
+    }
+
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        arrived = true
         failed = false
         retryView.isHidden = true
         UIApplication.shared.isIdleTimerDisabled = false

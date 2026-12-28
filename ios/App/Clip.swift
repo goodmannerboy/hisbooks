@@ -25,6 +25,24 @@ final class Clip {
     /// 지금 클립보드는 보지 않기로(링크로 바로 열린 때)
     func skip() { store.set(UIPasteboard.general.changeCount, forKey: Clip.seenKey) }
 
+    /// 앱 주소로 바로 열림: 남아 있는 설치 링크를 비움. 읽지 않음(붙여넣기 창이 안 뜸).
+    /// 웹이 복사한 표시가 있고 주소 꼴일 때만 · 그 밖의 글은 그대로 둠
+    func leave(_ board: UIPasteboard, _ done: ((Bool) -> Void)? = nil) {
+        skip()
+        let count = board.changeCount
+        guard board.types.contains(Clip.webMark) else { done?(false); return }
+        let want: Set<PartialKeyPath<UIPasteboard.DetectedValues>> = [\.probableWebURL]
+        board.detectPatterns(for: want) { result in
+            let found = (try? result.get()).map { !$0.isEmpty } ?? false
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self, found, board.changeCount == count else { done?(false); return }
+                board.items = []
+                self.skip()
+                done?(true)
+            }
+        }
+    }
+
     func look(everIn: Bool, _ done: @escaping (Invite?) -> Void) {
         let board = UIPasteboard.general
         let count = board.changeCount
@@ -47,12 +65,13 @@ final class Clip {
         }
         let want: Set<PartialKeyPath<UIPasteboard.DetectedValues>> = [\.probableWebURL]
         board.detectPatterns(for: want) { result in
-            let found = ((try? result.get()) ?? []).isEmpty == false
+            let found = (try? result.get()).map { !$0.isEmpty }   // nil = 찾기가 안 됨
             DispatchQueue.main.async { [weak self] in
                 guard let self = self, self.waiting == mine else { return }
                 self.waiting = 0
-                guard found else {
-                    self.store.set(count, forKey: Clip.seenKey)
+                guard found == true else {
+                    // 안 된 것은 본 것으로 적지 않음(다음에 앞으로 올 때 다시 봄)
+                    if found == false { self.store.set(count, forKey: Clip.seenKey) }
                     self.busy = false
                     done(nil)
                     return

@@ -22,6 +22,7 @@ import zlib
 
 PORT = 9222
 WAIT = 30
+ASK = 5
 
 
 def shot(path):
@@ -85,10 +86,84 @@ def find(mark):
             return
 
 
-def targets():
+def get(path):
     c = http.client.HTTPConnection('localhost', PORT, timeout=10)
-    c.request('GET', '/json/list')
+    c.request('GET', path)
     return json.loads(c.getresponse().read())
+
+
+def call(ws, method, params, wait):
+    """ws 주소에 붙어 한 가지를 시키고 답을 받음. 못 받으면 OSError."""
+    path = re.sub(r'^ws://[^/]+', '', ws)
+    with socket.create_connection(('localhost', PORT), timeout=wait) as s, s.makefile('rb') as f:
+        s.sendall(('GET %s HTTP/1.1\r\nHost: localhost:%d\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n'
+                   'Sec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\n\r\n'
+                   % (path, PORT, base64.b64encode(os.urandom(16)).decode())).encode())
+        if b' 101 ' not in f.readline():
+            raise ConnectionError('크롬이 잇기를 받지 않음')
+        while f.readline().strip():
+            pass
+        body = json.dumps({'id': 1, 'method': method, 'params': params}).encode()
+        size = (struct.pack('>BB', 0x81, 0x80 | len(body)) if len(body) < 126
+                else struct.pack('>BBH', 0x81, 0x80 | 126, len(body)))
+        mask = os.urandom(4)
+        s.sendall(size + mask + bytes(b ^ mask[i % 4] for i, b in enumerate(body)))
+
+        def read(n):
+            data = f.read(n)
+            if len(data) < n:
+                raise ConnectionError('크롬이 끊음')
+            return data
+
+        text = b''
+        while True:
+            a, n = read(2)
+            n &= 0x7F
+            if n == 126:
+                n = struct.unpack('>H', read(2))[0]
+            elif n == 127:
+                n = struct.unpack('>Q', read(8))[0]
+            data = read(n)
+            if a & 0x0F == 8:
+                raise ConnectionError('크롬이 끊음')
+            if a & 0x0F > 2:
+                continue
+            text += data
+            if not a & 0x80:
+                continue
+            got = json.loads(text)
+            text = b''
+            if got.get('id') == 1:
+                return got.get('result', {})
+
+
+def ask(page):
+    """옛 크롬은 주소를 비워 보내기도 함 → 그 쪽에 붙어 묻고, 답이 없으면 브라우저에 물음."""
+    page.setdefault('webSocketDebuggerUrl', 'ws://localhost/devtools/page/%s' % page.get('id'))
+    try:
+        r = call(page['webSocketDebuggerUrl'], 'Runtime.evaluate', {
+            'expression': "location.href+' '+document.visibilityState", 'returnByValue': True}, ASK)
+        page['url'], page['how'] = (r.get('result', {}).get('value') or ' ').split(' ')
+    except (OSError, ValueError):
+        pass
+    if page['url'] not in ('', 'about:blank'):
+        return
+    try:
+        infos = call(get('/json/version')['webSocketDebuggerUrl'], 'Target.getTargets', {}, ASK)['targetInfos']
+    except (OSError, http.client.HTTPException, ValueError, KeyError):
+        return
+    for i in infos:
+        if i.get('targetId') == page.get('id') and i.get('url'):
+            page['url'], page['how'] = i['url'], '브라우저가 답함'
+
+
+def targets():
+    found = get('/json/list')
+    for p in found:
+        if p.get('type') == 'page' and not p.get('url'):
+            p['url'], p['how'] = '', '쪽이 답하지 않음'
+            ask(p)
+    return found
 
 
 def pages():
@@ -99,10 +174,11 @@ def wait_page(part):
     end = time.monotonic() + WAIT
     while True:
         try:
-            why = '그 주소가 열려 있지 않음: '
-            for p in pages():
-                if part in p['url'] and p.get('webSocketDebuggerUrl'):
-                    return p
+            found = pages()
+            fit = [p for p in found if part in p['url'] and p.get('webSocketDebuggerUrl')]
+            if fit:
+                return next((p for p in fit if p.get('how') != 'hidden'), fit[0])
+            why = '쪽이 답하지 않음: ' if any(not p['url'] for p in found) else '그 주소가 열려 있지 않음: '
         except (OSError, http.client.HTTPException, ValueError):
             why = '크롬이 답하지 않음: '
         if time.monotonic() >= end:
@@ -112,47 +188,23 @@ def wait_page(part):
 
 def evaluate(part, expression, press):
     page = wait_page(part)
-    path = re.sub(r'^ws://[^/]+', '', page['webSocketDebuggerUrl'])
-    s = socket.create_connection(('localhost', PORT), timeout=30)
-    s.sendall(('GET %s HTTP/1.1\r\nHost: localhost:%d\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n'
-               'Sec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\n\r\n'
-               % (path, PORT, base64.b64encode(os.urandom(16)).decode())).encode())
-    f = s.makefile('rb')
-    if b' 101 ' not in f.readline():
-        sys.exit('크롬이 잇기를 받지 않음')
-    while f.readline().strip():
-        pass
-    body = json.dumps({'id': 1, 'method': 'Runtime.evaluate', 'params': {
-        'expression': expression, 'awaitPromise': True, 'returnByValue': True,
-        'userGesture': press}}).encode()
-    size = (struct.pack('>BB', 0x81, 0x80 | len(body)) if len(body) < 126
-            else struct.pack('>BBH', 0x81, 0x80 | 126, len(body)))
-    mask = os.urandom(4)
-    s.sendall(size + mask + bytes(b ^ mask[i % 4] for i, b in enumerate(body)))
-    text = b''
-    while True:
-        a, n = struct.unpack('>BB', f.read(2))
-        n &= 0x7F
-        if n == 126:
-            n = struct.unpack('>H', f.read(2))[0]
-        elif n == 127:
-            n = struct.unpack('>Q', f.read(8))[0]
-        data = f.read(n)
-        if a & 0x0F == 8:
-            sys.exit('크롬이 끊음')
-        if a & 0x0F > 2:
-            continue
-        text += data
-        if not a & 0x80:
-            continue
-        got = json.loads(text)
-        text = b''
-        if got.get('id') == 1:
-            r = got.get('result', {})
-            if 'exceptionDetails' in r:
-                sys.exit('식이 실패: ' + json.dumps(r['exceptionDetails'], ensure_ascii=False)[:400])
-            print(json.dumps(r.get('result', {}).get('value'), ensure_ascii=False))
-            return
+    try:
+        r = call(page['webSocketDebuggerUrl'], 'Runtime.evaluate', {
+            'expression': expression, 'awaitPromise': True, 'returnByValue': True, 'userGesture': press}, 30)
+    except TimeoutError:
+        sys.exit('쪽이 답하지 않음: ' + part)
+    except OSError as e:
+        sys.exit(str(e))
+    if 'exceptionDetails' in r:
+        sys.exit('식이 실패: ' + json.dumps(r['exceptionDetails'], ensure_ascii=False)[:400])
+    print(json.dumps(r.get('result', {}).get('value'), ensure_ascii=False))
+
+
+def line(p):
+    how = p.get('how')
+    if how is None:
+        return '%s %s' % (p.get('type'), p.get('url'))
+    return '%s %s (%s)' % (p['type'], p['url'] or '빈 주소', '물어본 주소 · ' + how if p['url'] else how)
 
 
 def main():
@@ -168,7 +220,7 @@ def main():
     elif a[0] == 'urls':
         print('\n'.join(p['url'] for p in pages()))
     elif a[0] == 'list':
-        print('\n'.join('%s %s' % (p.get('type'), p.get('url')) for p in targets()))
+        print('\n'.join(line(p) for p in targets()))
     elif a[0] == 'eval':
         evaluate(a[1], a[2], a[3:] == ['press'])
 

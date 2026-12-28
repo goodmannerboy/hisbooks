@@ -1,0 +1,54 @@
+name: ios-release
+# 앱스토어에 올리는 길. 손으로 눌러야만 돌고, 비밀 칸이 하나라도 비어 있으면 아무것도 하지 않고 끝남
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: 무엇을 할까요
+        type: choice
+        options: [확인만, 올리기]
+        default: 확인만
+      version:
+        description: 앱 판 번호(비우면 project.yml 그대로)
+        type: string
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: ios-release
+jobs:
+  release:
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+    steps:
+      - name: 비밀 칸 보기
+        id: keys
+        env:
+          A: ${{ secrets.ASC_KEY_ID }}
+          B: ${{ secrets.ASC_ISSUER_ID }}
+          C: ${{ secrets.ASC_KEY_P8 }}
+          D: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$A" ] && [ -n "$B" ] && [ -n "$C" ] && [ -n "$D" ]; then
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "비밀 칸이 비어 있어 아무것도 하지 않음" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@v7
+        if: ${{ steps.keys.outputs.ready == 'yes' }}
+        with:
+          ref: store-app
+          persist-credentials: false
+      - name: 조립 · 서명 · 확인 · 올리기
+        if: ${{ steps.keys.outputs.ready == 'yes' }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          WHAT: ${{ inputs.what }}
+          VERSION: ${{ inputs.version }}
+          BUILD: ${{ github.run_number }}
+        run: bash ios/ci/release.sh

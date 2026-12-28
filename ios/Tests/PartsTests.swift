@@ -36,6 +36,27 @@ final class PartsTests: XCTestCase {
         XCTAssertTrue(Clip.worthLooking(hasText: true, types: ["public.utf8-plain-text", Clip.webMark], everIn: true))
     }
 
+    /// 앱 주소로 열리면 우리 웹이 복사한 설치 링크만 비움
+    func testClipLeavesOthersAlone() async {
+        let clip = Clip(route: Route(base: Config.base))
+        let link = "https://goodmannerboy.github.io/hisbooks/class-app.html?c=0123456789abcdef0123456789abcdef&w=s"
+        let mark = [Clip.webMark: Data("x".utf8)]
+        let rows: [(String, Bool, Bool)] = [(link, true, true), (link, false, false), ("장보기 목록", true, false)]
+        for (text, marked, cleared) in rows {
+            let board = UIPasteboard.withUniqueName()
+            var item: [String: Any] = ["public.utf8-plain-text": text]
+            if marked { item.merge(mark) { a, _ in a } }
+            board.items = [item]
+            let done = XCTestExpectation(description: text)
+            var gone = false
+            clip.leave(board) { gone = $0; done.fulfill() }
+            await fulfillment(of: [done], timeout: 5)
+            XCTAssertEqual(gone, cleared, text)
+            XCTAssertEqual(board.hasStrings, !cleared, text)
+            UIPasteboard.remove(withName: board.name)
+        }
+    }
+
     // MARK: 알림
 
     func testPushWords() {
@@ -58,13 +79,19 @@ final class PartsTests: XCTestCase {
         XCTAssertFalse(WebScreen.isRealFailure(NSError(domain: NSURLErrorDomain, code: NSURLErrorCancelled)))
         XCTAssertFalse(WebScreen.isRealFailure(NSError(domain: "WebKitErrorDomain", code: 102)))
         XCTAssertTrue(WebScreen.isRealFailure(NSError(domain: NSURLErrorDomain, code: NSURLErrorNotConnectedToInternet)))
+        XCTAssertTrue(WebScreen.isBroken(status: 503, mainFrame: true))
+        XCTAssertTrue(WebScreen.isBroken(status: 404, mainFrame: true))
+        XCTAssertFalse(WebScreen.isBroken(status: 503, mainFrame: false))
+        XCTAssertFalse(WebScreen.isBroken(status: 200, mainFrame: true))
+        XCTAssertFalse(WebScreen.isBroken(status: nil, mainFrame: true))
         XCTAssertTrue(WebScreen.isDark(UIColor(red: 14 / 255, green: 19 / 255, blue: 17 / 255, alpha: 1)))
         XCTAssertFalse(WebScreen.isDark(UIColor(red: 248 / 255, green: 244 / 255, blue: 229 / 255, alpha: 1)))
     }
 
     /// 골라 쓰는 대리자 메서드는 서명이 조금만 어긋나도 조용히 안 불림 → 애플이 부르는 이름으로 실제로 있는지 봄
     func testDelegatesAreWired() {
-        for s in ["webView:decidePolicyForNavigationAction:decisionHandler:", "webView:didCommitNavigation:", "webView:didFinishNavigation:",
+        for s in ["webView:decidePolicyForNavigationAction:decisionHandler:", "webView:decidePolicyForNavigationResponse:decisionHandler:",
+                  "webView:didCommitNavigation:", "webView:didFinishNavigation:",
                   "webView:didFailProvisionalNavigation:withError:", "webView:didFailNavigation:withError:", "webViewWebContentProcessDidTerminate:",
                   "webView:createWebViewWithConfiguration:forNavigationAction:windowFeatures:",
                   "webView:runJavaScriptAlertPanelWithMessage:initiatedByFrame:completionHandler:",
@@ -91,11 +118,32 @@ final class PartsTests: XCTestCase {
         XCTAssertEqual(b.bundleIdentifier, "io.github.goodmannerboy.hisclass")
         XCTAssertEqual(b.developmentLocalization, "ko")
         XCTAssertEqual(b.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String, "히즈클래스")
-        XCTAssertNotNil(b.object(forInfoDictionaryKey: "NSMicrophoneUsageDescription"))
+        for k in ["NSMicrophoneUsageDescription", "NSSpeechRecognitionUsageDescription", "NSPhotoLibraryAddUsageDescription"] {
+            XCTAssertNotNil(b.object(forInfoDictionaryKey: k), k)
+        }
         XCTAssertNotNil(b.url(forResource: "shim", withExtension: "js"))
         XCTAssertNotNil(b.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
         XCTAssertEqual(UIImage(named: "LaunchLogo")?.size, CGSize(width: 160, height: 80))
         for c in ["Paper", "Ink", "Green"] { XCTAssertNotNil(UIColor(named: c), c) }
+    }
+
+    /// 콘솔에 적을 App Privacy 답과 같은 아홉 갈래(모두 연결됨 · 추적 아님)
+    func testPrivacyManifest() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let root = try XCTUnwrap(try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
+        let rows = try XCTUnwrap(root["NSPrivacyCollectedDataTypes"] as? [[String: Any]])
+        let head = "NSPrivacyCollectedDataType"
+        XCTAssertEqual(rows.compactMap { $0[head] as? String }.sorted(),
+                       ["AdvertisingData", "AudioData", "DeviceID", "EmailsOrTextMessages", "Name", "OtherDataTypes", "OtherUserContent", "ProductInteraction", "UserID"].map { head + $0 })
+        for r in rows {
+            XCTAssertEqual(r[head + "Linked"] as? Bool, true)
+            XCTAssertEqual(r[head + "Tracking"] as? Bool, false)
+            let kind = (r[head] as? String ?? "").replacingOccurrences(of: head, with: "")
+            let app = head + "PurposeAppFunctionality", ads = head + "PurposeThirdPartyAdvertising"
+            let want = kind == "AdvertisingData" ? [ads] : ["DeviceID", "ProductInteraction"].contains(kind) ? [app, ads] : [app]
+            XCTAssertEqual(r[head + "Purposes"] as? [String], want, kind)
+        }
+        XCTAssertEqual(root["NSPrivacyTracking"] as? Bool, false)
     }
 
     // MARK: 다리(진짜 웹 화면 + shim.js · 인터넷 없이)

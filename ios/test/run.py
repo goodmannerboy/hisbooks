@@ -46,6 +46,10 @@ class Files(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(b)
             return
+        if self.path == '/hisbooks/app-favicon.ico':   # 받아 둔 웹에 없는 그림 하나
+            self.send_response(204)
+            self.end_headers()
+            return
         if not self.path.startswith('/hisbooks/'):
             self.send_error(404)
             return
@@ -162,6 +166,10 @@ class Phone:
                 pass
         self.wait("() => !!localStorage.getItem('lec-key')")
         self.settle()
+        if self.page.locator('[data-act=agree]').count():   # 처음 한 번 기록 안내
+            self.page.click('[data-act=agree]')
+            self.page.wait_for_selector('[data-act=agree]', state='detached')
+            self.settle()
 
     def rows(self):
         return self.js('() => LecMock.push.subs()')
@@ -433,15 +441,28 @@ def 코드로_들어감(br, port):
     sys.path.insert(0, os.path.join(HERE, '..', 'ci'))
     sys.dont_write_bytecode = True
     import serve
+    import shutil
+    import tempfile
+    site, box = SITE, None
+    if os.environ.get('HC_WEB'):   # 조립 기계와 같은 꼴: 받아 둔 웹 위에 고친 파일을 덧입힘
+        box = tempfile.TemporaryDirectory()
+        site = os.path.join(box.name, 'site')
+        shutil.copytree(SITE, site)
+        for n in os.listdir(os.environ['HC_WEB']):
+            q = os.path.join(os.environ['HC_WEB'], n)
+            if os.path.isfile(q) and n.endswith(('.html', '.js')):
+                shutil.copy(q, site)
     with socket.socket() as s:
         s.bind(('127.0.0.1', 0))
         n = s.getsockname()[1]
-    srv = serve.make(SITE, '', n)
+    srv = serve.make(site, '', n)
     get = srv.RequestHandlerClass.do_GET
 
     def do(self):
         if self.path == '/__init':
             self.put(200, json.dumps(INIT['v'], ensure_ascii=False).encode('utf-8'), 'application/json')
+        elif self.path == '/hisbooks/app-favicon.ico':
+            self.put(204)
         else:
             get(self)
     srv.RequestHandlerClass.do_GET = do
@@ -454,6 +475,10 @@ def 코드로_들어감(br, port):
     assert '김하늘' in p.js('() => document.body.innerText')
     b.click()
     p.page.wait_for_selector('.row[data-id]')
+    # 조립 기계의 화면 시험이 목록 · 강의를 가려 보는 글자
+    menu, back = p.page.get_by_role('button', name='내 메뉴'), p.page.get_by_role('button', name='10초 뒤로')
+    menu.first.wait_for()
+    eq((back.count(), p.page.locator('input').count()), (0, 0), '목록')
     p.wait("() => LecMock.push.subs().some(function (s) { return s.ep.indexOf('%s') >= 0; })" % T1)
     p.settle()
     eq(p.n('ask'), 1)
@@ -463,6 +488,7 @@ def 코드로_들어감(br, port):
     p.wait("() => location.hash.indexOf('v=%s') >= 0 && document.getElementById('app').firstChild" % L1)
     p.settle(1200)
     assert not p.page.locator('.row[data-id]').count(), '강의 화면'
+    back.first.wait_for()
     # 누구 폰인지 없는 링크 = 웹이 물음
     q = Phone(br, n)
     q.go('class-app.html?c=' + serve.CODE)

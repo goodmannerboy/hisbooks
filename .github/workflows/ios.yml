@@ -2,7 +2,7 @@ name: ios
 on:
   push:
     branches: [store-app]
-    paths: ['ios/**', '.github/workflows/ios.yml']
+    paths: ['ios/**', 'web/**', '.github/workflows/ios.yml']
 permissions:
   contents: write
 concurrency:
@@ -10,18 +10,27 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: macos-26
-    timeout-minutes: 30
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ matrix.all }}
+    # 두 종류의 맥에 함께 줄을 섬(한쪽이 안 잡히거나 틀려도 다른 쪽은 끝까지). 숫자는 단계별 한도(분)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: arm, os: macos-26, all: 40, release: 7, build: 5, unit: 5, iphone: 12, ipad: 5 }
+          - { name: intel, os: macos-26-intel, all: 60, release: 12, build: 7, unit: 8, iphone: 18, ipad: 8 }
     env:
+      NAME: ${{ matrix.name }}
       OUT: ${{ github.workspace }}/out
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       # 화면 시험이 열 웹(읽기만). 운영 주소는 부르지 않고 이 기계 안에서 연습 자료로 염
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: main
-          path: web
+          path: site
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*.html
@@ -35,21 +44,32 @@ jobs:
             /assets/
             /class-k3/
       - name: 프로젝트 · 배포 판 조립
-        timeout-minutes: 7
+        id: release
+        timeout-minutes: ${{ matrix.release }}
         run: bash ios/ci/run.sh release
       - name: 시험 판 조립
-        timeout-minutes: 5
+        id: build
+        timeout-minutes: ${{ matrix.build }}
         run: bash ios/ci/run.sh build
+      - name: 단위 시험
+        timeout-minutes: ${{ matrix.unit }}
+        run: bash ios/ci/run.sh unit
+      - name: 웹 덧입히기
+        id: web
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 1
+        run: bash ios/ci/run.sh web
       - name: 아이폰 시험
-        timeout-minutes: 11
+        if: ${{ !cancelled() && steps.web.outcome == 'success' }}
+        timeout-minutes: ${{ matrix.iphone }}
         run: bash ios/ci/run.sh iphone
       - name: 아이패드 시험
-        if: ${{ !cancelled() }}
-        timeout-minutes: 5
+        if: ${{ !cancelled() && steps.web.outcome == 'success' }}
+        timeout-minutes: ${{ matrix.ipad }}
         run: bash ios/ci/run.sh ipad
       - name: 그림 · 기록 남기기
         if: ${{ !cancelled() }}
-        timeout-minutes: 2
+        timeout-minutes: 3
         env:
           TOKEN: ${{ github.token }}
         run: bash ios/ci/run.sh leave

@@ -40,11 +40,6 @@ targets:
         SUPPORTS_MACCATALYST: NO
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
         SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
-      configs:
-        Debug:
-          APS_ENV: development
-        Release:
-          APS_ENV: production
   HisClassTests:
     type: bundle.unit-test
     platform: iOS

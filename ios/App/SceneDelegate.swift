@@ -45,7 +45,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     /// `hisclass://i?c=…` 로 열림
     private func take(_ urls: Set<UIOpenURLContext>) {
         guard let i = urls.compactMap({ route.invite(fromScheme: $0.url) }).first else { return }
-        clip.skip()
+        clip.leave(.general)
         if screen.started { screen.open(route.invite(i)) } else { first = route.invite(i) }
     }
 

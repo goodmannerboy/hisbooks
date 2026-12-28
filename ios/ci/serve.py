@@ -7,8 +7,10 @@
 파일은 고치지 않고 내보낼 때만 바꿈:
   · class.html 은 늘 연습 자료(demo=1)로 염
   · 서버 주소는 이 기계 안의 빈 자리로 바꿈
+  · class.html 이 열리면 음성 인식 이름이 있는지 적어 둠(speech-web.txt)
   · 연습 자료에 정해진 설치 코드 한 줄을 넣음(김하늘)
 /__host/… 는 화면 시험이 부르는 길: 클립보드 · 알림 · 주소 열기 · 그림 저장(시뮬레이터 번호는 <내놓을 폴더>/.udid)
+/__host/web 에 ok · 503 · slow 를 보내면 그 뒤로 웹이 멀쩡함 · 고장 쪽 · 40초 늦음
 """
 import http.server
 import json
@@ -18,6 +20,7 @@ import socketserver
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.parse
 
 CODE = '0123456789abcdef0123456789abcdef'
@@ -25,6 +28,9 @@ APP = 'io.github.goodmannerboy.hisclass'
 SPOT = "    o.i = ivBy(d.inv, 'ch', kh('inv:' + code));\n"
 SEED = ("    if (code === '" + CODE + "' && !ivBy(d.inv, 'ch', kh('inv:' + code))) d.inv.push({ id: '5eed1000-0000-4000-8000-000000000001', "
         "ch: kh('inv:' + code), sid: 's1001|김하늘', test: false, made_by: '', made_at: pgts(nowMs()), exp_at: pgts(nowMs() + 9e8), off_at: null });\n")
+
+SPEECH = ("<script>try{fetch('/__host/shot/speech-web.txt',{method:'POST',body:('webkitSpeechRecognition' in window)?'있음':'없음'})"
+          ".catch(function(){})}catch(e){}</script>")
 
 
 def dress(name, raw, port):
@@ -43,6 +49,7 @@ def make(site, out, port):
              '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp',
              '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon'}
     site = os.path.realpath(site)
+    mood = {'v': 'ok'}
 
     def simctl(*a, **k):
         with open(os.path.join(out, '.udid')) as f:
@@ -67,6 +74,10 @@ def make(site, out, port):
             if not u.path.startswith('/hisbooks/'):
                 return self.put(404)
             name = urllib.parse.unquote(u.path[len('/hisbooks/'):])
+            if mood['v'] == '503':
+                return self.put(503, b'<h1>503</h1>', 'text/html; charset=utf-8')
+            if mood['v'] == 'slow':
+                time.sleep(40)
             if name == 'class.html' and not re.search(r'(^|&)demo=1(&|$)', u.query):
                 q = (u.query + '&' if u.query else '') + 'demo=1&push=on'
                 return self.put(302, extra={'Location': '/hisbooks/class.html?' + q})
@@ -78,6 +89,8 @@ def make(site, out, port):
             ext = os.path.splitext(p)[1].lower()
             if ext in ('.html', '.js'):
                 raw = dress(name, raw, port)
+            if out and name == 'class.html':
+                raw = raw.replace(b'<head>', b'<head>' + SPEECH.encode('utf-8'), 1)
             self.put(200, raw, kinds.get(ext, 'application/octet-stream'))
 
         do_HEAD = do_GET
@@ -90,6 +103,9 @@ def make(site, out, port):
                     name = re.sub(r'[^A-Za-z0-9._-]', '', what.rsplit('/', 1)[1])
                     with open(os.path.join(out, name), 'wb') as f:
                         f.write(body)
+                    return self.put(200, b'0')
+                if what == '/__host/web':
+                    mood['v'] = body.decode('utf-8')
                     return self.put(200, b'0')
                 if what == '/__host/paste':
                     code, text = simctl('pbcopy', input=body)
