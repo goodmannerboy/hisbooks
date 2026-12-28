@@ -1,0 +1,121 @@
+Command line invocation:
+    /Applications/Xcode_27.2.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/hisbooks/hisbooks/ios/../dd/Build/Products/HisClass_iphonesimulator27.2-arm64.xctestrun -destination id=05C22DCA-6EC8-42A1-8643-809849D2E8EC -resultBundlePath /Users/runner/work/hisbooks/hisbooks/ios/../dd/unit-3020.xcresult -parallel-testing-enabled NO "-only-testing:HisClassTests"
+
+Writing result bundle at path:
+	/Users/runner/work/hisbooks/hisbooks/dd/unit-3020.xcresult
+
+2026-12-28 16:35:55.424857+0000 HisClass[6056:23102] [availability] Failed to get or decode unavailable reasons
+2026-12-28 16:35:55.425778+0000 HisClass[6056:23102] [availability] Failed to get or decode unavailable reasons
+2026-12-28 16:35:55.426011+0000 HisClass[6056:23102] [availability] Failed to get or decode unavailable reasons
+2026-12-28 16:35:55.975353+0000 HisClass[6056:23922] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-28 16:35:55.983554+0000 HisClass[6056:23102] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+2026-12-28 16:35:56.360195+0000 HisClass[6056:23911] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-28 16:35:56.883646+0000 HisClass[6056:23102] [Process] GPU process (0x11113c200) took 1.636800 seconds to launch
+2026-12-28 16:35:57.104916+0000 HisClass[6056:23102] [Process] WebContent process (0x1110ec0c0) took 2.191920 seconds to launch
+2026-12-28 16:36:01.148647+0000 HisClass[6056:23102] [ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-28 16:36:01.149102+0000 HisClass[6056:23102] [ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-28 16:36:01.149255+0000 HisClass[6056:23102] [ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy for consistent privacy quirks: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-28 16:36:01.149380+0000 HisClass[6056:23102] [ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-28 16:36:01.153169+0000 HisClass[6056:23102] [Process] Networking process (0x1111c4180) took 4.046451 seconds to launch
+Test Suite 'All tests' started at 2026-12-28 16:36:01.289.
+Test Suite 'HisClassTests.xctest' started at 2026-12-28 16:36:01.295.
+Test Suite 'PartsTests' started at 2026-12-28 16:36:01.295.
+Test Case '-[HisClassTests.PartsTests testAgentLooksLikeSafari]' started.
+Test Case '-[HisClassTests.PartsTests testAgentLooksLikeSafari]' passed (0.010 seconds).
+Test Case '-[HisClassTests.PartsTests testBridgeAnswersOurPage]' started.
+2026-12-28 16:36:01.515672+0000 HisClass[6056:23102] [cfprefsd] WebContent[6361] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.0qql0r/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-28 16:36:01.515915+0000 HisClass[6056:23102] [cfprefsd] WebContent[6361] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.0qql0r/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-28 16:36:01.614033+0000 HisClass[6056:23102] [cfprefsd] WebContent[6361] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.0qql0r/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-28 16:36:01.614242+0000 HisClass[6056:23102] [cfprefsd] WebContent[6361] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-28 16:36:01.614283+0000 HisClass[6056:23102] [cfprefsd] WebContent[6361] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-28 16:36:01.639588+0000 HisClass[6056:23102] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.0qql0r/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 16:36:01.639762+0000 HisClass[6056:23102] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.0qql0r/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 16:36:01.659636+0000 HisClass[6056:23102] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 16:36:01.659873+0000 HisClass[6056:23102] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 16:36:01.660005+0000 HisClass[6056:23102] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-28 16:36:01.901187+0000 HisClass[6056:23102] [Process] 0x11113c200 - GPUProcessProxy::gpuProcessExited: reason=IdleExit
+2026-12-28 16:36:01.901348+0000 HisClass[6056:23102] [Process] 0x1110ec0c0 - [PID=6361] WebProcessProxy::gpuProcessExited: reason=IdleExit
+2026-12-28 16:36:01.901439+0000 HisClass[6056:23102] [Process] 0x1110ec680 - [PID=0] WebProcessProxy::gpuProcessExited: reason=IdleExit
+2026-12-28 16:36:01.901832+0000 HisClass[6056:23102] [ProcessSuspension] ProcessAssertion::remainingRunTimeInSeconds failed to get identifier for process with PID=0
+2026-12-28 16:36:01.904714+0000 HisClass[6056:23918] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 6358 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 6358 does not exist}>
+2026-12-28 16:36:01.909646+0000 HisClass[6056:23918] [ProcessSuspension] 0x111168300 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=6358, error: (null)
+2026-12-28 16:36:01.931608+0000 HisClass[6056:23918] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 6358 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 6358 does not exist}>
+2026-12-28 16:36:01.932005+0000 HisClass[6056:23918] [ProcessSuspension] 0x111168540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'GPUProcess Background Assertion' for process with PID=0, error: (null)
+2026-12-28 16:36:02.577882+0000 HisClass[6056:23910] [User Defaults] Could not resolve UID for user "mobile".
+2026-12-28 16:36:02.819267+0000 HisClass[6056:23102] [ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-28 16:36:03.460858+0000 HisClass[6056:24416] [ResourceLoadStatistics] WebContent[6545] Unable to filter tracking query parameters (missing data)
+2026-12-28 16:36:03.484782+0000 HisClass[6056:24416] [ResourceLoadStatistics] WebContent[6545] Unable to hide query parameters from script (missing data)
+2026-12-28 16:36:03.499861+0000 HisClass[6056:23102] [ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-28 16:36:03.666587+0000 HisClass[6056:23102] [ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-28 16:36:04.110354+0000 HisClass[6056:24416] [ProcessSuspension] WebContent[6545] 0x111068100 - [sessionID=9223372036854775810] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+Test Case '-[HisClassTests.PartsTests testBridgeAnswersOurPage]' passed (2.767 seconds).
+Test Case '-[HisClassTests.PartsTests testBridgeRefusesOthers]' started.
+2026-12-28 16:36:04.197376+0000 HisClass[6056:23919] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 6545 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 6545 does not exist}>
+2026-12-28 16:36:04.199860+0000 HisClass[6056:23919] [ProcessSuspension] 0x1111686c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=6545, error: (null)
+2026-12-28 16:36:05.291014+0000 HisClass[6056:23102] [Process] WebContent process (0x1110ecc40) took 1.150821 seconds to launch
+2026-12-28 16:36:05.327551+0000 HisClass[6056:23102] [cfprefsd] WebContent[6631] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.0qql0r/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-28 16:36:05.327848+0000 HisClass[6056:23102] [cfprefsd] WebContent[6631] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.0qql0r/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-28 16:36:05.328105+0000 HisClass[6056:23102] [cfprefsd] WebContent[6631] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.0qql0r/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-28 16:36:05.398907+0000 HisClass[6056:23102] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-28 16:36:05.399135+0000 HisClass[6056:23102] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-28 16:36:05.399433+0000 HisClass[6056:23102] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.0qql0r/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 16:36:05.410409+0000 HisClass[6056:23102] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.0qql0r/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 16:36:05.410541+0000 HisClass[6056:23102] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 16:36:05.469916+0000 HisClass[6056:23102] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 16:36:05.470162+0000 HisClass[6056:23102] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-28 16:36:05.486361+0000 HisClass[6056:23102] [Network] Unexpectedly missing certificate info from IPC
+2026-12-28 16:36:05.486806+0000 HisClass[6056:23102] [Network] Unexpectedly missing certificate info
+2026-12-28 16:36:05.487323+0000 HisClass[6056:24416] [ResourceLoadStatistics] WebContent[6631] Unable to hide query parameters from script (missing data)
+2026-12-28 16:36:05.608225+0000 HisClass[6056:24416] [ProcessSuspension] WebContent[6631] 0x111068100 - [sessionID=9223372036854775811] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+Test Case '-[HisClassTests.PartsTests testBridgeRefusesOthers]' passed (1.489 seconds).
+Test Case '-[HisClassTests.PartsTests testBundle]' started.
+Test Case '-[HisClassTests.PartsTests testBundle]' passed (0.017 seconds).
+Test Case '-[HisClassTests.PartsTests testClipLeavesOthersAlone]' started.
+2026-12-28 16:36:05.826495+0000 HisClass[6056:23917] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 6631 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 6631 does not exist}>
+2026-12-28 16:36:05.826920+0000 HisClass[6056:23917] [ProcessSuspension] 0x111168780 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=6631, error: (null)
+Test Case '-[HisClassTests.PartsTests testClipLeavesOthersAlone]' passed (0.402 seconds).
+Test Case '-[HisClassTests.PartsTests testClipLooksOnlyWhenWorth]' started.
+Test Case '-[HisClassTests.PartsTests testClipLooksOnlyWhenWorth]' passed (0.002 seconds).
+Test Case '-[HisClassTests.PartsTests testDelegatesAreWired]' started.
+Test Case '-[HisClassTests.PartsTests testDelegatesAreWired]' passed (0.002 seconds).
+Test Case '-[HisClassTests.PartsTests testFailures]' started.
+Test Case '-[HisClassTests.PartsTests testFailures]' passed (0.002 seconds).
+Test Case '-[HisClassTests.PartsTests testKeeper]' started.
+Test Case '-[HisClassTests.PartsTests testKeeper]' passed (0.007 seconds).
+Test Case '-[HisClassTests.PartsTests testPrivacyManifest]' started.
+Test Case '-[HisClassTests.PartsTests testPrivacyManifest]' passed (0.001 seconds).
+Test Case '-[HisClassTests.PartsTests testPushWords]' started.
+Test Case '-[HisClassTests.PartsTests testPushWords]' passed (0.002 seconds).
+Test Case '-[HisClassTests.PartsTests testScriptEscapes]' started.
+Test Case '-[HisClassTests.PartsTests testScriptEscapes]' passed (0.001 seconds).
+Test Suite 'PartsTests' passed at 2026-12-28 16:36:06.050.
+	 Executed 12 tests, with 0 failures (0 unexpected) in 4.702 (4.755) seconds
+Test Suite 'RouteTests' started at 2026-12-28 16:36:06.051.
+Test Case '-[HisClassTests.RouteTests testAddresses]' started.
+Test Case '-[HisClassTests.RouteTests testAddresses]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testIds]' started.
+Test Case '-[HisClassTests.RouteTests testIds]' passed (0.002 seconds).
+Test Case '-[HisClassTests.RouteTests testInviteFromScheme]' started.
+Test Case '-[HisClassTests.RouteTests testInviteFromScheme]' passed (0.025 seconds).
+Test Case '-[HisClassTests.RouteTests testInviteFromText]' started.
+Test Case '-[HisClassTests.RouteTests testInviteFromText]' passed (0.002 seconds).
+Test Case '-[HisClassTests.RouteTests testMayTalk]' started.
+Test Case '-[HisClassTests.RouteTests testMayTalk]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testPlaces]' started.
+Test Case '-[HisClassTests.RouteTests testPlaces]' passed (0.001 seconds).
+Test Suite 'RouteTests' passed at 2026-12-28 16:36:06.086.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.031 (0.035) seconds
+Test Suite 'HisClassTests.xctest' passed at 2026-12-28 16:36:06.086.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 4.733 (4.791) seconds
+Test Suite 'All tests' passed at 2026-12-28 16:36:06.086.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 4.733 (4.797) seconds
+2026-12-28 16:36:09.226 xcodebuild[4845:20140] [MT] IDETestOperationsObserverDebug: 47.659 elapsed -- Testing started completed.
+2026-12-28 16:36:09.228 xcodebuild[4845:20140] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-28 16:36:09.228 xcodebuild[4845:20140] [MT] IDETestOperationsObserverDebug: 47.659 sec, +47.659 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/hisbooks/hisbooks/dd/unit-3020.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
