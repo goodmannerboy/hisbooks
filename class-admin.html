@@ -3982,14 +3982,14 @@ window.__lecAdminStart = function () {
       it('mnEdit', 'pencil', ed ? '고치기' : '보기', '', '두 번 누름') + (ed ? it('mnHide', 'eyeoff', l.hidden ? '학생에게 다시 보이기' : '학생에게 숨기기') + it('mnPost', 'cal', '공개일 바꾸기') : '') +
       it('mnCopy', 'copy', '반 공지 문구 복사') + (ed ? '<hr>' + it('mnDel', 'trash', '강의 지우기', 'red-t') : '') + '</div>';
   }
-  /* «학생 화면»(11-17): 그 강의를 학생 화면 그대로 새 탭에서(폰 · 태블릿 · PC 틀 · 기록 0) · 평범한 링크(창을 늦게 여는 일 없음 · 줄 누름과 따로) */
+  /* «미리 보기»(11-17 · 옛 이름 «학생 화면» · 12-28 원장님 «바꾸기»: 새 «학생으로 보기»와 이름이 비슷해 헷갈림): 그 강의를 학생 화면 그대로 새 탭에서(폰 · 태블릿 · PC 틀 · 기록 0) · 평범한 링크(창을 늦게 여는 일 없음 · 줄 누름과 따로) */
   function stvHref(l) {   /* 연습 화면은 보는 사람(as)도 실어 보냄 → 미리 보기 «닫기»가 같은 탭에서 돌아올 때 그 사람으로 */
     return 'class.html?preview=' + encodeURIComponent(l.id) + (demo ? '&demo=1' + (S.as && S.as !== 'benjamin' ? '&as=' + encodeURIComponent(S.as) : '') : '');
   }
   /* 화면 읽기 꼬리: PC = «· 새 탭» · 폰 · 홈 화면 앱 = 같은 창이라 꼬리 없음(pvSame · 11-18 · §8-220) */
-  function stvAria(l) { return (l.title || '') + ' 학생 화면' + (pvSame() ? '' : ' · 새 탭'); }
+  function stvAria(l) { return (l.title || '') + ' 미리 보기' + (pvSame() ? '' : ' · 새 탭'); }
   function stvLink(l) {
-    return '<a class="stu stv" href="' + esc(stvHref(l)) + '" target="_blank" rel="noopener" title="학생 화면" aria-label="' + esc(stvAria(l)) + '">학생 화면' + nIcon('arrow') + '</a>';
+    return '<a class="stu stv" href="' + esc(stvHref(l)) + '" target="_blank" rel="noopener" title="학생 화면 미리 보기" aria-label="' + esc(stvAria(l)) + '">미리 보기' + nIcon('arrow') + '</a>';
   }
   /* 2차: 썸네일 줄 목록(표 짜임 그대로 · 줄은 CSS 격자) · 묶음마다 tbody 하나(머리 = 이번 주 · 지난주 · 달) */
   function lecHtml() {
@@ -3998,7 +3998,7 @@ window.__lecAdminStart = function () {
     if (!list.length) return h + '<p class="empty">아직 올린 강의가 없어요. «새 강의»를 눌러 첫 강의를 올려 보세요.</p></section>' + othHtml();
     h += '<table class="lt"><thead><tr><th scope="col" class="c2">강의</th><th scope="col" class="bk">교재</th><th scope="col" class="cl">반</th>' +
       '<th scope="col" class="dt">수업일</th><th scope="col" class="len">길이</th><th scope="col" class="pub">공개</th><th scope="col">완료</th><th scope="col">질문</th>' +
-      '<th scope="col"><span class="sr">학생 화면</span></th><th scope="col"><span class="sr">더 보기</span></th></tr></thead>';
+      '<th scope="col"><span class="sr">미리 보기</span></th><th scope="col"><span class="sr">더 보기</span></th></tr></thead>';
     S.iaL = '';
     if (wq() === 2) {   /* 1600 넘으면 인스펙터가 늘 열림: 마지막에 고른 강의 · 없으면 «이번 주» 첫 줄 · 없으면 맨 위 */
       for (i = 0; i < lecs.length; i += 1) { if (lecs[i].id === S.iaPick) { S.iaL = S.iaPick; break; } }
@@ -4040,7 +4040,7 @@ window.__lecAdminStart = function () {
     var c = compl(l, ''), q = lecQ(l.id), dc = defCls(l), n = lecDays(l).length, lid = esc(l.id), h;
     h = '<aside class="ia" aria-label="' + esc('고른 강의 · ' + (l.title || '')) + '"><div class="in-h">' + thumbHtml(l, true) +
       '<div class="in-ht"><p class="in-t">' + esc(l.title || '(제목 없음)') + '</p><p class="in-b">' + esc(l.book || '–') + '</p></div></div>' +
-      '<div class="in-act"><a class="btn" href="' + esc(stvHref(l)) + '" target="_blank" rel="noopener" aria-label="' + esc(stvAria(l)) + '">학생 화면' + nIcon('arrow') + '</a>' +
+      '<div class="in-act"><a class="btn" href="' + esc(stvHref(l)) + '" target="_blank" rel="noopener" aria-label="' + esc(stvAria(l)) + '">미리 보기' + nIcon('arrow') + '</a>' +
       '<button type="button" class="btn" data-act="mnEdit" data-l="' + lid + '">' + nIcon('pencil') + (canEditLec(l) ? '고치기' : '보기') + '</button>' +
       '<button type="button" class="btn" data-act="mnCopy" data-l="' + lid + '">' + nIcon('copy') + '공지 복사</button></div>';
     h += '<p class="in-s">학생별 진도</p>' + (dc ? '<div class="grp"><button type="button" class="gi" data-act="iaCol" data-l="' + lid + '" data-c="' + esc(dc) + '">' + complRing(c) +
@@ -4081,7 +4081,7 @@ window.__lecAdminStart = function () {
     if (!list.length) return '';
     h = '<section class="card oth" aria-labelledby="oth-t"><div class="bar"><h2 id="oth-t">다른 선생님 수업 <span class="mut">' + list.length + '개</span></h2></div>' +
       '<table class="lo"><thead><tr><th scope="col">수업일</th><th scope="col">제목</th><th scope="col">교재</th><th scope="col">반</th>' +
-      '<th scope="col">길이</th><th scope="col"><span class="sr">학생 화면</span></th></tr></thead><tbody>';
+      '<th scope="col">길이</th><th scope="col"><span class="sr">미리 보기</span></th></tr></thead><tbody>';
     for (i = 0; i < list.length; i += 1) {
       l = list[i];
       h += '<tr><td data-l="수업일" class="dt">' + esc((L.fmtDay(dayOf(l)) || '–') + (l.lesson_on && lecDays(l).length > 1 ? ' 외 ' + (lecDays(l).length - 1) + '일' : '')) + '</td>' +
@@ -5342,8 +5342,8 @@ window.__lecAdminStart = function () {
     }
     h = dHead(l.title, [isStudy(l) ? dayLab(l) : L.fmtDay(dayOf(l)) ? L.fmtDay(dayOf(l)) + ' 수업' : '', cid ? D.cname[cid] : '', schNames(lecSch(l)), x.big, x.small], thumbHtml(l));
     h += '<div class="db">';
-    /* 2차 인스펙터 머리 단추: 학생 화면(새 탭) · 고치기(보기) — 반 공지 문구 복사는 아래 그 자리에 */
-    h += '<div class="in-act two"><a class="btn" href="' + esc(stvHref(l)) + '" target="_blank" rel="noopener" aria-label="' + esc(stvAria(l)) + '">학생 화면' + nIcon('arrow') + '</a>' +
+    /* 2차 인스펙터 머리 단추: 미리 보기(새 탭) · 고치기(보기) — 반 공지 문구 복사는 아래 그 자리에 */
+    h += '<div class="in-act two"><a class="btn" href="' + esc(stvHref(l)) + '" target="_blank" rel="noopener" aria-label="' + esc(stvAria(l)) + '">미리 보기' + nIcon('arrow') + '</a>' +
       '<button type="button" class="btn" data-act="mnEdit" data-l="' + esc(l.id) + '">' + nIcon('pencil') + (canEditLec(l) ? '고치기' : '보기') + '</button></div>';
     if (cls.length > 1) {
       h += '<div class="chips" role="group" aria-label="반 고르기">';
@@ -9422,7 +9422,7 @@ window.__lecAdminStart = function () {
             : '엑셀 표를 그대로 복사해 붙여 넣어요 · 어휘 «어휘 | 뜻» · 구문 «영어 | 해석» · 문법 «번호 | 문제 | 답 | 해설 | 포인트»'))) + '</p></div>' +
       /* 세트 미리 보기(11-23 · §8-249): 저장 전 글 그대로 학생 화면(누를 때 sxPvGo 가 이름표를 적고 주소를 채움) */
       (sd.loading || sd.batch ? '' : '<a class="stu sx-pvl" href="class.html?preview=set-" target="_blank" rel="noopener" data-act="sxPv" aria-label="' +
-        esc('학생 화면으로 보기' + (pvSame() ? '' : ' · 새 탭')) + '">학생 화면으로 보기' + nIcon('arrow') + '</a>') +
+        esc('미리 보기' + (pvSame() ? '' : ' · 새 탭')) + '">미리 보기' + nIcon('arrow') + '</a>') +
       '<button type="button" class="x" data-act="sdClose" aria-label="닫기">×</button></div><div class="db">';
     if (sd.loading) return h + '<p class="mut">불러오는 중이에요</p></div>';
     if (LT && !sd.id && !sd.box && !sd.from) h += LT.tabs('set');   /* LI1 */
@@ -9895,7 +9895,7 @@ window.__lecAdminStart = function () {
     if (!sd || sd.t !== 'put' || sd.busy || sd.loading) return;
     if (sd.box) { bxSave(btn); return; }   /* BX1 보관함 세트 */
     /* 검수 4 ⑤: 같은 창 «학생 화면으로 보기»를 준비하는 동안(10초까지)은 저장하지 않음 = 저장 중에 미리 보기로 떠나 돌아와 같은 글을 또 저장하던 길을 막음 */
-    if (sxPvWait) { sxMsg('학생 화면을 여는 중이에요. 잠시 뒤 «저장»을 다시 눌러 주세요', null); return; }
+    if (sxPvWait) { sxMsg('미리 보기를 여는 중이에요. 잠시 뒤 «저장»을 다시 눌러 주세요', null); return; }
     rows = sxRowsNow();
     if (!rows.length) { sxMsg('먼저 엑셀에서 복사해 붙여 넣어 주세요', 'sd-txt'); return; }
     k = sxKindOf(rows).k;
@@ -13434,7 +13434,7 @@ window.__lecAdminStart = function () {
     pvBack = true;
     return true;
   }
-  /* 세트 «학생 화면으로 보기»(11-23 · §8-249): 누른 그 순간 초안을 이 브라우저 이름표(his-class-pv-set:<번호>)에 적고 링크 주소를 채움 →
+  /* 세트 «미리 보기»(11-23 · §8-249 · 옛 이름 «학생 화면으로 보기» · 12-28 바꿈): 누른 그 순간 초안을 이 브라우저 이름표(his-class-pv-set:<번호>)에 적고 링크 주소를 채움 →
      PC = 새 탭 · 폰 · 홈 화면 앱 = 같은 창(&same=1 · 이 잡기가 아래 pvSame 잡기보다 먼저 걸려 있어야 함) · 못 열면(빈 글 · 한도 · 저장 공간) 시트 알림 줄에 까닭 ·
      이름표 = 세트 글만(학생 정보 · 열쇠 없음) · 미리 보기 바깥이 선생님 세션을 확인한 뒤 그 탭으로 옮기고 바로 지움 · 10분 넘게 남은 것과 이 탭에 남은 사본은 여기서 거둠 */
   function sxPvId() {
@@ -13478,11 +13478,11 @@ window.__lecAdminStart = function () {
       sxMsg('', null);
       if (same) { window.location.href = url + '&same=1'; return; }
       if (!wnd || wnd.closed) return;   /* 그 사이 빈 탭을 닫음 = 이름표는 10분 뒤 거둠 */
-      try { wnd.location.href = sxPvAbs(url); } catch (e4) { fail('학생 화면을 열지 못했어요. 다시 눌러 주세요'); }
+      try { wnd.location.href = sxPvAbs(url); } catch (e4) { fail('미리 보기를 열지 못했어요. 다시 눌러 주세요'); }
     }
     try {
       raw = JSON.stringify({ v: 1, at: new Date().getTime(), sets: d.sets, cname: d.cname, hide: d.hide });
-      how = L.pvLabPut ? L.pvLabPut(id, raw, same, function (ok) { if (ok) go(); else fail('학생 화면을 열지 못했어요. 줄 수를 줄여 다시 눌러 주세요'); }) : '';
+      how = L.pvLabPut ? L.pvLabPut(id, raw, same, function (ok) { if (ok) go(); else fail('미리 보기를 열지 못했어요. 줄 수를 줄여 다시 눌러 주세요'); }) : '';
     } catch (e) { how = ''; }
     if (how === 'ss' || how === 'ls') {
       if (same) go(); else sxMsg('', null);   /* 새 탭 = 링크 그대로 */
@@ -13492,22 +13492,22 @@ window.__lecAdminStart = function () {
       if (!same) {
         stop('');
         try { wnd = window.open('', '_blank'); } catch (e5) { wnd = null; }
-        if (!wnd) { fail('학생 화면을 열지 못했어요. 다시 눌러 주세요'); return; }
+        if (!wnd) { fail('미리 보기를 열지 못했어요. 다시 눌러 주세요'); return; }
         try { wnd.opener = null; } catch (e6) { /* 없음 */ }
         try {   /* 쓰는 동안 빈 탭에 한 줄(종이 시험지 새 탭과 같은 꼴) */
           wnd.document.open();
           wnd.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"></head>' +
-            '<body style="font:14px sans-serif;padding:24px;color:#57534A">학생 화면을 여는 중이에요</body></html>');
+            '<body style="font:14px sans-serif;padding:24px;color:#57534A">미리 보기를 여는 중이에요</body></html>');
           wnd.document.close();
           wnd.document.title = '학생 화면 미리 보기';
         } catch (e7) { /* 없음 */ }
       }
       sxPvWait = true;
-      tm = setTimeout(function () { if (!over) fail('학생 화면을 열지 못했어요. 다시 눌러 주세요'); }, 10000);
+      tm = setTimeout(function () { if (!over) fail('미리 보기를 열지 못했어요. 다시 눌러 주세요'); }, 10000);
       return;
     }
     stop('');
-    fail(how === 'wait' ? '학생 화면을 여는 중이에요. 잠시 뒤 다시 눌러 주세요' : '학생 화면을 열지 못했어요. 줄 수를 줄여 다시 눌러 주세요');
+    fail(how === 'wait' ? '미리 보기를 여는 중이에요. 잠시 뒤 다시 눌러 주세요' : '미리 보기를 열지 못했어요. 줄 수를 줄여 다시 눌러 주세요');
   }
   sxPvPrune();
   document.addEventListener('click', sxPvGo, true);

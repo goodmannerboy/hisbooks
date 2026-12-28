@@ -398,7 +398,7 @@
         '<td data-l="길이" class="num len">' + ln + '</td><td data-l="공개 상태" class="pub">' + o.pubHtml(l) + '</td>' +
         '<td data-l="완료" class="cqc"><button type="button" class="rb" data-act="ltDsee" data-l="' + id + '">' + (N && n >= N ? o.ring(1, 'done') : o.ring(N ? n / N : 0, 'gray')) + '<span class="cq">본 학생 ' + n + '/' + N + '</span></button></td>' +
         '<td data-l="질문" class="qcc"><span class="sr">질문 없음</span></td>' +
-        '<td class="vb"><button type="button" class="stu" data-act="ltDvw" data-l="' + id + '" aria-label="' + t + ' 학생 화면">학생 화면' + o.nIcon('arrow') + '</button></td>' +
+        '<td class="vb"><button type="button" class="stu" data-act="ltDvw" data-l="' + id + '" aria-label="' + t + ' 미리 보기">미리 보기' + o.nIcon('arrow') + '</button></td>' +
         '<td class="mo"><button type="button" class="ibtn more" data-act="rowMenu" data-l="' + id + '" aria-haspopup="menu" aria-expanded="' + (on ? 'true' : 'false') + '" aria-label="' + t + ' 더 보기">' + o.nIcon('more') + '</button>' + (on ? menu(d, id) : '') + '</td></tr>';
     }
     function menu(d, id) {

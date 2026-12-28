@@ -289,7 +289,15 @@ def t_keep():
         ck('학생 앱은 class-see.js 를 안 읽음', 'class-see.js' not in got and 'class-preview.js' not in got); p.fill('#lgName', '이바다'); p.fill('#lgPin', '2345'); p.click('#lgBtn'); p.wait_for_selector('[data-act=s1more]')
         ck('학생 앱 저장 곳 = 이 기기', p.evaluate("() => !window.__lecSeeMem && !!localStorage.getItem('lec-demo-v1')")); p.locator('[data-act=s1due]').click(); p.wait_for_timeout(700); ck('학생 앱 = 오답 풀기가 열림', not toast(p) and '쌓인 오답' in body(p) or p.locator('[data-act=s1opt], #sIn').count() > 0, body(p)[:120])
         c = R.ctx(1280, 860); a = R.page(c); a.goto(R.url + 'class-admin.html?demo=1' + Q); a.wait_for_selector('[data-act=seeOpen]'); lid = a.evaluate("() => JSON.parse(localStorage.getItem('lec-demo-v1')).lecture[0].id"); a.goto(R.url + 'class.html?demo=1&preview=' + lid); a.wait_for_selector('iframe'); f = inner(a); f.wait_for_selector('#app *'); a.wait_for_timeout(900)
-        ck('원래 있던 «학생 화면» 미리 보기 그대로', '미리 보기' in band(a) and len(body(f)) > 40 and not f.evaluate("() => window.__lecSeeMem || 0"), (band(a), body(f)[:100])); ck('오류 없음', not p._er and not a._er, p._er + a._er)
+        ck('원래 있던 «미리 보기»(옛 이름 «학생 화면») 창 그대로', '미리 보기' in band(a) and len(body(f)) > 40 and not f.evaluate("() => window.__lecSeeMem || 0"), (band(a), body(f)[:100])); a.goto(R.url + 'class-admin.html?demo=1&lis=1' + Q); a.wait_for_selector('[data-act=tab][data-v=lec]'); a.wait_for_timeout(700); a.click('[data-act=tab][data-v=lec]'); a.wait_for_selector('tr.lr .stu.stv')
+        # 12-28 원장님 «바꾸기»: 이름이 비슷한 «학생으로 보기»와 헷갈리지 않게 옛 단추 이름은 «미리 보기» 하나(강의 줄 · 문서 줄 · 고른 강의 칸 · 새 세트)
+        nm = "(s) => [].filter.call(document.querySelectorAll(s), e => e.offsetWidth).map(e => e.innerText.trim() + (/미리 보기/.test(e.getAttribute('aria-label')) && !/학생 화면/.test(e.getAttribute('aria-label')) ? '' : ' ✕ ' + e.getAttribute('aria-label')))"
+        g = a.evaluate(nm, 'tr.lr .stu'); ck('강의 · 문서 줄 단추 %d개 이름 = «미리 보기»' % len(g), len(g) > 5 and set(g) == {'미리 보기'}, sorted(set(g))[:3]); ck('문서 줄도 있음', a.locator('tr.lr [data-act=ltDvw]').count() > 0)
+        with c.expect_page() as pop: a.locator('tr.lr .stu.stv').first.click()
+        b = pop.value; b.wait_for_selector('iframe'); ck('누르면 새 탭에서 그 강의 미리 보기', 'preview=' in b.url and '미리 보기' in band(b) and 'stu-' not in b.url, (b.url[-60:], band(b))); b.close()
+        a.locator('tr.lr [data-act=colOpen]').first.click(); a.wait_for_selector('#dw .in-act a.btn'); g = a.evaluate(nm, '#dw .in-act a.btn'); ck('고른 강의 칸 = «미리 보기»', g == ['미리 보기'], g); a.keyboard.press('Escape'); a.wait_for_timeout(300)
+        a.click('[data-act=tab][data-v=set]'); a.wait_for_selector('[data-act=sxNew]'); a.click('[data-act=sxNew]'); a.wait_for_selector('.sx-pvl'); g = a.evaluate(nm, '.sx-pvl'); ck('새 세트 = «미리 보기»', g == ['미리 보기'], g)
+        ck('오류 없음', not p._er and not a._er, p._er + a._er)
 
 
 def t_idle():

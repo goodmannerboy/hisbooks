@@ -933,7 +933,7 @@
         }
         if (!r) { msg('강의를 열지 못했어요.', true); return; }   /* 못 읽음(권한 오류 포함) · 연결 상태를 말하지 않고 할 일(다시 시도)만 */
         P = isSet ? (r.label ? setBuild(L, r.label, id) : null) : build(L, r.lectures || [], r.classes || [], id, r.ex || null);
-        if (!P && isSet) { msg('미리 볼 세트가 없어요. 선생님 화면에서 «학생 화면으로 보기»를 다시 눌러 주세요.'); return; }
+        if (!P && isSet) { msg('미리 볼 세트가 없어요. 선생님 화면에서 «미리 보기»를 다시 눌러 주세요.'); return; }
         if (!P) { msg('강의를 찾을 수 없어요. 지워졌거나 주소가 바뀌었어요.'); return; }
         msg('');
         var sub = $('pvSub'), chip = $('pvChip');
