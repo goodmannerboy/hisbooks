@@ -124,7 +124,10 @@
     '@media (max-width:374px){.lisw .lbar{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}.lisw .lbr{gap:0}.lisw .lbb{min-width:50px}.lisw .lbr .lpb{width:48px;height:48px}.lisw .lbn{padding:0 4px;font-size:15px}}',
     /* 맨 아래 */
     '.lisw .sw>.ft{margin-top:auto;padding-top:16px}',
+    '.lisw .sw>.ft.up{margin:12px 0 0;padding:0;scroll-margin-bottom:calc(10px + env(safe-area-inset-bottom))}',   /* 푸는 동안 = ①~⑤ 바로 아래(맨 아래는 문항이 길면 화면 밖) */
+    '.lisw .ft.up+.n6{margin-top:12px}',
     '.lisw .ft .btn-fill{width:100%;margin:0}',
+    '.lisw .ft.up .off,.lisw .ft.up .btn-fill{height:52px;min-height:52px;padding:0 12px}',   /* 글자 칸 ↔ 단추가 바뀌어도 아래가 안 움직임 */
     '.lisw .ft .off{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:52px;margin:0;padding:0 12px;border:0;border-radius:14px;background:var(--fill);color:var(--ink2);font:inherit;font-size:16px;font-weight:600}',
     '.lisw .ft button.off{cursor:pointer}',
     '.lisw .ft .lsh{margin:0 0 8px;text-align:center;font-size:14px;line-height:20px;color:var(--ink2)}',
@@ -226,7 +229,7 @@
     for (k = 0; k < X.n; k += 1) c += X.c[k] ? '1' : '0';
     X.lat = Date.now();
     if (X.g && c.indexOf('1') < 0) delete m[X.id];
-    else { m[X.id] = { p: X.pick, s: seenS(), t: Math.floor(X.t || 0), at: X.lat, c: c }; if (X.g) m[X.id].f = X.fix; }
+    else { m[X.id] = { p: X.pick, s: seenS(), t: X.hr ? Math.floor(X.t || 0) : 0, at: X.lat, c: c }; if (X.g) m[X.id].f = X.fix; }
     for (k in m) { if (Object.prototype.hasOwnProperty.call(m, k)) { n += 1; if (!old || (+m[k].at || 0) < (+m[old].at || 0)) old = k; } }
     if (n > 6) delete m[old];
     for (k in a) {   /* 옛 열쇠의 것(2주) = 지움 */
@@ -367,7 +370,7 @@
     on('pause', function () { me.last = -1; me.wait = false; pPl(); wake(false); if (me.v !== 'load') { if (me.sd) { me.sd = false; dirty(1000); } } });
     on('ended', function () { me.last = -1; me.wait = false; me.from = me.v === 'q' ? me.cur : null; pPl(); wake(false); });
     on('error', function () {   /* 주소가 오래됨(6시간) · 끊김 → 한 번 다시 받아 그 자리에서 이어 냄 */
-      var t = me.t, go = me.go;
+      var go = me.go;
       if (!a.getAttribute('src')) return;
       me.wait = false;
       if (me.ntry || Date.now() - me.nat < 20000) { me.ntry = 1; pause(); me.msg = '소리를 불러오지 못했어요. 연결을 확인하고 다시 눌러 주세요.'; pPl(); pFt(); return; }
@@ -375,8 +378,8 @@
       sign([pth('a')]).then(function (n) {
         if (X !== me) return;
         if (!n) { pause(); me.msg = '소리를 불러오지 못했어요. 연결을 확인하고 다시 눌러 주세요.'; pPl(); pFt(); return; }
-        a.src = me.url[pth('a')]; me.want = t;
-        if (go) play(null, me.stop, true);
+        a.src = me.url[pth('a')]; me.want = me.t;   /* 받는 사이에 옮긴 자리 그대로 */
+        if (go || me.go) play(null, me.stop, true);
       });
     });
     a.src = X.url[pth('a')] || '';
@@ -406,7 +409,7 @@
   }
   function play(t, stop, re) {   /* re = 저절로 다시 낸 것(학생이 누른 것이 아님) */
     var a = au(), p, me = X;
-    X.stop = stop || 0; X.go = true; X.from = null;
+    X.stop = stop || 0; X.go = true; X.from = null; X.hr = 1;   /* hr = 이 기기에서 소리를 만졌음 */
     if (X.msg) { X.msg = ''; pFt(); }
     if (X.ntry && !re) { X.ntry = 0; X.nat = 0; if (a.error) { a.src = X.url[pth('a')] || a.src; if (t == null) t = X.t; } }
     if (t != null) seek(t);
@@ -476,7 +479,7 @@
     if (playing()) { pause(); return; }
     if (X.v === 'rt' || X.v === 'xs') { i = kk(); if (X.au && X.t >= X.at[i] && X.t < e1(i) - 0.7) play(null, e1(i)); else play(a0(i), e1(i)); return; }
     if (X.from != null) { i = X.from; play(X.at[i]); if (!same(i, X.cur)) show(i); return; }
-    if (X.t >= X.dur - 1) play(X.at[X.cur]); else { play(X.au ? null : X.t); if (!same(X.pi, X.cur)) show(X.pi); }
+    if (X.t >= X.dur - 1) play(X.at[X.cur]); else { play(X.au && Math.abs(X.au.currentTime - X.t) < 1 ? null : X.t); if (!same(X.pi, X.cur)) show(X.pi); }   /* 나갔다 온 뒤 첫 재생 = 듣던 자리로 옮겨서 냄 */
   }
 
   /* ------------------------------------------------------------ 틀 */
@@ -678,9 +681,10 @@
         }
         s = String(l.s || '');
         for (i = 0; i < s.length; i += 1) { if (s.charAt(i) === '1' && !X.seen[i]) { X.seen[i] = 1; X.d = true; } }
-        if (!X.g && +l.t > 0 && +l.t < X.dur - 5) X.t = +l.t;
+        if (!X.g && +l.t > 0 && +l.t < X.dur - 5) { X.t = +l.t; X.hr = 1; }
         if (X.g && !X.d) lput();   /* 채점이 끝난 옛 기록 = 지움 */
-      } else if (!X.g && count(X.pick) && nextEmpty(-1) >= 0) X.t = X.at[nextEmpty(-1)];
+      }
+      if (!X.g && !X.hr && count(X.pick) && nextEmpty(-1) >= 0) X.t = X.at[nextEmpty(-1)];   /* 듣던 자리가 없으면(소리 없이 고르다 나감 · 다른 기기) 남은 문항부터 */
       a = [pth('a')].concat(listOf('q', X.qs), X.g ? listOf('x', X.xs) : []);
       sign(a).then(function (n) {
         if (X !== me) return;
@@ -692,6 +696,8 @@
     });
   }
   function nextEmpty(i) { var j; for (j = i + 1; j < X.n; j += 1) { if (!X.pick[j]) return j; } for (j = 0; j < i; j += 1) { if (!X.pick[j]) return j; } return -1; }
+  /* 듣던 문항을 고른 뒤 = 다음으로 들을 문항(안 고른 것) · 없으면 -1 · 이 기기에서 소리를 안 튼 교실에서는 없음(고르면 저절로 다음 번호) */
+  function nx() { var i = X.cur; return X.hr && !X.g && !X.busy && !X.mv && (X.from == null || X.from === i) && X.pick[i] && same(i, X.pi) && nextIn(i) < 0 ? nextEmpty(i) : -1; }
   function nextIn(i) { var j; for (j = 0; j < X.n; j += 1) { if (j !== i && same(i, j) && !X.pick[j]) return j; } return -1; }   /* 같은 글의 안 고른 문항 */
 
   /* ------------------------------------------------------------ 듣기 1: 듣고 고르기 */
@@ -711,7 +717,7 @@
     var q, r;
     X.cur = i; X.due = null;
     if (X.mv) { clearTimeout(X.mv); X.mv = 0; }
-    if (auto) X.sw = Date.now();
+    if (auto) X.no = Date.now() + 700;
     pAll();
     pre(i);
     q = $('lsQ');
@@ -764,15 +770,18 @@
     }
   }
   function pFt() {
-    var f = $('lsF'), n, h, k;
+    var f = $('lsF'), n, h, k, g, j;
     if (X.v === 'rt' || X.v === 'xs') { bPl(); return; }
     if (!f || X.v !== 'q') return;
-    n = X.n - count(X.pick);
-    h = '<p class="err" role="alert">' + esc(X.msg || '') + '</p>' + (n ? '<button class="off" type="button" data-l="left">' + n + '문항 남았어요</button>'
+    n = X.n - count(X.pick); j = nx();
+    h = '<p class="err" role="alert">' + esc(X.msg || '') + '</p>' + (n ? (j < 0 ? '<button class="off" type="button" data-l="left">' + n + '문항 남았어요</button>' : '<button class="btn-fill" type="button" data-l="go">' + (j < X.cur ? nm(j) + ' 듣기' : '다음 문제 듣기') + '</button>')
       : '<p class="lsh">채점하면 답을 바꿀 수 없어요</p><button class="btn-fill" type="button" data-l="end"' + (X.busy ? ' disabled' : '') + '>' + (X.busy ? '채점하는 중' : '채점하기') + '</button>');
     k = h;
     if (k === X.fk) return;
     X.fk = k; f.innerHTML = h;
+    f.className = n ? 'ft up' : 'ft';   /* 푸는 동안 = ①~⑤ 바로 아래 · 채점하기 = 맨 아래(다음 문제를 누르던 손이 채점을 누르지 않게) */
+    g = n ? $('lsN') : null;
+    if (f.nextSibling !== g) f.parentNode.insertBefore(f, g);
   }
   function pPl() {
     var b = $('lsP'), l = $('lsL'), r = $('lsR'), on, i, t;
@@ -785,7 +794,7 @@
     b.setAttribute('aria-label', on ? '멈추기' : t);
     if (l.textContent !== t) l.textContent = t;
     r.setAttribute('aria-label', nm(X.cur) + ' 처음부터 다시 듣기');
-    pTm();
+    pTm(); pFt();
   }
   function pTm() {
     var a = $('lsT'), u = $('lsU'), k = $('lsK'), t;
@@ -797,22 +806,33 @@
     k.setAttribute('aria-valuenow', String(Math.floor(t)));
     k.setAttribute('aria-valuetext', nm(itemAt(t)) + ' ' + mmss(t));
   }
-  function mv(i, ms) { if (X.mv) clearTimeout(X.mv); var me = X; X.mv = setTimeout(function () { if (X !== me || me.v !== 'q') return; me.mv = 0; if (!playing()) me.from = same(i, me.pi) && me.t < me.dur - 1 ? null : i; show(i, 1); me.sw -= 250; }, ms); }   /* 고른 뒤 넘어간 것 = 0.1초만 막음(빨리 이어 고르게) */
+  function mv(i, ms) { if (X.mv) clearTimeout(X.mv); var me = X; X.mv = setTimeout(function () { if (X !== me || me.v !== 'q') return; me.mv = 0; if (!playing()) me.from = same(i, me.pi) && me.t < me.dur - 1 ? null : i; show(i, 1); me.no -= 600; me.pt = Date.now(); }, ms); }   /* 고른 뒤 넘어간 것 = 0.1초만 막음(빨리 이어 고르게) */
+  function late() { return Date.now() < (X.no || 0); }   /* 화면이 저절로 바뀐 바로 뒤 = 앞 문항에 하려던 누름(문항마다 높이가 달라 같은 자리에 번호 칸이나 답이 옴) */
   function pick(v) {
     var j;
     if (X.v === 'rt') { rtPick(v); return; }
-    if (X.v !== 'q' || X.g || X.busy || Date.now() - (X.sw || 0) < 350 || X.mv) return;   /* 저절로 넘어간 바로 뒤의 누름 = 앞 번호에 하려던 것 */
+    if (X.v !== 'q' || X.g || X.busy || late() || X.mv) return;
+    X.pt = Date.now();
     if (X.pick[X.cur] !== v) { X.pick[X.cur] = v; mk(X.cur); X.msg = ''; dirty(); }
-    pA(); pN(); pFt(); pHd();
-    j = nextIn(X.cur);
-    if (j >= 0) { mv(j, 360); return; }   /* 16번 → 17번 */
-    if (playing()) {
-      if (X.due != null && !same(X.due, X.cur)) mv(X.due, 360);
-      else if (!same(X.pi, X.cur)) mv(X.pi, 360);   /* 밀린 문항을 고른 뒤 = 지금 듣는 문항으로 */
-      return;
+    pA(); pN(); pHd();
+    j = nextIn(X.cur);   /* 16번 → 17번 */
+    if (j < 0) {
+      if (!playing()) j = nextEmpty(X.cur);   /* 소리가 멈춰 있으면 다음 번호로 */
+      else if (X.due != null && !same(X.due, X.cur)) j = X.due;
+      else if (!same(X.pi, X.cur)) j = X.pi;   /* 밀린 문항을 고른 뒤 = 지금 듣는 문항으로 */
     }
-    j = nextEmpty(X.cur);   /* 소리가 멈춰 있으면 다음 번호로 */
     if (j >= 0) mv(j, 360);
+    pFt();   /* 저절로 넘어갈 때 «다음 문제 듣기»가 번쩍이지 않게 mv 뒤에 */
+    if (playing() && nx() >= 0) seeF();
+  }
+  function go() {   /* 다음 문제 듣기 = 남은 소리를 기다리지 않고 다음 문항 처음부터 */
+    var j = nx();
+    if (X.v !== 'q' || j < 0 || late() || Date.now() - (X.pt || 0) < 350) return;   /* 답을 빨리 두 번 누른 것 */
+    play(X.at[j]); show(j, 1);
+  }
+  function seeF() {   /* 문항이 길어 단추가 화면 아래로 잘리면 그만큼만 올림 */
+    var f = $('lsF'), d = f.getBoundingClientRect().bottom + (parseFloat(w.getComputedStyle(f).scrollMarginBottom) || 10) - (w.innerHeight || 0);
+    if (d > 0) { X.pt += 350; glide((w.pageYOffset || 0) + d); }   /* 올라온 단추를 답 누르던 손이 누르지 않게 */
   }
   function cell(i) {
     if (X.v !== 'q') return;
@@ -1081,6 +1101,7 @@
     a = n.getAttribute('data-l');
     if (a === 'sv') { i = $('ldN'); if (i) i.textContent = X.o.note(); return; }
     e.preventDefault();
+    if (X.v === 'q' && late() && !/^(back|play|redo)$/.test(a)) return;
     if (a === 'back') back();
     else if (a === 'again') { X.sub = ''; if (X.k === 'doc') docLoad(); else lisLoad(); }
     else if (a === 'z') { if (!(n.parentNode && /(^| )lxp( |$)/.test(n.parentNode.className) && tapX(n.parentNode, e))) zoom(n, e); }
@@ -1092,6 +1113,7 @@
     else if (a === 'play') { i = X.v !== 'q' && !playing(); press(); if (i) eye(); }
     else if (a === 'redo') { X.due = null; play(X.at[X.cur], 0); }
     else if (a === 'img') { i = n.im; if (i && n.parentNode) { n.parentNode.replaceChild(i, n); reimg(i); } }
+    else if (a === 'go') go();
     else if (a === 'left') cell(nextEmpty(-1));
     else if (a === 'end') grade();
     else if (a === 'rt') rtOpen(null);
@@ -1118,7 +1140,7 @@
   function up(e) { if (X && X.dr != null) { var t = e.type === 'pointercancel' ? null : X.dr; X.dr = null; if (t != null) jump(t); else pTm(); } }
   function bar(t) { var k = kk(), z = X.v === 'q' ? 0 : a0(k), l = X.v === 'q' ? X.dur : e1(k) - z; $('lsU').style.width = ((t - z) * 100 / Math.max(1, l)).toFixed(2) + '%'; $('lsT').textContent = mmss(t - z); }
   function jump(t) {
-    X.from = null; X.due = null;
+    X.from = null; X.due = null; X.hr = 1;
     if (X.v !== 'q') X.stop = e1(kk());
     seek(t); X.pi = itemAt(t);
     if (X.v === 'q' && !same(X.pi, X.cur)) show(X.pi, 1); else { pPl(); pTm(); }
@@ -1132,6 +1154,7 @@
     if (t && t.id === 'lsK' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); if (X.v === 'q') jump(Math.max(0, Math.min(X.dur - 1, X.t + (e.key === 'ArrowLeft' ? -5 : 5)))); else jump(Math.max(a0(kk()), Math.min(e1(kk()) - 0.5, X.t + (e.key === 'ArrowLeft' ? -5 : 5)))); return; }
     if (X.v !== 'q' && !(b && t.tagName !== 'BUTTON') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); hop(e.key === 'ArrowLeft' ? -1 : 1); return; }
     if (e.key === ' ' && !b) { e.preventDefault(); press(); }
+    if (e.key === 'Enter' && !b && X.v === 'q' && nx() >= 0) { e.preventDefault(); go(); }
   }
   function hide() { if (X && X.k === 'lis' && X.r) { if (X.sd) { X.sd = false; X.d = true; } lput(); save(true); } }
   D.addEventListener('click', click);

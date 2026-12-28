@@ -458,8 +458,9 @@
         T.see = '';
       });
     }
+    var HR = 0.8;   /* 문항 사이 조용한 시간(한 회의 한두 할)은 «다음 문제 듣기»로 건너뛸 수 있음 */
     function heard(m, need) {
-      if (m.hs >= need * 0.9) return '<span class="lt-h">끝까지 들음</span>';
+      if (m.hs >= need * HR) return '<span class="lt-h">끝까지 들음</span>';
       return '<span class="lt-h am">' + (m.hs < 60 ? '1분도 안 들음' : Math.round(m.hs / 60) + '분만 들음') + '</span>';
     }
     function resHtml() {
@@ -483,7 +484,7 @@
       st.rows.forEach(function (m) { if (by[m.sid]) by[m.sid].m = m; else if (!al[m.sid]) rows.push({ out: true, name: m.sname, m: m }); });
       rows.forEach(function (y) {
         var m = y.m;
-        y.o = !m ? 3 : (m.g ? (m.hs >= need * 0.9 ? 0 : 1) : 2);
+        y.o = !m ? 3 : (m.g ? (m.hs >= need * HR ? 0 : 1) : 2);
         if (y.out) return;
         if (m && m.g) (m.bad || []).forEach(function (q) { cnt[q] = (cnt[q] || 0) + 1; });
         if (m && m.g) g += 1; else if (m) w += 1;
