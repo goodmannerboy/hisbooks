@@ -95,10 +95,11 @@ def static():
         t = re.sub(r'// ── 카드 3D\(§8-292\).*?// ── 카드 3D 끝 ──', '', t, flags=re.S)
         t = re.sub(r'/\* (키오스크|관리) 3D\(§8-294\) \*/.*?/\* \1 3D 끝 \*/', '', t, flags=re.S)   # 누르는 곳 3D 의 꾸밈 두 덩이
         t = re.sub(r'/\* (벽|로그인) 3D\(§8-317\).*?/\* \1 3D 끝 \*/', '', t, flags=re.S)   # 등하원 벽 · 로그인 벽의 꾸밈 두 덩이(색은 렌더링 재료와 짝)
+        t = re.sub(r'/\* 안쪽 3D\(히즈북스\).*?/\* 안쪽 3D 끝 \*/', '', t, flags=re.S)   # 안쪽 화면의 벽 · 판 · 단추 꾸밈 한 덩이(색은 로그인 재료와 짝 · his-in3d.py 가 봄)
         return re.sub(r'// ── 첫 안내 그림\(§8-292\).*?// ── 첫 안내 그림 끝 ──', '', t, flags=re.S)
     Z3 = '#0b3a28 #0d4932 #125038 #152a23 #17694a #24483e #2b7c5b #37946d #417563 #5c6860 #6b5120 #8a6a24 #8e6d26 #b08a34 #cfc29e #ddd2b4 #e3c98a #efe8d3 #f1e6c6 #f4dfa4 #f6edd3 #f6f1e3 #fffbee #fffefa'   # v33.436(§8-294) 인라인에 든 3D 단추 · 인사 띠 알약 · 키오스크 쪽지의 색
     col = lambda t: set(x.lower() for x in re.findall(r'#[0-9a-fA-F]{6}\b', noc(t) if k3 else t))
-    new = col(T) - col(TB) - {'#e6d190'} - set(Z3.split())        # v33.434(§8-293) «취약 유형» 막대의 가장 옅은 금색(#EBDCA6 → 한 단계 진하게) — 확정한 그림의 색
+    new = col(T) - col(TB) - {'#e6d190', '#e8e0ca', '#fcf9f0', '#f8f4e5'} - set('#a6c0a0 #b3c6ae #bfd2b7 #cdd9c6 #dbe4d1 #dfe8d8 #e1ebda #e2e9da #e9f0e2 #edf0e3 #f1f4e8'.split()) - set(Z3.split())        # v33.434(§8-293) «취약 유형» 막대의 가장 옅은 금색(#EBDCA6 → 한 단계 진하게) — 확정한 그림의 색
     ck('새 색 0(앱에 없던 색 값)', not new, sorted(new))
     ck('금지 문법(?. · ??) · 인라인 화살표 onclick 새로 0', all(len(re.findall(p, T)) <= len(re.findall(p, TB)) for p in (r'\?\.(?![0-9])', r'\?\?', r'onclick="\{\{[^}]*=>')))
     pn = lambda t: {k: t.count(k) for k in ('this.persist(', '_persistSoon(', 'localStorage.setItem(', '.rpc(', 'fetch(')}
@@ -134,7 +135,7 @@ def static():
     ta = len(re.findall(r'<textarea[^>]*onkeydown', T)), len(re.findall(r'<textarea[^>]*onkeydown', TB))
     ck('줄글 칸(textarea)의 글쇠 처리는 안 늘어남(Enter = 줄바꿈 그대로)', ta[0] == ta[1], ta)
     # 2
-    p = [T.find(k) for k in ('data-ck-board="1"', '<div data-ck-list', '<div data-ex-card="1"', '<div id="ops-cal" class="cal-at"', 'data-ck-kio="1"')]
+    p = [re.sub(r'(<div) data-w="\w+"(?= data-(?:ck-list|ex-card))', r'\1', T).find(k) for k in ('data-ck-board="1"', '<div data-ck-list', '<div data-ex-card="1"', '<div id="ops-cal" class="cal-at"', 'data-ck-kio="1"')]
     ck('2 차례 = 관제 → 오늘 등하원 → 결석 예정 → 달력 → 학생 모드', p[0] > 0 and p == sorted(p), p)
     ck('2 하원 시각 = 글 칸 · Enter 저장 · 안내', 'data-ck-out-in="1"' in T and 'data-ck-bad="1"' in T and '<input type="time" value="{{ ckEditOutVal }}"' not in T)
     ck('2 폰 차례는 이름표(data-ckl)로 · main 전체를 뒤지는 :has() 는 안 늘어남', 'data-ckl="{{ ckLs }}"' in T and T.count('scroll-y:has([data-ck-list])') <= TB.count('scroll-y:has([data-ck-list])') and 'scroll-y:not(:has(' not in T)
@@ -382,11 +383,14 @@ def tap(p, loc, wait=600):
 AT = "()=>{ const a=document.activeElement; if(!a) return ''; return a.id || (a.hasAttribute('data-attask-box')?'확인창':'') || (a.hasAttribute('data-ck-out-in')?'하원칸':'') || (a.hasAttribute('data-aq-find')?'찾기':'') || (a.hasAttribute('data-save-btn')?'1 저장':'') || (a.querySelector&&a.querySelector('[data-send-cnt]')?'3 카톡':'') || (a.tagName==='TEXTAREA'?('글칸 '+((a.closest('[data-bulk-sid]')||{getAttribute(){return '';}}).getAttribute('data-bulk-sid'))):'') || (a.innerText||'').trim().slice(0,12) || a.tagName; }"
 
 
+GRN = lambda v: v == '#0C4631' or v.replace(' ', '').startswith('linear-gradient(180deg,#1D4E37')      # 딥그린 머리 = 단색이거나 안쪽 3D 의 새틴 초록
+
+
 def u1(b, port):
     p = boot(b, port, bulk='C1')
     hd = "()=>[...document.querySelectorAll('.bulk-stu-card')].map((e)=>getComputedStyle(e).getPropertyValue('--bh-bg').trim())"
     h0 = p.evaluate(hd); p.locator('[data-bulk-sid="s2"] textarea[data-daily-field]').first.focus(); p.wait_for_timeout(300); h1 = p.evaluate(hd)
-    ck('1 커서가 없으면 딥그린 머리 0 · 쓰는 학생 카드 하나만 딥그린', len(h0) == 3 and h0.count('#0C4631') == 0 and h1.count('#0C4631') == 1, (h0, h1))
+    ck('1 커서가 없으면 딥그린 머리 0 · 쓰는 학생 카드 하나만 딥그린', len(h0) == 3 and sum(map(GRN, h0)) == 0 and sum(map(GRN, h1)) == 1, (h0, h1))
     p.evaluate("()=>{ if(document.activeElement) document.activeElement.blur(); window.scrollTo(0,0); }"); p.clicks = 0
     tap(p, p.get_by_role('button', name='점수 일괄 입력').first); n = p.locator('[id^="qs-"]').count(); tr = [p.evaluate(AT)]
     for i in range(n):
@@ -432,8 +436,8 @@ def u2(b, port):
 def u3(b, port):
     p = boot(b, port)   # 한마디 칸은 그 학생의 시험 기록이 있어야 나옴
     p.evaluate("()=>{ const L=window.__L, d=JSON.parse(JSON.stringify(L.state.data)); d.exams=[{id:'e1',examSetId:'E1',studentId:'s1',category:'모의고사',title:'가상 모의고사',date:L.today(),score:'100',total:'100',grade:'1',wrongTypes:[]}]; L.setState({data:d,view:'exams',examStudentId:'s1'}); }"); p.wait_for_timeout(1300)
-    x = p.evaluate("()=>[...document.querySelectorAll('[data-exnote-cap]')].filter((e)=>e.getClientRects().length).map((e)=>getComputedStyle(e.closest('[data-st]')).backgroundColor)")
-    ck('3 «학부모께 한마디» 바탕 = 흰색', x and all(i == 'rgb(255, 255, 255)' for i in x), x); ck('3 화면 오류 0', not p.errs, p.errs); p.context.close()
+    x = p.evaluate("()=>[...document.querySelectorAll('[data-exnote-cap]')].filter((e)=>e.getClientRects().length).map((e)=>{ const c=getComputedStyle(e.closest('[data-st]')); return c.backgroundImage==='none'?c.backgroundColor:c.backgroundImage; })")
+    ck('3 «학부모께 한마디» 바탕 = 흰색(안쪽 3D 부터는 다른 판과 같은 밝은 판)', x and all(i == 'rgb(255, 255, 255)' or i.endswith('rgb(255, 254, 251), rgb(252, 249, 240))') for i in x), x); ck('3 화면 오류 0', not p.errs, p.errs); p.context.close()
 
 
 def u4(b, port):

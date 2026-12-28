@@ -141,6 +141,17 @@ def quiet(c, pgs, secs=36):   # 가만히 두었을 때의 올리기 수
     return c.count("push", t)
 
 
+def rounds(c, t):              # 주고받은 횟수 — v33.450(§8-318)부터 줄마다 따로 확인하며 올리므로, 같은 기기가 2초 안에 잇달아 올린 줄은 한 번으로 센다
+    g = []
+    for at, dev, _ids in c.pushes:
+        if at >= t:
+            if g and g[-1][1] == dev and at - g[-1][0] < 2:
+                g[-1][0] = at
+            else:
+                g.append([at, dev])
+    return len(g)
+
+
 def settle(c, pgs):           # 켠 뒤의 쓰기(오늘 알림 명부 등)가 가라앉을 때까지
     for p in pgs:
         ST.until(p, "() => { const L=window.__L; return !!(L && ((L.state.data.alertBlock||{})[L.today()])); }", 55)
@@ -235,10 +246,11 @@ def part_b(br):
     sub = lambda p, s: p.evaluate("(s) => (window.__L.state.data.examSets.find((x) => x.id === 'x1').submissions || {})[s]", s) or {}
     ck("4 답안(시각 없음): 빈 등급이 채워지고 · 답 없는 쪽이 채점된 쪽 것으로", str(sub(b, "s1").get("grade")) == "4" and sub(a, "s2").get("score") == 70, (sub(b, "s1").get("grade"), sub(a, "s2").get("score")))
     ck("4 답안: 답이 서로 다르면 두 PC 모두 자기 것", sub(a, "s3").get("score") == 70 and sub(b, "s3").get("score") == 60, (sub(a, "s3").get("score"), sub(b, "s3").get("score")))
-    n0 = c.count("push", t0)
-    n = quiet(c, [a, b], 90)
+    n0, t1 = rounds(c, t0), c.now()
+    m = quiet(c, [a, b], 90)
+    n = rounds(c, t1)
     base = int(ARG("--nmax") or 5)   # 12-23 잰 값: v33.431 도 이 판도 90초에 4번
-    ck("4 가만히 90초 — 주고받는 올리기가 v33.431 보다 안 많음(상한 %d)" % base, n <= base, "켠 뒤 %d번 · 90초 %d번" % (n0, n))
+    ck("4 가만히 90초 — 주고받는 올리기가 v33.431 보다 안 많음(상한 %d)" % base, n <= base, "켠 뒤 %d번 · 90초 %d번(줄 %d)" % (n0, n, m))
     # 갈린 칸을 한 번 고치면 그때부터 하나
     edit(b, "e4", {"grade": "3"})
     sync(b, a)

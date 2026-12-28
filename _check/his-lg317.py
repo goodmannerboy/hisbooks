@@ -78,7 +78,7 @@ def static():
     dg = at(r'\.kiow \.kr-t i\[data-d="[0-9c]"\]:not\(\[data-d=x\]\)'); wd = at(r'\.kiow \.kr-l\[data-o="[01]"\]') + at(r'\.kiow \.kr-p\[data-a=(?:PM|AM)\]')
     ck('S 숫자 0~9 와 «:» · 등원 · 하원 · PM · AM 이 저마다 제 그림(차례대로 한 칸씩)', len(dg) == 11 and dg == sorted(set(dg)) and len(wd) == 4 and wd[0] < wd[1] and wd[2] < wd[3], [dg, wd])
     ck('S 히즈클래스 꾸밈은 밝은 화면에서만(먹빛은 전과 같음)', not [x for x in re.findall(r'(?:^|\})\s*([^{}@/]+)\{', C1) if '.lgv' in x and 'html:not(.dk)' not in x and 'html.lgw' not in x], [x for x in re.findall(r'(?:^|\})\s*([^{}@/]+)\{', C1) if '.lgv' in x and 'html:not(.dk)' not in x][:3])
-    if A.base:
+    if A.base and '안쪽 3D(히즈클래스)' not in open(os.path.join(ROOT, 'class.html'), encoding='utf-8').read():   # 안쪽 3D 부터는 로그인 밖도 일부러 바뀜
         d = subprocess.run(['git', '-C', ROOT, '-c', 'core.autocrlf=false', 'diff', '-U0', A.base, '--', 'class.html'], capture_output=True).stdout.decode('utf-8').split('\n')
         add = [x[1:] for x in d if x.startswith('+') and not x.startswith('+++')]; rm = [x[1:] for x in d if x.startswith('-') and not x.startswith('---')]
         own = set((C1 + '\n' + cut(CL, '  /* 로그인 3D(§8-317): 밝은', "lgPics.keep = keep;\n  }")).split('\n')) | {'<style>', '</style>'}

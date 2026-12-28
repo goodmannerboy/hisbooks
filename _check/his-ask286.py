@@ -314,7 +314,7 @@ def e_(b, port):
             go(p, s); x = p.evaluate(SHAPE)
             if not x:
                 bad.append([s[0], '안 뜸']); continue
-            if not (x['w'] == min(400, w - 2 * round(x['x'])) and x['bg'] == 'rgb(253, 250, 242)' and x['ov'].replace(' ', '') == 'rgba(18,28,22,0.45)' and x['t'] == '18px' and x['s'] in ('', '13px')
+            if not (x['w'] == min(400, w - 2 * round(x['x'])) and x['bg'] == 'rgb(250, 247, 236)' and x['ov'].replace(' ', '') == 'rgba(18,28,22,0.45)' and x['t'] == '18px' and x['s'] in ('', '13px')
                     and x['top'] and not x['over'] and not x['card'] and x['x'] >= 0 and x['y'] >= 0 and x['r'] <= x['iw'] and x['b'] <= x['ih'] and not any(z['cut'] for z in x['btn'])):
                 bad.append([s[0], x])
             if touch and any(z['h'] < 44 for z in x['btn']):

@@ -183,7 +183,7 @@ def suite_demo(br, tag, ios=False):
     t = pg.evaluate(CARD)
     check(tag, '앱 정보 연결 하나 · 이 앱의 것', pg.evaluate("() => { var a = document.querySelectorAll('link[rel=manifest]'); return a.length === 1 && /class-admin\\.webmanifest$/.test(a[0].href); }"))
     check(tag, '카드 글(원장님)', '영상 질문' in t and '와요. 알림을 켜지 않은 선생님 반의 질문과 대화도 와요.' in t and '원장님 반과' not in t and t.startswith('질문과 대화가 오면 이 폰으로 알려 드려요') and '원장님께 온 대화' in t and '이 폰으로 알림 받기' in t and '나중에' in t, t)
-    check(tag, '카드 = 바탕 · 테두리 있는 칸 · 글은 왼쪽 맞춤', pg.evaluate("() => { var c = getComputedStyle(document.querySelector('.tpc')), p = getComputedStyle(document.querySelector('.tpx p')); return c.backgroundColor === 'rgb(255, 253, 247)' && c.borderTopWidth === '1px' && p.textAlign === 'left'; }"))
+    check(tag, '카드 = 바탕 · 테두리 있는 칸 · 글은 왼쪽 맞춤', pg.evaluate("() => { var c = getComputedStyle(document.querySelector('.tpc')), p = getComputedStyle(document.querySelector('.tpx p')); return c.backgroundColor === 'rgb(254, 252, 246)' && c.borderTopWidth === '1px' && p.textAlign === 'left'; }"))
     check(tag, '카드 = «오늘» 맨 위(할 일 위)', pg.evaluate("() => { var a = document.querySelector('.tpc'), b = document.querySelector('.todo'); return !!a && !!b && a.getBoundingClientRect().top < b.getBoundingClientRect().top; }"))
     b = pg.evaluate("() => { var b = document.querySelector('.tpc [data-act=tpOn]').getBoundingClientRect(); return [b.height, b.width, document.querySelector('.tpc').getBoundingClientRect().width]; }")
     check(tag, '단추 높이 44 이상 · 옆 넘침 없음', b[0] >= 44 and pg.evaluate(WIDE) <= 0, (b, pg.evaluate(WIDE)))

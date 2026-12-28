@@ -134,7 +134,7 @@ def suite_admin(pg, tag):
     check(tag, '머리 단추 [확인했어요] [마무리] + 원장님 숨기기 · 7일 쉬게', btn[:2] == ['확인했어요', '마무리'] and '숨기기' in btn and '7일 쉬게' in btn, btn)
     bb = pg.evaluate("() => { var l = document.querySelector('.vm.l .vbb'); var c = getComputedStyle(l); return [c.backgroundColor, document.querySelector('.vm.l').getBoundingClientRect().left - document.querySelector('.vchat').getBoundingClientRect().left, c.borderTopWidth + ' ' + c.borderTopStyle + ' ' + c.borderTopColor]; }")
     # 12-10 합치기: 가정 말풍선이 바탕 크림과 거의 같아 흐림 → 흰 바탕 + 테 1px #E6DCBF
-    check(tag, '가정 말풍선 왼쪽 · 흰 바탕 + 테 1px #E6DCBF', bb[0] == 'rgb(255, 255, 255)' and bb[1] < 2 and bb[2] == '1px solid rgb(230, 220, 191)', bb)
+    check(tag, '가정 말풍선 왼쪽 · 판 색 #FEFCF6 + 테 1px #E6DCBF', bb[0] == 'rgb(254, 252, 246)' and bb[1] < 2 and bb[2] == '1px solid rgb(230, 220, 191)', bb)
     chips = pg.evaluate("() => Array.prototype.map.call(document.querySelectorAll('.vch'), function (b) { return b.textContent; })")
     check(tag, '보호자 글 답 칩 넷 «~습니다»', chips == ['확인했습니다, 반영하겠습니다', '전화드리겠습니다', '수업 때 말씀 나누겠습니다', '잘 받았습니다, 고맙습니다'], chips)
     ph = pg.get_attribute('.vdet textarea', 'placeholder')
@@ -153,7 +153,7 @@ def suite_admin(pg, tag):
     ok = wait_js(pg, "() => !document.querySelector('.vm.r.pend') && Array.prototype.some.call(document.querySelectorAll('.vm.r .vbb'), function (b) { return b.textContent.indexOf('13번 다시') >= 0; })")
     check(tag, '보낸 뒤 학원 말풍선(오른쪽 딥그린)으로 남음', ok)
     rc = pg.evaluate("() => { var r = Array.prototype.filter.call(document.querySelectorAll('.vm.r'), function (m) { return m.textContent.indexOf('13번 다시') >= 0; })[0]; var c = getComputedStyle(r.querySelector('.vbb')); return [c.backgroundColor, c.color, r.querySelector('.vsig').textContent]; }")
-    check(tag, '학원 말풍선 딥그린 #0C4631 · 크림 글 · 서명 «원장 선생님»', rc[0] == 'rgb(12, 70, 49)' and rc[1] == 'rgb(244, 236, 215)' and rc[2].startswith('원장 선생님'), rc)
+    check(tag, '학원 말풍선 새틴 초록 #184932 · 크림 글 · 서명 «원장 선생님»', rc[0] == 'rgb(24, 73, 50)' and rc[1] == 'rgb(255, 253, 246)' and rc[2].startswith('원장 선생님'), rc)
     check(tag, '보낸 뒤 칸 비움', pg.input_value('.vdet textarea') == '')
     r = row_of(pg, '김하늘')
     check(tag, '서버 줄 하나 더 · 상태 ans · cid 함께', r and len(r['thread']) == 2 and r['st'] == 'ans' and r['thread'][1].get('cid'), r and r['thread'])
@@ -408,7 +408,7 @@ def suite_idx(br, tag):
         ok = wait_js(pg, "() => Array.prototype.some.call(document.querySelectorAll('a.hc-vo'), function (a) { return a.getClientRects().length > 0 && a.innerText.replace(/\\s+/g, ' ').trim() === '히즈톡 1'; })", timeout=8000)
         check(tag, '10분 지나 = 한 번 다시 받아 «히즈톡 1»로 고침', ok and f.todo == n0 + 1, (n0, f.todo, pg.evaluate(PILL)))
         p = pg.evaluate(PILL)
-        check(tag, '보통 알약 테 딥그린 #0C4631', p and p['bc'] == 'rgb(12, 70, 49)' and p['late'] == 'n', p)
+        check(tag, '보통 알약 = 황동 줄 · 초록 글자(늦으면 테 · 글자 · 숫자가 모두 갈색)', p and p['bc'] == 'rgba(157, 129, 72, 0.5)' and p['col'] == 'rgb(12, 70, 49)' and p['late'] == 'n', p)
         shot(pg, 't_pill.png', '.home-main')
         # 창이 다시 앞에(1분 안 = 안 부름 · 1분 뒤 = 부름)
         n1 = f.todo

@@ -45,6 +45,9 @@ def free_port():
 
 
 def extract_base(rev, dst):
+    if os.path.isdir(rev):   # 12-28 안쪽 3D: 바탕이 폴더(앞 판 뿌리)면 그대로 복사
+        copy_top(rev, dst)
+        return len(os.listdir(dst))
     names = subprocess.check_output(['git', '-C', REPO, 'ls-tree', '-r', '--name-only', rev], text=True,
                                     encoding='utf-8').split('\n')
     keep = [n for n in names if n and '/' not in n and (n.startswith('class') or n.startswith('vendor-') or
@@ -58,7 +61,30 @@ def extract_base(rev, dst):
 ONEHOUSE = ('/* ── D1 과제를 아는 카드', '/* ── E1 끝 ── */')
 
 
+IN3 = ('/* 안쪽 3D(히즈클래스)', '/* 안쪽 3D 끝 */')
+
+
+def in3_css(dst):
+    """12-28 «안쪽 3D»: 새 판의 꾸밈 덩이를 바탕 사본의 같은 자리(로그인 3D 끝 뒤 · 없으면 머리의 마지막 style 뒤)에 넣음. 이미 있으면 그대로"""
+    p = os.path.join(dst, 'class.html')
+    b = io.open(p, encoding='utf-8', newline='').read()
+    n = io.open(os.path.join(REPO, 'class.html'), encoding='utf-8', newline='').read()
+    if IN3[0] in b or IN3[0] not in n:
+        return False
+    i, j = n.index(IN3[0]), n.index(IN3[1]) + len(IN3[1])
+    a = '/* 로그인 3D 끝 */\n</style>\n'
+    k = b.index(a) + len(a) if a in b else b.rindex('</style>', 0, b.index('</head>')) + len('</style>')
+    b = b[:k] + '<style>\n' + n[i:j] + '\n</style>\n' + b[k:]
+    io.open(p, 'w', encoding='utf-8', newline='').write(b)
+    return True
+
+
 def onehouse_css(dst):
+    x = in3_css(dst)
+    return _onehouse_css(dst) or x
+
+
+def _onehouse_css(dst):
     """12-21 «한 집»: 새 판 class.html 의 D1 · E1 CSS 덩어리(모서리 · 단추 글 · 누름 · 틈)를 바탕 사본 class.html 의 같은 자리(VC1 끝 뒤)에 넣음.
     바탕 ↔ 새 판 «안 바뀜» 픽셀 견줌에서 일부러 바꾼 겉모양은 두 쪽 같게 하고, 그 밖(그리는 글 · 자리)이 같은지만 보게 함.
     바탕이 이미 한 집 판이면 그대로 둠. 돌려줌 = 넣었나"""
@@ -182,6 +208,7 @@ def main():
     bad = 0
     try:
         n = extract_base(o.base, tmp)
+        in3_css(tmp)
         pa, pb = free_port(), free_port()
         for port, d in ((pa, REPO), (pb, tmp)):
             ps.append(subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1', '-d', d],

@@ -160,7 +160,7 @@ def hdr_w2(pg, tag, dark):
        b['hT'] == -12 and b['hB'] == 56 and 'vo-hk' in b['cls'] and ' 1px 0px' in b['sh'] and 'matrix(0.78, 0, 0, 0.78, 0, 0)' == b['wmT'] and b['wmTr'] in ('0.18s', '180ms')
        and 'vo-hk' not in c['cls'] and c['wmT'] == 'none',
        {k: b[k] for k in ('hT', 'hB', 'cls', 'sh', 'wmT', 'wmTr')})
-    ok(tag + ' W2 머리: 유리 흐림(backdrop-filter) 없음 · 불투명 바탕', not a['anyBdf'] and a['bg'] in ('rgb(250, 246, 236)', 'rgb(14, 19, 17)'), (a['bdf'], a['bg']))
+    ok(tag + ' W2 머리: 유리 흐림(backdrop-filter) 없음 · 불투명 바탕', not a['anyBdf'] and a['bg'] in ('rgb(248, 244, 229)', 'rgb(14, 19, 17)'), (a['bdf'], a['bg']))
     if dark:
         ok(tag + ' W2 다크: 바탕 #0E1311 · 알약 #161C19 · 테 샴페인 .22 · 글 #F2ECDF · 그림자 없음 · 워드마크 샴페인 + 그림자 하나 · 이름 샴페인 테 · 내린 선 샴페인 .22',
            a['bg'] == 'rgb(14, 19, 17)' and a['pBg'] == 'rgb(22, 28, 25)' and a['pBd'] == 'rgba(231, 211, 160, 0.22)' and a['pFg'] == 'rgb(242, 236, 223)' and a['pSh'] == 'none'
@@ -168,9 +168,9 @@ def hdr_w2(pg, tag, dark):
            {k: a[k] for k in ('bg', 'pBg', 'pBd', 'pFg', 'pSh', 'fill', 'wmF', 'aBg', 'aSh')})
     # 12-21 «한 집» 6번: 머리 알약 그림자 = 가는 그림자 하나(--e1-sh · 옛 두 겹 rgba(31,42,36,.06))
     else:
-        ok(tag + ' W2 밝게: 바탕 #FAF6EC · 알약 흰 #FFF · 테 #E6DCBF · 글 딥그린 · 그림자 2겹 · 워드마크 그러데이션 + 돋을새김 그림자 2 · 이름 크림 #F4ECD7 + 샴페인 테 · 내린 선 #E6DCBF',
-           a['bg'] == 'rgb(250, 246, 236)' and a['pBg'] == 'rgb(255, 255, 255)' and a['pBd'] == 'rgb(230, 220, 191)' and a['pFg'] == 'rgb(12, 70, 49)' and a['pSh'] == 'rgba(70, 52, 12, 0.1) 0px 1px 3px 0px'
-           and 'url(' in a['fill'] and 'hcVoWmG' in a['fill'] and a['wmF'].count('drop-shadow') == 2 and a['aBg'] == 'rgb(244, 236, 215)' and 'rgb(231, 211, 160)' in (a['aSh'] or '') and 'rgb(230, 220, 191)' in b['sh'],
+        ok(tag + ' W2 밝게: 바탕 #F8F4E5 · 알약 면 = 입체 층 · 가는 금선 .55 · 글 딥그린 · 바깥 그림자 2겹 · 워드마크 그러데이션 + 돋을새김 그림자 2 · 이름 샴페인 테 · 내린 선 금선 .42',
+           a['bg'] == 'rgb(248, 244, 229)' and a['pBg'] == 'rgb(253, 251, 243)' and a['pBd'] == 'rgba(0, 0, 0, 0)' and a['pFg'] == 'rgb(12, 70, 49)' and a['pSh'] == 'rgb(255, 255, 255) 0px 0.5px 0px 0px inset, rgba(157, 129, 72, 0.55) 0px 0px 0px 0.5px, rgba(88, 72, 36, 0.15) 1px 2px 3px 0px, rgba(88, 72, 36, 0.2) 2px 6px 11px -4px'
+           and 'url(' in a['fill'] and 'k3Wm' in a['fill'] and a['wmF'].count('drop-shadow') == 2 and a['aBg'] == 'rgb(253, 251, 243)' and 'rgba(200, 170, 100, 0.85)' in (a['aSh'] or '') and 'rgba(157, 129, 72, 0.42)' in b['sh'],
            {k: a[k] for k in ('bg', 'pBg', 'pBd', 'pFg', 'pSh', 'fill', 'wmF', 'aBg', 'aSh')})
 
 
@@ -343,7 +343,7 @@ def flow(br, eng, url, mock, w, dark, shots, full):
       return {hb: bg(d), nw: bg(n), ring: r ? getComputedStyle(r).stroke : null, w: d ? Math.round(d.getBoundingClientRect().width) : 0, sh: d ? getComputedStyle(d).boxShadow : '', rp: bg(v)}; })()""")
     ok(tag + ' 머리 점 색 = D-day 링 빨강(대화 · 소식 둘 다 · 링이 있으면 링과 같은 값) · 7px · 2px 테 · 답장 카드 점은 딥그린/샴페인 그대로',
        dc['hb'] == ('rgb(224, 86, 111)' if dark else 'rgb(196, 48, 79)') and dc['nw'] in (None, dc['hb']) and (dc['ring'] is None or dc['ring'] == dc['hb']) and dc['w'] == 7
-       and ' 0px 0px 0px 2px' in dc['sh'] and ('rgb(250, 246, 236)' in dc['sh'] if not dark else 'rgb(14, 19, 17)' in dc['sh'])
+       and ' 0px 0px 0px 2px' in dc['sh'] and ('rgb(248, 244, 229)' in dc['sh'] if not dark else 'rgb(14, 19, 17)' in dc['sh'])
        and dc['rp'] in (None, 'rgb(231, 211, 160)' if dark else 'rgb(12, 70, 49)'), dc)
     if full:
         shot(pg, 'home_top_dot')
@@ -359,7 +359,7 @@ def flow(br, eng, url, mock, w, dark, shots, full):
     x = p(pg)
     ok(tag + ' 대화: 내 글 오른쪽 · 학원 왼쪽 · 서명 «Joey 선생님 · 12월 8일 19:2x» · 입력 줄', x['mine'] == 1 and x['acad'] == 1 and len(x['sign']) == 1 and x['sign'][0].startswith('Joey 선생님 · 12월 8일 19:') and x['bar'] == 'in' and
        x['mR'] is not None and x['mR'] <= 1 and x['aL'] is not None and x['aL'] <= 1, (x['sign'], x['bar'], x['mR'], x['aL']))
-    ok(tag + ' 내 말풍선 = 딥그린 채움' + (' (다크 #1F6F4F)' if dark else ''), x['mBg'] == ('rgb(31, 111, 79)' if dark else 'rgb(12, 70, 49)'), x['mBg'])
+    ok(tag + ' 내 말풍선 = 딥그린 채움' + (' (다크 #1F6F4F)' if dark else ''), x['mBg'] == ('rgb(31, 111, 79)' if dark else 'rgb(24, 73, 49)'), x['mBg'])
     clean(tag + ' 대화', x)
     shot(pg, 'talk')
     # 자판 높이 맞춤(visualViewport 흉내)

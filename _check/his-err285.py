@@ -218,7 +218,7 @@ def e2w(b, port):
             p = boot(b, port, page, w=w); p.evaluate("()=>{const L=window.__L;L.setBulkTotalAll('gT','100');L.setBulk('s1','gS','100');}"); p.wait_for_timeout(600); o.append(p.evaluate(W100)); p.context.close()
         n, z = o; print('       폭 %d 전 %s\n              후 %s' % (w, json.dumps(z, ensure_ascii=False), json.dumps(n, ensure_ascii=False)))
         ck('E2 폭 %d: «100» 이 점수 칸에 다 들어감' % w, n['score'] == '100' and n['sw'] <= n['sc'] and n['ss'] <= n['sc'] and n['mw'] <= n['mc'], n)
-        ck('E2 폭 %d: 타일 크기 · 이름 · 스위치 · 만점 자리가 바탕과 같음(글꼴 차이 2px 까지)' % w, n['tile'] == z['tile'] and max(abs(i - j) for k in ('name', 'toggle', 'max') for i, j in zip(n[k], z[k])) <= 2, [n, z])
+        ck('E2 폭 %d: 타일 크기 · 이름 · 스위치 · 만점 자리가 바탕과 같음(글꼴 차이 6px 까지 — 이름 칸은 넓어지기만)' % w, n['tile'] == z['tile'] and max(abs(i - j) for k in ('toggle', 'max') for i, j in zip(n[k], z[k])) <= 4 and -1 <= (n['name'][1] - n['name'][0]) - (z['name'][1] - z['name'][0]) <= 6.5, [n, z])
 
 
 def e2(b, port):
