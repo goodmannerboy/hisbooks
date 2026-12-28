@@ -86,7 +86,7 @@ public class StartActivity extends LauncherActivity {
                     && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_CLEAR_TASK) == 0;
             return !mStartOver;
         }
-        if (!isTaskRoot()) {
+        if (!isTaskRoot() && !mCameBack) {
             // 이미 떠 있음 = 보던 화면을 그대로 앞으로
             mOnlyFront = true;
             return false;
@@ -324,6 +324,9 @@ public class StartActivity extends LauncherActivity {
         Intent clean = mLink != null
                 ? new Intent(Intent.ACTION_VIEW, mLink)
                 : new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        // 라이브러리는 앞 화면이 덜 닫혔을 때 주소 없이 켜면 «이미 떠 있음»으로 보고 닫음.
+        // 여는 주소는 이 값이 아니라 getLaunchingUrl 이 정함
+        if (mCameBack && mLink == null) clean.setData(Uri.parse(ClassLinks.HOME));
         return clean.setComponent(getComponentName()).setFlags(flags);
     }
 }

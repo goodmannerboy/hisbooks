@@ -362,9 +362,14 @@ fi
 
 # ---------------------------------------------------------------- 크롬을 한 번도 안 연 폰(삼성 인터넷만 쓰던 폰)에서 초대 링크로 처음 켬
 # 바라는 차례 = 우리 안내 → 크롬 첫 화면 → («뒤로») → 우리 안내 → 크롬 첫 화면 → («계정 없이 사용») → 초대 쪽
+CMD_NEW="chrome --disable-digital-asset-link-verification-for-url=https://goodmannerboy.github.io --host-resolver-rules=\"MAP *.supabase.co ~NOTFOUND\""
 new_chrome() {
   local i xml at road='' backed=''
   local log="$OUT/new-chrome.txt"
+  # 비우자마자 시스템이 크롬을 다시 깨우므로, «첫 화면 끄기»를 뺀 설정을 비우기 전에 넣음
+  printf '%s\n' "$CMD_NEW" > "$OUT/chrome-command-line-new.txt"
+  adb push "$OUT/chrome-command-line-new.txt" /data/local/tmp/chrome-command-line
+  sh_ chmod 644 /data/local/tmp/chrome-command-line
   sh_ "am force-stop $PKG"
   {
     echo "크롬 비우기: $(sh_ pm clear com.android.chrome) · 앱 비우기: $(sh_ pm clear "$PKG")"
@@ -372,9 +377,6 @@ new_chrome() {
     echo "device_demo_mode = $(sh_ settings get global device_demo_mode)"
   } > "$log" 2>&1
   sh_ cmd locale set-app-locales com.android.chrome --user 0 --locales ko-KR
-  printf '%s\n' "chrome --disable-digital-asset-link-verification-for-url=https://goodmannerboy.github.io --host-resolver-rules=\"MAP *.supabase.co ~NOTFOUND\"" > "$OUT/chrome-command-line-new.txt"
-  adb push "$OUT/chrome-command-line-new.txt" /data/local/tmp/chrome-command-line
-  sh_ chmod 644 /data/local/tmp/chrome-command-line
   adb logcat -c
   link "${H}class-app.html?c=0123456789abcdef0123456789abcdef&w=s"
   for i in 1 2 3 4 5 6 7 8 9; do
@@ -408,7 +410,7 @@ new_chrome() {
   done
   echo "지나온 길:$road" | tee -a "$log"
   case "$road" in
-    ' 안내 크롬 안내 크롬'*' 쪽') ok "처음 쓰는 크롬: 안내 → 크롬 첫 화면 → 뒤로 → 안내 → 크롬 첫 화면 → 초대 쪽 ($road )" ;;
+    ' 안내 크롬 안내 크롬'*' 쪽'|' ? 안내 크롬 안내 크롬'*' 쪽') ok "처음 쓰는 크롬: 안내 → 크롬 첫 화면 → 뒤로 → 안내 → 크롬 첫 화면 → 초대 쪽 ($road )" ;;
     ' 쪽'|' ? 쪽') see "처음 쓰는 크롬: 이 가상 폰의 크롬은 첫 화면 없이 열림 · 안내도 안 나옴 ($road )" ;;
     *' 쪽') bad "처음 쓰는 크롬: 초대 쪽까지는 갔지만 차례가 다름 ($road )" ;;
     *) bad "처음 쓰는 크롬: 초대 쪽까지 못 감 ($road )" ;;
@@ -429,6 +431,40 @@ new_chrome() {
   crash new-chrome
 }
 new_chrome
+
+# 같은 폰을 링크 없이 아이콘으로 처음 켬: 안내 → 크롬 첫 화면 → «뒤로» → 다시 안내
+new_chrome_icon() {
+  local i xml at road='' seen=''
+  local log="$OUT/new-chrome-icon.txt"
+  sh_ "am force-stop $PKG"
+  sh_ pm clear com.android.chrome
+  sh_ pm clear "$PKG"
+  sh_ cmd locale set-app-locales com.android.chrome --user 0 --locales ko-KR
+  adb logcat -c
+  icon
+  for i in 1 2 3 4 5 6 7 8; do
+    sleep 3
+    xml=$(screen)
+    { echo "[$i]"; front; echo "$xml" | look words; } >> "$log" 2>&1
+    if echo "$xml" | grep -q '크롬(Chrome) 화면이'; then
+      road="$road 안내"
+      shot "9-new-icon-$i"
+      [ -n "$seen" ] && break
+      at=$(echo "$xml" | look word '^계속하기$')
+      [ -n "$at" ] && sh_ input tap $at
+    elif front | grep -q 'firstrun'; then
+      road="$road 크롬"
+      seen=1
+      sh_ input keyevent KEYCODE_BACK
+    else
+      road="$road ?"
+    fi
+  done
+  echo "지나온 길:$road" | tee -a "$log"
+  if echo "$road" | grep -qE '안내 (\? )*크롬 (\? )*안내$'; then ok "처음 쓰는 크롬 · 아이콘: 안내 → 크롬 첫 화면 → 뒤로 → 안내 ($road )"; else bad "처음 쓰는 크롬 · 아이콘: 뒤로 뒤에 안내가 안 나옴 ($road )"; fi
+  crash new-chrome-icon
+}
+grep -q '첫 화면 없이 열림' "$OUT/result.txt" || new_chrome_icon
 
 # 첫 화면이 안 나온 폰이면, 크롬을 비우고 아이콘으로 켜도 안 나오는지만 적어 둠(우리 앱 탓인지 폰 탓인지 가림)
 if grep -q '첫 화면 없이 열림' "$OUT/result.txt"; then
