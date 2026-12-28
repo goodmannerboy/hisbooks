@@ -2382,6 +2382,30 @@ body:has(>#app>.k2)::before{background:var(--w3-wl) 0 0/100% 100vh no-repeat #F8
 body{accent-color:#184831}
 input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:16px;height:16px;margin:0 0 0 4px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236B6350' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M4.5 4.5l7 7m0-7l-7 7'/%3E%3C/svg%3E") 0 0/16px 16px no-repeat}
 @media print{body:has(>#app>.k2)::before{display:none}}
+/* «오늘» 머리 : 벽에 건 초록 판 */
+/* 관리 «오늘» 제목 줄 = 히즈북스와 같은 초록 판. 제목 · 단추 자리는 다른 쪽과 같음(판만 둘레로 넓힘) */
+.k2 .pg-today{position:relative;isolation:isolate;margin-bottom:26px}
+.k2 .pg-today::before,.k2 .pg-today::after{content:"";position:absolute;inset:-10px -20px -12px;border-radius:14px;pointer-events:none}
+.k2 .pg-today::before{z-index:-2;background:url(assets/lg/hdA_1.jpg) 0 0/100% 100% no-repeat #124A33;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 1px 0 0 rgba(255,255,255,.07)}
+.k2 .pg-today::after{z-index:-1;border:1px solid transparent;border-image:url(assets/lg/hdE_2.webp) 28.5714% 19.0476%/80px/60px stretch}
+.k2 .pg-today h1{color:#FFFBEE;font-weight:600;text-shadow:0 1px 0 rgba(150,130,80,.80),0 2px 2px rgba(0,24,14,.34),1px 4px 8px rgba(0,20,12,.34)}
+.k2 .pg-today .pgh-n{color:rgba(250,244,226,.86)}
+.k2 .pg-today .tools{gap:12px}
+.k2 .pg-today .ibtn{color:#F3EAD2}
+.k2 .pg-today .btn{min-height:36px;padding:0 16px;border-radius:999px;background:none;color:#FFFBEE;box-shadow:inset 0 0 0 1px rgba(233,214,166,.78)}
+.k2 .pg-today .btn:hover{background:rgba(255,250,232,.07);color:#FFFBEE;box-shadow:inset 0 0 0 1px rgba(240,224,182,.92)}
+.k2 .pg-today .btn:active{background:rgba(0,24,14,.28);box-shadow:inset 0 0 0 1px rgba(233,214,166,.60);transform:none;filter:none}
+.k2 .pg-today .btn .i{color:#E3CF9C}
+/* «새 강의» = 히즈북스의 «히즈클래스» 단추와 같은 3D 몸(황동 테 + 상아). 맨 밑 겹은 그림 조각 사이의 틈을 막음 */
+.k2 .pg-today .btn.fill,.k2 .pg-today .btn.fill:hover,.k2 .pg-today .btn.fill:active{position:relative;isolation:isolate;min-height:44px;padding:0 21px 0 17px;border:0;background:none;box-shadow:none;filter:none;color:#134430}
+.k2 .pg-today .btn.fill .i{color:#8A6F3A}
+.k2 .pg-today .btn.fill::after{content:"";position:absolute;inset:.5px;z-index:-2;border:2px solid transparent;border-radius:99px;background:url(assets/lg/hcVp_2.webp) -999px 0 no-repeat,linear-gradient(#FFFFF9,#FEFEF1 4px,#FEFEF1 calc(100% - 3px),#F3ECDE calc(100% - 2px),#C7BFA9 calc(100% - 1px),#B9AA94) padding-box,linear-gradient(#CDAF76,#AE925E 2.5px,#AE925E calc(100% - 2.5px),#BBA26B) border-box;pointer-events:none}
+.k2 .pg-today .btn.fill::before{content:"";position:absolute;inset:-16px;z-index:-1;border:0 solid transparent;border-width:0 40px;border-image:url(assets/lg/hcV_2.webp) 0 80 fill stretch;pointer-events:none}
+.k2 .pg-today .btn.fill:active::before{border-image-source:url(assets/lg/hcVp_2.webp)}
+@media (min-resolution:1.5dppx){.k2 .pg-today::before{background-image:url(assets/lg/hdA_2.jpg)}}
+@media (max-width:760px){.k2 .pg-today{margin:8px 0 28px;padding:0 12px}.k2 .pg-today::before,.k2 .pg-today::after{inset:-12px -4px -14px}.k2 .pg-today::before{background-image:url(assets/lg/hdP_2.jpg)}}
+@media (forced-colors:active){.k2 .pg-today::before,.k2 .pg-today::after,.k2 .pg-today .btn.fill::before,.k2 .pg-today .btn.fill::after{display:none}.k2 .pg-today .btn,.k2 .pg-today .btn.fill{border:1px solid ButtonText}}
+/* «오늘» 머리 끝 */
 /* 안쪽 3D 끝 */
 </style>
 </head>
@@ -3512,7 +3536,7 @@ window.__lecAdminStart = function () {
     else if (tb === 'stat') { h = '시청 현황'; tools = rl; }
     else if (tb === 'qna') { h = '질문'; tools = rl; }
     else { h = '세트'; tools = rl; }
-    return '<header class="pgh"><h1>' + h + '</h1>' + (n ? '<span class="pgh-n">' + esc(n) + '</span>' : '') + '<div class="tools">' + tools + '</div></header>';
+    return '<header class="pgh pg-' + tb + '"><h1>' + h + '</h1>' + (n ? '<span class="pgh-n">' + esc(n) + '</span>' : '') + '<div class="tools">' + tools + '</div></header>';
   }
   /* «2026-11-18» → «11월 18일 수요일» */
   function longDay(iso) {

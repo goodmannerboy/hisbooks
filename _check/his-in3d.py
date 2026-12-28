@@ -87,7 +87,11 @@ def static():
     ck('S 한쪽에 색 띠가 있는 판 %d곳은 띠 색을 지키는 표시(data-wb)가 있음' % len(st), len(st) >= 5 and all(' data-wb="' in t for t in st) and ':not([data-wb]){border-color:' in B[0], [t[:120] for t in st if ' data-wb="' not in t][:3])
     ck('S 글 칸과 단추를 고르면 표시가 보임 · 복사가 끝난 단추는 초록 그대로', ':is(.ta,.his-input,.his-select):not([data-cardfont] *):focus{border-color:#154931' in B[0] and '.his-btn:focus-visible{outline:2px solid #9D8148' in B[0] and '[data-w][data-cp-btn][style*="rgb(31, 138, 91)"]{background:#1F8A5B' in B[0])
     ck('S 첫 화면 돋을새김은 오른쪽 칸 아래에 자리가 남을 때만(253px)', '@supports (top:anchor(--w3rl bottom))' in B[0] and '(100% - 253px)*999' in B[0] and B[0].count('relC_') == 2)
-    pair = [('초록 단추 위 글자', '#F7F0DA', '#1C4D36'), ('상아 단추 위 글자', '#174730', '#FCF8EC'), ('벽 위 흐린 글자', '#6B6350', WALL), ('판 위 흐린 글자', '#6B6350', '#FCF9F0'), ('칸 안 글자', '#1A1A18', '#FDFBF5'), ('연녹색 위 글자', '#1F7A4D', '#E9F0E2'), ('고른 줄 위 글자', '#1F7A4D', '#EDF0E3')]
+    g = [(m.start(), s) for s in (T, AD) for m in re.finditer(r'hd[AP]_[12]\.jpg', s)]; own = [bool(re.search(r'(?:\.z3hd|\.pg-today::before)\{[^{}]*$', s[max(0, i - 160):i])) for i, s in g]
+    ck('S 큰 초록 판은 두 앱의 첫 화면 «오늘» 머리에만(%d곳) · 그림을 못 받아도 초록' % len(g), len(g) == 6 and all(own) and all(s.count('hdA_1.jpg) 0 0/100% 100% no-repeat #124A33') == 1 for s in (T, AD)) and "'<header class=\"pgh pg-' + tb + '\">" in AD, own)
+    cut4 = [tuple(int(x) for x in m) for s in (T, AD) for m in re.findall(r'border-width:0 (\d+)px(?: 0 (\d+)px)?;border-image:url\(assets/lg/hc[BV]_2\.webp\) 0 (\d+)(?: 0 (\d+))? fill', s) for m in [[x or 0 for x in m]]]
+    ck('S 3D 단추 %d가지의 조각 폭이 4의 배수(배율 1.25 · 1.5 · 1.75 에서 가는 줄 없음)' % len(cut4), len(cut4) == 3 and all(a % 4 == 0 and b % 4 == 0 and (c, d) == (2 * a, 2 * b) for a, b, c, d in cut4), cut4)
+    pair = [('초록 단추 위 글자', '#F7F0DA', '#1C4D36'), ('상아 단추 위 글자', '#174730', '#FCF8EC'), ('벽 위 흐린 글자', '#6B6350', WALL), ('판 위 흐린 글자', '#6B6350', '#FCF9F0'), ('칸 안 글자', '#1A1A18', '#FDFBF5'), ('연녹색 위 글자', '#1F7A4D', '#E9F0E2'), ('고른 줄 위 글자', '#1F7A4D', '#EDF0E3'), ('초록 판 위 인사', '#FFFBEE', '#17563B'), ('초록 판 위 날짜', '#CDD4C1', '#17563B'), ('3D 단추 글자', '#134430', '#FEFEF1')]
     lo = [(n, round(con(a, b), 2)) for n, a, b in pair if con(a, b) < 4.5]; ck('S 재료 위 글자가 읽힘(%d짝 모두 4.5 넘음)' % len(pair), not lo, lo)
 
 
@@ -131,6 +135,8 @@ def book(b, port):
     for vh in (720, 1000):
         p.set_viewport_size({'width': 1440, 'height': vh}); p.wait_for_timeout(250)
         rl.append(p.evaluate(r"""()=>{const w=document.querySelector('.home-wrap'),l=document.querySelector('.home-rail>:last-child'); if(!w||!l) return null; const a=getComputedStyle(w,'::after'); return [Math.round(innerHeight-l.getBoundingClientRect().bottom-14),Math.round(parseFloat(a.height)),a.position,CSS.supports('top','anchor(--x bottom)')];}"""))
+    z = p.evaluate(r"""()=>{const r=(s)=>{const e=document.querySelector(s); if(!e) return null; const b=e.getBoundingClientRect(); return [b.left,b.top,b.right,b.bottom,b.width,b.height].map(Math.round)};return [r('.z3hd'),r('.hc-hi>a.hc-pill .hc-pv')];}""")
+    ck('H «오늘» 초록 판은 114 를 안 넘고, «히즈클래스» 단추(160×52 이상)가 그 안에 듦', bool(z[0]) and z[0][5] <= 114 and (not z[1] or (z[1][4] >= 160 and z[1][5] >= 52 and z[1][1] > z[0][1] and z[1][3] < z[0][3] and z[1][2] < z[0][2])), z)
     ck('H 첫 화면 돋을새김 자리는 늘 오른쪽 칸 바로 아래부터', all(v and (not v[3] or (v[2] == 'fixed' and abs(v[0] - v[1]) <= 2)) for v in rl), rl)
     p.set_viewport_size({'width': 1440, 'height': 900}); p.evaluate(E.GO, 'C1'); p.wait_for_timeout(1500)      # 일간 글 칸이 있는 자리
     f = p.evaluate(r"""()=>{const o=[];for(const e of [...document.querySelectorAll('.sc-host textarea,.sc-host .his-input')].filter(x=>x.offsetParent&&!x.closest('[data-cardfont]')).slice(0,6)){const a=getComputedStyle(e),b0=a.boxShadow+a.borderTopColor;e.focus();const n=getComputedStyle(e);o.push(b0!==n.boxShadow+n.borderTopColor);e.blur();}return o;}""")
@@ -181,6 +187,10 @@ def admin(b, port):
         c = b.new_context(viewport={'width': w, 'height': h}, service_workers='block', locale='ko-KR', timezone_id='Asia/Seoul'); c.route(re.compile(r'https://[^/]*supabase\.co/.*'), lambda r: r.abort())
         p = c.new_page(); er = []; p.on('pageerror', lambda e: er.append(str(e)[:160])); p.goto('http://127.0.0.1:%d/class-admin.html?demo=1&lis=1' % port); p.wait_for_selector('nav.tabs', timeout=30000); p.wait_for_timeout(900); x = p.evaluate(WL)
         ck('G %d 너비: 벽이 깔림 · 옆으로 안 넘침 · 오류 없음' % w, bool(x) and x['bg'] == 'rgb(248, 244, 229)' and p.evaluate(OVER) <= 1 and not er, (x, p.evaluate(OVER), er))
+        q = r"""()=>{const e=document.querySelector('.pgh'),b=e.querySelector('h1').getBoundingClientRect(),s=getComputedStyle(e,'::before');return [s.content!=='none'&&/hd[AP]_/.test(s.backgroundImage),Math.round(b.left),Math.round(b.top)]}"""
+        if w > 760:
+            g = [p.evaluate(q)]; p.locator('nav.tabs [data-v=lec]').locator('visible=true').first.click(); p.wait_for_timeout(500); g.append(p.evaluate(q)); p.locator('nav.tabs [data-v=today]').locator('visible=true').first.click(); p.wait_for_timeout(400)
+            ck('G 초록 판은 «오늘»에만 · 다른 쪽으로 옮겨도 제목 자리가 그대로', g[0][0] and not g[1][0] and g[0][1:] == g[1][1:], g)
         p.emulate_media(media='print'); ck('G %d 너비: 인쇄에는 벽이 안 찍힘' % w, p.evaluate(WL) is None); c.close()
 
 

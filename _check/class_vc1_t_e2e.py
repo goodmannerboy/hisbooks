@@ -370,7 +370,7 @@ def idx_page(br, port, fake, email='benjamin@his.kr', name='Benjamin', vw=1280, 
 
 
 PILL = """() => { var a = Array.prototype.filter.call(document.querySelectorAll('a.hc-vo'), function (x) { return x.getClientRects().length > 0; })[0]; if (!a) return null; var pv = a.querySelector('.hc-pv'), c = getComputedStyle(pv);
-  return { t: a.innerText.replace(/\\s+/g, ' ').trim(), href: a.getAttribute('href'), late: a.getAttribute('data-hcls-late'), aria: a.getAttribute('aria-label'), bc: c.borderTopColor, col: c.color, h: Math.round(a.getBoundingClientRect().height) }; }"""
+  return { t: a.innerText.replace(/\\s+/g, ' ').trim(), href: a.getAttribute('href'), late: a.getAttribute('data-hcls-late'), aria: a.getAttribute('aria-label'), rim: getComputedStyle(pv, '::after').borderImageSource.replace(/^.*lg\\/|\\?.*$|"?\\)$/g, ''), bd: getComputedStyle(a.querySelector('.hc-bd')).backgroundColor, col: c.color, h: Math.round(a.getBoundingClientRect().height) }; }"""
 
 
 VIS = "() => Array.prototype.some.call(document.querySelectorAll('%s'), function (x) { return x.getClientRects().length > 0; })"
@@ -393,7 +393,7 @@ def suite_idx(br, tag):
         p = pg.evaluate(PILL) if ok else None
         check(tag, '원장님 «늦은 히즈톡 1» 알약', p and p['t'] == '늦은 히즈톡 1' and p['late'] == 'y', (p, f.other[:6], pg._errs[:3]))
         check(tag, '알약 주소 class-admin.html?w=t#voice', p and p['href'].endswith('class-admin.html?w=t#voice'), p)
-        check(tag, '늦은 알약 테 #8A6520', p and p['bc'] == 'rgb(138, 101, 32)', p)
+        check(tag, '늦은 알약 = 글자와 숫자가 갈색(테는 3D 황동 그대로)', p and p['late'] == 'y' and p['col'] == p['bd'] == 'rgb(122, 88, 23)' and p['rim'] == 'hcV_2.webp', p)
         check(tag, '알약 aria «히즈톡 — 답을 기다리는 대화 3개, 그 가운데 늦은 것 1개»', p and '답을 기다리는 대화 3개' in p['aria'] and '늦은 것 1개' in p['aria'], p)
         both = pg.evaluate("() => [Array.prototype.filter.call(document.querySelectorAll('a.hc-pill'), function (x) { return x.getClientRects().length > 0; }).length, (document.body.innerText.match(/한마디/g) || []).length]")
         check(tag, '히즈클래스 알약 곁에 · «한마디» 글 없음', both[0] == 2 and both[1] == 0, both)
@@ -408,7 +408,7 @@ def suite_idx(br, tag):
         ok = wait_js(pg, "() => Array.prototype.some.call(document.querySelectorAll('a.hc-vo'), function (a) { return a.getClientRects().length > 0 && a.innerText.replace(/\\s+/g, ' ').trim() === '히즈톡 1'; })", timeout=8000)
         check(tag, '10분 지나 = 한 번 다시 받아 «히즈톡 1»로 고침', ok and f.todo == n0 + 1, (n0, f.todo, pg.evaluate(PILL)))
         p = pg.evaluate(PILL)
-        check(tag, '보통 알약 = 황동 줄 · 초록 글자(늦으면 테 · 글자 · 숫자가 모두 갈색)', p and p['bc'] == 'rgba(157, 129, 72, 0.5)' and p['col'] == 'rgb(12, 70, 49)' and p['late'] == 'n', p)
+        check(tag, '보통 알약 = 3D 황동 테 · 초록 글자와 숫자', p and p['late'] == 'n' and p['col'] == 'rgb(19, 68, 48)' and p['bd'] == 'rgb(12, 70, 49)' and p['rim'] == 'hcV_2.webp', p)
         shot(pg, 't_pill.png', '.home-main')
         # 창이 다시 앞에(1분 안 = 안 부름 · 1분 뒤 = 부름)
         n1 = f.todo
