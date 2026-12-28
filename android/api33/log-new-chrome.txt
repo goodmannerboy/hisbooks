@@ -1,0 +1,64 @@
+D/nativeloader(10233): Configuring classloader-namespace for other apk /data/app/~~m5Fr-ESfr4khwWPToTUFOQ==/io.github.goodmannerboy.hisclass-oU3RmKHiljbnv3yju_QV6A==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~m5Fr-ESfr4khwWPToTUFOQ==/io.github.goodmannerboy.hisclass-oU3RmKHiljbnv3yju_QV6A==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+D/PersistedStoragePackageUninstalledReceiver( 5262): Received android.intent.action.PACKAGE_DATA_CLEARED for io.github.goodmannerboy.hisclass for u0
+V/GraphicsEnvironment(10233): ANGLE Developer option for 'io.github.goodmannerboy.hisclass' set to: 'default'
+V/GraphicsEnvironment(10233): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
+D/MediaProvider( 1698): Deleted 0 Android/media items belonging to io.github.goodmannerboy.hisclass on /data/user/0/com.google.android.providers.media.module/databases/external.db
+D/MediaGrants( 1698): Removed 0 media_grants for io.github.goodmannerboy.hisclass. Reason: Package orphaned
+I/Icing   ( 6996): doRemovePackageData io.github.goodmannerboy.hisclass
+I/HisClass(10233): open kind=link waited=0
+E/AppSearchIcing(  513): icing-search-engine.cc:988: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT
+W/AppSearchIcing(  513): icing-search-engine.cc:217: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found 14208487502505589088 in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/key_mapper_dir/key_mapper.
+D/TwaLauncher(10233): Storing delegation token for established TWA session (provider=com.android.chrome).
+I/ActivityTaskManager(  513): Displayed io.github.goodmannerboy.hisclass/.StartActivity: +1s461ms
+I/GoogleInputMethodService( 1595): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=-1 fieldName=null extras=null}, false)
+D/TwaLauncher(10233): Launching Trusted Web Activity.
+W/InputManager-JNI(  513): Input channel object 'c5ac4dd Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
+W/InputManager-JNI(  513): Input channel object 'ed1323e io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
+D/AndroidRuntime(10383): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10383): Using default boot image
+I/AndroidRuntime(10383): Leaving lock profiling enabled
+D/AndroidRuntime(10383): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10383): Shutting down VM
+D/ProfileInstaller(10233): Installing profile for io.github.goodmannerboy.hisclass
+I/ContentCaptureHelper(10418): Setting logging level to DEBUG
+I/ContentCaptureHelper(10418): Setting logging level to DEBUG
+I/ContentCaptureHelper(10418): Setting logging level to DEBUG
+I/ContentCaptureHelper(10418): Setting logging level to DEBUG
+I/ContentCaptureHelper(10418): Setting logging level to DEBUG
+I/ContentCaptureHelper(10418): Setting logging level to DEBUG
+D/AndroidRuntime(10591): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10591): Using default boot image
+I/AndroidRuntime(10591): Leaving lock profiling enabled
+D/AndroidRuntime(10591): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10591): Shutting down VM
+D/AndroidRuntime(10698): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10698): Using default boot image
+I/AndroidRuntime(10698): Leaving lock profiling enabled
+D/AndroidRuntime(10698): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10698): Shutting down VM
+D/AndroidRuntime(10728): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10728): Using default boot image
+I/AndroidRuntime(10728): Leaving lock profiling enabled
+D/AndroidRuntime(10728): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10728): Shutting down VM
+D/AndroidRuntime(10757): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10757): Using default boot image
+I/AndroidRuntime(10757): Leaving lock profiling enabled
+D/AndroidRuntime(10757): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10757): Shutting down VM
+D/AndroidRuntime(10788): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10788): Using default boot image
+I/AndroidRuntime(10788): Leaving lock profiling enabled
+D/AndroidRuntime(10788): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10788): Shutting down VM
+D/AndroidRuntime(10817): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10817): Using default boot image
+I/AndroidRuntime(10817): Leaving lock profiling enabled
+D/AndroidRuntime(10817): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10817): Shutting down VM
+I/ContentCaptureHelper( 1103): Setting logging level to DEBUG
+D/AndroidRuntime(11137): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(11137): Using default boot image
+I/AndroidRuntime(11137): Leaving lock profiling enabled
+D/AndroidRuntime(11137): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(11137): Shutting down VM

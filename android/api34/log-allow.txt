@@ -1,42 +1,45 @@
-12-28 22:41:44.037   553   585 I am_uid_idle: 10129
-12-28 22:41:44.513   553  1367 I wm_finish_activity: [0,36759464,13,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,app-request]
-12-28 22:41:44.514   553  1367 I wm_pause_activity: [0,36759464,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,userLeaving=false,finish]
-12-28 22:41:44.520   924   924 I wm_on_top_resumed_lost_called: [36759464,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,topStateChangedWhenResumed]
-12-28 22:41:44.520   924   924 I wm_on_paused_called: [36759464,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performPause,1]
-12-28 22:41:44.524   553   996 I wm_set_resumed_activity: [0,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,resumeTopActivity - onActivityStateChanged]
-12-28 22:41:44.525   553   996 I wm_resume_activity: [0,71146415,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity]
-12-28 22:41:44.538   553   576 I wm_destroy_activity: [0,36759464,13,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,finish-transit]
-12-28 22:41:44.564   553  1875 I wm_finish_activity: [0,71146415,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,app-request]
-12-28 22:41:44.564   553  1875 I wm_pause_activity: [0,71146415,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,userLeaving=false,finish]
-12-28 22:41:44.570  7246  7246 I wm_on_activity_result_called: [71146415,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,ACTIVITY_RESULT]
-12-28 22:41:44.599   553  2153 I wm_set_resumed_activity: [0,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,resumeTopActivity - onActivityStateChanged]
-12-28 22:41:44.601   553  2153 I wm_resume_activity: [0,52097265,13,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity]
-12-28 22:41:44.602   553   577 I input_focus: [Focus request 70512e5 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,reason=UpdateInputWindows]
-12-28 22:41:44.616   553   576 I wm_destroy_activity: [0,71146415,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,finish-transit]
-12-28 22:41:44.617   553   584 I am_pss  : [7558,90001,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1,61638656,44081152,0,187740160,0,3,4]
-12-28 22:41:44.633  7246  7246 I wm_on_stop_called: [71146415,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,LIFECYCLER_STOP_ACTIVITY,0]
-12-28 22:41:44.638  7269  7269 I cr_VideoPersist: Exited picture in picture with reason: 0
-12-28 22:41:44.638  7269  7269 I wm_on_resume_called: [52097265,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,RESUME_ACTIVITY,38]
-12-28 22:41:44.638  7269  7269 I wm_on_top_resumed_gained_called: [52097265,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,topWhenResuming]
-12-28 22:41:44.643  7246  7246 I wm_on_destroy_called: [71146415,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,performDestroy,0]
-12-28 22:41:44.665   553   656 I input_focus: [Focus entering 70512e5 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity (server),reason=setFocusedWindow]
-12-28 22:41:44.785   553   584 I am_pss  : [2082,10128,com.google.process.gapps,7603200,2977792,2027520,104611840,0,19,2]
-12-28 22:41:44.897   924   924 I wm_on_stop_called: [36759464,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,LIFECYCLER_STOP_ACTIVITY,5]
-12-28 22:41:44.898   924   924 I wm_on_destroy_called: [36759464,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performDestroy,0]
-12-28 22:41:46.800   553  1875 D ActivityManager: sync unfroze 2802 com.google.android.gms.unstable for 6
-12-28 22:41:46.801   553   646 I am_unfreeze: [2802,com.google.android.gms.unstable,6]
-12-28 22:41:47.087   553  1367 D ActivityManager: sync unfroze 3916 com.google.android.rkpdapp for 6
-12-28 22:41:47.088   553   646 I am_unfreeze: [3916,com.google.android.rkpdapp,6]
-12-28 22:41:47.097   553   646 D ActivityManager: freezing 4086 com.android.providers.partnerbookmarks
-12-28 22:41:47.104   553   646 I am_freeze: [4086,com.android.providers.partnerbookmarks]
-12-28 22:41:47.104   553   646 D ActivityManager: freezing 2227 android.process.media
-12-28 22:41:47.104   553   646 I am_freeze: [2227,android.process.media]
-12-28 22:41:47.175   553   646 I am_compact: [2227,android.process.media,ANON,115276,63380,51096,0,-6076,0,-6076,6076,70,SOME,0,945,19,76676,-500]
-12-28 22:41:47.987   553  1844 D ActivityManager: sync unfroze 2082 com.google.process.gapps for 7
-12-28 22:41:47.987   553   646 I am_unfreeze: [2082,com.google.process.gapps,7]
-12-28 22:41:52.765   553   584 I am_pss  : [1190,10169,com.google.android.apps.nexuslauncher,63646720,52707328,0,213405696,0,5,3]
-12-28 22:41:57.119   553   646 D ActivityManager: freezing 3916 com.google.android.rkpdapp
-12-28 22:41:57.135   553   646 I am_freeze: [3916,com.google.android.rkpdapp]
-12-28 22:41:57.802   553   646 D ActivityManager: freezing 2802 com.google.android.gms.unstable
-12-28 22:41:57.803   553   646 I am_freeze: [2802,com.google.android.gms.unstable]
-12-28 22:41:57.824   553   646 I am_compact: [2802,com.google.android.gms.unstable,ANON,182088,125680,55344,27320,-8284,0,-8284,8284,21,FULL,134602,905,19,76640,-2420]
+12-28 23:11:39.299   546  2216 I wm_finish_activity: [0,197303650,13,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,app-request]
+12-28 23:11:39.300   546  2216 I wm_pause_activity: [0,197303650,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,userLeaving=false,finish]
+12-28 23:11:39.304   915   915 I wm_on_top_resumed_lost_called: [197303650,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,topStateChangedWhenResumed]
+12-28 23:11:39.304   915   915 I wm_on_paused_called: [197303650,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performPause,0]
+12-28 23:11:39.306   546  2216 I wm_set_resumed_activity: [0,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,resumeTopActivity - onActivityStateChanged]
+12-28 23:11:39.307   546  2216 I wm_resume_activity: [0,256535025,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity]
+12-28 23:11:39.334   546   899 I wm_finish_activity: [0,256535025,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,app-request]
+12-28 23:11:39.335   546   899 I wm_pause_activity: [0,256535025,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,userLeaving=false,finish]
+12-28 23:11:39.336  7471  7471 I wm_on_activity_result_called: [256535025,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,ACTIVITY_RESULT]
+12-28 23:11:39.351   546  2216 I wm_set_resumed_activity: [0,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,resumeTopActivity - onActivityStateChanged]
+12-28 23:11:39.351   546  2216 I wm_resume_activity: [0,159516584,13,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity]
+12-28 23:11:39.358   546   569 I input_focus: [Focus request 5421916 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,reason=UpdateInputWindows]
+12-28 23:11:39.368  7497  7497 I cr_VideoPersist: Exited picture in picture with reason: 0
+12-28 23:11:39.368  7497  7497 I wm_on_resume_called: [159516584,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,RESUME_ACTIVITY,17]
+12-28 23:11:39.369  7497  7497 I wm_on_top_resumed_gained_called: [159516584,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,topWhenResuming]
+12-28 23:11:39.370   546   899 I wm_destroy_activity: [0,197303650,13,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,finish-idle]
+12-28 23:11:39.370   546   899 I wm_destroy_activity: [0,256535025,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,finish-idle]
+12-28 23:11:39.404   546   651 I input_focus: [Focus entering 5421916 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity (server),reason=setFocusedWindow]
+12-28 23:11:39.463   546   576 I am_pss  : [7748,90002,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1,62214144,44343296,0,188588032,0,3,4]
+12-28 23:11:39.471   546   576 I am_pss  : [4724,10131,com.google.android.apps.messaging,78766080,52715520,0,242511872,0,19,3]
+12-28 23:11:39.585  7471  7471 I wm_on_stop_called: [256535025,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,LIFECYCLER_STOP_ACTIVITY,1]
+12-28 23:11:39.586  7471  7471 I wm_on_destroy_called: [256535025,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,performDestroy,0]
+12-28 23:11:39.684   915   915 I wm_on_stop_called: [197303650,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,LIFECYCLER_STOP_ACTIVITY,0]
+12-28 23:11:39.684   915   915 I wm_on_destroy_called: [197303650,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performDestroy,1]
+12-28 23:11:42.106   546   638 D ActivityManager: freezing 4170 com.android.providers.partnerbookmarks
+12-28 23:11:42.106   546   638 I am_freeze: [4170,com.android.providers.partnerbookmarks]
+12-28 23:11:42.106   546   638 D ActivityManager: freezing 2158 android.process.media
+12-28 23:11:42.107   546   638 I am_freeze: [2158,android.process.media]
+12-28 23:11:42.112   546   638 I am_compact: [4170,com.android.providers.partnerbookmarks,ANON,94652,45336,48572,0,-2396,0,-2396,2396,6,SOME,0,945,19,73564,-216]
+12-28 23:11:42.122   546   638 I am_compact: [2158,android.process.media,ANON,115204,63612,50784,0,-5516,0,-5516,5516,10,SOME,0,955,19,73780,-1200]
+12-28 23:11:42.740   546   577 I am_uid_idle: 10118
+12-28 23:11:47.818   546   576 I am_pss  : [1186,10168,com.google.android.apps.nexuslauncher,71931904,57327616,0,237973504,0,5,4]
+12-28 23:11:49.456   546   638 D ActivityManager: freezing 4724 com.google.android.apps.messaging
+12-28 23:11:49.457   546   638 I am_freeze: [4724,com.google.android.apps.messaging]
+12-28 23:11:49.457   546   638 D ActivityManager: freezing 1686 com.google.android.apps.wellbeing
+12-28 23:11:49.457   546   638 I am_freeze: [1686,com.google.android.apps.wellbeing]
+12-28 23:11:49.498   546   638 I am_compact: [4724,com.google.android.apps.messaging,ANON,217932,148732,65840,0,-20580,0,-20580,20580,41,SOME,0,905,19,74980,-7960]
+12-28 23:11:49.524   546   638 I am_compact: [1686,com.google.android.apps.wellbeing,ANON,146276,80348,64244,0,-17592,0,-17592,17592,27,SOME,0,935,19,82940,-6032]
+12-28 23:11:52.225   546   638 D ActivityManager: freezing 2350 com.google.android.contacts
+12-28 23:11:52.225   546   638 I am_freeze: [2350,com.google.android.contacts]
+12-28 23:11:52.236   546   638 I am_compact: [2350,com.google.android.contacts,ANON,131388,80148,50200,4012,-5248,0,-5248,5248,10,FULL,127145,1001,19,88972,-1936]
+12-28 23:11:55.730   546   638 D ActivityManager: freezing 915 com.google.android.permissioncontroller
+12-28 23:11:55.730   546   638 I am_freeze: [915,com.google.android.permissioncontroller]
+12-28 23:11:55.753   546   638 I am_compact: [915,com.google.android.permissioncontroller,ANON,151932,89740,60904,0,-15900,0,-15900,15900,22,SOME,0,905,19,90908,-4640]
+12-28 23:11:56.914   546   577 I am_uid_idle: 10121
