@@ -1,0 +1,19 @@
+name: probe
+# 앞일이 저절로 취소됐을 때 다음 일이 이어지는지 짧게 봄(확인 뒤 지움)
+on:
+  push:
+    branches: [store-app]
+    paths: ['.github/workflows/probe.yml']
+permissions: {}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: sleep 200
+  b:
+    needs: [a]
+    if: ${{ !cancelled() && !contains(needs.*.outputs.got, 'yes') }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "a = ${{ needs.a.result }}"
