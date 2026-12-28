@@ -119,7 +119,7 @@ def suite_admin(pg, tag):
     lw = pg.evaluate("() => Math.round(document.querySelector('.vlist').getBoundingClientRect().width)")
     check(tag, '왼쪽 목록 200px', lw == 200, lw)
     check(tag, '들어올 때 고른 대화 = 기다리는 가장 새 글(김하늘)', it and it[0]['on'], it[:2])
-    check(tag, '목록 줄 작은 글 «종류 · 반 · 보호자 · 때»', it and it[0]['t'].startswith('수업이 궁금해요 · 고1 A반 · 보호자 ·'), it[:1])
+    check(tag, '목록 줄 작은 글 «반 · 보호자 · 때»(12-29 종류 이름표 뺌)', it and it[0]['t'].startswith('고1 A반 · 보호자 ·'), it[:1])
     bad = [x['t'] for x in it if '늦음' in x['t']]
     check(tag, '늦은 글 꼬리표 «늦음» = 이바다만(원장님)', len(bad) == 1 and '이바다' in bad[0], bad)
     boss = [x['t'] for x in it if '원장님만' in x['t']]
@@ -268,7 +268,7 @@ def suite_admin(pg, tag):
     wait_js(pg, "() => !!document.querySelector('.vmail')")
     it = pg.evaluate(ITEMS)
     names = [x['t'] for x in it]
-    check(tag, '선생님 목록 = 내 반 «수업이 궁금해요»만 3줄', len(it) == 3 and all('수업이 궁금해요' in x for x in names) and not any(('한겨울' in x or '박구름' in x or '최새봄' in x) for x in names), names)
+    check(tag, '선생님 목록 = 내 반에서 선생님께 온 글만 3줄', len(it) == 3 and not any('원장님만' in x or '고마워요' in x or '상담 원해요' in x for x in names) and not any(('한겨울' in x or '박구름' in x or '최새봄' in x) for x in names), names)
     check(tag, '선생님 화면에 «늦음» · «원장님만» 꼬리표 없음', not any(('늦음' in x or '원장님만' in x) for x in names), names)
     btn = pg.evaluate("() => Array.prototype.map.call(document.querySelectorAll('.vdh button'), function (b) { return b.textContent; })")
     check(tag, '선생님 머리 단추 = [확인했어요] [마무리]만', btn == ['확인했어요', '마무리'], btn)

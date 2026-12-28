@@ -200,7 +200,7 @@ def t_a2():
         # 채점
         p.click('[data-l=end]'); p.wait_for_selector('.lisw .big')
         ck('채점 화면', '14 / 17' in txt(p, '.big') and '틀린 문항 3개' in txt(p, '.big'), txt(p, '.big'))
-        ck('틀린 줄', '8번 | 언급되지 않은 것 | 내 답 ①' in txt(p, '.wl'), txt(p, '.wl'))
+        ck('틀린 줄', '8번 | 언급되지 않은 것 | 내 답 1' in txt(p, '.wl'), txt(p, '.wl'))
         shot(p, 'a2_res')
         # 다시 듣기
         p.click('[data-l=rt]'); p.wait_for_timeout(900)
@@ -211,7 +211,7 @@ def t_a2():
         ck('다음 단추', '다음 11번' in txt(p, '#lbR'), txt(p, '#lbR')); shot(p, 'a2_rt')
         p.click('[data-l=next]'); p.wait_for_timeout(500)
         ck('11번', txt(p, '#lsC') == '2 / 3' and 121 <= p.evaluate(AU)['t'] < 126, p.evaluate(AU)); p.click('#lsA [data-l=p1]'); p.wait_for_timeout(200)
-        ck('다시 틀림 = 정답을 알려 줌', '정답은 ③번이에요' in txt(p, '#lsM'), txt(p, '#lsM'))
+        ck('다시 틀림 = 정답을 알려 줌', '정답은 3번이에요' in txt(p, '#lsM'), txt(p, '#lsM'))
         # 기기 뒤로 = 결과
         p.go_back(); p.wait_for_timeout(500); ck('뒤로 = 결과', p.locator('.big').count() == 1 and '다시 맞힘' in txt(p, '.wl'), p.evaluate('location.hash'))
         ck('소리 멈춤', p.evaluate(AU)['p'])
@@ -289,12 +289,12 @@ def t_b1():
         p.evaluate(MSG, [L]); p.wait_for_selector('.lisw #lsA'); ck('목록에서 듣기 알림', True)
         p.evaluate(MSG, [D]); p.wait_for_selector('.ldp img'); ck('듣기에서 자료 알림', p.evaluate('location.hash').startswith('#d='))
         p.go_back(); p.wait_for_timeout(600); ck('뒤로 = 목록', p.locator('#setGrp').count() == 1, p.evaluate('location.hash') + txt(p)[:80])
-        p.evaluate(MSG, [L, D]); p.wait_for_timeout(900); ck('여럿 = 목록', p.locator('#setGrp').count() == 1 and p.locator('.lisw').count() == 0)
+        p.evaluate(MSG, [L, D]); p.wait_for_timeout(900); ck('여럿 = 목록', p.locator('#setGrp').count() == 1 and p.locator('.lisw').count() == 0); n0 = int((re.search(r'(\d+)개 더', txt(p, '#setGrp')) or [0, 0])[1])
         # 목록에 없던 것(방금 올라옴) = 다시 받고 엶
         p.evaluate("""() => { const k = Object.keys(localStorage).find(k => { try { return !!JSON.parse(localStorage.getItem(k)).li; } catch (e) { return false; } }), d = JSON.parse(localStorage.getItem(k));
           const x = JSON.parse(JSON.stringify(d.li.lis[0])); x.id = 'a11d0000-0200-4000-8000-0000000000aa'; x.title = '2026년 6월 고1'; delete x.demo; d.li.lis.push(x); localStorage.setItem(k, JSON.stringify(d)); }""")
         p.evaluate(MSG, ['00000000-0007-4000-8000-0000000000aa']); p.wait_for_selector('.lisw #lsA'); ck('방금 올라온 것도 엶', '6월 고1 듣기' in txt(p))
-        p.click('.backb'); p.wait_for_timeout(500); ck('목록에 있음', '6월' in txt(p, '#setGrp') or '지난' in txt(p, '#setGrp'), txt(p, '#setGrp'))
+        p.click('.backb'); p.wait_for_timeout(500); t = txt(p, '#setGrp'); ck('목록에 있음(보이거나 «N개 더»가 하나 늘어남)', '6월 고1' in t or int((re.search(r'(\d+)개 더', t) or [0, 0])[1]) == n0 + 1, (n0, t))
         ck('오류 없음', not p._er and not p._con, (p._er, p._con))
     print('끝:', '모두 맞음' if not bad else bad)
 
@@ -313,7 +313,7 @@ def t_b2():
         p.evaluate('() => { window.__lecOffline = true; }')
         for i in range(17): p.click('#lsA [data-l=p2]'); p.wait_for_timeout(500)
         p.wait_for_timeout(300); p.click('[data-l=end]'); p.wait_for_timeout(700); ck('채점하다 끊김', '채점하지 못했어요' in txt(p, '#lsF') and '채점하기' in txt(p, '#lsF'), txt(p, '#lsF')); shot(p, 'b2_end')
-        p.click('.backb'); p.wait_for_timeout(500); ck('목록 타일 = 채점 아직', '채점' in txt(p, '#setGrp') and '아직' in txt(p, '#setGrp'), txt(p, '#setGrp'))
+        p.click('.backb'); p.wait_for_timeout(500); ck('목록 타일 = 채점 전', '채점 전' in txt(p, '#setGrp') and '아직' not in txt(p, '#setGrp'), txt(p, '#setGrp'))
         p.evaluate('() => { window.__lecOffline = false; }')
         p.click('#setGrp .srow[data-act=s1lis]'); p.wait_for_selector('.lisw #lsA'); p.wait_for_timeout(300); ck('고른 답이 남아 있음', '채점하기' in txt(p, '#lsF') and p.locator('#lsN b').count() == 17, txt(p, '#lsF'))
         p.click('[data-l=end]'); p.wait_for_selector('.big'); ck('이어서 채점', '/ 17' in txt(p, '.big'), txt(p, '.big'))
@@ -377,7 +377,7 @@ def t_b4():
         # 듣기만 · 자료만: 세트 답을 막음
         PRE = """(() => { const cut = r => { if (r) { r.sets = []; r.due = null; } return r; };
           const f = () => { const L = window.Lec; if (!L || !L.setHome || !L.v2u) return setTimeout(f, 1); const o = L.setHome, h = L.v2u.home; L.setHome = function () { return o.apply(this, arguments).then(cut); }; L.v2u.home = function () { return h.apply(this, arguments).then(cut); }; }; f(); })();"""
-        c, p = R.page(q='&lis=1', pre=PRE); R.login(p); p.wait_for_timeout(500); print('  noset:', txt(p, '#setGrp'), '/', txt(p, '#docGrp')[:60]); ck('세트가 없으면 이름 = 듣기', txt(p, '#setGrpT') == '듣기', txt(p, '#setGrpT')); shot(p, 'b4_only')
+        c, p = R.page(q='&lis=1', pre=PRE); R.login(p); p.wait_for_timeout(500); print('  noset:', txt(p, '#setGrp'), '/', txt(p, '#docGrp')[:60]); ck('듣기만 있어도 이름 = 학습 세트 · 칸 이름 = 듣기', txt(p, '#setGrpT') == '학습 세트' and p.evaluate("() => [...document.querySelectorAll('#setGrp .tile b')].map((e) => e.textContent).join()").replace('듣기', '').strip(',') == '', txt(p, '#setGrp')); shot(p, 'b4_only')
         p.click('#setGrp .srow'); p.wait_for_selector('.lisw #lsA'); p.click('#lsA [data-l=p1]'); p.wait_for_timeout(300); p.click('.backb'); p.wait_for_timeout(500); ck('뒤로', p.locator('#setGrp').count() == 1)
         # 나가기
         ck('나가기 전 기기에 답 있음', p.evaluate("() => !!localStorage.getItem('lec-lis0')"))
@@ -688,7 +688,7 @@ def t_d2():
           const z = JSON.parse(JSON.stringify(d.li.doc[0])); z.id = 'a11d0000-0300-4000-8000-0000000000bb'; z.title = '새 문서'; delete z.demo; d.li.doc.push(z); localStorage.setItem(k, JSON.stringify(d)); }""")
         p.evaluate("() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); }"); p.wait_for_timeout(300)
         p.evaluate("() => { const D = Date.now; Date.now = () => D() + 660000; const G = Date.prototype.getTime; Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' }); document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('focus')); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); }"); p.wait_for_timeout(2500)
-        t = txt(p, '#setGrp') + txt(p, '#docGrp'); print('돌아온 뒤', t[:220]); ck('지난 3개 더' in t or '6월' in t, '10분 뒤 돌아오면 새 것이 들어옴', h0 + ' → ' + t[:200]); print( 'y', y, p.evaluate("() => scrollY"))
+        t = txt(p, '#setGrp') + txt(p, '#docGrp'); print('돌아온 뒤', t[:220]); ck('6월 고1' in t or int((re.search(r'(\d+)개 더', txt(p, '#setGrp')) or [0, 0])[1]) == int((re.search(r'(\d+)개 더', h0) or [0, 0])[1]) + 1, '10분 뒤 돌아오면 새 것이 들어옴', h0 + ' → ' + t[:200]); print( 'y', y, p.evaluate("() => scrollY"))
         end(p, '조용히'); c.close()
         # 2 미리 보기
         c, p = tea(R); tab(p, 2); a = p.locator('a[href^="class.html?preview="]').first; hr = a.get_attribute('href'); print(hr[:80])

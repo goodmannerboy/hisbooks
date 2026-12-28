@@ -182,7 +182,7 @@ class Go(object):
           if (document.documentElement.scrollWidth > W) o.push('가로 넘침');
           function vis(e) { var r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && !e.closest('[aria-hidden=true]'); }
           root.querySelectorAll('.rx-w > *').forEach(function (e) { if (!e.offsetHeight) return; var r = e.getBoundingClientRect(); if (r.left < -1 || r.right > W + 1 || r.bottom > H + 1) o.push('밖 ' + e.className); if (prev !== null && r.top < prev - 1) o.push('겹침 ' + e.className); prev = r.bottom; });
-          root.querySelectorAll('button').forEach(function (b) { if (!vis(b)) return; var r = b.getBoundingClientRect(); if (r.height < 43.5 || r.width < 43.5) o.push('작은 단추 ' + b.innerText + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); if (b.scrollWidth > b.clientWidth + 1) o.push('글 넘침 ' + b.innerText); if (r.right > W + 1 || r.left < -1) o.push('단추 밖 ' + b.innerText); });
+          root.querySelectorAll('button').forEach(function (b) { if (!vis(b)) return; var r = b.getBoundingClientRect(); if (r.height < 43.5 || r.width < 43.5) o.push('작은 단추 ' + b.innerText + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); var g = document.createRange(), q; g.selectNodeContents(b); q = g.getBoundingClientRect(); if (q.width && (q.right > r.right + 1 || q.left < r.left - 1)) o.push('글 넘침 ' + b.innerText); if (r.right > W + 1 || r.left < -1) o.push('단추 밖 ' + b.innerText); });
           root.querySelectorAll('p,span,small,b,h1,h2').forEach(function (e) { if (vis(e) && e.innerText && parseFloat(getComputedStyle(e).fontSize) < 12) o.push('작은 글 ' + e.innerText.slice(0, 20)); });
           root.querySelectorAll('.rx-h > *').forEach(function (e, i, a) { if (i && a[i - 1].innerText && e.innerText && a[i - 1].getBoundingClientRect().right > e.getBoundingClientRect().left + 1) o.push('머리 겹침'); });
           var n = 0; root.querySelectorAll('.rx-go.on').forEach(function (e) { if (vis(e) && !e.closest('[inert]')) n += 1; }); if (n > 1) o.push('채운 단추 ' + n);
@@ -277,7 +277,7 @@ def s_flow(br):
     p = g.p
     check('열기 전 class-rec.js 안 부름', not g.scripts, g.scripts)
     lab = p.get_attribute('.srow[data-id="%s"]' % SG, 'aria-label')
-    check('타일 읽는 이름', '입해석 0 / 5' in lab and '말하기 아직' in lab, lab)
+    check('타일 읽는 이름', '입해석 0 / 5' in lab and lab.endswith('시작 전') and '아직' not in lab, lab)
     check('시작 장면', g.rx())
     check('class-rec.js 한 번', len(g.scripts) == 1, g.scripts)
     check('종류 셋', p.locator('.rx-kr').count() == 3 and '입해석 시작' in g.tx('.rx-w > .rx-go'), g.tx('#rx'))

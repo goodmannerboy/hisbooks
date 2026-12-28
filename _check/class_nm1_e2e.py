@@ -59,13 +59,13 @@ def home(br, url, seed, pre=None, until='load', **kw):
 def more(p):
     if p.locator('#setGrp [data-act=s1more]').count():
         p.click('#setGrp [data-act=s1more]')
-        p.wait_for_function("(n) => document.querySelectorAll('#setGrp .s1t').length > n", arg=3)
+        p.wait_for_function("(n) => document.querySelectorAll('#setGrp .s1t').length > n", arg=4)
         p.wait_for_timeout(150)
 
 
 def pics(p, sel):
     """이름 칸의 그림이 똑같은 서로 다른 이름(모두 첫 칸에 세워 소수 자리 차이를 없앰)"""
-    p.add_style_tag(content='#setGrp .s1g>.s1t{grid-column:1}')
+    p.add_style_tag(content='#setGrp .k22>.s1t{grid-column:1}')
     im = Image.open(io.BytesIO(p.screenshot(full_page=True, animations='disabled', scale='css'))).convert('L')
     d = {}
     for t, x, y, w, h in p.evaluate("(s) => [...document.querySelectorAll(s)].map(e => { const r = e.getBoundingClientRect(); return [e.textContent, r.left + scrollX, r.top + scrollY, r.width, r.height]; })", sel):
@@ -80,7 +80,7 @@ def part_a(br, url, o):
     for w in (390, 360, 320, 412, 430, 768, 1280):
         c, p = home(br, url, {'sets': SETS(names)}, w=w, h=900 if w > 700 else 844, dsf=1)
         a3 = p.evaluate(VIS, TT)
-        ok('%d 첫 세 칸: 넘친 이름 0' % w, len(a3) == 3 and not [x for x in a3 if x['bad']], [x['p'] for x in a3 if x['bad']])
+        ok('%d 첫 네 칸: 넘친 이름 0' % w, len(a3) == 4 and not [x for x in a3 if x['bad']], [x['p'] for x in a3 if x['bad']])
         more(p)
         a = p.evaluate(VIS, TT)
         ok('%d 칸 %d개 · 끝이 잘린 이름 0' % (w, len(names)), len(a) == len(names) and not [x for x in a if x['bad']], [(x['c'], x['p']) for x in a if x['bad']] or [x['c'] for x in a])
@@ -91,10 +91,10 @@ def part_a(br, url, o):
         fam = [by[t] for t in FAM]
         if w <= 430:
             ok('%d 묶음 이름 = 마지막 줄이 범위' % w, all(x['c'] == 'tt' or x['t'].endswith(''.join(x['p'][1:])) and x['t'].split(' ')[-1] in (x['p'][-1] if w > 320 else ''.join(x['p'][1:])) for x in fam), [x['p'] for x in fam])
-            ok('%d 숫자를 가르지 않음' % w, not [x for x in a if len(x['p']) == 3 and any(q[-1:].isdigit() and r[:1].isdigit() for q, r in zip(x['p'], x['p'][1:]))], [x['p'] for x in a if len(x['p']) == 3])
+            ok('%d 숫자를 가르지 않음' % w, not [x for x in a if len(x['p']) == 2 and any(q[-1:].isdigit() and r[:1].isdigit() for q, r in zip(x['p'], x['p'][1:]))], [x['p'] for x in a if len(x['p']) == 2])
         if w == 390:
-            ok('390 «히즈 고1 전… / 어휘 2510 / 1~215»', [by[t]['p'] for t in FAM[:3]] == [[G + '_', '어휘 2510 ', r] for r in ('1~215', '216~429', '430~643')], [by[t]['p'] for t in FAM[:3]])
-            ok('390 가운데만 다른 두 이름 = 다른 곳이 보이면 안 펼침', [by[t]['p'][1][:2] for t in ODD[:2]] == ['1과', '2과'], [by[t]['p'] for t in ODD[:2]])
+            ok('390 «히즈 고1 전국연합… / 어휘 2510 1~215»', [by[t]['p'] for t in FAM[:3]] == [[G + '_', '어휘 2510 ' + r] for r in ('1~215', '216~429', '430~643')], [by[t]['p'] for t in FAM[:3]])
+            ok('390 가운데만 다른 두 이름 = 두 줄에 다 들어감', [by[t]['c'] for t in ODD[:2]] == ['tt', 'tt'], [by[t]['p'] for t in ODD[:2]])
         if w == 320:
             ok('320 가운데만 다른 두 이름 = 다른 곳이 숨으므로 다 펼침', [by[t]['c'] for t in ODD[:2]] == ['tt all', 'tt all'], [by[t]['c'] for t in ODD[:2]])
         if o.shots and w in (390, 360, 768):
@@ -108,7 +108,7 @@ def part_a(br, url, o):
 # ---------------------------------------------------------------- b
 def part_b(br, url, o):
     HT = "() => document.querySelector('#setGrp').innerHTML"
-    c, p = home(br, url, {'sets': SETS(FAM + SHORT)}, pre=lambda q: q.add_init_script(MUTE))
+    c, p = home(br, url, {'sets': SETS(FAM + ODD[6:7] + SHORT)}, pre=lambda q: q.add_init_script(MUTE))
     more(p)
     h0 = p.evaluate(HT)
     p.wait_for_function("() => document.fonts.status === 'loaded'")
@@ -170,7 +170,7 @@ def part_b(br, url, o):
     c.close()
     # 늦게 온 글꼴
     held = []
-    c, p = home(br, url, {'sets': SETS(FAM + SHORT)}, pre=lambda q: q.route('**/pretendard*', lambda r: held.append(r)), until='domcontentloaded')
+    c, p = home(br, url, {'sets': SETS(FAM + ODD[6:7] + SHORT)}, pre=lambda q: q.route('**/pretendard*', lambda r: held.append(r)), until='domcontentloaded')
     n0 = p.evaluate("() => [...document.fonts].filter(f => f.status === 'loaded').length")
     more(p)
     a = p.evaluate(VIS, TT)
@@ -186,18 +186,18 @@ def part_b(br, url, o):
     p.unroute('**/pretendard*')
     p.evaluate("() => localStorage.removeItem('lec-home0')")
     late = []
-    p.route('**/pretendard-600*', lambda r: late.append(r))
+    p.route('**/pretendard-400*', lambda r: late.append(r))
     p.reload(wait_until='domcontentloaded')
     p.wait_for_function("() => window.__lecDbg && window.__lecDbg().view === 'list' && document.querySelector('#setGrp .s1t')")
     more(p)
     p.wait_for_timeout(400)
     a, h1 = p.evaluate(VIS, TT), p.evaluate(HT)
-    ok('굵은 글꼴만 아직 = 넘친 이름 0', late and not [x for x in a if x['bad']], (len(late), [x['p'] for x in a if x['bad']]))
+    ok('이름 글꼴만 아직 = 넘친 이름 0', late and not [x for x in a if x['bad']], (len(late), [x['p'] for x in a if x['bad']]))
     for r in late:
         r.continue_()
-    p.wait_for_function("() => document.fonts.check('600 15px Pretendard', '가')")
+    p.wait_for_function("() => document.fonts.check('400 15px Pretendard', '가')")
     p.wait_for_timeout(500)
-    ok('굵은 글꼴이 늦게 옴 = 다시 나눔(처음부터 온 것과 같음)', p.evaluate(HT) == h0, [x['p'] for x in p.evaluate(VIS, TT)][:6])
+    ok('이름 글꼴이 늦게 옴 = 다시 나눔(처음부터 온 것과 같음)', p.evaluate(HT) == h0, [x['p'] for x in p.evaluate(VIS, TT)][:6])
     ok('대신 글꼴과 진짜 글꼴의 나눔이 다름(이 시험이 뜻이 있음)', h1 != h0)
     H.clean(p, '굵은 글꼴만 늦음')
     c.close()

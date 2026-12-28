@@ -96,7 +96,7 @@ CARD = r'''() => {
   o.txt = (c.querySelector('.jrc-x') || c).innerText.replace(/\n+/g, ' / ');
   const hn = c.querySelector('.jrc-n'), hd = c.querySelector('.jrc-d'), hh = c.querySelector('.jrc-h');   /* 12-09 이름 머리 «하늘이의 성장일지 · 12.6(일)» */
   o.nm = hn ? hn.textContent : null; o.nmCut = hn ? hn.scrollWidth > hn.clientWidth + 0.5 : false;
-  o.dt = hd ? hd.innerText : null; o.hdOver = hh ? hh.scrollWidth > hh.clientWidth + 0.5 : false;
+  o.dt = hd ? hd.innerText.replace(/\n/g, '') : null; o.hdOver = hh ? hh.scrollWidth > hh.clientWidth + 0.5 : false;
   o.hdOut = hh ? [...hh.children].filter(e => !e.classList.contains('sr') && !e.classList.contains('jrc-c') && getComputedStyle(e).display !== 'none').some(e => e.getBoundingClientRect().right > hh.getBoundingClientRect().right + 0.5) : false;
   o.idx = kids.indexOf(c);
   const k = s => { const e = document.querySelector(s); return e ? kids.indexOf(e.closest('.wrap > *')) : -1; };
@@ -215,7 +215,7 @@ def main():
                     pg.wait_for_timeout(900)
                     wait_thumb(pg)
                     m2 = pg.evaluate(CARD)
-                    ok(tag + ' «‹ 목록» = 읽은 모양 · 같은 자리(띠 아래 · «오늘» 위 — 첫날 인사는 목록을 떠나면 사라져 y 는 다를 수 있음) · 높이 129~143(티어 한 줄 65 까지) · 썸네일 ≈44×56', m2.get('rd') is True and (m2['idx'] < m2['tdyIdx'] if m2.get('tdyIdx', -1) >= 0 else m2['idx'] == m['idx']) and 129 <= m2['h'] <= 143 and m2['tb'] and 42 <= m2['tb'][0] <= 46 and 54 <= m2['tb'][1] <= 58,
+                    ok(tag + ' «‹ 목록» = 읽은 모양 · 같은 자리(띠 아래 · «오늘» 위 — 첫날 인사는 목록을 떠나면 사라져 y 는 다를 수 있음) · 높이 129~150(티어 한 줄 65 까지) · 썸네일 ≈44×56', m2.get('rd') is True and (m2['idx'] < m2['tdyIdx'] if m2.get('tdyIdx', -1) >= 0 else m2['idx'] == m['idx']) and 129 <= m2['h'] <= 150 and m2['tb'] and 42 <= m2['tb'][0] <= 46 and 54 <= m2['tb'][1] <= 58,
                        (m2.get('rd'), m2['y'], m['y'], m2['h'], m2['tb']))
                     ok(tag + ' 읽은 모양 글 = «%s · 12.6(일)» · 다음 수업 · 과제 첫 줄 · 넘침 0' % jtitle(who), jtitle(who) + ' · 12.6(일)' in m2['txt'] and '다음 수업' in m2['txt'] and not m2['xOver'] and m2['sw'] <= m2['cw'], m2['txt'][:100])
                     meas['card'][who].update({'rd_h': m2['h'], 'tb_rd': m2['tb']})
@@ -245,7 +245,7 @@ def main():
                         pg.reload(wait_until='load')
                         pg.wait_for_timeout(2600)
                         m6 = pg.evaluate(CARD)
-                        ok(tag + ' 과제 없는 일지 = «다음 수업» 칸 없음 · «리포트 보기 ›» · 높이 215~245(티어 한 줄 65 까지)', '다음 수업' not in m6.get('txt', '') and '리포트 보기 ›' in m6.get('txt', '') and 215 <= m6.get('h', 0) <= 245, (m6.get('txt', '')[:90], m6.get('h')))
+                        ok(tag + ' 과제 없는 일지 = «다음 수업» 칸 없음 · «리포트 보기 ›» · 높이 215~245(티어 한 줄 65 까지)', '다음 수업' not in m6.get('txt', '') and '리포트 보기' in m6.get('txt', '') and 215 <= m6.get('h', 0) <= 245, (m6.get('txt', '')[:90], m6.get('h')))
                         shot(pg, '375_김하늘_과제없음')
                         pg.evaluate(EDIT_FEED, {'body': {'lessonLines': []}})
                         pg.reload(wait_until='load')
@@ -271,7 +271,7 @@ def main():
                            m.get('nm') == jtitle(who) and not m.get('nmCut') and not m.get('hdOut') and (m.get('dt') or '').startswith('· 12.6') and
                            (('(일)' not in m['dt']) if w < 360 else ('(일)' in m['dt'])), (m.get('nm'), m.get('nmCut'), m.get('dt'), m.get('hdOut')))
                         if w == 1280:
-                            ok(tag + ' PC 카드 폭 ≤ 680', m['w'] <= 680, m['w'])
+                            ok(tag + ' PC 카드 폭 = 아래 카드와 같은 오른쪽 끝(시험 카드가 옆에 서면 739 · 없으면 1120 · 영상 없는 반 720)', abs(m['w'] - {'김하늘': 739, '박구름': 1120, '나빈칸': 720}[who]) <= 1, m['w'])
                         meas['ys']['%d %s' % (w, who)] = [m['y'], m['h'], m['tb']]
                         if o.shots and who == '김하늘' and w in (320, 1280):
                             shot(pg, '%d_김하늘_새' % w, True)

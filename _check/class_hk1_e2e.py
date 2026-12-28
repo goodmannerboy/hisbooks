@@ -636,7 +636,7 @@ def part_e(br, url, o):
     # 느린 답: 처음 = 지금 글 → 답 = 과제 글 · 카드 높이 · 아래 자리 그대로(다섯 폭 · 먹빛)
     for w, dark in ((320, False), (360, False), (390, False), (390, True), (412, False), (1280, False)):
         tag = '첫 화면 %d%s' % (w, ' 먹빛' if dark else '')
-        hh = 238 if w < 700 else 219   # PC 는 한마디가 두 줄이라 219(과제 글이 없는 판도 같은 219) · 둘 다 GM1 티어 한 줄 65 까지
+        hh = 264 if w < 360 else 245 if w < 700 else 226   # PC 는 한마디가 두 줄이라 219(과제 글이 없는 판도 같은 219) · 둘 다 GM1 티어 한 줄 65 까지
         c, p = home(br, url, pre=SLOW, w=w, dark=dark, h=844 if w < 700 else 900, fonts=True)
         p.evaluate(WATCH); p.evaluate('() => document.fonts.ready.then(() => { window.__won = true; })')
         a = p.evaluate(CARD)
@@ -657,9 +657,9 @@ def part_e(br, url, o):
     tap(p, 0); tap(p, 1, 'p'); b = hd()
     ok('완료 1 · 진행 중 1 = «1/3» · 띠 d g · 리포트 자리 그대로', b[:2] == ['1/3', ['d', 'g', '']] and b[2].startswith('진행 중 · ') and b[3] == a[3], [a, b])
     back(p); x = p.evaluate(CARD)
-    ok('읽은 카드 = «과제 1/3 · 12.22(화) 18:00까지» + 띠 · 높이 136', x['rd'] and x['s'] == '과제 1/3 · 12.22(화) 18:00까지' and x['bar'] == ['d', 'g', ''] and x['h'] == 136, x)
+    ok('읽은 카드 = «과제 1/3 · 12.22(화) 18:00까지» + 띠 · 높이 150', x['rd'] and x['s'] == '과제 1/3 · 12.22(화) 18:00까지' and x['bar'] == ['d', 'g', ''] and x['h'] == 150, x)
     touch(p); x = p.evaluate(CARD)
-    ok('새 카드 = «과제 1/3» · 아직 안 끝낸 첫 과제(진행 중인 줄) · 높이 238', not x['rd'] and x['n'] == '과제 1/3' and x['bar'] == ['d', 'g', ''] and x['p'] == '단어 13일차 외우기' and x['h'] == 238, x)
+    ok('새 카드 = «과제 1/3» · 아직 안 끝낸 첫 과제(진행 중인 줄) · 높이 245', not x['rd'] and x['n'] == '과제 1/3' and x['bar'] == ['d', 'g', ''] and x['p'] == '단어 13일차 외우기' and x['h'] == 245, x)
     opn(p); tap(p, 1)
     tap(p, 2, wait=1500); b = hd()
     ok('마지막 하나 = 카드 맨 아래 «모두 했어요 · 선생님께도 보여요» · «3/3» · 띠 모두 d(한 줄로 이어짐) · 리포트 안 밀림', b[:3] == ['3/3', ['d', 'd', 'd'], '모두 했어요 · 선생님께도 보여요'] and b[3] == a[3] and p.evaluate("() => getComputedStyle(document.querySelector('.hwk-s > .hwk-b')).columnGap") == '0px' and p.evaluate(OP) == [], b)   # HK2: 맨 아래 한 줄(.hwk-f) 대신 80 높이 칸
@@ -667,7 +667,7 @@ def part_e(br, url, o):
     back(p); x = p.evaluate(CARD)
     ok('읽은 카드 = «과제 3/3 · 모두 했어요» · 띠 모두 d', x['rd'] and x['s'] == '과제 3/3 · 모두 했어요' and x['bar'] == ['d', 'd', 'd'], x)
     touch(p); x = p.evaluate(CARD)
-    ok('새 카드 = «과제 3/3» · «모두 했어요» · 높이 238', x['n'] == '과제 3/3' and x['p'] == '모두 했어요' and x['h'] == 238, x)
+    ok('새 카드 = «과제 3/3» · «모두 했어요» · 높이 245', x['n'] == '과제 3/3' and x['p'] == '모두 했어요' and x['h'] == 245, x)
     opn(p); tap(p, 2); p.wait_for_timeout(500); b = hd()
     ok('되돌리면 «선생님께도 보여요» · «2/3»', b[:3] == ['2/3', ['d', 'd', ''], '선생님께도 보여요'] and b[3] == a[3], b)
     # 느린 누름을 안고 첫 화면으로 → 실패하면 카드 글만 되돌아옴(높이 그대로)
@@ -753,7 +753,7 @@ def part_f(br, url, o):
     ok('새 월간이 올라옴 = 읽은 카드 머리에 «· 월간 리포트»', x.endswith(' · 월간 리포트') and '성장일지' in x, x)
     touch(p); x = p.evaluate(TAG)
     g = p.evaluate("() => { const h = document.querySelector('.jrc-h').getBoundingClientRect(), r = document.querySelector('.jrc-rp').getBoundingClientRect(); return [r.right <= h.right + .5, r.bottom <= h.bottom + 1, r.width > 20, document.querySelector('.jrc').offsetHeight]; }")
-    ok('새 카드 머리에도 «· 월간 리포트» · 안 잘림 · 높이 그대로', x == '· 월간 리포트' and g == [True, True, True, 238], [x, g])
+    ok('새 카드 머리에도 «· 월간 리포트» · 안 잘림 · 높이 그대로', x == '· 월간 리포트' and g == [True, True, True, 264], [x, g])
     opn(p); d = p.evaluate("() => { const i = document.querySelector('.jr-nd i'); if (!i) return null; const s = getComputedStyle(i), n = getComputedStyle(document.documentElement).getPropertyValue('--dd-ring').trim(), t = document.createElement('i'); t.style.color = n; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return [s.width, s.height, s.backgroundColor === c, i.closest('button').textContent]; }")
     ok('월간 탭에만 6px 점(안 읽음 점 색) · 화면 읽기 «새 리포트»', p.evaluate(DOT) == ['m'] and d == ['6px', '6px', True, '월간 새 리포트'], [p.evaluate(DOT), d])
     # 다시 켜도 기억: 흉내 서버는 다시 켜면 처음 자료라, 기억 쪽을 «옛것을 본 것»으로 바꿔 «고쳐 올라온 뒤 아직 안 엶»을 만듦

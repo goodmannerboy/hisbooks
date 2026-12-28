@@ -52,20 +52,32 @@ WRAP = """() => { if (window.__calls) return true; var M = window.LecMock; if (!
   M.rpc = function (fn, a) { window.__calls.push({ fn: fn, a: JSON.parse(JSON.stringify(a || {})) }); return o.apply(M, arguments); }; return true; }"""
 
 
+HOME = '.vds, section.grp'   # 첫 화면의 강의 목록
+
+
 def login(p, site, name, pin, go=True):
     if go: p.goto(U + QS)
     p.wait_for_selector('#lgName'); p.wait_for_function(WRAP); p.fill('#lgName', name); p.fill('#lgPin', pin)
     try: p.click('#lgBtn', timeout=1500)
     except Exception: pass   # 넷째 숫자에서 저절로 들어감
-    try: p.wait_for_selector('.cons, .rows')
+    try: p.wait_for_selector('.cons, ' + HOME)
     except Exception: p.screenshot(path=os.path.join(Q, 'log', 'zz_login.png')); print('    로그인 막힘:', p.inner_text('body')[:300].replace('\n', ' / ')); raise
     if p.locator('.cons [data-act=agree]').count(): p.click('.cons [data-act=agree]')
-    p.wait_for_selector('.rows'); p.wait_for_timeout(700)
+    p.wait_for_selector(HOME); p.wait_for_timeout(700)
 
 
-def lec(p, k): p.click('a.row[data-id="%s"]' % p.evaluate('k => LecMock.ids[k]', k)); p.wait_for_selector('#tabQna')
+OPEN = """([s, c]) => { var r = document.querySelector(s), g = r && r.closest('section.grp'), b = g && g.querySelector(c); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); }"""
+
+
+def lec(p, k):   # 첫 화면은 교재마다 접혀 있음(§8-332) → 교재를 펴고, 다섯 편이 넘으면 «N편 더»까지 편 뒤 누름
+    s = 'a.row[data-id="%s"]' % p.evaluate('k => LecMock.ids[k]', k)
+    for c in ('button.bkb', 'button.bkm'):
+        if not p.locator(s).first.is_visible(): p.evaluate(OPEN, [s, c]); p.wait_for_timeout(250)
+    p.click(s); p.wait_for_selector('#tabQna')
+
+
 def qna(p): p.click('#tabQna'); p.wait_for_function("() => { var q = document.querySelector('#qList'), n = document.querySelector('#qNew'); return q && (q.innerText + (n ? n.innerText : '')).length > 0; }"); p.wait_for_timeout(250)
-def back(p): p.click('.ptop [data-act=list]'); p.wait_for_selector('.rows'); p.wait_for_timeout(300)
+def back(p): p.click('.ptop [data-act=list]'); p.wait_for_selector(HOME); p.wait_for_timeout(300)
 def nq(p): return p.evaluate("() => Array.prototype.map.call(document.querySelectorAll('.toc .g3q'), x => x.textContent)")   # 목차의 «질문 N» 꼬리표(접힌 «다 본 지문» 안의 것도)
 def qs(p): return p.evaluate("() => Array.prototype.map.call(document.querySelectorAll('#qNew .q, #qList .q'), q => ({ id: q.getAttribute('data-qid'), t: q.innerText, st: (q.querySelector('.qh .st') || {}).textContent || '', box: q.parentNode.id }))")
 def asks(p): return p.evaluate("() => window.__calls.filter(x => x.fn === 'lec_ask').map(x => x.a)")

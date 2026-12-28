@@ -4305,7 +4305,7 @@ window.__lecAdminStart = function () {
      S.vo = 목록 답 {boss, rows, wait, err}(함수가 없는 옛 서버 = null · S.voOld = 이 화면에서 다시 안 부름) · S.qv = 'q' 수업 질문 · 'v' 히즈톡 · S.voSel = 고른 대화
      S.voSeen = «처음 봄»을 이미 보낸 줄 · S.voPend = 대화마다 보내는 중 · 못 보낸 답 [{cid, body, at, st:'go'|'fail'|'ok'}](cid = 앱이 만든 번호 · 다시 보내도 서버가 한 줄로)
      쓰다 만 답 = 그 대화 칸(vans:id)에 남고 «쓰던 글 남기기»(§8-220)에도 들어감 */
-  var VO_CAT = { ask: '수업이 궁금해요', idea: '바라는 점', thx: '고마워요', talk: '상담 원해요' };
+  var VO_CAT = { ask: '', idea: '', thx: '고마워요', talk: '상담 원해요' };   /* 12-29 학생 앱에서 종류 고르기를 뺌 = 새 글에는 이름표가 없고, 원장님만 읽는 글은 «원장님만» 꼬리표가 말함 */
   var VO_WHN = { am: '오전', pm: '오후', eve: '저녁 9시 뒤', any: '아무 때나' };
   /* 답 칩 넷 — 보호자 글이면 «~습니다» · 학생 글이면 «~해요»(세부 디자인 C · 문구 그대로) */
   var VO_RE = {
@@ -4398,7 +4398,7 @@ window.__lecAdminStart = function () {
   }
   /* 왼쪽 줄 = «종류 · 반 · 학생/보호자 · 때» 작은 글 + 이름 굵게(늦음 · 원장님만 꼬리표) + 마지막 글 한 줄 */
   function voItemHtml(r, on) {
-    var a = voLines(r), last = a.length ? a[a.length - 1] : null, sm = [VO_CAT[r.cat] || '히즈톡'], boss = S.vo.boss;
+    var a = voLines(r), last = a.length ? a[a.length - 1] : null, sm = VO_CAT[r.cat] ? [VO_CAT[r.cat]] : [], boss = S.vo.boss;
     if (r.cls) sm.push(str(r.cls));
     if (voWhoTxt(r)) sm.push(voWhoTxt(r));
     sm.push(L.fmtWhen(new Date(voLast(r) || voT(r.at)).toISOString()));
@@ -4426,7 +4426,7 @@ window.__lecAdminStart = function () {
         '<button type="button" class="vob t" data-act="voMute" data-s="' + esc(r.sid) + '" title="이 학생은 7일 동안 히즈톡을 쓸 수 없어요">7일 쉬게</button>';
     }
     h += '</div><div class="vchat" role="list">';
-    h += '<p class="vtop">' + esc((VO_CAT[r.cat] || '히즈톡') + (r.cat === 'talk' && VO_WHN[r.whn] ? ' · 편한 때 ' + VO_WHN[r.whn] : '') + ' · ' + L.fmtWhen(r.at)) +
+    h += '<p class="vtop">' + esc((VO_CAT[r.cat] ? VO_CAT[r.cat] + (r.cat === 'talk' && VO_WHN[r.whn] ? ' · 편한 때 ' + VO_WHN[r.whn] : '') + ' · ' : '') + L.fmtWhen(r.at)) +
       (boss && r.late ? ' · <span style="color:#8A6520;font-weight:700">늦음 · 24시간 넘게 확인도 답도 없어요</span>' : '') + (mu ? ' · ' + esc(voDay(mu)) + '까지 쉬는 중' : '') + '</p>';
     for (i = 0; i < a.length; i += 1) {
       x = a[i];

@@ -125,7 +125,7 @@ def part_a(br, url, o):
     ok('일정만 + 세트 = 누르는 카드 a.exam1.card(only 아님)', p.evaluate("() => { const e = document.querySelector('.exam1'); return [e.tagName, e.className, e.getAttribute('href')]; }") == ['A', 'exam1 card', '#rng'], p.evaluate("() => document.querySelector('.exam1').outerHTML.slice(0, 200)"))
     ok('첫 줄 · 둘째 줄', [p.evaluate(TXT, '.exam1 .l1'), p.evaluate(TXT, '.exam1 .l2')] == ['2학기 기말 · 12.29(화)', '외운 어휘 59 / 90'], [p.evaluate(TXT, '.exam1 .l1'), p.evaluate(TXT, '.exam1 .l2')])
     ok('읽어 주는 이름', '외운 어휘 59 / 90' in p.get_attribute('.exam1', 'aria-label'), p.get_attribute('.exam1', 'aria-label'))
-    ok('› 있음', p.evaluate("() => getComputedStyle(document.querySelector('.exam1'), '::after').content") == '"›"')
+    ok('꺾쇠 있음(그림 · 14칸)', p.evaluate("() => { const s = getComputedStyle(document.querySelector('.exam1'), '::after'); return [s.width, s.webkitMaskImage.slice(0, 14), s.backgroundColor !== 'rgba(0, 0, 0, 0)']; }") == ['14px', 'url("data:imag', True])
     bd = p.evaluate("() => Object.values(JSON.parse(localStorage.getItem('lec-band0') || '{}'))")
     ok('기기 보관 = 학교 시험 칸 하나 {s: {on, end, p}} · 이름 · 열쇠 글 없음', len(bd) == 1 and list(bd[0]) == ['s'] and bd[0]['s']['on'] == '2026-12-29' and bd[0]['s']['end'] == '2026-12-29' and not bd[0]['s']['p'] and '하늘' not in str(bd), bd)
     H.clean(p, '일정만 + 세트')
@@ -378,6 +378,12 @@ def part_d(br, url, o):
     c, p = home(br, url, {'exam': {'label': '2학기 기말고사', 'date': '2026.12.28', 'end': '2026.12.29'}, 'sets': FIN, 'nat': {'m': {'label': '1월 모의고사', 'date': '2027.01.08', 'on': 1, 't': 9e12}}}, t0='2026-12-30T20:10:20+09:00')
     ok('다음 시험 카드 위 · 작은 글 없음', p.evaluate("() => { const b = document.querySelector('.bnc'), e = document.querySelector('.exam1'); return !!b && !!e && !!(b.compareDocumentPosition(e) & 4) && !b.querySelector('.bnc-n'); }"), p.evaluate(TXT, '.bnc'))
     ok('여러 날 시험 = 첫날~끝날', p.evaluate(TXT, '.bnf-d') == '12.28(월)~12.29(화)', p.evaluate(TXT, '.bnf-d'))
+    for w in (390, 768, 1024, 1366):   # 12-29 마침 카드는 맨 위 한 줄 · 큰 그림은 안 잘림
+        p.set_viewport_size({'width': w, 'height': 900})
+        p.wait_for_timeout(200)
+        g = p.evaluate("() => { const R = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 10) / 10); }; return { t: R('.tdy'), b: R('.bnc'), e: document.querySelector('.exw') ? R('.exw') : R('.exam1'), h: R('.hero'), a: R('.hero .art') }; }")
+        gap = min(g['e'][1], g['h'][1]) - g['b'][3]
+        ok('%d 마침 카드 = 맨 위 한 줄 · 아래 카드와 16 이상 · 그림 16:9' % w, abs(g['b'][2] - g['b'][0] - (g['t'][2] - g['t'][0])) < 2 and 15.5 <= gap <= 25 and abs((g['a'][2] - g['a'][0]) / (g['a'][3] - g['a'][1]) - 16 / 9) < .04, g)
     H.clean(p, '다음 시험')
     c.close()
     # 서버 일정 값이 읽으면 던져도(D1 방어) 첫 화면 그대로 · 콘솔 오류 0
@@ -386,7 +392,7 @@ def part_d(br, url, o):
     p.reload(wait_until='load')
     p.wait_for_selector('.top [data-act="me"]')
     p.wait_for_timeout(1500)
-    ok('일정 값이 던짐 = 마침 카드 없음 · 첫 화면 그대로', p.evaluate("() => [window.__hit > 0, !document.querySelector('.bnc'), document.querySelectorAll('.rows').length > 0]") == [True, True, True], p.evaluate("() => window.__hit"))
+    ok('일정 값이 던짐 = 마침 카드 없음 · 첫 화면 그대로', p.evaluate("() => [window.__hit > 0, !document.querySelector('.bnc'), document.querySelectorAll('.bkw').length > 0]") == [True, True, True], p.evaluate("() => window.__hit"))
     H.clean(p, '일정 값이 던짐')
     c.close()
 
@@ -406,7 +412,7 @@ def part_e(br, url, o):
     p.wait_for_selector('.exam1')
     settle(p)
     ok('받은 뒤 첫 화면에도 합계', p.evaluate(TXT, '.exam1 .l2') == '외운 어휘 %d / %d' % (want * 6, want * 6), p.evaluate(TXT, '.exam1 .l2'))
-    ok('목록의 세트는 펼쳐지지 않음', p.evaluate("() => document.querySelectorAll('.s1t').length") == 3, p.evaluate("() => document.querySelectorAll('.s1t').length"))
+    ok('목록의 세트는 펼쳐지지 않음', p.evaluate("() => document.querySelectorAll('.s1t').length") == 4, p.evaluate("() => document.querySelectorAll('.s1t').length"))
     # A10 더 받은 세트는 앱을 연 동안 기억: 다시 드나듦 · 날이 바뀜 · 자녀를 바꿨다 옴 = 다시 부르지 않음
     go(p)
     ok('다시 들어가도 안 부름', p.evaluate('() => window.__more') == 1, p.evaluate('() => window.__more'))

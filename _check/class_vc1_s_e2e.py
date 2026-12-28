@@ -3,7 +3,7 @@
 Usage:
   py -3 -B _check/class_vc1_s_e2e.py [--engine chromium|webkit|all] [--shots <폴더>] [--base bfdc898] [--nopix]
 
-- 흐름(폰 360 · PC 1280 · 먹빛 다크): 입구(소식함 머리 «히즈톡» · 이름 시트 줄) → #say 처음 쓰기(쓰는 사람 · 종류 2×2 · 받는 사람 줄 · 편한 때 · 글자 수) →
+- 흐름(폰 360 · PC 1280 · 먹빛 다크): 입구(소식함 머리 «히즈톡» · 이름 시트 줄) → #say 처음 쓰기(쓰는 사람 · 받는 사람 줄 · «원장 선생님께만 보내기» · 글자 수 — 종류와 편한 때는 12-29 에 뺌) →
   보내기(흐린 말풍선 → 대화 · 두 번 눌러도 한 줄 · 실패 = «보내지 못했어요 · 다시 보내기» · 같은 보냄 번호 = 한 줄) → 흉내 학원 답 →
   소식 점 · 목록 «답장» 카드 · (소식 없는 반) 이름 동그라미 점 → 대화(좌우 말풍선 · 서명) → 이어서 쓰기(Enter 규칙 · 한글 조합 중 Enter 무시) →
   마무리 → «마무리된 대화예요 · 새로 쓰기» → 지우기 · 오류 글(«한마디» 0) · 자판 높이 맞춤(visualViewport 흉내) · 누름 자리 44 · 가로 넘침 0 · 콘솔 오류 0
@@ -168,9 +168,10 @@ def hdr_w2(pg, tag, dark):
            {k: a[k] for k in ('bg', 'pBg', 'pBd', 'pFg', 'pSh', 'fill', 'wmF', 'aBg', 'aSh')})
     # 12-21 «한 집» 6번: 머리 알약 그림자 = 가는 그림자 하나(--e1-sh · 옛 두 겹 rgba(31,42,36,.06))
     else:
-        ok(tag + ' W2 밝게: 바탕 #F8F4E5 · 알약 면 = 입체 층 · 가는 금선 .55 · 글 딥그린 · 바깥 그림자 2겹 · 워드마크 그러데이션 + 돋을새김 그림자 2 · 이름 샴페인 테 · 내린 선 금선 .42',
-           a['bg'] == 'rgb(248, 244, 229)' and a['pBg'] == 'rgb(253, 251, 243)' and a['pBd'] == 'rgba(0, 0, 0, 0)' and a['pFg'] == 'rgb(12, 70, 49)' and a['pSh'] == 'rgb(255, 255, 255) 0px 0.5px 0px 0px inset, rgba(157, 129, 72, 0.55) 0px 0px 0px 0.5px, rgba(88, 72, 36, 0.15) 1px 2px 3px 0px, rgba(88, 72, 36, 0.2) 2px 6px 11px -4px'
-           and 'url(' in a['fill'] and 'k3Wm' in a['fill'] and a['wmF'].count('drop-shadow') == 2 and a['aBg'] == 'rgb(253, 251, 243)' and 'rgba(200, 170, 100, 0.85)' in (a['aSh'] or '') and 'rgba(157, 129, 72, 0.42)' in b['sh'],
+        ok(tag + ' W2 밝게: 바탕 #F8F4E5 · 알약 면 = 입체 층 · 대화 · 소식 · 이름의 테가 하나(12-29 황동 .78) · 글 딥그린 · 바깥 그림자 2겹 · 워드마크 그러데이션 + 돋을새김 그림자 2 · 내린 선 금선 .42',
+           a['bg'] == 'rgb(248, 244, 229)' and a['pBg'] == 'rgb(253, 251, 243)' and a['pBd'] == 'rgba(0, 0, 0, 0)' and a['pFg'] == 'rgb(23, 71, 48)' and a['pSh'] == 'rgb(255, 255, 255) 0px 0.5px 0px 0px inset, rgba(176, 140, 66, 0.78) 0px 0px 0px 0.75px, rgba(88, 72, 36, 0.15) 1px 2px 3px 0px, rgba(88, 72, 36, 0.2) 2px 6px 11px -4px'
+           and len(set(pg.evaluate("[...document.querySelectorAll('.lth.vo-hd .vo-hb, .lth.vo-hd .nwb, .lth.vo-hd .av>span')].map(e => getComputedStyle(e).boxShadow)"))) == 1
+           and 'url(' in a['fill'] and 'k3Wm' in a['fill'] and a['wmF'].count('drop-shadow') == 2 and a['aBg'] == 'rgb(253, 251, 243)' and a['aSh'] == a['pSh'] and 'rgba(157, 129, 72, 0.42)' in b['sh'],
            {k: a[k] for k in ('bg', 'pBg', 'pBd', 'pFg', 'pSh', 'fill', 'wmF', 'aBg', 'aSh')})
 
 
@@ -220,7 +221,7 @@ def flow(br, eng, url, mock, w, dark, shots, full):
     pg.click('.lth .vo-hb')
     wait(pg, 900)
     x = p(pg)
-    ok(tag + ' 머리 «히즈톡» → #say(머리 «‹ 목록 | 히즈톡» · 처음 쓰기)', x['hash'] == '#say' and x['head'] == '히즈톡' and x['back'] == '‹ 목록' and x['form'], (x['hash'], x['head'], x['back']))
+    ok(tag + ' 머리 «히즈톡» → #say(머리 «목록 | 히즈톡» · 처음 쓰기)', x['hash'] == '#say' and x['head'] == '히즈톡' and x['back'] == '목록' and x['form'], (x['hash'], x['head'], x['back']))
     pg.click('[data-act="voback"]')
     wait(pg, 900)
     x = p(pg)
@@ -248,24 +249,17 @@ def flow(br, eng, url, mock, w, dark, shots, full):
     pg.click('.lth .vo-hb')
     wait(pg, 900)
     x = p(pg)
-    ok(tag + ' 머리 «대화» → #say · «‹ 목록» · 받는 사람 줄은 고르기 전 비어 있음', x['hash'] == '#say' and x['back'] == '‹ 목록' and x['to'] == '', (x['back'], x['to']))
+    ok(tag + ' 머리 «대화» → #say · «‹ 목록» · 고르는 칸 없이 바로 쓰기 · 받는 사람 줄이 처음부터 보임(12-29)', x['hash'] == '#say' and x['back'] == '목록' and x['to'] == '담당 선생님(Joey)과 원장 선생님이 읽어요' and not pg.query_selector('[data-act="vocat"],[data-act="vowhn"],#voWhn') and '어떤 이야기' not in x['txt'], (x['back'], x['to']))
     clean(tag + ' #say 처음', x)
     # ── 2. 처음 쓰기 칸
     pg.click('[data-act="vosend"]')
     x = p(pg)
     ok(tag + ' 아무것도 안 고르고 보내기 = «쓰는 사람을 골라 주세요.»', x['er'] == '쓰는 사람을 골라 주세요.', x['er'])
     pg.click('[data-act="vowho"][data-v="p"]')
-    pg.click('[data-act="vocat"][data-v="ask"]')
-    x = p(pg)
-    ok(tag + ' 수업이 궁금해요 → «담당 선생님(Joey)과 원장 선생님이 읽어요.» · 칩 높이 44(12-21 «한 집» 6번 · 옛 40)', x['to'] == '담당 선생님(Joey)과 원장 선생님이 읽어요.' and set(x['chipH']) == {44}, (x['to'], x['chipH']))
-    pg.click('[data-act="vocat"][data-v="talk"]')
-    x = p(pg)
-    ok(tag + ' 상담 원해요 → 받는 사람 줄 · 편한 때 칩 보임', x['to'].startswith('원장 선생님만 읽어요. 전화는') and x['whn'], (x['to'], x['whn']))
-    pg.click('[data-act="vowhn"][data-v="pm"]')
-    for cat, want in (('idea', '원장 선생님만 읽어요.'), ('thx', '원장 선생님이 읽고 선생님께 전해요.')):
-        pg.click('[data-act="vocat"][data-v="%s"]' % cat)
-        ok(tag + ' %s 받는 사람 줄' % cat, p(pg)['to'] == want, p(pg)['to'])
-    pg.click('[data-act="vocat"][data-v="ask"]')
+    prv = lambda q: q.evaluate("(() => { const b = document.querySelector('[data-act=voprv]'), r = b.getBoundingClientRect(); return [b.getAttribute('role'), b.getAttribute('aria-checked'), Math.round(r.height) >= 44]; })()")
+    for on, want in (('true', '원장 선생님만 읽어요'), ('false', '담당 선생님(Joey)과 원장 선생님이 읽어요')):
+        pg.click('[data-act="voprv"]')
+        ok(tag + ' «원장 선생님께만 보내기» %s → 받는 사람 줄 · 스위치 · 높이 44 이상' % on, p(pg)['to'] == want and prv(pg) == ['switch', on, True], (p(pg)['to'], prv(pg)))
     pg.fill('#voTx', '가')
     pg.click('[data-act="vosend"]')
     x = p(pg)
@@ -277,8 +271,18 @@ def flow(br, eng, url, mock, w, dark, shots, full):
     wait(pg, 700)
     pg.evaluate("location.hash = '#say'")
     wait(pg, 900)
-    ok(tag + ' 쓰다 만 글 · 고른 종류가 다시 들어와도 그대로', pg.evaluate("document.getElementById('voTx').value") == '13강 숙제 범위가 어디까지인지 궁금해요.' and
-       pg.evaluate("document.querySelector('[data-act=vocat][data-v=ask]').getAttribute('aria-pressed')") == 'true')
+    ok(tag + ' 쓰다 만 글 · 받는 사람이 다시 들어와도 그대로', pg.evaluate("document.getElementById('voTx').value") == '13강 숙제 범위가 어디까지인지 궁금해요.' and
+       prv(pg)[1] == 'false')
+    # 12-29: 앞 판에서 쓰다 만 글(옛 종류 셋) = «원장 선생님께만 보내기»가 켜진 채로 되살아남(담당 선생님께 새어 나가지 않음)
+    p2 = pg.context.new_page()   # 새로 여는 것은 딴 창에서(이 창의 연습 공지 상태를 안 건드림)
+    p2.goto(pg.url, wait_until='load')
+    p2.wait_for_selector('#voTx')
+    for c0, on in (('thx', 'true'), ('talk', 'true'), ('idea', 'true'), ('ask', 'false')):
+        p2.evaluate("c => { const o = JSON.parse(localStorage.getItem('lec-vo-draft')); o.c = c; localStorage.setItem('lec-vo-draft', JSON.stringify(o)); }", c0)
+        p2.reload()
+        p2.wait_for_selector('#voTx')
+        ok(tag + ' 옛 쓰다 만 글 %s → «원장 선생님께만» %s · 글 그대로' % (c0, on), prv(p2)[1] == on and p2.evaluate("document.getElementById('voTx').value.length") > 10, prv(p2))
+    p2.close()
     # ── 3. 보내기 · 두 번 눌러도 한 줄
     pg.evaluate("() => { const b = document.querySelector('[data-act=vosend]'); b.click(); b.click(); }")
     wait(pg, 1200)
@@ -286,7 +290,7 @@ def flow(br, eng, url, mock, w, dark, shots, full):
     rows = pg.evaluate("LecMock.voRows()")
     ok(tag + ' 보냄 → 대화(#say=<id>) · 내 말풍선 1 · 서버 줄 1(두 번 눌러도) · 보냄 번호 실림', x['hash'].startswith('#say=') and not x['hash'].startswith('#say=c:') and x['mine'] == 1 and len(rows) == 1 and rows[0]['cid'] and rows[0]['who'] == 'p',
        (x['hash'], x['mine'], len(rows)))
-    ok(tag + ' 대화: 머리 «새로 쓰기» · 맨 위 «수업이 궁금해요 · 12월 8일» · 기다림 줄', x['newBtn'] and x['meta'] == '수업이 궁금해요 · 12월 8일' and x['bar'] == 'wait', (x['meta'], x['bar'], x['barTx']))
+    ok(tag + ' 대화: 머리 «새로 쓰기» · 맨 위 «선생님께 · 12월 8일» · 기다림 줄', x['newBtn'] and x['meta'] == '선생님께 · 12월 8일' and x['bar'] == 'wait', (x['meta'], x['bar'], x['barTx']))
     cid = rows[0]['cid']
     again = pg.evaluate("(c) => Lec.voicePut(new URLSearchParams(location.search).get('x') || JSON.parse(localStorage.getItem('lec-key') || 'null'), 'ask', '13강 숙제 범위가 어디까지인지 궁금해요.', 'p', '', null, c)", cid)
     ok(tag + ' 같은 보냄 번호로 다시 = 같은 대화(again) · 줄 그대로 1', len(pg.evaluate("LecMock.voRows()")) == 1 and again.get('again') is True and again.get('id') == rows[0]['id'], again)
@@ -295,7 +299,7 @@ def flow(br, eng, url, mock, w, dark, shots, full):
     pg.evaluate("LecMock.voFail('net')")
     pg.evaluate("location.replace('#say')")
     wait(pg, 800)
-    pg.click('[data-act="vocat"][data-v="idea"]')
+    pg.click('[data-act="voprv"]')
     pg.fill('#voTx', '토요일 자습실을 열어 주시면 좋겠어요.')
     pg.click('[data-act="vosend"]')
     wait(pg, 1200)
@@ -312,7 +316,7 @@ def flow(br, eng, url, mock, w, dark, shots, full):
     pg.evaluate("LecMock.voFail('day')")
     pg.evaluate("location.replace('#say')")
     wait(pg, 800)
-    pg.click('[data-act="vocat"][data-v="thx"]')
+    pg.click('[data-act="voprv"]')
     pg.fill('#voTx', '오늘 설명 정말 고마웠어요.')
     pg.click('[data-act="vosend"]')
     wait(pg, 1000)
@@ -322,8 +326,8 @@ def flow(br, eng, url, mock, w, dark, shots, full):
     pg.click('[data-act="voedit"]')
     wait(pg, 900)
     x = p(pg)
-    ok(tag + ' 고쳐 쓰기 → 처음 쓰기 칸에 글 · 종류 그대로', x['hash'] == '#say' and pg.evaluate("document.getElementById('voTx').value") == '오늘 설명 정말 고마웠어요.' and
-       pg.evaluate("document.querySelector('[data-act=vocat][data-v=thx]').getAttribute('aria-pressed')") == 'true', x['hash'])
+    ok(tag + ' 고쳐 쓰기 → 처음 쓰기 칸에 글 · «원장 선생님께만» 그대로', x['hash'] == '#say' and pg.evaluate("document.getElementById('voTx').value") == '오늘 설명 정말 고마웠어요.' and
+       prv(pg)[1] == 'true', (x['hash'], prv(pg)))
     errs = pg.evaluate("Object.keys(Lec.VOICE_ERR).map(k => Lec.voiceErr(k)).concat([Lec.voiceErr('len', true), Lec.voiceErr('day', true)])")
     ok(tag + ' 오류 글 = 값마다 짧은 글 · «한마디» · 기한 약속 0', all(errs) and not any('한마디' in e or '까지 답' in e for e in errs), errs)
     # ── 5. 학원 답 → 점 · 답장 카드
@@ -402,7 +406,7 @@ def flow(br, eng, url, mock, w, dark, shots, full):
     x = p(pg)
     ok(tag + ' 새로 쓰기 → #say 처음 쓰기(초점 = 글 칸)', x['hash'] == '#say' and pg.evaluate("document.activeElement && document.activeElement.id") == 'voTx', x['hash'])
     # ── 7. 지우기(학원이 보기 전)
-    pg.click('[data-act="vocat"][data-v="thx"]')
+    pg.click('[data-act="voprv"]')
     pg.fill('#voTx', '지울 글이에요. 시험용.')
     pg.click('[data-act="vosend"]')
     wait(pg, 1200)
@@ -412,7 +416,7 @@ def flow(br, eng, url, mock, w, dark, shots, full):
     x = p(pg)
     n1 = len([r for r in pg.evaluate("LecMock.voRows()") if not r.get('gone')])
     ok(tag + ' 지우기(확인 뒤) → #say · 서버 줄 하나 빠짐', x['hash'] == '#say' and n1 == n0 - 1, (x['hash'], n0, n1))
-    ok(tag + ' 내 대화 카드 = 종류 · 상태(마무리됨 · 보냈어요) · 숫자 배지 0', any(t.startswith('수업이 궁금해요 마무리됨') for t in x['cards']) and any(t.startswith('바라는 점 보냈어요') for t in x['cards']), x['cards'])
+    ok(tag + ' 내 대화 카드 = 종류 · 상태(마무리됨 · 보냈어요) · 숫자 배지 0', any(t.startswith('선생님께 마무리됨') for t in x['cards']) and any(t.startswith('원장 선생님께 보냈어요') for t in x['cards']), x['cards'])
     if full:
         shot(pg, 'say_list', True)
     ok(tag + ' 콘솔 오류 0', not pg._errs, pg._errs[:3])
@@ -423,7 +427,6 @@ def flow(br, eng, url, mock, w, dark, shots, full):
     pg.click('.lth .vo-hb')   # 12-10 v33.414: 이름 시트 히즈톡 줄을 뺐으므로 머리 «대화»로 들어감
     wait(pg, 900)
     pg.click('[data-act="vowho"][data-v="s"]')
-    pg.click('[data-act="vocat"][data-v="ask"]')
     pg.fill('#voTx', '단어 시험 범위 알려 주세요.')
     pg.click('[data-act="vosend"]')
     wait(pg, 1200)
@@ -503,7 +506,7 @@ def preview(br, url, mock, shots=''):
     fr.click('.ntr.vo-rp')
     wait(pg, 900)
     x = p(fr)
-    ok('미리 보기 #say: 예시 대화 카드 1(수업이 궁금해요) · 처음 쓰기 칸', x['hash'] == '#say' and len(x['cards']) == 1 and '수업이 궁금해요' in x['cards'][0] and (x['newBtn'] or x['form']), (x['hash'], x['cards']))
+    ok('미리 보기 #say: 예시 대화 카드 1(선생님께) · 처음 쓰기 칸', x['hash'] == '#say' and len(x['cards']) == 1 and '선생님께' in x['cards'][0] and (x['newBtn'] or x['form']), (x['hash'], x['cards']))
     fr.click('.vo-c')
     wait(pg, 900)
     x = p(fr)
@@ -517,7 +520,6 @@ def preview(br, url, mock, shots=''):
     ok('미리 보기: 대화를 연 뒤 «답장» 카드 · 이름 점 사라짐', x['rp'] == 0 and x['avd'] == 0, (x['rp'], x['avd']))
     fr.evaluate("location.hash = '#say'")
     wait(pg, 900)
-    fr.click('[data-act="vocat"][data-v="thx"]')
     x = p(fr)
     ok('미리 보기 쓰는 사람 = 보호자로(예시가 보호자 글)', '보호자로' in x['txt'], '')
     fr.fill('#voTx', '선생님 감사합니다. 미리 보기 시험 글이에요.')

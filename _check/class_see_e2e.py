@@ -202,7 +202,7 @@ def t_try():
         for i in range(17):
             f.locator('#lsN button').nth(i).click(); f.locator('[data-l=p%d]' % (i % 5 + 1)).click()
         f.locator('[data-l=end]').click(); p.wait_for_timeout(1500); ck('듣기 = 풀고 채점까지', '채점 끝' in body(f), body(f)[:160])
-        f = again(p); f.locator('[data-act=say]').click(); f.locator('[data-act=vowho]').first.click(); f.locator('[data-act=vocat]').first.click(); f.fill('textarea', '시험이에요'); f.locator('[data-act=vosend]').click(); p.wait_for_timeout(900)
+        f = again(p); f.locator('[data-act=say]').click(); f.locator('[data-act=vowho]').first.click(); f.fill('textarea', '시험이에요'); f.locator('[data-act=vosend]').click(); p.wait_for_timeout(900)
         ck('히즈톡 = 보내기까지(지어낸 서버로)', '시험이에요' in body(f) and '새로 쓰기' in body(f), body(f)[:200])
         f = again(p); f.locator('[data-act=jr]').click(); f.locator('[data-act=hkg]').first.click(); p.wait_for_timeout(700); ck('과제 시작 = 진행 중', '진행 중' in body(f), body(f)[:200])
         f = again(p); f.locator('[data-act=me]').click(); f.locator('[data-act=logout]').first.click(); p.wait_for_timeout(300); ck('나가기 = 안내 한 줄', toast(f) == '체험에서는 쓰지 않는 단추예요. 닫으려면 맨 위 ×를 눌러 주세요.', toast(f))

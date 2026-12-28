@@ -143,14 +143,16 @@
     else if (t === 'open') st = '<span class="st">이어서 풀기</span>';
     else if (m.next === 'tomorrow') st = '<span class="st">내일 다시' + (pct > 0 ? ' · 최고 ' + pct + '%' : '') + '</span>';   /* 2차: 원안 홈 · s2Draw 말 */
     else if (+m.tn > 0 && pct > 0) st = '<span class="st">아직 · 최고 ' + pct + '%</span>';
-    else st = '<span class="st">아직</span>';
+    else st = '<span class="st">시작 전</span>';
+    st += B.ring ? B.ring(t === 'pass' || m.next === 'pass' ? 100 : pct, t === 'pass' || m.next === 'pass') : '';
     if (t === 'open') { btn = '이어서 풀기'; act = 'test'; }
     else if (t === 'pass' || m.next === 'pass' || m.next === 'tomorrow') { btn = TX.gpr + ' 시작'; act = 'Lgram'; }
     else { btn = TX.drill; act = 'test'; }
-    B.page(B.head('목록') + '<h1 class="sh1">' + esc(s.title) + '</h1>' +
-      '<p class="smt">' + n + '문제' + (tn ? ' · 한 번에 ' + tn + '문제' : '') + (s.on ? ' · ' + esc(Lec.fmtDay(Lec.isoDay(s.on))) : '') + '</p>' +
-      '<div class="rows sst"><button class="row s2r" type="button" data-act="s1Lgram"><span class="mn"><span class="tt">① ' + TX.gpr + '</span></span></button>' +
-      '<button class="row s2r" type="button" data-act="s1test"><span class="mn"><span class="tt">② ' + TX.drill + '</span></span>' + st + '</button></div>' +
+    var mt = n + '문제' + (tn ? ' · 한 번에 ' + tn + '문제' : '') + (s.on ? ' · ' + esc(Lec.fmtDay(Lec.isoDay(s.on))) : ''), rw =
+      '<button class="row s2r" type="button" data-act="s1Lgram"><span class="mn"><span class="tt">① ' + TX.gpr + '</span></span></button>' +
+      '<button class="row s2r" type="button" data-act="s1test"><span class="mn"><span class="tt">② ' + TX.drill + '</span></span>' + st + '</button>';
+    B.page(B.head('목록') + (B.cdx ? B.cdx('gram', s.title, mt, rw) :   /* 새 판을 올리기 전에 열어 둔 화면(cdx 없음) = 앞 모양 그대로 */
+      '<h1 class="sh1">' + esc(s.title) + '</h1><p class="smt">' + mt + '</p><div class="rows sst">' + rw + '</div>') +
       '<p class="err" id="sErr" role="alert">' + esc(err || '') + '</p>' +
       '<button class="btn-fill" type="button" data-act="s1' + act + '">' + btn + '</button>');
   }

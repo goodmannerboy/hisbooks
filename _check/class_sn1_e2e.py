@@ -571,7 +571,7 @@ def part_e(br, url, o):
     login(p, url)
     SEE = "() => document.querySelector('#app').innerText + ' ' + [...document.querySelectorAll('#app [aria-label]')].map(e => e.getAttribute('aria-label')).join(' ')"
     t = p.evaluate(SEE)
-    ok('첫 화면: «어휘 · 구문 · 문법» · 칸 이름 «어휘»', '어휘 · 구문 · 문법' in t and p.evaluate("() => [...document.querySelectorAll('#setGrp .srow .tile b')].map(e => e.textContent)").count('어휘') >= 1, t[:80])
+    ok('첫 화면: «학습 세트» · 칸 이름 «어휘»', '학습 세트' in t and p.evaluate("() => [...document.querySelectorAll('#setGrp .srow .tile b')].map(e => e.textContent)").count('어휘') >= 1, t[:80])
     opn(p, '어휘')
     t2 = p.evaluate(SEE)
     ok('어휘 화면에 «단어» 0', '단어' not in t2, [x for x in t2.split('\n') if '단어' in x][:4])
