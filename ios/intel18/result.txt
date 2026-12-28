@@ -26,3 +26,19 @@ Test Case '-[HisClassTests.RouteTests testPlaces]' passed (0.002 seconds).
 	 Executed 22 tests, with 0 failures (0 unexpected) in 6.821 (6.856) seconds
 통과 unit
 통과 웹 덧입히기
+/Users/runner/work/hisbooks/hisbooks/ios/UITests/FlowTests.swift:339: error: -[HisClassUITests.FlowTests test4Dark] : XCTAssertTrue failed - 덮개 확인 · 어두움: XCUIDevice 뒤 기기 [0 light] · simctl 뒤 기기 [0 dark] / 밝기: 덮개 0.95 · 붙여넣기 화면 0.95 · 웹 0.95 / 앱과 웹이 본 것: {"web":"light","app":"light light","cls":"k3 lgw","scheme":null}
+Test Case '-[HisClassUITests.FlowTests test1First]' passed (24.018 seconds).
+Test Case '-[HisClassUITests.FlowTests test2PasteToLecture]' passed (76.395 seconds).
+Test Case '-[HisClassUITests.FlowTests test3Offline]' passed (15.137 seconds).
+Test Case '-[HisClassUITests.FlowTests test4Dark]' failed (31.571 seconds).
+Test Case '-[HisClassUITests.FlowTests test5OpenLink]' passed (27.901 seconds).
+Test Case '-[HisClassUITests.FlowTests test6Broken]' passed (31.492 seconds).
+Test Case '-[HisClassUITests.FlowTests test7Ask]' passed (46.128 seconds).
+	 Executed 7 tests, with 1 failure (0 unexpected) in 252.642 (252.663) seconds
+실패 iphone (65)
+통과 · 붙여넣기 단추 → 초대 화면
+통과 · 들어간 뒤 클립보드를 비움
+확인 · 어두움: XCUIDevice 뒤 기기 [0 light] · simctl 뒤 기기 [0 dark]
+밝기: 덮개 0.95 · 붙여넣기 화면 0.95 · 웹 0.95
+앱과 웹이 본 것: {"web":"light","app":"light light","cls":"k3 lgw","scheme":null}
+확인 · 앱 안 웹의 webkitSpeechRecognition: 있음

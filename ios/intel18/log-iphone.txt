@@ -1,0 +1,174 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-28 17:09:25.354 E  HisClass[21043:0] [com.apple.os_debug_log:] assertion failed: 24H241 22G86: libxpc.dylib + 65538 [F39D9312-B14E-3299-8B1A-E335549A0217]: 0x7d
+2026-12-28 17:09:25.639 E  HisClass[21043:e9be] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:09:25.640 E  HisClass[21043:e9be] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:09:25.640 E  HisClass[21043:e9be] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:09:25.642 F  HisClass[21043:e9be] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/79E571E9-3D97-40D2-930D-B991235E59A4/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:09:27.343 E  HisClass[21043:eb00] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: A480BC69-21B9-495C-AAF6-CBEE76E0F2CB])
+2026-12-28 17:09:27.511 F  HisClass[21043:e9be] [com.apple.WebKit:Process] WebContent process (0x112000d40) took 1.713088 seconds to launch
+2026-12-28 17:09:27.717 E  HisClass[21043:e9be] [com.apple.WebKit:ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-28 17:09:27.718 E  HisClass[21043:e9be] [com.apple.WebKit:ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-28 17:09:27.933 F  HisClass[21043:e9be] [com.apple.WebKit:Process] GPU process (0x112002700) took 1.540904 seconds to launch
+2026-12-28 17:09:31.769 E  HisClass[21043:e9be] [com.apple.WebKit:Process] 0x112000d40 - [PID=21125] WebProcessProxy::didBecomeUnresponsive:
+2026-12-28 17:09:31.770 E  HisClass[21043:e9be] [com.apple.WebKit:Process] 0x10b04f420 - [pageProxyID=8, webPageID=9, PID=21125] WebPageProxy::processDidBecomeUnresponsive:
+2026-12-28 17:09:31.773 F  HisClass[21043:e9be] [com.apple.WebKit:Process] Networking process (0x112007de0) took 4.644832 seconds to launch
+2026-12-28 17:09:32.742 E  HisClass[21043:e9be] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:09:32.742 E  HisClass[21043:e9be] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:09:34.942 E  HisClass[21043:e9be] [com.apple.WebKit:ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-28 17:09:34.943 F  HisClass[21043:e9be] [com.apple.WebKit:Process] WebContent process (0x11200ad90) took 2.204287 seconds to launch
+2026-12-28 17:09:35.344 E  HisClass[21043:e9be] [com.apple.WebKit:ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-28 17:09:35.381 E  HisClass[21043:e9be] [com.apple.WebKit:ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-28 17:09:35.457 E  HisClass[21043:e9be] [com.apple.WebKit:ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-28 17:09:35.961 E  HisClass[21043:eb55] [com.apple.runningboard:assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))" UserInfo={NSLocalizedFailureReason=((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))}>
+2026-12-28 17:09:35.962 E  HisClass[21043:eb55] [com.apple.WebKit:ProcessSuspension] 0x112011740 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=21340, error: (null)
+2026-12-28 17:09:35.963 E  HisClass[21043:e9be] [com.apple.browserEngineKit:general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000d00690 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-28 17:09:35.968 E  HisClass[21043:e9be] [com.apple.browserEngineKit:general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000d00810 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-28 17:09:37.740 F  HisClass[21043:e9be] [com.apple.WebKit:Process] WebContent process (0x11200ad90) took 1.748553 seconds to launch
+2026-12-28 17:09:37.986 E  HisClass[21043:eb02] [com.apple.runningboard:assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 21445 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 21445 does not exist}>
+2026-12-28 17:09:37.988 E  HisClass[21043:eb02] [com.apple.WebKit:ProcessSuspension] 0x112011740 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=21445, error: (null)
+2026-12-28 17:09:37.992 E  HisClass[21043:eb02] [com.apple.runningboard:assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 21445 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 21445 does not exist}>
+2026-12-28 17:09:37.993 E  HisClass[21043:eb02] [com.apple.WebKit:ProcessSuspension] 0x112012700 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=21445, error: (null)
+2026-12-28 17:11:41.957 E  HisClass[26448:0] [com.apple.os_debug_log:] assertion failed: 24H241 22G86: libxpc.dylib + 65538 [F39D9312-B14E-3299-8B1A-E335549A0217]: 0x7d
+2026-12-28 17:11:43.409 E  HisClass[26448:120c7] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:11:43.410 E  HisClass[26448:120c7] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:11:43.410 E  HisClass[26448:120c7] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:11:43.411 F  HisClass[26448:120c7] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/79E571E9-3D97-40D2-930D-B991235E59A4/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:11:43.545 E  HisClass[26448:120ce] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 3D7DDAC6-5F71-40B2-8BC4-F34133FED6F2])
+2026-12-28 17:11:43.555 E  HisClass[26448:120c7] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-28 17:11:44.366 E  HisClass[26448:120d1] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-28 17:11:44.688 F  HisClass[26448:11f7b] (WebKit) Networking process (0x118000500) took 1.280445 seconds to launch
+2026-12-28 17:11:46.216 E  HisClass[26448:11f7b] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:11:46.216 E  HisClass[26448:11f7b] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:11:46.226 F  HisClass[26448:11f7b] [com.apple.WebKit:Process] GPU process (0x118003000) took 1.134596 seconds to launch
+2026-12-28 17:11:58.911 E  HisClass[27033:0] [com.apple.os_debug_log:] assertion failed: 24H241 22G86: libxpc.dylib + 65538 [F39D9312-B14E-3299-8B1A-E335549A0217]: 0x7d
+2026-12-28 17:11:59.617 E  HisClass[27033:125db] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:11:59.617 E  HisClass[27033:125db] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:11:59.618 E  HisClass[27033:125db] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:11:59.618 F  HisClass[27033:125db] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/79E571E9-3D97-40D2-930D-B991235E59A4/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:11:59.792 E  HisClass[27033:125db] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: D7E8923C-587D-4A56-9B01-C01945A2642C])
+2026-12-28 17:12:00.957 F  HisClass[27033:125b0] (WebKit) Networking process (0x11d000620) took 1.331089 seconds to launch
+2026-12-28 17:12:05.121 E  HisClass[27033:125b0] [com.apple.Accessibility:AXRuntimeCommon] Unknown client: HisClass
+2026-12-28 17:12:05.859 E  HisClass[27033:125b0] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:12:05.859 E  HisClass[27033:125b0] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:12:17.014 E  HisClass[27033:125b0] [com.apple.UIKit:UIFocus] UIKeyboardLayoutStar implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+2026-12-28 17:12:24.060 E  HisClass[27033:12f39] [com.apple.CFBundle:plugin] AddInstanceForFactory: No factory registered for id <CFUUID 0x60000030c480> F8BB1C28-BAE8-11D6-9C31-00039315CD46
+2026-12-28 17:12:24.371 E  HisClass[27033:12f4a] [com.apple.coreaudio:aqme]        LoudnessManager.mm:721   unable to open stream for LoudnessManager plist
+2026-12-28 17:12:25.387 E  HisClass[27033:12f78] [com.apple.coreaudio:AMCP]  90115          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-28 17:12:25.388 E  HisClass[27033:12f78] [com.apple.coreaudio:AMCP]  90115          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-28 17:12:26.383 E  HisClass[27033:12f78] [com.apple.coreaudio:AMCP]  90115          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-28 17:12:30.072 E  HisClass[27033:12f78] [com.apple.coreaudio:AMCP]  90115          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-28 17:12:30.237 E  HisClass[27033:12f78] [com.apple.coreaudio:AMCP]  90115          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-28 17:12:38.532 E  HisClass[27033:12f78] [com.apple.coreaudio:AMCP]  90115          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-28 17:12:38.537 E  HisClass[27033:12f78] [com.apple.coreaudio:AMCP]  90115          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-28 17:12:38.577 E  HisClass[27033:12f78] [com.apple.coreaudio:AMCP]  90115          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-28 17:12:38.600 E  HisClass[27033:12f78] [com.apple.coreaudio:AMCP]  90115          HALC_ProxyIOContext.cpp:1622  HALC_ProxyIOContext::IOWorkLoop: skipping cycle due to overload
+2026-12-28 17:12:53.947 E  HisClass[28973:0] [com.apple.os_debug_log:] assertion failed: 24H241 22G86: libxpc.dylib + 65538 [F39D9312-B14E-3299-8B1A-E335549A0217]: 0x7d
+2026-12-28 17:12:54.644 E  HisClass[28973:13a7b] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:12:54.645 E  HisClass[28973:13a7b] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:12:54.645 E  HisClass[28973:13a7b] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:12:54.645 F  HisClass[28973:13a7b] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/79E571E9-3D97-40D2-930D-B991235E59A4/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:12:54.809 E  HisClass[28973:13a7b] [com.apple.dt.xctest:Default] XCTAS Error: XCTAutomationSupportErrorWrappedAccessibilityError: Accessibility error Unknown kAXError value -25218 from AXUIElementCopyMultipleAttributeValues for 5001
+2026-12-28 17:12:54.964 E  HisClass[28973:13ab2] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-28 17:12:55.444 E  HisClass[28973:13aad] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 5FAEF066-15F4-45B4-8F20-FDCA60E5B7B3])
+2026-12-28 17:12:55.599 E  HisClass[28973:13ab2] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-28 17:12:55.803 E  HisClass[28973:13a7b] [com.apple.dt.xctest:Default] Automation type mismatch; legacy system derived element type 58 from class WKScrollView:UIScrollView, traits 8589934592, but AXAutomationType returned 46 which maps to 46
+2026-12-28 17:12:56.083 E  HisClass[28973:13a7b] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:12:56.083 E  HisClass[28973:13a7b] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:13:04.377 E  HisClass[29414:0] [com.apple.os_debug_log:] assertion failed: 24H241 22G86: libxpc.dylib + 65538 [F39D9312-B14E-3299-8B1A-E335549A0217]: 0x7d
+2026-12-28 17:13:05.220 E  HisClass[29414:13ee5] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:13:05.222 E  HisClass[29414:13ee5] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:13:05.232 E  HisClass[29414:13ee5] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:13:05.241 F  HisClass[29414:13ee5] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/79E571E9-3D97-40D2-930D-B991235E59A4/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:13:05.501 E  HisClass[29414:13fdc] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-28 17:13:06.164 E  HisClass[29414:14095] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-28 17:13:06.203 E  HisClass[29414:13fdb] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: C4C9C19A-59BC-4C82-9470-73351F783039])
+2026-12-28 17:13:06.522 F  HisClass[29414:13ee5] [com.apple.WebKit:Process] GPU process (0x15a002600) took 1.158716 seconds to launch
+2026-12-28 17:13:06.932 E  HisClass[29414:13ee5] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:13:06.932 E  HisClass[29414:13ee5] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:13:13.644 E  HisClass[29688:0] [com.apple.os_debug_log:] assertion failed: 24H241 22G86: libxpc.dylib + 65538 [F39D9312-B14E-3299-8B1A-E335549A0217]: 0x7d
+2026-12-28 17:13:14.255 E  HisClass[29688:14209] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:13:14.283 E  HisClass[29688:14206] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: AFB9A3C5-1B94-4672-8145-2C6DD7E23F7E])
+2026-12-28 17:13:14.284 E  HisClass[29688:14209] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:13:14.316 E  HisClass[29688:14209] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:13:14.322 F  HisClass[29688:14209] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/79E571E9-3D97-40D2-930D-B991235E59A4/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:13:15.729 F  HisClass[29688:141e6] (WebKit) Networking process (0x11c000500) took 1.479361 seconds to launch
+2026-12-28 17:13:17.334 E  HisClass[29688:141e6] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:13:17.335 E  HisClass[29688:141e6] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:13:17.342 F  HisClass[29688:141e6] [com.apple.WebKit:Process] GPU process (0x11c003480) took 1.173885 seconds to launch
+2026-12-28 17:13:17.624 E  HisClass[29688:141e6] [com.apple.dt.xctest:Default] Automation type mismatch; legacy system derived element type 58 from class WKScrollView:UIScrollView, traits 8589934592, but AXAutomationType returned 46 which maps to 46
+2026-12-28 17:13:17.797 E  HisClass[29688:141e6] [com.apple.WebKit:Process] 0x10d038420 - [pageProxyID=9, webPageID=10, PID=29700] WebPageProxy::didFailProvisionalLoadForFrame: frameID=13, isMainFrame=1, domain=NSURLErrorDomain, code=-1004, isMainFrame=1, willInternallyHandleFailure=0
+2026-12-28 17:13:19.300 E  HisClass[29688:141e6] [com.apple.Accessibility:AXRuntimeCommon] Unknown client: HisClass
+2026-12-28 17:13:20.727 E  HisClass[29688:141e6] [com.apple.WebKit:Process] 0x10d038420 - [pageProxyID=9, webPageID=10, PID=29700] WebPageProxy::didFailProvisionalLoadForFrame: frameID=13, isMainFrame=1, domain=NSURLErrorDomain, code=-1004, isMainFrame=1, willInternallyHandleFailure=0
+2026-12-28 17:13:36.494 E  HisClass[30420:0] [com.apple.os_debug_log:] assertion failed: 24H241 22G86: libxpc.dylib + 65538 [F39D9312-B14E-3299-8B1A-E335549A0217]: 0x7d
+2026-12-28 17:13:37.312 E  HisClass[30420:14953] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:13:37.313 E  HisClass[30420:14953] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:13:37.313 E  HisClass[30420:14953] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:13:37.314 F  HisClass[30420:14953] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/79E571E9-3D97-40D2-930D-B991235E59A4/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:13:37.367 E  HisClass[30420:14957] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 26219BA7-D0E7-49A9-9DEA-90BEBF59F261])
+2026-12-28 17:13:38.621 F  HisClass[30420:1492e] (WebKit) Networking process (0x120000500) took 1.316503 seconds to launch
+2026-12-28 17:13:43.937 E  HisClass[30584:0] [com.apple.os_debug_log:] assertion failed: 24H241 22G86: libxpc.dylib + 65538 [F39D9312-B14E-3299-8B1A-E335549A0217]: 0x7d
+2026-12-28 17:13:45.140 E  HisClass[30584:14cd3] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:13:45.167 E  HisClass[30584:14cd3] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:13:45.168 E  HisClass[30584:14cd3] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:13:45.169 F  HisClass[30584:14cd3] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/79E571E9-3D97-40D2-930D-B991235E59A4/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:13:45.177 E  HisClass[30584:14c20] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 6F0BB55E-6CE6-4531-A514-B38FF135F996])
+2026-12-28 17:13:49.908 E  HisClass[30584:14afc] [com.apple.Accessibility:AXRuntimeCommon] Unknown client: HisClass
+2026-12-28 17:13:50.106 E  HisClass[30584:14afc] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:13:50.106 E  HisClass[30584:14afc] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:14:02.849 E  HisClass[31475:0] [com.apple.os_debug_log:] assertion failed: 24H241 22G86: libxpc.dylib + 65538 [F39D9312-B14E-3299-8B1A-E335549A0217]: 0x7d
+2026-12-28 17:14:03.863 E  HisClass[31475:1550a] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:14:03.868 E  HisClass[31475:1550a] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:14:03.887 E  HisClass[31475:1550a] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:14:03.898 F  HisClass[31475:1550a] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/79E571E9-3D97-40D2-930D-B991235E59A4/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:14:03.977 E  HisClass[31475:155b5] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 4E97AAC6-97F2-4AA9-A946-CC25F7CC498A])
+2026-12-28 17:14:05.219 F  HisClass[31475:153e1] (WebKit) Networking process (0x118000500) took 1.356806 seconds to launch
+2026-12-28 17:14:06.480 E  HisClass[31475:153e1] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:14:06.481 E  HisClass[31475:153e1] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:14:06.672 F  HisClass[31475:153e1] [com.apple.WebKit:Process] GPU process (0x118003480) took 1.074275 seconds to launch
+2026-12-28 17:14:29.609 E  HisClass[32392:0] [com.apple.os_debug_log:] assertion failed: 24H241 22G86: libxpc.dylib + 65538 [F39D9312-B14E-3299-8B1A-E335549A0217]: 0x7d
+2026-12-28 17:14:30.488 E  HisClass[32392:15e0d] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: C0C3BF7F-4D6A-4EF5-AF48-2508478FD7AC])
+2026-12-28 17:14:30.491 E  HisClass[32392:15e05] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:14:30.499 E  HisClass[32392:15e05] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:14:30.501 E  HisClass[32392:15e05] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:14:30.506 F  HisClass[32392:15e05] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/79E571E9-3D97-40D2-930D-B991235E59A4/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:14:31.688 F  HisClass[32392:15d01] (WebKit) Networking process (0x122000500) took 1.232085 seconds to launch
+2026-12-28 17:14:32.950 E  HisClass[32392:15d01] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:14:32.950 E  HisClass[32392:15d01] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:14:33.358 E  HisClass[32392:15d01] [com.apple.WebKit:Process] 0x112854620 - [pageProxyID=9, webPageID=10, PID=32625] WebPageProxy::didFailProvisionalLoadForFrame: frameID=13, isMainFrame=1, domain=WebKitErrorDomain, code=102, isMainFrame=1, willInternallyHandleFailure=0
+2026-12-28 17:14:35.254 E  HisClass[32392:15d01] [com.apple.Accessibility:AXRuntimeCommon] Unknown client: HisClass
+2026-12-28 17:14:41.244 E  HisClass[32934:0] [com.apple.os_debug_log:] assertion failed: 24H241 22G86: libxpc.dylib + 65538 [F39D9312-B14E-3299-8B1A-E335549A0217]: 0x7d
+2026-12-28 17:14:41.919 E  HisClass[32934:16320] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:14:41.920 E  HisClass[32934:16320] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:14:41.921 E  HisClass[32934:16320] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:14:41.923 F  HisClass[32934:16320] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/79E571E9-3D97-40D2-930D-B991235E59A4/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:14:41.964 E  HisClass[32934:16322] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 1034B795-1567-4F0C-94DB-00A8CD41812F])
+2026-12-28 17:14:43.256 F  HisClass[32934:16204] (WebKit) Networking process (0x11e000500) took 1.339141 seconds to launch
+2026-12-28 17:14:44.414 E  HisClass[32934:16204] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:14:44.415 E  HisClass[32934:16204] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:15:00.992 E  HisClass[33711:0] [com.apple.os_debug_log:] assertion failed: 24H241 22G86: libxpc.dylib + 65538 [F39D9312-B14E-3299-8B1A-E335549A0217]: 0x7d
+2026-12-28 17:15:01.703 E  HisClass[33711:16a3c] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:15:01.704 E  HisClass[33711:16a3c] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:15:01.704 E  HisClass[33711:16a3c] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:15:01.705 F  HisClass[33711:16a3c] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/79E571E9-3D97-40D2-930D-B991235E59A4/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:15:01.731 E  HisClass[33711:16a37] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: F174DEA0-3E53-4BB3-8A4F-11B8CA2AEA98])
+2026-12-28 17:15:02.939 F  HisClass[33711:1698f] (WebKit) Networking process (0x116000500) took 1.247281 seconds to launch
+2026-12-28 17:15:05.907 E  HisClass[33711:1698f] [com.apple.Accessibility:AXRuntimeCommon] Unknown client: HisClass
+2026-12-28 17:15:10.563 E  HisClass[33824:0] [com.apple.os_debug_log:] assertion failed: 24H241 22G86: libxpc.dylib + 65538 [F39D9312-B14E-3299-8B1A-E335549A0217]: 0x7d
+2026-12-28 17:15:11.357 E  HisClass[33824:16b2d] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:15:11.358 E  HisClass[33824:16b2d] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:15:11.358 E  HisClass[33824:16b2d] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:15:11.358 F  HisClass[33824:16b2d] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/79E571E9-3D97-40D2-930D-B991235E59A4/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:15:11.458 E  HisClass[33824:16b2b] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 7EA5A51E-188D-4813-BFB7-23D5A7412592])
+2026-12-28 17:15:12.539 F  HisClass[33824:16acd] (WebKit) Networking process (0x11a000620) took 1.178191 seconds to launch
+2026-12-28 17:15:21.822 E  HisClass[33824:16acd] [com.apple.Accessibility:AXRuntimeCommon] Unknown client: HisClass
+2026-12-28 17:15:22.707 E  HisClass[33824:16acd] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:15:22.708 E  HisClass[33824:16acd] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:15:32.873 E  HisClass[34753:0] [com.apple.os_debug_log:] assertion failed: 24H241 22G86: libxpc.dylib + 65538 [F39D9312-B14E-3299-8B1A-E335549A0217]: 0x7d
+2026-12-28 17:15:33.698 E  HisClass[34753:173bb] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:15:33.698 E  HisClass[34753:173bb] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:15:33.699 E  HisClass[34753:173bb] [com.apple.ManagedConfiguration:MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:15:33.700 F  HisClass[34753:173bb] [com.apple.ManagedConfiguration:MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/79E571E9-3D97-40D2-930D-B991235E59A4/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:15:34.493 E  HisClass[34753:1742c] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: FD68E12F-6311-4768-9E23-A7A01D8E7E53])
+2026-12-28 17:15:35.332 E  HisClass[34753:173bb] [com.apple.containermanager:unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-28 17:15:35.333 E  HisClass[34753:173bb] [com.apple.containermanager:unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:15:36.747 E  HisClass[34753:173bb] [com.apple.dt.xctest:Default] Automation type mismatch; legacy system derived element type 58 from class WKScrollView:UIScrollView, traits 8589934592, but AXAutomationType returned 46 which maps to 46
