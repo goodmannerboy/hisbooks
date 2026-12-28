@@ -25,7 +25,6 @@ import com.google.androidbrowserhelper.trusted.TwaLauncher;
 import com.google.androidbrowserhelper.trusted.splashscreens.SplashScreenStrategy;
 
 import java.io.File;
-import java.lang.ref.WeakReference;
 import java.util.Collections;
 
 /** 앱을 켜면 히즈클래스를 크롬 전체 화면으로 엶. 처음 켤 때만 스토어가 넘겨 준 글을 기다림. */
@@ -37,9 +36,6 @@ public class StartActivity extends LauncherActivity {
     private static final int ANSWERED = 1;
     private static final int MISSED = 2;
 
-    /** 넘겨 준 글을 기다리는 화면. 그 사이에 링크가 오면 링크가 이김. */
-    @Nullable private static WeakReference<StartActivity> sWaiting;
-
     private ReadMemory mMemory;
     @Nullable private Uri mLink;
     @Nullable private Invite mInvite;
@@ -48,6 +44,7 @@ public class StartActivity extends LauncherActivity {
     private long mWaitFrom;
     private boolean mMustWait;
     private boolean mOnlyFront;
+    private boolean mStartOver;
     private boolean mReady;
     private boolean mVisible;
 
@@ -58,7 +55,11 @@ public class StartActivity extends LauncherActivity {
         setIntent(cleanIntent(getIntent().getFlags()));
         super.onCreate(savedInstanceState);
         if (isFinishing()) return;
-        if (mOnlyFront) {
+        if (mStartOver) {
+            startActivity(cleanIntent(
+                    Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+        }
+        if (mStartOver || mOnlyFront) {
             finish();
             return;
         }
@@ -69,8 +70,12 @@ public class StartActivity extends LauncherActivity {
     @Override
     protected boolean shouldLaunchImmediately() {
         if (mLink != null) {
-            stopWaitingOne();
-            return true;
+            // 이미 떠 있거나 글을 기다리는 중 = 우리 일감을 비우고 링크로 새로 엶.
+            // 떠 있는 창의 주소를 바꾸는 일은 크롬 판마다 달라서 맡기지 않음.
+            // 비우고 온 것이면 다시 비우지 않음
+            mStartOver = !isTaskRoot()
+                    && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_CLEAR_TASK) == 0;
+            return !mStartOver;
         }
         if (!isTaskRoot()) {
             // 이미 떠 있음 = 보던 화면을 그대로 앞으로
@@ -97,12 +102,10 @@ public class StartActivity extends LauncherActivity {
     @Override
     protected void onDestroy() {
         if (mReader != null) mReader.cancel();
-        if (sWaiting != null && sWaiting.get() == this) sWaiting = null;
         super.onDestroy();
     }
 
     private void waitForInstallText() {
-        sWaiting = new WeakReference<>(this);
         mWaitFrom = SystemClock.elapsedRealtime();
         mReader = new InstallTextReader();
         mReader.start(this, (answered, text) -> {
@@ -119,15 +122,6 @@ public class StartActivity extends LauncherActivity {
         if (!mReady || !mVisible || isFinishing()) return;
         mReady = false;
         launchTwa();
-    }
-
-    private void stopWaitingOne() {
-        StartActivity other = sWaiting == null ? null : sWaiting.get();
-        sWaiting = null;
-        if (other == null || other == this) return;
-        if (other.mReader != null) other.mReader.cancel();
-        other.mReady = false;
-        other.finish();
     }
 
     @Override
@@ -155,7 +149,7 @@ public class StartActivity extends LauncherActivity {
 
     @Override
     protected TwaLauncher createTwaLauncher() {
-        // 번호가 일감마다 같아서, 떠 있는 앱에 온 링크는 새 창 없이 그 창의 주소를 바꿈
+        // 라이브러리 기본과 같고, 고르는 크롬과 넘긴 뒤에 할 일만 다름
         return new TwaLauncher(this, chromeOrNull(), SessionStore.makeSessionId(getTaskId()),
                 new SharedPreferencesTokenStore(this)) {
             @Override

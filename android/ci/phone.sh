@@ -20,6 +20,7 @@ look() { timeout 90 python3 "$HERE/look.py" "$@"; }
 shot() { echo "$1 $(look shot "$OUT/$1.png" 2>&1 | tail -1)" | tee -a "$OUT/shots.txt"; }
 screen() { sh_ 'uiautomator dump /sdcard/u.xml > /dev/null 2>&1 && cat /sdcard/u.xml'; }
 ours() { sh_ dumpsys activity activities | look task "$PKG"; }
+tasks() { sh_ dumpsys activity activities | tr -d '\r' | grep -E '\* Task\{' | grep -E "A=([0-9]+:)?$PKG( |\}|\$)" | grep -oE '#[0-9]+' | sort -u | grep -c .; }
 urls() { look urls 2> /dev/null; }
 
 icon() { sh_ "am start -n $PKG/.StartActivity -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000"; }
@@ -174,33 +175,38 @@ if [ "$m" = true ]; then ok '웹이 앱으로 열린 줄 앎(standalone)'; else 
 m=$(look eval 'demo=1' 'document.referrer' 2>&1 | tail -1)
 if [[ "$m" == *"android-app://$PKG"* ]]; then ok "웹이 우리 앱에서 열린 줄 앎 ($m)"; else bad "웹이 어느 앱에서 열렸는지 모름 ($m)"; fi
 
-# 떠 있을 때 둘째 링크
+# 떠 있을 때 둘째 링크 = 우리 일감을 비우고 그 주소로 새로 엶
 link "$DEMO&t=2"
-if page 'demo=1&t=2(#.*)?$' 30; then
+if page 'demo=1&t=2(#.*)?$' 40; then
   n=$(urls | grep -c '/hisbooks/')
   c=$(ours | grep -c '^com.android.chrome/')
-  if [ "$n" = 1 ] && [ "$c" = 1 ]; then ok '떠 있을 때 온 링크: 그 창의 주소가 바뀜'; else bad "떠 있을 때 온 링크: 창이 늘어남 (쪽 $n · 화면 $c)"; fi
+  t=$(tasks)
+  if [ "$n" = 1 ] && [ "$c" = 1 ] && [ "$t" = 1 ]; then ok '떠 있을 때 온 링크: 그 주소로 열리고 창과 일감은 하나'; else bad "떠 있을 때 온 링크: 창이 늘어남 (쪽 $n · 화면 $c · 일감 $t)"; fi
 else
-  bad '떠 있을 때 온 링크: 주소가 안 바뀜'
+  bad "떠 있을 때 온 링크: 그 주소가 안 열림 ($(urls | tr '\n' ' '))"
+  sh_ 'logcat -d -b main,system,events -v brief' | grep -E 'ActivityTaskManager|wm_|am_|HisClass|Twa|cr_' | tail -400 > "$OUT/log-second.txt"
 fi
+shot 2-second
 in_our_task '둘째 링크'
+no_bar '둘째 링크' 2-second
 
-# 떠 있을 때 아이콘
+# 떠 있을 때 아이콘(앞 시험과 상관없이, 지금 열린 쪽이 그대로인지만 봄)
+was=$(urls | grep '/hisbooks/')
 sh_ input keyevent KEYCODE_HOME
 sleep 1
 icon
 sleep 5
 f=$(front)
-if ! urls | grep -qE 'demo=1&t=2(#.*)?$'; then
-  bad '떠 있을 때 아이콘: 보던 쪽이 바뀜'
+if [ -z "$was" ] || [ "$(urls | grep '/hisbooks/')" != "$was" ]; then
+  bad "떠 있을 때 아이콘: 보던 쪽이 바뀜 ($was)"
 elif [[ "$f" != *com.android.chrome/* ]]; then
   bad "떠 있을 때 아이콘: 앱이 앞으로 안 나옴 ($f)"
 else
   ok '떠 있을 때 아이콘: 보던 쪽 그대로 앞으로 나옴'
 fi
 
-# ---------------------------------------------------------------- 알림
-look eval 't=2' "Notification.requestPermission();1" press > /dev/null 2>&1
+# ---------------------------------------------------------------- 알림(둘째 링크가 안 됐어도 지금 열린 체험 쪽에서 봄)
+look eval 'demo=1' "Notification.requestPermission();1" press > /dev/null 2>&1
 sleep 5
 shot 3-ask
 at=$(screen | look find 'permission_allow_button$')
@@ -211,7 +217,7 @@ if [ -n "$at" ]; then
 elif [ "$(sh_ getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ]; then
   bad '알림 허락 창이 안 뜸 (3-ask.png)'
 fi
-p=$(look eval 't=2' "(async()=>{const r=await navigator.serviceWorker.register('class-sw.js',{scope:'./class.html'});for(let i=0;i<40&&!r.active;i++)await new Promise(f=>setTimeout(f,250));await r.showNotification('시험 알림',{body:'가상 폰에서 띄움',icon:'app-icon-192.png',badge:'class-badge.png'});return Notification.permission})()" press 2>&1 | tail -1)
+p=$(look eval 'demo=1' "(async()=>{const r=await navigator.serviceWorker.register('class-sw.js',{scope:'./class.html'});for(let i=0;i<40&&!r.active;i++)await new Promise(f=>setTimeout(f,250));await r.showNotification('시험 알림',{body:'가상 폰에서 띄움',icon:'app-icon-192.png',badge:'class-badge.png'});return Notification.permission})()" press 2>&1 | tail -1)
 sleep 4
 sh_ dumpsys notification --noredact > "$OUT/notify.tmp"
 if grep -E 'NotificationRecord\(' "$OUT/notify.tmp" | grep -q "pkg=$PKG"; then

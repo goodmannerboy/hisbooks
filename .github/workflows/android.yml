@@ -100,7 +100,7 @@ jobs:
           path: out
           retention-days: 7
 
-  # 가상 폰 두 대(안드로이드 14 · 16)
+  # 가상 폰 네 대(안드로이드 13 · 14 · 15 · 16). 나란히 돌아서 대수가 늘어도 시간은 거의 같음
   phone:
     needs: build
     if: ${{ !cancelled() && needs.build.outputs.apk == 'yes' }}
@@ -109,7 +109,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [34, 36]
+        api: [33, 34, 35, 36]
     env:
       ANDROID_USER_HOME: /home/runner/.android
       ANDROID_AVD_HOME: /home/runner/.android/avd
@@ -204,7 +204,7 @@ jobs:
           {
             echo "올린 것 ${GITHUB_SHA} · 돌린 번호 ${GITHUB_RUN_ID}"
             echo "조립 ${{ needs.build.result }} · 가상 폰 ${{ needs.phone.result }}"
-            for f in build api34 api36; do echo; echo "[$f]"; cat "new/$f/result.txt" 2> /dev/null || echo '실패 · 결과 없음'; done
+            for f in build api33 api34 api35 api36; do echo; echo "[$f]"; cat "new/$f/result.txt" 2> /dev/null || echo '실패 · 결과 없음'; done
           } > new/result.txt
           cat new/result.txt
 
