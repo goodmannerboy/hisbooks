@@ -1,0 +1,482 @@
+Command line invocation:
+    /Applications/Xcode_27.2.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/hisbooks/hisbooks/ios/../dd/Build/Products/HisClass_iphonesimulator27.2-arm64.xctestrun -destination id=05C22DCA-6EC8-42A1-8643-809849D2E8EC -resultBundlePath /Users/runner/work/hisbooks/hisbooks/ios/../dd/iphone-22177.xcresult -parallel-testing-enabled NO "-only-testing:HisClassUITests"
+
+Writing result bundle at path:
+	/Users/runner/work/hisbooks/hisbooks/dd/iphone-22177.xcresult
+
+2026-12-28 17:54:53.222616+0000 HisClassUITests-Runner[23062:68856] [Default] Running tests...
+objc[23062]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.aGwvk8/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x109878310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.aGwvk8/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x1093c0398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'All tests' started at 2026-12-28 17:55:06.778.
+Test Suite 'HisClassUITests.xctest' started at 2026-12-28 17:55:06.779.
+Test Suite 'FlowTests' started at 2026-12-28 17:55:06.779.
+Test Case '-[HisClassUITests.FlowTests test1First]' started.
+    t =     0.01s Start Test at 2026-12-28 17:55:06.792
+    t =     1.14s Set Up
+    t =     7.51s Open io.github.goodmannerboy.hisclass
+    t =     7.51s     Launch io.github.goodmannerboy.hisclass
+2026-12-28 17:55:17.517 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-28 17:55:17.517 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    18.75s         Setting up automation session
+    t =    20.21s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =    21.72s Waiting 40.0s for TextField (First Match) to exist
+    t =    22.73s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    22.73s         Checking existence of `TextField (First Match)`
+    t =    25.11s         Capturing element debug description
+    t =    25.74s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    25.74s         Checking existence of `TextField (First Match)`
+    t =    27.07s         Capturing element debug description
+    t =    27.80s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    27.80s         Checking existence of `TextField (First Match)`
+    t =    28.81s         Capturing element debug description
+    t =    29.78s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    29.78s         Checking existence of `TextField (First Match)`
+    t =    30.61s         Capturing element debug description
+    t =    30.81s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    30.81s         Checking existence of `TextField (First Match)`
+    t =    30.99s         Capturing element debug description
+    t =    31.79s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    31.79s         Checking existence of `TextField (First Match)`
+    t =    34.29s Added attachment named '01-first'
+    t =    34.56s Checking existence of `"cover" Other`
+    t =    34.74s Tear Down
+Test Case '-[HisClassUITests.FlowTests test1First]' passed (35.059 seconds).
+Test Case '-[HisClassUITests.FlowTests test2PasteToLecture]' started.
+    t =     0.00s Start Test at 2026-12-28 17:55:41.852
+    t =     0.04s Set Up
+    t =     2.06s Open io.github.goodmannerboy.hisclass
+    t =     2.06s     Launch io.github.goodmannerboy.hisclass
+    t =     2.06s         Terminate io.github.goodmannerboy.hisclass:23712
+2026-12-28 17:55:44.970 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-28 17:55:44.970 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     3.37s         Setting up automation session
+    t =     9.80s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =    11.23s Waiting 25.0s for StaticText (First Match) to exist
+    t =    12.28s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    12.28s         Checking existence of `StaticText (First Match)`
+    t =    14.13s Added attachment named '02-paste-ask'
+    t =    14.15s Find the StaticText (First Match)
+    t =    14.20s Checking existence of `"paste" Any`
+    t =    14.38s Find the "paste" Any
+    t =    14.63s Tap "paste" Button
+    t =    14.63s     Wait for io.github.goodmannerboy.hisclass to idle
+    t =    14.64s     Find the "paste" Button
+    t =    14.81s     Check for interrupting elements affecting "paste" Button
+    t =    14.98s     Synthesize event
+    t =    15.45s     Wait for io.github.goodmannerboy.hisclass to idle
+    t =    15.46s Checking existence of `"붙여넣기 허용" Button`
+    t =    15.70s Checking existence of `"Allow Paste" Button`
+    t =    16.29s Checking existence of `"붙여넣기 허용" Button`
+    t =    16.40s Checking existence of `"Allow Paste" Button`
+    t =    17.00s Checking existence of `"붙여넣기 허용" Button`
+    t =    17.11s Checking existence of `"Allow Paste" Button`
+    t =    17.73s Checking existence of `"붙여넣기 허용" Button`
+    t =    17.87s Checking existence of `"Allow Paste" Button`
+    t =    18.53s Checking existence of `"붙여넣기 허용" Button`
+    t =    18.78s Checking existence of `"Allow Paste" Button`
+    t =    19.39s Checking existence of `"붙여넣기 허용" Button`
+    t =    19.45s Checking existence of `"Allow Paste" Button`
+    t =    20.02s Waiting 25.0s for Button (First Match) to exist
+    t =    21.12s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    21.13s         Checking existence of `Button (First Match)`
+    t =    24.34s Waiting 30.0s for Button (First Match) to exist
+    t =    25.37s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    25.37s         Checking existence of `Button (First Match)`
+    t =    25.42s Find the Button (First Match)
+    t =    28.37s Added attachment named '03-invite'
+    t =    28.43s Find the "동의하고 시작하기" Button
+    t =    28.62s Find the "동의하고 시작하기" Button
+    t =    28.74s Find the "동의하고 시작하기" Button
+    t =    28.95s Find the "동의하고 시작하기" Button
+    t =    29.11s Find the "동의하고 시작하기" Button
+    t =    29.29s Find the "동의하고 시작하기" Button
+    t =    29.41s Tap "동의하고 시작하기" Button
+    t =    29.41s     Wait for io.github.goodmannerboy.hisclass to idle
+    t =    29.42s     Find the "동의하고 시작하기" Button
+    t =    29.49s     Check for interrupting elements affecting "동의하고 시작하기" Button
+    t =    29.61s     Synthesize event
+    t =    29.95s     Wait for io.github.goodmannerboy.hisclass to idle
+    t =    31.01s Checking existence of `"허용" Button`
+    t =    31.23s Checking existence of `"Allow" Button`
+    t =    32.45s Checking existence of `"허용" Button`
+    t =    33.18s Added attachment named '04-notification-ask'
+    t =    33.80s Tap "허용" Button
+    t =    33.80s     Wait for com.apple.springboard to idle
+    t =    33.83s     Find the "허용" Button
+    t =    34.00s     Check for interrupting elements affecting "허용" Button
+    t =    34.32s     Synthesize event
+    t =    34.99s     Wait for com.apple.springboard to idle
+    t =    35.21s Waiting 30.0s for Any (First Match) to exist
+    t =    36.24s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    36.24s         Checking existence of `Any (First Match)`
+    t =    41.92s Added attachment named '05-list'
+    t =    55.83s Waiting 15.0s for Any (First Match) to exist
+    t =    56.91s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    56.91s         Checking existence of `Any (First Match)`
+    t =    57.02s         Capturing element debug description
+    t =    57.94s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    58.02s         Checking existence of `Any (First Match)`
+    t =    58.55s Added attachment named '06-banner'
+    t =    58.70s Tap Any (First Match)
+    t =    58.70s     Wait for com.apple.springboard to idle
+    t =    59.55s     Find the Any (First Match)
+    t =    59.67s     Check for interrupting elements affecting "NotificationShortLookView" BannerNotification
+    t =    59.68s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =    59.93s     Synthesize event
+    t =    60.35s     Wait for com.apple.springboard to idle
+    t =    61.78s Waiting 25.0s for Any (First Match) to exist
+    t =    62.83s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    62.83s         Checking existence of `Any (First Match)`
+    t =    66.65s Added attachment named '07-lecture'
+    t =    66.67s Terminate io.github.goodmannerboy.hisclass:24178
+    t =    75.72s Waiting 15.0s for Any (First Match) to exist
+    t =    76.79s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    76.80s         Checking existence of `Any (First Match)`
+    t =    76.96s Tap Any (First Match)
+    t =    76.96s     Wait for com.apple.springboard to idle
+    t =    77.97s     Find the Any (First Match)
+    t =    78.16s     Check for interrupting elements affecting "NotificationShortLookView" BannerNotification
+    t =    78.40s     Synthesize event
+    t =    78.71s     Wait for com.apple.springboard to idle
+    t =    80.59s Wait for io.github.goodmannerboy.hisclass to become Running Foreground
+    t =    90.65s Waiting 40.0s for Any (First Match) to exist
+    t =    91.68s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    91.68s         Checking existence of `Any (First Match)`
+    t =    95.40s Added attachment named '08-lecture-cold'
+    t =    95.42s Terminate io.github.goodmannerboy.hisclass:25552
+    t =    96.43s Open io.github.goodmannerboy.hisclass
+    t =    96.43s     Launch io.github.goodmannerboy.hisclass
+2026-12-28 17:57:18.419 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-28 17:57:18.424 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    97.05s         Setting up automation session
+    t =   103.91s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =   105.66s Waiting 40.0s for Any (First Match) to exist
+    t =   106.73s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   106.73s         Checking existence of `Any (First Match)`
+    t =   107.18s         Capturing element debug description
+    t =   107.70s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   107.70s         Checking existence of `Any (First Match)`
+    t =   107.83s         Capturing element debug description
+    t =   108.67s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   108.67s         Checking existence of `Any (First Match)`
+    t =   108.80s         Capturing element debug description
+    t =   109.67s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   109.67s         Checking existence of `Any (First Match)`
+    t =   109.76s         Capturing element debug description
+    t =   110.75s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   110.75s         Checking existence of `Any (First Match)`
+    t =   114.49s         Capturing element debug description
+    t =   114.71s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   114.71s         Checking existence of `Any (First Match)`
+    t =   115.31s         Capturing element debug description
+    t =   115.75s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =   115.75s         Checking existence of `Any (First Match)`
+    t =   116.95s Added attachment named '12-again'
+    t =   117.01s Checking existence of `TextField (First Match)`
+    t =   117.15s Tear Down
+Test Case '-[HisClassUITests.FlowTests test2PasteToLecture]' passed (117.665 seconds).
+Test Case '-[HisClassUITests.FlowTests test3Offline]' started.
+    t =     0.00s Start Test at 2026-12-28 17:57:39.519
+    t =     0.11s Set Up
+    t =     3.89s Open io.github.goodmannerboy.hisclass
+    t =     3.89s     Launch io.github.goodmannerboy.hisclass
+    t =     3.89s         Terminate io.github.goodmannerboy.hisclass:26140
+2026-12-28 17:57:44.507 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-28 17:57:44.507 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     5.64s         Setting up automation session
+    t =    11.19s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =    12.55s Waiting 30.0s for "인터넷에 연결되지 않았어요" StaticText to exist
+    t =    13.64s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    13.64s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    15.16s         Capturing element debug description
+    t =    15.56s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    15.56s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    16.11s         Capturing element debug description
+    t =    16.64s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    16.65s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    16.92s         Capturing element debug description
+    t =    17.56s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    17.56s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    18.69s Added attachment named '09-offline'
+    t =    18.70s Find the "다시 열기" Button
+    t =    18.75s Tap "다시 열기" Button
+    t =    18.75s     Wait for io.github.goodmannerboy.hisclass to idle
+    t =    18.75s     Find the "다시 열기" Button
+    t =    18.78s     Check for interrupting elements affecting "다시 열기" Button
+    t =    18.94s     Synthesize event
+    t =    19.25s     Wait for io.github.goodmannerboy.hisclass to idle
+    t =    19.26s Waiting 10.0s for "인터넷에 연결되지 않았어요" StaticText to exist
+    t =    20.27s     Checking `Expect predicate `existsNoRetry == 1` for object "인터넷에 연결되지 않았어요" StaticText`
+    t =    20.28s         Checking existence of `"인터넷에 연결되지 않았어요" StaticText`
+    t =    20.34s Tear Down
+Test Case '-[HisClassUITests.FlowTests test3Offline]' passed (20.745 seconds).
+Test Case '-[HisClassUITests.FlowTests test4Dark]' started.
+    t =     0.00s Start Test at 2026-12-28 17:58:00.264
+    t =     0.04s Set Up
+    t =     1.35s Open io.github.goodmannerboy.hisclass
+    t =     1.35s     Launch io.github.goodmannerboy.hisclass
+    t =     1.35s         Terminate io.github.goodmannerboy.hisclass:26708
+2026-12-28 17:58:02.680 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-28 17:58:02.680 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.63s         Setting up automation session
+    t =     8.38s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =    10.86s Added attachment named '10-dark-cover'
+    t =    12.89s Terminate io.github.goodmannerboy.hisclass:27403
+    t =    17.98s Open io.github.goodmannerboy.hisclass
+    t =    17.98s     Launch io.github.goodmannerboy.hisclass
+2026-12-28 17:58:18.300 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-28 17:58:18.300 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    19.44s         Setting up automation session
+    t =    24.30s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =    25.84s Waiting 25.0s for StaticText (First Match) to exist
+    t =    26.93s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    26.93s         Checking existence of `StaticText (First Match)`
+    t =    31.18s Added attachment named '10-dark-ask'
+    t =    31.31s Tap "이름과 번호로 들어가기" Button
+    t =    31.31s     Wait for io.github.goodmannerboy.hisclass to idle
+    t =    31.31s     Find the "이름과 번호로 들어가기" Button
+    t =    32.44s     Check for interrupting elements affecting "이름과 번호로 들어가기" Button
+    t =    32.55s     Synthesize event
+    t =    32.90s     Wait for io.github.goodmannerboy.hisclass to idle
+    t =    32.91s Waiting 40.0s for TextField (First Match) to exist
+    t =    33.98s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    33.99s         Checking existence of `TextField (First Match)`
+    t =    37.54s Added attachment named '10-dark'
+    t =    37.58s Tear Down
+Test Case '-[HisClassUITests.FlowTests test4Dark]' passed (37.850 seconds).
+Test Case '-[HisClassUITests.FlowTests test5OpenLink]' started.
+    t =     0.00s Start Test at 2026-12-28 17:58:38.117
+    t =     0.04s Set Up
+    t =     1.79s Open io.github.goodmannerboy.hisclass
+    t =     1.79s     Launch io.github.goodmannerboy.hisclass
+    t =     1.79s         Terminate io.github.goodmannerboy.hisclass:27737
+2026-12-28 17:58:41.000 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-28 17:58:41.000 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     3.41s         Setting up automation session
+    t =     9.14s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =    10.54s Waiting 40.0s for TextField (First Match) to exist
+    t =    11.55s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    11.56s         Checking existence of `TextField (First Match)`
+    t =    12.83s         Capturing element debug description
+    t =    13.59s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    13.59s         Checking existence of `TextField (First Match)`
+    t =    13.91s         Capturing element debug description
+    t =    14.54s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    14.54s         Checking existence of `TextField (First Match)`
+    t =    14.62s         Capturing element debug description
+    t =    15.56s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    15.57s         Checking existence of `TextField (First Match)`
+    t =    15.73s         Capturing element debug description
+    t =    16.57s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    16.57s         Checking existence of `TextField (First Match)`
+    t =    17.25s         Capturing element debug description
+    t =    17.58s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    17.58s         Checking existence of `TextField (First Match)`
+    t =    18.09s         Capturing element debug description
+    t =    18.62s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    18.62s         Checking existence of `TextField (First Match)`
+    t =    19.06s         Capturing element debug description
+    t =    19.61s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    19.61s         Checking existence of `TextField (First Match)`
+    t =    22.61s Checking existence of `"열기" Button`
+    t =    22.70s Checking existence of `"Open" Button`
+    t =    23.53s Checking existence of `"열기" Button`
+    t =    23.60s Tap "열기" Button
+    t =    23.60s     Wait for com.apple.springboard to idle
+    t =    23.60s     Find the "열기" Button
+    t =    23.69s     Check for interrupting elements affecting "열기" Button
+    t =    23.79s     Synthesize event
+    t =    24.10s     Wait for com.apple.springboard to idle
+    t =    24.38s Waiting 30.0s for Button (First Match) to exist
+    t =    25.44s     Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    25.44s         Checking existence of `Button (First Match)`
+    t =    25.91s Find the Button (First Match)
+    t =    28.80s Added attachment named '11-link'
+    t =    28.81s Tear Down
+Test Case '-[HisClassUITests.FlowTests test5OpenLink]' passed (29.064 seconds).
+Test Case '-[HisClassUITests.FlowTests test6Broken]' started.
+    t =     0.00s Start Test at 2026-12-28 17:59:07.181
+    t =     0.04s Set Up
+    t =     0.77s Open io.github.goodmannerboy.hisclass
+    t =     0.77s     Launch io.github.goodmannerboy.hisclass
+    t =     0.77s         Terminate io.github.goodmannerboy.hisclass:28333
+2026-12-28 17:59:09.052 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-28 17:59:09.052 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.44s         Setting up automation session
+    t =     9.54s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =    11.14s Waiting 30.0s for "화면을 열지 못했어요" StaticText to exist
+    t =    12.22s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    12.22s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    12.86s         Capturing element debug description
+    t =    13.17s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    13.17s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    13.30s         Capturing element debug description
+    t =    14.15s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    14.15s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    14.24s         Capturing element debug description
+    t =    15.17s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    15.17s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    15.27s         Capturing element debug description
+    t =    16.21s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    16.21s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    16.24s         Capturing element debug description
+    t =    17.19s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    17.20s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    18.27s Added attachment named '13-broken'
+    t =    18.29s Tap "다시 열기" Button
+    t =    18.29s     Wait for io.github.goodmannerboy.hisclass to idle
+    t =    18.29s     Find the "다시 열기" Button
+    t =    18.37s     Check for interrupting elements affecting "다시 열기" Button
+    t =    18.68s     Synthesize event
+    t =    19.06s     Wait for io.github.goodmannerboy.hisclass to idle
+    t =    19.06s Waiting 40.0s for TextField (First Match) to exist
+    t =    20.12s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    20.12s         Checking existence of `TextField (First Match)`
+    t =    20.21s Terminate io.github.goodmannerboy.hisclass:29259
+    t =    21.22s Open io.github.goodmannerboy.hisclass
+    t =    21.22s     Launch io.github.goodmannerboy.hisclass
+2026-12-28 17:59:28.415 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-28 17:59:28.415 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    22.07s         Setting up automation session
+    t =    26.81s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =    31.46s Added attachment named '13-late-cover'
+    t =    31.48s Waiting 30.0s for "화면을 열지 못했어요" StaticText to exist
+    t =    32.52s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    32.52s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    32.61s         Capturing element debug description
+    t =    33.57s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    33.57s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    33.63s         Capturing element debug description
+    t =    34.48s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    34.48s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    34.69s         Capturing element debug description
+    t =    35.53s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    35.53s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    35.59s         Capturing element debug description
+    t =    36.55s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    36.55s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    36.58s         Capturing element debug description
+    t =    37.54s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    37.54s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    37.58s         Capturing element debug description
+    t =    38.52s     Checking `Expect predicate `existsNoRetry == 1` for object "화면을 열지 못했어요" StaticText`
+    t =    38.52s         Checking existence of `"화면을 열지 못했어요" StaticText`
+    t =    38.57s Tear Down
+Test Case '-[HisClassUITests.FlowTests test6Broken]' passed (38.826 seconds).
+Test Case '-[HisClassUITests.FlowTests test7Ask]' started.
+    t =     0.00s Start Test at 2026-12-28 17:59:46.008
+    t =     0.04s Set Up
+    t =     6.11s Open io.github.goodmannerboy.hisclass
+    t =     6.11s     Launch io.github.goodmannerboy.hisclass
+    t =     6.11s         Terminate io.github.goodmannerboy.hisclass:29724
+2026-12-28 17:59:53.205 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-28 17:59:53.206 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     7.55s         Setting up automation session
+    t =    13.97s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =    15.42s Waiting 25.0s for StaticText (First Match) to exist
+    t =    16.46s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    16.46s         Checking existence of `StaticText (First Match)`
+    t =    18.63s Added attachment named '14-ask-big'
+    t =    18.64s Find the StaticText (First Match)
+    t =    18.80s Find the "설치 링크를 복사했다면 ‘붙여넣기’를 눌러 주세요" StaticText
+    t =    18.87s Find the Target Application 'io.github.goodmannerboy.hisclass'
+    t =    18.92s Find the "이름과 번호로 들어가기" Button
+    t =    18.99s Find the "이름과 번호로 들어가기" Button
+    t =    19.06s Find the Target Application 'io.github.goodmannerboy.hisclass'
+    t =    19.10s Swipe up Target Application 'io.github.goodmannerboy.hisclass'
+    t =    19.10s     Wait for io.github.goodmannerboy.hisclass to idle
+    t =    19.11s     Find the Target Application 'io.github.goodmannerboy.hisclass'
+    t =    19.13s     Check for interrupting elements affecting "히즈클래스" Application
+    t =    19.14s     Synthesize event
+    t =    19.58s     Wait for io.github.goodmannerboy.hisclass to idle
+    t =    20.77s Added attachment named '14-ask-big-end'
+    t =    20.78s Find the "이름과 번호로 들어가기" Button
+    t =    21.11s Terminate io.github.goodmannerboy.hisclass:30624
+    t =    22.19s Open io.github.goodmannerboy.hisclass
+    t =    22.19s     Launch io.github.goodmannerboy.hisclass
+2026-12-28 18:00:08.207 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-28 18:00:08.207 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    23.01s         Setting up automation session
+    t =    28.17s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =    29.52s Waiting 25.0s for StaticText (First Match) to exist
+    t =    30.59s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    30.59s         Checking existence of `StaticText (First Match)`
+    t =    31.83s Find the StaticText (First Match)
+    t =    33.52s Added attachment named '15-ask'
+    t =    33.53s Pressing Home button
+    t =    36.09s Open io.github.goodmannerboy.hisclass
+    t =    36.09s     Activate io.github.goodmannerboy.hisclass
+    t =    36.27s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =    36.56s Waiting 25.0s for StaticText (First Match) to exist
+    t =    37.66s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =    37.66s         Checking existence of `StaticText (First Match)`
+    t =    39.41s Added attachment named '15-back'
+    t =    39.62s Checking existence of `"paste" Any`
+    t =    40.69s Find the "paste" Any
+    t =    40.90s Tap "paste" Button
+    t =    40.90s     Wait for io.github.goodmannerboy.hisclass to idle
+    t =    40.90s     Find the "paste" Button
+    t =    41.04s     Check for interrupting elements affecting "paste" Button
+    t =    41.12s     Synthesize event
+    t =    41.42s     Wait for io.github.goodmannerboy.hisclass to idle
+    t =    41.44s Checking existence of `"붙여넣기 허용" Button`
+    t =    41.53s Checking existence of `"Allow Paste" Button`
+    t =    42.10s Checking existence of `"붙여넣기 허용" Button`
+    t =    42.21s Checking existence of `"Allow Paste" Button`
+    t =    42.79s Checking existence of `"붙여넣기 허용" Button`
+    t =    42.93s Checking existence of `"Allow Paste" Button`
+    t =    43.53s Checking existence of `"붙여넣기 허용" Button`
+    t =    43.56s Checking existence of `"Allow Paste" Button`
+    t =    44.10s Checking existence of `"붙여넣기 허용" Button`
+    t =    44.16s Checking existence of `"Allow Paste" Button`
+    t =    44.73s Checking existence of `"붙여넣기 허용" Button`
+    t =    44.81s Checking existence of `"Allow Paste" Button`
+    t =    45.37s Checking existence of `"붙여넣기 허용" Button`
+    t =    45.46s Checking existence of `"Allow Paste" Button`
+    t =    46.04s Waiting 40.0s for TextField (First Match) to exist
+    t =    47.11s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    47.11s         Checking existence of `TextField (First Match)`
+    t =    49.01s Terminate io.github.goodmannerboy.hisclass:31314
+    t =    50.04s Open io.github.goodmannerboy.hisclass
+    t =    50.04s     Launch io.github.goodmannerboy.hisclass
+2026-12-28 18:00:36.058 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-28 18:00:36.059 xcodebuild[22245:66901] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    51.06s         Setting up automation session
+    t =    56.43s         Wait for io.github.goodmannerboy.hisclass to idle
+    t =    58.12s Waiting 40.0s for TextField (First Match) to exist
+    t =    59.17s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    59.17s         Checking existence of `TextField (First Match)`
+    t =    60.02s         Capturing element debug description
+    t =    60.12s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    60.13s         Checking existence of `TextField (First Match)`
+    t =    60.37s         Capturing element debug description
+    t =    61.20s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    61.20s         Checking existence of `TextField (First Match)`
+    t =    61.74s         Capturing element debug description
+    t =    62.15s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    62.15s         Checking existence of `TextField (First Match)`
+    t =    62.46s         Capturing element debug description
+    t =    63.19s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    63.19s         Checking existence of `TextField (First Match)`
+    t =    63.34s         Capturing element debug description
+    t =    64.15s     Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =    64.16s         Checking existence of `TextField (First Match)`
+    t =    64.62s Checking existence of `StaticText (First Match)`
+    t =    64.73s Tear Down
+Test Case '-[HisClassUITests.FlowTests test7Ask]' passed (65.073 seconds).
+Test Suite 'FlowTests' passed at 2026-12-28 18:00:51.084.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 344.282 (344.304) seconds
+Test Suite 'HisClassUITests.xctest' passed at 2026-12-28 18:00:51.084.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 344.282 (344.305) seconds
+Test Suite 'All tests' passed at 2026-12-28 18:00:51.085.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 344.282 (344.307) seconds
+2026-12-28 18:00:52.955 xcodebuild[22245:66901] [MT] IDETestOperationsObserverDebug: 365.813 elapsed -- Testing started completed.
+2026-12-28 18:00:52.955 xcodebuild[22245:66901] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-28 18:00:52.955 xcodebuild[22245:66901] [MT] IDETestOperationsObserverDebug: 365.813 sec, +365.813 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/hisbooks/hisbooks/dd/iphone-22177.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
