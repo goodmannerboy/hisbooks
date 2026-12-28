@@ -9,6 +9,7 @@
   H 히즈북스 — 벽이 깔림 · 인쇄에는 안 찍힘 · 그림을 못 받아도 바탕색 그대로 · 다섯 자리 × 두 너비에서 옆으로 안 넘침
            부모님 카드 안의 글꼴과 색 변수는 그대로 · 단추와 칸이 컴퓨터 기본 글꼴로 빠지지 않음
   C 히즈클래스 · G 관리 — 벽이 깔림 · 인쇄에는 안 찍힘 · 히즈클래스 먹빛에는 벽 없음 · 로그인 단추에 이음매 줄이 안 보임(폰 배율 2.75)
+           관리 맨 위 «히즈어학원» 단추 : 자리와 크기 · 그림을 못 받아도 글자가 남음 · 누르면 히즈북스로 · 폰에서 새 탭으로 연 때는 없음
 
     py _check/his-in3d.py --static      # 글만(1초)
     py _check/his-in3d.py               # 글 + 화면(1분 안)
@@ -91,6 +92,7 @@ def static():
     ck('S 큰 초록 판은 두 앱의 첫 화면 «오늘» 머리에만(%d곳) · 그림을 못 받아도 초록' % len(g), len(g) == 6 and all(own) and all(s.count('hdA_1.jpg) 0 0/100% 100% no-repeat #124A33') == 1 for s in (T, AD)) and "'<header class=\"pgh pg-' + tb + '\">" in AD, own)
     cut4 = [tuple(int(x) for x in m) for s in (T, AD) for m in re.findall(r'border-width:0 (\d+)px(?: 0 (\d+)px)?;border-image:url\(assets/lg/hc[BV]_2\.webp\) 0 (\d+)(?: 0 (\d+))? fill', s) for m in [[x or 0 for x in m]]]
     ck('S 3D 단추 %d가지의 조각 폭이 4의 배수(배율 1.25 · 1.5 · 1.75 에서 가는 줄 없음)' % len(cut4), len(cut4) == 3 and all(a % 4 == 0 and b % 4 == 0 and (c, d) == (2 * a, 2 * b) for a, b, c, d in cut4), cut4)
+    hb = AD[AD.index('.hc-back{--hb'):AD.index('.login.hb{position')]; ck('S 관리 «히즈어학원» 단추 : 그림 아래 진짜 글자가 살아 있음 · 누른 그림을 미리 받음 · 고대비에서는 그림을 뺌', ';color:#0C4631;' in hb and 'transparent;' not in hb.split('}')[0] and '.hc-back::before{' in hb and 'var(--hbp) -999px 0 no-repeat' in hb and hb.count('hbk_') == 2 and hb.count('hbkp_') == 2 and '@media (forced-colors:active){.hc-back::before,.hc-back::after{display:none}' in hb, hb[:300])
     pair = [('초록 단추 위 글자', '#F7F0DA', '#1C4D36'), ('상아 단추 위 글자', '#174730', '#FCF8EC'), ('벽 위 흐린 글자', '#6B6350', WALL), ('판 위 흐린 글자', '#6B6350', '#FCF9F0'), ('칸 안 글자', '#1A1A18', '#FDFBF5'), ('연녹색 위 글자', '#1F7A4D', '#E9F0E2'), ('고른 줄 위 글자', '#1F7A4D', '#EDF0E3'), ('초록 판 위 인사', '#FFFBEE', '#17563B'), ('초록 판 위 날짜', '#CDD4C1', '#17563B'), ('3D 단추 글자', '#134430', '#FEFEF1')]
     lo = [(n, round(con(a, b), 2)) for n, a, b in pair if con(a, b) < 4.5]; ck('S 재료 위 글자가 읽힘(%d짝 모두 4.5 넘음)' % len(pair), not lo, lo)
 
@@ -182,6 +184,27 @@ def student(b, port):
         c.close()
 
 
+def back(b, port):
+    """관리 맨 위 «히즈어학원» 단추(§8-327). 몸 121×36(폰은 누르는 높이 44) · 왼쪽 끝 = 메뉴 판 왼쪽 끝 · 글자는 그림 아래에 그대로 있어야 함"""
+    q = r"""()=>{const e=document.querySelector('.hc-back');if(!e)return null;const r=e.getBoundingClientRect(),m=document.querySelector('.side .tabs .ni'),l=document.querySelector('.brand'),g=document.createRange();g.selectNodeContents(e.querySelector('span'));const t=g.getBoundingClientRect(),z=v=>Math.round(v*10)/10;
+      return {크기:[z(r.width),z(r.height)],왼쪽차이:m?z(m.getBoundingClientRect().left-r.left):null,로고까지:l?z(l.querySelector('svg').getBoundingClientRect().top-r.bottom):null,글자:[z(t.left-r.left),z(r.right-t.right)],위:z(r.top),그림:(getComputedStyle(e,'::after').backgroundImage.match(/hbkp?_[23]\.webp/)||[''])[0],색:getComputedStyle(e).color}}"""
+    home = re.compile(r'^http://127\.0\.0\.1:\d+/$')
+    for w, h, d, pic in ((1440, 900, 1.25, 'hbk_2.webp'), (390, 844, 3, 'hbk_3.webp')):
+        m = w < 761
+        for nopic in (False, True):
+            c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=d, has_touch=m, is_mobile=m, service_workers='block', locale='ko-KR', timezone_id='Asia/Seoul'); c.route(re.compile(r'https://[^/]*supabase\.co/.*'), lambda r: r.abort()); c.route(home, lambda r: r.fulfill(status=200, content_type='text/html', body='<title>book</title>'))
+            if nopic: c.route('**/assets/lg/*', lambda r: r.abort())
+            p = c.new_page(); got = []; p.on('response', lambda r: got.append(r.url.rsplit('/', 1)[1]) if '/hbk' in r.url and r.status == 200 else None); p.goto('http://127.0.0.1:%d/class-admin.html?demo=1&lis=1' % port); p.wait_for_selector('nav.tabs', timeout=30000); p.wait_for_timeout(600); x = p.evaluate(q)
+            ok = bool(x) and x['크기'] == [121, 44 if m else 36] and x['왼쪽차이'] == 0 and x['로고까지'] >= 9 and 34 <= x['글자'][0] <= 40 and x['글자'][1] >= 8 and x['색'] == 'rgb(12, 70, 49)'
+            if nopic:
+                ck('G %d 너비: 그림을 못 받아도 «히즈어학원» 글자와 자리가 그대로' % w, ok and not got, (x, got)); c.close(); continue
+            ck('G %d 너비: «히즈어학원» 단추가 제자리 · 보통과 누른 그림을 다 받음' % w, ok and x['그림'] == pic and sorted(got) == sorted([pic, pic.replace('hbk_', 'hbkp_')]), (x, got))
+            p.locator('.hc-back').click(); p.wait_for_url(home, timeout=9000); ck('G %d 너비: 누르면 히즈북스로 돌아감' % w, p.title() == 'book', p.url)
+            p.goto('http://127.0.0.1:%d/class-admin.html?demo=1&lis=1&w=t' % port); p.wait_for_selector('nav.tabs', timeout=30000); n = p.locator('.hc-back').count(); ck('G %d 너비: 새 탭으로 열었을 때 %s' % (w, '단추가 없음(폰은 탭을 닫으면 됨)' if m else '단추가 있음'), n == (0 if m else 1), n); c.close()
+    c = b.new_context(viewport={'width': 320, 'height': 568}, device_scale_factor=2, has_touch=True, is_mobile=True, service_workers='block', locale='ko-KR'); c.route(re.compile(r'https://[^/]*supabase\.co/.*'), lambda r: r.abort()); p = c.new_page(); p.goto('http://127.0.0.1:%d/class-admin.html' % port); p.wait_for_selector('main.login .hc-back', timeout=30000); x = p.evaluate(q)
+    ck('G 작은 폰 로그인: 단추가 로고에 닿지 않게 맨 위로', bool(x) and x['위'] == 0 and p.evaluate(OVER) <= 1, x); c.close()
+
+
 def admin(b, port):
     for w, h in ((1440, 900), (390, 844)):
         c = b.new_context(viewport={'width': w, 'height': h}, service_workers='block', locale='ko-KR', timezone_id='Asia/Seoul'); c.route(re.compile(r'https://[^/]*supabase\.co/.*'), lambda r: r.abort())
@@ -192,6 +215,7 @@ def admin(b, port):
             g = [p.evaluate(q)]; p.locator('nav.tabs [data-v=lec]').locator('visible=true').first.click(); p.wait_for_timeout(500); g.append(p.evaluate(q)); p.locator('nav.tabs [data-v=today]').locator('visible=true').first.click(); p.wait_for_timeout(400)
             ck('G 초록 판은 «오늘»에만 · 다른 쪽으로 옮겨도 제목 자리가 그대로', g[0][0] and not g[1][0] and g[0][1:] == g[1][1:], g)
         p.emulate_media(media='print'); ck('G %d 너비: 인쇄에는 벽이 안 찍힘' % w, p.evaluate(WL) is None); c.close()
+    back(b, port)
 
 
 def run():
