@@ -1,3 +1,44 @@
 통과 배포 판 조립(서명 없음)
 통과 시험 판 조립
 통과 웹 덧입히기
+        ↪︎ Elements matching predicate 'label CONTAINS "시작하기"' (First Match) with results: <XCTElementQueryResults: 0x1066f5860> (error: (null))
+)} (error: (null))
+Test Case '-[HisClassTests.PartsTests testAgentLooksLikeSafari]' passed (0.005 seconds).
+Test Case '-[HisClassTests.PartsTests testAskView]' passed (0.330 seconds).
+Test Case '-[HisClassTests.PartsTests testBridgeRefusesOthers]' passed (1.208 seconds).
+Test Case '-[HisClassTests.PartsTests testBundle]' passed (0.025 seconds).
+Test Case '-[HisClassTests.PartsTests testClipAsksWithoutReading]' passed (0.148 seconds).
+Test Case '-[HisClassTests.PartsTests testClipLeavesOthersAlone]' passed (0.110 seconds).
+Test Case '-[HisClassTests.PartsTests testClipLooksOnlyWhenWorth]' passed (0.002 seconds).
+Test Case '-[HisClassTests.PartsTests testClipReadsOnOldSystem]' passed (0.055 seconds).
+Test Case '-[HisClassTests.PartsTests testClipTakesPastedText]' passed (0.052 seconds).
+Test Case '-[HisClassTests.PartsTests testDelegatesAreWired]' passed (0.001 seconds).
+Test Case '-[HisClassTests.PartsTests testFailures]' passed (0.273 seconds).
+Test Case '-[HisClassTests.PartsTests testKeeper]' passed (0.003 seconds).
+Test Case '-[HisClassTests.PartsTests testPrivacyManifest]' passed (0.003 seconds).
+Test Case '-[HisClassTests.PartsTests testPushWords]' passed (0.009 seconds).
+Test Case '-[HisClassTests.PartsTests testScriptEscapes]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testAddresses]' passed (0.003 seconds).
+Test Case '-[HisClassTests.RouteTests testIds]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testInviteFromScheme]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testInviteFromText]' passed (0.002 seconds).
+Test Case '-[HisClassTests.RouteTests testMayTalk]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testPlaces]' passed (0.149 seconds).
+	 Executed 22 tests, with 0 failures (0 unexpected) in 4.699 (5.625) seconds
+통과 unit
+/Users/runner/work/hisbooks/hisbooks/ios/UITests/FlowTests.swift:220: error: -[HisClassUITests.FlowTests test2PasteToLecture] : Failed to get matching snapshots: Lost connection to the application (pid 20147). (Underlying Error: 보조 응용 프로그램과 통신할 수 없습니다. 작업을 다시 시도하십시오. 실패할 경우 응용 프로그램을 종료했다가 재실행한 후 다시 시도하십시오. The connection to service created from an endpoint was invalidated: Failed to check-in, peer may have been unloaded: mach_error=10000003.)
+/Users/runner/work/hisbooks/hisbooks/ios/UITests/FlowTests.swift:339: error: -[HisClassUITests.FlowTests test4Dark] : XCTAssertTrue failed - 덮개 확인 · 어두움: XCUIDevice 뒤 기기 [0 light] · simctl 뒤 기기 [0 dark] / 밝기: 덮개 0.95 · 붙여넣기 화면 0.95 · 웹 0.95 / 앱과 웹이 본 것: {"web":"light","app":"light light","cls":"k3 lgw","scheme":null}
+Test Case '-[HisClassUITests.FlowTests test1First]' passed (27.694 seconds).
+Test Case '-[HisClassUITests.FlowTests test2PasteToLecture]' failed (58.384 seconds).
+Test Case '-[HisClassUITests.FlowTests test3Offline]' passed (25.774 seconds).
+Test Case '-[HisClassUITests.FlowTests test4Dark]' failed (40.101 seconds).
+Test Case '-[HisClassUITests.FlowTests test5OpenLink]' passed (26.204 seconds).
+Test Case '-[HisClassUITests.FlowTests test6Broken]' passed (44.794 seconds).
+Test Case '-[HisClassUITests.FlowTests test7Ask]' passed (46.388 seconds).
+	 Executed 7 tests, with 2 failures (0 unexpected) in 269.339 (269.359) seconds
+실패 iphone (65)
+못 봄 · 붙여넣기
+확인 · 어두움: XCUIDevice 뒤 기기 [0 light] · simctl 뒤 기기 [0 dark]
+밝기: 덮개 0.95 · 붙여넣기 화면 0.95 · 웹 0.95
+앱과 웹이 본 것: {"web":"light","app":"light light","cls":"k3 lgw","scheme":null}
+확인 · 앱 안 웹의 webkitSpeechRecognition: 있음

@@ -1,0 +1,50 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-28 17:13:10.484 E  HisClass[19420:e8d6] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 3DA6119B-353A-4220-82CD-E47C750B91BC])
+2026-12-28 17:13:10.571 E  HisClass[19420:e8da] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-28 17:13:11.017 E  HisClass[19420:e8db] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-28 17:13:11.956 F  HisClass[19420:e88a] (WebKit) Networking process (0x10f090190) took 1.495842 seconds to launch
+2026-12-28 17:13:13.839 F  HisClass[19420:e88a] [com.apple.WebKit:Process] WebContent process (0x10f1380c0) took 1.070769 seconds to launch
+2026-12-28 17:13:14.572 E  HisClass[19420:e88a] [com.apple.WebKit:ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-28 17:13:14.617 E  HisClass[19420:e88a] [com.apple.WebKit:ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-28 17:13:14.617 E  HisClass[19420:e88a] [com.apple.WebKit:ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-28 17:13:15.009 E  HisClass[19420:e9a5] [com.apple.WebKit:ResourceLoadStatistics] WebContent[19477] Unable to filter tracking query parameters (missing data)
+2026-12-28 17:13:15.284 E  HisClass[19420:e88a] [com.apple.WebKit:ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-28 17:13:15.487 E  HisClass[19420:e9a5] [com.apple.Accessibility:AXRuntimeCommon] WebContent[19477] Could not register system wide server: -25204
+2026-12-28 17:13:15.487 E  HisClass[19420:e9a5] [com.apple.Accessibility:AXRuntimeCommon] WebContent[19477] _AXAddToElementCache was called even though the element was in the cache: <WKAccessibilityWebPageObject: 0x10558f840>
+2026-12-28 17:13:18.489 E  HisClass[19420:e9a5] [com.apple.WebKit:ResourceLoadStatistics] WebContent[19477] Unable to filter tracking query parameters (missing data)
+2026-12-28 17:13:19.543 E  HisClass[19420:e9a5] [com.apple.WebKit:ResourceLoadStatistics] WebContent[19477] Unable to hide query parameters from script (missing data)
+2026-12-28 17:13:19.574 E  HisClass[19420:e88a] [com.apple.WebKit:ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-28 17:13:20.231 E  HisClass[19420:e9a5] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[19477] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:13:20.490 E  HisClass[19420:e9a5] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[19477] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:13:20.681 E  HisClass[19420:e9a5] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[19477] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:13:20.728 E  HisClass[19420:e9a5] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[19477] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:13:20.728 E  HisClass[19420:e9a5] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[19477] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:13:20.736 E  HisClass[19420:e9a5] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[19477] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:13:20.736 E  HisClass[19420:e9a5] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[19477] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-28 17:13:20.938 E  HisClass[19420:e88a] [com.apple.WebKit:ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-28 17:13:32.895 E  HisClass[19954:ef42] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 46428988-61FF-4C73-8257-FCB8A1FB5344])
+2026-12-28 17:13:32.951 E  HisClass[19954:ef43] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-28 17:13:33.492 E  HisClass[19954:ef3e] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-28 17:13:35.442 F  HisClass[19954:eeb3] [com.apple.WebKit:Process] WebContent process (0x11214c0c0) took 1.332703 seconds to launch
+2026-12-28 17:13:35.459 F  HisClass[19954:eeb3] [com.apple.WebKit:Process] GPU process (0x11218c1e0) took 1.338688 seconds to launch
+2026-12-28 17:13:36.011 E  HisClass[19954:efcf] [com.apple.Accessibility:AXRuntimeCommon] WebContent[20018] Could not register system wide server: -25204
+2026-12-28 17:13:36.125 E  HisClass[19954:efcf] [com.apple.Accessibility:AXRuntimeCommon] WebContent[20018] _AXAddToElementCache was called even though the element was in the cache: <WKAccessibilityWebPageObject: 0x1032d6fa0>
+2026-12-28 17:13:39.377 E  HisClass[19954:eeb3] [com.apple.Accessibility:AXRuntimeCommon] Unknown client: HisClass
+2026-12-28 17:13:50.263 E  HisClass[20147:f1b6] [com.apple.dt.xctest:Default] XCTAS Error: XCTAutomationSupportErrorWrappedAccessibilityError: Accessibility error Unknown kAXError value -25218 from AXUIElementCopyMultipleAttributeValues for 5001
+2026-12-28 17:13:53.185 F  HisClass[20147:f1b6] [com.apple.WebKit:Process] WebContent process (0x1100b40c0) took 3.067622 seconds to launch
+2026-12-28 17:13:53.195 E  HisClass[20147:f277] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: B485C784-9C2D-4234-BC28-94113EBBC579])
+2026-12-28 17:13:53.270 F  HisClass[20147:f1b6] [com.apple.WebKit:Process] GPU process (0x1101301e0) took 3.111755 seconds to launch
+2026-12-28 17:13:54.821 F  HisClass[20147:f1b6] [com.apple.WebKit:Process] WebContent process (0x1100b4680) took 1.204502 seconds to launch
+2026-12-28 17:13:54.913 E  HisClass[20147:f3bb] [com.apple.Accessibility:AXRuntimeCommon] WebContent[20236] Could not register system wide server: -25204
+2026-12-28 17:13:54.913 E  HisClass[20147:f3bb] [com.apple.Accessibility:AXRuntimeCommon] WebContent[20236] _AXAddToElementCache was called even though the element was in the cache: <WKAccessibilityWebPageObject: 0x10382aa00>
+2026-12-28 17:13:55.498 E  HisClass[20147:f3bb] [com.apple.WebKit:ResourceLoadStatistics] WebContent[20285] Unable to hide query parameters from script (missing data)
+2026-12-28 17:13:55.528 E  HisClass[20147:f3bb] [com.apple.Accessibility:AXRuntimeCommon] WebContent[20285] Could not register system wide server: -25204
+2026-12-28 17:13:55.529 E  HisClass[20147:f3bb] [com.apple.Accessibility:AXRuntimeCommon] WebContent[20285] _AXAddToElementCache was called even though the element was in the cache: <WKAccessibilityWebPageObject: 0x1015a6ac0>
+2026-12-28 17:13:55.896 E  HisClass[20147:f3bb] [com.apple.WebKit:ProcessSuspension] WebContent[20285] 0x10d05c100 - [sessionID=9223372036854775810] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+2026-12-28 17:13:57.964 E  HisClass[20147:f3bb] [com.apple.WebKit:ProcessSuspension] WebContent[20307] 0x10f05c100 - [sessionID=9223372036854775811] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+2026-12-28 17:13:57.967 E  HisClass[20147:f3bb] [com.apple.Accessibility:AXRuntimeCommon] WebContent[20307] Could not register system wide server: -25204
+2026-12-28 17:13:57.967 E  HisClass[20147:f3bb] [com.apple.Accessibility:AXRuntimeCommon] WebContent[20307] _AXAddToElementCache was called even though the element was in the cache: <WKAccessibilityWebPageObject: 0x102e8b9b0>
+2026-12-28 17:13:57.996 E  HisClass[20147:f278] [com.apple.runningboard:assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 20307 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 20307 does not exist}>
+2026-12-28 17:13:58.037 E  HisClass[20147:f278] [com.apple.WebKit:ProcessSuspension] 0x11016c540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=20307, error: (null)
+2026-12-28 17:13:58.038 E  HisClass[20147:f278] [com.apple.runningboard:assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 20307 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 20307 does not exist}>
+2026-12-28 17:13:58.038 E  HisClass[20147:f278] [com.apple.WebKit:ProcessSuspension] 0x11016c600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=20307, error: (null)
