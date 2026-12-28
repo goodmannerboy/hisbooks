@@ -40,23 +40,27 @@ ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/acto
 
 ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
 
-Build description signature: b42cfb9a632e19d0aa080afbf8146b79
-Build description path: /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/XCBuildData/b42cfb9a632e19d0aa080afbf8146b79.xcbuilddata
+Build description signature: e921df0dc51e7203d5207af267c21650
+Build description path: /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/XCBuildData/e921df0dc51e7203d5207af267c21650.xcbuilddata
 ClangStatCache /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk /Users/runner/work/hisbooks/hisbooks/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
     cd /Users/runner/work/hisbooks/hisbooks/ios/HisClass.xcodeproj
     /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -o /Users/runner/work/hisbooks/hisbooks/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
-
-CreateBuildDirectory /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator
-    cd /Users/runner/work/hisbooks/hisbooks/ios/HisClass.xcodeproj
-    builtin-create-build-directory /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator
 
 WriteAuxiliaryFile /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass-9328f00e32d3bbac35e1f203ac148133-VFS-iphonesimulator/all-product-headers.yaml
     cd /Users/runner/work/hisbooks/hisbooks/ios/HisClass.xcodeproj
     write-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass-9328f00e32d3bbac35e1f203ac148133-VFS-iphonesimulator/all-product-headers.yaml
 
+CreateBuildDirectory /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator
+    cd /Users/runner/work/hisbooks/hisbooks/ios/HisClass.xcodeproj
+    builtin-create-build-directory /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator
+
 CreateBuildDirectory /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
     cd /Users/runner/work/hisbooks/hisbooks/ios/HisClass.xcodeproj
     builtin-create-build-directory /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/empty-HisClassTests.plist (in target 'HisClassTests' from project 'HisClass')
+    cd /Users/runner/work/hisbooks/hisbooks/ios
+    write-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/empty-HisClassTests.plist
 
 WriteAuxiliaryFile /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/empty-HisClassUITests.plist (in target 'HisClassUITests' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
@@ -117,10 +121,6 @@ WriteAuxiliaryFile /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.n
 WriteAuxiliaryFile /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/HisClassUITests-all-non-framework-target-headers.hmap (in target 'HisClassUITests' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
     write-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/HisClassUITests-all-non-framework-target-headers.hmap
-
-WriteAuxiliaryFile /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/empty-HisClassTests.plist (in target 'HisClassTests' from project 'HisClass')
-    cd /Users/runner/work/hisbooks/hisbooks/ios
-    write-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/empty-HisClassTests.plist
 
 WriteAuxiliaryFile /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/Objects-normal/arm64/HisClassTests_const_extract_protocols.json (in target 'HisClassTests' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
@@ -238,13 +238,13 @@ MkDir /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulat
     cd /Users/runner/work/hisbooks/hisbooks/ios
     /bin/mkdir -p /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest
 
-MkDir /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest (in target 'HisClassTests' from project 'HisClass')
-    cd /Users/runner/work/hisbooks/hisbooks/ios
-    /bin/mkdir -p /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest
-
 MkDir /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns (in target 'HisClass' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
     /bin/mkdir -p /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns
+
+MkDir /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest (in target 'HisClassTests' from project 'HisClass')
+    cd /Users/runner/work/hisbooks/hisbooks/ios
+    /bin/mkdir -p /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest
 
 MkDir /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/Frameworks (in target 'HisClass' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
@@ -338,43 +338,43 @@ SwiftDriver HisClass normal arm64 com.apple.xcode.tools.swift.compiler (in targe
     cd /Users/runner/work/hisbooks/hisbooks/ios
     builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name HisClass -Onone @/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/Objects-normal/arm64/HisClass.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios15.0-simulator -g -module-cache-path /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/hisbooks/hisbooks/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator -F /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/hisbooks/hisbooks/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/Objects-normal/arm64/HisClass-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/Objects-normal/arm64/HisClass.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/Objects-normal/arm64/HisClass_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/HisClass-generated-files.hmap -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/HisClass-own-target-headers.hmap -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/HisClass-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/HisClass-project-headers.hmap -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/Objects-normal/arm64/HisClass-Swift.h -working-directory /Users/runner/work/hisbooks/hisbooks/ios -experimental-emit-module-separately -disable-cmo
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/SwiftShims-1I26Z7ONAM8AHC7BRJW8QC97H.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/ptrcheck-9J2I4IWO0FVFDBZL7LBH6TXOV.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_Builtin_stdbool-1KP6K99RXBOGCGJRL4YUD2FPZ.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_AvailabilityInternal-DTNKQOBUUJIL1TCWUZSXQY1XM.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/ptrauth-510APMA38WDTBHKGAAAK6L77Y.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_SwiftConcurrencyShims-8UNEF2SGZE1O1UM4BGS822FUC.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_Builtin_stddef-4Y7WF75FXYZZST9P4H7E20OLF.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_DarwinFoundation1-229L46TAQSMDPNC92WM70RL99.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_AvailabilityInternal-DTNKQOBUUJIL1TCWUZSXQY1XM.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_Builtin_stdarg-3MWXC7MP87D9H0TNKLQ6FENQG.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_Builtin_stdbool-1KP6K99RXBOGCGJRL4YUD2FPZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/ptrauth-510APMA38WDTBHKGAAAK6L77Y.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_Builtin_float-9F6BESJQ4U4XASR8Y8S34587B.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/ptrcheck-9J2I4IWO0FVFDBZL7LBH6TXOV.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/DeveloperToolsSupport-D37KT1FWREIW4GLI966ZOZRFJ.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_SwiftConcurrencyShims-8UNEF2SGZE1O1UM4BGS822FUC.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/SwiftShims-1I26Z7ONAM8AHC7BRJW8QC97H.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_Builtin_stdarg-3MWXC7MP87D9H0TNKLQ6FENQG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_DarwinFoundation1-229L46TAQSMDPNC92WM70RL99.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_DarwinFoundation2-57LKGVCSO6FQWJCE9B61O2MRZ.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_Builtin_limits-EJHXXKRPTD4BT4K1NEFPMIQNA.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_Builtin_float-9F6BESJQ4U4XASR8Y8S34587B.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/sys_types-SNYT9692GNNFFKCUF4FW2YRR.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_Builtin_stdint-EI03ONLNFE5U9YEREZGPN6Y6E.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_Builtin_tgmath-A9CEOMIRWBIM5RSEKNUUZRN4O.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_Builtin_stdint-EI03ONLNFE5U9YEREZGPN6Y6E.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/sys_types-SNYT9692GNNFFKCUF4FW2YRR.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_DarwinFoundation3-CB0VD6XMOI7A4Z6ADCBNA0M5O.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_Builtin_stdatomic-32IY4E8NPA45GY89G42AS35HP.pcm
-
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_Builtin_intrinsics-22BA5S7CCF6DVA23EHKS9DLVH.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_Builtin_stdatomic-32IY4E8NPA45GY89G42AS35HP.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/_Builtin_inttypes-10PQJOG0C6NTM14SGNX7X4ZN6.pcm
 
@@ -388,11 +388,13 @@ SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/os_object-AX3SQ94GH4WG8KM75BW4NECR.pcm
 
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/Spatial-11TXZ25FGC9N0V5A7W6MEQFZV.pcm
+
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/os_workgroup-9WXVBLS9NQSEJQJFG6PHSPWRH.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/Dispatch-B6DVZPYASAUKQA7FD2U0UKDNI.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/Spatial-11TXZ25FGC9N0V5A7W6MEQFZV.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/CoreFoundation-4EFCAWEQWF653DA0DR5ZV8KU8.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/XPC-PF9X4NW1SSOERSX8J9RK05WA.pcm
 
@@ -400,13 +402,13 @@ SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/os-3VYAUKTFKJJEQPLIDZL940NR3.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/CoreFoundation-4EFCAWEQWF653DA0DR5ZV8KU8.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/CFNetwork-42XDLSH7ABCZOYYEJBNBADHOC.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/Security-7GVE329E5D1LEGBLYVCGP24MK.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/CoreGraphics-29FG5EVFE2XG5AB54XJ5H6V00.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/Security-7GVE329E5D1LEGBLYVCGP24MK.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/CFNetwork-42XDLSH7ABCZOYYEJBNBADHOC.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/Foundation-Z2U569UN4L1L3MW41C1XFOXL.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/CoreText-7546SDO13Z8RY37UJ120CRYTK.pcm
 
@@ -416,62 +418,60 @@ LinkAssetCatalog /Users/runner/work/hisbooks/hisbooks/ios/Res/Assets.xcassets (i
     cd /Users/runner/work/hisbooks/hisbooks/ios
     builtin-linkAssetCatalog --thinned /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app --plist-output /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/assetcatalog_generated_info.plist
 note: Emplaced /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/Assets.car (in target 'HisClass' from project 'HisClass')
-note: Emplaced /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/AppIcon76x76@2x~ipad.png (in target 'HisClass' from project 'HisClass')
 note: Emplaced /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/AppIcon60x60@2x.png (in target 'HisClass' from project 'HisClass')
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/Foundation-Z2U569UN4L1L3MW41C1XFOXL.pcm
+note: Emplaced /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/AppIcon76x76@2x~ipad.png (in target 'HisClass' from project 'HisClass')
 
 ProcessInfoPlistFile /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/Info.plist /Users/runner/work/hisbooks/hisbooks/ios/Config/Info.plist (in target 'HisClass' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
     builtin-infoPlistUtility /Users/runner/work/hisbooks/hisbooks/ios/Config/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/assetcatalog_generated_info.plist -o /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/Info.plist
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/UserNotifications-6Z9K20LET8OAF4VVM0UOW3DM1.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/LocalAuthentication-EJRUU0USLX9TXOCXRCAN36YQV.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/DataDetection-5Q1WR8NP6UK3LRK9OQ7WOC47.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/CoreTransferable-21EBITA1YMXP25ONLWPAA6UAR.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/IOSurface-37S707FRP9CUIA8ZR3GWA2EK5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/UniformTypeIdentifiers-40PFSBM4AXXXEE087E8BAQPHF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/Accessibility-CJAQJHNE82DTNIFBQIB5FEL5U.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/UserNotifications-6Z9K20LET8OAF4VVM0UOW3DM1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/Metal-BHYYY8JOX4WVYZX30RV549OGU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/Symbols-8BTZ0A3NAXCHT7OSFEAG6CL8S.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/UIUtilities-2BJ74IM6U168642SZM88ENVMM.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/Symbols-8BTZ0A3NAXCHT7OSFEAG6CL8S.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/OpenGLES-95PKWUMI1NSCZI8Y6K6CBFXUV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/FileProvider-4LNSQSSKHHNA0Q0410G315FLY.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/OSLog-AO3SB5DSHRE15H7PEVCL12O9K.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/Network-AJNUQQQDP8JXNIA0WODUINCAU.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/Accessibility-CJAQJHNE82DTNIFBQIB5FEL5U.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/LocalAuthentication-EJRUU0USLX9TXOCXRCAN36YQV.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/UniformTypeIdentifiers-40PFSBM4AXXXEE087E8BAQPHF.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/CoreVideo-1H5FT3TAOQA8ZJRXEGWJGVF79.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/CoreData-7F7IB05U72V690NV0SEVUHHFS.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/OpenGLES-95PKWUMI1NSCZI8Y6K6CBFXUV.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/IOSurface-37S707FRP9CUIA8ZR3GWA2EK5.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/FileProvider-4LNSQSSKHHNA0Q0410G315FLY.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/Metal-BHYYY8JOX4WVYZX30RV549OGU.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/CoreVideo-1H5FT3TAOQA8ZJRXEGWJGVF79.pcm
-
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/QuartzCore-3S6POAA7EO9TNHLM85ORNWH4O.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/CoreTransferable-21EBITA1YMXP25ONLWPAA6UAR.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/CoreImage-D7NNHBLWZZ5EFHXZBC6LXEFYU.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/QuartzCore-3S6POAA7EO9TNHLM85ORNWH4O.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/SwiftUICore-BX5AOK3VDYW11EP6462ZK1U5Q.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/UIKit-B7IJL0R4SFTGFLQRHEB1N1EGR.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/WebKit-8DFUWROC0IM1C234SEQ215WET.pcm
-
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/SafariServices-4BCAY0NRBMEW1B69HO8ID0MWP.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/AuthenticationServices-84OYSKQCG0U04JP0XDCUIHB1M.pcm
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/WebKit-8DFUWROC0IM1C234SEQ215WET.pcm
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/SwiftUI-6P3JF170UHFJ5FGB01VJBJG45.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/AuthenticationServices-84OYSKQCG0U04JP0XDCUIHB1M.pcm
 
 SwiftEmitModule normal arm64 Emitting\ module\ for\ HisClass (in target 'HisClass' from project 'HisClass')
 
@@ -479,41 +479,11 @@ EmitSwiftModule normal arm64 (in target 'HisClass' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
     
 
-SwiftCompile normal arm64 Compiling\ Keeper.swift,\ Look.swift,\ Push.swift,\ Route.swift /Users/runner/work/hisbooks/hisbooks/ios/App/Keeper.swift /Users/runner/work/hisbooks/hisbooks/ios/App/Look.swift /Users/runner/work/hisbooks/hisbooks/ios/App/Push.swift /Users/runner/work/hisbooks/hisbooks/ios/App/Route.swift (in target 'HisClass' from project 'HisClass')
-SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/App/Keeper.swift (in target 'HisClass' from project 'HisClass')
-    cd /Users/runner/work/hisbooks/hisbooks/ios
-    
-
-SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/App/Look.swift (in target 'HisClass' from project 'HisClass')
-    cd /Users/runner/work/hisbooks/hisbooks/ios
-    
-
-SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/App/Push.swift (in target 'HisClass' from project 'HisClass')
-    cd /Users/runner/work/hisbooks/hisbooks/ios
-    
-
+SwiftCompile normal arm64 Compiling\ Route.swift,\ SceneDelegate.swift,\ WebScreen.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/hisbooks/hisbooks/ios/App/Route.swift /Users/runner/work/hisbooks/hisbooks/ios/App/SceneDelegate.swift /Users/runner/work/hisbooks/hisbooks/ios/App/WebScreen.swift /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'HisClass' from project 'HisClass')
 SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/App/Route.swift (in target 'HisClass' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
     
 
-SwiftCompile normal arm64 Compiling\ AppDelegate.swift,\ Bridge.swift,\ Clip.swift,\ Config.swift /Users/runner/work/hisbooks/hisbooks/ios/App/AppDelegate.swift /Users/runner/work/hisbooks/hisbooks/ios/App/Bridge.swift /Users/runner/work/hisbooks/hisbooks/ios/App/Clip.swift /Users/runner/work/hisbooks/hisbooks/ios/App/Config.swift (in target 'HisClass' from project 'HisClass')
-SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/App/AppDelegate.swift (in target 'HisClass' from project 'HisClass')
-    cd /Users/runner/work/hisbooks/hisbooks/ios
-    
-
-SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/App/Bridge.swift (in target 'HisClass' from project 'HisClass')
-    cd /Users/runner/work/hisbooks/hisbooks/ios
-    
-
-SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/App/Clip.swift (in target 'HisClass' from project 'HisClass')
-    cd /Users/runner/work/hisbooks/hisbooks/ios
-    
-
-SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/App/Config.swift (in target 'HisClass' from project 'HisClass')
-    cd /Users/runner/work/hisbooks/hisbooks/ios
-    
-
-SwiftCompile normal arm64 Compiling\ SceneDelegate.swift,\ WebScreen.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/hisbooks/hisbooks/ios/App/SceneDelegate.swift /Users/runner/work/hisbooks/hisbooks/ios/App/WebScreen.swift /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'HisClass' from project 'HisClass')
 SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/App/SceneDelegate.swift (in target 'HisClass' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
     
@@ -526,13 +496,49 @@ SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermed
     cd /Users/runner/work/hisbooks/hisbooks/ios
     
 
+SwiftCompile normal arm64 Compiling\ Config.swift,\ Keeper.swift,\ Look.swift,\ Push.swift /Users/runner/work/hisbooks/hisbooks/ios/App/Config.swift /Users/runner/work/hisbooks/hisbooks/ios/App/Keeper.swift /Users/runner/work/hisbooks/hisbooks/ios/App/Look.swift /Users/runner/work/hisbooks/hisbooks/ios/App/Push.swift (in target 'HisClass' from project 'HisClass')
+
+SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/App/Config.swift (in target 'HisClass' from project 'HisClass')
+    cd /Users/runner/work/hisbooks/hisbooks/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/App/Keeper.swift (in target 'HisClass' from project 'HisClass')
+    cd /Users/runner/work/hisbooks/hisbooks/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/App/Look.swift (in target 'HisClass' from project 'HisClass')
+    cd /Users/runner/work/hisbooks/hisbooks/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/App/Push.swift (in target 'HisClass' from project 'HisClass')
+    cd /Users/runner/work/hisbooks/hisbooks/ios
+    
+
+SwiftCompile normal arm64 Compiling\ AppDelegate.swift,\ Ask.swift,\ Bridge.swift,\ Clip.swift /Users/runner/work/hisbooks/hisbooks/ios/App/AppDelegate.swift /Users/runner/work/hisbooks/hisbooks/ios/App/Ask.swift /Users/runner/work/hisbooks/hisbooks/ios/App/Bridge.swift /Users/runner/work/hisbooks/hisbooks/ios/App/Clip.swift (in target 'HisClass' from project 'HisClass')
+
+SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/App/AppDelegate.swift (in target 'HisClass' from project 'HisClass')
+    cd /Users/runner/work/hisbooks/hisbooks/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/App/Ask.swift (in target 'HisClass' from project 'HisClass')
+    cd /Users/runner/work/hisbooks/hisbooks/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/App/Bridge.swift (in target 'HisClass' from project 'HisClass')
+    cd /Users/runner/work/hisbooks/hisbooks/ios
+    
+
+SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/App/Clip.swift (in target 'HisClass' from project 'HisClass')
+    cd /Users/runner/work/hisbooks/hisbooks/ios
+    
+
 SwiftDriverJobDiscovery normal arm64 Emitting module for HisClass (in target 'HisClass' from project 'HisClass')
 
 SwiftDriver\ Compilation\ Requirements HisClass normal arm64 com.apple.xcode.tools.swift.compiler (in target 'HisClass' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
     builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name HisClass -Onone @/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/Objects-normal/arm64/HisClass.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios15.0-simulator -g -module-cache-path /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/hisbooks/hisbooks/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator -F /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/hisbooks/hisbooks/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/Objects-normal/arm64/HisClass-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/Objects-normal/arm64/HisClass.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/Objects-normal/arm64/HisClass_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/HisClass-generated-files.hmap -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/HisClass-own-target-headers.hmap -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/HisClass-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/HisClass-project-headers.hmap -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/Objects-normal/arm64/HisClass-Swift.h -working-directory /Users/runner/work/hisbooks/hisbooks/ios -experimental-emit-module-separately -disable-cmo
 
-SwiftDriverJobDiscovery normal arm64 Compiling Keeper.swift, Look.swift, Push.swift, Route.swift (in target 'HisClass' from project 'HisClass')
+SwiftDriverJobDiscovery normal arm64 Compiling Config.swift, Keeper.swift, Look.swift, Push.swift (in target 'HisClass' from project 'HisClass')
 
 SwiftMergeGeneratedHeaders /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/DerivedSources/HisClass-Swift.h /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/Objects-normal/arm64/HisClass-Swift.h (in target 'HisClass' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
@@ -558,7 +564,7 @@ SwiftDriver HisClassUITests normal arm64 com.apple.xcode.tools.swift.compiler (i
     cd /Users/runner/work/hisbooks/hisbooks/ios
     builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name HisClassUITests -Onone @/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/Objects-normal/arm64/HisClassUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios15.0-simulator -g -module-cache-path /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/hisbooks/hisbooks/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/hisbooks/hisbooks/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/Objects-normal/arm64/HisClassUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/Objects-normal/arm64/HisClassUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/Objects-normal/arm64/HisClassUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/HisClassUITests-generated-files.hmap -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/HisClassUITests-own-target-headers.hmap -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/HisClassUITests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/HisClassUITests-project-headers.hmap -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/Objects-normal/arm64/HisClassUITests-Swift.h -working-directory /Users/runner/work/hisbooks/hisbooks/ios -experimental-emit-module-separately -disable-cmo
 
-SwiftDriverJobDiscovery normal arm64 Compiling AppDelegate.swift, Bridge.swift, Clip.swift, Config.swift (in target 'HisClass' from project 'HisClass')
+SwiftDriverJobDiscovery normal arm64 Compiling AppDelegate.swift, Ask.swift, Bridge.swift, Clip.swift (in target 'HisClass' from project 'HisClass')
 
 SwiftDriver HisClassTests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'HisClassTests' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
@@ -566,13 +572,13 @@ SwiftDriver HisClassTests normal arm64 com.apple.xcode.tools.swift.compiler (in 
 
 SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-AQ15FOZY595YXOXKD66MV4PNC.pcm
 
-SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-76O4ZBG3A3J9K7K5U63TXCB63.pcm
-
 SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-1NSDZK9IANOON.swiftmodule
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-76O4ZBG3A3J9K7K5U63TXCB63.pcm
 
 SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-1J6DBNIL8ZDKF.swiftmodule
 
-SwiftDriverJobDiscovery normal arm64 Compiling SceneDelegate.swift, WebScreen.swift, GeneratedAssetSymbols.swift (in target 'HisClass' from project 'HisClass')
+SwiftDriverJobDiscovery normal arm64 Compiling Route.swift, SceneDelegate.swift, WebScreen.swift, GeneratedAssetSymbols.swift (in target 'HisClass' from project 'HisClass')
 
 SwiftDriver\ Compilation HisClass normal arm64 com.apple.xcode.tools.swift.compiler (in target 'HisClass' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
@@ -651,14 +657,14 @@ Copy /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulato
     cd /Users/runner/work/hisbooks/hisbooks/ios
     builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/Objects-normal/arm64/HisClassTests.swiftsourceinfo /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassTests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
 
-SwiftCompile normal arm64 Compiling\ RouteTests.swift /Users/runner/work/hisbooks/hisbooks/ios/Tests/RouteTests.swift (in target 'HisClassTests' from project 'HisClass')
-
-SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/Tests/RouteTests.swift (in target 'HisClassTests' from project 'HisClass')
+SwiftCompile normal arm64 Compiling\ PartsTests.swift /Users/runner/work/hisbooks/hisbooks/ios/Tests/PartsTests.swift (in target 'HisClassTests' from project 'HisClass')
+SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/Tests/PartsTests.swift (in target 'HisClassTests' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
     
 
-SwiftCompile normal arm64 Compiling\ PartsTests.swift /Users/runner/work/hisbooks/hisbooks/ios/Tests/PartsTests.swift (in target 'HisClassTests' from project 'HisClass')
-SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/Tests/PartsTests.swift (in target 'HisClassTests' from project 'HisClass')
+SwiftCompile normal arm64 Compiling\ RouteTests.swift /Users/runner/work/hisbooks/hisbooks/ios/Tests/RouteTests.swift (in target 'HisClassTests' from project 'HisClass')
+
+SwiftCompile normal arm64 /Users/runner/work/hisbooks/hisbooks/ios/Tests/RouteTests.swift (in target 'HisClassTests' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
     
 
@@ -675,27 +681,27 @@ Ld /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/
 
 ExtractAppIntentsMetadata (in target 'HisClass' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
-    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.HeHb0D/Metal.xctoolchain --module-name HisClass --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 15.0 --bundle-identifier io.github.goodmannerboy.hisclass --output /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app --target-triple arm64-apple-ios15.0-simulator --binary-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/HisClass --dependency-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/Objects-normal/arm64/HisClass_dependency_info.dat --stringsdata-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/Objects-normal/arm64/HisClass.SwiftFileList --metadata-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/HisClass.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/HisClass.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/Objects-normal/arm64/HisClass.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
-2026-12-28 16:46:25.313 appintentsmetadataprocessor[3735:14921] Starting appintentsmetadataprocessor export
-2026-12-28 16:46:25.318 appintentsmetadataprocessor[3735:14921] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.afuSWm/Metal.xctoolchain --module-name HisClass --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 15.0 --bundle-identifier io.github.goodmannerboy.hisclass --output /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app --target-triple arm64-apple-ios15.0-simulator --binary-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/HisClass --dependency-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/Objects-normal/arm64/HisClass_dependency_info.dat --stringsdata-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/Objects-normal/arm64/HisClass.SwiftFileList --metadata-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/HisClass.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/HisClass.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/Objects-normal/arm64/HisClass.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-28 17:02:17.806 appintentsmetadataprocessor[2912:12523] Starting appintentsmetadataprocessor export
+2026-12-28 17:02:17.812 appintentsmetadataprocessor[2912:12523] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
 
 CopySwiftLibs /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app (in target 'HisClass' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
-    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/HisClass.debug.dylib --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/Frameworks --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/SystemExtensions --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.HeHb0D/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/HisClass.debug.dylib --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/Frameworks --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/SystemExtensions --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.afuSWm/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
 Ignoring --strip-bitcode because --sign was not passed
+
+AppIntentsSSUTraining (in target 'HisClass' from project 'HisClass')
+    cd /Users/runner/work/hisbooks/hisbooks/ios
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/Info.plist --temp-dir-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/ssu --bundle-id io.github.goodmannerboy.hisclass --product-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app --extracted-metadata-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/Metadata.appintents --metadata-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/HisClass.DependencyMetadataFileList --source-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/Info.plist --archive-ssu-assets
+2026-12-28 17:02:17.880 appintentsnltrainingprocessor[2913:12524] Parsing options for appintentsnltrainingprocessor
+2026-12-28 17:02:17.880 appintentsnltrainingprocessor[2913:12524] Starting AppIntents SSU YAML Generation
+2026-12-28 17:02:17.880 appintentsnltrainingprocessor[2913:12524] No AppShortcuts found - Skipping.
 
 SwiftDriverJobDiscovery normal arm64 Compiling FlowTests.swift (in target 'HisClassUITests' from project 'HisClass')
 
 SwiftDriver\ Compilation HisClassUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'HisClassUITests' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
     builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name HisClassUITests -Onone @/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/Objects-normal/arm64/HisClassUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios15.0-simulator -g -module-cache-path /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/hisbooks/hisbooks/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/hisbooks/hisbooks/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/Objects-normal/arm64/HisClassUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/Objects-normal/arm64/HisClassUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/hisbooks/hisbooks/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/Objects-normal/arm64/HisClassUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/HisClassUITests-generated-files.hmap -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/HisClassUITests-own-target-headers.hmap -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/HisClassUITests-all-target-headers.hmap -Xcc -iquote -Xcc /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/HisClassUITests-project-headers.hmap -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/Objects-normal/arm64/HisClassUITests-Swift.h -working-directory /Users/runner/work/hisbooks/hisbooks/ios -experimental-emit-module-separately -disable-cmo
-
-AppIntentsSSUTraining (in target 'HisClass' from project 'HisClass')
-    cd /Users/runner/work/hisbooks/hisbooks/ios
-    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/Info.plist --temp-dir-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/ssu --bundle-id io.github.goodmannerboy.hisclass --product-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app --extracted-metadata-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/Metadata.appintents --metadata-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClass.build/HisClass.DependencyMetadataFileList --source-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/Info.plist --archive-ssu-assets
-2026-12-28 16:46:25.361 appintentsnltrainingprocessor[3736:14923] Parsing options for appintentsnltrainingprocessor
-2026-12-28 16:46:25.362 appintentsnltrainingprocessor[3736:14923] Starting AppIntents SSU YAML Generation
-2026-12-28 16:46:25.362 appintentsnltrainingprocessor[3736:14923] No AppShortcuts found - Skipping.
 
 ProcessInfoPlistFile /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest/Info.plist /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/empty-HisClassTests.plist (in target 'HisClassTests' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
@@ -711,23 +717,23 @@ Ld /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/
     cd /Users/runner/work/hisbooks/hisbooks/ios
     /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios15.0-simulator -bundle -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/Objects-normal/arm64/HisClassTests.LinkFileList -Xlinker -rpath -Xlinker /usr/lib/swift -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -bundle_loader /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/HisClass -Xlinker -object_path_lto -Xlinker /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/Objects-normal/arm64/HisClassTests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/Objects-normal/arm64/HisClassTests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/Objects-normal/arm64/HisClassTests.swiftmodule @/Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/Objects-normal/arm64/HisClassTests-linker-args.resp -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/HisClass.debug.dylib -o /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest/HisClassTests
 
-CopySwiftLibs /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest (in target 'HisClassTests' from project 'HisClass')
-    cd /Users/runner/work/hisbooks/hisbooks/ios
-    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest/HisClassTests --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest/Frameworks --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest/PlugIns --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest/SystemExtensions --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.HeHb0D/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
-Ignoring --strip-bitcode because --sign was not passed
-
 ExtractAppIntentsMetadata (in target 'HisClassTests' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
-    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.HeHb0D/Metal.xctoolchain --module-name HisClassTests --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 15.0 --bundle-identifier io.github.goodmannerboy.hisclass.tests --output /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest --target-triple arm64-apple-ios15.0-simulator --binary-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest/HisClassTests --dependency-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/Objects-normal/arm64/HisClassTests_dependency_info.dat --stringsdata-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/Objects-normal/arm64/HisClassTests.SwiftFileList --metadata-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/HisClassTests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/HisClassTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/Objects-normal/arm64/HisClassTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
-2026-12-28 16:46:25.989 appintentsmetadataprocessor[3739:14949] Starting appintentsmetadataprocessor export
-2026-12-28 16:46:25.991 appintentsmetadataprocessor[3739:14949] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.afuSWm/Metal.xctoolchain --module-name HisClassTests --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 15.0 --bundle-identifier io.github.goodmannerboy.hisclass.tests --output /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest --target-triple arm64-apple-ios15.0-simulator --binary-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest/HisClassTests --dependency-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/Objects-normal/arm64/HisClassTests_dependency_info.dat --stringsdata-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/Objects-normal/arm64/HisClassTests.SwiftFileList --metadata-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/HisClassTests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/HisClassTests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/Objects-normal/arm64/HisClassTests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-28 17:02:18.639 appintentsmetadataprocessor[2920:12564] Starting appintentsmetadataprocessor export
+2026-12-28 17:02:18.640 appintentsmetadataprocessor[2920:12564] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest (in target 'HisClassTests' from project 'HisClass')
+    cd /Users/runner/work/hisbooks/hisbooks/ios
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest/HisClassTests --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest/Frameworks --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest/PlugIns --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest/SystemExtensions --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.afuSWm/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+Ignoring --strip-bitcode because --sign was not passed
 
 AppIntentsSSUTraining (in target 'HisClassTests' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
     /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest/Info.plist --temp-dir-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/ssu --bundle-id io.github.goodmannerboy.hisclass.tests --product-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest --extracted-metadata-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest/Metadata.appintents --metadata-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassTests.build/HisClassTests.DependencyMetadataFileList --source-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest/Info.plist --archive-ssu-assets
-2026-12-28 16:46:26.018 appintentsnltrainingprocessor[3740:14951] Parsing options for appintentsnltrainingprocessor
-2026-12-28 16:46:26.019 appintentsnltrainingprocessor[3740:14951] Starting AppIntents SSU YAML Generation
-2026-12-28 16:46:26.019 appintentsnltrainingprocessor[3740:14951] No AppShortcuts found - Skipping.
+2026-12-28 17:02:18.673 appintentsnltrainingprocessor[2921:12565] Parsing options for appintentsnltrainingprocessor
+2026-12-28 17:02:18.675 appintentsnltrainingprocessor[2921:12565] Starting AppIntents SSU YAML Generation
+2026-12-28 17:02:18.675 appintentsnltrainingprocessor[2921:12565] No AppShortcuts found - Skipping.
 
 RegisterExecutionPolicyException /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClass.app/PlugIns/HisClassTests.xctest (in target 'HisClassTests' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
@@ -759,21 +765,25 @@ Ld /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/
 
 ExtractAppIntentsMetadata (in target 'HisClassUITests' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
-    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.HeHb0D/Metal.xctoolchain --module-name HisClassUITests --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 15.0 --bundle-identifier io.github.goodmannerboy.hisclass.uitests --output /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest --target-triple arm64-apple-ios15.0-simulator --binary-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest/HisClassUITests --dependency-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/Objects-normal/arm64/HisClassUITests_dependency_info.dat --stringsdata-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/Objects-normal/arm64/HisClassUITests.SwiftFileList --metadata-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/HisClassUITests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/HisClassUITests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/Objects-normal/arm64/HisClassUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
-2026-12-28 16:46:26.419 appintentsmetadataprocessor[3805:15087] Starting appintentsmetadataprocessor export
-2026-12-28 16:46:26.422 appintentsmetadataprocessor[3805:15087] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.afuSWm/Metal.xctoolchain --module-name HisClassUITests --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 15.0 --bundle-identifier io.github.goodmannerboy.hisclass.uitests --output /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest --target-triple arm64-apple-ios15.0-simulator --binary-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest/HisClassUITests --dependency-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/Objects-normal/arm64/HisClassUITests_dependency_info.dat --stringsdata-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/Objects-normal/arm64/HisClassUITests.SwiftFileList --metadata-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/HisClassUITests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/HisClassUITests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/Objects-normal/arm64/HisClassUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2026-12-28 17:02:19.144 appintentsmetadataprocessor[2927:12583] Starting appintentsmetadataprocessor export
+2026-12-28 17:02:19.146 appintentsmetadataprocessor[2927:12583] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
 
 CopySwiftLibs /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest (in target 'HisClassUITests' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
-    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest/HisClassUITests --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest/Frameworks --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest/PlugIns --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest/SystemExtensions --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.HeHb0D/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
+    builtin-swiftStdLibTool --copy --verbose --scan-executable /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest/HisClassUITests --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest/Frameworks --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest/PlugIns --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest/SystemExtensions --scan-folder /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.afuSWm/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os --back-deploy-swift-span
 Ignoring --strip-bitcode because --sign was not passed
 
 AppIntentsSSUTraining (in target 'HisClassUITests' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
     /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest/Info.plist --temp-dir-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/ssu --bundle-id io.github.goodmannerboy.hisclass.uitests --product-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest --extracted-metadata-path /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest/Metadata.appintents --metadata-file-list /Users/runner/work/hisbooks/hisbooks/dd/Build/Intermediates.noindex/HisClass.build/Debug-iphonesimulator/HisClassUITests.build/HisClassUITests.DependencyMetadataFileList --source-file /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PlugIns/HisClassUITests.xctest/Info.plist --archive-ssu-assets
-2026-12-28 16:46:26.450 appintentsnltrainingprocessor[3810:15096] Parsing options for appintentsnltrainingprocessor
-2026-12-28 16:46:26.450 appintentsnltrainingprocessor[3810:15096] Starting AppIntents SSU YAML Generation
-2026-12-28 16:46:26.450 appintentsnltrainingprocessor[3810:15096] No AppShortcuts found - Skipping.
+2026-12-28 17:02:19.177 appintentsnltrainingprocessor[2928:12585] Parsing options for appintentsnltrainingprocessor
+2026-12-28 17:02:19.178 appintentsnltrainingprocessor[2928:12585] Starting AppIntents SSU YAML Generation
+2026-12-28 17:02:19.178 appintentsnltrainingprocessor[2928:12585] No AppShortcuts found - Skipping.
+
+MkDir /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app (in target 'HisClassUITests' from project 'HisClass')
+    cd /Users/runner/work/hisbooks/hisbooks/ios
+    /bin/mkdir -p /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app
 
 CopyPlistFile /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/Info.plist /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist (in target 'HisClassUITests' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
@@ -782,10 +792,6 @@ CopyPlistFile /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphon
 CopyAndPreserveArchs /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/HisClassUITests-Runner (in target 'HisClassUITests' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
     /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/XCTRunner -output /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/HisClassUITests-Runner -extract arm64
-
-MkDir /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app (in target 'HisClassUITests' from project 'HisClass')
-    cd /Users/runner/work/hisbooks/hisbooks/ios
-    /bin/mkdir -p /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app
 
 Copy /Users/runner/work/hisbooks/hisbooks/dd/Build/Products/Debug-iphonesimulator/HisClassUITests-Runner.app/PkgInfo /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo (in target 'HisClassUITests' from project 'HisClass')
     cd /Users/runner/work/hisbooks/hisbooks/ios
