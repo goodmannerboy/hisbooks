@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-# 고치기 전 세 파일을 읽어 고친 판을 씀(자리마다 꼭 한 번만 나와야 함 · LF 그대로 · 하나라도 어긋나면 아무것도 쓰지 않음)
-#   python patch.py                       = 옆의 base → web
+# 고치기 전 네 파일을 읽어 고친 판을 씀(자리마다 꼭 한 번만 나와야 함 · LF 그대로 · 하나라도 어긋나면 아무것도 쓰지 않음)
+#   python patch.py                       = web/base2 → web
 #   python patch.py <base 폴더> <쓸 폴더>  = 같은 폴더여도 됨 · 이미 고친 파일은 그대로 둠
 import os
 import sys
@@ -14,7 +14,7 @@ if len(sys.argv) not in (1, 3):
 if len(sys.argv) == 3:
     B, W = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 else:
-    W = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); B = os.path.join(os.path.dirname(W), 'base')
+    W = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); B = os.path.join(W, 'base2')   # 본판 952f169 의 네 파일
 OUT = []
 
 
@@ -112,11 +112,11 @@ APP = [
     if (OS === 'ios') return 'hisclass://i' + (ST.c ? '?c=' + ST.c + '&w=' + ST.w : '');
     return 'intent://' + link(ST.w).replace(/^https?:\\/\\//, '') + '#Intent;scheme=https;package=' + SHOP + ';S.browser_fallback_url=' + encodeURIComponent(playUrl()) + ';end';
   }
-  function put(t) {   /* 누름 안에서 바로 복사: 주소 + 우리 표시(아이폰 앱이 처음 켜질 때 읽음) · 안 되면 clipboard */
+  function put(t) {   /* 누름 안에서 바로 복사: 주소(글 · 주소 갈래) + 우리 표시(아이폰 앱은 갈래 이름만 보고 우리 것인지 앎) · 안 되면 clipboard */
     var x = D.createElement('textarea'), ok = false;
     function on(e) {
       if (!e.clipboardData) return;
-      e.clipboardData.setData('text/plain', t); e.clipboardData.setData('text/x-hisclass', t); e.preventDefault();
+      e.clipboardData.setData('text/plain', t); e.clipboardData.setData('text/x-hisclass', t); e.clipboardData.setData('text/uri-list', t); e.preventDefault();
     }
     x.value = t; x.setAttribute('readonly', ''); x.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
     D.body.appendChild(x);
@@ -202,6 +202,27 @@ CLS = [
  ("""catch (e) { st = false; }
   try { r = """, """catch (e) { st = false; }
   st = st || inApp;
+  /* 카톡 안에서 연 주소(강의 · 앱 화면)를 한 번만 밖으로 넘김 = 스토어 앱이 깔린 폰은 앱이, 없으면 사파리 · 크롬이 같은 주소로 열림 · 이 화면은 그대로 씀
+     스토어 번호가 빈 폰 · 카톡 안에서 이미 로그인한 폰(밖에서는 다시 로그인해야 함) · 개인 링크(#k=) · 설치 화면으로 가는 주소(?c= · ?o= · ?i= = class-app.html 이 스스로 넘김)는 넘기지 않음 */
+  (function () {
+    var ua = String(navigator.userAgent || ''), to = location.href, gone = false;
+    var no = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? STORE.ios : /Android/i.test(ua) ? STORE.and : '';
+    if (!no || !/KAKAOTALK/i.test(ua) || st || /[?&](?:demo|trial|[cio])=/.test(q) || /^#k=/.test(location.hash)) return;
+    function out() {
+      setTimeout(function () {
+        if (gone) return;
+        gone = true;
+        try {
+          if (JSON.parse(window.localStorage.getItem('lec-key') || '""') || window.sessionStorage.getItem('lec-out')) return;
+          window.sessionStorage.setItem('lec-out', '1');
+        } catch (e3) { return; }
+        to = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(to);
+        if (typeof window.__appGo === 'function') window.__appGo(to); else location.href = to;
+      }, 60);
+    }
+    window.addEventListener('load', out);   /* 다 읽은 뒤에 넘김(읽는 중에 넘기면 남은 화면이 덜 읽힌 채 멈춤) · 늦으면 4초 */
+    setTimeout(out, 4000);
+  })();
   try { r = """),
  ("""n = ['추가', '이름', '알림']""", """n = [window.__hisInApp === true ? '설치' : '추가', '이름', '알림']"""),
  ("""  /* IV1(12-28 · §8-320) 설치 링크: 이 기기에 적는 것 셋""",
@@ -306,9 +327,35 @@ CLS = [
 REC = [
  ("""denyI: ['앱을""", """denyI: /HisClass\\//.test(String(w.navigator.userAgent || '')) ? ['설정에서 히즈클래스를 찾아 마이크를 켜 주세요'] : ['앱을"""),
 ]
+# 선생님 화면: 반 공지 · 세트 공지 · TV 화면 · 카톡 그림 · 종이 카드의 설치 안내(번호가 비면 전과 같음 · 한쪽만 채우면 그 폰 칸만)
+ADM = [
+ ("""  var STU_URL = 'https://goodmannerboy.github.io/hisbooks/class.html';
+""", """  var STU_URL = 'https://goodmannerboy.github.io/hisbooks/class.html';
+  var STORE = { and: '', ios: '' };   /* class.html · class-app.html 의 STORE 와 늘 같은 값 · 학생과 학부모님께 보내는 설치 안내에만 씀 */
+  var SHOP2 = !!(STORE.and && STORE.ios);   /* 두 폰 모두 스토어로 설치 */
+  var LINKTIP = SHOP2 ? '\\n히즈클래스 앱을 설치했다면 앱에서 여세요.' : '\\n홈 화면에 히즈클래스를 추가했다면 이 링크 말고 아이콘으로 여세요.';
+"""),
+ ("""(lid ? '#v=' + lid : '') + '\\n홈 화면에 히즈클래스를 추가했다면 이 링크 말고 아이콘으로 여세요.';""", """(lid ? '#v=' + lid : '') + LINKTIP;"""),
+ ("""    return a.join('\\n') + '\\n히즈클래스 주소 ' + STU_URL + '\\n홈 화면에 히즈클래스를 추가했다면 이 링크 말고 아이콘으로 여세요.';""", """    return a.join('\\n') + '\\n히즈클래스 주소 ' + STU_URL + LINKTIP;"""),
+ ("""'<span>히즈클래스 · 홈 화면에 앱으로 추가</span>""", """'<span>' + (SHOP2 ? '히즈클래스 앱 설치' : '히즈클래스 · 홈 화면에 앱으로 추가') + '</span>"""),
+ ("""  /* 학부모 카톡 그림(QR 없음)""", """  /* 카톡 그림의 스토어 차례(st = 스토어 이름 · b = 스토어의 단추) · 단추 이름은 class.html 과 class-app.html 에 나오는 그대로 */
+  function insShop(st, b) { return [[{ k: '히즈클래스 앱 설치' }], [{ k: '설치하기' }], [st, { k: b }, '→', { k: '열기' }], ['자녀 이름과 등원 번호']]; }
+  /* 학부모 카톡 그림(QR 없음)"""),
+ ("""      { t: '아이폰', s: [[{ k: '사파리로""", """      { t: '아이폰', s: STORE.ios ? insShop('앱스토어', '받기') : [[{ k: '사파리로"""),
+ ("""      { t: '갤럭시', s: [[{ k: '다른""", """      { t: '갤럭시', s: STORE.and ? insShop('플레이 스토어', '설치') : [[{ k: '다른"""),
+ ("""c.fillText('히즈클래스를 홈 화면에', P, P + 17);""", """c.fillText(SHOP2 ? '히즈클래스 앱 설치' : '히즈클래스를 홈 화면에', P, P + 17);"""),
+ ("""c.fillText('부모님 폰 · 자녀 폰 모두, 자녀 이름과 등원 번호로 · 반 카톡 링크를 누른 뒤',""", """c.fillText(SHOP2 ? '부모님 폰 · 자녀 폰 모두 · 반 카톡 링크를 누른 뒤' : '부모님 폰 · 자녀 폰 모두, 자녀 이름과 등원 번호로 · 반 카톡 링크를 누른 뒤',"""),
+ ("""c.fillText('설치하기가 안 보이면 폰 화면 안내대로 하면 돼요.',""", """c.fillText(SHOP2 ? '스토어에 ‘열기’가 먼저 보이면 ‘열기’를 누르세요.' : '설치하기가 안 보이면 폰 화면 안내대로 하면 돼요.',"""),
+ ("""c.fillText('앱으로 처음 열면 이름과 번호를 한 번 더 넣어요.',""", """c.fillText(SHOP2 ? '들어간 뒤 ‘알림 받기’까지 눌러 주세요.' : '앱으로 처음 열면 이름과 번호를 한 번 더 넣어요.',"""),
+ ("""a.download = '히즈클래스_홈화면_안내.png';""", """a.download = SHOP2 ? '히즈클래스_설치_안내.png' : '히즈클래스_홈화면_안내.png';"""),
+ ("""'<div class="iph">히즈클래스 · 홈 화면에 앱으로</div>' +""", """'<div class="iph">' + (SHOP2 ? '히즈클래스 앱 설치' : '히즈클래스 · 홈 화면에 앱으로') + '</div>' +"""),
+ ("""'<div class="ipl">아이폰: ⋯ → 공유 → 홈 화면에 추가 → 추가</div>' +""", """'<div class="ipl">아이폰: ' + (STORE.ios ? '설치하기 → 받기 → 열기 → 이름과 등원 번호' : '⋯ → 공유 → 홈 화면에 추가 → 추가') + '</div>' +"""),
+ ("""'<div class="ipl">갤럭시: 설치하기 → 설치 · 없으면 화면 안내대로</div>';""", """'<div class="ipl">갤럭시: ' + (STORE.and ? '설치하기 → 설치 → 열기 → 이름과 등원 번호' : '설치하기 → 설치 · 없으면 화면 안내대로') + '</div>';"""),
+]
 run('class-app.html', APP, 'var STORE = {')
 run('class.html', CLS, 'window.__hisInApp = ')
 run('class-rec.js', REC, 'HisClass')
+run('class-admin.html', ADM, 'var STORE = {')
 for name, t, say in OUT:
     with open(os.path.join(W, name), 'w', encoding='utf-8', newline='') as h: h.write(t)
     print(name, say)

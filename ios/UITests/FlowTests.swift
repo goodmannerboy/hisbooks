@@ -42,10 +42,28 @@ final class FlowTests: XCTestCase {
         host("shot/" + head + name + ".png", shot.pngRepresentation)
     }
 
-    /// 시험마다 맨 앞에서: 앞 시험이 도중에 멈췄어도 웹 · 클립보드를 처음대로
+    /// 시험마다 맨 앞에서: 앞 시험이 도중에 멈췄어도 웹 · 클립보드 · 떠 있는 창을 처음대로
     private func clean() {
         host("web", Data("ok".utf8))
         host("paste")
+        for n in ["취소", "Cancel"] {
+            let b = springboard.alerts.buttons[n].firstMatch
+            if b.exists && b.isHittable { b.tap(); pause(1) }
+        }
+    }
+
+    /// 앱 주소를 열고 «‘히즈클래스’에서 열겠습니까?»에 답함. 느린 기기에서는 창이 6초보다 늦게 뜨고(12-29 iOS 26 아이패드),
+    /// 창 없이 바로 열리는 기기도 있어 기다리던 화면이 먼저 나오면 그만둠
+    private func openInvite(until e: XCUIElement) {
+        host("openurl", Data(("hisclass://i?c=" + code + "&w=s").utf8))
+        let end = Date().addingTimeInterval(25)
+        repeat {
+            for n in ["열기", "Open"] {
+                for b in [springboard.alerts.buttons[n].firstMatch, springboard.buttons[n].firstMatch] where b.exists { b.tap(); return }
+            }
+            if e.exists { return }
+            pause(0.5)
+        } while Date() < end
     }
 
     // 모든 기다림은 아래 둘로: 못 찾으면 그 자리의 그림(…-fail.png)과 나무(…-fail.txt)를 남김
@@ -163,7 +181,7 @@ final class FlowTests: XCTestCase {
 
     /// 우리 웹이 복사한 것처럼(표시까지) 둠 · 안 되면 글만 둠
     private func copyLikeWeb(_ text: String) -> Bool {
-        UIPasteboard.general.items = [["public.utf8-plain-text": text, "com.apple.WebKit.custom-pasteboard-data": Data("x".utf8)]]
+        UIPasteboard.general.items = [["public.utf8-plain-text": text, "public.url": URL(string: text)!, "com.apple.WebKit.custom-pasteboard-data": Data("x".utf8)]]
         if answer("board").contains(text) { return true }
         host("paste", Data(text.utf8))
         return false
@@ -260,8 +278,7 @@ final class FlowTests: XCTestCase {
         if !pasted {
             // 앱 주소로 들어가 뒤 시험은 이어 감
             miss("03-paste", "붙여넣기 단추로 들어가지 못함", app)
-            host("openurl", Data(("hisclass://i?c=" + code + "&w=s").utf8))
-            first(["열기", "Open"], in: [springboard], within: 6)?.tap()
+            openInvite(until: go)
         }
         see(go, "03-invite", "초대 화면", within: 30, app)
         settle(go)
@@ -314,6 +331,14 @@ final class FlowTests: XCTestCase {
             shoot("12-again")
             if login(app).exists { missed.append("로그인 칸이 다시 나옴") }
         }
+
+        // 카톡에서 강의 링크를 눌러 켜짐
+        app.terminate()
+        app = launch(reset: false, more: ["-hcLink", base + "class.html#v=" + lecture])
+        if look(player(app), "17-link-lecture", "강의 링크로 켜면 강의 화면", within: 40, app) {
+            pause(3)
+            shoot("17-link-lecture")
+        }
         finish()
     }
 
@@ -329,6 +354,9 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(b.isHittable)
         b.tap()
         see(text, "09-offline-again", "다시 열기 뒤에도 그대로", within: 10, app)
+        let end = Date().addingTimeInterval(12)
+        while !b.isEnabled && Date() < end { pause(0.5) }
+        XCTAssertTrue(b.isEnabled, "못 열면 다시 누를 수 있음")
     }
 
     /// 어두운 모습(시험 판의 -hcStyle dark): 덮개 · 붙여넣기 화면 · 웹.
@@ -386,15 +414,27 @@ final class FlowTests: XCTestCase {
         see(late.staticTexts[text].firstMatch, "13-late", "답이 없음", within: 30, late)
     }
 
+    /// 설치 링크를 눌러 켜짐: 같은 링크를 복사해 둔 채여도 붙여넣기 화면 없이 바로 초대 화면
+    func test8Link() throws {
+        try XCTSkipIf(pad)
+        clean()
+        host("paste", Data(link.utf8))
+        let app = launch(more: ["-hcLink", link])
+        let go = button(app, "동의하고 시작하기")
+        see(go, "17-link", "초대 화면", within: 40, app)
+        XCTAssertFalse(ask(app).exists, "붙여넣기 화면이 없음")
+        settle(go)
+        shoot("17-link")
+    }
+
     // MARK: 아이패드에서도
 
     func test5OpenLink() throws {
         clean()
         let app = launch()
         see(login(app), "11-first", "로그인 칸", within: 40, app)
-        XCTAssertTrue(host("openurl", Data(("hisclass://i?c=" + code + "&w=s").utf8)).contains(" 200 "))
-        first(["열기", "Open"], in: [springboard], within: 6)?.tap()
         let go = button(app, "동의하고 시작하기")
+        openInvite(until: go)
         see(go, "11-link", "초대 화면", within: 30, app)
         settle(go)
         shoot("11-link")

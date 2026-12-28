@@ -24,6 +24,7 @@ final class Clip {
     }()
 
     private static let seenKey = "clip.seen"
+    private static let missedKey = "clip.missed"
     private let route: Route
     private let store: UserDefaults
     private let asks: Bool
@@ -40,9 +41,14 @@ final class Clip {
         self.board = board
     }
 
+    /// 우리 웹의 «설치하기»가 복사한 것: 우리 표시와 주소 갈래가 있고, 사람이 글을 골라 복사할 때 생기는 갈래는 없음
+    nonisolated static func fromOurs(_ types: [String]) -> Bool {
+        types.contains(webMark) && types.contains("public.url") && !types.contains("public.html") && !types.contains("com.apple.webarchive")
+    }
+
     /// 볼 만한지: 로그인한 적이 없으면 글이면 됨 · 있으면 우리 웹이 복사한 표시까지 있어야 함(다른 앱에서 복사한 주소에는 묻지 않음)
     nonisolated static func worthLooking(hasText: Bool, types: [String], everIn: Bool) -> Bool {
-        hasText && (!everIn || types.contains(webMark))
+        hasText && (!everIn || fromOurs(types))
     }
 
     /// 지금 클립보드는 더 보지 않기로
@@ -57,7 +63,7 @@ final class Clip {
         skip()
         let board = self.board()
         let count = board.changeCount
-        guard board.types.contains(Clip.webMark) else { done?(false); return }
+        guard Clip.fromOurs(board.types) else { done?(false); return }
         let want: Set<PartialKeyPath<UIPasteboard.DetectedValues>> = [\.probableWebURL]
         board.detectPatterns(for: want) { result in
             let found = (try? result.get()).map { !$0.isEmpty } ?? false
@@ -114,7 +120,7 @@ final class Clip {
                 }
                 if !link { self.see(count) }
                 self.busy = false
-                done(link ? .ask(ours: board.types.contains(Clip.webMark)) : .nothing)
+                done(link ? .ask(ours: Clip.fromOurs(board.types)) : .nothing)
             }
         }
     }
@@ -134,7 +140,13 @@ final class Clip {
 
     /// 받은 글을 다룸: 우리 설치 링크면 클립보드를 비우고 돌려줌 · 다른 글은 그대로 둠 · nil = 글을 못 받음(다음에 다시 봄)
     func took(_ text: String?) -> Invite? {
-        guard let text = text else { return nil }
+        guard let text = text else {
+            // 같은 클립보드를 두 번 못 받으면 그만 물음
+            let count = board().changeCount
+            if store.object(forKey: Clip.missedKey) as? Int == count { skip() }
+            store.set(count, forKey: Clip.missedKey)
+            return nil
+        }
         let invite = route.invite(fromText: text)
         if invite != nil { board().items = [] }
         skip()

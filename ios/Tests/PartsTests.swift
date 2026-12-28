@@ -1,3 +1,4 @@
+import Network
 import UserNotifications
 import WebKit
 import XCTest
@@ -33,18 +34,56 @@ final class PartsTests: XCTestCase {
         XCTAssertFalse(Clip.worthLooking(hasText: false, types: [], everIn: false))
         XCTAssertTrue(Clip.worthLooking(hasText: true, types: ["public.utf8-plain-text"], everIn: false))
         XCTAssertFalse(Clip.worthLooking(hasText: true, types: ["public.utf8-plain-text"], everIn: true))
-        XCTAssertTrue(Clip.worthLooking(hasText: true, types: ["public.utf8-plain-text", Clip.webMark], everIn: true))
+        XCTAssertFalse(Clip.worthLooking(hasText: true, types: ["public.utf8-plain-text", Clip.webMark], everIn: true))
+        XCTAssertTrue(Clip.worthLooking(hasText: true, types: ["public.utf8-plain-text", "public.url", Clip.webMark], everIn: true))
+        XCTAssertFalse(Clip.fromOurs(["public.utf8-plain-text", "public.url", "public.html", Clip.webMark]))
+        XCTAssertFalse(Clip.fromOurs(["public.utf8-plain-text", "public.url", "com.apple.webarchive", Clip.webMark]))
+        XCTAssertFalse(Clip.fromOurs(["public.utf8-plain-text", "public.url"]))
+    }
+
+    /// 진짜 웹 화면에서: 우리 웹이 복사한 것과 사람이 글을 골라 복사한 것이 갈래만으로 갈리는지
+    func testClipTellsOursFromSelection() async throws {
+        let (web, _) = try await page(Config.base.absoluteString + "class-app.html")
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let w = UIWindow(windowScene: scene)
+        w.addSubview(web)
+        w.isHidden = false
+        defer { w.isHidden = true; UIPasteboard.general.items = [] }
+        let ours = """
+            const x = document.createElement('textarea');
+            function on(e) { for (const k of ['text/plain', 'text/x-hisclass', 'text/uri-list']) e.clipboardData.setData(k, t); e.preventDefault(); }
+            x.value = t; document.body.appendChild(x);
+            document.addEventListener('copy', on, true);
+            x.select(); x.setSelectionRange(0, t.length);
+            const ok = document.execCommand('copy');
+            document.removeEventListener('copy', on, true); x.remove();
+            return ok;
+            """
+        let picked = """
+            const p = document.querySelector('p'), r = document.createRange(), s = getSelection();
+            p.textContent = t; r.selectNodeContents(p); s.removeAllRanges(); s.addRange(r);
+            return document.execCommand('copy');
+            """
+        for (name, js, want) in [("웹", ours, true), ("골라서", picked, false)] {
+            UIPasteboard.general.items = []
+            let ok = try await web.callAsyncJavaScript(js, arguments: ["t": link], in: nil, contentWorld: .page) as? Bool
+            let types = UIPasteboard.general.types
+            Config.step("복사 \(name) \(String(describing: ok)) \(types)")
+            guard ok == true, !types.isEmpty else { throw XCTSkip("이 기계에서는 복사가 안 됨: " + name) }
+            XCTAssertEqual(Clip.fromOurs(types), want, name + " " + types.joined(separator: " "))
+            XCTAssertTrue(UIPasteboard.general.hasStrings, name)
+        }
     }
 
     /// 앱 주소로 열리면 우리 웹이 복사한 설치 링크만 비움
     func testClipLeavesOthersAlone() async {
-        let mark = [Clip.webMark: Data("x".utf8)]
         let rows: [(String, Bool, Bool)] = [(link, true, true), (link, false, false), ("장보기 목록", true, false)]
         for (text, marked, cleared) in rows {
             let board = UIPasteboard.withUniqueName()
             let clip = Clip(route: Route(base: Config.base), store: spare(), board: { board })
             var item: [String: Any] = ["public.utf8-plain-text": text]
-            if marked { item.merge(mark) { a, _ in a } }
+            if marked { item[Clip.webMark] = Data("x".utf8) }
+            if text == link { item["public.url"] = URL(string: link)! }
             board.items = [item]
             let done = XCTestExpectation(description: text)
             var gone = false
@@ -91,7 +130,7 @@ final class PartsTests: XCTestCase {
         clip.skip()
         let three = await look(clip)
         XCTAssertEqual(three, .nothing, "그냥 들어간 뒤")
-        board.items = [["public.utf8-plain-text": link, Clip.webMark: Data("x".utf8)]]
+        board.items = [["public.utf8-plain-text": link, "public.url": URL(string: link)!, Clip.webMark: Data("x".utf8)]]
         let four = await look(clip, everIn: true)
         XCTAssertEqual(four, .ask(ours: true), "우리 웹이 복사한 것")
     }
@@ -120,6 +159,23 @@ final class PartsTests: XCTestCase {
         board.string = link
         XCTAssertEqual(clip.took(board.string), Invite(code: "0123456789abcdef0123456789abcdef", who: "s"))
         XCTAssertFalse(board.hasStrings, "우리 링크는 비움")
+    }
+
+    /// 붙여넣기 단추가 글을 못 가져옴: 한 번은 다시 물음 · 같은 클립보드에서 두 번이면 그만
+    func testClipStopsAfterTwoMisses() async {
+        let board = UIPasteboard.withUniqueName()
+        defer { UIPasteboard.remove(withName: board.name) }
+        let clip = Clip(route: Route(base: Config.home), store: spare(), asks: true, board: { board })
+        board.string = link
+        XCTAssertNil(clip.took(nil))
+        let one = await look(clip)
+        XCTAssertEqual(one, .ask(ours: false), "한 번")
+        XCTAssertNil(clip.took(nil))
+        let two = await look(clip)
+        XCTAssertEqual(two, .nothing, "두 번")
+        board.string = link + "&x=1"
+        let three = await look(clip)
+        XCTAssertEqual(three, .ask(ours: false), "새로 복사하면 다시 물음")
     }
 
     func testAskView() async throws {
@@ -202,6 +258,111 @@ final class PartsTests: XCTestCase {
         XCTAssertEqual(WebScreen.agent(system: "15.8", pad: true), "Version/15.8 Safari/605.1.15 HisClass/1.0")
     }
 
+    /// `#` 뒤만 다르면 웹이 새로 읽지 않음
+    func testSamePage() {
+        func same(_ a: String, _ b: String) -> Bool {
+            WebScreen.samePage(URL(string: Config.home.absoluteString + a)!, URL(string: Config.home.absoluteString + b)!)
+        }
+        XCTAssertTrue(same("class.html", "class.html#v=1"))
+        XCTAssertTrue(same("class.html?n=1#v=1", "class.html?n=1#v=2"))
+        XCTAssertFalse(same("class.html#v=1", "class.html"), "가려는 주소에 # 이 없으면 새로 읽음")
+        XCTAssertFalse(same("class.html#v=1", "class.html#v=1"), "똑같은 주소도 새로 읽음")
+        XCTAssertFalse(same("class.html", "class.html"))
+        XCTAssertFalse(same("class.html", "class.html?n=1#v=1"))
+        XCTAssertFalse(same("class-app.html#x", "class.html#x"))
+    }
+
+    /// 진짜 웹 화면으로: «다시 열기»가 떠 있을 때 `#` 뒤만 다른 링크를 열어도 빈 화면이나 «다시 열기»에 갇히지 않음
+    func testLinkWhileRetryIsUp() async throws {
+        let pages = try Pages()
+        defer { pages.stop() }
+        let route = Route(base: try await pages.start())
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("screen-" + UUID().uuidString, isDirectory: true)
+        let screen = WebScreen(route: route, keeper: Keeper(folder: folder))
+        let w = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first))
+        w.rootViewController = screen
+        w.isHidden = false
+        defer { w.isHidden = true }
+        let web = try XCTUnwrap(find(WKWebView.self, in: screen.view)), again = try XCTUnwrap(find(RetryView.self, in: screen.view))
+        let button = try XCTUnwrap(find(UIButton.self, in: again)), words = try XCTUnwrap(find(UILabel.self, in: again))
+        func at(_ u: URL) -> Bool { !web.isLoading && web.url?.absoluteString == u.absoluteString }
+        // 끝까지 온 쪽인지(맨 끝의 스크립트가 돌았는지)와 지금 자리
+        func seen() async throws -> [String]? {
+            try await web.callAsyncJavaScript("return [document.body.id, location.hash]", arguments: [:], in: nil, contentWorld: .page) as? [String]
+        }
+
+        // 1 오다 끊긴 쪽: 통째로 다시 읽음
+        pages.how = { _ in .cut }
+        screen.open(route.start)
+        await until("오다 끊김") { !again.isHidden }
+        XCTAssertEqual(words.text, RetryView.offline)
+        pages.how = { _ in .whole }
+        screen.open(route.lecture("1"))
+        XCTAssertFalse(again.isHidden || button.isEnabled, "여는 중임이 보임")
+        await until("끊긴 뒤에 연 링크") { again.isHidden && at(route.lecture("1")) }
+        let one = try await seen()
+        XCTAssertEqual(one, ["end", "#v=1"])
+
+        // 2 멀쩡한 쪽에서 새로 읽기가 고장(똑같은 주소 = 새로 읽음) → 다른 링크는 바로, 새로 읽지 않고
+        pages.how = { _ in .broken }
+        screen.open(route.lecture("1"))
+        await until("고장 쪽") { !again.isHidden }
+        XCTAssertEqual(words.text, RetryView.broken)
+        pages.how = { _ in .whole }
+        let asked = pages.asked.count
+        screen.open(route.lecture("2"))
+        XCTAssertTrue(again.isHidden, "멀쩡한 쪽이면 바로 걷음")
+        await until("그 자리에서 옮김") { at(route.lecture("2")) }
+        XCTAssertEqual(pages.asked.count, asked, "새로 읽지 않음")
+
+        // 3 답이 없는 이동이 매달려 있을 때
+        pages.how = { $0.contains("class-app") ? .silent : .whole }
+        screen.open(route.invite(Invite(code: "0123456789abcdef0123456789abcdef", who: "s")))
+        await until("답이 없음") { !again.isHidden }
+        screen.open(route.lecture("3"))
+        XCTAssertTrue(again.isHidden, "매달린 이동은 그만둠")
+        await until("그만두고 옮김") { at(route.lecture("3")) }
+        try await Task.sleep(nanoseconds: 11_000_000_000)
+        XCTAssertTrue(again.isHidden, "10초 뒤에 다시 뜨지 않음")
+        let three = try await seen()
+        XCTAssertEqual(three, ["end", "#v=3"])
+    }
+
+    private func until(_ what: String, line: UInt = #line, _ done: () -> Bool) async {
+        let end = Date().addingTimeInterval(40)
+        while !done() {
+            if Date() > end { XCTFail(what, line: line); return }
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
+    }
+
+    /// «다시 열기»를 누르면 여는 중임이 보이고, 못 열면 다시 누를 수 있음
+    func testRetryShowsItIsTrying() throws {
+        let v = RetryView()
+        v.frame = CGRect(x: 0, y: 0, width: 320, height: 568)
+        v.layoutIfNeeded()
+        let b = try XCTUnwrap(find(UIButton.self, in: v)), wheel = try XCTUnwrap(find(UIActivityIndicatorView.self, in: v))
+        v.show(RetryView.offline)
+        XCTAssertTrue(b.isEnabled)
+        XCTAssertFalse(wheel.isAnimating)
+        v.trying = true
+        XCTAssertFalse(b.isEnabled)
+        XCTAssertTrue(wheel.isAnimating)
+        XCTAssertEqual(wheel.center.x, b.bounds.midX, accuracy: 1)
+        XCTAssertEqual(wheel.center.y, b.bounds.midY, accuracy: 1)
+        v.show(RetryView.broken)
+        XCTAssertTrue(b.isEnabled)
+        XCTAssertFalse(wheel.isAnimating)
+    }
+
+    private func find<T: UIView>(_ kind: T.Type, in v: UIView) -> T? {
+        for s in v.subviews {
+            if let t = s as? T { return t }
+            if let t = find(kind, in: s) { return t }
+        }
+        return nil
+    }
+
     func testFailures() {
         XCTAssertFalse(WebScreen.isRealFailure(NSError(domain: NSURLErrorDomain, code: NSURLErrorCancelled)))
         XCTAssertFalse(WebScreen.isRealFailure(NSError(domain: "WebKitErrorDomain", code: 102)))
@@ -218,7 +379,7 @@ final class PartsTests: XCTestCase {
     /// 골라 쓰는 대리자 메서드는 서명이 조금만 어긋나도 조용히 안 불림 → 애플이 부르는 이름으로 실제로 있는지 봄
     func testDelegatesAreWired() {
         for s in ["webView:decidePolicyForNavigationAction:decisionHandler:", "webView:decidePolicyForNavigationResponse:decisionHandler:",
-                  "webView:didCommitNavigation:", "webView:didFinishNavigation:",
+                  "webView:didStartProvisionalNavigation:", "webView:didCommitNavigation:", "webView:didFinishNavigation:",
                   "webView:didFailProvisionalNavigation:withError:", "webView:didFailNavigation:withError:", "webViewWebContentProcessDidTerminate:",
                   "webView:createWebViewWithConfiguration:forNavigationAction:windowFeatures:",
                   "webView:runJavaScriptAlertPanelWithMessage:initiatedByFrame:completionHandler:",
@@ -233,7 +394,7 @@ final class PartsTests: XCTestCase {
                   "application:didRegisterForRemoteNotificationsWithDeviceToken:", "application:didFailToRegisterForRemoteNotificationsWithError:"] {
             XCTAssertTrue(AppDelegate.instancesRespond(to: NSSelectorFromString(s)), s)
         }
-        for s in ["scene:willConnectToSession:options:", "scene:openURLContexts:", "sceneDidBecomeActive:"] {
+        for s in ["scene:willConnectToSession:options:", "scene:openURLContexts:", "scene:continueUserActivity:", "sceneDidBecomeActive:"] {
             XCTAssertTrue(SceneDelegate.instancesRespond(to: NSSelectorFromString(s)), s)
         }
     }
@@ -324,5 +485,66 @@ final class PartsTests: XCTestCase {
         XCTAssertTrue(s.hasPrefix("if (String(location.href).indexOf(\"http:"))
         XCTAssertTrue(s.hasSuffix("\nSHIM"))
         XCTAssertFalse(s.contains("</script>"))
+    }
+}
+
+/// 시험 안에서만 도는 작은 웹 서버(이 기계 안): 쪽마다 멀쩡함 · 오다 끊김 · 고장 쪽 · 답 없음
+private final class Pages {
+    enum How { case whole, cut, broken, silent }
+
+    var how: (String) -> How = { _ in .whole }
+    /// 지금까지 달라고 한 쪽
+    private(set) var asked: [String] = []
+    private let listener: NWListener
+    private var lines: [NWConnection] = []
+
+    init() throws {
+        listener = try NWListener(using: .tcp)
+        listener.newConnectionHandler = { [weak self] line in
+            self?.lines.append(line)
+            line.start(queue: .main)
+            self?.hear(line, Data())
+        }
+    }
+
+    /// 열고 뿌리 주소를 돌려줌
+    func start() async throws -> URL {
+        listener.start(queue: .main)
+        for _ in 0..<100 where listener.state != .ready { try await Task.sleep(nanoseconds: 100_000_000) }
+        let port = try XCTUnwrap(listener.port).rawValue
+        return try XCTUnwrap(URL(string: "http://localhost:\(port)/hisbooks/"))
+    }
+
+    func stop() {
+        listener.cancel()
+        lines.forEach { $0.cancel() }
+    }
+
+    private func hear(_ line: NWConnection, _ got: Data) {
+        line.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { [weak self] data, _, done, error in
+            let all = got + (data ?? Data())
+            if let end = all.range(of: Data("\r\n\r\n".utf8)) {
+                self?.answer(line, String(decoding: all[..<end.lowerBound], as: UTF8.self))
+            } else if !done && error == nil {
+                self?.hear(line, all)
+            }
+        }
+    }
+
+    private func answer(_ line: NWConnection, _ head: String) {
+        let path = head.split(separator: " ").dropFirst().first.map(String.init) ?? ""
+        asked.append(path)
+        let kind = how(path)
+        if kind == .silent { return }
+        let filler = String(repeating: "x", count: 9000)
+        let body = Data(("<!doctype html><html><head><meta charset=utf-8><title>x</title></head><body><div id=app><p>x</p></div><!--"
+            + filler + "--><script>document.body.id = 'end'</script></body></html>").utf8)
+        let top = "HTTP/1.1 " + (kind == .broken ? "503 x" : "200 OK") + "\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: \(body.count)"
+            + "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n"
+        let part: Data = kind == .cut ? body.prefix(4000) : body
+        // 앞부분이 그려진 뒤에 끊음
+        line.send(content: Data(top.utf8) + part, completion: .contentProcessed { _ in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { line.cancel() }
+        })
     }
 }

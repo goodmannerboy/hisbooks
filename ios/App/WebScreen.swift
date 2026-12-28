@@ -25,6 +25,11 @@ final class WebScreen: UIViewController {
     /// 지금 여는 쪽의 첫 부분이 왔는지
     private var arrived = false
     private var round = 0
+    /// 지금 여는 이동(쪽이 왔거나 그만두면 nil)
+    private var going: WKNavigation?
+    /// 웹에 지금 들어 있는 쪽: 없음(처음 · 웹이 꺼짐) · 덜 옴(오는 중이거나 오다 끊김) · 다 옴
+    private enum Inside { case none, part, whole }
+    private var inside = Inside.none
     /// 뒤에 있을 때 웹이 꺼짐 → 앞으로 오면 다시 엶
     private var reloadLater = false
     private var crashes: [Date] = []
@@ -141,13 +146,47 @@ final class WebScreen: UIViewController {
         clearFront()
         wanted = url
         Config.step("엶 " + url.lastPathComponent)
-        web.load(URLRequest(url: url))
+        load(url)
     }
 
     private func reopen() {
         guard let u = wanted else { return }
-        watch()
-        web.load(URLRequest(url: u))
+        if !failed { watch() }   // 뒤에서 꺼진 웹
+        load(u)
+    }
+
+    /// 웹은 보던 쪽과 `#` 뒤만 다른 주소를 새로 읽지 않고 그 자리에서 옮김(didStart · didCommit 이 오지 않음).
+    /// «다시 열기»가 떠 있을 때 그런 주소면: 다 온 쪽은 여기서 걷고, 오다 끊긴 쪽은 주소만 바꿔 통째로 다시 읽음(안 그러면 빈 화면에 갇힘)
+    private func load(_ url: URL) {
+        guard failed else { web.load(URLRequest(url: url)); return }
+        let now = web.isLoading ? web.backForwardList.currentItem?.url : web.url   // 여는 중의 web.url 은 가려는 주소
+        let same = inside != .none && (now.map { WebScreen.samePage($0, url) } ?? false)
+        if same && inside == .whole {
+            round += 1
+            shown()
+        } else {
+            retryView.trying = true
+            watch()
+            if same {
+                web.callAsyncJavaScript("history.replaceState(null, '', u); location.reload()", arguments: ["u": url.absoluteString], in: nil, in: .page)
+                return
+            }
+        }
+        web.load(URLRequest(url: url))
+    }
+
+    /// 웹이 새로 읽지 않는 주소: `#` 이 있고 그 앞이 보던 쪽과 같음(통째로 같으면 새로 읽음)
+    nonisolated static func samePage(_ now: URL, _ to: URL) -> Bool {
+        guard to.fragment != nil, now.absoluteString != to.absoluteString else { return false }
+        return now.absoluteString.prefix { $0 != "#" } == to.absoluteString.prefix { $0 != "#" }
+    }
+
+    /// 쪽이 왔음 → «다시 열기»를 걷음(round 는 올리지 않음: 10초 뒤 덮개 확인이 남아 있어야 함)
+    private func shown() {
+        failed = false
+        retryView.isHidden = true
+        retryView.trying = false
+        setNeedsStatusBarAppearanceUpdate()
     }
 
     /// 덮개에 갇히지 않음: 10초 안에 쪽이 안 오면 «다시 열기»(늦게라도 오면 그 쪽이 보임) · 왔는데 그려지지 않으면 20초 더 기다렸다가 걷음
@@ -167,7 +206,7 @@ final class WebScreen: UIViewController {
     /// 앞으로 옴: 뒤에서 꺼졌거나 못 열었으면 다시
     func cameBack() {
         guard started else { return }
-        if reloadLater { reloadLater = false; reopen() } else if failed { reopen() }
+        if reloadLater { reloadLater = false; reopen() } else if failed && !web.isLoading { reopen() }
     }
 
     private func networkChanged(_ ok: Bool) {
@@ -341,20 +380,28 @@ extension WebScreen: WKNavigationDelegate {
         mainFrame && (status ?? 200) >= 400
     }
 
+    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
+        going = navigation
+        watch()
+    }
+
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        going = nil
         arrived = true
-        failed = false
-        retryView.isHidden = true
+        inside = .part
+        shown()
         UIApplication.shared.isIdleTimerDisabled = false
-        setNeedsStatusBarAppearanceUpdate()
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        inside = .whole
         lift(after: 4)
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: any Error) {
-        if WebScreen.isRealFailure(error) { fail(RetryView.offline) }
+        if WebScreen.isRealFailure(error) { fail(RetryView.offline); return }
+        // 그만둔 이동: 보던 쪽은 그대로 있으니 10초 뒤의 «다시 열기»를 막음
+        if navigation === going && lifted && !failed { going = nil; round += 1 }
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) {
@@ -369,6 +416,7 @@ extension WebScreen: WKNavigationDelegate {
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        inside = .none
         if closePanel != nil { clearFront() }
         UIApplication.shared.isIdleTimerDisabled = false
         if let now = webView.url, route.isOurs(now) { wanted = now }   // 보던 자리로

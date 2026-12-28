@@ -82,6 +82,8 @@ struct Route {
         return page("class.html?n=1" + (ids.isEmpty ? "" : "#n=" + ids.joined(separator: ",")))
     }
 
+    func lecture(_ id: String) -> URL { page("class.html#v=" + id) }
+
     private func page(_ s: String) -> URL {
         URL(string: s, relativeTo: base)?.absoluteURL ?? base
     }
@@ -100,6 +102,30 @@ struct Route {
         for part in text.components(separatedBy: .whitespacesAndNewlines) where part.lowercased().hasPrefix("http") {
             guard let url = URL(string: part), isOurs(url), url.lastPathComponent != "class-privacy.html" else { continue }
             if let i = Route.invite(fromQuery: URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems) { return i }
+        }
+        return nil
+    }
+
+    enum Link: Equatable {
+        case invite(Invite)
+        case lecture(String)
+        case notice([String])
+    }
+
+    /// 카톡이나 사파리에서 누른 우리 주소. 모르는 꼴이면 nil = 첫 화면
+    func link(_ url: URL) -> Link? {
+        guard isOurs(url), url.lastPathComponent != "class-privacy.html" else { return nil }
+        let parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        if let i = Route.invite(fromQuery: parts?.queryItems) { return .invite(i) }
+        let tail = parts?.fragment ?? ""
+        if tail.hasPrefix("v=") {
+            guard let id = Route.ids([String(tail.dropFirst(2))]).first else { return nil }
+            let fromAlert = parts?.queryItems?.contains { $0.name == "n" && $0.value == "1" } ?? false
+            return fromAlert ? .notice([id]) : .lecture(id)
+        }
+        if tail.hasPrefix("n=") {
+            let ids = Route.ids(tail.dropFirst(2).split(separator: ",").map(String.init))
+            return ids.isEmpty ? nil : .notice(ids)
         }
         return nil
     }

@@ -40,11 +40,12 @@ codesign --force --sign - --entitlements "$W/app.entitlements" --generate-entitl
 if [ "$WHAT" = 시험 ]; then
   codesign -d --entitlements - --xml "$APP" > "$W/got.plist" 2> /dev/null
   [ "$(val aps-environment "$W/got.plist")" = production ] || stop "알림 권한이 안 붙음"
+  [ "$(val com.apple.developer.associated-domains:0 "$W/got.plist")" = applinks:goodmannerboy.github.io ] || stop "링크 권한이 안 붙음"
   [ "$(val ApplicationProperties:CFBundleIdentifier "$A/Info.plist")" = io.github.goodmannerboy.hisclass ] || stop "묶음이 앱 꼴이 아님"
   [ "$(val CFBundleVersion "$APP/Info.plist")" = "$BUILD" ] || stop "묶음 번호"
   if val hcBase "$APP/Info.plist" > /dev/null; then stop "시험 값이 남음"; fi
   [ "$(lipo -archs "$APP/HisClass" | tr -d ' ')" = arm64 ] || stop "폰에서 도는 앱이 아님"
-  say "통과 올리기 순서(조립 · 알림 권한까지. 애플 서명은 열쇠가 있어야 봄)"
+  say "통과 올리기 순서(조립 · 알림과 링크 권한까지. 애플 서명은 열쇠가 있어야 봄)"
   exit 0
 fi
 
@@ -74,6 +75,7 @@ OPEN="$W/open/Payload/HisClass.app"
 codesign --verify --strict "$OPEN" 2> /dev/null || stop "서명이 맞지 않음"
 codesign -d --entitlements - --xml "$OPEN" > "$W/got.plist" 2> /dev/null
 [ "$(val aps-environment "$W/got.plist")" = production ] || stop "알림 권한이 production 이 아님"
+[ "$(val com.apple.developer.associated-domains:0 "$W/got.plist")" = applinks:goodmannerboy.github.io ] || stop "링크 권한이 없음(애플 App ID 의 Associated Domains 를 켰는지 볼 것)"
 [ "$(val get-task-allow "$W/got.plist")" != true ] || stop "개발용 서명"
 [ "$(val CFBundleIdentifier "$OPEN/Info.plist")" = io.github.goodmannerboy.hisclass ] || stop "앱 이름표(bundle id)"
 [ "$(val CFBundleVersion "$OPEN/Info.plist")" = "$BUILD" ] || stop "묶음 번호"

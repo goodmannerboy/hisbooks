@@ -1,7 +1,7 @@
 import UIKit
 import WebKit
 
-/// 무엇을 먼저 열지 정함: 앱 주소(hisclass://) → 누른 알림 → 클립보드의 설치 링크 → 첫 화면.
+/// 무엇을 먼저 열지 정함: 앱 주소(hisclass:// · 누른 우리 링크) → 누른 알림 → 클립보드의 설치 링크 → 첫 화면.
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
 
@@ -29,6 +29,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             if let r = connectionOptions.notificationResponse { AppDelegate.tapped(Tap(r)) }
             if let ids = AppDelegate.early { AppDelegate.early = nil; self.notice(ids) }
             self.take(connectionOptions.urlContexts)
+            self.follow(connectionOptions.userActivities)
+#if DEBUG
+            if let u = Config.link { self.follow(u) }
+#endif
             self.ready = true
             if scene.activationState == .foregroundActive { self.wake() }
             // 무슨 일이 있어도 덮개에 머물지 않음(살피는 중이면 2.5초 안에 답이 옴 · 붙여넣기 화면은 누를 때까지 둠)
@@ -40,6 +44,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         take(URLContexts)
+    }
+
+    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+        follow([userActivity])
     }
 
     func sceneDidBecomeActive(_ scene: UIScene) {
@@ -57,7 +65,26 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     private func take(_ urls: Set<UIOpenURLContext>) {
         guard let i = urls.compactMap({ route.invite(fromScheme: $0.url) }).first else { return }
         clip.leave()
-        if screen.started || screen.asking { screen.open(route.invite(i)) } else { first = route.invite(i) }
+        go(route.invite(i))
+    }
+
+    /// 카톡이나 사파리에서 누른 우리 주소로 열림
+    private func follow(_ acts: Set<NSUserActivity>) {
+        if let u = acts.first(where: { $0.activityType == NSUserActivityTypeBrowsingWeb })?.webpageURL { follow(u) }
+    }
+
+    private func follow(_ url: URL) {
+        switch route.link(url) {
+        case .invite(let i): clip.leave(); go(route.invite(i))
+        case .lecture(let id): go(route.lecture(id))
+        case .notice(let ids): notice(ids)
+        case nil: break
+        }
+    }
+
+    private func go(_ url: URL) {
+        if screen.asking { clip.skip() }
+        if screen.started || screen.asking { screen.open(url) } else { first = url }
     }
 
     /// 앞으로 올 때마다: 허락 상태를 다시 읽고 · 클립보드에 설치 링크가 있는지 봄

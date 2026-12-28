@@ -1,5 +1,5 @@
 #!/bin/bash
-# 조립 기계(macOS)에서 한 단계씩: release · web · build · unit · iphone · ipad · leave
+# 조립 기계(macOS)에서 한 단계씩: release · links · web · build · unit · iphone · ipad · leave
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 . ci/xg.sh
@@ -36,11 +36,48 @@ release() {
   local app="$DD/Build/Products/Release-iphoneos/HisClass.app"
   # 시험 판의 길(실행 인자)이 배포 판에 없음. 짧은 글은 기계어에 녹아 안 보이므로 그 부분에 있는 긴 글로도 봄
   strings -a "$app/HisClass" > "$DD/strings.txt"
-  if grep -qE 'hcBase|hcToken|hcReset|hcStyle|localhost|XCTestConfigurationFilePath' "$DD/strings.txt"; then say "실패 배포 판에 시험 판의 길이 남음"; exit 1; fi
+  if grep -qE 'hcBase|hcToken|hcReset|hcStyle|hcLink|localhost|XCTestConfigurationFilePath' "$DD/strings.txt"; then say "실패 배포 판에 시험 판의 길이 남음"; exit 1; fi
   plutil -p "$app/Info.plist" > "$OUT/info-release.txt"
   if grep -qE 'hcBase|hcToken|NSAppTransportSecurity' "$OUT/info-release.txt"; then say "실패 배포 판 Info.plist 에 시험 값"; exit 1; fi
   [ "$NAME" = arm ] && (cd "$DD/Build/Products/Release-iphoneos" && zip -qry "$OUT/HisClass-unsigned.app.zip" HisClass.app)
   say "통과 배포 판 조립(서명 없음)"
+}
+
+# 어느 주소를 앱이 받는지: 뿌리 저장소에 올릴 파일을 애플의 도구로 풀어 봄(인터넷 없이 · 팀 번호는 아무것이나)
+links() {
+  local file="$OUT/apple-app-site-association" home=https://goodmannerboy.github.io/hisbooks bad=0 want url got
+  local id=5eed0000-0000-4000-8000-000000000001 code=0123456789abcdef0123456789abcdef
+  sed 's/여기에_애플_팀_번호/ABCDE12345/' ../web/apple-app-site-association > "$file"
+  while read -r want url; do
+    got=$(sudo swcutil verify -d goodmannerboy.github.io -j "$file" -u "$url" 2>&1 < /dev/null)
+    echo "$want $url"$'\n'"$got" >> "$OUT/links.txt"
+    case "$(echo "$got" | tr '[:upper:]' '[:lower:]')" in
+      *block*|*exclu*) got=밖 ;;
+      *"not match"*|*"no match"*|*"did not"*) got=밖 ;;
+      *match*) got=앱 ;;
+      *) got=밖 ;;
+    esac
+    [ "$got" = "$want" ] || { bad=1; say "실패 링크 $url · $got"; }
+  done << EOF
+앱 $home/class.html
+앱 $home/class.html#v=$id
+앱 $home/class.html?n=1#v=$id
+앱 $home/class.html?n=1#n=$id,$id
+앱 $home/class-app.html?c=$code&w=s
+앱 $home/class-app.html?c=$code
+밖 $home/class.html?demo=1
+밖 $home/class.html?demo=1&trial=1#v=$id
+밖 $home/class.html?preview=1
+밖 $home/class.html?in=1
+밖 $home/class.html#k=abc
+밖 $home/class-app.html?demo=1&c=$code
+밖 $home/class-privacy.html
+밖 $home/class-admin.html
+밖 $home/
+밖 https://goodmannerboy.github.io/
+EOF
+  [ $bad = 0 ] && say "통과 앱이 받을 주소"
+  return $bad
 }
 
 web() {
@@ -150,7 +187,7 @@ tests() {
     -parallel-testing-enabled NO "$@"
   rc=$?
   # 앱이 스스로 남긴 기록 줄은 뺌
-  grep -E "^Test Case .*(passed|failed)|error:" "$OUT/test-$name.txt" | grep -vE 'HisClass\[|ProcessSuspension' | sort -u >> "$OUT/result.txt"
+  grep -E "^Test Case .*(passed|failed|skipped)|error:" "$OUT/test-$name.txt" | grep -vE 'HisClass\[|ProcessSuspension' | sort -u >> "$OUT/result.txt"
   grep -E "Executed [0-9]+ test" "$OUT/test-$name.txt" | tail -1 >> "$OUT/result.txt"
   if [ $rc -eq 0 ]; then say "통과 $name"; else say "실패 $name ($rc)"; fi
   load "$name 끝"

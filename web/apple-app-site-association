@@ -1,0 +1,18 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["여기에_애플_팀_번호.io.github.goodmannerboy.hisclass"],
+        "components": [
+          { "/": "/hisbooks/class.html", "?": { "demo": "?*" }, "exclude": true },
+          { "/": "/hisbooks/class.html", "?": { "preview": "?*" }, "exclude": true },
+          { "/": "/hisbooks/class.html", "?": { "in": "?*" }, "exclude": true },
+          { "/": "/hisbooks/class.html", "#": "k=*", "exclude": true },
+          { "/": "/hisbooks/class.html" },
+          { "/": "/hisbooks/class-app.html", "?": { "demo": "?*" }, "exclude": true },
+          { "/": "/hisbooks/class-app.html" }
+        ]
+      }
+    ]
+  }
+}

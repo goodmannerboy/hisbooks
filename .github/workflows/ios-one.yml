@@ -66,8 +66,13 @@ jobs:
         env:
           WHAT: 시험
           VERSION: ''
-          BUILD: ${{ github.run_number }}
+          BUILD: ${{ github.run_number }}.${{ github.run_attempt }}
         run: bash ios/ci/release.sh
+      - name: 앱이 받을 주소
+        if: ${{ inputs.name == 'intel18' }}
+        continue-on-error: true
+        timeout-minutes: 3
+        run: bash ios/ci/run.sh links
       - name: 여기까지 남기기(배포 판)
         if: ${{ !cancelled() }}
         continue-on-error: true

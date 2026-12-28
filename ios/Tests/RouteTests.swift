@@ -75,6 +75,23 @@ final class RouteTests: XCTestCase {
         XCTAssertNil(r.invite(fromScheme: URL(string: home + "class.html?c=" + code)!))
     }
 
+    func testLinks() {
+        func l(_ s: String) -> Route.Link? { r.link(URL(string: s)!) }
+        XCTAssertEqual(l(home + "class-app.html?c=" + code + "&w=p"), .invite(Invite(code: code, who: "p")))
+        XCTAssertEqual(l(home + "class.html?c=" + code), .invite(Invite(code: code, who: nil)))
+        XCTAssertEqual(l(home + "class.html#v=" + id1), .lecture(id1))
+        XCTAssertEqual(l(home + "class.html?n=1#v=" + id1), .notice([id1]))
+        XCTAssertEqual(l(home + "class.html?n=1#n=" + id1 + "," + id2), .notice([id1, id2]))
+        // 나머지는 첫 화면
+        for s in ["class.html", "class.html?n=1", "class.html#k=abc", "class.html#v=x", "class.html#v=" + id1 + "'", "class.html#n=x", "class.html#rec",
+                  "class-app.html", "class-app.html?c=123", "class-privacy.html?c=" + code, "class-admin.html?c=" + code, ""] {
+            XCTAssertNil(l(home + s), s)
+        }
+        XCTAssertNil(l("https://example.com/hisbooks/class.html#v=" + id1))
+        XCTAssertNil(l("http://goodmannerboy.github.io/hisbooks/class.html#v=" + id1))
+        XCTAssertEqual(r.lecture(id1).absoluteString, home + "class.html#v=" + id1)
+    }
+
     func testAddresses() {
         XCTAssertEqual(r.start.absoluteString, home + "class.html")
         XCTAssertEqual(r.invite(Invite(code: code, who: "s")).absoluteString, home + "class-app.html?c=" + code + "&w=s")

@@ -56,5 +56,5 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           WHAT: ${{ inputs.what }}
           VERSION: ${{ inputs.version }}
-          BUILD: ${{ github.run_number }}
+          BUILD: ${{ github.run_number }}.${{ github.run_attempt }}
         run: bash ios/ci/release.sh
