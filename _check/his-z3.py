@@ -57,7 +57,7 @@ ck('숫자 단추: 그림이 다 온 뒤에만 바꿈(html.z3k · z3p)', T.count
 ck('그림은 키오스크를 켤 때만 받음', T.count('this._z3Load();') == 2 and 'if (this.state && this.state.kiosk) { this._paintDots(); this._z3Load(); }' in T)
 ch = tags(M, 'class="z3c"')
 ck('캐릭터 자리는 하나 · 축하하는 날에만(생일 · 티어 · 등원 수 · 과제 연속 · 첫 등원)', len(ch) == 1 and M.count('value="{{ kFxCh }}"') == 1 and set(re.findall(r'\.z3c\[data-p=(\w+)\]', T)) == {'yay', 'gem', 'num', 'pot'})
-ck('첫 화면은 로고만(원장님 12-25 · v33.449 부터 벽의 돋을새김) · «전화번호 뒤 4자리»', 'zfish' not in T and 'z3w' not in T and 'class="kio-scr"' in M and T.count('뒷 4자리') == 0 and M.count('>전화번호 뒤 4자리를 눌러주세요</div>') == 1)
+ck('첫 화면은 로고만(원장님 12-25 · v33.449 부터 벽의 돋을새김) · «전화번호 뒤 4자리»', 'zfish' not in T and 'z3w' not in T and 'class="kio-scr"' in M and T.count('뒷 4자리') == 0 and M.count('>전화번호 <b>뒤 4자리</b>를 눌러주세요</div>') == 1)
 ck('로고(벽의 돋을새김)와 캐릭터는 한 화면에 같이 안 나옴', "kFxRel: (this._kZ3(S.checkinResult) ? '0' : '1')" in T and M.count('class="kio-res" data-krel="{{ kFxRel }}"') == 1 and '.kio-res[data-krel="0"]' in T)
 
 # 3. 관리 앱
