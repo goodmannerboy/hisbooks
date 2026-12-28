@@ -360,4 +360,44 @@ else
   bad '줄인 앱 파일이 없음'
 fi
 
+# ---------------------------------------------------------------- 크롬을 한 번도 안 연 폰(삼성 인터넷만 쓰던 폰)에서 초대 링크로 처음 켬
+new_chrome() {
+  local i xml at seen=0 taps=0
+  sh_ "am force-stop $PKG"
+  sh_ pm clear com.android.chrome
+  sh_ pm clear "$PKG"
+  sh_ cmd locale set-app-locales com.android.chrome --user 0 --locales ko-KR
+  printf '%s\n' "chrome --disable-digital-asset-link-verification-for-url=https://goodmannerboy.github.io --host-resolver-rules=\"MAP *.supabase.co ~NOTFOUND\"" > "$OUT/chrome-command-line-new.txt"
+  adb push "$OUT/chrome-command-line-new.txt" /data/local/tmp/chrome-command-line
+  sh_ chmod 644 /data/local/tmp/chrome-command-line
+  adb logcat -c
+  link "${H}class-app.html?c=0123456789abcdef0123456789abcdef&w=s"
+  for i in 1 2 3 4 5 6 7; do
+    sleep 4
+    shot "7-new-chrome-$i"
+    xml=$(screen)
+    { echo "[$i]"; front; echo "$xml" | look words; echo "열린 쪽: $(urls 2> /dev/null | tr '\n' ' ')"; } >> "$OUT/new-chrome.txt" 2>&1
+    # 첫 실행 화면이면 «동의하고 계속»에 해당하는 단추를 누름
+    if front | grep -q 'firstrun'; then
+      seen=$((seen + 1))
+      at=$(echo "$xml" | look find '(terms_accept|lightweight_fre.*accept|fre_.*continue|continue_button|dismiss_button|accept_button|positive_button|button_primary|primary_button)$')
+      [ -n "$at" ] && { taps=$((taps + 1)); echo "누름 $at" >> "$OUT/new-chrome.txt"; sh_ input tap $at; }
+    elif [ "$i" -ge 2 ] && urls | grep -qE '/class-app\.html'; then
+      break
+    fi
+  done
+  if ! page '/class-app\.html' 40; then
+    bad "처음 쓰는 크롬: 초대 쪽까지 못 감 (첫 실행 화면 $seen번 · 누름 $taps번 · new-chrome.txt)"
+  elif [ "$seen" -eq 0 ]; then
+    ok '처음 쓰는 크롬: 끼어드는 화면 없이 초대 쪽이 열림'
+  else
+    see "처음 쓰는 크롬: 크롬 첫 실행 화면이 끼어듦 · 단추 $taps번 누르고 초대 쪽이 열림 (7-new-chrome-*.png)"
+  fi
+  shot 7-new-chrome-end
+  in_our_task '처음 쓰는 크롬'
+  no_bar '처음 쓰는 크롬' 7-new-chrome-end
+  crash new-chrome
+}
+new_chrome
+
 echo '끝까지 돌았음' >> "$OUT/result.txt"
