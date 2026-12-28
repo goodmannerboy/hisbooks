@@ -1,159 +1,42 @@
-12-28 16:28:23.571   546  1831 I wm_finish_activity: [0,144300620,13,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,app-request]
-12-28 16:28:23.572   546  1831 I wm_pause_activity: [0,144300620,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,userLeaving=false,finish]
-12-28 16:28:23.575   930   930 I wm_on_top_resumed_lost_called: [144300620,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,topStateChangedWhenResumed]
-12-28 16:28:23.576   930   930 I wm_on_paused_called: [144300620,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performPause,0]
-12-28 16:28:23.578   546  1831 I wm_set_resumed_activity: [0,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,resumeTopActivity - onActivityStateChanged]
-12-28 16:28:23.579   546  1831 I wm_resume_activity: [0,19235606,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity]
-12-28 16:28:23.623   546  1031 I wm_finish_activity: [0,19235606,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,app-request]
-12-28 16:28:23.624   546  1031 I wm_pause_activity: [0,19235606,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,userLeaving=false,finish]
-12-28 16:28:23.625  7228  7228 I wm_on_activity_result_called: [19235606,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,ACTIVITY_RESULT]
-12-28 16:28:23.625   546   581 I wm_destroy_activity: [0,144300620,13,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,finish-transit]
-12-28 16:28:23.630   546  1831 I dvm_lock_sample: [system_server,1,binder:546_D,23,ActivityTaskManagerService.java,1960,android.app.ActivityTaskManager$RootTaskInfo com.android.server.wm.ActivityTaskManagerService.getFocusedRootTaskInfo(),,0,null,4]
-12-28 16:28:23.655   546  2399 I wm_set_resumed_activity: [0,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,resumeTopActivity - onActivityStateChanged]
-12-28 16:28:23.656   546  2399 I wm_resume_activity: [0,242411854,13,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity]
-12-28 16:28:23.660   546   582 I input_focus: [Focus request 7aedf99 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,reason=UpdateInputWindows]
-12-28 16:28:23.694   546   663 I input_focus: [Focus entering 7aedf99 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity (server),reason=setFocusedWindow]
-12-28 16:28:23.697   546   588 I am_pss  : [7878,90004,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1,62283776,44490752,0,188301312,0,3,7]
-12-28 16:28:23.700   546   581 I wm_destroy_activity: [0,19235606,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,finish-transit]
-12-28 16:28:23.705   546   588 I am_pss  : [7357,10149,com.android.chrome:privileged_process0,51609600,36003840,0,187916288,0,3,3]
-12-28 16:28:23.708  7260  7260 I cr_VideoPersist: Exited picture in picture with reason: 0
-12-28 16:28:23.708  7260  7260 I wm_on_resume_called: [242411854,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,RESUME_ACTIVITY,49]
-12-28 16:28:23.708  7260  7260 I wm_on_top_resumed_gained_called: [242411854,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,topWhenResuming]
-12-28 16:28:23.788   546   588 I am_pss  : [1629,10084,android.process.acore,13126656,3764224,7069696,113938432,0,19,1]
-12-28 16:28:23.805   546   588 I am_pss  : [2155,10124,com.google.process.gapps,7822336,1642496,3473408,103837696,0,19,3]
-12-28 16:28:23.879   930   930 I wm_on_stop_called: [144300620,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,LIFECYCLER_STOP_ACTIVITY,0]
-12-28 16:28:23.886   930   930 I wm_on_destroy_called: [144300620,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performDestroy,0]
-12-28 16:28:23.938  7228  7228 I wm_on_stop_called: [19235606,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,LIFECYCLER_STOP_ACTIVITY,1]
-12-28 16:28:23.939  7228  7228 I wm_on_destroy_called: [19235606,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,performDestroy,0]
-12-28 16:28:24.743   546   589 I am_uid_idle: 10118
-12-28 16:28:24.854   546   652 D ActivityManager: freezing 7594 com.google.android.gms.ui
-12-28 16:28:24.854   546   652 I am_freeze: [7594,com.google.android.gms.ui]
-12-28 16:28:24.880   546   652 I am_compact: [7594,com.google.android.gms.ui,ANON,162244,106060,55168,0,-8660,0,-8660,8660,25,SOME,0,905,19,73408,-3420]
-12-28 16:28:33.662   546   652 D ActivityManager: freezing 930 com.google.android.permissioncontroller
-12-28 16:28:33.662   546   652 I am_freeze: [930,com.google.android.permissioncontroller]
-12-28 16:28:33.690   546   652 I am_compact: [930,com.google.android.permissioncontroller,ANON,153580,90480,61780,0,-16556,0,-16556,16556,28,SOME,0,905,19,76828,-4892]
-12-28 16:28:35.618   546   588 I am_pss  : [1208,10169,com.google.android.apps.nexuslauncher,69177344,53346304,0,220110848,0,5,3]
-12-28 16:28:39.501  7260  7351 I cr_media: Create MediaDrmBridge with level L3 and origin C56DF1C5C2B82FBBFE017839BF0A5CE0
-12-28 16:28:39.602  7260  7260 E cr_media: EventListener: No session for event 1.
-12-28 16:28:39.621  7260  7351 I cr_media: Provisioning origin ID C56DF1C5C2B82FBBFE017839BF0A5CE0
-12-28 16:28:39.694  7260  7351 I cr_media: Create MediaDrmBridge with level L1 and origin C56DF1C5C2B82FBBFE017839BF0A5CE0
-12-28 16:28:39.699  7260  7351 E cr_media: Security level L1 not supported!
-12-28 16:28:39.700  7260  7351 I cr_media: Create MediaDrmBridge with level L3 and origin E21645E281DA987188BC8FE3BFC74CEC
-12-28 16:28:39.755   546  1831 I am_uid_running: 90005
-12-28 16:28:39.774   546   590 I am_proc_start: [0,8276,90005,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2,,{com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2}]
-12-28 16:28:39.774   546   590 I ActivityManager: Start proc 8276:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0ai5 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2}
-12-28 16:28:39.784   546  1831 I am_proc_bound: [0,8276,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2]
-12-28 16:28:39.785   546  1831 I am_uid_active: 90005
-12-28 16:28:39.790  8276  8276 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 isIsolated=true
-12-28 16:28:39.791   546  1831 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 90005. pid: 8276
-12-28 16:28:39.792  8276  8276 I cr_ChildProcessService: Creating new ChildProcessService pid=8276
-12-28 16:28:39.795  8276  8290 I cr_LibraryLoader: Successfully loaded native library
-12-28 16:28:39.796  8276  8290 I cr_CachingUmaRecorder: Flushed 10 samples from 10 histograms.
-12-28 16:28:39.805  8276  8290 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
-12-28 16:28:39.805   546  1831 I ActivityManager: Killing 8276:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0a149i-8995 (adj 0): isolated not needed
-12-28 16:28:39.805   546  1831 I am_kill : [0,8276,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2,0,isolated not needed]
-12-28 16:28:39.815  7260  7260 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=8276)
-12-28 16:28:39.825   546  2065 I am_proc_died: [0,8276,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2,0,10]
-12-28 16:28:39.826   546  2065 I am_uid_stopped: 90005
-12-28 16:28:39.829   546   588 I am_pss  : [7594,10124,com.google.android.gms.ui,25460736,3997696,8867840,161480704,0,19,2]
-12-28 16:28:39.831   546   588 I am_pss  : [7562,10170,com.google.android.healthconnect.controller,9542656,6504448,1716224,98750464,0,19,2]
-12-28 16:28:39.833   546   588 I am_pss  : [1690,10119,com.google.android.apps.wellbeing,22398976,21172224,0,76324864,0,19,2]
-12-28 16:28:39.835   546   588 I am_pss  : [7571,10189,com.google.android.cellbroadcastreceiver,16985088,13086720,2469888,110411776,0,19,1]
-12-28 16:28:39.839   546   588 I am_pss  : [4994,10131,com.google.android.apps.messaging,75669504,48394240,0,237547520,0,19,4]
-12-28 16:28:39.841   546   588 I am_pss  : [7536,10116,com.android.traceur,8694784,6688768,724992,100671488,0,19,1]
-12-28 16:28:39.843   546   588 I am_pss  : [7544,10166,com.android.emergency,9457664,7442432,778240,99196928,0,19,2]
-12-28 16:28:39.844   546   588 I am_pss  : [4152,10101,com.android.providers.partnerbookmarks,4814848,1892352,1576960,99102720,0,19,1]
-12-28 16:28:40.031   546   589 I am_uid_idle: 10121
-12-28 16:28:40.135   546   573 I am_uid_running: 90006
-12-28 16:28:40.166   546   590 I am_proc_start: [0,8297,90006,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3,,{com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3}]
-12-28 16:28:40.166   546   590 I ActivityManager: Start proc 8297:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0ai6 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3}
-12-28 16:28:40.168   546   573 I am_proc_bound: [0,8297,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3]
-12-28 16:28:40.169   546   573 I am_uid_active: 90006
-12-28 16:28:40.174  8297  8297 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 isIsolated=true
-12-28 16:28:40.176   546   573 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 90006. pid: 8297
-12-28 16:28:40.177  8297  8297 I cr_ChildProcessService: Creating new ChildProcessService pid=8297
-12-28 16:28:40.180  8297  8311 I cr_LibraryLoader: Successfully loaded native library
-12-28 16:28:40.181  8297  8311 I cr_CachingUmaRecorder: Flushed 10 samples from 10 histograms.
-12-28 16:28:40.186  8297  8297 I auditd  : type=1400 audit(0.0:54): avc:  denied  { setattr } for  comm="ThreadPoolForeg" name="cr_en-us_100000_index.bin" dev="dm-40" ino=320310 scontext=u:r:isolated_app:s0:c512,c768 tcontext=u:object_r:app_data_file:s0:c149,c256,c512,c768 tclass=file permissive=0
-12-28 16:28:40.186  8297  8297 W ThreadPoolForeg: type=1400 audit(0.0:54): avc:  denied  { setattr } for  name="cr_en-us_100000_index.bin" dev="dm-40" ino=320310 scontext=u:r:isolated_app:s0:c512,c768 tcontext=u:object_r:app_data_file:s0:c149,c256,c512,c768 tclass=file permissive=0
-12-28 16:28:40.197  8297  8311 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
-12-28 16:28:40.197   546  1831 I ActivityManager: Killing 8297:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0a149i-8994 (adj 0): isolated not needed
-12-28 16:28:40.197   546  1831 I am_kill : [0,8297,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3,0,isolated not needed]
-12-28 16:28:40.201  7260  7260 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=8297)
-12-28 16:28:40.204   546   573 I am_proc_died: [0,8297,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3,0,10]
-12-28 16:28:40.204   546   573 I am_uid_stopped: 90006
-12-28 16:28:40.336   546   589 I am_uid_idle: 10155
-12-28 16:28:40.336   546   589 I am_uid_idle: 10084
-12-28 16:28:40.645   546   573 I am_uid_running: 90007
-12-28 16:28:40.670   546   590 I am_proc_start: [0,8318,90007,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4,,{com.android.chrome/org.chromium.content.app.SandboxedProcessService0:4}]
-12-28 16:28:40.670   546   590 I ActivityManager: Start proc 8318:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0ai7 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:4}
-12-28 16:28:40.684   546   573 I am_proc_bound: [0,8318,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4]
-12-28 16:28:40.685   546   573 I am_uid_active: 90007
-12-28 16:28:40.690  8318  8318 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4 isIsolated=true
-12-28 16:28:40.692   546   573 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 90007. pid: 8318
-12-28 16:28:40.692  8318  8318 I cr_ChildProcessService: Creating new ChildProcessService pid=8318
-12-28 16:28:40.695  8318  8332 I cr_LibraryLoader: Successfully loaded native library
-12-28 16:28:40.696  8318  8332 I cr_CachingUmaRecorder: Flushed 10 samples from 10 histograms.
-12-28 16:28:40.705  7260  7260 E cr_media: EventListener: No session for event 1.
-12-28 16:28:40.706  8318  8318 I cr_ChildProcessService: Destroying ChildProcessService pid=8318
-12-28 16:28:40.706  8318  8332 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
-12-28 16:28:40.706   546  1831 I ActivityManager: Killing 8318:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0a149i-8993 (adj 0): isolated not needed
-12-28 16:28:40.707   546  1831 I am_kill : [0,8318,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4,0,isolated not needed]
-12-28 16:28:40.714  7260  7260 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=8318)
-12-28 16:28:40.715   546   573 I am_proc_died: [0,8318,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4,0,10]
-12-28 16:28:40.715   546   573 I am_uid_stopped: 90007
-12-28 16:28:40.724  7260  7351 I cr_media: Provisioning origin ID E21645E281DA987188BC8FE3BFC74CEC
-12-28 16:28:40.767  7260  7351 I cr_media: Create MediaDrmBridge with level L1 and origin E21645E281DA987188BC8FE3BFC74CEC
-12-28 16:28:40.770  7260  7351 E cr_media: Security level L1 not supported!
-12-28 16:28:41.239   546   573 I am_uid_running: 90008
-12-28 16:28:41.262   546   590 I am_proc_start: [0,8342,90008,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5,,{com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5}]
-12-28 16:28:41.262   546   590 I ActivityManager: Start proc 8342:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0ai8 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5}
-12-28 16:28:41.264   546   573 I am_proc_bound: [0,8342,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5]
-12-28 16:28:41.265   546   573 I am_uid_active: 90008
-12-28 16:28:41.270  8342  8342 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5 isIsolated=true
-12-28 16:28:41.272   546   573 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 90008. pid: 8342
-12-28 16:28:41.273  8342  8342 I cr_ChildProcessService: Creating new ChildProcessService pid=8342
-12-28 16:28:41.276  8342  8356 I cr_LibraryLoader: Successfully loaded native library
-12-28 16:28:41.276  8342  8356 I cr_CachingUmaRecorder: Flushed 10 samples from 10 histograms.
-12-28 16:28:41.283  8342  8356 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
-12-28 16:28:41.283   546   573 I ActivityManager: Killing 8342:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0a149i-8992 (adj 0): isolated not needed
-12-28 16:28:41.283   546   573 I am_kill : [0,8342,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5,0,isolated not needed]
-12-28 16:28:41.294  7260  7260 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=8342)
-12-28 16:28:41.309   546   573 I am_proc_died: [0,8342,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5,0,10]
-12-28 16:28:41.309   546   573 I am_uid_stopped: 90008
-12-28 16:28:41.896   546   573 I am_uid_running: 90009
-12-28 16:28:41.918   546   590 I am_proc_start: [0,8363,90009,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6,,{com.android.chrome/org.chromium.content.app.SandboxedProcessService0:6}]
-12-28 16:28:41.918   546   590 I ActivityManager: Start proc 8363:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0ai9 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:6}
-12-28 16:28:41.928   546   573 I am_proc_bound: [0,8363,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6]
-12-28 16:28:41.929   546   573 I am_uid_active: 90009
-12-28 16:28:41.934  8363  8363 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6 isIsolated=true
-12-28 16:28:41.936   546   573 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 90009. pid: 8363
-12-28 16:28:41.937  8363  8363 I cr_ChildProcessService: Creating new ChildProcessService pid=8363
-12-28 16:28:41.940  8363  8377 I cr_LibraryLoader: Successfully loaded native library
-12-28 16:28:41.940  8363  8377 I cr_CachingUmaRecorder: Flushed 10 samples from 10 histograms.
-12-28 16:28:41.954  8363  8377 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
-12-28 16:28:41.955   546   573 I ActivityManager: Killing 8363:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0a149i-8991 (adj 0): isolated not needed
-12-28 16:28:41.955   546   573 I am_kill : [0,8363,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6,0,isolated not needed]
-12-28 16:28:41.958   546  1831 I am_proc_died: [0,8363,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6,0,10]
-12-28 16:28:41.959   546  1831 I am_uid_stopped: 90009
-12-28 16:28:41.959  7260  7260 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=8363)
-12-28 16:28:42.228   546   589 I am_uid_idle: 10087
-12-28 16:28:42.659   546   573 I am_uid_running: 90010
-12-28 16:28:42.682   546   590 I am_proc_start: [0,8384,90010,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7,,{com.android.chrome/org.chromium.content.app.SandboxedProcessService0:7}]
-12-28 16:28:42.682   546   590 I ActivityManager: Start proc 8384:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7/u0ai10 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:7}
-12-28 16:28:42.688   546   573 I am_proc_bound: [0,8384,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7]
-12-28 16:28:42.689   546   573 I am_uid_active: 90010
-12-28 16:28:42.694  8384  8384 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7 isIsolated=true
-12-28 16:28:42.696   546   573 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 90010. pid: 8384
-12-28 16:28:42.696  8384  8384 I cr_ChildProcessService: Creating new ChildProcessService pid=8384
-12-28 16:28:42.700  8384  8398 I cr_LibraryLoader: Successfully loaded native library
-12-28 16:28:42.700  8384  8398 I cr_CachingUmaRecorder: Flushed 10 samples from 10 histograms.
-12-28 16:28:42.707  8384  8398 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
-12-28 16:28:42.708   546   573 I ActivityManager: Killing 8384:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7/u0a149i-8990 (adj 0): isolated not needed
-12-28 16:28:42.708   546   573 I am_kill : [0,8384,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7,0,isolated not needed]
-12-28 16:28:42.718   546   573 I am_proc_died: [0,8384,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7,0,10]
-12-28 16:28:42.718  7260  7260 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=8384)
-12-28 16:28:42.718   546   573 I am_uid_stopped: 90010
-12-28 16:28:42.775   546   573 I am_uid_running: 90011
-12-28 16:28:42.798   546   590 I am_proc_start: [0,8405,90011,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8,,{com.android.chrome/org.chromium.content.app.SandboxedProcessService0:8}]
-12-28 16:28:42.798   546   590 I ActivityManager: Start proc 8405:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8/u0ai11 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:8}
+12-28 22:41:44.037   553   585 I am_uid_idle: 10129
+12-28 22:41:44.513   553  1367 I wm_finish_activity: [0,36759464,13,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,app-request]
+12-28 22:41:44.514   553  1367 I wm_pause_activity: [0,36759464,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,userLeaving=false,finish]
+12-28 22:41:44.520   924   924 I wm_on_top_resumed_lost_called: [36759464,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,topStateChangedWhenResumed]
+12-28 22:41:44.520   924   924 I wm_on_paused_called: [36759464,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performPause,1]
+12-28 22:41:44.524   553   996 I wm_set_resumed_activity: [0,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,resumeTopActivity - onActivityStateChanged]
+12-28 22:41:44.525   553   996 I wm_resume_activity: [0,71146415,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity]
+12-28 22:41:44.538   553   576 I wm_destroy_activity: [0,36759464,13,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,finish-transit]
+12-28 22:41:44.564   553  1875 I wm_finish_activity: [0,71146415,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,app-request]
+12-28 22:41:44.564   553  1875 I wm_pause_activity: [0,71146415,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,userLeaving=false,finish]
+12-28 22:41:44.570  7246  7246 I wm_on_activity_result_called: [71146415,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,ACTIVITY_RESULT]
+12-28 22:41:44.599   553  2153 I wm_set_resumed_activity: [0,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,resumeTopActivity - onActivityStateChanged]
+12-28 22:41:44.601   553  2153 I wm_resume_activity: [0,52097265,13,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity]
+12-28 22:41:44.602   553   577 I input_focus: [Focus request 70512e5 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,reason=UpdateInputWindows]
+12-28 22:41:44.616   553   576 I wm_destroy_activity: [0,71146415,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,finish-transit]
+12-28 22:41:44.617   553   584 I am_pss  : [7558,90001,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1,61638656,44081152,0,187740160,0,3,4]
+12-28 22:41:44.633  7246  7246 I wm_on_stop_called: [71146415,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,LIFECYCLER_STOP_ACTIVITY,0]
+12-28 22:41:44.638  7269  7269 I cr_VideoPersist: Exited picture in picture with reason: 0
+12-28 22:41:44.638  7269  7269 I wm_on_resume_called: [52097265,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,RESUME_ACTIVITY,38]
+12-28 22:41:44.638  7269  7269 I wm_on_top_resumed_gained_called: [52097265,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,topWhenResuming]
+12-28 22:41:44.643  7246  7246 I wm_on_destroy_called: [71146415,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,performDestroy,0]
+12-28 22:41:44.665   553   656 I input_focus: [Focus entering 70512e5 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity (server),reason=setFocusedWindow]
+12-28 22:41:44.785   553   584 I am_pss  : [2082,10128,com.google.process.gapps,7603200,2977792,2027520,104611840,0,19,2]
+12-28 22:41:44.897   924   924 I wm_on_stop_called: [36759464,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,LIFECYCLER_STOP_ACTIVITY,5]
+12-28 22:41:44.898   924   924 I wm_on_destroy_called: [36759464,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performDestroy,0]
+12-28 22:41:46.800   553  1875 D ActivityManager: sync unfroze 2802 com.google.android.gms.unstable for 6
+12-28 22:41:46.801   553   646 I am_unfreeze: [2802,com.google.android.gms.unstable,6]
+12-28 22:41:47.087   553  1367 D ActivityManager: sync unfroze 3916 com.google.android.rkpdapp for 6
+12-28 22:41:47.088   553   646 I am_unfreeze: [3916,com.google.android.rkpdapp,6]
+12-28 22:41:47.097   553   646 D ActivityManager: freezing 4086 com.android.providers.partnerbookmarks
+12-28 22:41:47.104   553   646 I am_freeze: [4086,com.android.providers.partnerbookmarks]
+12-28 22:41:47.104   553   646 D ActivityManager: freezing 2227 android.process.media
+12-28 22:41:47.104   553   646 I am_freeze: [2227,android.process.media]
+12-28 22:41:47.175   553   646 I am_compact: [2227,android.process.media,ANON,115276,63380,51096,0,-6076,0,-6076,6076,70,SOME,0,945,19,76676,-500]
+12-28 22:41:47.987   553  1844 D ActivityManager: sync unfroze 2082 com.google.process.gapps for 7
+12-28 22:41:47.987   553   646 I am_unfreeze: [2082,com.google.process.gapps,7]
+12-28 22:41:52.765   553   584 I am_pss  : [1190,10169,com.google.android.apps.nexuslauncher,63646720,52707328,0,213405696,0,5,3]
+12-28 22:41:57.119   553   646 D ActivityManager: freezing 3916 com.google.android.rkpdapp
+12-28 22:41:57.135   553   646 I am_freeze: [3916,com.google.android.rkpdapp]
+12-28 22:41:57.802   553   646 D ActivityManager: freezing 2802 com.google.android.gms.unstable
+12-28 22:41:57.803   553   646 I am_freeze: [2802,com.google.android.gms.unstable]
+12-28 22:41:57.824   553   646 I am_compact: [2802,com.google.android.gms.unstable,ANON,182088,125680,55344,27320,-8284,0,-8284,8284,21,FULL,134602,905,19,76640,-2420]
