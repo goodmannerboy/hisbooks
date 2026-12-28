@@ -93,6 +93,46 @@ jobs:
           if [ -f out/apk/app-debug.apk ]; then echo 'apk=yes' >> "$GITHUB_OUTPUT"; else echo 'apk=no' >> "$GITHUB_OUTPUT"; fi
           exit 0
 
+      # 스토어에 올릴 때 이 PC 에서 쓰는 서명 도구가 자바 도구로 봐도 맞는지(열쇠는 여기서 만들고 바로 버림)
+      - name: 서명 도구 시험
+        if: steps.bundle.outcome == 'success'
+        run: |
+          set +e
+          R=out/build/result.txt
+          L=out/build/sign.txt
+          A=out/apk/app-release.aab
+          S=android/ci/sign.py
+          K="$(mktemp -d)"
+          JS="$(command -v jarsigner || ls /usr/lib/jvm/*/bin/jarsigner | head -1)"
+          { python3 $S new "$K/k" && python3 $S sign $A "$K/a.aab" "$K/k" && python3 $S check "$K/a.aab" $A; } > "$L" 2>&1
+          c=$?
+          "$JS" -verify -verbose -certs "$K/a.aab" > "$K/v.txt" 2>&1
+          grep -nE 'verified|unsigned|Signed by|Digest|Signature|Warning|Error|Exception|expire' "$K/v.txt" | head -30 >> "$L"
+          if [ $c = 0 ] && grep -q '^jar verified' "$K/v.txt" && ! grep -q 'unsigned entries' "$K/v.txt"; then
+            echo '통과 · 서명 도구(jarsigner 로 확인)' >> "$R"
+          else
+            echo '실패 · 서명 도구' >> "$R"
+          fi
+          # 한 글자라도 바뀐 묶음은 걸려야 함
+          python3 - "$K/a.aab" "$K/b.aab" <<'EOF'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z, zipfile.ZipFile(sys.argv[2], 'w', zipfile.ZIP_DEFLATED) as o:
+              for i in z.infolist():
+                  b = z.read(i.filename)
+                  o.writestr(i.filename, b + b'x' if i.filename == 'BundleConfig.pb' else b)
+          EOF
+          "$JS" -verify "$K/b.aab" > "$K/w.txt" 2>&1
+          head -3 "$K/w.txt" >> "$L"
+          if [ -s "$K/w.txt" ] && ! grep -q '^jar verified' "$K/w.txt"; then echo '통과 · 바뀐 묶음은 걸림' >> "$R"; else echo '실패 · 바뀐 묶음이 안 걸림' >> "$R"; fi
+          # 조립 도구가 받아 둔 bundletool 로도 읽어 봄(없으면 넘어감)
+          CLASSPATH="$(find "$HOME/.gradle/caches/modules-2" -name '*.jar' 2> /dev/null | tr '\n' ':')" \
+            java com.android.tools.build.bundletool.BundleToolMain validate "--bundle=$K/a.aab" > "$K/t.txt" 2>&1
+          if [ $? = 0 ]; then echo '통과 · 서명한 묶음을 bundletool 이 읽음' >> "$R"; else echo '확인 · bundletool 로는 못 봄' >> "$R"; fi
+          head -8 "$K/t.txt" >> "$L"
+          rm -rf "$K"
+          cat "$L" "$R"
+          exit 0
+
       - uses: actions/upload-artifact@v7
         if: always()
         with:
