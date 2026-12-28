@@ -1,4 +1,4 @@
-올린 것 e0f56dd32ac3f41c22762379fec2cd0f63e4687b · 돌린 번호 52302355946
+올린 것 4d06a8d97299ba02cd3960294991afb42ab35a26 · 돌린 번호 52335904281
 조립 success · 가상 폰 success
 
 [build]
@@ -7,6 +7,9 @@
 통과 · 시험용 앱 조립
 통과 · 스토어용 묶음 조립
 통과 · 묶음은 서명 없음
+통과 · 서명 도구(jarsigner 로 확인)
+통과 · 바뀐 묶음은 걸림
+확인 · bundletool 로는 못 봄
 
 [api33]
 통과 · 설치됨
@@ -19,7 +22,7 @@
 통과 · 안 받는 주소: http://goodmannerboy.github.io/hisbooks/class.html
 통과 · 안 받는 주소: https://goodmannerboy.github.io/
 통과 · 안 받는 주소: https://example.com/hisbooks/class.html
-통과 · 처음 켬: open kind=missed waited=1091 ms
+통과 · 처음 켬: open kind=missed waited=945 ms
 통과 · 처음 켬: 우리 앱 일감 안에서 크롬이 그림
 통과 · 처음 켬: 주소 줄이 없음
 통과 · 처음 켬: 찍은 그림에 흰 화면이 없음
@@ -45,7 +48,7 @@
 통과 · wrong-link: 앱이 죽지 않음
 통과 · 줄인 앱: 체험 쪽이 열림
 통과 · 줄인 앱: 우리 앱 일감 안에서 크롬이 그림
-통과 · 줄인 앱: 처음 켬 open kind=missed waited=817 ms
+통과 · 줄인 앱: 처음 켬 open kind=missed waited=839 ms
 통과 · 줄인 앱 아이콘: 우리 앱 일감 안에서 크롬이 그림
 통과 · release: 앱이 죽지 않음
 끝까지 돌았음
@@ -61,7 +64,7 @@
 통과 · 안 받는 주소: http://goodmannerboy.github.io/hisbooks/class.html
 통과 · 안 받는 주소: https://goodmannerboy.github.io/
 통과 · 안 받는 주소: https://example.com/hisbooks/class.html
-통과 · 처음 켬: open kind=missed waited=724 ms
+통과 · 처음 켬: open kind=missed waited=895 ms
 통과 · 처음 켬: 우리 앱 일감 안에서 크롬이 그림
 통과 · 처음 켬: 주소 줄이 없음
 통과 · 처음 켬: 찍은 그림에 흰 화면이 없음
@@ -87,7 +90,7 @@
 통과 · wrong-link: 앱이 죽지 않음
 통과 · 줄인 앱: 체험 쪽이 열림
 통과 · 줄인 앱: 우리 앱 일감 안에서 크롬이 그림
-통과 · 줄인 앱: 처음 켬 open kind=missed waited=1049 ms
+통과 · 줄인 앱: 처음 켬 open kind=missed waited=734 ms
 통과 · 줄인 앱 아이콘: 우리 앱 일감 안에서 크롬이 그림
 통과 · release: 앱이 죽지 않음
 끝까지 돌았음
@@ -103,10 +106,10 @@
 통과 · 안 받는 주소: http://goodmannerboy.github.io/hisbooks/class.html
 통과 · 안 받는 주소: https://goodmannerboy.github.io/
 통과 · 안 받는 주소: https://example.com/hisbooks/class.html
-통과 · 처음 켬: open kind=missed waited=22 ms
+통과 · 처음 켬: open kind=missed waited=835 ms
 통과 · 처음 켬: 우리 앱 일감 안에서 크롬이 그림
 통과 · 처음 켬: 주소 줄이 없음
-확인 · 처음 켬: 흰 화면에 가까운 그림이 있음 (1-first-*.png)
+통과 · 처음 켬: 찍은 그림에 흰 화면이 없음
 통과 · 스토어가 답을 못 줘도 열리고, 세 번 뒤에는 안 기다림
 통과 · 밝은 화면: 체험 쪽이 열림
 통과 · 밝은 화면: 우리 앱 일감 안에서 크롬이 그림
@@ -129,7 +132,7 @@
 통과 · wrong-link: 앱이 죽지 않음
 통과 · 줄인 앱: 체험 쪽이 열림
 통과 · 줄인 앱: 우리 앱 일감 안에서 크롬이 그림
-통과 · 줄인 앱: 처음 켬 open kind=missed waited=857 ms
+통과 · 줄인 앱: 처음 켬 open kind=missed waited=38 ms
 통과 · 줄인 앱 아이콘: 우리 앱 일감 안에서 크롬이 그림
 통과 · release: 앱이 죽지 않음
 끝까지 돌았음
@@ -145,14 +148,14 @@
 통과 · 안 받는 주소: http://goodmannerboy.github.io/hisbooks/class.html
 통과 · 안 받는 주소: https://goodmannerboy.github.io/
 통과 · 안 받는 주소: https://example.com/hisbooks/class.html
-통과 · 처음 켬: open kind=missed waited=113 ms
+통과 · 처음 켬: open kind=missed waited=184 ms
 통과 · 처음 켬: 우리 앱 일감 안에서 크롬이 그림
 통과 · 처음 켬: 주소 줄이 없음
-확인 · 처음 켬: 흰 화면에 가까운 그림이 있음 (1-first-*.png)
+통과 · 처음 켬: 찍은 그림에 흰 화면이 없음
 통과 · 스토어가 답을 못 줘도 열리고, 세 번 뒤에는 안 기다림
 통과 · 밝은 화면: 체험 쪽이 열림
 통과 · 밝은 화면: 우리 앱 일감 안에서 크롬이 그림
-확인 · 밝은 화면: 화면 글을 못 읽음 → 주소 줄은 2-light.png 로 볼 것
+통과 · 밝은 화면: 주소 줄이 없음
 통과 · 웹이 앱으로 열린 줄 앎(standalone)
 통과 · 웹이 우리 앱에서 열린 줄 앎 ("android-app://io.github.goodmannerboy.hisclass/")
 통과 · 앱이 연 주소에 app=1 이 있음
@@ -171,7 +174,7 @@
 통과 · wrong-link: 앱이 죽지 않음
 통과 · 줄인 앱: 체험 쪽이 열림
 통과 · 줄인 앱: 우리 앱 일감 안에서 크롬이 그림
-통과 · 줄인 앱: 처음 켬 open kind=missed waited=289 ms
+통과 · 줄인 앱: 처음 켬 open kind=missed waited=422 ms
 통과 · 줄인 앱 아이콘: 우리 앱 일감 안에서 크롬이 그림
 통과 · release: 앱이 죽지 않음
 끝까지 돌았음

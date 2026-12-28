@@ -1,0 +1,42 @@
+만듦 · notAfter=Dec 20 16:24:31 2056 GMT · sha256 Fingerprint=5E:87:A1:50:BA:F9:CD:4E:7D:78:57:85:56:43:F0:0E:25:C3:0E:D2:50:78:D9:EE:A6:63:96:7F:F7:6E:E6:2D
+서명함 · a.aab 617060 B · 99 개
+맞음 · 99 개 · 서명 전과 알맹이 같음 · notAfter=Dec 20 16:24:31 2056 GMT · sha256 Fingerprint=5E:87:A1:50:BA:F9:CD:4E:7D:78:57:85:56:43:F0:0E:25:C3:0E:D2:50:78:D9:EE:A6:63:96:7F:F7:6E:E6:2D
+6:      Signature algorithm: SHA256withRSA, 4096-bit key
+8:      [Invalid certificate chain: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target]
+16:      Signature algorithm: SHA256withRSA, 4096-bit key
+18:      [Invalid certificate chain: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target]
+24:      Signature algorithm: SHA256withRSA, 4096-bit key
+26:      [Invalid certificate chain: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target]
+32:      Signature algorithm: SHA256withRSA, 4096-bit key
+34:      [Invalid certificate chain: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target]
+40:      Signature algorithm: SHA256withRSA, 4096-bit key
+42:      [Invalid certificate chain: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target]
+48:      Signature algorithm: SHA256withRSA, 4096-bit key
+50:      [Invalid certificate chain: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target]
+56:      Signature algorithm: SHA256withRSA, 4096-bit key
+58:      [Invalid certificate chain: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target]
+64:      Signature algorithm: SHA256withRSA, 4096-bit key
+66:      [Invalid certificate chain: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target]
+72:      Signature algorithm: SHA256withRSA, 4096-bit key
+74:      [Invalid certificate chain: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target]
+80:      Signature algorithm: SHA256withRSA, 4096-bit key
+82:      [Invalid certificate chain: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target]
+88:      Signature algorithm: SHA256withRSA, 4096-bit key
+90:      [Invalid certificate chain: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target]
+96:      Signature algorithm: SHA256withRSA, 4096-bit key
+98:      [Invalid certificate chain: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target]
+104:      Signature algorithm: SHA256withRSA, 4096-bit key
+106:      [Invalid certificate chain: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target]
+112:      Signature algorithm: SHA256withRSA, 4096-bit key
+114:      [Invalid certificate chain: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target]
+120:      Signature algorithm: SHA256withRSA, 4096-bit key
+122:      [Invalid certificate chain: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target]
+jarsigner: java.lang.SecurityException: SHA-256 digest error for BundleConfig.pb
+Exception in thread "main" java.lang.IncompatibleClassChangeError: Class com.google.common.base.Predicates$NotPredicate does not implement the requested interface java.util.function.Predicate
+	at java.base/java.util.stream.ReferencePipeline$2$1.accept(ReferencePipeline.java:178)
+	at java.base/java.util.Iterator.forEachRemaining(Iterator.java:133)
+	at java.base/java.util.Spliterators$IteratorSpliterator.forEachRemaining(Spliterators.java:1845)
+	at java.base/java.util.stream.AbstractPipeline.copyInto(AbstractPipeline.java:509)
+	at java.base/java.util.stream.AbstractPipeline.wrapAndCopyInto(AbstractPipeline.java:499)
+	at java.base/java.util.stream.ReduceOps$ReduceOp.evaluateSequential(ReduceOps.java:921)
+	at java.base/java.util.stream.AbstractPipeline.evaluate(AbstractPipeline.java:234)

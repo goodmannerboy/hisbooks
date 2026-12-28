@@ -1,55 +1,68 @@
-12-28 13:19:13.049   666  1227 I wm_finish_activity: [0,236748884,13,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,app-request]
-12-28 13:19:13.049   666  1227 I wm_pause_activity: [0,236748884,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,userLeaving=false,finish]
-12-28 13:19:13.050  1096  1096 I wm_on_top_resumed_lost_called: [236748884,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,topStateChangedWhenResumed]
-12-28 13:19:13.051  1096  1096 I wm_on_paused_called: [236748884,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performPause,0]
-12-28 13:19:13.052   666  1913 I wm_add_to_stopping: [0,236748884,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,completeFinishing]
-12-28 13:19:13.053   666  1913 I wm_set_resumed_activity: [0,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,resumeTopActivity - onActivityStateChanged]
-12-28 13:19:13.055   666  1913 I wm_resume_activity: [0,4011452,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity]
-12-28 13:19:13.057   666  1913 I wm_finish_activity: [0,4011452,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,app-request]
-12-28 13:19:13.058   666  1913 I wm_pause_activity: [0,4011452,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,userLeaving=false,finish]
-12-28 13:19:13.060  6075  6075 I wm_on_activity_result_called: [4011452,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,ACTIVITY_RESULT]
-12-28 13:19:13.064   666   700 I wm_destroy_activity: [0,236748884,13,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,finish-imm:idle]
-12-28 13:19:13.065   666  1065 I wm_add_to_stopping: [0,4011452,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,completeFinishing]
-12-28 13:19:13.070   666  1065 I wm_set_resumed_activity: [0,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,resumeTopActivity - onActivityStateChanged]
-12-28 13:19:13.070   666  1065 I wm_resume_activity: [0,49227963,13,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity]
-12-28 13:19:13.071   666   701 I input_focus: [Focus request d3fed69 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,reason=UpdateInputWindows]
-12-28 13:19:13.077   666   700 I ActivityManager: updateOomAdj start time is before than pendingPid added, don't delete it
-12-28 13:19:13.080  6094  6094 I cr_A11yState: Enabled accessibility services list updated. []
-12-28 13:19:13.080  6094  6094 I cr_A11yState: Informing listeners of changes.
-12-28 13:19:13.080  6094  6094 I cr_A11yState: New AccessibilityState: State{isScreenReaderEnabled=false, isTouchExplorationEnabled=false, isPerformGesturesEnabled=false, isAnyAccessibilityServiceEnabled=false, isAccessibilityToolPresent=false, isSpokenFeedbackServicePresent=false, isTextShowPasswordEnabled=true, isOnlyPasswordManagersEnabled=false}
-12-28 13:19:13.088  1096  1096 I wm_on_stop_called: [236748884,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,LIFECYCLER_STOP_ACTIVITY,0]
-12-28 13:19:13.090  1096  1096 I wm_on_destroy_called: [236748884,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performDestroy,2]
-12-28 13:19:13.093   666   701 I wm_dim_exit: [455,-,1,0]
-12-28 13:19:13.093   666   701 I wm_dim_cancel_anim: [455,new target values]
-12-28 13:19:13.093   666   701 I wm_dim_animate: [455,0.000000,0.000000]
-12-28 13:19:13.114  6094  6094 I cr_MessagesMetrics: Triggered message stacking animation type 1.
-12-28 13:19:13.117  6094  6094 I cr_ChromeActivity: onResumeWithNative: exiting picture in picture if needed
-12-28 13:19:13.117  6094  6094 I cr_VideoPersist: Dismiss activity with reason 0
-12-28 13:19:13.117  6094  6094 I wm_on_resume_called: [49227963,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,RESUME_ACTIVITY,38]
-12-28 13:19:13.117  6094  6094 I wm_on_top_resumed_gained_called: [49227963,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,topWhenResuming]
-12-28 13:19:13.126   666   700 I wm_destroy_activity: [0,4011452,13,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,finish-imm:transit]
-12-28 13:19:13.213   541   541 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#398 parentId=397} producedId=6 frameNumber=24 -> producedId=6 frameNumber=15
-12-28 13:19:13.214   666   787 I input_focus: [Focus entering d3fed69 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,reason=setFocusedWindow]
-12-28 13:19:13.229  6075  6075 I wm_on_stop_called: [4011452,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,LIFECYCLER_STOP_ACTIVITY,0]
-12-28 13:19:13.229  6075  6075 I wm_on_destroy_called: [4011452,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,performDestroy,0]
-12-28 13:19:13.245   666  1227 I dvm_lock_sample: [system_server,1,binder:666_9,17,ActivityTaskManagerService.java,2594,android.app.ActivityTaskManager$RootTaskInfo com.android.server.wm.ActivityTaskManagerService.getRootTaskInfo(int, int),ActivityClientController.java,305,void com.android.server.wm.ActivityClientController.activityDestroyed(android.os.IBinder),3]
-12-28 13:19:13.258   666   701 I wm_dim_finish_anim: 455
-12-28 13:19:13.258   666   701 I wm_dim_cancel_anim: [455,ready to remove]
-12-28 13:19:13.258   666   701 I wm_dim_removed: 455
-12-28 13:19:13.297   541   541 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#398 parentId=397} producedId=6 frameNumber=24 -> producedId=6 frameNumber=16
-12-28 13:19:13.461   541   541 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#398 parentId=397} producedId=6 frameNumber=24 -> producedId=6 frameNumber=17
-12-28 13:19:13.571   541   541 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#398 parentId=397} producedId=6 frameNumber=24 -> producedId=6 frameNumber=18
-12-28 13:19:13.684   541   541 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#398 parentId=397} producedId=6 frameNumber=24 -> producedId=6 frameNumber=19
-12-28 13:19:13.781   541   541 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#398 parentId=397} producedId=6 frameNumber=24 -> producedId=6 frameNumber=20
-12-28 13:19:13.836   541   541 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#398 parentId=397} producedId=6 frameNumber=24 -> producedId=6 frameNumber=21
-12-28 13:19:15.161   666   777 D ActivityManager: freezing 4890 com.android.providers.partnerbookmarks
-12-28 13:19:15.162   666   777 I am_freeze: [4890,com.android.providers.partnerbookmarks]
-12-28 13:19:23.025   666  1913 D ActivityManager: sync unfroze 2942 com.google.android.gms.unstable for 6
-12-28 13:19:23.025   666   777 I am_unfreeze: [2942,com.google.android.gms.unstable,6]
-12-28 13:19:23.066   666   777 D ActivityManager: freezing 1096 com.google.android.permissioncontroller
-12-28 13:19:23.066   666   777 I am_freeze: [1096,com.google.android.permissioncontroller]
-12-28 13:19:23.103   666   777 I am_compact: [1096,com.google.android.permissioncontroller,ANON,167552,104288,62368,1388,-18432,-6272,-12160,12032,36,FULL,142174,905,19,145804,-1480]
-12-28 13:19:23.690  6094  6094 W cr_MessageQueueManager: Removed message with ID 29 and key org.chromium.ui.modelutil.PropertyModel@ae99ed from queue because of reason 3.
-12-28 13:19:23.691  6094  6094 I cr_MessagesMetrics: Triggered message stacking animation type 4.
-12-28 13:19:23.725   541   541 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#398 parentId=397} producedId=6 frameNumber=24 -> producedId=6 frameNumber=22
-12-28 13:19:23.776   541   541 E SurfaceFlinger: Out of order buffers detected for RequestedLayerState{com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity#398 parentId=397} producedId=6 frameNumber=24 -> producedId=6 frameNumber=23
+12-28 16:28:45.374   676  2378 I wm_finish_activity: [0,191699793,12,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,app-request]
+12-28 16:28:45.375   676  2378 I wm_pause_activity: [0,191699793,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,userLeaving=false,finish]
+12-28 16:28:45.376  1106  1106 I wm_on_top_resumed_lost_called: [191699793,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,topStateChangedWhenResumed]
+12-28 16:28:45.383  1106  1106 I wm_on_paused_called: [191699793,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performPause,2]
+12-28 16:28:45.383   676  2378 I wm_add_to_stopping: [0,191699793,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,completeFinishing]
+12-28 16:28:45.384   676  2378 I wm_set_resumed_activity: [0,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,resumeTopActivity - onActivityStateChanged]
+12-28 16:28:45.385   676  2378 I wm_resume_activity: [0,104776365,12,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity]
+12-28 16:28:45.388   676  2376 I wm_finish_activity: [0,104776365,12,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,app-request]
+12-28 16:28:45.388   676  2376 I wm_pause_activity: [0,104776365,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,userLeaving=false,finish]
+12-28 16:28:45.390  5919  5919 I wm_on_activity_result_called: [104776365,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,ACTIVITY_RESULT]
+12-28 16:28:45.391   676  2200 I wm_add_to_stopping: [0,104776365,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,completeFinishing]
+12-28 16:28:45.393   676  2200 I wm_set_resumed_activity: [0,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,resumeTopActivity - onActivityStateChanged]
+12-28 16:28:45.394   676  2200 I wm_resume_activity: [0,75842857,12,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity]
+12-28 16:28:45.396   676   703 I input_focus: [Focus request 351b19d com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,reason=UpdateInputWindows]
+12-28 16:28:45.396   676   702 I wm_destroy_activity: [0,191699793,12,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,finish-imm:transit]
+12-28 16:28:45.397  5936  5936 I cr_A11yState: Enabled accessibility services list updated. []
+12-28 16:28:45.403  5936  5936 I cr_A11yState: Informing listeners of changes.
+12-28 16:28:45.403  5936  5936 I cr_A11yState: New AccessibilityState: State{isScreenReaderEnabled=false, isTouchExplorationEnabled=false, isPerformGesturesEnabled=false, isAnyAccessibilityServiceEnabled=false, isAccessibilityToolPresent=false, isSpokenFeedbackServicePresent=false, isTextShowPasswordEnabled=true, isOnlyPasswordManagersEnabled=false}
+12-28 16:28:45.404   676   703 I wm_dim_exit: [454,-,1,0]
+12-28 16:28:45.404   676   703 I wm_dim_cancel_anim: [454,new target values]
+12-28 16:28:45.404   676   703 I wm_dim_animate: [454,0.000000,0.000000]
+12-28 16:28:45.407   676   797 I input_focus: [Focus entering 351b19d com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,reason=setFocusedWindow]
+12-28 16:28:45.407   676   702 I wm_destroy_activity: [0,104776365,12,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,finish-imm:transit]
+12-28 16:28:45.411  1106  1106 I wm_on_stop_called: [191699793,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,LIFECYCLER_STOP_ACTIVITY,0]
+12-28 16:28:45.412  1106  1106 I wm_on_destroy_called: [191699793,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performDestroy,1]
+12-28 16:28:45.434  5936  5936 I cr_MessagesMetrics: Triggered message stacking animation type 1.
+12-28 16:28:45.434  5936  5936 I cr_ChromeActivity: onResumeWithNative: exiting picture in picture if needed
+12-28 16:28:45.434  5936  5936 I cr_VideoPersist: Dismiss activity with reason 0
+12-28 16:28:45.434  5936  5936 I wm_on_resume_called: [75842857,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,RESUME_ACTIVITY,39]
+12-28 16:28:45.435  5936  5936 I wm_on_top_resumed_gained_called: [75842857,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,topWhenResuming]
+12-28 16:28:45.442  5919  5919 I wm_on_stop_called: [104776365,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,LIFECYCLER_STOP_ACTIVITY,0]
+12-28 16:28:45.549   676   703 I wm_dim_finish_anim: 454
+12-28 16:28:45.549   676   703 I wm_dim_cancel_anim: [454,ready to remove]
+12-28 16:28:45.549   676   703 I wm_dim_removed: 454
+12-28 16:28:45.681  5919  5919 I wm_on_destroy_called: [104776365,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,performDestroy,0]
+12-28 16:28:46.830   676   707 W ActivityManager: pid 676 system sent binder code 2 with flags 1 to frozen apps and got error -32
+12-28 16:28:46.830   676   707 D ActivityManager: Too many transaction errors, throttling freezer binder callback.
+12-28 16:28:47.630   676   787 D ActivityManager: freezing 4698 com.android.providers.partnerbookmarks
+12-28 16:28:47.630   676   787 I am_freeze: [4698,com.android.providers.partnerbookmarks]
+12-28 16:28:48.707   676   708 I am_uid_idle: 10140
+12-28 16:28:50.197   676  1222 W ActivityManager: Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE xflg=0x4 pkg=com.android.vending } U=0: not found
+12-28 16:28:53.380   676   787 D ActivityManager: freezing 2117 android.process.media
+12-28 16:28:53.380   676   787 I am_freeze: [2117,android.process.media]
+12-28 16:28:53.393   676   787 I am_compact: [2117,android.process.media,ANON,126912,71032,55112,2552,-4864,0,-4864,4736,13,FULL,128790,925,19,104880,-76]
+12-28 16:28:53.897   676   787 D ActivityManager: freezing 3208 com.android.traceur
+12-28 16:28:53.897   676   787 I am_freeze: [3208,com.android.traceur]
+12-28 16:28:53.904   676   787 D ActivityManager: freezing 3913 com.google.android.apps.safetyhub
+12-28 16:28:53.904   676   787 I am_freeze: [3913,com.google.android.apps.safetyhub]
+12-28 16:28:53.904   676   787 D ActivityManager: freezing 1641 com.google.android.cellbroadcastreceiver
+12-28 16:28:53.904   676   787 I am_freeze: [1641,com.google.android.cellbroadcastreceiver]
+12-28 16:28:53.904   676   787 D ActivityManager: freezing 3911 com.google.android.accessibility.switchaccess
+12-28 16:28:53.904   676   787 I am_freeze: [3911,com.google.android.accessibility.switchaccess]
+12-28 16:28:53.918   676   787 I am_compact: [3913,com.google.android.apps.safetyhub,ANON,149688,89416,54768,11904,-4224,0,-4224,4352,14,FULL,105543,915,19,104956,-44]
+12-28 16:28:54.020   676   787 D ActivityManager: freezing 3912 com.google.android.apps.messaging
+12-28 16:28:54.020   676   787 I am_freeze: [3912,com.google.android.apps.messaging]
+12-28 16:28:54.020   676   787 D ActivityManager: freezing 3916 com.google.android.healthconnect.controller
+12-28 16:28:54.021   676   787 I am_freeze: [3916,com.google.android.healthconnect.controller]
+12-28 16:28:54.021   676   787 D ActivityManager: freezing 3918 com.google.android.marvin.talkback
+12-28 16:28:54.021   676   787 I am_freeze: [3918,com.google.android.marvin.talkback]
+12-28 16:28:54.021   676   787 D ActivityManager: freezing 6321 com.google.android.googlequicksearchbox:search
+12-28 16:28:54.021   676   787 I am_freeze: [6321,com.google.android.googlequicksearchbox:search]
+12-28 16:28:54.069   676   787 I am_compact: [3912,com.google.android.apps.messaging,ANON,260044,185124,72744,15164,-22656,0,-22656,22528,48,FULL,119658,915,19,105000,-1756]
+12-28 16:28:54.113   676   787 I am_compact: [6321,com.google.android.googlequicksearchbox:search,ANON,225200,151788,72260,0,-21760,0,-21760,21760,44,SOME,0,905,19,106756,-6808]
+12-28 16:28:56.041  5936  5936 W cr_MessageQueueManager: Removed message with ID 29 and key org.chromium.ui.modelutil.PropertyModel@8a7d7f4 from queue because of reason 3.
+12-28 16:28:56.041  5936  5936 I cr_MessagesMetrics: Triggered message stacking animation type 4.
+12-28 16:28:57.048   676   787 D ActivityManager: freezing 1106 com.google.android.permissioncontroller
+12-28 16:28:57.049   676   787 I am_freeze: [1106,com.google.android.permissioncontroller]
+12-28 16:28:57.077   676   787 I am_compact: [1106,com.google.android.permissioncontroller,ANON,169224,104980,63348,1232,-19712,-6656,-13056,13056,28,FULL,145006,905,19,113564,-4392]
