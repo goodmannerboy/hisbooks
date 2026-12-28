@@ -422,6 +422,7 @@ new_chrome() {
   { echo '[끝]'; echo "$xml" | look words; } >> "$log" 2>&1
   if echo "$xml" | grep -q '인터넷 연결을 확인해 주세요'; then ok '처음 쓰는 크롬: 초대 코드가 끝까지 따라감'; else bad '처음 쓰는 크롬: 초대 코드가 안 따라감 (7-new-chrome-end.png)'; fi
   in_our_task '처음 쓰는 크롬'
+  if sh_ dumpsys activity activities | tr -d '\r' | grep -E 'Hist +#[0-9]+: ActivityRecord' | grep -q "$PKG/.StartActivity"; then bad '처음 쓰는 크롬: 쪽이 열렸는데 시작 화면이 아래에 남음'; else ok '처음 쓰는 크롬: 쪽이 열리자 시작 화면이 닫힘'; fi
   no_bar '처음 쓰는 크롬' 7-new-chrome-end
   # 다음부터는 안내 없이 바로 열림
   stop

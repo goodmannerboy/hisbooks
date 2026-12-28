@@ -31,8 +31,7 @@ import java.util.Collections;
 public class StartActivity extends LauncherActivity {
     private static final String TAG = "HisClass";
     private static final String CHROME = "com.android.chrome";
-    /** 크롬 첫 화면에서 «뒤로»로 돌아와 다시 켠 것 */
-    private static final String CAME_BACK = "came_back";
+    private static final String WAIT_PAGE = "wait_page";
 
     private static final int NOT_ASKED = 0;
     private static final int ANSWERED = 1;
@@ -44,6 +43,7 @@ public class StartActivity extends LauncherActivity {
     @Nullable private InstallTextReader mReader;
     @Nullable private ChromeAsk mChromeAsk;
     @Nullable private Signals mSignals;
+    @Nullable private TwaLauncher mLauncher;
     private int mAsked = NOT_ASKED;
     private long mWaitFrom;
     private boolean mMustWait;
@@ -51,16 +51,19 @@ public class StartActivity extends LauncherActivity {
     private boolean mStartOver;
     private boolean mReady;
     private boolean mVisible;
-    private boolean mCameBack;
     private boolean mChromeKnown;
     private boolean mChromeNew;
     private boolean mTold;
+    /** 크롬 첫 화면을 띄워 두고 쪽이 열리기를 기다리는 중 */
+    private boolean mWaitPage;
+    /** 그렇게 기다리다 앱이 꺼졌다 살아남 */
+    private boolean mWaitedBefore;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         mMemory = new ReadMemory(this);
         mLink = linkOf(getIntent());
-        mCameBack = getIntent().getBooleanExtra(CAME_BACK, false);
+        mWaitedBefore = savedInstanceState != null && savedInstanceState.getBoolean(WAIT_PAGE);
         setIntent(cleanIntent(getIntent().getFlags()));
         super.onCreate(savedInstanceState);
         if (isFinishing()) return;
@@ -86,7 +89,7 @@ public class StartActivity extends LauncherActivity {
                     && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_CLEAR_TASK) == 0;
             return !mStartOver;
         }
-        if (!isTaskRoot() && !mCameBack) {
+        if (!isTaskRoot()) {
             // 이미 떠 있음 = 보던 화면을 그대로 앞으로
             mOnlyFront = true;
             return false;
@@ -103,18 +106,24 @@ public class StartActivity extends LauncherActivity {
         openIfReady();
     }
 
-    /**
-     * 라이브러리는 브라우저에서 돌아오면 앱을 닫음.
-     * 크롬 첫 화면에서 «뒤로»를 누른 것이면 닫지 않고 안내부터 다시 보임.
-     */
+    /** 쪽이 열렸으면 이 화면은 이미 닫혔음. 그러니 크롬 첫 화면에서 «뒤로»를 누른 것 = 안내부터 다시. */
     @Override
     protected void onRestart() {
         super.onRestart();
-        if (isFinishing() && mChromeNew && mSignals != null && !mSignals.mAny) {
-            startActivity(cleanIntent(
-                    Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                    .putExtra(CAME_BACK, true));
-        }
+        if (!mWaitPage) return;
+        mWaitPage = false;
+        mReady = true;
+        mTold = false;
+        // 그사이 크롬을 따로 열어 봤을 수도 있어 다시 물음
+        mChromeKnown = false;
+        if (mChromeAsk != null) mChromeAsk.cancel();
+        mChromeAsk = null;
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(WAIT_PAGE, mWaitPage);
     }
 
     @Override
@@ -127,6 +136,7 @@ public class StartActivity extends LauncherActivity {
     protected void onDestroy() {
         if (mReader != null) mReader.cancel();
         if (mChromeAsk != null) mChromeAsk.cancel();
+        if (mSignals != null) mSignals.mOnPage = null;
         super.onDestroy();
     }
 
@@ -160,7 +170,8 @@ public class StartActivity extends LauncherActivity {
         mChromeKnown = true;
         mChromeNew = never;
         // 크롬 첫 화면은 지났고 히즈클래스를 보다가 나온 것이었음
-        if (mCameBack && !never) finish();
+        if (mWaitedBefore && !never) finish();
+        mWaitedBefore = false;
     }
 
     /** 기다리는 사이 다른 앱으로 갔으면 돌아왔을 때 엶. */
@@ -219,7 +230,8 @@ public class StartActivity extends LauncherActivity {
     @Override
     protected TwaLauncher createTwaLauncher() {
         // 라이브러리 기본과 같고, 고르는 크롬과 넘긴 뒤에 할 일만 다름
-        return new TwaLauncher(this, chromeOrNull(), SessionStore.makeSessionId(getTaskId()),
+        if (mLauncher != null) mLauncher.destroy();
+        mLauncher = new TwaLauncher(this, chromeOrNull(), SessionStore.makeSessionId(getTaskId()),
                 new SharedPreferencesTokenStore(this)) {
             @Override
             public void launch(TrustedWebActivityIntentBuilder twaBuilder,
@@ -229,10 +241,14 @@ public class StartActivity extends LauncherActivity {
                     TwaLauncher.FallbackStrategy fallbackStrategy) {
                 super.launch(twaBuilder, customTabsCallback, splashScreenStrategy, () -> {
                     rememberAsked();
-                    if (completionCallback != null) completionCallback.run();
+                    // 라이브러리가 준 일 = 이 화면을 바로 닫기. 크롬 첫 화면이 뜨는 폰에서는 «뒤로»로 돌아올 자리라서
+                    // 남겨 두고, 쪽이 열리면 닫음
+                    if (mChromeNew) mWaitPage = true;
+                    else if (completionCallback != null) completionCallback.run();
                 }, fallbackStrategy);
             }
         };
+        return mLauncher;
     }
 
     /**
@@ -255,6 +271,7 @@ public class StartActivity extends LauncherActivity {
     @Override
     protected CustomTabsCallback getCustomTabsCallback() {
         mSignals = new Signals(mInvite == null ? null : mMemory);
+        if (mChromeNew) mSignals.mOnPage = this::finish;
         return mSignals;
     }
 
@@ -262,8 +279,8 @@ public class StartActivity extends LauncherActivity {
     private static final class Signals extends CustomTabsCallback {
         private final FirstPage mPage = new FirstPage();
         @Nullable private final ReadMemory mMemory;
-        /** 쪽을 열기 시작함 = 크롬 첫 화면은 지남 */
-        private boolean mAny;
+        /** 쪽을 열기 시작할 때(= 크롬 첫 화면을 지남) 한 번 */
+        @Nullable private Runnable mOnPage;
 
         /** memory = 코드로 열 때만. 그 쪽이 열리면 «읽음»으로 적음. */
         Signals(@Nullable ReadMemory memory) {
@@ -272,8 +289,10 @@ public class StartActivity extends LauncherActivity {
 
         @Override
         public void onNavigationEvent(int event, @Nullable Bundle extras) {
-            mAny = true;
             if (mMemory != null && mPage.opened(event)) mMemory.done();
+            Runnable onPage = mOnPage;
+            mOnPage = null;
+            if (onPage != null) onPage.run();
         }
 
         /** 라이브러리 기본은 인터넷이 끊기거나 쪽이 없을 때 앱을 일부러 죽임. 그러지 않게 함. */
@@ -324,9 +343,6 @@ public class StartActivity extends LauncherActivity {
         Intent clean = mLink != null
                 ? new Intent(Intent.ACTION_VIEW, mLink)
                 : new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
-        // 라이브러리는 앞 화면이 덜 닫혔을 때 주소 없이 켜면 «이미 떠 있음»으로 보고 닫음.
-        // 여는 주소는 이 값이 아니라 getLaunchingUrl 이 정함
-        if (mCameBack && mLink == null) clean.setData(Uri.parse(ClassLinks.HOME));
         return clean.setComponent(getComponentName()).setFlags(flags);
     }
 }
