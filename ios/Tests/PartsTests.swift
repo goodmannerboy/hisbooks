@@ -102,11 +102,15 @@ final class PartsTests: XCTestCase {
         UserDefaults(suiteName: "test-" + UUID().uuidString) ?? .standard
     }
 
+    /// 느린 기계에서는 첫 꼴 찾기가 늦어 «이번에는 모름»이 올 수 있음 → 앱이 다음에 앞으로 올 때처럼 다시 봄
     private func look(_ clip: Clip, everIn: Bool = false) async -> Clip.Found? {
-        let done = XCTestExpectation(description: "look")
         var got: Clip.Found?
-        clip.look(everIn: everIn) { got = $0; done.fulfill() }
-        await fulfillment(of: [done], timeout: 5)
+        for _ in 1...5 {
+            let done = XCTestExpectation(description: "look")
+            clip.look(everIn: everIn) { got = $0; done.fulfill() }
+            await fulfillment(of: [done], timeout: 5)
+            if got != .unsure { break }
+        }
         return got
     }
 
@@ -131,8 +135,12 @@ final class PartsTests: XCTestCase {
         let three = await look(clip)
         XCTAssertEqual(three, .nothing, "그냥 들어간 뒤")
         board.items = [["public.utf8-plain-text": link, "public.url": URL(string: link)!, Clip.webMark: Data("x".utf8)]]
-        let four = await look(clip, everIn: true)
-        XCTAssertEqual(four, .ask(ours: true), "우리 웹이 복사한 것")
+        for ever in [true, false] {
+            var now: Clip.Found?
+            clip.look(everIn: ever) { now = $0 }
+            XCTAssertEqual(now, .ask(ours: true), "우리 웹이 복사한 것 = 기다리지 않고 바로")
+            XCTAssertFalse(clip.busy)
+        }
     }
 
     /// 붙여넣기 단추가 없는 iOS 15 의 길
@@ -144,6 +152,10 @@ final class PartsTests: XCTestCase {
         let one = await look(clip)
         XCTAssertEqual(one, .invite(Invite(code: "0123456789abcdef0123456789abcdef", who: "s")))
         XCTAssertFalse(board.hasStrings, "우리 링크는 비움")
+        XCTAssertFalse(clip.busy)
+        board.items = [["public.utf8-plain-text": link, "public.url": URL(string: link)!, Clip.webMark: Data("x".utf8)]]
+        let two = await look(clip)
+        XCTAssertEqual(two, .invite(Invite(code: "0123456789abcdef0123456789abcdef", who: "s")), "우리 웹이 복사한 것")
         XCTAssertFalse(clip.busy)
     }
 

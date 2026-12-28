@@ -87,6 +87,16 @@ final class Clip {
             return
         }
         busy = true
+        // 우리 웹이 복사한 표시와 주소 갈래가 있으면 꼴을 찾아볼 것도 없음(막 설치한 폰은 첫 꼴 찾기가 늦을 수 있음)
+        if Clip.fromOurs(board.types) {
+            if asks {
+                busy = false
+                done(.ask(ours: true))
+            } else {
+                read(board, done)
+            }
+            return
+        }
         round += 1
         let mine = round
         waiting = mine
@@ -120,7 +130,7 @@ final class Clip {
                 }
                 if !link { self.see(count) }
                 self.busy = false
-                done(link ? .ask(ours: Clip.fromOurs(board.types)) : .nothing)
+                done(link ? .ask(ours: false) : .nothing)
             }
         }
     }
