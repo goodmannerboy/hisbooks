@@ -5,7 +5,7 @@ import UIKit
 @available(iOS 16.0, *)
 final class AskView: UIView {
     /// 어디서 복사한 주소인지 모르면(읽지 않으므로) 바로 들어간다고 말하지 않음
-    static func head(ours: Bool) -> String { ours ? "‘붙여넣기’를 누르면 바로 들어가요" : "설치 링크를 복사했다면 ‘붙여넣기’를 눌러 주세요" }
+    static func head(ours: Bool) -> String { ours ? "‘붙여넣기’를 누르면 바로 들어가요" : "설치 링크를 복사했다면\n‘붙여넣기’를 눌러 주세요" }
     static let line = "이름과 번호를 넣지 않아도 돼요"
     static func other(signedIn: Bool) -> String { signedIn ? "그대로 열기" : "이름과 번호로 들어가기" }
 
