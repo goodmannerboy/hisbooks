@@ -57,7 +57,7 @@ def static():
     ck('S 스크립트가 미리 받는 이름도 모두 있음', not miss, miss)
     # 모두 받은 뒤에만
     ck('S 그림은 모두 받은 뒤에만 입힘(셋 다 하나라도 못 받으면 그대로)', all('bad = true' in s and 'im.onerror' in s and 'im.decode' in s for s in (L1, L2, L3)) and 'n === 0 && !bad' in L1 and 'if (n || bad) return;' in L2 and 'if (n || bad) return;' in L3)
-    g = cut(T, '<div id="cloud-gate">', '<script>')
+    g = cut(T, '<div id="cloud-gate"', '<script>')
     ck('S 처음 뜨는 틀에는 그림 이름표가 없음', 'lgp' not in g and 'id="cg-login"' in g)
     ck('S 이미 로그인된 기기는 로그인 그림을 안 받음 · 로그인 칸이 뜰 때 받음', '/^sb-.*auth-token/.test(k); })) lgPics();' in T and 'loginShown = true; lgPics();' in T)
     ck('S 등하원 그림은 켤 때만 · 벽과 글자는 함께', "z.l=1;" in T and "c.add('kiow')" in T and T.count("classList.add('kiow')") + T.count("c.add('kiow')") == 1 and 'if(z.k && z.p && z.l) return;' in T)
