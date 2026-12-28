@@ -297,7 +297,16 @@ def t_keep():
         b = pop.value; b.wait_for_selector('iframe'); ck('누르면 새 탭에서 그 강의 미리 보기', 'preview=' in b.url and '미리 보기' in band(b) and 'stu-' not in b.url, (b.url[-60:], band(b))); b.close()
         a.locator('tr.lr [data-act=colOpen]').first.click(); a.wait_for_selector('#dw .in-act a.btn'); g = a.evaluate(nm, '#dw .in-act a.btn'); ck('고른 강의 칸 = «미리 보기»', g == ['미리 보기'], g); a.keyboard.press('Escape'); a.wait_for_timeout(300)
         a.click('[data-act=tab][data-v=set]'); a.wait_for_selector('[data-act=sxNew]'); a.click('[data-act=sxNew]'); a.wait_for_selector('.sx-pvl'); g = a.evaluate(nm, '.sx-pvl'); ck('새 세트 = «미리 보기»', g == ['미리 보기'], g)
-        ck('오류 없음', not p._er and not a._er, p._er + a._er)
+        # 12-28 원장님 «바꾸기»(두 번째): 남이 올린 강의의 «보기»는 «미리 보기»와 나란히 놓여 헷갈림 → «강의 정보»(«…» 메뉴 · 고른 강의 칸 · 학생별 진도 창 · 열리는 창 제목) · 내가 올린 강의는 «고치기» 그대로
+        j = R.page(R.ctx(1680, 900)); j.goto(R.url + 'class-admin.html?demo=1&as=joey' + Q); j.wait_for_selector('[data-act=tab][data-v=lec]'); j.wait_for_timeout(700); j.click('[data-act=tab][data-v=lec]'); j.wait_for_selector('tr.lr [data-act=rowMenu]')
+        own = j.evaluate("() => { const by = {}; JSON.parse(localStorage.getItem('lec-demo-v1')).lecture.forEach(l => { by[l.id] = l.created_by; }); return [].map.call(document.querySelectorAll('tr.lr [data-act=colOpen]'), e => e.getAttribute('data-l')).filter(id => by[id]).map(id => [id, by[id]]); }")
+        for who, name, ttl in (('Benjamin', '강의 정보', '강의 정보'), ('Joey', '고치기', '강의 고치기')):
+            q = '[data-l="%s"]' % [x[0] for x in own if x[1] == who][0]; one = lambda s: j.locator(s).first.inner_text().strip()
+            j.locator('tr.lr [data-act=rowMenu]' + q).click(); g = [one('tr.lr .menu [data-act=mnEdit] span')]; j.keyboard.press('Escape')
+            j.locator('tr.lr:has([data-act=rowMenu]%s) td' % q).first.click(); j.wait_for_selector('#dw .in-act [data-act=mnEdit]' + q); g += [one('aside.ia .in-act [data-act=mnEdit]' + q), one('#dw .in-act [data-act=mnEdit]')]   # 줄 누름 = 0.26초 뒤 진도 창(두 번 누름을 기다림)
+            j.locator('#dw .in-act [data-act=mnEdit]').click(); j.wait_for_selector('#ed-t'); t = one('#ed-t'); no = '올린 선생님과 원장님만' in j.locator('#ed').inner_text()
+            ck('Joey가 보는 %s의 강의 = «%s» 세 곳 · 창 제목 «%s»' % (who, name, ttl), g == [name] * 3 and t == ttl and no == (who != 'Joey'), (g, t, no)); j.locator('#ed [data-act=edClose]').first.click(); j.wait_for_timeout(300); j.keyboard.press('Escape'); j.wait_for_timeout(300)
+        ck('오류 없음', not p._er and not a._er and not j._er, p._er + a._er + j._er)
 
 
 def t_idle():

@@ -3972,14 +3972,14 @@ window.__lecAdminStart = function () {
       '<td class="mo"><button type="button" class="ibtn more" data-act="rowMenu" data-l="' + lid + '" aria-haspopup="menu" aria-expanded="' + (on ? 'true' : 'false') + '" aria-label="' + esc(title) + ' 더 보기">' +
         nIcon('more') + '</button>' + (on ? rowMenuHtml(l) : '') + '</td></tr>';
   }
-  /* «…» 메뉴(진짜 메뉴 · 항목 tabindex=-1 · ↑↓ Home End · Esc = «…»로 · Tab = 닫힘) · 고칠 수 없는 강의는 보기 · 공지 복사만 */
+  /* «…» 메뉴(진짜 메뉴 · 항목 tabindex=-1 · ↑↓ Home End · Esc = «…»로 · Tab = 닫힘) · 고칠 수 없는 강의는 «강의 정보»(12-28 · 옛 이름 «보기») · 공지 복사만 */
   function rowMenuHtml(l) {
     var lid = esc(l.id), ed = canEditLec(l);
     function it(act, ic, label, cls, mk) {
       return '<button type="button" role="menuitem" tabindex="-1" class="' + (cls || '') + '" data-act="' + act + '" data-l="' + lid + '">' + nIcon(ic) + '<span>' + label + '</span>' + (mk ? '<span class="mk">' + mk + '</span>' : '') + '</button>';
     }
     return '<div class="menu" role="menu" aria-label="' + esc((l.title || '') + ' 더 보기') + '">' +
-      it('mnEdit', 'pencil', ed ? '고치기' : '보기', '', '두 번 누름') + (ed ? it('mnHide', 'eyeoff', l.hidden ? '학생에게 다시 보이기' : '학생에게 숨기기') + it('mnPost', 'cal', '공개일 바꾸기') : '') +
+      it('mnEdit', 'pencil', ed ? '고치기' : '강의 정보', '', '두 번 누름') + (ed ? it('mnHide', 'eyeoff', l.hidden ? '학생에게 다시 보이기' : '학생에게 숨기기') + it('mnPost', 'cal', '공개일 바꾸기') : '') +
       it('mnCopy', 'copy', '반 공지 문구 복사') + (ed ? '<hr>' + it('mnDel', 'trash', '강의 지우기', 'red-t') : '') + '</div>';
   }
   /* «미리 보기»(11-17 · 옛 이름 «학생 화면» · 12-28 원장님 «바꾸기»: 새 «학생으로 보기»와 이름이 비슷해 헷갈림): 그 강의를 학생 화면 그대로 새 탭에서(폰 · 태블릿 · PC 틀 · 기록 0) · 평범한 링크(창을 늦게 여는 일 없음 · 줄 누름과 따로) */
@@ -4041,7 +4041,7 @@ window.__lecAdminStart = function () {
     h = '<aside class="ia" aria-label="' + esc('고른 강의 · ' + (l.title || '')) + '"><div class="in-h">' + thumbHtml(l, true) +
       '<div class="in-ht"><p class="in-t">' + esc(l.title || '(제목 없음)') + '</p><p class="in-b">' + esc(l.book || '–') + '</p></div></div>' +
       '<div class="in-act"><a class="btn" href="' + esc(stvHref(l)) + '" target="_blank" rel="noopener" aria-label="' + esc(stvAria(l)) + '">미리 보기' + nIcon('arrow') + '</a>' +
-      '<button type="button" class="btn" data-act="mnEdit" data-l="' + lid + '">' + nIcon('pencil') + (canEditLec(l) ? '고치기' : '보기') + '</button>' +
+      '<button type="button" class="btn" data-act="mnEdit" data-l="' + lid + '">' + nIcon('pencil') + (canEditLec(l) ? '고치기' : '강의 정보') + '</button>' +
       '<button type="button" class="btn" data-act="mnCopy" data-l="' + lid + '">' + nIcon('copy') + '공지 복사</button></div>';
     h += '<p class="in-s">학생별 진도</p>' + (dc ? '<div class="grp"><button type="button" class="gi" data-act="iaCol" data-l="' + lid + '" data-c="' + esc(dc) + '">' + complRing(c) +
       '<span class="gi-t"><b>' + esc(c.big) + '</b>' + (c.known ? '<span>' + esc(c.small) + '</span>' : '') + '</span>' + nIcon('chev') + '</button></div>' :
@@ -5342,9 +5342,9 @@ window.__lecAdminStart = function () {
     }
     h = dHead(l.title, [isStudy(l) ? dayLab(l) : L.fmtDay(dayOf(l)) ? L.fmtDay(dayOf(l)) + ' 수업' : '', cid ? D.cname[cid] : '', schNames(lecSch(l)), x.big, x.small], thumbHtml(l));
     h += '<div class="db">';
-    /* 2차 인스펙터 머리 단추: 미리 보기(새 탭) · 고치기(보기) — 반 공지 문구 복사는 아래 그 자리에 */
+    /* 2차 인스펙터 머리 단추: 미리 보기(새 탭) · 고치기(남이 올린 강의 = 강의 정보) — 반 공지 문구 복사는 아래 그 자리에 */
     h += '<div class="in-act two"><a class="btn" href="' + esc(stvHref(l)) + '" target="_blank" rel="noopener" aria-label="' + esc(stvAria(l)) + '">미리 보기' + nIcon('arrow') + '</a>' +
-      '<button type="button" class="btn" data-act="mnEdit" data-l="' + esc(l.id) + '">' + nIcon('pencil') + (canEditLec(l) ? '고치기' : '보기') + '</button></div>';
+      '<button type="button" class="btn" data-act="mnEdit" data-l="' + esc(l.id) + '">' + nIcon('pencil') + (canEditLec(l) ? '고치기' : '강의 정보') + '</button></div>';
     if (cls.length > 1) {
       h += '<div class="chips" role="group" aria-label="반 고르기">';
       for (i = 0; i < cls.length; i += 1) h += '<button type="button" class="chip' + (cls[i] === cid ? ' on' : '') + '" aria-pressed="' + (cls[i] === cid ? 'true' : 'false') + '" data-act="colCls" data-c="' + esc(cls[i]) + '">' + esc(D.cname[cls[i]]) + '</button>';
@@ -5839,10 +5839,10 @@ window.__lecAdminStart = function () {
   }
   function edHtml(l) {
     var dis = S.ed.can ? '' : ' disabled', h;
-    h = '<div class="dh"><div class="dt"><h2 id="ed-t">' + (l ? (S.ed.can ? '강의 고치기' : '강의 보기') : '새 강의') + '</h2>' +
+    h = '<div class="dh"><div class="dt"><h2 id="ed-t">' + (l ? (S.ed.can ? '강의 고치기' : '강의 정보') : '새 강의') + '</h2>' +
       (l ? '<div class="mut dh-m">' + dhSub(['올린 사람 ' + (l.created_by || '모름'), l.created_at ? whenFull(l.created_at) : '']) + '</div>' : '') +
       (!l && S.ed.kept ? '<div class="mut dh-m" id="ed-kept"><span>지난번에 쓰던 칸이에요</span><span class="kd"> · <button type="button" class="lnk" data-act="edKeepDel">지우기</button></span></div>' : '') +
-      '</div><button type="button" class="x" data-act="edClose" aria-label="닫기">×</button></div><div class="db' + (l && S.ed.can ? ' edx' : '') + '">' + (!l && !S.ed.notice && LT ? LT.tabs('vid') : '');   /* 11-22 결론안 10: edx = 강의 고치기에서만(새 강의 · 강의 보기는 그대로) */
+      '</div><button type="button" class="x" data-act="edClose" aria-label="닫기">×</button></div><div class="db' + (l && S.ed.can ? ' edx' : '') + '">' + (!l && !S.ed.notice && LT ? LT.tabs('vid') : '');   /* 11-22 결론안 10: edx = 강의 고치기에서만(새 강의 · 강의 정보는 그대로) */
     if (!S.ed.can) h += '<p class="box neutral">올린 선생님과 원장님만 고칠 수 있어요.</p>';
     if (S.ed.can) {
       /* K: 읽고 나면 한 줄로 접힘 «✓ txt 읽음 · 목차 5줄» + «다시 놓기»(펼치면 «접기») · 서랍 어디에 끌어 놓아도 읽음 */
