@@ -1,0 +1,164 @@
+Command line invocation:
+    /Applications/Xcode_27.2.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/hisbooks/hisbooks/ios/../dd/Build/Products/HisClass_iphonesimulator27.2-arm64.xctestrun -destination id=05C22DCA-6EC8-42A1-8643-809849D2E8EC -resultBundlePath /Users/runner/work/hisbooks/hisbooks/ios/../dd/unit-3579.xcresult -parallel-testing-enabled NO "-only-testing:HisClassTests"
+
+Writing result bundle at path:
+	/Users/runner/work/hisbooks/hisbooks/dd/unit-3579.xcresult
+
+2026-12-28 17:13:07.222418+0000 HisClass[13981:45474] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+2026-12-28 17:13:07.235280+0000 HisClass[13981:47321] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-28 17:13:07.412100+0000 HisClass[13981:47306] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-28 17:13:07.960814+0000 HisClass[13981:45474] [Process] GPU process (0x11213c200) took 1.352325 seconds to launch
+2026-12-28 17:13:08.277095+0000 HisClass[13981:45474] [Process] WebContent process (0x1120d00c0) took 2.017371 seconds to launch
+2026-12-28 17:13:08.686273+0000 HisClass[13981:45474] [cfprefsd] WebContent[14699] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-28 17:13:08.686371+0000 HisClass[13981:45474] [cfprefsd] WebContent[14699] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-28 17:13:08.686488+0000 HisClass[13981:45474] [cfprefsd] WebContent[14699] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+objc[13981]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x13f9f8310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x13fa40398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+2026-12-28 17:13:09.380947+0000 HisClass[13981:45474] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-28 17:13:09.411958+0000 HisClass[13981:45474] [ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-28 17:13:09.412174+0000 HisClass[13981:45474] [ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-28 17:13:09.412439+0000 HisClass[13981:45474] [ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-28 17:13:09.412600+0000 HisClass[13981:45474] [ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy for consistent privacy quirks: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-28 17:13:13.390396+0000 HisClass[13981:45474] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-28 17:13:13.392549+0000 HisClass[13981:45474] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 17:13:13.392769+0000 HisClass[13981:45474] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 17:13:13.416839+0000 HisClass[13981:45474] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 17:13:13.431819+0000 HisClass[13981:45474] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 17:13:13.431981+0000 HisClass[13981:45474] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-28 17:13:13.539159+0000 HisClass[13981:47306] [User Defaults] Could not resolve UID for user "mobile".
+2026-12-28 17:13:13.626488+0000 HisClass[13981:45474] [Process] 0x11213c200 - GPUProcessProxy::gpuProcessExited: reason=IdleExit
+2026-12-28 17:13:13.627015+0000 HisClass[13981:45474] [Process] 0x1120d00c0 - [PID=14699] WebProcessProxy::gpuProcessExited: reason=IdleExit
+2026-12-28 17:13:13.627405+0000 HisClass[13981:45474] [ProcessSuspension] ProcessAssertion::remainingRunTimeInSeconds failed to get identifier for process with PID=0
+Test Suite 'All tests' started at 2026-12-28 17:13:13.664.
+Test Suite 'HisClassTests.xctest' started at 2026-12-28 17:13:13.666.
+Test Suite 'PartsTests' started at 2026-12-28 17:13:13.666.
+Test Case '-[HisClassTests.PartsTests testAgentLooksLikeSafari]' started.
+Test Case '-[HisClassTests.PartsTests testAgentLooksLikeSafari]' passed (0.004 seconds).
+Test Case '-[HisClassTests.PartsTests testAskView]' started.
+2026-12-28 17:13:13.714005+0000 HisClass[13981:45474] [ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+Test Case '-[HisClassTests.PartsTests testAskView]' passed (0.637 seconds).
+Test Case '-[HisClassTests.PartsTests testBridgeAnswersOurPage]' started.
+2026-12-28 17:13:14.632166+0000 HisClass[13981:45474] [Process] 0x107e88818 - [pageProxyID=6, webPageID=7, PID=14699] WebPageProxy::didFailProvisionalLoadForFrame: frameID=4294967297, isMainFrame=1, domain=WebKitErrorDomain, code=103, isMainFrame=1, willInternallyHandleFailure=0
+2026-12-28 17:13:14.635674+0000 HisClass[13981:47419] [AXRuntimeCommon] WebContent[14699] Could not register system wide server: -25204
+2026-12-28 17:13:14.638949+0000 HisClass[13981:47419] [AXRuntimeCommon] WebContent[14699] _AXAddToElementCache was called even though the element was in the cache: <WKAccessibilityWebPageObject: 0x105476790>
+2026-12-28 17:13:15.350249+0000 HisClass[13981:45474] [Process] WebContent process (0x1120d0680) took 1.014361 seconds to launch
+2026-12-28 17:13:15.378404+0000 HisClass[13981:45474] [cfprefsd] WebContent[15034] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-28 17:13:15.378639+0000 HisClass[13981:45474] [cfprefsd] WebContent[15034] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-28 17:13:16.068053+0000 HisClass[13981:45474] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-28 17:13:16.068164+0000 HisClass[13981:45474] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-28 17:13:16.068333+0000 HisClass[13981:45474] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-28 17:13:16.068376+0000 HisClass[13981:45474] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 17:13:16.093099+0000 HisClass[13981:45474] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 17:13:16.093215+0000 HisClass[13981:45474] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 17:13:16.115585+0000 HisClass[13981:45474] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 17:13:16.115771+0000 HisClass[13981:45474] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-28 17:13:17.218305+0000 HisClass[13981:47419] [cfprefsd] WebContent[14699] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebC
+2026-12-28 17:13:17.219209+0000 HisClass[13981:47419] [cfprefsd] WebContent[14699] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebC
+2026-12-28 17:13:17.223455+0000 HisClass[13981:47419] [cfprefsd] WebContent[14699] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/com.apple.UIKit..plist due to No such file or directory
+2026-12-28 17:13:40.019259+0000 HisClass[15318:49342] [XPCErrors] non-launching port is incompatible with service identifier "com.apple.PointerUI.pointeruid.default-service"
+2026-12-28 17:13:40.822735+0000 HisClass[15318:49342] [Process] GPU process (0x112158200) took 1.175761 seconds to launch
+2026-12-28 17:13:40.938907+0000 HisClass[15318:49342] [Process] WebContent process (0x1120c40c0) took 1.355181 seconds to launch
+2026-12-28 17:13:41.804288+0000 HisClass[15318:49342] [cfprefsd] WebContent[15804] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-28 17:13:41.804481+0000 HisClass[15318:49342] [cfprefsd] WebContent[15804] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-28 17:13:41.804871+0000 HisClass[15318:49342] [cfprefsd] WebContent[15804] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-28 17:13:42.175567+0000 HisClass[15318:49342] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-28 17:13:42.175743+0000 HisClass[15318:49342] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-28 17:13:42.175801+0000 HisClass[15318:49342] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+objc[15318]: Class UIAccessibilityLoaderWebShared is implemented in both /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x13cdb4310) and /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x13ce2c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+2026-12-28 17:13:42.626978+0000 HisClass[15318:49342] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 17:13:43.170779+0000 HisClass[15318:49342] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 17:13:43.171016+0000 HisClass[15318:49342] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 17:13:44.211605+0000 HisClass[15318:49342] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-28 17:13:44.238994+0000 HisClass[15318:50449] [User Defaults] Could not resolve UID for user "mobile".
+
+Restarting after unexpected exit, crash, or test timeout; summary will include totals from previous launches.
+
+Test Suite 'Selected tests' started at 2026-12-28 17:13:44.646.
+Test Suite 'HisClassTests.xctest' started at 2026-12-28 17:13:44.646.
+Test Suite 'PartsTests' started at 2026-12-28 17:13:44.646.
+Test Case '-[HisClassTests.PartsTests testBridgeRefusesOthers]' started.
+2026-12-28 17:13:45.324547+0000 HisClass[15318:49342] [Process] 0x109b28818 - [pageProxyID=6, webPageID=7, PID=15804] WebPageProxy::didFailProvisionalLoadForFrame: frameID=4294967297, isMainFrame=1, domain=WebKitErrorDomain, code=103, isMainFrame=1, willInternallyHandleFailure=0
+2026-12-28 17:13:45.499622+0000 HisClass[15318:49342] void * _Nullable NSMapGet(NSMapTable * _Nonnull, const void * _Nullable): map table argument is NULL
+2026-12-28 17:13:45.515312+0000 HisClass[15318:49342] [cfprefsd] WebContent[15813] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.Accessibility.plist due to No such file or directory
+2026-12-28 17:13:45.516009+0000 HisClass[15318:49342] [cfprefsd] WebContent[15813] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Conten2026-12-28 17:13:45.763907+0000 HisClass[15318:50582] [AXRuntimeCommon] WebContent[15804] Could not register system wide server: -25204
+ts/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.Accessibility.plist due to No such file or directory
+2026-12-28 17:13:46.116573+0000 HisClass[15318:50582] [AXRuntimeCommon] WebContent[15804] _AXAddToElementCache was called even though the element was in the cache: <WKAccessibilityWebPageObject: 0x104d8a750>
+2026-12-28 17:13:46.120115+0000 HisClass[15318:49342] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/.GlobalPreferences.plist due to No such file or directory
+2026-12-28 17:13:46.120507+0000 HisClass[15318:49342] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/com.apple.Accessibility..plist due to No such file or directory
+2026-12-28 17:13:46.197035+0000 HisClass[15318:49342] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/.GlobalPreferences..plist due to No such file or directory
+2026-12-28 17:13:46.197170+0000 HisClass[15318:49342] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/mobile/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 17:13:46.197249+0000 HisClass[15318:49342] [cfprefsd] WebContent[0] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebContentExtension.appex/Library/Managed Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 17:13:46.204595+0000 HisClass[15318:49342] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 17:13:46.204691+0000 HisClass[15318:49342] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/com.apple.WebKit.WebContent.plist due to No such file or directory
+2026-12-28 17:13:46.204746+0000 HisClass[15318:49342] [cfprefsd] WebContent[0] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/com.apple.WebKit.WebContent..plist due to No such file or directory
+2026-12-28 17:13:48.044753+0000 HisClass[15318:50582] [cfprefsd] WebContent[15804] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebC
+2026-12-28 17:13:48.044980+0000 HisClass[15318:50582] [cfprefsd] WebContent[15804] Couldn't open /var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.WPRkic/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/ExtensionKit/Extensions/WebC
+2026-12-28 17:13:48.045782+0000 HisClass[15318:50582] [cfprefsd] WebContent[15804] Couldn't open /Users/runner/Library/Developer/CoreSimulator/Devices/05C22DCA-6EC8-42A1-8643-809849D2E8EC/data/Library/Preferences/ByHost/com.apple.UIKit..plist due to No such file or directory
+2026-12-28 17:13:49.746360+0000 HisClass[15318:50582] [ResourceLoadStatistics] WebContent[15813] Unable to hide query parameters from script (missing data)
+2026-12-28 17:13:49.783119+0000 HisClass[15318:49342] [Network] Unexpectedly missing certificate info from IPC
+2026-12-28 17:13:49.783220+0000 HisClass[15318:49342] [Network] Unexpectedly missing certificate info
+2026-12-28 17:13:49.789733+0000 HisClass[15318:49342] [ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-28 17:13:49.985202+0000 HisClass[15318:49342] [ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-28 17:13:49.987293+0000 HisClass[15318:50582] [AXRuntimeCommon] WebContent[15813] Could not register system wide server: -25204
+2026-12-28 17:13:49.987477+0000 HisClass[15318:50582] [AXRuntimeCommon] WebContent[15813] _AXAddToElementCache was called even though the element was in the cache: <WKAccessibilityWebPageObject: 0x104f5a780>
+2026-12-28 17:13:50.092232+0000 HisClass[15318:50582] [ProcessSuspension] WebContent[15813] 0x111068100 - [sessionID=9223372036854775810] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+Test Case '-[HisClassTests.PartsTests testBridgeRefusesOthers]' passed (5.430 seconds).
+Test Case '-[HisClassTests.PartsTests testBundle]' started.
+Test Case '-[HisClassTests.PartsTests testBundle]' passed (0.025 seconds).
+Test Case '-[HisClassTests.PartsTests testClipAsksWithoutReading]' started.
+2026-12-28 17:13:50.264366+0000 HisClass[15318:50435] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))" UserInfo={NSLocalizedFailureReason=((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))}>
+2026-12-28 17:13:50.264707+0000 HisClass[15318:50435] [ProcessSuspension] 0x1121e8480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=15813, error: (null)
+Test Case '-[HisClassTests.PartsTests testClipAsksWithoutReading]' passed (0.180 seconds).
+Test Case '-[HisClassTests.PartsTests testClipLeavesOthersAlone]' started.
+Test Case '-[HisClassTests.PartsTests testClipLeavesOthersAlone]' passed (0.100 seconds).
+Test Case '-[HisClassTests.PartsTests testClipLooksOnlyWhenWorth]' started.
+Test Case '-[HisClassTests.PartsTests testClipLooksOnlyWhenWorth]' passed (0.001 seconds).
+Test Case '-[HisClassTests.PartsTests testClipReadsOnOldSystem]' started.
+Test Case '-[HisClassTests.PartsTests testClipReadsOnOldSystem]' passed (0.052 seconds).
+Test Case '-[HisClassTests.PartsTests testClipTakesPastedText]' started.
+Test Case '-[HisClassTests.PartsTests testClipTakesPastedText]' passed (0.053 seconds).
+Test Case '-[HisClassTests.PartsTests testDelegatesAreWired]' started.
+Test Case '-[HisClassTests.PartsTests testDelegatesAreWired]' passed (0.001 seconds).
+Test Case '-[HisClassTests.PartsTests testFailures]' started.
+Test Case '-[HisClassTests.PartsTests testFailures]' passed (0.000 seconds).
+Test Case '-[HisClassTests.PartsTests testKeeper]' started.
+Test Case '-[HisClassTests.PartsTests testKeeper]' passed (0.007 seconds).
+Test Case '-[HisClassTests.PartsTests testPrivacyManifest]' started.
+Test Case '-[HisClassTests.PartsTests testPrivacyManifest]' passed (0.002 seconds).
+Test Case '-[HisClassTests.PartsTests testPushWords]' started.
+Test Case '-[HisClassTests.PartsTests testPushWords]' passed (0.002 seconds).
+Test Case '-[HisClassTests.PartsTests testScriptEscapes]' started.
+Test Case '-[HisClassTests.PartsTests testScriptEscapes]' passed (0.001 seconds).
+Test Suite 'PartsTests' passed at 2026-12-28 17:13:50.527.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 5.855 (5.881) seconds
+Test Suite 'RouteTests' started at 2026-12-28 17:13:50.527.
+Test Case '-[HisClassTests.RouteTests testAddresses]' started.
+Test Case '-[HisClassTests.RouteTests testAddresses]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testIds]' started.
+Test Case '-[HisClassTests.RouteTests testIds]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testInviteFromScheme]' started.
+Test Case '-[HisClassTests.RouteTests testInviteFromScheme]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testInviteFromText]' started.
+Test Case '-[HisClassTests.RouteTests testInviteFromText]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testMayTalk]' started.
+Test Case '-[HisClassTests.RouteTests testMayTalk]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testPlaces]' started.
+Test Case '-[HisClassTests.RouteTests testPlaces]' passed (0.001 seconds).
+Test Suite 'RouteTests' passed at 2026-12-28 17:13:50.536.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.006 (0.009) seconds
+Test Suite 'HisClassTests.xctest' passed at 2026-12-28 17:13:50.536.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 5.861 (5.890) seconds
+Test Suite 'Selected tests' passed at 2026-12-28 17:13:50.537.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 5.861 (5.891) seconds
+2026-12-28 17:14:42.665 xcodebuild[13231:43229] [MT] IDETestOperationsObserverDebug: 133.896 elapsed -- Testing started completed.
+2026-12-28 17:14:42.666 xcodebuild[13231:43229] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-28 17:14:42.666 xcodebuild[13231:43229] [MT] IDETestOperationsObserverDebug: 133.896 sec, +133.896 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/hisbooks/hisbooks/dd/unit-3579.xcresult
+
+Failing tests:
+	PartsTests.testBridgeAnswersOurPage()
+
+** TEST EXECUTE FAILED **
+
+Testing started
