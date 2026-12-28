@@ -1,0 +1,112 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/hisbooks/hisbooks/ios/../dd/Build/Products/HisClass_iphonesimulator26.2-x86_64.xctestrun -destination id=9B6F560B-8E6C-40E7-BE2F-A28DFCD9B041 -resultBundlePath /Users/runner/work/hisbooks/hisbooks/ios/../dd/unit-3962.xcresult -parallel-testing-enabled NO "-only-testing:HisClassTests"
+
+2026-12-28 17:51:13.387 xcodebuild[17340:51021] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/Users/runner/work/hisbooks/hisbooks/dd/unit-3962.xcresult
+
+2026-12-28 17:51:13.554 xcodebuild[17340:51021] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-28 17:51:18.481 xcodebuild[17340:51021] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-28 17:52:02.228212+0000 HisClass[19263:56617] [unspecified] _container_query_get_result_at_index: error = 2→(98) NOT_CODESIGNED;
+2026-12-28 17:52:02.228431+0000 HisClass[19263:56617] [unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:52:02.229066+0000 HisClass[19263:56617] [MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-28 17:52:02.229492+0000 HisClass[19263:56617] [MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/9B6F560B-8E6C-40E7-BE2F-A28DFCD9B041/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-28 17:52:04.031669+0000 HisClass[19263:56658] [default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 645E2E2C-72C1-42A5-965B-8A97EBCDB152])
+2026-12-28 17:52:04.145366+0000 HisClass[19263:55937] [Process] GPU process (0x1110f81e0) took 1.805909 seconds to launch
+2026-12-28 17:52:04.235545+0000 HisClass[19263:55937] [ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-28 17:52:04.248073+0000 HisClass[19263:55937] [ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-28 17:52:04.248347+0000 HisClass[19263:55937] [ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-28 17:52:04.836552+0000 HisClass[19263:55937] [Process] WebContent process (0x1110ac0c0) took 2.600185 seconds to launch
+2026-12-28 17:52:22.133553+0000 HisClass[19263:55937] [Process] 0x1110f81e0 - GPUProcessProxy::gpuProcessExited: reason=IdleExit
+2026-12-28 17:52:22.137067+0000 HisClass[19263:55937] [Process] 0x1110ac0c0 - [PID=19564] WebProcessProxy::gpuProcessExited: reason=IdleExit
+2026-12-28 17:52:22.138607+0000 HisClass[19263:55937] [ProcessSuspension] ProcessAssertion::remainingRunTimeInSeconds failed to get identifier for process with PID=0
+2026-12-28 17:52:22.164957+0000 HisClass[19263:55937] [Process] 0x1110ac0c0 - [PID=19564] WebProcessProxy::didBecomeUnresponsive:
+2026-12-28 17:52:22.165229+0000 HisClass[19263:55937] [Process] 0x10302d620 - [pageProxyID=6, webPageID=7, PID=19564] WebPageProxy::processDidBecomeUnresponsive:
+2026-12-28 17:52:22.171086+0000 HisClass[19263:55937] [Process] Networking process (0x111128100) took 18.134914 seconds to launch
+Test Suite 'All tests' started at 2026-12-28 17:52:22.208.
+Test Suite 'HisClassTests.xctest' started at 2026-12-28 17:52:22.209.
+Test Suite 'PartsTests' started at 2026-12-28 17:52:22.210.
+Test Case '-[HisClassTests.PartsTests testAgentLooksLikeSafari]' started.
+Test Case '-[HisClassTests.PartsTests testAgentLooksLikeSafari]' passed (0.005 seconds).
+Test Case '-[HisClassTests.PartsTests testAskViewWithBigText]' started.
+Test Case '-[HisClassTests.PartsTests testAskViewWithBigText]' passed (0.674 seconds).
+Test Case '-[HisClassTests.PartsTests testAskView]' started.
+Test Case '-[HisClassTests.PartsTests testAskView]' passed (0.101 seconds).
+Test Case '-[HisClassTests.PartsTests testBridgeAnswersOurPage]' started.
+2026-12-28 17:52:23.058714+0000 HisClass[19263:55937] [unspecified] _container_query_get_result_at_index: error = 2→(98) NOT_CODESIGNED;
+2026-12-28 17:52:23.059490+0000 HisClass[19263:55937] [unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-28 17:52:23.576257+0000 HisClass[19263:55937] [ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-28 17:52:24.404979+0000 HisClass[19263:55937] [Process] WebContent process (0x1110ac680) took 1.351155 seconds to launch
+2026-12-28 17:52:24.522749+0000 HisClass[19263:55937] [ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-28 17:52:24.623769+0000 HisClass[19263:55937] [Process] GPU process (0x1110f81e0) took 1.528663 seconds to launch
+2026-12-28 17:52:25.086793+0000 HisClass[19263:59559] [ResourceLoadStatistics] WebContent[19564] Unable to hide query parameters from script (missing data)
+2026-12-28 17:52:25.087936+0000 HisClass[19263:59559] [ResourceLoadStatistics] WebContent[20608] Unable to hide query parameters from script (missing data)
+2026-12-28 17:52:25.098860+0000 HisClass[19263:55937] [ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-28 17:52:25.221371+0000 HisClass[19263:55937] [ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-28 17:52:25.660077+0000 HisClass[19263:59559] [ProcessSuspension] WebContent[20608] 0x10b048150 - [sessionID=9223372036854775810] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+Test Case '-[HisClassTests.PartsTests testBridgeAnswersOurPage]' passed (2.660 seconds).
+Test Case '-[HisClassTests.PartsTests testBridgeRefusesOthers]' started.
+2026-12-28 17:52:25.678596+0000 HisClass[19263:59551] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 20608 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 20608 does not exist}>
+2026-12-28 17:52:25.678949+0000 HisClass[19263:59551] [ProcessSuspension] 0x111138600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=20608, error: (null)
+2026-12-28 17:52:26.573253+0000 HisClass[19263:59559] [ResourceLoadStatistics] WebContent[20685] Unable to hide query parameters from script (missing data)
+2026-12-28 17:52:26.632325+0000 HisClass[19263:59559] [ProcessSuspension] WebContent[20685] 0x110048150 - [sessionID=9223372036854775811] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+Test Case '-[HisClassTests.PartsTests testBridgeRefusesOthers]' passed (0.969 seconds).
+Test Case '-[HisClassTests.PartsTests testBundle]' started.
+Test Case '-[HisClassTests.PartsTests testBundle]' passed (0.013 seconds).
+Test Case '-[HisClassTests.PartsTests testClipAsksWithoutReading]' started.
+2026-12-28 17:52:26.665350+0000 HisClass[19263:59546] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 20685 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 20685 does not exist}>
+2026-12-28 17:52:26.667065+0000 HisClass[19263:59546] [ProcessSuspension] 0x111138600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=20685, error: (null)
+2026-12-28 17:52:26.677220+0000 HisClass[19263:59546] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 20685 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 20685 does not exist}>
+2026-12-28 17:52:26.677543+0000 HisClass[19263:59546] [ProcessSuspension] 0x1111386c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=20685, error: (null)
+Test Case '-[HisClassTests.PartsTests testClipAsksWithoutReading]' passed (0.225 seconds).
+Test Case '-[HisClassTests.PartsTests testClipLeavesOthersAlone]' started.
+Test Case '-[HisClassTests.PartsTests testClipLeavesOthersAlone]' passed (0.165 seconds).
+Test Case '-[HisClassTests.PartsTests testClipLooksOnlyWhenWorth]' started.
+Test Case '-[HisClassTests.PartsTests testClipLooksOnlyWhenWorth]' passed (0.002 seconds).
+Test Case '-[HisClassTests.PartsTests testClipReadsOnOldSystem]' started.
+Test Case '-[HisClassTests.PartsTests testClipReadsOnOldSystem]' passed (0.081 seconds).
+Test Case '-[HisClassTests.PartsTests testClipTakesPastedText]' started.
+Test Case '-[HisClassTests.PartsTests testClipTakesPastedText]' passed (0.062 seconds).
+Test Case '-[HisClassTests.PartsTests testDelegatesAreWired]' started.
+Test Case '-[HisClassTests.PartsTests testDelegatesAreWired]' passed (0.002 seconds).
+Test Case '-[HisClassTests.PartsTests testFailures]' started.
+Test Case '-[HisClassTests.PartsTests testFailures]' passed (0.002 seconds).
+Test Case '-[HisClassTests.PartsTests testKeeper]' started.
+Test Case '-[HisClassTests.PartsTests testKeeper]' passed (0.005 seconds).
+Test Case '-[HisClassTests.PartsTests testPrivacyManifest]' started.
+Test Case '-[HisClassTests.PartsTests testPrivacyManifest]' passed (0.003 seconds).
+Test Case '-[HisClassTests.PartsTests testPushWords]' started.
+Test Case '-[HisClassTests.PartsTests testPushWords]' passed (0.003 seconds).
+Test Case '-[HisClassTests.PartsTests testScriptEscapes]' started.
+Test Case '-[HisClassTests.PartsTests testScriptEscapes]' passed (0.002 seconds).
+Test Suite 'PartsTests' passed at 2026-12-28 17:52:27.207.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 4.973 (4.997) seconds
+Test Suite 'RouteTests' started at 2026-12-28 17:52:27.208.
+Test Case '-[HisClassTests.RouteTests testAddresses]' started.
+Test Case '-[HisClassTests.RouteTests testAddresses]' passed (0.002 seconds).
+Test Case '-[HisClassTests.RouteTests testIds]' started.
+Test Case '-[HisClassTests.RouteTests testIds]' passed (0.072 seconds).
+Test Case '-[HisClassTests.RouteTests testInviteFromScheme]' started.
+Test Case '-[HisClassTests.RouteTests testInviteFromScheme]' passed (0.002 seconds).
+Test Case '-[HisClassTests.RouteTests testInviteFromText]' started.
+Test Case '-[HisClassTests.RouteTests testInviteFromText]' passed (0.003 seconds).
+Test Case '-[HisClassTests.RouteTests testMayTalk]' started.
+Test Case '-[HisClassTests.RouteTests testMayTalk]' passed (0.002 seconds).
+Test Case '-[HisClassTests.RouteTests testPlaces]' started.
+Test Case '-[HisClassTests.RouteTests testPlaces]' passed (0.002 seconds).
+Test Suite 'RouteTests' passed at 2026-12-28 17:52:27.294.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.082 (0.086) seconds
+Test Suite 'HisClassTests.xctest' passed at 2026-12-28 17:52:27.295.
+	 Executed 23 tests, with 0 failures (0 unexpected) in 5.054 (5.085) seconds
+Test Suite 'All tests' passed at 2026-12-28 17:52:27.295.
+	 Executed 23 tests, with 0 failures (0 unexpected) in 5.054 (5.088) seconds
+2026-12-28 17:52:28.210 xcodebuild[17340:51021] [MT] IDETestOperationsObserverDebug: 69.471 elapsed -- Testing started completed.
+2026-12-28 17:52:28.210 xcodebuild[17340:51021] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-28 17:52:28.210 xcodebuild[17340:51021] [MT] IDETestOperationsObserverDebug: 69.471 sec, +69.471 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/hisbooks/hisbooks/dd/unit-3962.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
