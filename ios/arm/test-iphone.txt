@@ -1,0 +1,12 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/hisbooks/hisbooks/ios/../dd/Build/Products/HisClass_iphonesimulator26.5-arm64.xctestrun -destination id=2842ADE0-EA39-4B18-B79F-3874B9EB5ECE -resultBundlePath /Users/runner/work/hisbooks/hisbooks/ios/../dd/iphone-16881.xcresult -parallel-testing-enabled NO "-only-testing:HisClassUITests"
+
+2026-12-28 17:12:06.877 xcodebuild[17065:53259] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/Users/runner/work/hisbooks/hisbooks/dd/iphone-16881.xcresult
+
+2026-12-28 17:12:06.926 xcodebuild[17065:53259] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:2842ADE0-EA39-4B18-B79F-3874B9EB5ECE, OS:26.5, name:iPhone 17 }
+{ platform:iOS Simulator, arch:x86_64, id:2842ADE0-EA39-4B18-B79F-3874B9EB5ECE, OS:26.5, name:iPhone 17 }
+2026-12-28 17:12:16.464 xcodebuild[17065:53259] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
