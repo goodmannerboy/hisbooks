@@ -5,6 +5,7 @@ final class ClassLinks {
     private static final String ORIGIN = "https://goodmannerboy.github.io";
     private static final String CLASS_PATH = "/hisbooks/class.html";
     private static final String INVITE_PATH = "/hisbooks/class-app.html";
+    private static final String IN_APP = "app=1";
 
     /** 코드가 없을 때 여는 쪽. */
     static final String HOME = ORIGIN + CLASS_PATH;
@@ -25,5 +26,17 @@ final class ClassLinks {
             }
         }
         return null;
+    }
+
+    /** 웹이 앱 안인 줄 알게 app=1 을 붙임. 이미 있으면 그대로. 다른 값과 # 뒤는 건드리지 않음. */
+    static String inApp(String url) {
+        int hash = url.indexOf('#');
+        String base = hash < 0 ? url : url.substring(0, hash);
+        String tail = hash < 0 ? "" : url.substring(hash);
+        int mark = base.indexOf('?');
+        String query = mark < 0 ? "" : base.substring(mark + 1);
+        if (("&" + query + "&").contains("&" + IN_APP + "&")) return url;
+        String join = mark < 0 ? "?" : query.isEmpty() || query.endsWith("&") ? "" : "&";
+        return base + join + IN_APP + tail;
     }
 }

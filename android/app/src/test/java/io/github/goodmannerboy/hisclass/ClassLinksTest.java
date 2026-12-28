@@ -44,4 +44,33 @@ public class ClassLinksTest {
         };
         for (String url : no) assertNull(url, ClassLinks.accept(url));
     }
+
+    private static void inApp(String expected, String url) {
+        assertEquals(expected, ClassLinks.inApp(url));
+        // 두 번 붙지 않고, 붙은 주소도 그대로 받음
+        assertEquals(expected, ClassLinks.inApp(expected));
+        assertEquals(expected, ClassLinks.accept(expected));
+    }
+
+    @Test
+    public void 앱_표시를_한_번만_붙임() {
+        String code = "0123456789abcdef0123456789abcdef";
+        inApp(H + "class.html?app=1", ClassLinks.HOME);
+        inApp(H + "class-app.html?c=" + code + "&w=s&app=1", Invite.find("hc-" + code + "-s").url());
+        inApp(H + "class-app.html?c=" + code + "&app=1", Invite.find("hc-" + code).url());
+        inApp(H + "class.html?demo=1&t=2&app=1", H + "class.html?demo=1&t=2");
+        inApp(H + "class.html?n=1&app=1#v=a?b&app=1", H + "class.html?n=1#v=a?b&app=1");
+        inApp(H + "class.html?app=1#n=a,b", H + "class.html#n=a,b");
+        inApp(H + "class-app.html?c=%ED%95%98&app=1#a%20b", H + "class-app.html?c=%ED%95%98#a%20b");
+        inApp(H + "class.html?app=1", H + "class.html?");
+        inApp(H + "class.html?a=1&app=1", H + "class.html?a=1&");
+    }
+
+    @Test
+    public void 이미_있는_앱_표시와_비슷한_이름() {
+        inApp(H + "class.html?app=1&n=1#x", H + "class.html?app=1&n=1#x");
+        inApp(H + "class.html?n=1&app=1&t=2", H + "class.html?n=1&app=1&t=2");
+        inApp(H + "class.html?app=12&app=1", H + "class.html?app=12");
+        inApp(H + "class.html?myapp=1&app=1", H + "class.html?myapp=1");
+    }
 }

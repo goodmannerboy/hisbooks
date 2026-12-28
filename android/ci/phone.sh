@@ -21,7 +21,8 @@ shot() { echo "$1 $(look shot "$OUT/$1.png" 2>&1 | tail -1)" | tee -a "$OUT/shot
 screen() { sh_ 'uiautomator dump /sdcard/u.xml > /dev/null 2>&1 && cat /sdcard/u.xml'; }
 ours() { sh_ dumpsys activity activities | look task "$PKG"; }
 tasks() { sh_ dumpsys activity activities | tr -d '\r' | grep -E '\* Task\{' | grep -E "A=([0-9]+:)?$PKG( |\}|\$)" | grep -oE '#[0-9]+' | sort -u | grep -c .; }
-urls() { look urls 2> /dev/null; }
+# 앱이 붙이는 app=1 은 웹이 지우기도 하므로, 견줄 때는 늘 뺀 주소로 봄
+urls() { look urls 2> /dev/null | sed -E 's/([?&])app=1(&|#|$)/\1\2/; s/([?&])&/\1/; s/[?&](#|$)/\1/'; }
 
 icon() { sh_ "am start -n $PKG/.StartActivity -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000"; }
 link() { sh_ "am start -n $PKG/.StartActivity -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -f 0x10000000 -d '$1'"; }
@@ -29,6 +30,46 @@ stop() { sh_ "am force-stop $PKG"; sh_ 'am force-stop com.android.chrome'; sleep
 opens() { sh_ 'logcat -d -v brief -s HisClass:I' | grep -c 'open kind=' ; }
 front() { sh_ dumpsys activity activities | tr -d '\r' | grep -E 'topResumedActivity=|ResumedActivity:' | head -1 | sed 's/^ *//'; }
 last_open() { sh_ 'logcat -d -v brief -s HisClass:I' | grep -o 'open kind=.*' | tail -1 | tr -d '\r'; }
+
+# 앞에 나온 화면이 무엇인지 한마디로
+where() {
+  local f
+  f=$(front)
+  case "$f" in
+    *com.android.chrome/*)
+      if ours | grep -q '^com.android.chrome/'; then echo '앞 화면 = 우리 일감 안의 크롬'; else echo '앞 화면 = 우리 일감 밖의 크롬'; fi ;;
+    *"$PKG/"*) echo "앞 화면 = 우리 앱 화면 ($f)" ;;
+    *permissioncontroller*) echo '앞 화면 = 허락 창이 그대로 있음' ;;
+    *[lL]auncher*) echo '앞 화면 = 폰 첫 화면' ;;
+    *) echo "앞 화면 = 다른 것 (${f:-못 읽음})" ;;
+  esac
+}
+pid() { sh_ pidof "$1" | tr -d '\r'; }
+# 크롬에 열린 것 그대로(app=1 도 안 뺌)
+raw_list() {
+  local l
+  if l=$(look list 2> /dev/null); then echo "${l:-열린 쪽 없음}"; else echo '크롬이 답하지 않음'; fi
+}
+# 알림 허락을 누른 뒤의 모습을 그림과 after.txt 로. 첫 값 = 그림 이름
+after() {
+  local t=$((SECONDS - tapped))
+  shot "$1"
+  {
+    echo "[$1 · 허락 뒤 ${t}초]"
+    where
+    front
+    echo "크롬 번호 $(pid com.android.chrome) (누르기 전 $chrome_pid) · 우리 앱 번호 $(pid "$PKG") (누르기 전 $our_pid) · 앱이 연 횟수 $(opens) (누르기 전 $opened)"
+    echo '-- 크롬에 열린 것'
+    raw_list
+    echo '-- 우리 일감 안 화면'
+    ours
+    echo
+  } >> "$OUT/after.txt" 2>&1
+}
+# 그 주소 조각이 든 쪽에서 시험 알림을 띄움
+notify() {
+  look eval "$1" "(async()=>{const r=await navigator.serviceWorker.register('class-sw.js',{scope:'./class.html'});for(let i=0;i<40&&!r.active;i++)await new Promise(f=>setTimeout(f,250));await r.showNotification('시험 알림',{body:'가상 폰에서 띄움',icon:'app-icon-192.png',badge:'class-badge.png'});return Notification.permission})()" press 2>&1 | tail -1
+}
 
 # 그 주소(정규식)가 크롬에 열려 다 그려질 때까지. 둘째 값 = 기다릴 초
 page() {
@@ -174,6 +215,8 @@ m=$(look eval 'demo=1' "matchMedia('(display-mode: standalone)').matches" 2>&1 |
 if [ "$m" = true ]; then ok '웹이 앱으로 열린 줄 앎(standalone)'; else bad "웹이 앱으로 열린 줄 모름 ($m)"; fi
 m=$(look eval 'demo=1' 'document.referrer' 2>&1 | tail -1)
 if [[ "$m" == *"android-app://$PKG"* ]]; then ok "웹이 우리 앱에서 열린 줄 앎 ($m)"; else bad "웹이 어느 앱에서 열렸는지 모름 ($m)"; fi
+m="$(look urls 2> /dev/null | grep 'demo=1') $(look eval 'demo=1' "performance.getEntriesByType('navigation')[0].name" 2>&1 | tail -1)"
+if [[ "$m" == *app=1* ]]; then ok '앱이 연 주소에 app=1 이 있음'; else see "app=1 을 못 봄(웹이 먼저 지웠을 수 있음) ($m)"; fi
 
 # 떠 있을 때 둘째 링크 = 우리 일감을 비우고 그 주소로 새로 엶
 link "$DEMO&t=2"
@@ -212,12 +255,37 @@ shot 3-ask
 at=$(screen | look find 'permission_allow_button$')
 if [ -n "$at" ]; then
   ok '알림 허락 창이 뜸'
+  chrome_pid=$(pid com.android.chrome)
+  our_pid=$(pid "$PKG")
+  opened=$(opens)
+  since=$(sh_ "date '+%m-%d %H:%M:%S.000'" | tr -d '\r')
   sh_ input tap $at
-  sleep 3
+  tapped=$SECONDS
+  for i in 1 4 10; do
+    while [ $((SECONDS - tapped)) -lt $i ]; do sleep 0.2; done
+    after "3-after-$i"
+  done
+  # 10초 때 모습으로 가림(크롬 안쪽을 볼 수 있는지와는 따로)
+  now=$(where)
+  [ "$(pid com.android.chrome)" = "$chrome_pid" ] || now="$now · 크롬이 죽었거나 다시 켜짐"
+  [ "$(opens)" = "$opened" ] || now="$now · 우리 앱이 다시 켜짐"
+  if grep '^3-after-10 ' "$OUT/shots.txt" | grep -qE 'white=(0\.[89]|1\.)'; then now="$now · 화면이 하얌"; fi
+  if [ "$now" = '앞 화면 = 우리 일감 안의 크롬' ]; then ok '알림을 허락한 뒤: 앱이 그대로 앞에 있음'; else bad "알림을 허락한 뒤: $now (3-after-10.png · after.txt)"; fi
+  while [ $((SECONDS - tapped)) -lt 20 ]; do sleep 0.5; done
+  sh_ "logcat -d -b main,system,events,crash -v threadtime -t '$since'" | grep -E 'cr_|chromium|ActivityTaskManager|ActivityManager|wm_|am_|HisClass|Twa|TWA|FATAL|AndroidRuntime|DEBUG' | tail -4000 > "$OUT/log-allow.txt"
 elif [ "$(sh_ getprop ro.build.version.sdk | tr -d '\r')" -ge 33 ]; then
   bad '알림 허락 창이 안 뜸 (3-ask.png)'
 fi
-p=$(look eval 'demo=1' "(async()=>{const r=await navigator.serviceWorker.register('class-sw.js',{scope:'./class.html'});for(let i=0;i<40&&!r.active;i++)await new Promise(f=>setTimeout(f,250));await r.showNotification('시험 알림',{body:'가상 폰에서 띄움',icon:'app-icon-192.png',badge:'class-badge.png'});return Notification.permission})()" press 2>&1 | tail -1)
+p=$(notify 'demo=1')
+if [[ "$p" == *'열려 있지 않음'* || "$p" == *'답하지 않음'* ]]; then
+  bad "알림을 허락한 뒤: 체험 쪽을 30초 안에 못 봄 ($(where) · 크롬에 열린 것: $(raw_list | tr '\n' ' '))"
+  # 앱을 한 번 앞으로 부른 뒤(다시 켜졌으면 보통 쪽일 수 있음) 알림 이름과 갈래를 마저 봄
+  icon
+  sleep 6
+  if [ -n "$at" ]; then after 3-again; else shot 3-again; fi
+  p=$(notify '/hisbooks/class.html')
+  see "아이콘으로 다시 부른 뒤: $(where) · 알림 띄우기 답 $p (3-again.png)"
+fi
 sleep 4
 sh_ dumpsys notification --noredact > "$OUT/notify.tmp"
 if grep -E 'NotificationRecord\(' "$OUT/notify.tmp" | grep -q "pkg=$PKG"; then

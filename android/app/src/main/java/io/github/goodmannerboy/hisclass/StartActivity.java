@@ -144,7 +144,7 @@ public class StartActivity extends LauncherActivity {
     @Override
     protected Uri getLaunchingUrl() {
         if (mLink != null) return mLink;
-        return Uri.parse(mInvite != null ? mInvite.url() : ClassLinks.HOME);
+        return Uri.parse(ClassLinks.inApp(mInvite != null ? mInvite.url() : ClassLinks.HOME));
     }
 
     @Override
@@ -242,7 +242,7 @@ public class StartActivity extends LauncherActivity {
     private static Uri linkOf(Intent intent) {
         if (!Intent.ACTION_VIEW.equals(intent.getAction())) return null;
         String url = ClassLinks.accept(intent.getDataString());
-        return url == null ? null : Uri.parse(url);
+        return url == null ? null : Uri.parse(ClassLinks.inApp(url));
     }
 
     /** 밖에서 온 것 가운데 우리 주소와 깃발만 남김. */

@@ -5,7 +5,8 @@
   look.py bar                    화면 글(uiautomator)을 받아 크롬 주소 줄이 보이면 yes
   look.py find 이름표식          화면 글에서 그 표식(정규식)이 붙은 칸의 가운데 «x y»
   look.py urls                   크롬에 열린 주소들
-  look.py eval 주소조각 식 [press]   그 쪽에서 식을 돌린 값(press = 손으로 누른 것으로 침)
+  look.py list                   크롬이 알려 주는 것 모두(갈래와 주소)
+  look.py eval 주소조각 식 [press]   그 쪽에서 식을 돌린 값(쪽이 보일 때까지 30초 기다림 · press = 손으로 누른 것으로 침)
 """
 import base64
 import http.client
@@ -16,9 +17,11 @@ import socket
 import struct
 import subprocess
 import sys
+import time
 import zlib
 
 PORT = 9222
+WAIT = 30
 
 
 def shot(path):
@@ -82,16 +85,33 @@ def find(mark):
             return
 
 
-def pages():
+def targets():
     c = http.client.HTTPConnection('localhost', PORT, timeout=10)
     c.request('GET', '/json/list')
-    return [p for p in json.loads(c.getresponse().read()) if p.get('type') == 'page']
+    return json.loads(c.getresponse().read())
+
+
+def pages():
+    return [p for p in targets() if p.get('type') == 'page']
+
+
+def wait_page(part):
+    end = time.monotonic() + WAIT
+    while True:
+        try:
+            why = '그 주소가 열려 있지 않음: '
+            for p in pages():
+                if part in p['url'] and p.get('webSocketDebuggerUrl'):
+                    return p
+        except (OSError, http.client.HTTPException, ValueError):
+            why = '크롬이 답하지 않음: '
+        if time.monotonic() >= end:
+            sys.exit(why + part)
+        time.sleep(1)
 
 
 def evaluate(part, expression, press):
-    page = next((p for p in pages() if part in p['url']), None)
-    if page is None:
-        sys.exit('그 주소가 열려 있지 않음: ' + part)
+    page = wait_page(part)
     path = re.sub(r'^ws://[^/]+', '', page['webSocketDebuggerUrl'])
     s = socket.create_connection(('localhost', PORT), timeout=30)
     s.sendall(('GET %s HTTP/1.1\r\nHost: localhost:%d\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n'
@@ -147,6 +167,8 @@ def main():
         find(a[1])
     elif a[0] == 'urls':
         print('\n'.join(p['url'] for p in pages()))
+    elif a[0] == 'list':
+        print('\n'.join('%s %s' % (p.get('type'), p.get('url')) for p in targets()))
     elif a[0] == 'eval':
         evaluate(a[1], a[2], a[3:] == ['press'])
 
