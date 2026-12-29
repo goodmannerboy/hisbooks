@@ -52,8 +52,10 @@ def extract_base(rev, dst):
                                     encoding='utf-8').split('\n')
     keep = [n for n in names if n and '/' not in n and (n.startswith('class') or n.startswith('vendor-') or
                                                          n.endswith(('.png', '.svg', '.ico', '.webmanifest', '.json')))]
+    keep += [n for n in names if n.startswith('class-k3/')]   # 12-29: 3D 그림 폴더도(copy_top 과 같게)
     for n in keep:
         b = subprocess.check_output(['git', '-C', REPO, 'show', '%s:%s' % (rev, n)])
+        os.makedirs(os.path.dirname(os.path.join(dst, n)), exist_ok=True)
         io.open(os.path.join(dst, n), 'wb').write(b)
     return len(keep)
 
@@ -105,8 +107,9 @@ def copy_top(src, dst):
     for n in os.listdir(src):
         if os.path.isfile(os.path.join(src, n)) and (n.startswith('class') or n.startswith('vendor-') or n.endswith(('.png', '.svg', '.ico', '.webmanifest', '.json'))):
             shutil.copyfile(os.path.join(src, n), os.path.join(dst, n))
-    if os.path.isdir(os.path.join(src, 'assets')):
-        shutil.copytree(os.path.join(src, 'assets'), os.path.join(dst, 'assets'), dirs_exist_ok=True)
+    for d in ('assets', 'class-k3'):   # 12-29: class-k3(3D 그림)가 빠져 바탕 쪽 카드만 그림 없이 찍히던 것
+        if os.path.isdir(os.path.join(src, d)):
+            shutil.copytree(os.path.join(src, d), os.path.join(dst, d), dirs_exist_ok=True)
 
 
 def novid_src(root):

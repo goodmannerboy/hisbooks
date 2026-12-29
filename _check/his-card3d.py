@@ -136,6 +136,10 @@ if '--base' in sys.argv:
                             '+⟦sc-if value="{{ profile.noExam }}"⟧ {{ profile.examKinds }} 누계 ({{ profile.examCount }}건)']
         OK['noticecap'] = ['-EXCELLENCE IN ENGLISH, HIS SINCE 2014 +⟦sc-if value="{{ nc.hasSheet }}"⟧', '+⟦sc-for list="{{ nc.paras }}" as="np"⟧ ⟦sc-for list="{{ np.segs }}" as="sg"⟧', '-nc.body +sg.t',
                            '+⟦sc-for list="{{ nr.vs }}" as="vp"⟧', '-nr.v +vp.t', '-히즈어학원 +Excellence in English, HIS | SINCE 2014']                       # 문단 나누기 · 날짜 굵게(보이는 글은 같음) · 슬로건은 오른쪽 아래로(원장님 12-29)
+    if 'data-wk-st=' not in b:                              # 바탕이 §8-334 앞 판이면: 일간 카드의 RECENT 줄이 빠지고 연속 출석은 출결 칸 · 다음 수업은 과제 칸으로(원장님 12-29 «이번안으로 올려»)
+        OK[J4[0]] = OK.get(J4[0], []) + ['+⟦sc-if value="{{ s.wk.stHas }}"⟧ 연속 출석 {{ s.wk.streak }} 회',
+                                         '-⟦sc-if value="{{ s.wk.has }}"⟧ RECENT {{ s.wk.n }} ⟦sc-for list="{{ s.wk.dots }}" as="wd"⟧ {{ wd.lb }} 연속 출석 {{ s.wk.streak }} 회 ⟦sc-if value="{{ s.wk.hasNext }}"⟧ 다음 수업 {{ s.wk.nD }} ⟦sc-if value="{{ s.wk.nHasT }}"⟧ {{ s.wk.nT }} ⟦sc-if value="{{ s.wk.nMk }}"⟧ 보강 ⟦sc-if value="{{ s.wk.nNote }}"⟧ {{ s.wk.nNote }}',
+                                         '+}} ⟦sc-if value="{{ s.wk.hasNext }}"⟧ 다음 수업 ⟦sc-if value="{{ s.wk.nMk }}"⟧ 보강 {{ s.wk.nD }}⟦sc-if value="{{ s.wk.nHasT }}"⟧ {{ s.wk.nT }} ⟦sc-if value="{{ s.wk.nNote }}"⟧ {{ s.wk.nNote']
     for k, L in B.items():
         if k.startswith('welcomecap') and not D3:
             continue                                    # 첫 안내로 바뀐 창

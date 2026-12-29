@@ -346,14 +346,19 @@ def e4(b, port):
     # v33.456(§8-333) 일간 카드가 새 모양이 됨 → 바탕의 카드가 옛 모양이면 글자만 견줌(모양은 his-card3d.py 가 봄)
     nd = 'data-k3w=' in n[1] and 'data-k3w=' not in z[1]
     tx = lambda h: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', re.sub(r'<(style|script)\b.*?</\1>', ' ', h, flags=re.S))).strip()
-    if nd:
-        ck('E4 학부모 일간 카드의 글자가 바탕과 같음(새 모양)', tx(n[1]) == tx(z[1]) and len(tx(n[1])) > 60, [tx(n[1])[:300], tx(z[1])[:300]])
+    # v33.457(§8-334) 첫 수업 날에도 «다음 수업» 한 줄이 과제 칸 맨 아래에 나감 → 바탕의 카드에 그 줄이 없으면 그 줄만 빼고 글자를, 그림은 크기를 견줌
+    nx = 'data-wk-next=' in n[1] and 'data-wk-next=' not in z[1]
+    cut = lambda t: re.sub(r' 다음 수업 \d+\.\d+\(.\)( \d+:\d+)?(?= 성실함은 )', '', t) if nx else t
+    if nd or nx:
+        ck('E4 학부모 일간 카드의 글자가 바탕과 같음(새 모양)', cut(tx(n[1])) == tx(z[1]) and len(tx(n[1])) > 60, [tx(n[1])[:300], tx(z[1])[:300]])
     else:
         ck('E4 학부모 일간 카드 글 · 꼴이 바탕과 같음', n[1] == z[1] and len(n[1]) > 500, [len(n[1]), len(z[1])])
     if fn['ok'] != fz['ok']:
         skip('E4 카드 그림 견줌 셋', '한쪽만 글꼴을 받음 — 다시 돌릴 것')
     else:
-        if nd:
+        if nx and not nd:
+            ck('E4 보내는 그림(html2canvas)이 만들어지고 크기가 바탕과 같음(«다음 수업» 한 줄이 들어와도)', isinstance(n[3], list) and n[3][:2] == z[3][:2], [n[3], z[3]])
+        elif nd:
             ck('E4 보내는 그림(html2canvas)이 만들어지고 폭이 바탕과 같음(새 모양)', isinstance(n[3], list) and n[3][0] == z[3][0] and .6 < n[3][1] / z[3][1] < 1.6, [n[3], z[3]])
         else:
             ck('E4 카드 그림이 바탕과 같음(차이 %s/255)' % df(n[2], z[2]), df(n[2], z[2]) <= 1)

@@ -72,14 +72,6 @@
   function ckLine(R) { return ckOn(R) ? 'linear-gradient(90deg,rgba(31,122,77,.35),rgba(184,147,78,.4))' : 'linear-gradient(90deg,rgba(31,122,77,.35),#E8E0CB)'; }
   function ckFg(R) { return ckOn(R) ? '#154931' : '#c2b89a'; }
   function ckDot(R) { return ckOn(R) ? 'background:#B8934E;' : 'border:1.5px solid #D8CFB4;background:#fff;'; }
-  function wdSt(wd) {
-    var col = { '출석': '#1D5A3E', '지각': '#E9C46A', '결석': '#E9A192', '보강': '#1F5C8A' };
-    var a = g(wd, 'a');
-    var c = (typeof a === 'string' && has(col, a)) ? col[a] : '#1D5A3E';
-    if (g(wd, 'td') === true) return 'width:14px;height:14px;background:#fff;border:2.5px solid ' + c + ';';
-    if (a === '결석' || a === '보강') return 'width:12px;height:12px;background:#fff;border:2px solid ' + c + ';';
-    return 'width:12px;height:12px;background:' + c + ';border:2px solid ' + c + ';';
-  }
   /* 엠블럼 = 3D 그림(assets/k3/t01~t15.webp · 선생님 카드와 같은 파일) · 못 받으면 예전 SVG 로 바꿔 넣음 */
   var TN = ['스프라우트','루키','브론즈','실버','골드','플래티넘','에메랄드','루비','다이아','마스터','챔피언','히어로','레전드','임모탈','히즈'], TB = {};
   /* 3D 로고를 못 받으면 예전 로고로 */
@@ -137,6 +129,11 @@
     o+='<span style="font-size:12px;letter-spacing:.14em;font-weight:700;color:#6E6D63;flex:none;">TODAY</span>';
     }
     o+='<span style="flex:1;"></span>';
+    if(tr((isN(g(R,'wk.streak'))&&parseFloat(g(R,'wk.streak'))>=5))){
+    o+='<span style="font-size:12px;font-weight:600;color:#154931;white-space:nowrap;flex:none;margin-right:3px;">연속 출석 <b style="font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;">';
+    o+=tx(g(R,'wk.streak'));
+    o+='</b>회</span>';
+    }
     o+=bd(g(R,'attTone'),true,tx(g(R,'attendance')));
     o+='</div>';
     if(tr(g(R,'ck.has'))){
@@ -294,58 +291,39 @@
     }
     o+='</div>';
     }
-    o+=' ';
-    if(tr(g(R,'wk.has'))){
-    o+='<div style="border-top:1px solid rgba(157,129,72,.32);border-bottom:1px solid rgba(157,129,72,.32);padding:10px 2px;display:flex;align-items:center;gap:14px;margin-bottom:14px;"><span style="font-size:12px;font-weight:700;letter-spacing:.18em;color:#6E6D63;white-space:nowrap;">RECENT ';
-    o+=tx(g(R,'wk.n'));
-    o+='</span><span style="display:flex;gap:8px;">';
-    var A4=ar(g(R,'wk.dots'),12);for(var i4=0;i4<A4.length;i4++){var L_wd4=A4[i4];
-    o+='<span style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span style="font-size:12px;color:#6E6D63;font-variant-numeric:tabular-nums;">';
-    o+=tx(g(L_wd4,'lb'));
-    o+='</span><span style="display:inline-block;box-sizing:border-box;border-radius:50%;';
-    o+=wdSt(L_wd4);
-    o+='"></span></span>';
-    }
-    o+='</span><span style="font-size:12.5px;font-weight:700;color:#154931;white-space:nowrap;">연속 출석 <b style="font-size:14px;font-weight:700;">';
-    o+=tx(g(R,'wk.streak'));
-    o+='</b>회</span>';
-    if(tr(g(R,'wk.hasNext'))){
-    o+='<span style="margin-left:auto;display:inline-flex;flex-direction:column;align-items:flex-end;gap:3px;white-space:nowrap;"><span style="display:inline-flex;align-items:center;gap:8px;"><span style="font-size:12px;font-weight:700;color:#6E6D63;">다음 수업</span><span style="display:inline-flex;align-items:center;gap:7px;background:#FFFDF6;border:1.5px solid rgba(157,129,72,.32);border-radius:999px;padding:';
-    o+=(g(R,'wk.nMk')===true?'3px 4px 3px 12px':'3px 12px');
-    o+=';"><b style="font-size:14.5px;font-weight:700;color:#154931;font-variant-numeric:tabular-nums;">';
-    o+=tx(g(R,'wk.nD'));
-    o+='</b>';
-    if(tr(g(R,'wk.nHasT'))){
-    o+='<b style="font-size:14.5px;font-weight:700;color:#154931;font-variant-numeric:tabular-nums;">';
-    o+=tx(g(R,'wk.nT'));
-    o+='</b>';
-    }
-    if(tr(g(R,'wk.nMk'))){
-    o+='<span style="background:#C9A227;color:#FFFDF6;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;letter-spacing:.02em;">보강</span>';
-    }
-    o+='</span></span>';
-    if(tr(g(R,'wk.nNote'))){
-    o+='<span style="font-size:12px;font-weight:700;color:#8A6520;white-space:normal;word-break:keep-all;text-align:right;max-width:340px;line-height:1.45;">';
-    o+=tx(g(R,'wk.nNote'));
-    o+='</span>';
-    }
-    o+='</span>';
-    }
+    o+='  <div class="jr-g2" style="display:grid;gap:10px;align-items:stretch;margin-bottom:10px;"> <div style="background:#EAF0E3;border-radius:14px;padding:15px 17px 15px 17px;display:flex;flex-direction:column;border:1px solid #CFDAC8;"> <div data-k3="t" style="font-size:16px;font-weight:700;color:#053927;padding-bottom:9px;border-bottom:2px solid transparent;margin-bottom:10px;position:relative;"><i class="k3r t" style="font-weight:700;"></i><i class="k3rs t" style="font-weight:700;"></i>✔ 오늘 수업 내용 <span data-k3x="1" style="font-size:12px;font-weight:700;color:#1F7A4D;">복습하기</span></div> <div>';
+    var A4=ar(g(R,'lessonLines'),30);for(var i4=0;i4<A4.length;i4++){var L_ln4=A4[i4];
+    o+='<div style="font-size:16px;line-height:1.62;color:#154931;font-weight:500;padding-left:24px;text-indent:-24px;margin-bottom:6px;word-break:keep-all;">';
+    o+=tx(g(L_ln4,'t'));
     o+='</div>';
     }
-    o+='  <div class="jr-g2" style="display:grid;gap:10px;align-items:stretch;margin-bottom:10px;"> <div style="background:#EAF0E3;border-radius:14px;padding:15px 17px 15px 17px;display:flex;flex-direction:column;border:1px solid #CFDAC8;"> <div data-k3="t" style="font-size:16px;font-weight:700;color:#053927;padding-bottom:9px;border-bottom:2px solid transparent;margin-bottom:10px;position:relative;"><i class="k3r t" style="font-weight:700;"></i><i class="k3rs t" style="font-weight:700;"></i>✔ 오늘 수업 내용 <span data-k3x="1" style="font-size:12px;font-weight:700;color:#1F7A4D;">복습하기</span></div> <div>';
-    var A5=ar(g(R,'lessonLines'),30);for(var i5=0;i5<A5.length;i5++){var L_ln5=A5[i5];
-    o+='<div style="font-size:16px;line-height:1.62;color:#154931;font-weight:500;padding-left:24px;text-indent:-24px;margin-bottom:6px;word-break:keep-all;">';
+    o+='</div> <div style="flex:1;"></div> <div style="font-size:13px;font-weight:600;color:#4E6B54;border-top:1px solid rgba(157,129,72,.32);padding-top:9px;margin-top:12px;line-height:1.55;">오늘 배운 것은 오늘 복습할 때 남습니다.</div> </div> <div style="background:#F5EFDD;border-radius:14px;padding:15px 17px 15px 17px;display:flex;flex-direction:column;border:1px solid #E2D5AF;"> <div data-k3="u" style="font-size:16px;font-weight:700;color:#6A4E15;padding-bottom:9px;border-bottom:2px solid transparent;margin-bottom:10px;position:relative;"><i class="k3r u" style="font-weight:700;"></i><i class="k3rs t" style="font-weight:700;"></i><span data-k3x="1" style="color:#8A6520;font-weight:700;">✎</span> 다음 수업 과제 <span data-k3x="1" style="font-size:12px;font-weight:700;color:#8A6520;">예습하기</span></div> <div>';
+    var A5=ar(g(R,'prepLines'),30);for(var i5=0;i5<A5.length;i5++){var L_ln5=A5[i5];
+    o+='<div style="font-size:16px;line-height:1.62;color:#001F15;font-weight:500;padding-left:24px;text-indent:-24px;margin-bottom:6px;word-break:keep-all;">';
     o+=tx(g(L_ln5,'t'));
     o+='</div>';
     }
-    o+='</div> <div style="flex:1;"></div> <div style="font-size:13px;font-weight:600;color:#4E6B54;border-top:1px solid rgba(157,129,72,.32);padding-top:9px;margin-top:12px;line-height:1.55;">오늘 배운 것은 오늘 복습할 때 남습니다.</div> </div> <div style="background:#F5EFDD;border-radius:14px;padding:15px 17px 15px 17px;border:1px solid #E2D5AF;"> <div data-k3="u" style="font-size:16px;font-weight:700;color:#6A4E15;padding-bottom:9px;border-bottom:2px solid transparent;margin-bottom:10px;position:relative;"><i class="k3r u" style="font-weight:700;"></i><i class="k3rs t" style="font-weight:700;"></i><span data-k3x="1" style="color:#8A6520;font-weight:700;">✎</span> 다음 수업 과제 <span data-k3x="1" style="font-size:12px;font-weight:700;color:#8A6520;">예습하기</span></div> <div>';
-    var A6=ar(g(R,'prepLines'),30);for(var i6=0;i6<A6.length;i6++){var L_ln6=A6[i6];
-    o+='<div style="font-size:16px;line-height:1.62;color:#001F15;font-weight:500;padding-left:24px;text-indent:-24px;margin-bottom:6px;word-break:keep-all;">';
-    o+=tx(g(L_ln6,'t'));
+    o+='</div> ';
+    if(tr(g(R,'wk.hasNext'))){
+    o+='<div style="flex:1;"></div><div style="border-top:1px solid rgba(157,129,72,.32);padding-top:9px;margin-top:12px;"><div style="display:flex;align-items:baseline;justify-content:space-between;line-height:20.15px;white-space:nowrap;"><span style="font-size:13px;font-weight:600;color:#8A6520;">다음 수업</span><b style="font-size:15.5px;font-weight:700;color:#154931;font-variant-numeric:tabular-nums;line-height:1;">';
+    if(tr(g(R,'wk.nMk'))){
+    o+='<span style="display:inline-block;background:#86692F;color:#FFFBEE;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;margin-right:8px;vertical-align:1.5px;">보강</span>';
+    }
+    o+=tx(g(R,'wk.nD'));
+    if(tr(g(R,'wk.nHasT'))){
+    o+='<span style="margin-left:7px;">';
+    o+=tx(g(R,'wk.nT'));
+    o+='</span>';
+    }
+    o+='</b></div>';
+    if(tr(g(R,'wk.nNote'))){
+    o+='<div style="font-size:12px;font-weight:600;color:#8A6520;line-height:1.5;margin-top:4px;text-align:right;word-break:keep-all;">';
+    o+=tx(g(R,'wk.nNote'));
     o+='</div>';
     }
-    o+='</div> </div> </div>  <div data-k3p="n" style="background:#0C4631 linear-gradient(180deg,#428265 .25px,#317355 .75px,#206346 1.25px,#175B3E 1.75px,#0A3F2B 100%);border-radius:14px;padding:10px 20px;margin-bottom:14px;position:relative;"> <div style="font-family:Pretendard,\'Noto Sans KR\',sans-serif;font-weight:500;font-size:12px;line-height:18px;color:rgba(247,239,216,.86);text-align:center;margin:0 0 15px;letter-spacing:-.01em;">성실함은 기록되고, 기록은 성장으로 이어집니다.</div> <div data-k3="n" style="font-family:\'HIS EB\', \'EB Garamond\', \'Times New Roman\', Georgia, serif;font-style:italic;font-size:22px;font-weight:500;letter-spacing:.015em;color:#F6E6BC;margin:-8px 0 9px;">';
+    o+='</div>';
+    }
+    o+=' </div> </div>  <div data-k3p="n" style="background:#0C4631 linear-gradient(180deg,#428265 .25px,#317355 .75px,#206346 1.25px,#175B3E 1.75px,#0A3F2B 100%);border-radius:14px;padding:10px 20px;margin-bottom:14px;position:relative;"> <div style="font-family:Pretendard,\'Noto Sans KR\',sans-serif;font-weight:500;font-size:12px;line-height:18px;color:rgba(247,239,216,.86);text-align:center;margin:0 0 15px;letter-spacing:-.01em;">성실함은 기록되고, 기록은 성장으로 이어집니다.</div> <div data-k3="n" style="font-family:\'HIS EB\', \'EB Garamond\', \'Times New Roman\', Georgia, serif;font-style:italic;font-size:22px;font-weight:500;letter-spacing:.015em;color:#F6E6BC;margin:-8px 0 9px;">';
     o+=tx(g(R,'teacherCommentLabel'));
     o+='</div> <div data-k3="n" style="font:italic 400 24px/1 \'HIS EB\', \'EB Garamond\', \'Times New Roman\', Georgia, serif;color:#FAEEC9;position:absolute;top:12px;left:16px;">"</div> <div data-k3="o" style="font:italic 400 24px/1 \'HIS EB\', \'EB Garamond\', \'Times New Roman\', Georgia, serif;color:#E4C888;position:absolute;bottom:16px;right:18px;">"</div> <div style="font-size:18px;font-weight:500;line-height:1.74;letter-spacing:.006em;color:#F7EFD8;white-space:pre-wrap;text-wrap:pretty;padding:0 10px;font-family:\'BlinkMacSystemFont\',\'Pretendard Variable\', Pretendard, -apple-system, BlinkMacSystemFont, \'Apple SD Gothic Neo\', \'Noto Sans KR\', \'Malgun Gothic\', system-ui, sans-serif;">';
     o+=tx(g(R,'comment'));

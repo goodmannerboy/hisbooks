@@ -32,7 +32,7 @@ VARS = {
 # 선생님 계산이 색 자리에 var(--…) 를 넣는 경우(statusColor · deltaColor · borderColor) — 흰 목록 색표
 VCOLORS = dict((k, v) for k, v in VARS.items() if v.startswith('#'))
 
-CAPS = {'hwCheckList': 20, 'hwLateList': 20, 'cells': 8, 'lessonLines': 30, 'prepLines': 30, 'wk.dots': 12,
+CAPS = {'hwCheckList': 20, 'hwLateList': 20, 'cells': 8, 'lessonLines': 30, 'prepLines': 30,
         'sessions': 31, 'bars': 8, 'trendDots': 31, 'compSeries': 6, 'examRows': 30, 'trendPts': 60, 'weakTypes': 10}
 COLOR_PROPS = ('color', 'background', 'background-color', 'border', 'border-color', 'border-right', 'border-left',
                'border-top', 'border-bottom')
@@ -143,9 +143,9 @@ class Gen(object):
         k = self.kind
         S = {
             'd': {'s.ck.lineBg': 'ckLine(R)', 's.ck.outFg': 'ckFg(R)', 's.ck.outDotStyle': 'ckDot(R)',
-                  's.ck.outDisp': "tx(dash(g(R,'ck.out')))", 's.wk.nPad': "(g(R,'wk.nMk')===true?'3px 4px 3px 12px':'3px 12px')",
+                  's.ck.outDisp': "tx(dash(g(R,'ck.out')))", 's.wk.stHas': "(isN(g(R,'wk.streak'))&&parseFloat(g(R,'wk.streak'))>=5)",
                   's.mileageProgress': "(isN(g(R,'mileagePct'))&&!!g(R,'tier'))", 's.mileageProgress.pct': "pc(g(R,'mileagePct'))",
-                  's.tier.bgUrl': "tierBg(g(R,'tier.name'))", 'wd.st': 'wdSt(%s)' % self.loops.get('wd', 'null')},
+                  's.tier.bgUrl': "tierBg(g(R,'tier.name'))"},
             'm': {'ms.m.mileageProgress': "(isN(g(R,'mileagePct'))&&!!g(R,'tier'))", 'ms.m.mileageProgress.pct': "pc(g(R,'mileagePct'))",
                   'ms.m.tier.bgUrl': "tierBg(g(R,'tier.name'))",
                   'ms.m.ovTxt': "tx(g(R,'overallAvg'))", 'ms.m.ovUnit': "(tx(g(R,'overallAvg'))==='–'?'':'%')"},
@@ -512,14 +512,6 @@ def build():
   function ckLine(R) { return ckOn(R) ? 'linear-gradient(90deg,rgba(31,122,77,.35),rgba(184,147,78,.4))' : 'linear-gradient(90deg,rgba(31,122,77,.35),#E8E0CB)'; }
   function ckFg(R) { return ckOn(R) ? '#154931' : '#c2b89a'; }
   function ckDot(R) { return ckOn(R) ? 'background:#B8934E;' : 'border:1.5px solid #D8CFB4;background:#fff;'; }
-  function wdSt(wd) {
-    var col = { '출석': '#1D5A3E', '지각': '#E9C46A', '결석': '#E9A192', '보강': '#1F5C8A' };
-    var a = g(wd, 'a');
-    var c = (typeof a === 'string' && has(col, a)) ? col[a] : '#1D5A3E';
-    if (g(wd, 'td') === true) return 'width:14px;height:14px;background:#fff;border:2.5px solid ' + c + ';';
-    if (a === '결석' || a === '보강') return 'width:12px;height:12px;background:#fff;border:2px solid ' + c + ';';
-    return 'width:12px;height:12px;background:' + c + ';border:2px solid ' + c + ';';
-  }
   /* 엠블럼 = 3D 그림(assets/k3/t01~t15.webp · 선생님 카드와 같은 파일) · 못 받으면 예전 SVG 로 바꿔 넣음 */
   var TN = __TN__, TB = {};
   /* 3D 로고를 못 받으면 예전 로고로 */
