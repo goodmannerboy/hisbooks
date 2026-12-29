@@ -9,6 +9,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.util.Log;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -191,10 +192,19 @@ public class StartActivity extends LauncherActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             findViewById(R.id.first_chrome_title).setAccessibilityHeading(true);
         }
+        keepWords(findViewById(R.id.first_chrome_title));
+        keepWords(findViewById(R.id.first_chrome_line));
         findViewById(R.id.first_chrome_go).setOnClickListener(v -> {
             mTold = true;
             openIfReady();
         });
+    }
+
+    /** 한국어는 글자마다 줄이 끊길 수 있음 → 큰 글자에서도 낱말 사이에서만 끊기게 함. 읽어 주는 글은 그대로. */
+    private static void keepWords(TextView view) {
+        CharSequence plain = view.getText();
+        view.setContentDescription(plain);
+        view.setText(plain.toString().replaceAll("(?<=[가-힣)])(?=[가-힣(])", "\uFEFF"));
     }
 
     /** 기다릴 글이 없을 때 라이브러리가 부름. 여는 때는 {@link #openIfReady} 가 정함. */
