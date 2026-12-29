@@ -444,6 +444,7 @@ def part_e(br, url, o):
     p.click('[data-act="s1yes"]')
     p.wait_for_timeout(300)
     p.click('.shd [data-act="s1back"]')
+    p.wait_for_selector('.zst'); p.wait_for_timeout(400); p.click('.shd [data-act="s1back"]')   # SP1: 외우기 → 세트 첫 화면 → 시험까지
     p.wait_for_selector('.rxm')
     p.wait_for_timeout(1500)
     ok('단어를 하고 돌아오면 새로 받음(한 번)', p.evaluate('() => window.__more') == 2 and p.evaluate(TXT, '.ex-w').endswith('/ %d' % (want * 6)), [p.evaluate('() => window.__more'), p.evaluate(TXT, '.ex-w')])

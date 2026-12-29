@@ -473,8 +473,8 @@ def t_put(page, tag):
     page.fill('#sd-txt', GU3)
     C('구문 = 칩 셋 · 처음 입해석 · 쉐도잉', alls(page, '#sd [data-act=rxKind]') == ['입해석', '쉐도잉', '영어로 말하기'] and on_chips(page) == ['입해석', '쉐도잉'], on_chips(page))
     C('칸 이름 «녹음할 문장 수»', one(page, '#sd-rnl') == '녹음할 문장 수')
-    w = page.evaluate("() => ['sd-rn', 'sd-tn'].map(function (i) { var e = document.getElementById(i), h = e.nextElementSibling, b = e.getBoundingClientRect(), c = h.getBoundingClientRect(); return [Math.round(b.width), e.placeholder, c.left >= b.right && c.top < b.bottom]; })")
-    C('수 칸 = 88px · 흐린 글 «전부» · 안내는 오른쪽', w == [[88, '전부', True]] * 2, w)
+    w = page.evaluate("() => ['sd-rn'].map(function (i) { var e = document.getElementById(i), h = e.nextElementSibling, b = e.getBoundingClientRect(), c = h.getBoundingClientRect(); return [Math.round(b.width), e.placeholder, c.left >= b.right && c.top < b.bottom]; })")
+    C('수 칸 = 88px · 흐린 글 «전부» · 안내는 오른쪽', w == [[88, '전부', True]], w)   # 종이 문항 수 칸은 시험 카드 «바꾸기» 안(SP1 · class_sp_put_e2e)
     C('10문장까지는 첫 값이 빈칸(전부)', page.input_value('#sd-rn') == '')
     page.fill('#sd-txt', '\n'.join([GU3] * 4))
     C('10문장을 넘으면 첫 값 10', page.input_value('#sd-rn') == '10', page.input_value('#sd-rn'))
@@ -520,7 +520,7 @@ def t_put(page, tag):
     # 어휘
     wait(page, "() => document.getElementById('sd').hidden")
     new_set(page, '\n'.join('word%s\t뜻%s' % (chr(97 + i), '가나다라마바사아'[i % 8]) for i in range(8)), '어휘 1강')
-    C('어휘: 칩 하나 · 처음 끔 · 수 칸 없음', alls(page, '#sd [data-act=rxKind]') == ['어휘 말하기'] and on_chips(page) == [] and not page.is_visible('#sd-vn'))
+    C('어휘: 스위치 하나 · 처음 끔 · 수 칸 없음', alls(page, '#sd .sxw b') == ['어휘 말하기 녹음'] and page.evaluate("() => Array.from(document.querySelectorAll('#sd [data-act=rxKind]')).map(e => e.getAttribute('data-v') + e.getAttribute('role') + e.getAttribute('aria-checked')).join()") == 'voswitchfalse' and not page.is_visible('#sd-vn'))
     page.click('#sd [data-act=rxKind]')
     C('켜면 녹음할 어휘 수 20', page.is_visible('#sd-vn') and page.input_value('#sd-vn') == '20')
     page.fill('#sd-vn', 'abc')
@@ -535,7 +535,7 @@ def t_put(page, tag):
     page.wait_for_timeout(600)
     # 나눠 올리기: 세트마다 한 번씩 고른 대로
     new_set(page, '\n'.join('w%s%s%s\t뜻%d' % (chr(97 + i // 26 // 26), chr(97 + i // 26 % 26), chr(97 + i % 26), i) for i in range(301)), '긴 어휘')
-    if on_chips(page) != ['어휘 말하기']:
+    if not page.locator('#sd [data-act=rxKind].on').count():
         page.click('#sd [data-act=rxKind]')
     page.fill('#sd-vn', '7')
     page.click('#sd [data-act=sxCls] >> nth=0')

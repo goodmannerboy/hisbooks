@@ -123,7 +123,7 @@ tts = lambda p: [t for t in E.HT(p) if t.strip()] if p.evaluate('() => !!window.
 
 def yes(p):
     w = E.word(p)
-    p.click('.vbtns [data-act=s1yes]')
+    p.wait_for_timeout(360); p.click('.vbtns [data-act=s1yes]')   # SP1: 카드가 그려지고 0.35초 안의 누름은 앱이 안 받음
     p.wait_for_function("w => { var e = document.querySelector('#vCard .vw'); return e && e.textContent.trim() !== w; }", arg=w)
     return E.word(p)
 
@@ -141,7 +141,7 @@ def s_play(br, url):
     ok('첫 카드가 저절로 남', last(p, w), LOG(p))
     ok('폰 목소리는 안 씀', not tts(p), tts(p))
     a = p.evaluate("() => __aud.log[0]")
-    ok('여는 누름 안에서 소리 요소를 엶', a and a['src'] == 'nil' and a['tap'], LOG(p))
+    ok('여는 누름 안에서 소리 요소를 엶', a and a['src'] in ('nil', fn(w)) and a['tap'], LOG(p))   # SP1: 문항을 미리 받아 두었으면 첫 카드의 소리를 그 누름 안에서 바로 냄
     for i in range(3):
         t = time.time(); w = yes(p)
         ok('넘긴 카드 %d 바로 남' % (i + 1), last(p, w, 1200), LOG(p)[-3:])
@@ -191,7 +191,7 @@ def s_nofile(br, url):
     for i in range(6):
         w = E.word(p); p.wait_for_timeout(300)
         seen[w] = tts(p)[-1:]
-        p.click('.vbtns [data-act=s1yes]'); p.wait_for_timeout(120)
+        p.click('.vbtns [data-act=s1yes]'); p.wait_for_timeout(380)
     for w, t in seen.items():
         ok('읽는 글 다듬음: %s' % w, t == [want.get(w)], t)
     ok('다듬는 꼴을 셋 넘게 봄', len(seen) >= 3, list(seen))

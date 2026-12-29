@@ -327,6 +327,7 @@
         if (!isObj(it) || !str(it.k) || has(seen, '#' + str(it.k))) continue;
         x = { k: str(it.k), n: str(it.n) };
         for (q = 0; q < f.length; q += 1) x[f[q]] = str(it[f[q]]);
+        if (s.kind === 'voc' && str(it.ex)) x.ex = str(it.ex);   /* 예문(SP1 12-29) */
         seen['#' + x.k] = 1;
         its.push(x);
       }
@@ -335,6 +336,7 @@
       pk = L.setRk(str(s.sid) || pid, s.kind, its, typeof s.rec_n === 'number' && isFinite(s.rec_n) ? s.rec_n : null);
       sets.push({ id: pid, kind: s.kind, title: str(s.title) || '제목 없음', n: its.length, items: its, pick: pk,
                   test_n: typeof s.test_n === 'number' && isFinite(s.test_n) ? s.test_n : null,
+                  pass_pc: s.kind !== 'gu' && s.pass_pc >= 70 && s.pass_pc <= 100 ? s.pass_pc : null, ans_t: s.kind !== 'gu' && s.ans_t >= 1 && s.ans_t <= 3 ? s.ans_t : null,
                   on: /^\d{4}-\d{2}-\d{2}$/.test(str(s.on)) ? str(s.on) : t });
     }
     if (!sets.length) return null;
@@ -486,19 +488,25 @@
       s = find(t.set_id); p = s ? PG[s.id] : null;
       tot = t.drawn ? t.n : (s ? s.n : t.n);
       if (t.kind === 'test') {
-        need = L.setNeed(tot);
+        need = L.setNeed(tot, s ? s.pass_pc : null);
         kn = s ? knN(p, keys(s)) : 0;
         pass = !!p && p.pass_at != null;
         cnt = T.filter(function (x) { return x.set_id === t.set_id && x.kind === 'test' && x.day === day(); }).length;
         next = pass ? 'pass' : (cnt < 5 ? 'retake' : 'tomorrow');
       } else {
-        need = L.setNeed(t.n);
+        need = L.setNeed(t.n, s ? s.pass_pc : null);
         pass = t.sc >= need;
         next = pass ? 'pass' : 'tomorrow';
       }
       res = { sc: t.sc, n: t.n, total: tot, need: need, kn: kn, pass: pass, ever: t.n - t.sc, f1: p ? p.f1 : null, next: next };
       if (t.drawn) { res.draw = true; res.all = s ? s.n : t.n; }
       return res;
+    }
+    /* 통과 기준 · 답 시간은 정한 세트만 칸이 있음(서버와 같음 · SP1 12-29) */
+    function passOut(o, s) {
+      if (s.pass_pc != null) o.pass_pc = s.pass_pc;
+      if (s.ans_t != null) o.ans_t = s.ans_t;
+      return o;
     }
     return {
       /* lec_set_home */
@@ -507,9 +515,9 @@
         for (i = 0; i < sets.length; i += 1) {
           s = sets[i];
           tq = (s.kind === 'voc' || s.kind === 'gram') ? L.setTq(s.n, s.test_n) : null;
-          o = { id: s.id, kind: s.kind, title: s.title, n: s.n, need: L.setNeed(tq !== null ? tq : s.n), on: s.on, pick: s.pick.length, me: me(s) };
+          o = { id: s.id, kind: s.kind, title: s.title, n: s.n, need: L.setNeed(tq !== null ? tq : s.n, s.pass_pc), on: s.on, pick: s.pick.length, me: me(s) };
           if (tq !== null) o.test_n = tq;
-          out.push(o);
+          out.push(passOut(o, s));
         }
         return json({ ok: true, today: day(), agree: true, sets: out, due: dueN(), rec: { ok: true } });
       },
@@ -522,7 +530,9 @@
         p = PG[s.id];
         for (i = 0; i < s.items.length; i += 1) {
           it = s.items[i];
-          out.push(s.kind === 'voc' ? { k: it.k, n: it.n, w: it.w, m: it.m } : { k: it.k, n: it.n, e: it.e, t: it.t, p: it.p });
+          x = s.kind === 'voc' ? { k: it.k, n: it.n, w: it.w, m: it.m } : { k: it.k, n: it.n, e: it.e, t: it.t, p: it.p };
+          if (it.ex) x.ex = it.ex;
+          out.push(x);
         }
         if (s.kind === 'voc') return json({ ok: true, id: s.id, kind: s.kind, title: s.title, n: s.n, items: out, cards: p ? p.cards : {} });
         x = me(s);
@@ -565,7 +575,7 @@
         t = openTry(function (x) { return x.set_id === s.id; });
         if (!t) {
           if (p.pass_at != null) return { ok: false, err: 'pass' };
-          if (s.kind === 'voc' && tq === null && p.tn > 0 && kn >= L.setNeed(s.n)) {
+          if (s.kind === 'voc' && tq === null && p.tn > 0 && kn >= L.setNeed(s.n, s.pass_pc)) {
             p.pass_at = nowIso();
             p.best = Math.max(p.best, Math.floor((kn * 100) / s.n));
             return { ok: false, err: 'pass' };
@@ -579,9 +589,9 @@
           p.tn += 1;
         }
         tot = t.drawn ? t.n : s.n;
-        head = { set: s.id, title: s.title, total: tot, need: L.setNeed(tot), kn: s.kind === 'voc' ? kn : 0, round: p.tn };
+        head = { set: s.id, title: s.title, total: tot, need: L.setNeed(tot, s.pass_pc), kn: s.kind === 'voc' ? kn : 0, round: p.tn };
         if (t.drawn) { head.draw = true; head.all = s.n; }
-        return json(view(t, head));
+        return json(view(t, passOut(head, s)));
       },
       /* lec_set_due: 오늘 쌓인 오답(20문항까지 · 하루 10판) */
       due: function () {
@@ -642,7 +652,7 @@
             if (p.f1 == null) p.f1 = Math.floor((t.sc * 100) / t.n);
             p.last_sc = t.sc;
             p.best = Math.max(p.best, t.kind === 'test' && !t.drawn ? Math.floor((kn * 100) / Math.max(s.n, 1)) : Math.floor((t.sc * 100) / t.n));
-            if (p.pass_at == null && (t.kind === 'test' && !t.drawn ? kn >= L.setNeed(s.n) : t.sc >= L.setNeed(t.n))) p.pass_at = now;
+            if (p.pass_at == null && (t.kind === 'test' && !t.drawn ? kn >= L.setNeed(s.n, s.pass_pc) : t.sc >= L.setNeed(t.n, s.pass_pc))) p.pass_at = now;
           }
         }
         return json({ ok: true, i: i, r: r, a: q.a, x: str(q.x), pt: str(q.pt), again: false, left: t.n - t.got, end: end(t) });
@@ -852,8 +862,9 @@
       b.textContent = cur === 'tab-l' ? '세로로' : '가로로';
     }
     function lay() {
-      var W = w.innerWidth || d.documentElement.clientWidth, H = (w.innerHeight || d.documentElement.clientHeight) - BAND;
-      var nar = W < NARROW, dv = $('pvDev'), cap = $('pvCap'), fs;
+      var W0 = w.innerWidth || d.documentElement.clientWidth, H = (w.innerHeight || d.documentElement.clientHeight) - BAND;
+      var W = W0 - (see && see.side ? see.side() : 0);   /* 학생으로 해 보기(class-see.js) = 오른쪽 칸을 뺀 폭의 가운데 */
+      var nar = W0 < NARROW, dv = $('pvDev'), cap = $('pvCap'), fs;
       band.className = 'pvb' + (nar ? ' nar' : '');
       if (!fr) return;
       fs = fr.style;

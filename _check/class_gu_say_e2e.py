@@ -137,7 +137,7 @@ def s_auto(br, url):
     E.pick(p, 's1play'); upto(p, 1)
     a = p.evaluate("() => __aud.log.filter(x => x.src !== 'nil').pop().rate")
     ok('누르면 남 · 느리게 = 0.78배', seq(p) == ck(p)[:1] and abs(a - .7 / .9) < .01, [seq(p), a])
-    p.click('.shd [data-act=s1back]'); p.wait_for_selector('#setGrp .s1t'); p.wait_for_timeout(900)
+    p.click('.shd [data-act=s1back]'); p.wait_for_selector('.zst, #setGrp .s1t'); p.wait_for_timeout(900)
     ok('나가면 멈추고 더 안 남', len(seq(p)) == 1 and not p.evaluate("() => __aud.log.filter(x => x.src !== 'nil').pop().end"), C.LOG(p))
     C.fin(c, p)
 
@@ -223,8 +223,9 @@ def s_back(br, url):
         n[0] += 1
         r.abort() if n[0] < 2 else r.fulfill(status=200, content_type='application/json', body=json.dumps({'v': 1, 'n': ids(GU)}))
     c, p = start(br, url, tile='', voices=KO, route=rts(sj=sj))
-    p.evaluate("() => { var o = Lec.setItems, n = 0; Lec.setItems = function () { n += 1; return n < 2 ? Promise.reject(new Error('net')) : o.apply(Lec, arguments); }; }")
+    p.evaluate("() => { var o = Lec.setItems, n = 0; Lec.setItems = function () { n += 1; return n < 3 ? Promise.reject(new Error('net')) : o.apply(Lec, arguments); }; }")
     p.click('#setGrp .srow[data-id]:has-text("구문")') if p.locator('#setGrp .srow[data-id]:has-text("구문")').count() else E.opn(p, '구문')
+    p.wait_for_selector('.zst'); p.wait_for_timeout(400); p.click('.zst button:first-child')   # SP1: 세트 첫 화면(목록도 한 번 못 받음) → 따라 말하기
     p.wait_for_selector('[data-act=s1re]', timeout=8000); p.wait_for_timeout(500)
     ok('망이 끊긴 채 열림 = «다시 시도»', n[0] == 1 and not seq(p), [n, seq(p)])
     p.click('[data-act=s1re]')
@@ -284,7 +285,7 @@ def s_homo(br, url):
         m = p.evaluate("() => { var W = __lecDbg(); return document.querySelector('#vCard .vm, #vCard .vb, #vCard').innerText; }")
         a = [x for x in C.LOG(p) if x[0].endswith('.mp3')]
         got.append(a[-1][0] if a else '')
-        p.click('.vbtns [data-act=s1yes]')
+        p.wait_for_timeout(360); p.click('.vbtns [data-act=s1yes]')
     ok('«분» = minute · «아주 작은» = minute-b(뜻의 빈칸 · 대문자는 상관없음)', set(got) == {'minute.mp3', 'minute-b.mp3'}, got)
     del C.LIST['minute']
     C.fin(c, p)

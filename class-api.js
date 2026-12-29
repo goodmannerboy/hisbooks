@@ -2665,7 +2665,7 @@
      함수가 없으면 이 화면에서 다시 안 부름) · setItems · setCard · setTest · setDue · setAns ·
      recBegin · recDone · recPut · recSend(실패 = {ok:false, err})
    - 선생님(관리자 · 첫 인자 call = 화면의 서버 부르기): setListStaff · setGet · setPut · setHide · setDel · setStaff ·
-     setWrongStaff(종이 «쌓인 오답 시험» · 11-18) · setRecN(스피킹 문장 수) · setRecsStaff(한 문장 녹음 · §8-252) · recMark · recClean
+     setWrongStaff(종이 «쌓인 오답 시험» · 11-18) · setRecN(스피킹 문장 수) · setPass(통과 기준 · 답 시간 · 12-29) · setRecsStaff(한 문장 녹음 · §8-252) · recMark · recClean
    - S1-b(11-17 원장님 «동의서 필요없어»): 세트 동의 · 녹음 동의 · 학교급 갈래 없음(setAgree · recAgree · recOff · recGuard · recLvl ·
      SET_NOTE · REC_NOTE · stuLevel · levelsFrom 뺌) · 히즈클래스 기록 동의(lec_consent)는 그대로
    - 판정(class-setup.sql S1 절과 같은 셈 · 같은 값 표 _check/class_set_vectors.json): setNorm · setMatch · setNeed · setMark …
@@ -2767,11 +2767,18 @@
     for (i = 0; i < a.length; i += 1) { if (b.indexOf(a[i]) >= 0) return true; }
     return false;
   }
-  /* 통과 수 = 90% 올림(정수 셈) */
-  function setNeed(n) {
-    n = Math.floor(+n || 0);
-    return n <= 0 ? 0 : Math.floor((n * 9 + 9) / 10);
+  /* 통과 수 = 통과 기준(%) 올림(정수 셈) · pc 가 비거나 70 ~ 100 밖 = 90(SP1 12-29 · 서버 lec__set_needp(n, pc) 와 같은 셈) */
+  function setPc(pc) {
+    pc = pc == null || pc === '' ? 90 : Math.floor(+pc);
+    return pc >= 70 && pc <= 100 ? pc : 90;
   }
+  function setNeed(n, pc) {
+    n = Math.floor(+n || 0);
+    return n <= 0 ? 0 : Math.floor((n * setPc(pc) + 99) / 100);
+  }
+  /* 답 시간(SP1): ans_t 1 넉넉히 · 2 보통 · 3 빠르게 → 이 문항에 쓸 초(고르기 c · 쓰기 그 밖) · 비거나 0 = 없음(0) */
+  var SET_SEC = { 1: [15, 40], 2: [10, 25], 3: [6, 15] };
+  function setSec(t, f) { var x = SET_SEC[+t || 0]; return x ? x[f === 'c' ? 0 : 1] : 0; }
   /* 문법 고르기 보기: 첫 ( a / b ) 묶음을 «/» 로 나눔 · 없으면 null */
   function setOpts(s) {
     var m = /[(]([^()]*\/[^()]*)[)]/.exec(str(s)), o, i;
@@ -3761,6 +3768,13 @@
     if (v !== null && !(v >= 1 && v <= 99999)) return Promise.resolve({ ok: false, err: 'input' });
     return staffCall(call, 'lec_set_recn', { p_set: id || null, p_n: v });
   }
+  /* 통과 기준(%) · 답 시간(SP1 12-29 · 어휘 · 문법만): pc = 70 ~ 100 · null = 90 / t = 0 ~ 3 · null = 없음 ·
+     돌려줌 {ok, pass_pc, ans_t, up(이 바꿈으로 바로 통과한 학생 수 · 올리면 0 · 이미 통과한 학생은 그대로)} · 옛 서버(함수 없음) = 'old' */
+  function setPass(call, id, pc, t) {
+    var a = (pc == null || pc === '') ? null : Math.floor(+pc), b = (t == null || t === '') ? null : Math.floor(+t);
+    if ((a !== null && !(a >= 70 && a <= 100)) || (b !== null && !(b >= 0 && b <= 3))) return Promise.resolve({ ok: false, err: 'input' });
+    return staffCall(call, 'lec_set_pass', { p_set: id || null, p_pc: a, p_t: b });
+  }
   function setDel(call, id) { return staffCall(call, 'lec_set_del', { p_set: id || null }); }
   function setStaff(call, id) { return staffCall(call, 'lec_set_staff', { p_set: id || null }); }
   /* 구문 세트 한 문장의 녹음(§8-252 듣기 서랍): 학생마다 가장 새 냄 하나 · {ok, k, no(세트 안 문장 번호 1부터),
@@ -4015,7 +4029,7 @@
     SET_LIM: SET_LIM, REC_MAX_BYTES: REC_MAX_BYTES, REC_MAX_MS: REC_MAX_MS, REC_WHY: REC_WHY,
     SET_ERR: SET_ERR,
     setOpts: setOpts, gramParts: gramParts,
-    setKeys: setKeys, setNeed: setNeed, setNorm: setNorm, setVars: setVars, setAlts: setAlts, setMatch: setMatch,
+    setKeys: setKeys, setPc: setPc, setNeed: setNeed, SET_SEC: SET_SEC, setSec: setSec, setNorm: setNorm, setVars: setVars, setAlts: setAlts, setMatch: setMatch,
     setFm: setFm, setFirst: setFirst, setRetake: setRetake, setChoices: setChoices, setTq: setTq, setRk: setRk, setDraw: setDraw, setDrawFirst: setDrawFirst,
     setKeyDiff: setKeyDiff, setKtext: ktext, setMore: setMore, setTriesStaff: setTriesStaff,
     setMark: setMark, setMemo: setMemo, setInDue: setInDue, setDueOn: setDueOn, setLeft: setLeft, setDeck: setDeck, setNextQ: setNextQ,
@@ -4025,7 +4039,7 @@
     more: more, lisOpen: lisOpen, lisSave: lisSave, docOpen: docOpen, fileUrls: fileUrls,
     setHome: setHome, setItems: setItems, setCard: setCard, setTest: setTest, setDue: setDue, setAns: setAns,
     recBegin: recBegin, recDone: recDone, recPut: recPut, recSend: recSend,
-    setListStaff: setListStaff, setGet: setGet, setPut: setPut, setHide: setHide, setTestN: setTestN, setRecN: setRecN, setDel: setDel,
+    setListStaff: setListStaff, setGet: setGet, setPut: setPut, setHide: setHide, setTestN: setTestN, setRecN: setRecN, setPass: setPass, setDel: setDel,
     setStaff: setStaff, setRecsStaff: setRecsStaff,
     setWrongStaff: setWrongStaff, recMark: recMark, recClean: recClean,
     boxList: boxList, boxGet: boxGet, boxPut: boxPut, boxMove: boxMove, boxDel: boxDel, boxPost: boxPost, boxFrom: boxFrom,

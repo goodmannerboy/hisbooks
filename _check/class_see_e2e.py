@@ -5,6 +5,7 @@ python _check/class_see_e2e.py 우리학생 막힘   (이름이 든 것만 · �
 - 이름: 고르기 · 체험 · 우리학생 · 같은글 · 동의전 · 막힘 · 닫기 · 사파리 · 그대로 · 쉬는때
 - 진짜 서버는 부르지 않음: 선생님 세션(지어낸 표) + 가짜 supabase(답 = 연습 서버 LecMock.see)로 «진짜 길»을 흉내 내고, 서버로 나간 물음을 하나하나 적어
   읽는 함수 스무 가지와 파일 주소 받기 말고는 하나도 없어야 맞음
+- 여기는 해 보기 함수(lec_see_try)가 없는 서버 = 지금까지의 «보기만» 화면 그대로인지(window.__lecNoTry · 가짜 서버는 404) · 해 보기는 class_see_try_e2e.py
 - HIS_SEE_SHOTS=폴더 면 그림을 남김(연습 학생만) · 컴퓨터가 붐비면 HIS_SEE_MS=25000
 """
 import base64, http.server, json, os, re, socketserver, subprocess, sys, threading, urllib.parse
@@ -69,7 +70,7 @@ class Run:
             if net and net(r): return
             r.abort()
         c.route('**/*', rt)
-        if pre: c.add_init_script(pre)
+        c.add_init_script('window.__lecNoTry = 1;' + pre)
         return c
     def page(self, c):
         p = c.new_page(); p.set_default_timeout(MS); p._er = []; p.on('pageerror', lambda e: p._er.append(str(e)[:300])); return p
@@ -104,7 +105,10 @@ class Real:
     def net(self, r):
         q = r.request; u = q.url
         if not u.startswith(SU): return False
-        path = u[len(SU):].split('?')[0]; b = q.post_data or ''; rec = {'m': q.method, 'p': path, 'b': b[:300], 'see': q.headers.get('x-lec-see', ''), 'auth': q.headers.get('authorization', '')}; self.log.append(rec)
+        path = u[len(SU):].split('?')[0]; b = q.post_data or ''
+        if self.mode is None and path == '/rest/v1/rpc/lec_see_try':   # 옛 서버 = 함수 없음(첫 화면을 열 때 한 번만 물어야 맞음)
+            self.tries = getattr(self, 'tries', 0) + 1; r.fulfill(status=404, headers=CORS, content_type='application/json', body=json.dumps({'code': 'PGRST202', 'message': 'no'})); return True
+        rec = {'m': q.method, 'p': path, 'b': b[:300], 'see': q.headers.get('x-lec-see', ''), 'auth': q.headers.get('authorization', '')}; self.log.append(rec)
         def js(st, o): r.fulfill(status=st, headers=CORS, content_type='application/json', body=json.dumps(o)); return True
         if self.mode == 'net': r.abort('connectionfailed'); return True
         if isinstance(self.mode, int): return js(self.mode, {'code': 'X', 'message': 'x'})
@@ -166,7 +170,7 @@ def t_pick():
             b = p.evaluate("() => ['seeOpen', 'copyAddr'].map(a => { const r = document.querySelector('.side [data-act=' + a + ']').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.left)]; })")
             ck('%d 단추 자리(860 아래 = 한 줄)' % w, (b[0][0] == b[1][0] and b[0][1] < b[1][1]) if w < 861 else b[0][0] < b[1][0], b)
             p.click('[data-act=seeOpen]'); p.wait_for_timeout(400); t = dwt(p)
-            ck('%d 칸: 체험 학생 먼저 · 우리 학생 «보기만»' % w, '누구로 볼까요?' in t and t.index('체험 학생') < t.index('우리 학생') and '보기만' in t, t[:200])
+            ck('%d 칸: 체험 학생 먼저 · 우리 학생 «기록에 남지 않아요»' % w, '누구로 볼까요?' in t and t.index('체험 학생') < t.index('우리 학생') and '기록에 남지 않아요' in t, t[:200])
             ck('%d 처음엔 이름이 안 보임(반을 누르거나 이름을 적기 전)' % w, not names(p) and '반을 누르거나 이름을 적어 주세요.' in t and not any(x in t for x in ('김하늘', '이바다', '한겨울')), t[:200]); shot(p, 'pick0_%d' % w); pick(p); t = dwt(p)
             ck('%d 반을 누르면 그 반 이름 · 동의 전인지는 안 적음' % w, names(p) == ['김하늘', '박구름', '이바다', '정단비', '최새봄'] and '동의 전' not in t and '기록 안 함' not in t, (names(p), t[:200]))
             ck('%d 가로 넘침 없음' % w, p.evaluate("() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('dw').scrollWidth <= document.getElementById('dw').clientWidth"))
@@ -183,7 +187,11 @@ def t_pick():
         # 다른 선생님 = 자기 반만
         c = R.ctx(1280, 860); p = R.page(c); p.goto(R.url + 'class-admin.html?demo=1&as=joey' + Q); p.wait_for_selector('[data-act=seeOpen]'); p.click('[data-act=seeOpen]'); p.wait_for_timeout(400); p.fill('#dw [data-k=seeq]', '한겨울'); p.wait_for_timeout(150); g = names(p); pick(p); t = dwt(p)
         ck('다른 선생님 = 자기 반 학생만(이름 찾기도)', not g and '이바다' in t and '한겨울' not in t and '고2 B반' not in t, (g, t[:200])); pops = []; c.on('page', lambda q: pops.append(q))
-        a = p.locator('.see-r:has-text("이바다")'); ck('누르기 전 주소에 이름 · 열쇠말 없음', '이바다' not in a.get_attribute('href') and '%' not in a.get_attribute('href'), a.get_attribute('href')); a.click(); lab = p.evaluate("() => { const k = Object.keys(localStorage).filter(k => k.indexOf('his-class-see:') === 0)[0]; return k ? Object.keys(JSON.parse(localStorage.getItem(k))).join() : ''; }"); ck('이름표 = 누구인지만', lab in ('', 'v,at,s,n'), lab); p.wait_for_timeout(1800)
+        a = p.locator('.see-r:has-text("이바다")'); ck('누르기 전 주소에 이름 · 열쇠말 없음', '이바다' not in a.get_attribute('href') and '%' not in a.get_attribute('href'), a.get_attribute('href')); a.click(); lab = p.evaluate("() => { const k = Object.keys(localStorage).filter(k => k.indexOf('his-class-see:') === 0)[0]; return k ? Object.keys(JSON.parse(localStorage.getItem(k))).join() : ''; }"); ck('이름표 = 누구인지만', lab in ('', 'v,at,s,n'), lab)
+        for _ in range(MS // 300):   # 새 탭이 뜰 때까지(붐비면 늦음)
+            if pops and 'preview=' in pops[0].url: break
+            p.wait_for_timeout(300)
+        p.wait_for_timeout(600)
         ck('PC = 새 탭으로 열림', len(pops) == 1 and 'preview=stu-' in pops[0].url and '%' not in pops[0].url, [x.url for x in pops]); q = pops[0]; q.wait_for_selector('iframe'); q.wait_for_timeout(900)
         ck('띠 = 이름 + 보기만', band(q).startswith('이바다 학생 앱 | 보기만 해요 · 이 학생 기록에 남지 않아요'), band(q)); ck('창 제목에 이름 없음', '이바다' not in q.title(), q.title()); shot(q, 'pc')
         ck('이름표를 치움', not q.evaluate("() => Object.keys(localStorage).filter(k => k.indexOf('his-class-see:') === 0).length"))
@@ -222,17 +230,17 @@ def t_stu():
         mine = {'lec-key': 'MINE', 'lec-demo-v1': '{"x":1}', 'lec-name': '다른 학생'}; X = Real(R, w=390, h=844, flags=Q + '&vo=1'); b0 = X.db(); p = X.open(ls=mine); f = inner(p); f.wait_for_selector('[data-act=s1more]'); k0 = keys(p)
         ck('띠', band(p) == '이바다 학생 앱 | 보기만 해요 · 이 학생 기록에 남지 않아요', band(p)); ck('첫 화면', '바다의 성장일지' in body(f)); shot(p, 'stu')
         ck('안쪽은 메모리 저장', f.evaluate("() => window.__lecSeeMem === 1 && !!window.__lecPvSee")); PRESS = {
-            '쌓인 오답': ([], '[data-act=s1due]'), '문법 바로 시작': ([], '[data-act=s1open]:has-text("문법") >> nth=0'), '어휘 시험': (STEPS['어휘'], '[data-act=s1test]'), '말하기 시작': (STEPS['구문'], '[data-a=go]'),
+            '쌓인 오답': ([], '[data-act=s1due]'), '문법 바로 시작': ([], '[data-act=s1open]:has-text("문법") >> nth=0'), '어휘 시험': (STEPS['어휘'], '[data-act=s1test]'), '말하기 시작': (STEPS['구문'] + ['.btn-fill[data-act=s1Zgu]'], '[data-a=go]'),
             '과제 시작': (['[data-act=jr]'], '[data-act=hkg] >> nth=0'), '과제 체크': (['[data-act=jr]'], '[data-act=hkc] >> nth=0'), '장면 담기': (STEPS['강의'], '[data-act=mark] >> nth=0'), '나가기': (['[data-act=me]'], '[data-act=logout] >> nth=0'),
             '대화': ([], '[data-act=say]'), '질문 쓰기': (STEPS['강의'] + ['[data-act=tab]:has-text("질문")'], '[data-act=post], [data-act=mark] >> nth=0'), '듣기 답 고르기': (['[data-act=s1more]', '[data-act=s1lis] >> nth=1'], '[data-l=p1]')}
         for n, (st, last) in PRESS.items():
             f = again(p)
             try:
                 for s in st: f.locator(s).first.click(); p.wait_for_timeout(400)
-                f.locator(last).first.click(timeout=15000); p.wait_for_timeout(250); ck(n + ' = 안내 한 줄', toast(f) == {'나가기': OUTX, '대화': VOTX}.get(n, NOTX), toast(f) or body(f)[:120])
+                f.locator(last).first.click(timeout=15000); p.wait_for_timeout(250); ck(n + ' = 안내 한 줄', toast(f) == {'나가기': OUTX, '대화': VOTX}.get(n, NOTX), toast(f) or body(f)[:120] or 'BLANK ' + str(f.evaluate("() => [document.readyState, location.hash, document.body.innerHTML.length, !!window.LecSet]")))
             except Exception as e: ck(n + ' = 안내 한 줄', False, str(e)[:160])
         f = again(p); go(p, f, '어휘'); f.locator('[data-act=s1mem]').click(); p.wait_for_timeout(500); a = body(f); f.locator('[data-act=s1flip]').click(); p.wait_for_timeout(500); b = body(f); f.locator('[data-act=s1yes]').click(); p.wait_for_timeout(700); ck('외우기 = 뒤집고 넘겨 볼 수 있음', a != b and '2 / ' in body(f) and not toast(f), body(f)[:100])
-        ck('서버로 나간 것 = 읽기만', not X.bad and {x.get('fn') for x in X.log if x['m'] == 'POST'} <= READ | {'sign'}, X.bad[:3]); ck('그 학생 자료 그대로', X.db() == b0, X.dif(b0)); ck('이 기기에 있던 것 그대로', keys(p) == k0 and k0.get('lec-key') == 'MINE', set(keys(p)) ^ set(k0)); ck('화면 오류 없음', not p._er, p._er)
+        ck('해 보기를 받는지는 한 번만 물음', getattr(X, 'tries', 0) == 1, getattr(X, 'tries', 0)); ck('서버로 나간 것 = 읽기만', not X.bad and {x.get('fn') for x in X.log if x['m'] == 'POST'} <= READ | {'sign'}, X.bad[:3]); ck('그 학생 자료 그대로', X.db() == b0, X.dif(b0)); ck('이 기기에 있던 것 그대로', keys(p) == k0 and k0.get('lec-key') == 'MINE', set(keys(p)) ^ set(k0)); ck('화면 오류 없음', not p._er, p._er)
 
 
 def t_same():
@@ -292,6 +300,8 @@ def t_keep():
         ck('원래 있던 «미리 보기»(옛 이름 «학생 화면») 창 그대로', '미리 보기' in band(a) and len(body(f)) > 40 and not f.evaluate("() => window.__lecSeeMem || 0"), (band(a), body(f)[:100])); a.goto(R.url + 'class-admin.html?demo=1&lis=1' + Q); a.wait_for_selector('[data-act=tab][data-v=lec]'); a.wait_for_timeout(700); a.click('[data-act=tab][data-v=lec]'); a.wait_for_selector('tr.lr .stu.stv')
         # 12-28 원장님 «바꾸기»: 이름이 비슷한 «학생으로 보기»와 헷갈리지 않게 옛 단추 이름은 «미리 보기» 하나(강의 줄 · 문서 줄 · 고른 강의 칸 · 새 세트)
         nm = "(s) => [].filter.call(document.querySelectorAll(s), e => e.offsetWidth).map(e => e.innerText.trim() + (/미리 보기/.test(e.getAttribute('aria-label')) && !/학생 화면/.test(e.getAttribute('aria-label')) ? '' : ' ✕ ' + e.getAttribute('aria-label')))"
+        try: a.wait_for_selector('tr.lr [data-act=ltDvw]')   # 문서 줄은 나중에 읽는 파일이 그림
+        except Exception: pass
         g = a.evaluate(nm, 'tr.lr .stu'); ck('강의 · 문서 줄 단추 %d개 이름 = «미리 보기»' % len(g), len(g) > 5 and set(g) == {'미리 보기'}, sorted(set(g))[:3]); ck('문서 줄도 있음', a.locator('tr.lr [data-act=ltDvw]').count() > 0)
         with c.expect_page() as pop: a.locator('tr.lr .stu.stv').first.click()
         b = pop.value; b.wait_for_selector('iframe'); ck('누르면 새 탭에서 그 강의 미리 보기', 'preview=' in b.url and '미리 보기' in band(b) and 'stu-' not in b.url, (b.url[-60:], band(b))); b.close()

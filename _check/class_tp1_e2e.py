@@ -487,7 +487,9 @@ def suite_open(br, tag, ios=False):
             wait_js(pg, "() => !!document.querySelector('#main [data-act=sxCopy]')")
             if first:
                 pg.evaluate("() => document.querySelector('#main [data-act=sxNew]').click()")
-                pg.wait_for_selector('#sd-txt')
+                pg.wait_for_selector('#sd-txt', state='attached')
+                if not pg.is_visible('#sd-txt'):
+                    pg.click('#sd-txb')   # SP1: 쓰던 글이 되살아나면 표로 열림 → «다시 붙여 넣기»
                 pg.fill('#sd-txt', 'apple 사과\nbook 책')
                 pg.evaluate("() => document.querySelector('[data-act=sdClose]').click()")
             pg.evaluate("() => document.querySelector('#main [data-act=sxCopy]').click()")

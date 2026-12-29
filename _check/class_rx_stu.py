@@ -155,6 +155,19 @@ class Go(object):
 
     def open(s, sid=SG):
         s.p.click('.srow[data-id="%s"]' % sid)
+        if sid == SG:   # SP1(12-29): 구문 세트 첫 화면 → 말하기(말하기가 없는 세트는 큰 단추)
+            s.p.wait_for_selector('.zst, #rx.in')
+            s.p.wait_for_timeout(250)
+            if s.p.locator('.zst').count():
+                b = s.p.locator('.zst [data-act=s1Zgu][data-z="0"]')
+                b.click() if b.count() else s.p.click('.zft .btn-fill')
+
+    def home(s):
+        """말하기 무대 · 세트 첫 화면 → 목록(SP1: 무대를 닫으면 세트 첫 화면)"""
+        s.p.wait_for_selector('.zst, .srow', timeout=8000)
+        if s.p.locator('.zst').count():
+            s.p.click('[data-act=s1back]')
+        s.p.wait_for_selector('.srow', timeout=8000)
 
     def rx(s, sid=SG):
         s.open(sid)
@@ -371,7 +384,7 @@ def s_flow(br):
     check('다음 = 쉐도잉', '쉐도잉 하러 가기' in g.tx('.rx-w > .rx-go'), g.tx('.rx-w > .rx-go'))
     g.go(); p.wait_for_timeout(500)
     check('쉐도잉이 골라짐', '쉐도잉' in g.tx('.rx-kr.on') and '냈어요' in g.tx('.rx-kr'), g.tx('.rx-m')); g.shot('09_start_again')
-    p.click('.rx-bk'); p.wait_for_selector('.srow', timeout=8000); p.wait_for_timeout(500)
+    p.click('.rx-bk'); g.home(); p.wait_for_timeout(500)
     check('목록으로 · 막 걷힘', p.locator('#rx').count() == 0 and not p.evaluate("() => document.documentElement.classList.contains('rx-on') || !!document.querySelector('body > [inert]')"))
     lab = p.get_attribute('.srow[data-id="%s"]' % SG, 'aria-label')
     check('타일 셈', '입해석 5 / 5' in lab and '쉐도잉 0 / 5' in lab, lab)
@@ -462,7 +475,7 @@ def s_lost(br):
     p.evaluate("() => { __un(); window.__c = []; var o = LecMock.rpc; LecMock.rpc = function (f, a) { __c.push(f); return o.apply(LecMock, arguments); }; }"); g.go()
     p.wait_for_function("() => document.querySelectorAll('.rx-an').length === 5", timeout=10000)
     check('다시 보내기 = 두 줄만', p.evaluate("() => __c.filter(x => x === 'lec_rx_begin').length") == 2)
-    p.go_back(); p.wait_for_selector('.srow', timeout=8000); check('낸 뒤 기기 뒤로 = 목록', True)
+    p.go_back(); p.wait_for_selector('.zst', timeout=8000); check('낸 뒤 기기 뒤로 = 세트 첫 화면', True); p.go_back(); p.wait_for_selector('.srow', timeout=8000); check('한 번 더 = 목록', True)
     g.end(allow=('network',))
 
 
@@ -558,7 +571,7 @@ def s_again(br):
     check('끊는 자리 = 글만 · 밑줄 없음', '다시 · 끊는 자리' in g.tx('.rx-ag') and p.locator('.rx-u').count() == 0, g.tx('.rx-m')); g.shot('20_again')
     check('정답 가림', p.locator('.rx-ko,.rx-an').count() == 0)
     check('끝', pan(g, 1, 25000)); p.wait_for_timeout(500); g.go(); p.wait_for_selector('.rx-an'); p.wait_for_timeout(600)
-    p.click('.rx-bk'); p.wait_for_selector('.srow'); p.wait_for_timeout(500)
+    p.click('.rx-bk'); g.home(); p.wait_for_timeout(500)
     # 까닭이 다른 때 = 밑줄(흉내 답을 고침)
     p.evaluate("() => { var o = Lec.setItems; Lec.setItems = function () { return o.apply(Lec, arguments).then(r => { if (r.rx) { var k = r.rx.ks; r.rx.st.ih[k[0]] = {st: 'again', why: 3, bad: [1], at: '', ms: 1}; r.rx.st.sh[k[0]] = {st: 'again', why: 1, bad: [0], at: '', ms: 1}; } return r; }); }; }")
     g.rx(); g.go(); g.until("s.live === 'live'"); p.wait_for_timeout(400)
@@ -572,7 +585,7 @@ def s_vo(br):
     p = g.p
     g.open(SV); p.wait_for_selector('[data-act=s1rx]'); p.wait_for_timeout(400)
     one = lambda: re.sub(r'\s+', ' ', g.tx('[data-act=s1rx]') or '')
-    check('외우기 첫 화면이 먼저 · 셋째 줄', p.locator('.row.s2r').count() == 3 and p.locator('.rxl').count() == 0 and one() == '③ 어휘 말하기 0 / 12' and p.locator('#rx').count() == 0, g.tx('[data-act=s1rx]')); g.shot('22_vo_link')
+    check('세트 첫 화면이 먼저 · 셋째 막대', p.locator('.zst button').count() == 3 and p.locator('.rxl').count() == 0 and one() == '말하기 0 / 12' and p.locator('#rx').count() == 0, g.tx('[data-act=s1rx]')); g.shot('22_vo_link')
     p.click('[data-act=s1rx]'); g.until("s.mode === 'start'"); p.wait_for_timeout(500); g.shot('23_vo_start'); g.layout('어휘 시작')
     g.go(); g.until("s.live === 'live' && s.vis && s.spoken > 500"); g.shot('24_vo'); g.layout('어휘')
     check('뜻 가림', not re.search('[가-힣]', g.tx('.rx-vo') or '가'), g.tx('.rx-vo'))
@@ -581,12 +594,12 @@ def s_vo(br):
     g.go(); p.wait_for_function("() => document.querySelectorAll('.rx-an').length === 10", timeout=15000); p.wait_for_timeout(700); g.shot('26_vo_compare'); g.layout('어휘 견주기')
     check('남은 2개', '남은 2개 말하기' in g.tx('.rx-w > .rx-go'), g.tx('.rx-w > .rx-go'))
     p.click('.rx-bk'); p.wait_for_selector('[data-act=s1rx]'); p.wait_for_timeout(400)
-    check('어휘 첫 화면으로 · 셈', one() == '③ 어휘 말하기 10 / 12', one()); g.shot('22b_vo_row')
+    check('어휘 첫 화면으로 · 셈', one() == '말하기 10 / 12', one()); g.shot('22b_vo_row')
     # ① ② 를 끝낸 학생 = 큰 단추가 어휘 말하기 · 다시 온 것 = 꼬리표
     g.end()
     g = Go(br, init=hook(SV, "o.me.test = 'pass'; o.me.seen = o.n; o.me.rx = [{t: 'vo', n: 12, s: 8, g: 0, o: 1, a: 1, w: 1}];")); p = g.p
     g.open(SV); p.wait_for_selector('[data-act=s1rx]'); p.wait_for_timeout(500)
-    check('① ② 끝 = 어휘 말하기 시작', '어휘 말하기 시작' in g.tx('.btn-fill') and '다시 1' in one(), [g.tx('.btn-fill'), one()]); g.shot('22c_vo_go')
+    check('외우기 · 시험 끝 = 큰 단추가 말하기', '다시 말할 어휘 1개' in g.tx('.btn-fill') and '다시 1' in one(), [g.tx('.btn-fill'), one()]); g.shot('22c_vo_go')
     p.click('.btn-fill'); check('큰 단추로 무대', g.until("s.mode === 'start'", 5000))
     g.end()
 
@@ -617,18 +630,18 @@ def s_err(br):
     p.evaluate("() => { __mic.mode = 'busy'; }"); g.go(); p.wait_for_timeout(500); check('쓰는 중', '다른 앱이' in g.tx('.rx-c'), g.tx('.rx-c'))
     p.evaluate("() => { __mic.mode = 'over'; }"); g.go(); check('제약 실패 → audio:true', g.until("s.live === 'live'", 4000) and p.evaluate("() => __mic.c[__mic.c.length - 1].audio === true"))
     p.click('.rx-bk'); p.wait_for_timeout(200); p.click('.rx-ask [data-a=no]'); p.wait_for_timeout(400)
-    p.evaluate("() => { __mic.mode = 'wait'; }"); g.go(); p.wait_for_timeout(700); check('허용 안내 = 시작 장면 그대로 + 단추 글만', '‹허용›을 눌러 주세요' in g.tx('.rx-c') and '마이크를 켜는 중' in g.tx('.rx-w > .rx-go') and p.locator('.rx-kr').count() == 3 and '목록' in g.tx('.rx-bk'), g.tx('#rx')); g.shot('28_allow')
+    p.evaluate("() => { __mic.mode = 'wait'; }"); g.go(); p.wait_for_timeout(700); check('허용 안내 = 시작 장면 그대로 + 단추 글만', '‹허용›을 눌러 주세요' in g.tx('.rx-c') and '마이크를 켜는 중' in g.tx('.rx-w > .rx-go') and p.locator('.rx-kr').count() == 3 and '뒤로' in g.tx('.rx-bk'), g.tx('#rx')); g.shot('28_allow')
     p.wait_for_timeout(7800); check('8초 = 길 안내', '기다리고' in g.tx('.rx-c'), g.tx('.rx-c'))
     p.evaluate("() => __mic.go()"); check('늦게 허용해도 이어짐', g.until("s.live === 'live'", 4000))
     p.click('.rx-bk'); p.wait_for_timeout(200); p.click('.rx-ask [data-a=no]'); p.wait_for_timeout(300)
     p.click('[data-a=drill]'); p.wait_for_selector('.gq', timeout=5000); check('녹음 없이 연습 = ① 드릴', p.locator('#rx.in').count() == 0 and '따라 말해요' in (g.tx('.slab') or ''))
     p.wait_for_timeout(400); p.click('[data-act=s1torec]'); check('연습에서 말하기로', g.until("s.mode === 'start'"))
     # 허락 창이 뜬 채 닫음
-    p.evaluate("() => { __mic.mode = 'wait'; }"); p.wait_for_timeout(400); g.go(); p.wait_for_timeout(200); p.click('.rx-bk'); p.wait_for_timeout(200); p.click('.rx-bk'); p.wait_for_selector('.srow')
+    p.evaluate("() => { __mic.mode = 'wait'; }"); p.wait_for_timeout(400); g.go(); p.wait_for_timeout(200); p.click('.rx-bk'); p.wait_for_timeout(200); p.click('.rx-bk'); g.home()
     p.evaluate("() => __mic.go()"); p.wait_for_timeout(400); check('닫은 뒤 온 허락 = 마이크 바로 끔', p.evaluate("() => __mic.tr[__mic.tr.length - 1].readyState") == 'ended')
     p.evaluate("() => { __mic.mode = 'wait'; }"); g.rx(); g.go(); p.wait_for_timeout(200); p.click('[data-a=drill]'); p.wait_for_selector('.gq', timeout=5000); p.evaluate("() => __mic.go()"); p.wait_for_timeout(400)
     check('켜는 중에 연습으로 = 되고 마이크도 꺼짐', p.locator('#rx.in').count() == 0 and p.evaluate("() => __mic.tr[__mic.tr.length - 1].readyState") == 'ended')
-    p.click('[data-act=s1back]'); p.wait_for_selector('.srow'); p.wait_for_timeout(500)
+    p.click('[data-act=s1back]'); g.home(); p.wait_for_timeout(500)
     # 저절로 넘기기 끔
     p.evaluate("() => { __mic.mode = ''; }"); g.rx(); p.click('.rx-sw'); check('스위치', p.get_attribute('.rx-sw', 'aria-checked') == 'false' and p.evaluate("() => Lec.lsGet('lec-rx-auto', 1)") == 0)
     g.go(); g.until("s.live === 'live' && s.spoken > 1500"); p.wait_for_timeout(4500); check('끄면 기다림', g.st()['i'] == 0 and g.st()['p'] == 0, g.st())
@@ -699,7 +712,7 @@ def s_old(br):
     lab = p.get_attribute('.srow[data-id="%s"]' % SG, 'aria-label'); check('타일 전 그대로', '입해석' not in lab and '녹음' in lab, lab)
     g.open(); p.wait_for_selector('.gq, .srec, .sintro', timeout=8000); p.wait_for_timeout(500)
     check('무대 안 뜸 · 파일 안 부름', p.locator('#rx').count() == 0 and not g.scripts, g.scripts)
-    p.click('[data-act=s1back]'); p.wait_for_selector('.srow'); p.wait_for_timeout(400); g.open(SV); p.wait_for_selector('.sst'); check('어휘 = 작은 길 없음', p.locator('[data-act=s1rx]').count() == 0 and p.locator('.row.s2r').count() == 2)
+    p.click('[data-act=s1back]'); g.home(); p.wait_for_timeout(400); g.open(SV); p.wait_for_selector('.zst'); check('어휘 = 말하기 막대 없음', p.locator('[data-act=s1rx]').count() == 0 and p.locator('.zst button').count() == 2)
     g.end()
 
 
@@ -732,7 +745,7 @@ def out1(g):
     g.p.click('.rx-bk'); g.p.wait_for_timeout(350)
     if g.p.locator('.rx-ask [data-a=no]').count():
         g.p.click('.rx-ask [data-a=no]')
-    g.p.wait_for_selector('.srow'); g.p.wait_for_timeout(600)
+    g.home(); g.p.wait_for_timeout(600)
 
 
 def s_keep(br):
@@ -743,10 +756,10 @@ def s_keep(br):
     n = len(g.st()['said'])
     p.click('[data-a=all]'); p.wait_for_timeout(300)
     # 하나는 들어갔는데 답만 잃음 · 나머지는 늦음 · 그 사이 나갔다 옴
-    p.evaluate("() => { window.__pre = function (r, n) { return n === 1 ? null : new Promise(function (ok) { setTimeout(ok, 2500); }); }; window.__lecLoseResp = {lec_rec_done: 1}; }")
+    p.evaluate("() => { window.__pre = function (r, n) { return n === 1 ? null : new Promise(function (ok) { setTimeout(ok, 5000); }); }; window.__lecLoseResp = {lec_rec_done: 1}; }")   # SP1: 목록과 세트 첫 화면을 거쳐 돌아오므로 한 걸음 더 걸림
     g.go(); p.wait_for_timeout(300); out1(g); g.open(); g.until("s.mode === 'end'", 5000); p.wait_for_timeout(200)
     check('보내는 중에 나갔다 오면 그 보내기가 이어짐', g.st().get('job') == 1 and '보내는 중' in g.tx('.rx-w > .rx-go') and '다시 말한 0' not in g.tx('.rx-et'), [g.st(), g.tx('.rx-w > .rx-go'), g.tx('.rx-et')]); g.shot('31_join')
-    p.wait_for_timeout(3600)
+    p.wait_for_timeout(6500)
     check('두 번 안 보냄', len(p.evaluate('() => __s')) == n, p.evaluate('() => __s'))
     v = p.evaluate(IDBV); check('답만 잃은 하나만 폰에 남음', len(v) == 1 and '못 보냈어요' in g.tx('.rx-c'), [v, g.tx('.rx-c')])
     out1(g); g.rx()

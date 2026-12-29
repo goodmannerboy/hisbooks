@@ -1778,6 +1778,7 @@
     if ((OLD || NOJN || NOPV) && fn === 'lec_feed_pv') sig = null;   /* PVN 을 아직 안 넣은 서버(아래 PVN 절 · ?nopv=1) */
     if ((OLD || HKGONE) && /^lec_hk_/.test(fn)) sig = null;   /* HK1 을 아직 안 넣은 서버(아래 HK1 절 · ?nohk=1) */
     if ((OLD || FAMGONE) && (fn === 'lec_family' || fn === 'lec_cheer_put')) sig = null;   /* GM1 을 아직 안 넣은 서버(아래 GM1 절 · ?nofam=1) */
+    if ((OLD || NOSET || NOSP) && (fn === 'lec_set_pass' || fn === 'lec_see_try')) sig = null;   /* SP1 을 아직 안 넣은 서버(12-29 · ?nosp=1) */
     if ((OLD || NOSET || NOBOX) && /^lec_box_/.test(fn)) sig = null;   /* BX1 을 아직 안 넣은 서버(아래 BX1 절 · ?nobox=1) */
     if ((OLD || NOSET || NORX) && /^lec_rx_/.test(fn)) sig = null;   /* RX1 을 아직 안 넣은 서버(아래 RX1 절 · ?rx=0) */
     if ((OLD || NOSET || LIQ === 0) && /^lec_(more$|lis_|doc_|aud_)/.test(fn)) sig = null;   /* LI1 을 아직 안 넣은 서버(아래 LI1 절 · ?lis=0) */
@@ -3720,6 +3721,8 @@
        김하늘 · 정단비 = 기록 동의 전 · 박구름 = 기록 안 함('consent') */
   var NOSET = false;
   try { NOSET = /[?&]noset=1(&|$)/.test(w.location.search); } catch (e) { NOSET = false; }
+  var NOSP = false;   /* SP1(통과 기준 · 답 시간 · 학생으로 해 보기 · 12-29)을 아직 안 넣은 서버 */
+  try { NOSP = /[?&]nosp=1(&|$)/.test(w.location.search); } catch (e) { NOSP = false; }
   var RECFAIL = false;
   var RECN = null;   /* ?recn=N(§8-252 · 시연 구문 세트의 스피킹 문장 수 · 처음 한 번) */
   try { RECN = +((/[?&]recn=([0-9]{1,5})(&|$)/.exec(w.location.search) || [])[1]) || null; } catch (e) { RECN = null; }
@@ -3978,13 +3981,13 @@
     /* 뽑아서 낸 판(drawn · test_n)은 이 판 문항 수가 전체 · 통과 수도 그 수로 */
     tot = t.drawn ? t.n : (s ? s.n : t.n);
     if (t.kind === 'test') {
-      need = L().setNeed(tot);
+      need = L().setNeed(tot, s ? s.pass_pc : null);
       kn = s ? sKnN(p, sKeys(s)) : 0;
       pass = !!p && p.pass_at != null;
       cnt = d.stry.filter(function (x) { return x.sid === sid && x.set_id === t.set_id && x.kind === 'test' && x.day === today(); }).length;
       next = pass ? 'pass' : (cnt < 5 ? 'retake' : 'tomorrow');
     } else {
-      need = L().setNeed(t.n);
+      need = L().setNeed(t.n, s ? s.pass_pc : null);
       pass = t.sc >= need;
       next = pass ? 'pass' : 'tomorrow';
     }
@@ -4071,15 +4074,22 @@
     if (all.length > 40) r.more = all.length - 40;   /* 2판(11-23): 40개보다 지난 세트가 있을 때만 */
     return r;
   }
+  /* SP1(12-29): 통과 기준 pass_pc · 답 시간 ans_t 는 정한 세트만 칸이 있음(서버와 같음) */
+  function sPassOut(o, s) {
+    if (s.pass_pc != null) o.pass_pc = s.pass_pc;
+    if (s.ans_t != null) o.ans_t = s.ans_t;
+    return o;
+  }
   function sHomeRows(d, list, sid, day) {
     var sets = [], i, s, tq, o;
     for (i = 0; i < list.length; i += 1) {
       s = list[i];
       /* 시험 문항 수(test_n · 11-18)를 정한 단어 · 문법 세트만 test_n(한 번에 낼 수) · 통과 수도 그 수로(구문 test_n 은 11-23 부터 종이 시험지 몫 · 학생 목록에 안 감) */
       tq = (s.kind === 'voc' || s.kind === 'gram') ? L().setTq(s.n, s.test_n) : null;
-      o = { id: s.id, kind: s.kind, title: s.title, n: s.n, need: L().setNeed(tq !== null ? tq : s.n), on: s.posted_on, pick: sRk(s).length,
+      o = { id: s.id, kind: s.kind, title: s.title, n: s.n, need: L().setNeed(tq !== null ? tq : s.n, s.pass_pc), on: s.posted_on, pick: sRk(s).length,
             me: sMe(d, s, sid, day) };
       if (tq !== null) o.test_n = tq;
+      sPassOut(o, s);
       sets.push(o);
     }
     return sets;
@@ -4120,7 +4130,9 @@
     p = sProg(d, k.sid, s.id);
     for (i = 0; i < s.items.length; i += 1) {
       it = s.items[i];
-      items.push(s.kind === 'voc' ? { k: it.k, n: str(it.n), w: it.w, m: it.m } : { k: it.k, n: str(it.n), e: it.e, t: it.t, p: str(it.p) });
+      me = s.kind === 'voc' ? { k: it.k, n: str(it.n), w: it.w, m: it.m } : { k: it.k, n: str(it.n), e: it.e, t: it.t, p: str(it.p) };
+      if (s.kind === 'voc' && it.ex != null) me.ex = it.ex;   /* 예문은 있는 줄만(SP1 12-29) */
+      items.push(me);
     }
     if (s.kind === 'voc') {
       return { ok: true, id: s.id, kind: s.kind, title: s.title, n: s.n, items: items, cards: p ? p.cards : {} };
@@ -4178,7 +4190,7 @@
     t = sOpenTry(d, k.sid, function (x) { return x.set_id === s.id; });
     if (!t) {
       if (p.pass_at != null) return { ok: false, err: 'pass' };
-      if (s.kind === 'voc' && tq === null && p.tn > 0 && kn >= X.setNeed(s.n)) {
+      if (s.kind === 'voc' && tq === null && p.tn > 0 && kn >= X.setNeed(s.n, s.pass_pc)) {
         p.pass_at = sNow();
         p.best = Math.max(p.best, Math.floor((kn * 100) / s.n));
         return { ok: false, err: 'pass' };
@@ -4210,9 +4222,9 @@
     }
     /* 뽑아서 낸 판(drawn)은 이 판 문항 수가 전체 · draw · all(세트 문항 수)을 더 줌(연 판은 만든 그대로) */
     tot = t.drawn ? t.n : s.n;
-    head = { set: s.id, title: s.title, total: tot, need: X.setNeed(tot), kn: s.kind === 'voc' ? kn : 0, round: p.tn };
+    head = { set: s.id, title: s.title, total: tot, need: X.setNeed(tot, s.pass_pc), kn: s.kind === 'voc' ? kn : 0, round: p.tn };
     if (t.drawn) { head.draw = true; head.all = s.n; }
-    return sView(t, head);
+    return sView(t, sPassOut(head, s));
   }
 
   function lec_set_due(d, a) {
@@ -4299,7 +4311,7 @@
         p.last_sc = t.sc;
         /* 뽑아서 낸 판(drawn · test_n)은 단어도 이 판 첫 답 맞힌 수로 셈(kn 은 위에서 쌓기만) */
         p.best = Math.max(p.best, t.kind === 'test' && !t.drawn ? Math.floor((kn * 100) / Math.max(s.n, 1)) : Math.floor((t.sc * 100) / t.n));
-        if (p.pass_at == null && (t.kind === 'test' && !t.drawn ? kn >= X.setNeed(s.n) : t.sc >= X.setNeed(t.n))) p.pass_at = now;
+        if (p.pass_at == null && (t.kind === 'test' && !t.drawn ? kn >= X.setNeed(s.n, s.pass_pc) : t.sc >= X.setNeed(t.n, s.pass_pc))) p.pass_at = now;
       }
     }
     return { ok: true, i: a.p_i, r: r, a: q.a, x: str(q.x), pt: str(q.pt), again: false, left: t.n - t.got,
@@ -4369,7 +4381,8 @@
 
   function sSetOut(s, withItems) {
     var o = { id: s.id, kind: s.kind, title: s.title, class_ids: s.class_ids, posted_on: s.posted_on, hidden: s.hidden, n: s.n,
-              need: L().setNeed(s.n), pick: sRk(s), test_n: s.test_n == null ? null : s.test_n, rec_n: s.rec_n == null ? null : s.rec_n };
+              need: L().setNeed(s.n, s.pass_pc), pick: sRk(s), test_n: s.test_n == null ? null : s.test_n, rec_n: s.rec_n == null ? null : s.rec_n,
+              pass_pc: s.pass_pc == null ? null : s.pass_pc, ans_t: s.ans_t == null ? null : s.ans_t };   /* pass_pc · ans_t = SP1 12-29 */
     if (withItems === 'all') o.items = s.items;
     else if (withItems === 'gu') o.items = s.kind === 'gu' ? s.items : null;
     return o;
@@ -4444,6 +4457,13 @@
     if (typeof v !== 'string' && !(typeof v === 'number' && isFinite(v))) return '';
     return sp(String(v).replace(/[\t\n\u000B\f\r]/g, ' '));
   }
+  /* 어휘 문항의 예문 ex(줄바꿈 그대로 · 앞뒤 빈칸 뗌 · 600자까지 · 보관함 예문과 같은 규칙) · 없으면 칸도 없음(SP1 12-29) */
+  function sEx(e, o) {
+    var x = isObj(e) && typeof e.ex === 'string' ? e.ex.replace(/\r\n?/g, '\n') : '';
+    x = cpLeft(x.replace(/^[ \t\n\r]+|[ \t\n\r]+$/g, ''), 600).replace(/^[ \t\n\r]+|[ \t\n\r]+$/g, '');
+    if (x !== '') o.ex = x;
+    return o;
+  }
   function sCheck(kind, items) {
     var X = L(), out = [], i, e, why, n, va, vb, vc, vd, pg, bk, op, m, re;
     for (i = 0; i < items.length; i += 1) {
@@ -4455,7 +4475,7 @@
         if (!isObj(e) || cps(va) < 1 || cps(va) > 100) why = 'w';
         else if (cps(vb) < 1 || cps(vb) > 200) why = 'm';
         else if (cps(n) > 8) why = 'len';
-        out.push({ n: n, w: va, m: vb });
+        out.push(sEx(e, { n: n, w: va, m: vb }));
       } else if (kind === 'gu') {
         va = sTxt(e, 'e'); vb = sTxt(e, 't'); vc = sTxt(e, 'p');
         if (!isObj(e) || cps(va) < 1 || cps(va) > 300) why = 'e';
@@ -4551,7 +4571,7 @@
     if (!s) {
       id = X.uuid();
       s = { id: id, kind: a.p_kind, title: title, class_ids: cls, posted_on: on == null ? today() : on, hidden: false,
-            items: keyed, n: n, pick: [], test_n: null, rec_n: null, rx: null, made_by: 'Benjamin', created_at: now, updated_at: now, k_hi: hi };
+            items: keyed, n: n, pick: [], test_n: null, rec_n: null, pass_pc: null, ans_t: null, rx: null, made_by: 'Benjamin', created_at: now, updated_at: now, k_hi: hi };
       d.set.push(s);
     } else {
       id = s.id;
@@ -4584,6 +4604,32 @@
     s.test_n = n == null ? null : n;
     s.updated_at = sNow();
     return { ok: true, test_n: s.test_n };
+  }
+
+  /* 통과 기준 pass_pc(70 ~ 100 · null = 90) · 답 시간 ans_t(0 ~ 3 · null = 없음)(SP1 12-29 · 어휘 · 문법만 · 둘을 함께 받음) · SQL lec_set_pass 와 같음 ·
+     낮추면 이미 그 점수를 넘은 학생은 바로 통과(up = 그 수) · 올려도 이미 통과한 학생은 그대로 */
+  function lec_set_pass(d, a) {
+    sGone(); sTabs(d);
+    if (!sAdmin()) return { ok: false, err: 'forbidden' };
+    var X = L(), s, pc = a.p_pc, t = a.p_t, up = 0, ks;
+    if ((pc != null && (pc < 70 || pc > 100)) || (t != null && (t < 0 || t > 3))) return { ok: false, err: 'input' };
+    s = sFind(d, a.p_set);
+    if (!s) return { ok: false, err: 'none' };
+    if (s.kind === 'gu') return { ok: false, err: 'input' };
+    s.pass_pc = pc == null ? null : pc;
+    s.ans_t = t == null ? null : t;
+    s.updated_at = sNow();
+    ks = sKeys(s);
+    d.sprog.forEach(function (p) {
+      var kn;
+      if (p.set_id !== s.id || p.pass_at != null) return;
+      kn = sKnN(p, ks);
+      if (sTries(d, p.sid, s.id).some(function (y) {
+        return (y.kind === 'test' || y.kind === 'drill') && y.done_at != null &&
+          (y.kind === 'test' && !y.drawn ? kn >= X.setNeed(s.n, s.pass_pc) : y.sc >= X.setNeed(y.n, s.pass_pc));
+      })) { p.pass_at = sNow(); up += 1; }
+    });
+    return { ok: true, pass_pc: s.pass_pc, ans_t: s.ans_t, up: up };
   }
 
   /* 스피킹 문장 수(rec_n · §8-252 · 구문만 · null · 0 = 전부 · 문장 수 이상도 받아 둠 = 전부와 같음) · SQL lec_set_recn 과 같음 */
@@ -4954,10 +5000,18 @@
              'decline 줄어들다|define 정의하다|demand 요구하다|depend 의존하다|determine 결정하다|efficient 효율적인|' +
              'encourage 격려하다|enormous 거대한|environment 환경|essential 꼭 필요한|evidence 증거|expand 넓히다|' +
              'familiar 익숙한|flexible 유연한|generate 만들어 내다|identify 확인하다').split('|');
+    /* 예문(SP1 12-29 · 지어낸 문장 · 앞 12개만 = 예문이 있는 줄과 없는 줄을 다 보임) · ' / ' 앞 영어 · 뒤 우리말 */
+    var EX = ('The crew had to {abandon} the sinking ship. / 선원들은 가라앉는 배를 버려야 했다.|This old clock is still {accurate}. / 이 오래된 시계는 지금도 정확하다.|' +
+              'She worked hard to {achieve} her goal. / 그녀는 목표를 이루려고 열심히 노력했다.|Birds {adapt} quickly to cold weather. / 새들은 추운 날씨에 빨리 적응한다.|' +
+              'Lack of sleep can {affect} your memory. / 잠이 모자라면 기억력에 영향을 줄 수 있다.|We visited an {ancient} temple on the hill. / 우리는 언덕 위의 고대 사원을 찾아갔다.|' +
+              'The town holds its {annual} festival in May. / 그 마을은 해마다 여는 축제를 5월에 연다.|He felt {anxious} before the interview. / 그는 면접을 앞두고 불안했다.|' +
+              'I really {appreciate} your help. / 도와주셔서 정말 고맙습니다.|A small boat slowly {approached} the island. / 작은 배 한 척이 천천히 섬에 다가갔다.|' +
+              'Do not {assume} that everyone agrees. / 모두가 같은 생각이라고 가정하지 마라.|They will {attempt} to climb the mountain. / 그들은 그 산에 오르려고 시도할 것이다.').split('|');
     var voc = [];
     for (i = 0; i < W.length; i += 1) {
       c = W[i].indexOf(' ');
       voc.push({ n: String(18 + Math.floor(i / 6)), w: W[i].slice(0, c), m: W[i].slice(c + 1) });
+      if (EX[i]) voc[i].ex = EX[i].replace(' / ', '\n');
     }
     var gu = [
       { n: '1', e: 'Reading every day / makes your vocabulary richer.', t: '날마다 읽으면 어휘가 풍부해진다.', p: '동명사 주어 · 5형식' },
@@ -5073,6 +5127,7 @@
   SIG.lec_set_hide = { p_set: 'uuid', p_hidden: 'bool' };
   SIG.lec_set_testn = { p_set: 'uuid', p_n: 'int' };
   SIG.lec_set_recn = { p_set: 'uuid', p_n: 'int' };             /* §8-252 */
+  SIG.lec_set_pass = { p_set: 'uuid', p_pc: 'int', p_t: 'int' };   /* SP1 12-29 */
   SIG.lec_set_recs_staff = { p_set: 'uuid', p_k: 'text' };
   SIG.lec_set_del = { p_set: 'uuid' };
   SIG.lec_set_staff = { p_set: 'uuid' };
@@ -5087,6 +5142,7 @@
   STAFF.lec_set_hide = lec_set_hide;
   STAFF.lec_set_testn = lec_set_testn;
   STAFF.lec_set_recn = lec_set_recn;
+  STAFF.lec_set_pass = lec_set_pass;
   STAFF.lec_set_recs_staff = lec_set_recs_staff;
   STAFF.lec_set_del = lec_set_del;
   STAFF.lec_set_staff = lec_set_staff;
@@ -5342,7 +5398,7 @@
         if (p.f1 == null) p.f1 = Math.floor((t.sc * 100) / t.n);
         p.last_sc = t.sc;
         p.best = Math.max(p.best, t.kind === 'test' && !t.drawn ? Math.floor((kn * 100) / Math.max(s.n, 1)) : Math.floor((t.sc * 100) / t.n));
-        if (p.pass_at == null && (t.kind === 'test' && !t.drawn ? kn >= X.setNeed(s.n) : t.sc >= X.setNeed(t.n))) p.pass_at = sNow();
+        if (p.pass_at == null && (t.kind === 'test' && !t.drawn ? kn >= X.setNeed(s.n, s.pass_pc) : t.sc >= X.setNeed(t.n, s.pass_pc))) p.pass_at = sNow();
       }
     }
     return n;
@@ -6611,7 +6667,7 @@
       /* 통과: 조건을 채우면 넣고 · 깨지면 고침이 넣은 때만 지움 */
       kn = sKnN(p, sKeys(s));
       ok = ys.some(function (y) {
-        return (y.kind === 'test' && !y.drawn && kn >= X.setNeed(s.n)) || ((y.kind === 'drill' || y.drawn) && y.sc >= X.setNeed(y.n));
+        return (y.kind === 'test' && !y.drawn && kn >= X.setNeed(s.n, s.pass_pc)) || ((y.kind === 'drill' || y.drawn) && y.sc >= X.setNeed(y.n, s.pass_pc));
       });
       if (p.pass_at == null && ok) {
         pa = sNow();
@@ -6767,6 +6823,7 @@
     return { id: s.id, rec_n: s.rec_n == null ? null : s.rec_n, pick: sRk(s) };
   };
   w.LecMock.noSet = function (on) { if (on !== undefined) NOSET = !!on; return NOSET; };
+  w.LecMock.noSp = function (on) { if (on !== undefined) NOSP = !!on; return NOSP; };
   w.LecMock.recFail = function (on) { if (on !== undefined) RECFAIL = !!on; return RECFAIL; };
 
   /* ======================================================= CDL (12-01) 본 횟수 · 목표 횟수(class-setup.sql CDL 절 흉내)
@@ -7963,6 +8020,12 @@
   function bStrip(items) {   /* 열쇠 k 는 보관함에 안 둠 */
     return items.map(function (e) { var o = {}, k; for (k in e) { if (has(e, k) && k !== 'k') o[k] = e[k]; } return o; });
   }
+  /* 문항에 붙은 예문을 옆 칸으로(보관함은 items 옆에 ex 줄 · 하나도 없으면 null)(SP1 12-29 · 서버 lec__box_split 과 같음) */
+  function bSplit(items) {
+    var ex = items.map(function (e) { return typeof e.ex === 'string' ? e.ex : ''; });
+    return { items: items.map(function (e) { var o = {}, k; for (k in e) { if (has(e, k) && k !== 'ex') o[k] = e[k]; } return o; }),
+             ex: ex.some(function (t) { return t !== ''; }) ? ex : null };
+  }
   /* 통째로 되돌리기: 하나라도 틀리면 두 표를 처음대로 */
   function bAll(d, fn) {
     var b = clone(bTab(d)), s = clone(d.set), r;
@@ -8020,7 +8083,7 @@
     if (!isArr(sets) || !sets.length || octets(pgText(sets)) > 1048576) return { ok: false, err: 'input' };
     if (sets.length > 60) return { ok: false, err: 'limit' };
     function one(x, i) {
-      var b = null, by, to, title, kind, chk = null, ex, r, old, n, now = sNow();
+      var b = null, by, to, title, kind, chk = null, ex, r, old, n, now = sNow(), sx = null;
       function no(err, why) { var o = { ok: false, err: err, s: i }; if (why) o.why = why; return o; }
       if (!isObj(x)) return no('input');
       by = x.id != null;
@@ -8042,9 +8105,11 @@
         if (S_LIM[kind] && x.items.length > S_LIM[kind]) return no('limit');
         chk = sCheck(kind, x.items);
         if (!chk.ok) return { ok: false, err: chk.err, s: i, at: chk.at, why: chk.why };
+        if (kind === 'voc') { sx = bSplit(chk.items); chk.items = sx.items; sx = sx.ex; }   /* 문항에 붙어 온 예문 → 옆 칸 */
       }
       n = chk ? chk.items.length : b.n;
-      if (x.ex == null) ex = !b || !b.ex ? null : (!chk || pgText(chk.items) === pgText(b.items) ? b.ex : bExKeep(b, chk.items));
+      if (x.ex == null && sx) ex = sx;
+      else if (x.ex == null) ex = !b || !b.ex ? null : (!chk || pgText(chk.items) === pgText(b.items) ? b.ex : bExKeep(b, chk.items));
       else {
         if (!isArr(x.ex) || (x.ex.length !== n && !(kind !== 'voc' && !x.ex.length)) || x.ex.some(function (t) { return t != null && typeof t !== 'string'; })) return no('input', 'ex');
         ex = x.ex.map(function (t) { return cpLeft((t || '').replace(/^[ \t\n\r]+|[ \t\n\r]+$/g, ''), 600).replace(/^[ \t\n\r]+|[ \t\n\r]+$/g, ''); });
@@ -8120,7 +8185,8 @@
         rest = cls.filter(function (c) { return on.indexOf(c) < 0; });
         if (rest.length < cls.length) skip.push({ box: b.id, title: b.title, cls: cls.filter(function (c) { return on.indexOf(c) >= 0; }) });
         if (!rest.length) continue;
-        r = lec_set_put(d, { p_id: null, p_kind: b.kind, p_title: b.title, p_cls: rest, p_on: a.p_on, p_items: clone(b.items), p_pick: null });
+        r = lec_set_put(d, { p_id: null, p_kind: b.kind, p_title: b.title, p_cls: rest, p_on: a.p_on, p_pick: null,
+                             p_items: clone(b.items).map(function (e, j) { if (b.kind === 'voc' && b.ex && b.ex[j]) e.ex = b.ex[j]; return e; }) });   /* 예문도 함께(SP1 12-29) */
         if (!r.ok) return { ok: false, err: r.err, title: b.title };
         s = sFind(d, r.id);
         s.created_at = pgts(t0 - i);   /* 보낸 차례의 첫 세트가 목록 맨 위 */
@@ -8143,7 +8209,8 @@
     if (d.box.length >= 5000) return { ok: false, err: 'limit' };
     t = s.title;
     for (i = 2; bName(d, folder, t); i += 1) t = cpLeft(s.title, 60 - (' (' + i + ')').length) + ' (' + i + ')';
-    b = { id: L().uuid(), folder: folder, title: t, kind: s.kind, items: bStrip(s.items), ex: null, n: s.n, ord: bOrd(d, folder),
+    b = s.kind === 'voc' ? bSplit(bStrip(s.items)) : { items: bStrip(s.items), ex: null };
+    b = { id: L().uuid(), folder: folder, title: t, kind: s.kind, items: b.items, ex: b.ex, n: s.n, ord: bOrd(d, folder),
           set_ids: [s.id], created_at: now, updated_at: now };
     d.box.push(b);
     return { ok: true, id: b.id };
@@ -8677,7 +8744,7 @@
     for (j = 0; j < at.length; j += 1) { if (j && at[j] === at[j - 1]) continue; f = 300 + j * 30; for (k = 0; k < 10; k += 1) { for (i = 0; i < 2400; i += 1) b[44 + (at[j] + k) * sr + i] = 128 + Math.round(22 * Math.sin(2 * Math.PI * f * i / sr) * Math.min(1, i / 200, (2400 - i) / 200)); } }
     return w.URL.createObjectURL(new w.Blob([b], { type: 'audio/wav' }));
   }
-  function liUrl(d, bk, p, sid, cls, staffOn) {
+  function liUrl(d, bk, p, sid, cls, staffOn, xOpen) {
     var id = p.split('/')[0], f = p.split('/')[1] || '', r, i, t, ok;
     if (LI_F[p]) return LI_F[p];
     if (bk === 'lec-aud') {
@@ -8688,7 +8755,7 @@
       if (!ok) return null;
       if (f === 'a.m4a') return (LI_F[p] = liWav(r.dur, r.at));
       if (f.charAt(0) === 'q') return r.q[i] ? (LI_F[p] = liQ(i, r.q[i])) : null;
-      t = staffOn || d.li.lis.some(function (x) { return x.aud === id && d.li.tr[x.id + '|' + sid] && d.li.tr[x.id + '|' + sid].graded_at; });   /* 해설 = 채점한 뒤에만 */
+      t = staffOn || xOpen || d.li.lis.some(function (x) { return x.aud === id && d.li.tr[x.id + '|' + sid] && d.li.tr[x.id + '|' + sid].graded_at; });   /* 해설 = 채점한 뒤에만(xOpen = 해 보기 서버의 선생님은 그 전에도) */
       return t && r.x[i] ? liX(i, r.x[i], r.ans[i]) : null;
     }
     r = liOf(d.li.doc, id);
@@ -8759,6 +8826,159 @@
       for (k in o) { if (has(o, k)) d[k] = o[k]; }
     }
   };
+  /* ---- 우리 학생 «해 보기»(12-29) — class-setup.sql 의 lec_see_try 와 같은 약속: 학생 함수를 부른 뒤 저장소를 통째로 되돌리고 연습 상태(st)만 돌려줌
+     상태 칸 = prog(set_id) · try(id) · lis(lis) · rec(id) · qna(id) · voice(id · 이 창에서 쓴 것만) · cheer(day) · mark · hk(이 학생 줄 전부) · 모두 선택 · 돌려주는 것은 «지금까지의 전부»
+     연습에서만 다름: 통과한 세트도 처음부터 전체 문항 · 오늘 본 횟수를 안 셈(목록의 남은 횟수 · 문법 «내일»도 · 판이 끝난 답의 next 는 실제 그대로) · 녹음 파일을 안 봄 · 진짜로 쓴 질문 · 히즈톡은 못 지움({ok: false, err: 'preview'})
+     지금 안 열린 세트 · 없는 듣기 · 없는 강의의 줄은 말없이 뺌 · 꼴이 틀림 · 남의 줄 = state · LecMock.seeBusy(몇 번) = 학생이 쓰는 중이라 자리가 안 남(busy)
+     ?notry=1 · ?nosp=1 · window.__lecNoTry = 함수가 없는 서버(404 → 화면은 «보기만») */
+  var TRY_FN = {}, TRY_BUSY = 0, TRY_MAX = 1500000, TRY_ID = { 'try': 'stry', rec: 'srec', qna: 'qna', voice: 'voice' };
+  ['lec_set_card', 'lec_set_test', 'lec_set_ans', 'lec_set_due', 'lec_lis_save', 'lec_rec_begin', 'lec_rx_begin', 'lec_rec_done', 'lec_mark_set', 'lec_hk_tap', 'lec_ask', 'lec_qdel',
+    'lec_voice_put', 'lec_voice_me', 'lec_voice_del', 'lec_cheer_put'].forEach(function (f) { TRY_FN[f] = 1; });
+  var TRY_YD = { lec_set_home: 1, lec_set_home_v2: 1, lec_set_more: 1, lec_set_card: 1, lec_set_test: 1, lec_set_ans: 1, lec_set_due: 1 };   /* 오늘 끝낸 판을 어제 것으로 치는 함수 */
+  function tryGone() { var q = ''; try { q = w.location.search; } catch (e) { q = ''; } return seeGone() || NOSET || NOSP || !!w.__lecNoTry || /[?&]notry=1(?:&|$)/.test(q); }
+  function noSid(x, k2) { var o = {}, k; for (k in x) { if (has(x, k) && k !== 'sid' && k !== k2) o[k] = x[k]; } return o; }
+  function tryTabs(d) {
+    sTabs(d); voArr(d); mkArr(d); hkArr(d); chArr(d);
+    if (!isArr(d.qna)) d.qna = [];
+    if (!isObj(d.li)) d.li = {};
+    if (!isObj(d.li.tr)) d.li.tr = {};
+  }
+  /* 상태 줄을 저장소에 겹침 → 꼴이 이상하거나 남의 줄이면 false */
+  function tryPut(d, who, st, h) {
+    var sid = who.skey, k, i, a, x, y, t, s, KEYS = ['prog', 'try', 'lis', 'rec', 'qna', 'voice', 'cheer', 'mark', 'hk'];
+    function at(arr, f) { var j; for (j = 0; j < arr.length; j += 1) { if (f(arr[j])) return j; } return -1; }
+    function mine(id, arr) { var j = at(arr, function (z) { return z.id === id; }); return j >= 0 && arr[j].sid === sid && !arr[j].parent; }
+    for (k in st) {
+      if (!has(st, k)) continue;
+      if (KEYS.indexOf(k) < 0 || !isArr(st[k]) || !st[k].every(isObj)) return false;
+      if (st[k].some(function (z) { return has(z, 'sid') || has(z, 'kh'); })) return false;
+    }
+    a = st.prog || [];
+    for (i = 0; i < a.length; i += 1) {
+      x = clone(a[i]); x.sid = sid;
+      if (!isObj(x.cards) || !isArr(x.kn)) return false;
+      s = sFind(d, x.set_id);
+      if (!s || !sOpen(s, who.cls)) continue;
+      y = at(d.sprog, function (z) { return z.sid === sid && z.set_id === x.set_id; });
+      if (y >= 0) d.sprog[y] = x; else d.sprog.push(x);
+    }
+    for (k in TRY_ID) {
+      if (!has(TRY_ID, k)) continue;
+      a = st[k] || []; t = d[TRY_ID[k]];
+      for (i = 0; i < a.length; i += 1) {
+        x = clone(a[i]); x.sid = sid;
+        if (typeof x.id !== 'string' || !x.id) return false;
+        if (k === 'try' && (!isArr(x.qs) || !isArr(x.ans))) return false;
+        if (k === 'voice') { x.kh = h; x.staff = false; x.by = ''; }
+        if (k === 'qna') { x.sname = who.sname; x.teacher = null; }
+        y = at(t, function (z) { return z.id === x.id; });
+        if (y >= 0 && (t[y].sid !== sid || k === 'voice')) return false;
+        s = (k === 'try' && x.set_id != null) || k === 'rec' ? sFind(d, x.set_id) : null;
+        if (((k === 'try' && x.set_id != null) || k === 'rec') && (!s || !sOpen(s, who.cls))) continue;
+        if (k === 'qna' && !findLecture(d, x.lecture_id)) continue;
+        if (y >= 0) t[y] = x; else t.push(x);
+      }
+      for (i = 0; i < a.length; i += 1) { if ((k === 'qna' || k === 'voice') && a[i].parent != null && !mine(a[i].parent, t)) return false; }
+    }
+    a = st.lis || [];
+    for (i = 0; i < a.length; i += 1) {
+      if (!liOf(d.li.lis || [], a[i].lis)) continue;
+      x = clone(a[i]); delete x.lis;
+      d.li.tr[a[i].lis + '|' + sid] = x;
+    }
+    a = st.cheer || [];
+    for (i = 0; i < a.length; i += 1) {
+      x = clone(a[i]); x.sid = sid;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(str(x.day))) return false;
+      y = at(d.cheer, function (z) { return z.sid === sid && z.day === x.day; });
+      if (y >= 0) d.cheer[y] = x; else d.cheer.push(x);
+    }
+    ['mark', 'hk'].forEach(function (c) {
+      if (!has(st, c)) return;
+      d[c] = d[c].filter(function (z) { return z.sid !== sid; }).concat(st[c].filter(function (z) { return c === 'hk' || !!findLecture(d, z.l); }).map(function (z) { z = clone(z); z.sid = sid; return z; }));
+    });
+    return true;
+  }
+  /* 부른 뒤의 저장소에서 처음과 달라진 이 학생 줄을 모음(그대로인 칸은 싣지 않음) */
+  function tryGet(d, d0, sid, h, all) {   /* all = {mark, hk} 켜고 끈 칸은 처음과 같아도 통째로 */
+    var o = {}, k, m, a;
+    function dif(arr, arr0, key, drop) {
+      var was = {};
+      arr0.forEach(function (x) { if (x.sid === sid) was[x[key]] = JSON.stringify(x); });
+      return arr.filter(function (x) { return x.sid === sid && was[x[key]] !== JSON.stringify(x); }).map(function (x) { return noSid(x, drop); });
+    }
+    function put(c, v) { if (v.length) o[c] = v; }
+    put('prog', dif(d.sprog, d0.sprog, 'set_id'));
+    put('try', dif(d.stry, d0.stry, 'id'));
+    put('rec', dif(d.srec, d0.srec, 'id'));
+    put('qna', dif(d.qna, d0.qna, 'id', 'sname'));
+    put('voice', dif(d.voice.filter(function (x) { return x.kh === h; }), [], 'id', 'kh'));
+    put('cheer', dif(d.cheer, d0.cheer, 'day'));
+    a = [];
+    for (k in d.li.tr) {
+      if (!has(d.li.tr, k) || k.slice(k.indexOf('|') + 1) !== sid || JSON.stringify(d.li.tr[k]) === JSON.stringify(d0.li.tr[k])) continue;
+      m = clone(d.li.tr[k]); m.lis = k.slice(0, k.indexOf('|')); a.push(m);
+    }
+    put('lis', a);
+    ['mark', 'hk'].forEach(function (c) {
+      function my(q) { return q[c].filter(function (x) { return x.sid === sid; }).map(function (x) { return noSid(x); }); }
+      if (all[c]) o[c] = my(d);
+    });
+    return o;
+  }
+  function seeTry(sid, fn, args, st) {
+    var d, d0, x, raw, a = {}, k, r = null, er = null, at = new Date(nowMs()).toISOString(), key, h, dy = today(), back = [], out = {}, s, p, i;
+    if (tryGone()) throw httpErr(404, 'PGRST202', 'Could not find the function public.lec_see_try');
+    if (!ME) return { ok: false, err: 'forbidden' };
+    if (!has(SEE_FN, fn) && !has(TRY_FN, fn)) return { ok: false, err: 'fn' };
+    d = load();
+    x = seeWho(d, sid);
+    if (typeof x === 'string') return { ok: false, err: x };
+    if (st === null || st === undefined) st = {};
+    if (!isObj(st) || octets(pgText(st)) > TRY_MAX) return { ok: false, err: 'state' };
+    for (k in args || {}) { if (has(args, k) && k !== 'p_key' && k !== 'p_box') a[k] = args[k]; }
+    if (TRY_BUSY > 0) { TRY_BUSY -= 1; return { ok: false, err: 'busy' }; }
+    raw = JSON.stringify(d);
+    d = JSON.parse(raw);
+    SEE_N += 1;
+    key = a.p_key = 'see-' + SEE_N + '-' + Math.random().toString(16).slice(2);
+    h = kh(key);
+    tryTabs(d);
+    d0 = clone(d);
+    if (!tryPut(d, x, st, h)) return { ok: false, err: 'state' };
+    d.key.push({ key: key, sid: sid, rid: x.rid, pin: '', sname: x.sname, cls: (x.cls || []).slice(), sch: schOf(d, sid), dev: '학생으로 보기', made_by: ME.name, created_at: at, last_at: at });
+    if (has(TRY_YD, fn)) d.stry.forEach(function (t) {   /* 오늘 끝낸 시험 = 어제 것으로 치고 부름(횟수를 안 세게) · 아래에서 되돌림 */
+      if (t.sid === sid && t.day === dy && t.done_at != null) { back.push(t.id); t.day = L().addDays(dy, -1); }
+    });
+    if (fn === 'lec_set_test' && !sOpenTry(d, sid, function (t) { return t.set_id === a.p_set; })) {   /* 통과한 세트 = 통과와 맞힌 것을 비워 처음부터 */
+      s = sFind(d, a.p_set); p = s ? sProg(d, sid, s.id) : null;
+      if (p && (p.pass_at != null || (s.kind === 'voc' && L().setTq(s.n, s.test_n) === null && p.tn > 0 && sKnN(p, sKeys(s)) >= L().setNeed(s.n, s.pass_pc)))) { p.pass_at = null; p.kn = []; p.tn = 0; p.f1 = null; p.last_sc = null; p.best = 0; }
+    }
+    if (fn === 'lec_rec_done') d.srec.forEach(function (t) { if (t.id === a.p_id && t.sid === sid) d.recobj[t.path] = { size: 1, mime: t.mime, at: at }; });
+    if ((fn === 'lec_qdel' && !(st.qna || []).some(function (q) { return q.id === a.p_id; })) ||
+        (fn === 'lec_voice_del' && !(st.voice || []).some(function (q) { return q.id === a.p_id; }))) r = { ok: false, err: 'preview' };
+    try {
+      if (!r) { save(d); r = rpc(fn, a); }
+      d = r && r.err === 'preview' ? d : load();
+      tryTabs(d);
+      for (i = 0; i < d.stry.length; i += 1) { if (back.indexOf(d.stry[i].id) >= 0) d.stry[i].day = dy; }
+      out = tryGet(d, d0, sid, h, { mark: has(st, 'mark') || fn === 'lec_mark_set', hk: has(st, 'hk') || fn === 'lec_hk_tap' });
+    } catch (e) { er = e; }
+    save(JSON.parse(raw));
+    if (er) throw er;
+    return { ok: true, r: r, st: clone(out) };
+  }
+  SIG.lec_see_try = { p_sid: 'text', p_fn: 'text', p_args: 'json?', p_st: 'json?' };
+  STAFF.lec_see_try = function (d, a) {
+    var raw = JSON.stringify(d), o, k;
+    try { return seeTry(a.p_sid, a.p_fn, a.p_args || {}, a.p_st); } finally {   /* lec_see 와 같음 */
+      o = JSON.parse(raw);
+      for (k in d) { if (has(d, k)) delete d[k]; }
+      for (k in o) { if (has(o, k)) d[k] = o[k]; }
+    }
+  };
+  w.LecMock.seeBusy = function (n) { TRY_BUSY = +n || 0; return TRY_BUSY; };
+  w.LecMock.seeTry = function (sid, fn, args, st) { return clone(seeTry(String(sid), String(fn), args || {}, st)); };
   /* class-see.js 의 연습 화면 다리(바로 답함) */
   w.LecMock.see = function (sid, fn, args) { return clone(seeRun(String(sid), String(fn), args || {})); };
   w.LecMock.seeUrls = function (sid, bucket, paths) {
@@ -8767,7 +8987,7 @@
     x = seeWho(d, sid);
     ag = (d.consent || []).some(function (c) { return c.sid === sid && c.choice === 'agree'; });
     if (typeof x === 'string' || (bucket === 'lec-aud' && !ag)) return null;   /* 듣기 파일 = 동의한 학생만(lec_see_ok 와 같음) */
-    for (i = 0; i < paths.length; i += 1) { u = liUrl(d, bucket, paths[i], sid, x.cls, false); if (u) o[paths[i]] = u; }
+    for (i = 0; i < paths.length; i += 1) { u = liUrl(d, bucket, paths[i], sid, x.cls, false, !tryGone()); if (u) o[paths[i]] = u; }
     return o;
   };
 

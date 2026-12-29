@@ -208,9 +208,9 @@ def t_mid():
 
 
 def t_see():
-    """우리 학생(보기만): 고르기는 막힘 · 학생이 고른 문항에서 누르면 화면만 다음 문항으로 · 학생 기록은 그대로"""
+    """우리 학생(보기만 = 연습 함수가 없는 서버 · __lecNoTry): 고르기는 막힘 · 학생이 고른 문항에서 누르면 화면만 다음 문항으로 · 학생 기록은 그대로(해 보는 화면은 class_see_try_e2e)"""
     with Run() as R:
-        c, p = R.page(1366, 900, '&lis=1', page='class-admin.html', pre=PRE); p.goto(R.url + p._q); p.wait_for_selector('.tabs .ni', timeout=15000); p.wait_for_timeout(700)
+        c, p = R.page(1366, 900, '&lis=1', page='class-admin.html', pre=PRE + ';window.__lecNoTry = 1;'); p.goto(R.url + p._q); p.wait_for_selector('.tabs .ni', timeout=15000); p.wait_for_timeout(700)
         # 연습 학생이 안내에 동의해 둔 것으로
         p.evaluate("() => { const r = LecMock.rpc('lec_login', { p_name: '김하늘', p_pin: '1234', p_dev: '연습' }); LecMock.rpc('lec_consent', { p_key: r.key, p_choice: 'agree', p_ver: Lec.CONSENT_VER }); }")
         K = "() => { const d = LecMock.db(); return JSON.stringify(d.li.tr); }"
@@ -223,7 +223,11 @@ def t_see():
             q.wait_for_timeout(250)
         k0 = p.evaluate(K); g.locator('.srow').filter(has_text='듣기').first.click(); g.wait_for_selector('#lsQ img'); q.wait_for_timeout(400)
         T = lambda x: g.evaluate("(s) => { const e = document.querySelector(s); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : ''; }", x)
-        g.click('#lsP'); q.wait_for_timeout(1200); a = g.evaluate(AU); ck('▶ = 들림', not a['p'] and a['t'] > .3, a); g.click('#lsA [data-l=p2]'); q.wait_for_timeout(500)
+        g.click('#lsP')
+        for _ in range(40):   # 바쁜 컴퓨터에서는 소리가 늦게 시작함 → 들릴 때까지(8초)
+            q.wait_for_timeout(200); a = g.evaluate(AU)
+            if not a['p'] and a['t'] > .3: break
+        ck('▶ = 들림', not a['p'] and a['t'] > .3, a); g.click('#lsA [data-l=p2]'); q.wait_for_timeout(500)
         ck('고르기는 막힘 · 단추 없음', T('#lsF') != '다음 문제 듣기' and g.locator('#lsA [aria-pressed=true]').count() == 0, T('#lsF')); q.wait_for_timeout(600); ck('학생 기록 그대로', p.evaluate(K) == k0)
         ck('오류 없음', not er and not p._er, (er, p._er)); q.close()
 

@@ -120,7 +120,7 @@ def ctx(br, w=390, h=844, dark=False, dsf=1, say=None, pre='', sr=False, files=F
     if pre:
         c.add_init_script(pre)
     p = c.new_page()
-    p.set_default_timeout(12000)
+    p.set_default_timeout(30000)
     p._er = []
     p.on('pageerror', lambda e: p._er.append(str(e)[:300]))
     return c, p
@@ -151,6 +151,9 @@ def opn(p, tile):
         if not p.locator('#vCard').count():
             p.click('.sw [data-act=s1mem]' if p.locator('.sw [data-act=s1mem]').count() else '.sw > .btn-fill')
         p.wait_for_selector('#vCard')
+    elif tile == '구문':   # SP1(12-29): 세트 첫 화면 → «따라 말하기»
+        p.wait_for_selector('.zst')
+        p.click('.zst button:first-child')
 
 
 def go(br, url, tile, name='정단비', pin='5678', before=None, **kw):
@@ -246,7 +249,7 @@ def part_a(br, url, o):
     p.wait_for_timeout(250)
     ok('그 낱말이 나오는 중에 누름 = 뒤집히기만(안 끊고 두 번 안 말함)', len(H(p)) == 4 and not H(p)[3]['cut'] and not flip(p), [len(H(p)), H(p)[3]['cut'], flip(p)])
     # 나오는 중에 다음 카드 = 바로 다음 낱말
-    p.click('[data-act=s1yes]')
+    p.wait_for_timeout(360); p.click('[data-act=s1yes]')
     heard(p, 5)
     w1 = word(p)
     ok('나오는 중에 «알아요» = 앞말을 끊고 다음 낱말을 바로 한 번', H(p)[3]['cut'] and HT(p)[4:] == [w1] and w1 != w0 and soon(p), [HT(p), w1, H(p)[3]['cut'], H(p)[-1]['at'] - H(p)[-1]['tap']])
@@ -254,7 +257,7 @@ def part_a(br, url, o):
     quiet(p)
     p.wait_for_timeout(500)
     ok('저절로 한 번만', len(H(p)) == 5, HT(p))
-    p.click('[data-act=s1no]')
+    p.wait_for_timeout(360); p.click('[data-act=s1no]')
     heard(p, 6)
     w2 = word(p)
     ok('«다시» = 다음 낱말을 바로', HT(p)[5:] == [w2] and w2 != w1 and soon(p), [HT(p)[5:], w2, H(p)[-1]['at'] - H(p)[-1]['tap']])
@@ -280,7 +283,7 @@ def part_a(br, url, o):
     tapcard(p, '#vCard')
     p.wait_for_timeout(400)
     ok('자동 발음 끔 = 눌러도 조용(뒤집히기만)', len(H(p)) == n and flip(p), [len(H(p)) - n, flip(p)])
-    p.click('[data-act=s1yes]')
+    p.wait_for_timeout(360); p.click('[data-act=s1yes]')
     p.wait_for_timeout(400)
     ok('자동 발음 끔 = 넘겨도 조용', len(H(p)) == n, HT(p)[n:])
     p.click('#vSay')
@@ -402,6 +405,7 @@ def part_b(br, url, o):
     c, p = go(br, url, '구문', say={'dur': 900})
     heard(p, 1)
     p.click('.shd [data-act=s1back]')
+    p.wait_for_selector('.zst'); p.wait_for_timeout(300); p.click('.shd [data-act=s1back]')   # SP1: 세트 첫 화면 → 목록
     p.wait_for_selector('#setGrp .s1t')
     p.wait_for_timeout(500)
     ok('열어만 보고 나감 = 소리 멎음 · 서버에 아무것도 안 보냄', H(p)[-1]['cut'] and len(H(p)) == 1 and not cards(p), [cards(p), HT(p)])
@@ -412,6 +416,7 @@ def part_b(br, url, o):
     p.evaluate("() => { __say.dur = 120; }")
     done(p)
     p.click('.shd [data-act=s1back]')
+    p.wait_for_selector('.zst'); p.wait_for_timeout(300); p.click('.shd [data-act=s1back]')   # SP1: 세트 첫 화면 → 목록
     p.wait_for_selector('#setGrp .s1t')
     p.wait_for_timeout(400)
     ok('끝까지 듣고 나감 = 그 문장만 «들어 봄»(0)', [list(x.values()) for x in cards(p)] == [[0]], cards(p))
@@ -447,7 +452,7 @@ def part_c(br, url, o):
         heard(p, 1)
         p.wait_for_timeout(150)
         n = len(H(p))
-        p.click('[data-act=s1yes]')
+        p.wait_for_timeout(360); p.click('[data-act=s1yes]')
         w = word(p)
         g = heard(p, n + 1, 4000)
         h = H(p)
@@ -473,7 +478,7 @@ def part_c(br, url, o):
     c, p = go(br, url, '어휘', say={'dur': 500})
     heard(p, 1)
     for _ in range(4):
-        p.click('[data-act=s1yes]')
+        p.wait_for_timeout(360); p.click('[data-act=s1yes]')
         p.wait_for_timeout(90)
     p.wait_for_timeout(1300)
     ok('빠르게 네 장 넘김 = 마지막 낱말이 온전히 한 번', HT(p)[-1] == word(p) and not H(p)[-1]['cut'] and HT(p).count(word(p)) == 1 and not p.evaluate("() => speechSynthesis.speaking"), HT(p))

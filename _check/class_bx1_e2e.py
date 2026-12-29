@@ -288,12 +288,15 @@ def t_post(page, tag):
     pick(page, F1 + ' 18~24번', F1 + ' 29~35번')
     page.click('[data-act=bxUp]')
     C('반에 올리기 서랍', one(page, '#sd h2') == '반에 올리기' and one(page, '#sd .dh .mut') == '2세트 · 어휘 52개' and len(txt(page, '#sd .bx-sl li')) == 2, one(page, '#sd .dh .mut'))
-    C('공개 = 오늘 · 첫 반 칩에 초점', page.input_value('#bx-on') == page.evaluate("() => { var d = new Date(Date.now() + 9 * 3600e3); return d.toISOString().slice(0, 10); }") and page.evaluate("() => document.activeElement.getAttribute('data-act')") == 'bxCls')
+    C('공개 = 오늘 · 첫 반 칩에 초점', one(page, '#sd-card dd') == '오늘' and page.evaluate("() => document.activeElement.getAttribute('data-act')") == 'bxCls', one(page, '#sd-card'))
     page.click('[data-act=bxPost]')
     C('반을 안 고르면 막음', one(page, '#sd-msg') == '볼 반을 골라 주세요' and not rpc(page, 'lec_box_post'))
     page.click('#sd [data-act=bxCls]:has-text("고1 A반")')
     C('일부만 올라간 반 안내 · 오류 글 지워짐', wait(page, "() => /이미 올라가 있는 세트는 빼고 올려요/.test(document.getElementById('sd-cls').textContent) && document.getElementById('sd-msg').textContent === ''"), one(page, '#sd-msg'))
+    page.click('#sd [data-act=spOpen]')
+    page.click('#sd [data-v="tn:x"]')
     page.fill('#bx-tn', '0')
+    page.click('#sd [data-act=spOpen]')   # 접힌 채 눌러도 펴서 그 칸으로
     page.click('[data-act=bxPost]')
     C('시험 문항 수 검사', '1~300' in one(page, '#sd-msg') and focus(page) == 'bx-tn', one(page, '#sd-msg'))
     page.fill('#bx-tn', '20')
@@ -332,6 +335,8 @@ def t_post(page, tag):
     pick(page, F1 + ' 36~40번')
     page.click('[data-act=bxUp]')
     page.click('#sd [data-act=bxCls]:has-text("고1 A반")')
+    page.click('#sd [data-act=spOpen]')
+    page.click('#sd [data-v="on:x"]')
     page.fill('#bx-on', '2027-03-02')
     fail(page, 'lec_box_post', 'lost')
     page.keyboard.press('Control+Enter')
@@ -369,7 +374,8 @@ def t_post(page, tag):
     page.click('[data-act=bxF][data-v="%s"]' % F2)
     pick(page, '2과 본문 구문')
     page.click('[data-act=bxUp]')
-    C('구문만 고르면 시험 문항 수 칸이 없음', not page.query_selector('#bx-tn'))
+    page.click('#sd [data-act=spOpen]')
+    C('구문만 고르면 공개만(문항 · 통과 기준 · 답 시간 없음)', page.locator('#sd-card .sxc-g').count() == 1 and page.locator('#sd [data-v="on:0"]').count() == 1, one(page, '#sd-card'))
     # 다른 창에서 지운 세트
     page.click('#sd [data-act=bxCls]:has-text("고1 A반")')
     page.evaluate("id => LecMock.staff.rpc('lec_box_del', { p_ids: [id] })", B + '5')
@@ -605,7 +611,7 @@ def t_put(page, tag):
     page.click('[data-act=sxSave]')
     C('빈 글 막음', '붙여 넣어 주세요' in one(page, '#sd-msg'))
     page.fill('#sd-txt', 'fog\t안개\ndew\t이슬\nmist\t엷은 안개')
-    C('종류 알아봄 · 합', one(page, '#sd-sum') == '어휘 3개', one(page, '#sd-sum'))
+    C('종류 알아봄 · 합', one(page, '#sd-sum') == '어휘 3개로 읽었어요', one(page, '#sd-sum'))
     page.click('[data-act=sxSave]')
     C('이름 막음', '이름을 적어' in one(page, '#sd-msg') and focus(page) == 'sd-title')
     page.fill('#sd-title', '날씨 단어')
@@ -613,7 +619,7 @@ def t_put(page, tag):
     C('저장 없이 닫음 · 단추로 초점', not sdopen(page) and focus(page) == 'new', focus(page))
     page.click('[data-act=bxSeg][data-v=""]')
     page.click('[data-act=sxNew]')
-    C('올린 세트의 «새 세트»에는 안 섞임', page.input_value('#sd-txt') == '' and page.query_selector('#sd-on') and page.query_selector('#sd .sx-pvl'))
+    C('올린 세트의 «새 세트»에는 안 섞임', page.input_value('#sd-txt') == '' and page.query_selector('#sd-card') and page.query_selector('#sd .sx-pvl'))
     page.fill('#sd-txt', 'rain\t비')
     page.keyboard.press('Escape')
     page.click('[data-act=bxSeg][data-v=box]')
@@ -643,8 +649,9 @@ def t_put(page, tag):
     page.click('[data-act=bxF][data-v="%s"]' % F1)
     page.click('[data-act=bxView][data-s="%s2"]' % B)
     page.click('#sd [data-act=bxEdit]')
-    C('고치기: 글 · 이름 · 폴더가 채워짐', wait(page, "() => { var e = document.getElementById('sd-txt'); return !!e && e.value.split('\\n').length === 10; }") and page.input_value('#sd-title') == F1 + ' 29~35번' and '그대로예요' in one(page, '#sd .dh .mut'), one(page, '#sd .dh'))
+    C('고치기: 글 · 이름 · 폴더가 채워짐', wait(page, "() => { var e = document.getElementById('sd-txt'); return !!e && e.value.indexOf('harvest') > 0 && document.querySelectorAll('#sd .sx-pv tbody tr').length === 10; }") and page.input_value('#sd-title') == F1 + ' 29~35번' and '그대로예요' in one(page, '#sd .dh .mut'), one(page, '#sd .dh'))
     v = page.input_value('#sd-txt').split('\n')
+    page.click('#sd-txb')   # SP1 표 → 붙여 넣는 칸
     page.fill('#sd-txt', '\n'.join(v[:-1]))
     fail(page, 'lec_box_put', 'lost')
     page.click('[data-act=sxSave]')
@@ -922,7 +929,7 @@ def t_head(page, tag):
     for h, body, k in (('영어\t뜻', v, '어휘 3개'), ('번호\t영어\t뜻', '\n'.join('%d\t%s' % (i + 1, x) for i, x in enumerate(v.split('\n'))), '어휘 3개'),
                        ('단어\t뜻', v, '어휘 3개'), ('영어\t해석', s, '구문 2문장'), ('영어\t우리말', s, '구문 2문장'), ('영어\t뜻', s, '구문 2문장'), ('문장\t해석', s, '구문 2문장')):
         page.fill('#sd-txt', h + '\n' + body)
-        C('첫 줄 «%s» → %s' % (h.replace('\t', ' | '), k), one(page, '#sd-sum') == k and not page.query_selector('#sd-an .sx-ngl'), [one(page, '#sd-sum'), one(page, '#sd-an .sx-ws')])
+        C('첫 줄 «%s» → %s' % (h.replace('\t', ' | '), k), one(page, '#sd-sum') == k + ('로' if k.startswith('어휘') else '으로') + ' 읽었어요' and not page.query_selector('#sd-an .sx-ngl'), [one(page, '#sd-sum'), one(page, '#sd-an .sx-ws')])
 
 
 NO_OUT = ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', '--proxy-server=http://127.0.0.1:9', '--proxy-bypass-list=127.0.0.1']
