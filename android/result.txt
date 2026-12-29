@@ -1,17 +1,216 @@
-올린 것 06702bb17ffa20c6306d2690dd44a4805188295c · 돌린 번호 52412259015
-조립 cancelled · 가상 폰 cancelled
+올린 것 ac755f62a4442edbc72198d19c484fe628dec63d · 돌린 번호 52412456990
+조립 success · 가상 폰 success
 
 [build]
-실패 · 결과 없음
+통과 · 단위 시험
+통과 · lint
+통과 · 시험용 앱 조립
+통과 · 스토어용 묶음 조립
+통과 · 묶음은 서명 없음
+통과 · 서명 도구(jarsigner 로 확인)
+통과 · 바뀐 묶음은 걸림
+확인 · bundletool 로는 못 봄
 
 [api33]
-실패 · 결과 없음
+통과 · 설치됨
+통과 · 받는 주소: https://goodmannerboy.github.io/hisbooks/class.html
+통과 · 받는 주소: https://goodmannerboy.github.io/hisbooks/class.html?n=1#v=x
+통과 · 받는 주소: https://goodmannerboy.github.io/hisbooks/class-app.html?c=0123456789abcdef0123456789abcdef&w=s
+통과 · 안 받는 주소: https://goodmannerboy.github.io/hisbooks/
+통과 · 안 받는 주소: https://goodmannerboy.github.io/hisbooks/class-admin.html
+통과 · 안 받는 주소: https://goodmannerboy.github.io/hisbooks/home.html
+통과 · 안 받는 주소: http://goodmannerboy.github.io/hisbooks/class.html
+통과 · 안 받는 주소: https://goodmannerboy.github.io/
+통과 · 안 받는 주소: https://example.com/hisbooks/class.html
+통과 · 처음 켬: open kind=missed waited=1015 ms
+통과 · 처음 켬: 우리 앱 일감 안에서 크롬이 그림
+통과 · 처음 켬: 주소 줄이 없음
+통과 · 처음 켬: 찍은 그림에 흰 화면이 없음
+통과 · 스토어가 답을 못 줘도 열리고, 세 번 뒤에는 안 기다림
+통과 · 밝은 화면: 체험 쪽이 열림
+통과 · 밝은 화면: 우리 앱 일감 안에서 크롬이 그림
+통과 · 밝은 화면: 주소 줄이 없음
+통과 · 웹이 앱으로 열린 줄 앎(standalone)
+통과 · 웹이 우리 앱에서 열린 줄 앎 ("android-app://io.github.goodmannerboy.hisclass/")
+통과 · 앱이 연 주소에 app=1 이 있음
+통과 · 떠 있을 때 온 링크: 그 주소로 열리고 창과 일감은 하나
+통과 · 둘째 링크: 우리 앱 일감 안에서 크롬이 그림
+통과 · 둘째 링크: 주소 줄이 없음
+통과 · 떠 있을 때 아이콘: 보던 쪽 그대로 앞으로 나옴
+통과 · 알림 허락 창이 뜸
+통과 · 알림을 허락한 뒤: 앱이 그대로 앞에 있음
+통과 · 알림이 히즈클래스 이름으로 뜸
+통과 · 알림 갈래 이름 = 히즈클래스 알림
+통과 · debug: 앱이 죽지 않음
+통과 · 엉뚱한 주소는 버리고 보통처럼 엶
+통과 · 어두운 화면: 체험 쪽이 열림
+통과 · 어두운 화면: 주소 줄이 없음
+통과 · wrong-link: 앱이 죽지 않음
+통과 · 줄인 앱: 체험 쪽이 열림
+통과 · 줄인 앱: 우리 앱 일감 안에서 크롬이 그림
+통과 · 줄인 앱: 처음 켬 open kind=missed waited=840 ms
+통과 · 줄인 앱 아이콘: 우리 앱 일감 안에서 크롬이 그림
+통과 · release: 앱이 죽지 않음
+통과 · 처음 쓰는 크롬: 안내 → 크롬 첫 화면 → 뒤로 → 안내 → 크롬 첫 화면 → 초대 쪽 ( 안내 크롬 안내 크롬 크롬 쪽 )
+통과 · 처음 쓰는 크롬: 초대 코드가 끝까지 따라감
+통과 · 처음 쓰는 크롬: 우리 앱 일감 안에서 크롬이 그림
+통과 · 처음 쓰는 크롬: 쪽이 열리자 시작 화면이 닫힘
+통과 · 처음 쓰는 크롬: 주소 줄이 없음
+통과 · 처음 쓰는 크롬: 다음에 켤 때는 안내 없이 바로 열림
+통과 · new-chrome: 앱이 죽지 않음
+통과 · 처음 쓰는 크롬 · 아이콘: 안내 → 크롬 첫 화면 → 뒤로 → 안내 ( 안내 크롬 안내 )
+통과 · new-chrome-icon: 앱이 죽지 않음
+끝까지 돌았음
 
 [api34]
-실패 · 결과 없음
+통과 · 설치됨
+통과 · 받는 주소: https://goodmannerboy.github.io/hisbooks/class.html
+통과 · 받는 주소: https://goodmannerboy.github.io/hisbooks/class.html?n=1#v=x
+통과 · 받는 주소: https://goodmannerboy.github.io/hisbooks/class-app.html?c=0123456789abcdef0123456789abcdef&w=s
+통과 · 안 받는 주소: https://goodmannerboy.github.io/hisbooks/
+통과 · 안 받는 주소: https://goodmannerboy.github.io/hisbooks/class-admin.html
+통과 · 안 받는 주소: https://goodmannerboy.github.io/hisbooks/home.html
+통과 · 안 받는 주소: http://goodmannerboy.github.io/hisbooks/class.html
+통과 · 안 받는 주소: https://goodmannerboy.github.io/
+통과 · 안 받는 주소: https://example.com/hisbooks/class.html
+통과 · 처음 켬: open kind=missed waited=1140 ms
+통과 · 처음 켬: 우리 앱 일감 안에서 크롬이 그림
+통과 · 처음 켬: 주소 줄이 없음
+통과 · 처음 켬: 찍은 그림에 흰 화면이 없음
+통과 · 스토어가 답을 못 줘도 열리고, 세 번 뒤에는 안 기다림
+통과 · 밝은 화면: 체험 쪽이 열림
+통과 · 밝은 화면: 우리 앱 일감 안에서 크롬이 그림
+통과 · 밝은 화면: 주소 줄이 없음
+통과 · 웹이 앱으로 열린 줄 앎(standalone)
+통과 · 웹이 우리 앱에서 열린 줄 앎 ("android-app://io.github.goodmannerboy.hisclass/")
+통과 · 앱이 연 주소에 app=1 이 있음
+통과 · 떠 있을 때 온 링크: 그 주소로 열리고 창과 일감은 하나
+통과 · 둘째 링크: 우리 앱 일감 안에서 크롬이 그림
+통과 · 둘째 링크: 주소 줄이 없음
+통과 · 떠 있을 때 아이콘: 보던 쪽 그대로 앞으로 나옴
+통과 · 알림 허락 창이 뜸
+통과 · 알림을 허락한 뒤: 앱이 그대로 앞에 있음
+통과 · 알림이 히즈클래스 이름으로 뜸
+통과 · 알림 갈래 이름 = 히즈클래스 알림
+통과 · debug: 앱이 죽지 않음
+통과 · 엉뚱한 주소는 버리고 보통처럼 엶
+통과 · 어두운 화면: 체험 쪽이 열림
+통과 · 어두운 화면: 주소 줄이 없음
+통과 · wrong-link: 앱이 죽지 않음
+통과 · 줄인 앱: 체험 쪽이 열림
+통과 · 줄인 앱: 우리 앱 일감 안에서 크롬이 그림
+통과 · 줄인 앱: 처음 켬 open kind=missed waited=871 ms
+통과 · 줄인 앱 아이콘: 우리 앱 일감 안에서 크롬이 그림
+통과 · release: 앱이 죽지 않음
+통과 · 처음 쓰는 크롬: 안내 → 크롬 첫 화면 → 뒤로 → 안내 → 크롬 첫 화면 → 초대 쪽 ( 안내 크롬 안내 크롬 쪽 )
+통과 · 처음 쓰는 크롬: 초대 코드가 끝까지 따라감
+통과 · 처음 쓰는 크롬: 우리 앱 일감 안에서 크롬이 그림
+통과 · 처음 쓰는 크롬: 쪽이 열리자 시작 화면이 닫힘
+통과 · 처음 쓰는 크롬: 주소 줄이 없음
+통과 · 처음 쓰는 크롬: 다음에 켤 때는 안내 없이 바로 열림
+통과 · new-chrome: 앱이 죽지 않음
+통과 · 처음 쓰는 크롬 · 아이콘: 안내 → 크롬 첫 화면 → 뒤로 → 안내 ( 안내 크롬 안내 )
+통과 · new-chrome-icon: 앱이 죽지 않음
+끝까지 돌았음
 
 [api35]
-실패 · 결과 없음
+통과 · 설치됨
+통과 · 받는 주소: https://goodmannerboy.github.io/hisbooks/class.html
+통과 · 받는 주소: https://goodmannerboy.github.io/hisbooks/class.html?n=1#v=x
+통과 · 받는 주소: https://goodmannerboy.github.io/hisbooks/class-app.html?c=0123456789abcdef0123456789abcdef&w=s
+통과 · 안 받는 주소: https://goodmannerboy.github.io/hisbooks/
+통과 · 안 받는 주소: https://goodmannerboy.github.io/hisbooks/class-admin.html
+통과 · 안 받는 주소: https://goodmannerboy.github.io/hisbooks/home.html
+통과 · 안 받는 주소: http://goodmannerboy.github.io/hisbooks/class.html
+통과 · 안 받는 주소: https://goodmannerboy.github.io/
+통과 · 안 받는 주소: https://example.com/hisbooks/class.html
+통과 · 처음 켬: open kind=missed waited=1100 ms
+통과 · 처음 켬: 우리 앱 일감 안에서 크롬이 그림
+통과 · 처음 켬: 주소 줄이 없음
+확인 · 처음 켬: 흰 화면에 가까운 그림이 있음 (1-first-*.png)
+통과 · 스토어가 답을 못 줘도 열리고, 세 번 뒤에는 안 기다림
+통과 · 밝은 화면: 체험 쪽이 열림
+통과 · 밝은 화면: 우리 앱 일감 안에서 크롬이 그림
+통과 · 밝은 화면: 주소 줄이 없음
+통과 · 웹이 앱으로 열린 줄 앎(standalone)
+통과 · 웹이 우리 앱에서 열린 줄 앎 ("android-app://io.github.goodmannerboy.hisclass/")
+통과 · 앱이 연 주소에 app=1 이 있음
+통과 · 떠 있을 때 온 링크: 그 주소로 열리고 창과 일감은 하나
+통과 · 둘째 링크: 우리 앱 일감 안에서 크롬이 그림
+통과 · 둘째 링크: 주소 줄이 없음
+통과 · 떠 있을 때 아이콘: 보던 쪽 그대로 앞으로 나옴
+통과 · 알림 허락 창이 뜸
+통과 · 알림을 허락한 뒤: 앱이 그대로 앞에 있음
+통과 · 알림이 히즈클래스 이름으로 뜸
+통과 · 알림 갈래 이름 = 히즈클래스 알림
+통과 · debug: 앱이 죽지 않음
+통과 · 엉뚱한 주소는 버리고 보통처럼 엶
+통과 · 어두운 화면: 체험 쪽이 열림
+통과 · 어두운 화면: 주소 줄이 없음
+통과 · wrong-link: 앱이 죽지 않음
+통과 · 줄인 앱: 체험 쪽이 열림
+통과 · 줄인 앱: 우리 앱 일감 안에서 크롬이 그림
+통과 · 줄인 앱: 처음 켬 open kind=missed waited=37 ms
+통과 · 줄인 앱 아이콘: 우리 앱 일감 안에서 크롬이 그림
+통과 · release: 앱이 죽지 않음
+통과 · 처음 쓰는 크롬: 안내 → 크롬 첫 화면 → 뒤로 → 안내 → 크롬 첫 화면 → 초대 쪽 ( 안내 크롬 안내 크롬 쪽 )
+통과 · 처음 쓰는 크롬: 초대 코드가 끝까지 따라감
+통과 · 처음 쓰는 크롬: 우리 앱 일감 안에서 크롬이 그림
+통과 · 처음 쓰는 크롬: 쪽이 열리자 시작 화면이 닫힘
+통과 · 처음 쓰는 크롬: 주소 줄이 없음
+통과 · 처음 쓰는 크롬: 다음에 켤 때는 안내 없이 바로 열림
+통과 · new-chrome: 앱이 죽지 않음
+통과 · 처음 쓰는 크롬 · 아이콘: 안내 → 크롬 첫 화면 → 뒤로 → 안내 ( 안내 크롬 안내 )
+통과 · new-chrome-icon: 앱이 죽지 않음
+끝까지 돌았음
 
 [api36]
-실패 · 결과 없음
+통과 · 설치됨
+통과 · 받는 주소: https://goodmannerboy.github.io/hisbooks/class.html
+통과 · 받는 주소: https://goodmannerboy.github.io/hisbooks/class.html?n=1#v=x
+통과 · 받는 주소: https://goodmannerboy.github.io/hisbooks/class-app.html?c=0123456789abcdef0123456789abcdef&w=s
+통과 · 안 받는 주소: https://goodmannerboy.github.io/hisbooks/
+통과 · 안 받는 주소: https://goodmannerboy.github.io/hisbooks/class-admin.html
+통과 · 안 받는 주소: https://goodmannerboy.github.io/hisbooks/home.html
+통과 · 안 받는 주소: http://goodmannerboy.github.io/hisbooks/class.html
+통과 · 안 받는 주소: https://goodmannerboy.github.io/
+통과 · 안 받는 주소: https://example.com/hisbooks/class.html
+통과 · 처음 켬: open kind=missed waited=626 ms
+통과 · 처음 켬: 우리 앱 일감 안에서 크롬이 그림
+통과 · 처음 켬: 주소 줄이 없음
+확인 · 처음 켬: 흰 화면에 가까운 그림이 있음 (1-first-*.png)
+통과 · 스토어가 답을 못 줘도 열리고, 세 번 뒤에는 안 기다림
+통과 · 밝은 화면: 체험 쪽이 열림
+통과 · 밝은 화면: 우리 앱 일감 안에서 크롬이 그림
+통과 · 밝은 화면: 주소 줄이 없음
+통과 · 웹이 앱으로 열린 줄 앎(standalone)
+통과 · 웹이 우리 앱에서 열린 줄 앎 ("android-app://io.github.goodmannerboy.hisclass/")
+통과 · 앱이 연 주소에 app=1 이 있음
+통과 · 떠 있을 때 온 링크: 그 주소로 열리고 창과 일감은 하나
+통과 · 둘째 링크: 우리 앱 일감 안에서 크롬이 그림
+통과 · 둘째 링크: 주소 줄이 없음
+통과 · 떠 있을 때 아이콘: 보던 쪽 그대로 앞으로 나옴
+통과 · 알림 허락 창이 뜸
+통과 · 알림을 허락한 뒤: 앱이 그대로 앞에 있음
+통과 · 알림이 히즈클래스 이름으로 뜸
+통과 · 알림 갈래 이름 = 히즈클래스 알림
+통과 · debug: 앱이 죽지 않음
+통과 · 엉뚱한 주소는 버리고 보통처럼 엶
+통과 · 어두운 화면: 체험 쪽이 열림
+통과 · 어두운 화면: 주소 줄이 없음
+통과 · wrong-link: 앱이 죽지 않음
+통과 · 줄인 앱: 체험 쪽이 열림
+통과 · 줄인 앱: 우리 앱 일감 안에서 크롬이 그림
+통과 · 줄인 앱: 처음 켬 open kind=missed waited=440 ms
+통과 · 줄인 앱 아이콘: 우리 앱 일감 안에서 크롬이 그림
+통과 · release: 앱이 죽지 않음
+통과 · 처음 쓰는 크롬: 안내 → 크롬 첫 화면 → 뒤로 → 안내 → 크롬 첫 화면 → 초대 쪽 ( 안내 크롬 안내 크롬 쪽 )
+통과 · 처음 쓰는 크롬: 초대 코드가 끝까지 따라감
+통과 · 처음 쓰는 크롬: 우리 앱 일감 안에서 크롬이 그림
+통과 · 처음 쓰는 크롬: 쪽이 열리자 시작 화면이 닫힘
+통과 · 처음 쓰는 크롬: 주소 줄이 없음
+통과 · 처음 쓰는 크롬: 다음에 켤 때는 안내 없이 바로 열림
+통과 · new-chrome: 앱이 죽지 않음
+통과 · 처음 쓰는 크롬 · 아이콘: 안내 → 크롬 첫 화면 → 뒤로 → 안내 ( 안내 안내 크롬 안내 )
+통과 · new-chrome-icon: 앱이 죽지 않음
+끝까지 돌았음

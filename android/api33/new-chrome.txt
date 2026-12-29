@@ -1,0 +1,56 @@
+크롬 비우기: Success · 앱 비우기: Success
+ro.test_harness = 1
+persist.sys.test_harness = 
+ro.debuggable = 1
+device_demo_mode = null
+[1]
+topResumedActivity=ActivityRecord{f7220fe u0 io.github.goodmannerboy.hisclass/.StartActivity} t19}
+first_chrome_title | 크롬(Chrome) 화면이 한 번 나와요 | [63,1131][1017,1309] 
+- | 그 화면의 맨 아래 단추를 누르면 히즈클래스로 이어져요 | [63,1341][1017,1484] 
+first_chrome_go | 계속하기 | [172,1579][907,1721] | 단추
+열린 쪽: 
+누름 계속하기 539 1650
+[2]
+topResumedActivity=ActivityRecord{4b567b5 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity} t20}
+title | Chrome에 오신 것을 환영합니다 | [151,1174][928,1259] 
+tos_and_privacy | 계속하면 서비스 약관에 동의하는 것으로 간주됩니다. 앱 개선을 위해 Chrome에서 사용 및 비정상 종료 데이터를 Google에 전송합니다. 관리 | [63,1343][1017,1549] 
+terms_accept | 동의하고 계속 | [370,2148][709,2274] | 단추
+열린 쪽: 
+누름 뒤로
+[3]
+topResumedActivity=ActivityRecord{f7220fe u0 io.github.goodmannerboy.hisclass/.StartActivity} t19}
+first_chrome_title | 크롬(Chrome) 화면이 한 번 나와요 | [63,1131][1017,1309] 
+- | 그 화면의 맨 아래 단추를 누르면 히즈클래스로 이어져요 | [63,1341][1017,1484] 
+first_chrome_go | 계속하기 | [172,1579][907,1721] | 단추
+열린 쪽: 
+누름 계속하기 539 1650
+[4]
+topResumedActivity=ActivityRecord{6f07625 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity} t21}
+title | Chrome에 오신 것을 환영합니다 | [151,1174][928,1259] 
+tos_and_privacy | 계속하면 서비스 약관에 동의하는 것으로 간주됩니다. 앱 개선을 위해 Chrome에서 사용 및 비정상 종료 데이터를 Google에 전송합니다. 관리 | [63,1343][1017,1549] 
+terms_accept | 동의하고 계속 | [370,2148][709,2274] | 단추
+열린 쪽: 
+누름 크롬 아래 단추 539 2211
+[5]
+topResumedActivity=ActivityRecord{6f07625 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity} t21}
+signin_title | 동기화를 사용하시겠습니까? | [42,527][719,612] 
+signin_sync_title | 모든 기기의 비밀번호, 방문 기록 등 동기화 | [42,654][1038,716] 
+signin_sync_description | Google에서 내 방문 기록을 사용하여 Google 검색 및 다른 Google 서비스를 맞춤설정할 수 있습니다. | [42,716][1038,824] 
+signin_details_description | 언제든지 설정에서 동기화할 항목을 선택할 수 있습니다. | [42,911][1038,965] 
+negative_button | 취소 | [42,2169][273,2295] | 단추
+positive_button | 계정 추가 | [767,2169][1038,2295] | 단추
+열린 쪽: 
+누름 크롬 아래 단추 157 2232
+[6]
+topResumedActivity=ActivityRecord{3b6ab4b u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity} t19}
+- | 웹 보기 | [0,128][1080,2337] 
+snackbar_message | Chrome에서 실행 중 | [63,2246][849,2300] 
+snackbar_button | 확인 | [849,2210][1080,2336] | 단추
+열린 쪽: https://goodmannerboy.github.io/hisbooks/class.html https://goodmannerboy.github.io/hisbooks/class.html 
+지나온 길: 안내 크롬 안내 크롬 크롬 쪽
+[끝]
+- | 히즈클래스 | [0,128][1080,2339] 
+- | 히즈클래스 | [252,303][832,555] 
+ivT | 인터넷 연결을 확인해 주세요 | [70,621][1010,713] 
+- | 다시 해 보기 | [70,1991][1010,2141] | 단추
+- | 이름과 등원 번호로 들어가기 | [280,2159][803,2277] | 단추
