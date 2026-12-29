@@ -99,7 +99,7 @@ def static():
         return re.sub(r'// ── 첫 안내 그림\(§8-292\).*?// ── 첫 안내 그림 끝 ──', '', t, flags=re.S)
     Z3 = '#0b3a28 #0d4932 #125038 #152a23 #17694a #24483e #2b7c5b #37946d #417563 #5c6860 #6b5120 #8a6a24 #8e6d26 #b08a34 #cfc29e #ddd2b4 #e3c98a #efe8d3 #f1e6c6 #f4dfa4 #f6edd3 #f6f1e3 #fffbee #fffefa'   # v33.436(§8-294) 인라인에 든 3D 단추 · 인사 띠 알약 · 키오스크 쪽지의 색
     col = lambda t: set(x.lower() for x in re.findall(r'#[0-9a-fA-F]{6}\b', noc(t) if k3 else t))
-    new = col(T) - col(TB) - {'#e6d190', '#e8e0ca', '#fcf9f0', '#f8f4e5'} - set('#a6c0a0 #b3c6ae #bfd2b7 #cdd9c6 #dbe4d1 #dfe8d8 #e1ebda #e2e9da #e9f0e2 #edf0e3 #f1f4e8'.split()) - set(Z3.split())        # v33.434(§8-293) «취약 유형» 막대의 가장 옅은 금색(#EBDCA6 → 한 단계 진하게) — 확정한 그림의 색
+    new = col(T) - col(TB) - {'#e6d190', '#e8e0ca', '#fcf9f0', '#f8f4e5'} - set('#a6c0a0 #b3c6ae #bfd2b7 #cdd9c6 #dbe4d1 #dfe8d8 #e1ebda #e2e9da #e9f0e2 #edf0e3 #f1f4e8'.split()) - set(Z3.split()) - set('#153f2a #154931 #184932 #1c4d36 #1d5a3e #2f5c46 #6e6d63 #f6f0df #fbf4e0'.split())        # 끝 아홉 = v33.456(§8-333) 카톡 그림 열 장의 새 색(원장님 확정) · v33.434(§8-293) «취약 유형» 막대의 가장 옅은 금색(#EBDCA6 → 한 단계 진하게) — 확정한 그림의 색
     ck('새 색 0(앱에 없던 색 값)', not new, sorted(new))
     ck('금지 문법(?. · ??) · 인라인 화살표 onclick 새로 0', all(len(re.findall(p, T)) <= len(re.findall(p, TB)) for p in (r'\?\.(?![0-9])', r'\?\?', r'onclick="\{\{[^}]*=>')))
     pn = lambda t: {k: t.count(k) for k in ('this.persist(', '_persistSoon(', 'localStorage.setItem(', '.rpc(', 'fetch(')}

@@ -15,7 +15,7 @@ ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, 'class-jr.js')
 
 SANS = "'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif"
-SERIF = "'EB Garamond', 'Apple Garamond', 'Times New Roman', Georgia, serif"
+SERIF = "'HIS EB', 'EB Garamond', 'Times New Roman', Georgia, serif"
 VARS = {
     'green-50': '#ECF3EF', 'green-100': '#D5E3DB', 'green-200': '#A9C6B7', 'green-300': '#76A48E', 'green-400': '#3F7A60',
     'green-500': '#1B5A41', 'green-600': '#0C4631', 'green-700': '#003322', 'green-800': '#002A1D', 'green-900': '#001F15',
@@ -38,7 +38,7 @@ COLOR_PROPS = ('color', 'background', 'background-color', 'border', 'border-colo
                'border-top', 'border-bottom')
 NOTES = {'font_raise': 0, 'anim_drop': 0, 'grid': 0, 'graph': 0, 'k3': 0}
 K3ID = re.compile(r'(?:url\(#)?(k[0-9][abg])\)?')                         # 그래프 3D(§8-293) — 빛 · 그림자 · 넓이 색의 이름표
-K3KEEP = ('data-k3', 'data-k3x', 'data-k3p', 'data-k3t', 'data-k3l')   # 카드 3D(§8-292) — 꾸밈 표시만 그대로 옮긴다
+K3KEEP = ('data-k3', 'data-k3x', 'data-k3p', 'data-k3t', 'data-k3l', 'data-k3w')   # 카드 3D(§8-292) — 꾸밈 표시만 그대로 옮긴다
 
 
 def payload():
@@ -426,7 +426,9 @@ def build():
     css = ''.join([
         '.jr-card{box-sizing:border-box;width:680px;margin:0 auto;padding:22px 16px 28px;font-family:', SANS, ';color:#2C342E;text-align:left;line-height:normal;-webkit-text-size-adjust:100%;text-size-adjust:100%}',
         '.jr-card.jr-d{padding:26px 28px 36px}',
-        '.jr-card.jr-m,.jr-card.jr-x{padding:38px 40px 30px}',
+        '.jr-card.jr-m,.jr-card.jr-x{padding:26px 40px 30px}',
+        "@font-face{font-family:'HIS EB';font-style:italic;font-weight:100 900;font-display:swap;src:url(assets/k3/ebi.woff) format('woff')}",   # §8-333 흘림 글귀(카톡 그림과 같은 글꼴)
+        '.jr-card[data-k3w]{background-image:url(assets/lg/wall_p_2.jpg);background-size:cover;background-position:0 0}',   # §8-333 돌벽 바탕(색은 인라인 #F8F4E5)
         '.jr-card .jr-g2{display:grid;grid-template-columns:1fr 1fr}',
         '.jr-card .jr-g3{display:grid;grid-template-columns:repeat(3,1fr)}',
         '.jr-card .jr-g4{display:grid;grid-template-columns:repeat(4,1fr)}',
@@ -461,8 +463,11 @@ def build():
     return esc(v.length > 2000 ? v.slice(0, 2000) : v);
   }
   function dash(v) { return (typeof v === 'string' && v) ? v : '\u2014'; }
+  /* 예전에 올린 일지(저장된 옛 색)도 새 카드와 같은 색으로 — 그래프 선과 점(기본 'none')은 그대로 */
+  var OLD = { '#0C4631': '#154931', '#1E5A3E': '#2F5C46', '#DDF0E5': '#E9F0E2', '#EEF6F1': '#E9F0E2', '#E6F2EA': '#E9F0E2', '#DDD6C2': 'rgba(157,129,72,.32)', '#E6DDC3': 'rgba(157,129,72,.32)', 'var(--green-600)': '#154931', 'var(--green-700)': '#154931', 'var(--border-subtle)': 'rgba(157,129,72,.32)' };
   function co(v, d) {
     if (typeof v !== 'string') return d;
+    if (d !== 'none' && has(OLD, v)) return OLD[v];
     if (/^#[0-9A-Fa-f]{3,8}$/.test(v) || /^rgba?\([0-9., ]+\)$/.test(v) || v === 'transparent') return v;
     if (has(VC, v)) return VC[v];
     return d;
@@ -501,16 +506,16 @@ def build():
   }
   function bd(tone, solid, t) {
     var c = (typeof tone === 'string' && has(TONES, tone)) ? TONES[tone] : TONES.neutral;
-    return '<span style="font-family:' + SANS + ';display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;line-height:1;padding:5px 10px;border-radius:999px;letter-spacing:0.01em;background:' + (solid ? c[1] : c[0]) + ';color:' + (solid ? '#fff' : c[1]) + ';">' + t + '</span>';
+    return '<span style="font-family:' + SANS + ';display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;line-height:1;padding:5px 10px;border-radius:999px;letter-spacing:0.01em;background:' + (solid ? ((tone === 'success' || tone === 'info') ? 'linear-gradient(180deg,#1C4D36,#184932 46%,#153F2A)' : c[1]) : c[0]) + ';color:' + (solid ? '#fff' : c[1]) + ';">' + t + '</span>';
   }
   function ckOn(R) { return g(R, 'ck.hasOut') === true; }
   function ckLine(R) { return ckOn(R) ? 'linear-gradient(90deg,rgba(31,122,77,.35),rgba(184,147,78,.4))' : 'linear-gradient(90deg,rgba(31,122,77,.35),#E8E0CB)'; }
-  function ckFg(R) { return ckOn(R) ? '#0C4631' : '#c2b89a'; }
+  function ckFg(R) { return ckOn(R) ? '#154931' : '#c2b89a'; }
   function ckDot(R) { return ckOn(R) ? 'background:#B8934E;' : 'border:1.5px solid #D8CFB4;background:#fff;'; }
   function wdSt(wd) {
-    var col = { '출석': '#1F7A4D', '지각': '#E9C46A', '결석': '#E9A192', '보강': '#1F5C8A' };
+    var col = { '출석': '#1D5A3E', '지각': '#E9C46A', '결석': '#E9A192', '보강': '#1F5C8A' };
     var a = g(wd, 'a');
-    var c = (typeof a === 'string' && has(col, a)) ? col[a] : '#1F7A4D';
+    var c = (typeof a === 'string' && has(col, a)) ? col[a] : '#1D5A3E';
     if (g(wd, 'td') === true) return 'width:14px;height:14px;background:#fff;border:2.5px solid ' + c + ';';
     if (a === '결석' || a === '보강') return 'width:12px;height:12px;background:#fff;border:2px solid ' + c + ';';
     return 'width:12px;height:12px;background:' + c + ';border:2px solid ' + c + ';';

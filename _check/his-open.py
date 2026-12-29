@@ -152,7 +152,8 @@ def lane_a(br):
         s = [i for i, r in enumerate(x) if r['o'] and r['b'] == '3D']; e = [i for i, r in enumerate(x) if r['k'] in ('걷힘', '앱')]
         ck(nm + '한 번 보인 3D 로고가 앱이 뜰 때까지 안 사라짐', bool(s and e) and all(r['o'] and r['b'] == '3D' for r in x[s[0]:e[0]]), x[s[0]:e[0]] if s and e else x[-3:])
         ck(nm + '옛 첫 그림 · 빈 화면이 사이에 안 낌', not [r for r in x[1:] if r['k'] == '빈' or (r['k'] in ('첫그림', '바깥', '관문') and not r['l'])], [r['k'] for r in x])
-        only = {f for f in p.lg if re.match(r'(ttl|fld|btn|btd|ck[g1]|wall_p|wallr|sv_|sh_|relm)', f)}; ck(nm + '로그인 칸 그림은 안 받음', not only, only)
+        # wall_p_2.jpg 는 카톡으로 보내는 그림의 벽으로도 씀(_k3Load · §8-333) — 나머지 로그인 그림은 그대로 안 받아야 함
+        only = {f for f in p.lg if re.match(r'(ttl|fld|btn|btd|ck[g1]|wall_p|wallr|sv_|sh_|relm)', f) and f != 'wall_p_2.jpg'}; ck(nm + '로그인 칸 그림은 안 받음', not only, only)
         p.wait_for_timeout(700); ck(nm + '첫 그림이 치워짐', p.evaluate("()=>!document.getElementById('his-splash')"))
         shut(p)
 

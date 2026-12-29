@@ -327,6 +327,15 @@ def modal_text(pg):
     return pg.evaluate("()=>{ const e=document.querySelector('[data-nc-modal]'); if(!e) return ''; return JSON.stringify([...e.querySelectorAll('button,input,textarea,label')].map((x)=>[x.tagName,(x.innerText||'').trim(),x.getAttribute('placeholder')||'',x.value||'']))+'|'+e.innerText.replace(/\\s+/g,' ').trim(); }")
 
 
+# v33.456(§8-333) 공지 카드가 새 모양이 됨 → 바탕의 카드가 옛 모양이면 그림 대신 «카드 밖의 글 · 칸 · 단추»만 견줌(카드 글자는 his-card3d.py 가 봄)
+def out_text(pg):
+    return pg.evaluate("()=>{ const e=document.querySelector('[data-nc-modal]'); if(!e) return ''; const c=e.cloneNode(true); const k=c.querySelector('#noticecap'); if(k) k.remove(); return JSON.stringify([...e.querySelectorAll('button,input,textarea,label')].map((x)=>[x.tagName,(x.innerText||'').trim(),x.getAttribute('placeholder')||'',x.value||'']))+'|'+c.textContent.replace(/\\s+/g,' ').trim(); }")
+
+
+def is_new(pg):
+    return pg.evaluate("()=>{ const c=document.querySelector('#noticecap'); return !!(c && c.hasAttribute('data-k3w')); }")
+
+
 def card_shot(pg, path):
     pg.query_selector('#noticecap').screenshot(path=path, animations='disabled', caret='hide')
     return Image.open(path).convert('RGB')
@@ -411,6 +420,10 @@ def run():
                 x.wait_for_timeout(200)
             d1 = pixdiff(card_shot(a, sp('404_%d_new.png' % vw)), card_shot(b, sp('404_%d_base.png' % vw)), 5)
             same_txt = modal_text(a) == modal_text(b)
+            ND = is_new(a) and not is_new(b)
+            if ND:
+                d1 = 0 if a.evaluate("()=>document.querySelector('#noticecap').getBoundingClientRect().width") == b.evaluate("()=>document.querySelector('#noticecap').getBoundingClientRect().width") else -1
+                same_txt = out_text(a) == out_text(b)
             ck(1, '404 · %d: .nt DOM 0 · 카드 그림 바탕과 픽셀 차 0 · 창의 글 · 칸 · 단추 차례 같음 · list 1번' % vw,
                nt_dom(a) == 0 and d1 == 0 and same_txt and M.lists == 1, (nt_dom(a), d1, same_txt, M.lists))
             if vw == 1280:
@@ -721,7 +734,7 @@ def run():
         ck(4, '알림 끄개가 꺼졌을 때 한 줄', hint(pg) == '알림은 아직 꺼져 있어요 · 소식함에 올라갑니다 · 받는 학생 3명', hint(pg))
         # 12. 카드 그림 = 바탕과 같음(묶음이 보일 때)
         Mb = Mock('404')
-        cb_, b, _ = open_app(br, port, Mb, page='index.base.html')
+        cb_, b, _ = open_app(br, port, Mb, **({} if ND else {'page': 'index.base.html'}))      # 바탕의 카드가 옛 모양이면 «묶음이 안 보이는 새 앱»과 견줌
         open_nc(b)
         for x in (pg, b):
             x.evaluate("()=>{ const L=window.__L; L.setState({ nc: { title:'카드 그림 비교', body:'둘 다 같은 카드여야 해요.', rows:[{k:'대상',v:'가상 A반'},{k:'',v:''},{k:'',v:''}], date:'2026.12.08' } }); }")

@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-카드 3D 검사 (his-card3d) — §8-292 · §8-293(그래프) · §8-300(성취도평가 통지서)
+카드 3D 검사 (his-card3d) — §8-292 · §8-293(그래프) · §8-300(성취도평가 통지서) · §8-333(카톡 그림 열 장)
 --------------------------------------------------
 보내는 그림 카드와 히즈클래스 일지의 3D 꾸밈이 제자리에 있는지 글과 파일만 본다(몇 초 · 브라우저 안 엶).
 
     py _check/his-card3d.py                     # 지금 폴더
-    py _check/his-card3d.py --base 06038a1      # 바탕(v33.433) 카드와 글자까지 견줌 — 달라진 글자가 있으면 걸림(957be29 = v33.432 도 됨: 허락하신 글자만)
+    py _check/his-card3d.py --base 952f169      # 바로 앞 판 카드와 글자까지 견줌 — 허락하신 것 밖에 달라진 글자가 있으면 걸림
 """
 import difflib, io, json, os, re, subprocess, sys
 
@@ -59,13 +59,21 @@ for k in J4:
     n = {'글자': len(re.findall(r'data-k3="', h)), '판': len(re.findall(r'data-k3p="n"', h)), '로고': h.count('data-k3l="1"'), '맨 아래': h.count('data-k3foot="1"'), '숫자 폭': len(re.findall(r'data-pn(?:um)?="1"', h[:200]))}
     ck('%s: 머리 · 로고 · 한마디 · 맨 아래 한 줄' % k, n['글자'] >= 8 and n['판'] == 1 and n['로고'] == 1 and n['맨 아래'] == 1 and n['숫자 폭'] == 1 and 'SINCE 2014' in h, n)
 ck('장학마일리지 칸 셋: 티어 그림 · 막대', all(C[k][0].count('data-k3t="1"') == 1 and C[k][0].count('class="k3g"') == 1 for k in (J4[0], J4[1], J4[3])))
-ck('오늘 수업 내용 · 다음 수업 과제는 제목과 밑줄만', C[J4[0]][0].count('data-k3="t"') == 1 and C[J4[0]][0].count('data-k3="u"') == 1)
+ck('오늘 수업 내용 · 다음 수업 과제는 제목과 밑줄만', C[J4[0]][0].count('data-k3="t"') == 1 and C[J4[0]][0].count('data-k3="u"') == 2)     # u 하나는 §8-333 머리 아래 줄
 ck('네 일지에 캐릭터 없음(원장님 12-24)', not any(x in C[k][0] for k in J4 for x in ('his_fish', 'wel.webp')))
 # 3. 그림으로 뽑을 때 깨지는 꼴
 bad = [(k, p) for k, L in C.items() for h in L for p in (r'background-clip:\s*text', r'box-shadow:[^;"]*\binset\b', r'mask-image', r'border-image', r'object-fit') if re.search(p, h)]
 ck('카드 틀에 그림 엔진이 못 그리는 꾸밈 0', not bad, bad)
 ck('카드 글꼴 조각 둘 모두 «A · ₩»는 Pretendard 로', T.count('unicode-range: U+0-40, U+42-20A8, U+20AA-10FFFF;') == 2)
-ck('실행 코드: _k3 는 _capFit 다음 _stripZeroSizeBg 안에서 · 미리보기는 그림 없이', 'if (!view) this._k3(root); }' in T and 'this._stripZeroSizeBg(clone, 1);' in T)
+ck('실행 코드: _k3 는 _capFit 다음 _stripZeroSizeBg 안에서 · 미리보기는 그림 없이', 'if (!view) { this._k3W(root, 0); this._k3(root); this._k3W(root, 1); } }' in T and 'this._stripZeroSizeBg(clone, 1);' in T)
+# 3-2. 새 바탕 · 머리판 · 위쪽 둥근 모서리(§8-333)
+K9 = J4 + ['schoolcap', 'intakecap', 'noticecap']
+ck('벽 바탕과 머리판 표시: 일지 · 시험 리포트 = j, 통지서 · 공지 = h, 장학마일리지 안내 · 급여명세서는 그대로', all('data-k3w="j"' in C[k][0][:400] for k in J4) and 'data-k3w="j"' in C['examcap'][0][:400] and all('data-k3w="h"' in h[:400] for h in (C['examcap'][1], C['schoolcap'][0], C['intakecap'][0], C['noticecap'][0]))
+   and not any('data-k3w' in C[k][0] for k in ('paycap', 'mileageguide-cap')))
+ck('그 카드들의 바탕은 #F8F4E5 하나', all(re.search(r'style="[^"]*background-color:\s*#F8F4E5', h[:900]) for k in K9 + ['examcap'] for h in C[k]))
+ck('벽과 머리판은 찍을 때 캔버스로(_k3W) · 월간 · 성적 · 종합은 좌우가 맞는 판으로(_capPair), 실패하면 예전 방법(_cap2Cols)', T.count('_k3W(root, step) {') == 1 and T.count('_capPair(clone, id, R, pre)') >= 2 and T.count('_cap2Cols(clone)') >= 2)
+ck('공지 본문에 초록 글자 없음(원장님 12-29)', not re.search(r'(?<![-\w])color:\s*(?:#154931|#0C4631|#184831|#1D5A3E|#2F5C46|var\(--(?:green|success|text-link))', C['noticecap'][0][C['noticecap'][0].index('data-k3p="s"'):]))
+ck('옛 웰컴 그림과 글꼴은 남겨 둠(열려 있던 옛 화면이 씀)', all(os.path.exists(os.path.join(ROOT, 'assets/k3', f)) for f in ('wel.webp', 'wel_b.webp', 'eb.woff', 'ebi.woff', 'nrel_b.webp')))
 # 4. 등록 확정 창
 ck('등록 확정 창은 하나 · <main> 밖', T.count('data-welw="1"') == 1 and T.index('data-welw="1" style') < T.index('<main class="scroll-y"'))
 ck('창의 단추: 그림 복사 · 안내 글 복사 · 방금 등록 취소 · 닫기', all(x in T for x in ('welcome.onCopy', 'welcome.onText', 'welcome.onRevert', 'welcome.onClose')) and 'class.html?i=1' in T)
@@ -119,8 +127,15 @@ if '--base' in sys.argv:
           'mileageguide-cap': ['-→']}                                                                                 # 화살표 글자 → 금화 그림   # 원장님 12-24 «히즈어학원은 없애기» · 슬로건 끝까지
     if D3:
         OK = {'welcomecap': ['-매일 +수업한 날']} if '일간 성장일지가 매일 저녁' in b else {}   # 바탕이 이미 3D 판(v33.433 부터)이면 글자는 그대로 · 첫 안내의 «매일 저녁» → «수업한 날 저녁»만 허락(원장님 12-25 · v33.435)
-    if 'data-scp="score"' not in b:                        # 통지서가 새 판(§8-300)이 되기 전 바탕: 막대 색 갈림 · 한마디 제목 · 맨 아래 슬로건만 허락
+    if 'data-scp="score"' not in tpl(b):                        # 통지서가 새 판(§8-300)이 되기 전 바탕: 막대 색 갈림 · 한마디 제목 · 맨 아래 슬로건만 허락
         OK['schoolcap'] = OK.get('schoolcap', []) + ['+⟦sc-if value="{{ ar.nk }}"⟧ ⟦sc-if value="{{ ar.wk }}"⟧', '-NOTE FOR YOU +Note for You " "', '-· 히즈어학원 +| SINCE 2014']
+    if 'data-k3w=' not in b:                               # 바탕이 §8-333(카톡 그림 열 장 새 디자인) 앞 판이면 허락하신 글자만
+        NM73 = ['-examReport.studentName +examReport.studentTitle', '-학생']
+        OK[('examcap', 0)] = NM73 + foot                     # 시험 리포트 이름 줄도 네 일지와 같은 꼴(원장님 12-29) · 맨 아래도 슬로건 끝까지
+        OK['profilecap'] = ['-{{ profile.exLastLab }}', '+⟦sc-if value="{{ profile.hasExam }}"⟧', '-⟦sc-if value="{{ profile.hasExam }}"⟧',      # 그림에 안 나오던 끝 점수 글자를 뺌(머리 줄에 이미 있음) · 시험 목록을 한 상자로
+                            '+⟦sc-if value="{{ profile.noExam }}"⟧ {{ profile.examKinds }} 누계 ({{ profile.examCount }}건)']
+        OK['noticecap'] = ['-EXCELLENCE IN ENGLISH, HIS SINCE 2014 +⟦sc-if value="{{ nc.hasSheet }}"⟧', '+⟦sc-for list="{{ nc.paras }}" as="np"⟧ ⟦sc-for list="{{ np.segs }}" as="sg"⟧', '-nc.body +sg.t',
+                           '+⟦sc-for list="{{ nr.vs }}" as="vp"⟧', '-nr.v +vp.t', '-히즈어학원 +Excellence in English, HIS | SINCE 2014']                       # 문단 나누기 · 날짜 굵게(보이는 글은 같음) · 슬로건은 오른쪽 아래로(원장님 12-29)
     for k, L in B.items():
         if k.startswith('welcomecap') and not D3:
             continue                                    # 첫 안내로 바뀐 창
@@ -128,8 +143,8 @@ if '--base' in sys.argv:
             x, y = words(h).split(' '), words(C[k][i]).split(' ')
             d = [(('-' + ' '.join(x[a:b2])) if a < b2 else '') + ((' ' if a < b2 and c < e else '') + '+' + ' '.join(y[c:e]) if c < e else '') for op, a, b2, c, e in difflib.SequenceMatcher(None, x, y, autojunk=False).get_opcodes() if op != 'equal']
             print('      %s %s' % (k, d or '글자 같음'))
-            if d != OK.get(k, []):
-                R.append(None)
+            if d != OK.get((k, i), OK.get(k, [])):
+                R.append(None); print('      ↑ 허락 밖')
 print('-' * 60)
 print(' 통과 — %d개' % len(R) if all(R) else ' 실패 %d개 · 허락 밖 글자 %d장' % (R.count(False), R.count(None)))
 sys.exit(0 if all(R) else 1)

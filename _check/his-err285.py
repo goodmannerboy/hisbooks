@@ -343,12 +343,21 @@ def e4(b, port):
         ck('E4 앱 화면의 로마자 · 숫자 = Pretendard', abs(fn['w'][0] - fn['w'][1]) < fn['w'][1] * .01, fn)
     else:
         skip('E4 앱 화면의 로마자 · 숫자 = Pretendard', 'Pretendard 를 못 받음(jsdelivr)')
-    ck('E4 학부모 일간 카드 글 · 꼴이 바탕과 같음', n[1] == z[1] and len(n[1]) > 500, [len(n[1]), len(z[1])])
+    # v33.456(§8-333) 일간 카드가 새 모양이 됨 → 바탕의 카드가 옛 모양이면 글자만 견줌(모양은 his-card3d.py 가 봄)
+    nd = 'data-k3w=' in n[1] and 'data-k3w=' not in z[1]
+    tx = lambda h: re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', re.sub(r'<(style|script)\b.*?</\1>', ' ', h, flags=re.S))).strip()
+    if nd:
+        ck('E4 학부모 일간 카드의 글자가 바탕과 같음(새 모양)', tx(n[1]) == tx(z[1]) and len(tx(n[1])) > 60, [tx(n[1])[:300], tx(z[1])[:300]])
+    else:
+        ck('E4 학부모 일간 카드 글 · 꼴이 바탕과 같음', n[1] == z[1] and len(n[1]) > 500, [len(n[1]), len(z[1])])
     if fn['ok'] != fz['ok']:
         skip('E4 카드 그림 견줌 셋', '한쪽만 글꼴을 받음 — 다시 돌릴 것')
     else:
-        ck('E4 카드 그림이 바탕과 같음(차이 %s/255)' % df(n[2], z[2]), df(n[2], z[2]) <= 1)
-        ck('E4 보내는 그림(html2canvas)이 바탕과 같음', isinstance(n[3], list) and n[3] == z[3], [n[3], z[3]])
+        if nd:
+            ck('E4 보내는 그림(html2canvas)이 만들어지고 폭이 바탕과 같음(새 모양)', isinstance(n[3], list) and n[3][0] == z[3][0] and .6 < n[3][1] / z[3][1] < 1.6, [n[3], z[3]])
+        else:
+            ck('E4 카드 그림이 바탕과 같음(차이 %s/255)' % df(n[2], z[2]), df(n[2], z[2]) <= 1)
+            ck('E4 보내는 그림(html2canvas)이 바탕과 같음', isinstance(n[3], list) and n[3] == z[3], [n[3], z[3]])
         ck('E4 카드 글꼴 판(굵기 다섯 · 명조)이 바탕과 같음(차이 %s/255)' % df(n[4], z[4]), df(n[4], z[4]) <= 1)
     ck('E4 화면 오류 0', not n[5], n[5])
 

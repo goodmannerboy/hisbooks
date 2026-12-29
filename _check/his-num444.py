@@ -36,7 +36,7 @@ def tpl(b):
 
 def static():
     t = tpl(NEW)
-    ck('M 월간에 등급을 점수로 바꾸는 셈이 없음', t.count('return (9 - g) / 8 * 100;') == 1); ck('M 종합 평균 칸 = ovTxt · ovUnit', '{{ ms.m.ovTxt }}<span style="font-size:14px;">{{ ms.m.ovUnit }}</span>' in t)
+    ck('M 월간에 등급을 점수로 바꾸는 셈이 없음', t.count('return (9 - g) / 8 * 100;') == 1); ck('M 종합 평균 칸 = ovTxt · ovUnit', bool(re.search(r'\{\{ ms\.m\.ovTxt \}\}<span style="font-size:14px;[^"]*">\{\{ ms\.m\.ovUnit \}\}</span>', t)))
     ck('E 옮기기는 묻는 창 뒤에만', t.count('this._esDtMove(') == 1 and "ok: '함께 바꾸기'" in t); ck('E 날짜 칸은 나갈 때 한 번', 'onblur="{{ examGrade.onDateEnd }}"' in t and 'closeExamGrade() { this._esDtEnd();' in t)
     ck('B 종합 · 차례 셈은 _recs1, 저장 두 곳은 _svSkip', t.count('this._recs1(') == 2 and t.count('if (this._svSkip(stu, s.bulk.date, s)) {') == 2 and t.count('+ this._svNote(_sv9), statusColor') == 2 and 'fees: _lf9(ls)' in t)
     ck('U 줄 하나', t.count('data-home-todo-row="unconf"') == 1); ck('K 묻는 창 두 곳', t.count('parts.push(this._noKeyTxt(nk0))') == 2)
