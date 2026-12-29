@@ -204,6 +204,7 @@
     if (s1Ensure(d)) save(d);   /* S1: 단어 · 구문 · 문법 시연 자료(아래 S1 절) */
     if (bxEnsure(d)) save(d);   /* BX1: 보관함 시연 자료(아래 BX1 절) */
     if (rxEnsure(d)) save(d);   /* RX1: 말하기 무대 시연 자료(아래 RX1 절) · ?rx=0 = 넣었던 것을 걷어 냄 */
+    if (fdEnsure(d)) save(d);   /* FD1: 볼 사람을 정한 폴더(아래 FD1 절) · ?fold=1 일 때만 */
     if (liEnsure(d)) save(d);   /* LI1: 듣기 · 수업 자료 연습 자료(아래 LI1 절) · ?lis=1 */
     if (cdlEnsure(d)) save(d);  /* CDL: 목표 표 · 본 횟수(아래 CDL 절) */
     if (cdlGoal(d)) save(d);    /* CDL: ?goal=1 = 목표 · 여러 번 본 연습 자료 · 아니면 넣었던 것을 걷어 냄 */
@@ -1780,6 +1781,7 @@
     if ((OLD || FAMGONE) && (fn === 'lec_family' || fn === 'lec_cheer_put')) sig = null;   /* GM1 을 아직 안 넣은 서버(아래 GM1 절 · ?nofam=1) */
     if ((OLD || NOSET || NOSP) && (fn === 'lec_set_pass' || fn === 'lec_see_try')) sig = null;   /* SP1 을 아직 안 넣은 서버(12-29 · ?nosp=1) */
     if ((OLD || NOSET || NOBOX) && /^lec_box_/.test(fn)) sig = null;   /* BX1 을 아직 안 넣은 서버(아래 BX1 절 · ?nobox=1) */
+    if (!fdOn() && (/^lec_fold_/.test(fn) || fn === 'lec_set_board')) sig = null;   /* FD1 을 아직 안 넣은 서버(12-29 · 아래 FD1 절 · ?nofold=1) */
     if ((OLD || NOSET || NORX) && /^lec_rx_/.test(fn)) sig = null;   /* RX1 을 아직 안 넣은 서버(아래 RX1 절 · ?rx=0) */
     if ((OLD || NOSET || LIQ === 0) && /^lec_(more$|lis_|doc_|aud_)/.test(fn)) sig = null;   /* LI1 을 아직 안 넣은 서버(아래 LI1 절 · ?lis=0) */
     if ((OLD || NOINV) && /^lec_inv_/.test(fn)) sig = null;   /* IV1 을 아직 안 넣은 서버(아래 IV1 절 · ?inv=0) */
@@ -2045,7 +2047,10 @@
     } while (more);
     d.qna = d.qna.filter(function (x) { return !gone[x.id]; });
     d.fail = (d.fail || []).filter(function (x) { return x.who !== 'k:' + sk; });
-    if (rosterName(d, sk) == null) d.key = d.key.filter(function (k) { return k.sid !== sk; });
+    if (rosterName(d, sk) == null) {
+      d.key = d.key.filter(function (k) { return k.sid !== sk; });
+      fTab(d).concat(d.set).forEach(function (x) { if (isArr(x.sids) && x.sids.indexOf(sk) >= 0) x.sids = x.sids.filter(function (c) { return c !== sk; }); });   /* FD1: 볼 사람 목록의 이름도 */
+    }
     return { ok: true, progress: n, questions: m };
   }
 
@@ -3776,14 +3781,15 @@
     for (i = 0; i < d.set.length; i += 1) { if (d.set[i].id === id) return d.set[i]; }
     return null;
   }
-  /* lec__set_open: 숨김 아님 · 공개일 지남 · 반이 겹침 */
-  function sOpen(s, cls) {
+  /* lec__set_open: 숨김 아님 · 공개일 지남 · 반이 겹치거나 고른 학생(FD1 12-29 · 반이 하나도 없는 학생은 닫힘) */
+  function sOpen(s, cls, sid) {
     var i;
     if (!s || s.hidden || !(s.posted_on <= today())) return false;
     if (!isArr(cls) || !cls.length) return false;
     for (i = 0; i < cls.length; i += 1) { if (cls[i] != null && s.class_ids.indexOf(cls[i]) >= 0) return true; }
-    return false;
+    return sid != null && fdOn() && sSids(s).indexOf(sid) >= 0;
   }
+  function sSids(s) { return isArr(s.sids) ? s.sids : []; }
   function sProg(d, sid, setId) {
     var i;
     for (i = 0; i < d.sprog.length; i += 1) { if (d.sprog[i].sid === sid && d.sprog[i].set_id === setId) return d.sprog[i]; }
@@ -3940,7 +3946,7 @@
     var n = 0, now = 0, i, j, s, p, c;
     for (i = 0; i < d.set.length; i += 1) {
       s = d.set[i];
-      if ((s.kind !== 'voc' && s.kind !== 'gram') || !sOpen(s, cls)) continue;
+      if ((s.kind !== 'voc' && s.kind !== 'gram') || !sOpen(s, cls, sid)) continue;
       p = sProg(d, sid, s.id);
       if (!p) continue;
       for (j = 0; j < s.items.length; j += 1) {
@@ -4069,10 +4075,51 @@
     var st = sStart(d, a.p_key), k, day = today(), all, r;
     if (st.e) return st.e;
     k = st.k;
-    all = d.set.filter(function (x) { return sOpen(x, k.cls); }).sort(sOrd);
-    r = { ok: true, today: day, agree: true, sets: sHomeRows(d, all.slice(0, 40), k.sid, day), due: sDueN(d, k.sid, k.cls, day), rec: { ok: true } };
-    if (all.length > 40) r.more = all.length - 40;   /* 2판(11-23): 40개보다 지난 세트가 있을 때만 */
+    all = sHomeOrd(d, k);
+    r = { ok: true, today: day, agree: true, sets: sHomeRows(d, all.all.slice(0, all.f), k.sid, day, all.x), due: sDueN(d, k.sid, k.cls, day), rec: { ok: true } };
+    if (all.all.length > all.f) r.more = all.all.length - all.f;   /* 2판(11-23): 40개보다 지난 세트가 있을 때만 */
     return r;
+  }
+  /* FD1(12-29) lec__set_order: 목록과 «지난 세트»가 함께 쓰는 차례 {all 보이는 세트(앞부분 + 뒷부분), f 앞부분 수, x 연 폴더의 세트마다 {fo 폴더 이름, fi 폴더 안 차례}} ·
+     연 폴더가 없으면 공개일 새것부터 그대로 · f 40 · 있으면 앞부분 = 앞 40개와 연 폴더의 세트(새것부터 300개) ·
+     같은 보관함 세트가 두 장 열리면 한 장만(통과한 것 → 마지막에 공부한 것 → 손으로 올린 것 → 새것) */
+  function sHomeOrd(d, k) {
+    var all = d.set.filter(function (x) { return sOpen(x, k.cls, k.sid); }).sort(sOrd), fd = {}, any = false, x = {}, gone = {}, n = 0, front, back;
+    if (fdOn() && isArr(k.cls) && k.cls.length) {
+      fTab(d).forEach(function (f) {
+        if (f.sids.indexOf(k.sid) >= 0 || f.class_ids.some(function (c) { return k.cls.indexOf(c) >= 0; })) { fd[f.folder] = 1; any = true; }
+      });
+    }
+    if (!any) return { all: all, f: 40, x: {} };
+    bTab(d).slice().sort(function (a, b) { return tms(a.created_at) - tms(b.created_at) || cmpC(a.id, b.id); }).forEach(function (b) {
+      var tw;
+      if (!has(fd, b.folder)) return;
+      tw = all.filter(function (s) { return b.set_ids.indexOf(s.id) >= 0 && !has(x, s.id); });
+      tw.forEach(function (s) { x[s.id] = { fo: b.folder, fi: bNo(d, b) }; });
+      if (tw.length < 2) return;
+      tw = fBest(d, tw, k.sid);
+      tw.slice(1).forEach(function (s) { gone[s.id] = 1; });
+    });
+    all = all.filter(function (s) { return !has(gone, s.id); });
+    front = []; back = [];
+    all.forEach(function (s, i) {
+      if (has(x, s.id)) n += 1;
+      if (i < 40 || (has(x, s.id) && n <= 300)) front.push(s); else back.push(s);
+    });
+    return { all: front.concat(back), f: front.length, x: x };
+  }
+  /* 같은 보관함 세트에서 나온 세트들의 차례: 통과한 것 → 마지막에 공부한 것 → 손으로 올린 것 → 새것 */
+  function fBest(d, list, sid, self) {
+    function at(s) {
+      var p = sProg(d, sid, s.id), m = p && p.last_at != null ? tms(p.last_at) : -Infinity;
+      d.stry.concat(d.srec).forEach(function (y) { if (y.sid === sid && y.set_id === s.id) m = Math.max(m, tms(y.done_at != null ? y.done_at : (y.created_at || y.at))); });
+      return m;
+    }
+    function ps(s) { var p = sProg(d, sid, s.id); return p && p.pass_at != null ? 0 : 1; }
+    return list.slice().sort(function (a, b) {
+      var u = at(a), v = at(b);
+      return ps(a) - ps(b) || (u === v ? 0 : (u > v ? -1 : 1)) || (a.box_id == null ? 0 : 1) - (b.box_id == null ? 0 : 1) || (a === self ? 0 : 1) - (b === self ? 0 : 1) || sOrd(a, b);
+    });
   }
   /* SP1(12-29): 통과 기준 pass_pc · 답 시간 ans_t 는 정한 세트만 칸이 있음(서버와 같음) */
   function sPassOut(o, s) {
@@ -4080,7 +4127,7 @@
     if (s.ans_t != null) o.ans_t = s.ans_t;
     return o;
   }
-  function sHomeRows(d, list, sid, day) {
+  function sHomeRows(d, list, sid, day, x) {
     var sets = [], i, s, tq, o;
     for (i = 0; i < list.length; i += 1) {
       s = list[i];
@@ -4090,6 +4137,7 @@
             me: sMe(d, s, sid, day) };
       if (tq !== null) o.test_n = tq;
       sPassOut(o, s);
+      if (x && has(x, s.id)) { o.fo = x[s.id].fo; o.fi = x[s.id].fi; }   /* FD1: 이 학생에게 열린 폴더의 세트만 */
       sets.push(o);
     }
     return sets;
@@ -4101,8 +4149,8 @@
     if (st.e) return st.e;
     k = st.k;
     if (f == null || typeof f !== 'number' || !(f >= 0 && f <= 100000) || Math.floor(f) !== f) return { ok: false, err: 'input' };
-    all = d.set.filter(function (x) { return sOpen(x, k.cls); }).sort(sOrd);
-    r = { ok: true, today: day, from: f, sets: sHomeRows(d, all.slice(f, f + 40), k.sid, day), more: Math.max(0, all.length - f - 40) };
+    all = sHomeOrd(d, k);
+    r = { ok: true, today: day, from: f, sets: sHomeRows(d, all.all.slice(f, f + 40), k.sid, day, all.x), more: Math.max(0, all.all.length - f - 40) };
     /* §8-251: v2 eval · guw 를 켰을 때만 이 쪽 세트의 gw(목록 v2 와 같음 · 끄면 칸 없음) · 스위치 표가 없으면 안 만듦(읽기만) */
     if (isObj(d.v2cfg) && v2Sw(d)['eval'] && v2Sw(d).guw) r.gw = v3Gw(d, k.sid, r.sets);
     return r;
@@ -4122,7 +4170,7 @@
     if (st.e) return st.e;
     k = st.k;
     s = sFind(d, a.p_set);
-    if (!s || !sOpen(s, k.cls)) return { ok: false, err: 'none' };
+    if (!s || !sOpen(s, k.cls, k.sid)) return { ok: false, err: 'none' };
     if (s.kind === 'gram') return { ok: false, err: 'kind' };
     if (s.kind === 'voc' && sOpenTry(d, k.sid, function (t) { return t.set_id === s.id && t.kind === 'test'; })) {
       return { ok: false, err: 'testing' };
@@ -4148,7 +4196,7 @@
     if (st.e) return st.e;
     k = st.k;
     s = sFind(d, a.p_set);
-    if (!s || !sOpen(s, k.cls)) return { ok: false, err: 'none' };
+    if (!s || !sOpen(s, k.cls, k.sid)) return { ok: false, err: 'none' };
     if (s.kind === 'gram') return { ok: false, err: 'kind' };
     if (!isObj(m) || octets(pgText(m)) > 4096) return { ok: false, err: 'input' };
     for (kk in m) {
@@ -4182,7 +4230,7 @@
     if (st.e) return st.e;
     k = st.k;
     s = sFind(d, a.p_set);
-    if (!s || !sOpen(s, k.cls)) return { ok: false, err: 'none' };
+    if (!s || !sOpen(s, k.cls, k.sid)) return { ok: false, err: 'none' };
     if (s.kind === 'gu') return { ok: false, err: 'kind' };
     tq = X.setTq(s.n, s.test_n);   /* 시험 문항 수(11-18 · null = 전부 · 예전 그대로) */
     p = sProgMake(d, k.sid, s.id);
@@ -4238,7 +4286,7 @@
       if (cnt >= 10) return { ok: false, err: 'limit' };
       for (i = 0; i < d.set.length; i += 1) {
         s = d.set[i];
-        if ((s.kind !== 'voc' && s.kind !== 'gram') || !sOpen(s, k.cls) || sBusy(d, k.sid, s.id)) continue;
+        if ((s.kind !== 'voc' && s.kind !== 'gram') || !sOpen(s, k.cls, k.sid) || sBusy(d, k.sid, s.id)) continue;
         p = sProg(d, k.sid, s.id);
         if (!p) continue;
         for (j = 0; j < s.items.length; j += 1) {
@@ -4324,7 +4372,7 @@
     if (st.e) return st.e;
     k = st.k;
     s = sFind(d, a.p_set);
-    if (!s || s.kind !== 'gu' || !sOpen(s, k.cls)) return { ok: false, err: 'none' };
+    if (!s || s.kind !== 'gu' || !sOpen(s, k.cls, k.sid)) return { ok: false, err: 'none' };
     if (a.p_k == null || sRk(s).indexOf(a.p_k) < 0) return { ok: false, err: 'pick' };   /* 고른 문장이 아님(지운 문장 포함 · §8-252) */
     return recNew(d, k, s, a.p_k, a, null);
   }
@@ -4379,12 +4427,21 @@
 
   /* ---------------------------------------------------------- S1 선생님(관리자) 함수 */
 
-  function sSetOut(s, withItems) {
+  function sSetOut(d, s, withItems) {
     var o = { id: s.id, kind: s.kind, title: s.title, class_ids: s.class_ids, posted_on: s.posted_on, hidden: s.hidden, n: s.n,
               need: L().setNeed(s.n, s.pass_pc), pick: sRk(s), test_n: s.test_n == null ? null : s.test_n, rec_n: s.rec_n == null ? null : s.rec_n,
               pass_pc: s.pass_pc == null ? null : s.pass_pc, ans_t: s.ans_t == null ? null : s.ans_t };   /* pass_pc · ans_t = SP1 12-29 */
     if (withItems === 'all') o.items = s.items;
     else if (withItems === 'gu') o.items = s.kind === 'gu' ? s.items : null;
+    return fdOut(d, s, o);
+  }
+  /* FD1(12-29): fold 폴더가 올린 세트 · sids 고른 학생 · 보관함 자리 box · fd 폴더 · fi 폴더 안 차례(보관함에 없는 세트는 이 셋이 없음) */
+  function fdOut(d, s, o) {
+    var b;
+    if (!fdOn()) return o;
+    o.fold = s.box_id != null; o.sids = sSids(s).slice();
+    b = bOf(d, s.id);
+    if (b) { o.box = b.id; o.fd = b.folder; o.fi = bNo(d, b); }
     return o;
   }
 
@@ -4433,7 +4490,7 @@
       }
       un = unheard(s, rk);
       all += un;
-      o = sSetOut(s, null);
+      o = sSetOut(d, s, null);
       o.made_by = s.made_by; o.created_at = s.created_at; o.updated_at = s.updated_at;
       o.cnt = { did: Object.keys(did).length, pass: pass, open: Object.keys(open).length, fail: fail, recs: Object.keys(recs).length, unheard: un };
       items.push(o);
@@ -4446,7 +4503,7 @@
     if (!sAdmin()) return { ok: false, err: 'forbidden' };
     var s = sFind(d, a.p_set), o;
     if (!s) return { ok: false, err: 'none' };
-    o = sSetOut(s, 'all');
+    o = sSetOut(d, s, 'all');
     o.made_by = s.made_by; o.created_at = s.created_at; o.updated_at = s.updated_at;
     return { ok: true, set: o };
   }
@@ -4556,13 +4613,14 @@
       if (c === '' || c === '*' || cls.indexOf(c) >= 0) continue;
       cls.push(c);
     }
-    if (raw.indexOf('*') >= 0 || cls.length < 1 || cls.length > 30) return { ok: false, err: 'cls' };
+    if (!(s && s.box_id != null) && (raw.indexOf('*') >= 0 || cls.length < 1 || cls.length > 30)) return { ok: false, err: 'cls' };   /* 폴더 세트는 반을 안 봄(FD1) */
     if (!isArr(items) || octets(pgText(items)) > 1048576) return { ok: false, err: 'input' };
     n = items.length;
     if (n === 0) return { ok: false, err: 'items' };
     if (S_LIM[a.p_kind] && n > S_LIM[a.p_kind]) return { ok: false, err: 'limit' };
     chk = sCheck(a.p_kind, items);
     if (!chk.ok) return chk;
+    if (s && s.box_id != null) return fSetPut(d, s, a.p_title, chk.items);   /* FD1: 폴더 세트 = 보관함 세트를 고치고 맞춤(볼 사람 · 공개일은 폴더에서만) */
     /* 열쇠 상한(§8-251 · 서버 lec_set.k_hi): 한 번 쓴 열쇠는 다시 안 씀 · 빈 옛 세트는 처음 고칠 때 문항 · 학생 기록에서 채움 */
     hi = s ? (s.k_hi != null ? +s.k_hi : sKhi(d, s.id, s.items)) : 0;
     keyed = X.setKeys(s ? s.items : [], chk.items, a.p_kind, hi);
@@ -4571,12 +4629,13 @@
     if (!s) {
       id = X.uuid();
       s = { id: id, kind: a.p_kind, title: title, class_ids: cls, posted_on: on == null ? today() : on, hidden: false,
-            items: keyed, n: n, pick: [], test_n: null, rec_n: null, pass_pc: null, ans_t: null, rx: null, made_by: 'Benjamin', created_at: now, updated_at: now, k_hi: hi };
+            items: keyed, n: n, pick: [], test_n: null, rec_n: null, pass_pc: null, ans_t: null, rx: null, made_by: 'Benjamin', created_at: now, updated_at: now, k_hi: hi,
+            box_id: null, sids: [], fold: false };
       d.set.push(s);
     } else {
       id = s.id;
       s.title = title; s.class_ids = cls; s.posted_on = on == null ? s.posted_on : on; s.items = keyed; s.n = n; s.pick = [];
-      s.updated_at = now; s.k_hi = hi;
+      s.updated_at = now; s.k_hi = hi; s.fold = false; s.sids = [];
     }
     return { ok: true, id: id, n: n, pick: sRk(s), items: keyed };
   }
@@ -4651,6 +4710,7 @@
     if (!sAdmin()) return { ok: false, err: 'forbidden' };
     var id = a.p_set, n = 0, i;
     if (!sFind(d, id)) return { ok: false, err: 'none' };
+    if (fdOn() && sFind(d, id).box_id != null) return { ok: false, err: 'fold' };   /* FD1: 폴더 세트는 보관함에서만 지움 */
     for (i = 0; i < d.srec.length; i += 1) {
       if (d.srec[i].set_id === id && (d.srec[i].st === 'wait' || d.srec[i].st === 'done')) { d.srec[i].st = 'old'; n += 1; }
     }
@@ -4745,7 +4805,7 @@
       x = x.slice(0, 5);
       for (i = 0; i < x.length; i += 1) { if (x[i].n > 0) often.push({ k: x[i].k, w: x[i].w, n: x[i].n }); }
     }
-    return { ok: true, today: day, set: sSetOut(s, 'gu'), rows: rows, often: often, rk: s.kind === 'gu' ? sRkRows(d, s, rk) : [] };
+    return { ok: true, today: day, set: sSetOut(d, s, 'gu'), rows: rows, often: often, rk: s.kind === 'gu' ? sRkRows(d, s, rk) : [] };
   }
 
   /* 구문 세트 한 문장의 녹음(§8-252 · 듣기 서랍이 문장마다 부름): 학생마다 가장 새 냄 하나(sid 차례) ·
@@ -4820,14 +4880,18 @@
   function lec_set_wrong_staff(d, a) {
     sGone(); sTabs(d);
     if (!sAdmin()) return { ok: false, err: 'forbidden' };
-    var X = L(), cls = sp(a.p_cls), day = today(), by = {}, sids = [], rows = [], i, j, q, s, p, it, c, sid, nm, best, list;
+    var X = L(), cls = sp(a.p_cls), day = today(), by = {}, sids = [], rows = [], i, j, q, s, p, it, c, sid, nm, best, list, ro = {}, hand;
     if (cls === '' || cls === '*') return { ok: false, err: 'cls' };
+    roster(d).forEach(function (r) { if ((r.cls || []).indexOf(cls) >= 0) ro[r.skey] = r.cls; });
     for (i = 0; i < d.set.length; i += 1) {
       s = d.set[i];
-      if ((s.kind !== 'voc' && s.kind !== 'gram') || s.hidden || str(s.posted_on) > day || !isArr(s.class_ids) || s.class_ids.indexOf(cls) < 0) continue;
+      if ((s.kind !== 'voc' && s.kind !== 'gram') || s.hidden || str(s.posted_on) > day || !isArr(s.class_ids)) continue;
+      hand = s.box_id == null && s.class_ids.indexOf(cls) >= 0;
+      if (!hand && !(fdOn() && (s.class_ids.indexOf(cls) >= 0 || sSids(s).some(function (x) { return has(ro, x); })))) continue;
       for (j = 0; j < d.sprog.length; j += 1) {
         p = d.sprog[j];
         if (p.set_id !== s.id) continue;
+        if (!hand && !(has(ro, p.sid) && sOpen(s, ro[p.sid], p.sid))) continue;   /* FD1: 폴더 세트의 줄은 이 반 학생에게 보이는 것만 */
         for (q = 0; q < s.items.length; q += 1) {
           it = s.items[q];
           c = sCard(p, str(it.k));
@@ -4930,6 +4994,10 @@
     for (i = 0; i < d.stry.length; i += 1) { if (d.stry[i].sid === oldSid) d.stry[i].sid = newSid; }
     for (i = 0; i < d.srec.length; i += 1) { if (d.srec[i].sid === oldSid) d.srec[i].sid = newSid; }
     v2Move(d, oldSid, newSid);   /* 트리거 lec__v2_mv(아래 V2-1 절) */
+    fTab(d).concat(d.set).forEach(function (x) {   /* FD1 lec__fold_move: 고른 학생 열쇠도 새 이름으로 */
+      if (!isArr(x.sids) || x.sids.indexOf(oldSid) < 0) return;
+      x.sids = x.sids.indexOf(newSid) >= 0 ? x.sids.filter(function (y) { return y !== oldSid; }) : x.sids.map(function (y) { return y === oldSid ? newSid : y; });
+    });
   }
   function s1Gone(d, sid) {
     var i, x;
@@ -5519,7 +5587,7 @@
       if (cnt >= 10) return { ok: false, err: 'limit' };
       for (i = 0; i < d.set.length; i += 1) {
         s = d.set[i];
-        if ((s.kind !== 'voc' && s.kind !== 'gram') || !sOpen(s, k.cls) || sBusy(d, k.sid, s.id)) continue;
+        if ((s.kind !== 'voc' && s.kind !== 'gram') || !sOpen(s, k.cls, k.sid) || sBusy(d, k.sid, s.id)) continue;
         p = sProg(d, k.sid, s.id);
         if (!p) continue;
         for (j = 0; j < s.items.length; j += 1) {
@@ -5544,7 +5612,7 @@
     for (i = 0; i < rn.qs.length; i += 1) {
       x = rn.qs[i];
       s = sFind(d, x.s);
-      if (!s || !sOpen(s, k.cls) || sBusy(d, k.sid, s.id) || has(rn.shut, s.id)) continue;
+      if (!s || !sOpen(s, k.cls, k.sid) || sBusy(d, k.sid, s.id) || has(rn.shut, s.id)) continue;
       it = null;
       for (j = 0; j < s.items.length; j += 1) { if (str(s.items[j].k) === x.k) { it = s.items[j]; break; } }
       if (!it) continue;
@@ -5598,7 +5666,7 @@
             if (e.s == null || has(lk, e.s)) continue;
             ls = sFind(d, e.s);
             lk[e.s] = null;
-            if (ls && sOpen(ls, k.cls)) {
+            if (ls && sOpen(ls, k.cls, k.sid)) {
               lk[e.s] = {};
               (isArr(ls.items) ? ls.items : []).forEach(function (y) { if (isObj(y) && typeof y.k === 'string') lk[e.s][y.k] = true; });
             }
@@ -5624,7 +5692,7 @@
         why = ''; sr = null; okr = false; src = ''; v1 = false; it = null; f = e.f; v = e.v;
         if (rn.md === 'mem') {
           setId = rn.set_id;
-          if (!s || !sOpen(s, k.cls) || s.kind === 'gram') why = 'gone';
+          if (!s || !sOpen(s, k.cls, k.sid) || s.kind === 'gram') why = 'gone';
           else {
             it = sItem(s, e.k);
             if (!it) why = 'gone';
@@ -5656,7 +5724,7 @@
           if (!q) why = 'gone';
           else {
             s = sFind(d, setId);
-            if (!s || !sOpen(s, k.cls)) why = 'gone';
+            if (!s || !sOpen(s, k.cls, k.sid)) why = 'gone';
             else {
               it = sItem(s, e.k);
               if (!it) why = 'gone';
@@ -5915,7 +5983,7 @@
     for (i = 0; i < d.set.length; i += 1) {
       s = d.set[i];
       p = sProg(d, sid, s.id);
-      if (!p || !sOpen(s, cls) || sBusy(d, sid, s.id)) continue;
+      if (!p || !sOpen(s, cls, sid) || sBusy(d, sid, s.id)) continue;
       xe = v3ExamOf(ex, s.posted_on, s.class_ids, day);
       e = xe ? xe.e : null;
       for (j = 0; j < s.items.length; j += 1) {
@@ -5973,7 +6041,7 @@
     for (i = 0; i < z.length; i += 1) kd[z[i].kd] += 1;
     for (i = 0; i < d.set.length; i += 1) {
       s = d.set[i];
-      if (!sOpen(s, cls)) continue;
+      if (!sOpen(s, cls, sid)) continue;
       w2 = v3ExamOf(ex, s.posted_on, s.class_ids, day);
       if (w2 && w2.end >= day) sx[s.id] = w2.e;
     }
@@ -6107,7 +6175,7 @@
     if (!v2Sw(d)[md]) return { ok: false, err: 'off' };
     if (md !== 'review') {
       s = sFind(d, setId);
-      if (!s || !sOpen(s, k.cls)) return { ok: false, err: 'none' };
+      if (!s || !sOpen(s, k.cls, k.sid)) return { ok: false, err: 'none' };
       if (s.kind !== (md === 'spell' ? 'voc' : (md === 'guw' ? 'gu' : 'gram'))) return { ok: false, err: 'kind' };
       if (sBusy(d, k.sid, s.id)) return { ok: false, err: 'testing' };
       vs = s.id;
@@ -6140,7 +6208,7 @@
     for (i = 0; i < rn.qs.length; i += 1) {
       x = rn.qs[i];
       o = sFind(d, x.s);
-      if (!o || !sOpen(o, k.cls) || sBusy(d, k.sid, o.id) || has(rn.shut, o.id)) continue;
+      if (!o || !sOpen(o, k.cls, k.sid) || sBusy(d, k.sid, o.id) || has(rn.shut, o.id)) continue;
       it = sItem(o, x.k);
       if (!it) continue;
       it = v3Q(o, it, x.f);
@@ -6166,7 +6234,7 @@
     for (i = 0; i < rn.qs.length; i += 1) { if (e.s !== null && rn.qs[i].s === e.s && rn.qs[i].k === e.k) { q = rn.qs[i]; break; } }
     if (!q) return { why: 'gone', s: e.s, f: str(e.f), sr: null, ok: false, src: '' };
     s = sFind(d, q.s);
-    if (!s || !sOpen(s, cls)) return { why: 'gone', s: q.s, f: str(e.f), sr: null, ok: false, src: '' };
+    if (!s || !sOpen(s, cls, rn.sid)) return { why: 'gone', s: q.s, f: str(e.f), sr: null, ok: false, src: '' };
     it = sItem(s, e.k);
     if (!it) return { why: 'gone', s: s.id, f: str(e.f), sr: null, ok: false, src: '' };
     f = q.f;
@@ -8015,7 +8083,9 @@
   /* 이름 = 모아 쓴 한글(NFC) · 탭과 줄바꿈은 빈칸 · 앞뒤 빈칸 뺌(서버 lec__box_nm) */
   function bText(v) { v = String(v == null ? '' : v); if (v.normalize) v = v.normalize('NFC'); v = sp(v.replace(/[\t\n\v\f\r\u00a0]/g, ' ')); return cps(v) >= 1 && cps(v) <= 60 ? v : null; }
   function bUp(d, b) {
-    return b.set_ids.map(function (id) { return sFind(d, id); }).filter(function (s) { return s && !s.hidden; }).sort(sOrd);
+    return b.set_ids.map(function (id) { return sFind(d, id); }).filter(function (s) {
+      return s && !s.hidden && (s.box_id == null || s.class_ids.length + sSids(s).length > 0);   /* FD1: 볼 사람이 없는 폴더 세트는 올린 것이 아님 */
+    }).sort(sOrd);
   }
   function bStrip(items) {   /* 열쇠 k 는 보관함에 안 둠 */
     return items.map(function (e) { var o = {}, k; for (k in e) { if (has(e, k) && k !== 'k') o[k] = e[k]; } return o; });
@@ -8028,9 +8098,9 @@
   }
   /* 통째로 되돌리기: 하나라도 틀리면 두 표를 처음대로 */
   function bAll(d, fn) {
-    var b = clone(bTab(d)), s = clone(d.set), r;
-    try { r = fn(); } catch (e) { d.box = b; d.set = s; throw e; }
-    if (!r.ok) { d.box = b; d.set = s; }
+    var b = clone(bTab(d)), s = clone(d.set), f = clone(fTab(d)), p = clone(d.sprog), r;
+    try { r = fn(); } catch (e) { d.box = b; d.set = s; d.fold = f; d.sprog = p; throw e; }
+    if (!r.ok) { d.box = b; d.set = s; d.fold = f; d.sprog = p; }
     return r;
   }
   function bIds(v, max) {
@@ -8043,10 +8113,18 @@
     var rows = bTab(d).slice().sort(function (a, b) {
       return cmpC(a.folder, b.folder) || a.ord - b.ord || tms(a.created_at) - tms(b.created_at) || cmpC(a.id, b.id);
     });
-    return { ok: true, today: today(), items: rows.map(function (b) {
+    var out = { ok: true, today: today(), items: rows.map(function (b) {
       return { id: b.id, folder: b.folder, title: b.title, kind: b.kind, n: b.n, ord: b.ord, ex: !!b.ex, created_at: b.created_at, updated_at: b.updated_at,
-               up: bUp(d, b).map(function (s) { return { set: s.id, cls: s.class_ids, on: s.posted_on }; }) };
+               up: bUp(d, b).map(function (s) {
+                 var u = { set: s.id, cls: s.class_ids, on: s.posted_on };
+                 if (s.box_id != null) { u.fold = true; u.sids = sSids(s).slice(); }
+                 return u;
+               }) };
     }) };
+    if (fdOn()) {   /* FD1: 볼 사람 표(빈 폴더도) */
+      out.folds = fTab(d).slice().sort(function (a, b) { return cmpC(a.folder, b.folder); }).map(function (f) { return { f: f.folder, cls: f.class_ids.slice(), sids: f.sids.slice(), opt: clone(f.opt) }; });
+    }
+    return out;
   }
   function lec_box_get(d, a) {
     if (!sAdmin()) return { ok: false, err: 'forbidden' };
@@ -8136,6 +8214,8 @@
     return bAll(d, function () {
       var i, e;
       for (i = 0; i < sets.length; i += 1) { e = one(sets[i], i); if (e) return e; }
+      e = fSync(d, done, false);   /* FD1: 볼 사람을 정한 폴더면 학생 쪽도 바로 맞춤 */
+      if (e.bad != null) return { ok: false, err: 'items', title: e.bad };
       return { ok: true, res: res };
     });
   }
@@ -8156,16 +8236,24 @@
     whole = rows.every(function (b) { return b.folder === from; }) && d.box.filter(function (b) { return b.folder === from; }).length === rows.length &&
       !d.box.some(function (b) { return b.folder === folder; });
     o = bOrd(d, folder);
-    rows.forEach(function (b, j) { if (!whole) b.ord = o + j; b.folder = folder; b.updated_at = sNow(); });
-    return { ok: true, n: rows.length };
+    return bAll(d, function () {
+      var f, r;
+      rows = rows.map(function (b) { return bFind(d, b.id); });
+      rows.forEach(function (b, j) { if (!whole) b.ord = o + j; b.folder = folder; b.updated_at = sNow(); });
+      /* FD1: 모두를 없는 이름으로 = 폴더 이름 바꾸기 → 볼 사람도 함께(이미 있는 빈 폴더로 옮긴 것이면 그 폴더의 볼 사람을 따름) */
+      f = whole ? fFind(d, from) : null;
+      if (f && !fFind(d, folder)) { f.folder = folder; f.updated_at = sNow(); }
+      r = fSync(d, rows.map(function (b) { return b.id; }), false);
+      if (r.bad != null) return { ok: false, err: 'items', title: r.bad };
+      return { ok: true, n: rows.length };
+    });
   }
   function lec_box_del(d, a) {
     if (!sAdmin()) return { ok: false, err: 'forbidden' };
     var ids = bIds(a.p_ids), n;
     if (!ids) return { ok: false, err: 'input' };
-    n = bTab(d).length;
-    d.box = d.box.filter(function (b) { return ids.indexOf(b.id) < 0; });
-    return { ok: true, n: n - d.box.length };
+    n = bRm(d, ids);   /* FD1: 폴더 세트는 학생 기록이 있으면 숨긴 세트로 남김 */
+    return n.l > 0 ? { ok: true, n: n.n, kept: n.kept } : { ok: true, n: n.n };
   }
   function lec_box_post(d, a) {
     if (!sAdmin()) return { ok: false, err: 'forbidden' };
@@ -8213,6 +8301,7 @@
     b = { id: L().uuid(), folder: folder, title: t, kind: s.kind, items: b.items, ex: b.ex, n: s.n, ord: bOrd(d, folder),
           set_ids: [s.id], created_at: now, updated_at: now };
     d.box.push(b);
+    fSync(d, [b.id], false);   /* FD1 */
     return { ok: true, id: b.id };
   }
   function bxEnsure(d) {
@@ -8257,6 +8346,282 @@
   w.LecMock.noBox = function (on) { if (on !== undefined) NOBOX = !!on; return NOBOX; };
   w.LecMock.boxClear = function () { var d = load(); d.box = []; save(d); return true; };
   w.LecMock.boxRows = function () { return clone(bTab(load())); };
+
+  /* ======================================================= FD1 보관함 폴더에 볼 사람(12-29) 흉내 — lec_fold_* · lec_set_board(class-setup.sql FD1 절과 같은 규칙 · 둘이 다르면 SQL 이 기준)
+     표 = d.fold [{folder, class_ids, sids, opt{tn, pc, at, rx, vn}, created_at, updated_at}] · 세트 칸 box_id(폴더가 올린 세트) · sids(고른 학생) · fold
+     시연 기본 = 볼 사람을 정한 폴더 없음 · ?fold=1 / LecMock.foldSeed() = «고1 11월 모의»를 고1 A반과 고2 B반 윤가람에게 열고 결과 몇 줄
+     ?nofold=1 / LecMock.noFold(true) = 함수가 없는 서버(404 · 새 칸 없음) · LecMock.foldRows() = 표 그대로 */
+  var NOFOLD = false, FOLDQ = false;
+  try { NOFOLD = /[?&]nofold=1(&|$)/.test(w.location.search); FOLDQ = /[?&]fold=1(&|$)/.test(w.location.search); } catch (e) { NOFOLD = false; FOLDQ = false; }
+  function fdOn() { return !(OLD || NOSET || NOBOX || NOFOLD); }
+  function fTab(d) { sTabs(d); if (!isArr(d.fold)) d.fold = []; return d.fold; }
+  function fFind(d, folder) { return fTab(d).filter(function (f) { return f.folder === folder; })[0] || null; }
+  function bOf(d, setId) {   /* lec__box_of: 이 세트를 가진 보관함 세트(먼저 만든 것) */
+    return bTab(d).filter(function (b) { return b.set_ids.indexOf(setId) >= 0; }).sort(function (a, b) { return tms(a.created_at) - tms(b.created_at) || cmpC(a.id, b.id); })[0] || null;
+  }
+  function bCmp(a, b) { return cmpC(a.folder, b.folder) || a.ord - b.ord || tms(a.created_at) - tms(b.created_at) || cmpC(a.id, b.id); }
+  function bNo(d, b) { return bTab(d).filter(function (x) { return x.folder === b.folder; }).sort(bCmp).indexOf(b) + 1; }
+  function bJoin(b) { return clone(b.items).map(function (e, j) { if (b.kind === 'voc' && b.ex && b.ex[j]) e.ex = b.ex[j]; return e; }); }
+  function fUniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
+  function fSame(a, b) { return pgText(a) === pgText(b); }
+  /* lec__fold_opt: 시험 방식 다듬기(빈 칸은 뺌 · 틀리면 null) */
+  function fOpt(p) {
+    var o = {}, bad = false, rx;
+    if (!isObj(p)) return null;
+    [['at', 1, 3], ['pc', 70, 100], ['tn', 1, 300], ['vn', 1, 99999]].forEach(function (t) {
+      var v = p[t[0]];
+      if (v == null) return;
+      if (typeof v !== 'number' || Math.floor(v) !== v || v < t[1] || v > t[2]) { bad = true; return; }
+      o[t[0]] = v;
+    });
+    if (bad) return null;
+    if (p.rx != null) {
+      if (!isArr(p.rx) || p.rx.some(function (e) { return ['ih', 'sh', 'en', 'vo'].indexOf(e) < 0; })) return null;
+      rx = ['ih', 'sh', 'en', 'vo'].filter(function (e) { return p.rx.indexOf(e) >= 0; });
+      if (rx.length) o.rx = rx;
+    }
+    return o;
+  }
+  /* lec__fold_sync: 보관함 세트마다 폴더 세트 한 줄을 폴더의 볼 사람 · 이름 · 문항에 맞춤(몇 번을 불러도 같음) · opt = 시험 방식을 다시 적용 · 답 {made, bad 문항이 잘못된 세트 이름} */
+  function fSync(d, ids, opt) {
+    var made = 0, bad = null, t0 = nowMs(), X = L();
+    if (!fdOn()) return { made: 0 };
+    bTab(d).filter(function (b) { return ids.indexOf(b.id) >= 0; }).sort(bCmp).some(function (b) {
+      var f = fFind(d, b.folder), cls = f ? f.class_ids.slice() : [], sids = f ? f.sids.slice() : [], o = f ? f.opt : {}, gu = b.kind === 'gu',
+          l = d.set.filter(function (s) { return s.box_id === b.id; })[0] || null, raw, chk, items, hi, rx, tn, pc, at, rn, id;
+      if (!l && !cls.length && !sids.length) return false;
+      tn = !gu && o.tn != null ? o.tn : null;   /* 문항보다 커도 그대로 적어 둠(setTq = 전부) · 세트가 커지면 저절로 먹음 */
+      pc = !gu && o.pc != null ? o.pc : null;
+      at = !gu && o.at != null ? o.at : null;
+      rx = (o.rx || []).filter(function (k) { return k === 'vo' ? b.kind === 'voc' : gu; });
+      if (!rx.length) rx = null;
+      rn = b.kind === 'voc' && rx && o.vn != null ? o.vn : null;
+      raw = bJoin(b);
+      if (!l) {
+        chk = sCheck(b.kind, raw);
+        if (!chk.ok) { bad = b.title; return true; }
+        items = X.setKeys([], chk.items, b.kind, 0);
+        id = X.uuid();
+        d.set.push({ id: id, kind: b.kind, title: b.title, class_ids: cls, sids: sids, fold: true, box_id: b.id, posted_on: today(), hidden: false, items: items, n: b.n, pick: [],
+                     test_n: tn, rec_n: rn, pass_pc: pc, ans_t: at, rx: rx, made_by: 'Benjamin', created_at: pgts(t0 - made), updated_at: pgts(t0), k_hi: sKhi(null, null, items) });   /* 폴더 차례 = 목록 차례 */
+        b.set_ids.push(id);
+        made += 1;
+        return false;
+      }
+      items = l.items; hi = l.k_hi;
+      if (!fSame(raw, bStrip(l.items))) {
+        chk = sCheck(b.kind, raw);
+        if (!chk.ok) { bad = b.title; return true; }
+        hi = l.k_hi != null ? +l.k_hi : sKhi(d, l.id, l.items);
+        items = X.setKeys(l.items, chk.items, b.kind, hi);
+        hi = Math.max(hi, sKhi(null, null, items));
+      }
+      if (l.title !== b.title || l.n !== b.n || !fSame(l.items, items) || !fSame(l.class_ids, cls) || !fSame(sSids(l), sids)) {
+        if (l.class_ids.length + sSids(l).length === 0 && cls.length + sids.length > 0) l.posted_on = today();
+        l.title = b.title; l.items = items; l.n = b.n; l.k_hi = hi; l.class_ids = cls; l.sids = sids; l.updated_at = pgts(t0);
+      }
+      if (opt) {
+        if (l.test_n != tn || !fSame(l.rx || null, rx) || (l.rec_n == null ? null : l.rec_n) !== rn) { l.test_n = tn; l.rx = rx; l.rec_n = rn; l.updated_at = pgts(t0); }
+        if (!gu && ((l.pass_pc == null ? null : l.pass_pc) !== pc || (l.ans_t || 0) !== (at || 0))) lec_set_pass(d, { p_set: l.id, p_pc: pc, p_t: at });   /* 새 기준을 이미 넘은 학생은 바로 통과 */
+      }
+      return false;
+    });
+    return bad == null ? { made: made } : { made: made, bad: bad };
+  }
+  /* lec__box_rm: 폴더 세트는 학생 기록이 하나라도 있으면 숨긴 보통 세트로 남기고 · 없으면 지움 · 손으로 올린 세트는 그대로 */
+  function bRm(d, ids) {
+    var n = bTab(d).length, l = 0, kept = 0;
+    d.set = d.set.filter(function (s) {
+      function mine(y) { return y.set_id === s.id; }
+      if (s.box_id == null || ids.indexOf(s.box_id) < 0) return true;
+      l += 1;
+      if (!d.sprog.some(mine) && !d.stry.some(mine) && !d.srec.some(mine)) return false;
+      s.hidden = true; s.box_id = null; s.updated_at = sNow();
+      kept += 1;
+      return true;
+    });
+    d.box = d.box.filter(function (b) { return ids.indexOf(b.id) < 0; });
+    return { n: n - d.box.length, l: l, kept: kept };
+  }
+  /* lec_set_put 의 폴더 세트 갈래: 보관함 세트의 이름 · 문항을 고치고 맞춤 */
+  function fSetPut(d, s, title, items) {
+    var b = bFind(d, s.box_id), t = bText(title), sx;
+    if (!t) return { ok: false, err: 'title' };
+    if (bTab(d).some(function (x) { return x !== b && x.folder === b.folder && x.title === t; })) return { ok: false, err: 'dup' };
+    sx = s.kind === 'voc' ? bSplit(items) : { items: items, ex: null };
+    if (b.title !== t || !fSame(b.items, sx.items) || !fSame(b.ex, sx.ex)) { b.title = t; b.items = sx.items; b.ex = sx.ex; b.n = items.length; b.updated_at = sNow(); }
+    fSync(d, [b.id], false);
+    s = sFind(d, s.id);
+    return { ok: true, id: s.id, n: s.n, pick: sRk(s), items: s.items };
+  }
+  /* 폴더 만들기 · 이름 바꾸기 · 볼 반 · 고른 학생 · 시험 방식(p_d 에 있는 칸만 바꿈) */
+  function lec_fold_put(d, a) {
+    sGone(); sTabs(d);
+    if (!sAdmin()) return { ok: false, err: 'forbidden' };
+    var folder = bText(a.p_folder), p = a.p_d, fresh, to = null, cls = null, sids = null, opt = null, n, ro = {};
+    if (!folder) return { ok: false, err: 'folder' };
+    if (!isObj(p) || octets(pgText(p)) > 65536) return { ok: false, err: 'input' };
+    fresh = p['new'] === true;
+    if (!fresh && p.name != null) {
+      to = typeof p.name === 'string' ? bText(p.name) : null;
+      if (!to) return { ok: false, err: 'folder' };
+    }
+    if (p.cls != null) {
+      if (!isArr(p.cls) || p.cls.some(function (c) { return typeof c !== 'string' || sp(c) === '' || sp(c) === '*'; })) return { ok: false, err: 'cls' };
+      cls = fUniq(p.cls.map(sp));
+      if (cls.length > 30) return { ok: false, err: 'cls' };
+    }
+    if (p.sids != null) {
+      if (!isArr(p.sids) || p.sids.some(function (c) { return typeof c !== 'string'; })) return { ok: false, err: 'sid' };
+      sids = fUniq(p.sids);
+    }
+    if (p.opt != null) {
+      opt = fOpt(p.opt);
+      if (!opt) return { ok: false, err: 'input' };
+    }
+    n = bTab(d).filter(function (b) { return b.folder === folder; }).length;
+    if (fresh && (fFind(d, folder) || n)) return { ok: false, err: 'dup' };
+    if (!fresh && !fFind(d, folder) && !n) return { ok: false, err: 'none' };
+    if (to && to !== folder && (fFind(d, to) || d.box.some(function (b) { return b.folder === to; }))) return { ok: false, err: 'dup' };
+    if (sids) {   /* 명단에 있는 학생은 그대로 · 이름을 고친 학생(lec_home 과 같은 규칙)은 새 이름으로 · 이미 적혀 있던 학생은 명단에 없어도 남김 · 옛 화면이 보낸 옛 이름은 그 학생이 새 이름으로 이미 있을 때만 · 처음 온 모르는 학생은 뺌 */
+      ro = roster(d); n = fFind(d, folder); n = n ? n.sids : [];
+      sids = fUniq(sids.map(function (c) {
+        var q;
+        if (ro.some(function (r) { return r.skey === c; })) return c;
+        q = ro.filter(function (r) { return r.rid !== '' && r.rid === c.split('|')[0]; });
+        if (q.length === 1 && d.key.some(function (k) { return k.sid === c && k.pin !== '' && q[0].pins.indexOf(k.pin) >= 0; })) return q[0].skey;
+        if (n.indexOf(c) >= 0) return c;
+        return q.length === 1 && n.indexOf(q[0].skey) >= 0 ? q[0].skey : null;
+      }).filter(function (c) { return c != null; }));
+      if (sids.length > 200) return { ok: false, err: 'sid' };
+    }
+    return bAll(d, function () {
+      var f = fFind(d, folder), now = sNow(), re, r;
+      if (!f) { f = { folder: folder, class_ids: [], sids: [], opt: {}, created_at: now, updated_at: now }; d.fold.push(f); }
+      if (to && to !== folder) {
+        d.box.forEach(function (b) { if (b.folder === folder) { b.folder = to; b.updated_at = now; } });
+        f.folder = to; f.updated_at = now; folder = to;
+      }
+      re = !!opt;   /* 같은 값이어도 이 폴더 세트에 모두 다시 적용 */
+      if ((cls && !fSame(cls, f.class_ids)) || (sids && !fSame(sids, f.sids)) || (opt && !fSame(opt, f.opt))) {
+        if (cls) f.class_ids = cls;
+        if (sids) f.sids = sids;
+        if (opt) f.opt = opt;
+        f.updated_at = now;
+      }
+      r = fSync(d, d.box.filter(function (b) { return b.folder === folder; }).map(function (b) { return b.id; }), re);
+      if (r.bad != null) return { ok: false, err: 'items', t: r.bad };
+      return { ok: true, folder: folder, cls: f.class_ids.slice(), sids: f.sids.slice(), opt: clone(f.opt), made: r.made,
+               open: d.box.filter(function (b) {
+                 return b.folder === folder && b.set_ids.some(function (id) { var s = sFind(d, id); return s && !s.hidden && s.posted_on <= today() && s.class_ids.length + sSids(s).length > 0; });
+               }).length };
+    });
+  }
+  function lec_fold_del(d, a) {
+    sGone(); sTabs(d);
+    if (!sAdmin()) return { ok: false, err: 'forbidden' };
+    var folder = bText(a.p_folder), ids, r;
+    if (!folder) return { ok: false, err: 'folder' };
+    ids = bTab(d).filter(function (b) { return b.folder === folder; }).map(function (b) { return b.id; });
+    if (!fFind(d, folder) && !ids.length) return { ok: false, err: 'none' };
+    d.fold = d.fold.filter(function (f) { return f.folder !== folder; });
+    r = bRm(d, ids);
+    return { ok: true, n: r.n, kept: r.kept };
+  }
+  /* 한 반의 결과 칸(그 반 학생 것만 · 기록이 있는 칸만) · 같은 보관함 세트에서 나온 세트들은 한 세트로 봄(칸 x = 기록이 있는 다른 세트) */
+  function lec_set_board(d, a) {
+    sGone(); sTabs(d);
+    if (!sAdmin()) return { ok: false, err: 'forbidden' };
+    var cls = sp(a.p_cls == null ? '' : a.p_cls), day = today(), ro, sets, lis;
+    if (cls === '' || cls === '*') return { ok: false, err: 'cls' };
+    ro = roster(d).filter(function (r) { return (r.cls || []).indexOf(cls) >= 0; }).map(function (r) { return r.skey; });
+    function hit(s, sid) {   /* 이 학생의 기록이 있나 */
+      var ks;
+      if (sProg(d, sid, s.id)) return true;
+      if (s.kind !== 'gu') return d.stry.some(function (t) { return t.sid === sid && t.set_id === s.id; });
+      ks = fKs(s);
+      return Object.keys(rLatestMap(d, sid, s.id)).some(function (k) { return ks.indexOf(k) >= 0; });
+    }
+    function cell(s, sid) {
+      var m, p, lm, o, ks;
+      if (s.kind !== 'gu') {
+        m = sMe0(d, s, sid, day); p = sProg(d, sid, s.id);
+        o = { t: m.test, b: p ? p.best : 0, n: p ? p.tn : 0 };
+        if (s.kind === 'voc') o.s = m.seen;
+        return o;
+      }
+      lm = rLatestMap(d, sid, s.id); ks = fKs(s);
+      o = { d: 0, k: 0, a: 0, m: ks.length, y: 0 };
+      ks.forEach(function (k) {
+        var r = has(lm, k) ? lm[k] : null;
+        if (!r) return;
+        o.d += 1;
+        if (r.mark === 'ok') o.k += 1;
+        else if (r.mark === 'again') o.a += 1;
+        else if (!(r.st === 'gone' || (r.done_at != null && tms(r.done_at) < nowMs() - 30 * DAY))) o.y += 1;
+      });
+      return o;
+    }
+    sets = d.set.filter(function (s) { return s.class_ids.indexOf(cls) >= 0 || sSids(s).some(function (x) { return ro.indexOf(x) >= 0; }); }).sort(sOrd).map(function (s) {
+      var tw = [s], c = {};   /* 자기 + 같은 보관함 세트에서 나온 것(이 반에 안 열린 것도) */
+      bTab(d).forEach(function (b) {
+        if (b.set_ids.indexOf(s.id) >= 0) b.set_ids.forEach(function (id) { var t = sFind(d, id); if (t && tw.indexOf(t) < 0) tw.push(t); });
+      });
+      ro.forEach(function (sid) {
+        var t = fBest(d, tw.filter(function (x) { return hit(x, sid); }), sid, s)[0], o;
+        if (!t) return;
+        o = cell(t, sid);
+        if (t !== s) o.x = t.id;
+        c[sid] = o;
+      });
+      return { id: s.id, c: c };
+    });
+    lis = !d.li || !isArr(d.li.lis) ? [] : d.li.lis.filter(function (x) { return x.class_ids.indexOf(cls) >= 0; }).sort(liOrd).map(function (x) {
+      var au = liOf(d.li.aud, x.aud), c = {};
+      ro.forEach(function (sid) {
+        var m = liMe((d.li.tr || {})[x.id + '|' + sid] || null, au);
+        if (m) c[sid] = { g: m.g, ok: m.ok == null ? null : m.ok, m: au.ans.length, p: m.p };
+      });
+      return { id: x.id, c: c };
+    });
+    return { ok: true, today: day, at: sNow(), sets: sets, lis: lis };
+  }
+  function fKs(s) {   /* 구문의 녹음 문장 열쇠(말하기를 고른 세트는 종류마다) */
+    var o = [];
+    if (!rxOf(s)) return sRkAny(s);
+    rxOf(s).forEach(function (t) { sRkAny(s).forEach(function (k) { o.push(t + ':' + k); }); });
+    return o;
+  }
+  /* 연습 자료: 저장소에 한 번만(d.fds) */
+  function fdEnsure(d) { return FOLDQ && fdOn() && d.fds !== 1 && d.bx === 1 && fSeed(d); }
+  function fSeed(d) {
+    var me = ME, F = '고1 11월 모의', t = pgts(atMs(-1, 21, 0)), r, A = 's1001|김하늘', B = 's1003|박구름', C = 's1004|최새봄', G = 's2002|윤가람', L2, L3;
+    if (!bTab(d).some(function (b) { return b.folder === F; })) return false;
+    ME = { name: 'Benjamin', admin: true };
+    try { r = lec_fold_put(d, { p_folder: F, p_d: { cls: ['c-g1a'], sids: [G] } }); } finally { ME = me; }
+    if (!r.ok) return false;
+    function put(sid, s, best, pass, tn) {
+      var cards = {}, kn = [], n = Math.round(best * s.n / 100);
+      if (!s || sProg(d, sid, s.id)) return;
+      s.items.forEach(function (e, i) { cards[e.k] = i < n ? { s: 1, d: [dayStr(-1)], t: dayStr(-1) } : { s: 1, w: 1, z: dayStr(-1) }; if (i < n) kn.push(e.k); });
+      d.sprog.push({ sid: sid, set_id: s.id, cards: cards, kn: kn, tn: tn, f1: best, last_sc: n, best: best, pass_at: pass ? t : null, sv_day: null, sv_n: 0, first_at: t, last_at: t });
+    }
+    L2 = d.set.filter(function (s) { return s.box_id != null && s.title === '고1 11월 모의 29~35번'; })[0];
+    L3 = d.set.filter(function (s) { return s.box_id != null && s.title === '고1 11월 모의 36~40번'; })[0];
+    if (L2) { put(A, L2, 100, true, 1); put(C, L2, 90, true, 2); put(B, L2, 60, false, 1); }
+    if (L3) { put(C, L3, 100, true, 1); put(G, L3, 75, false, 1); }
+    d.fds = 1;
+    return true;
+  }
+  SIG.lec_fold_put = { p_folder: 'text', p_d: 'json' };
+  SIG.lec_fold_del = { p_folder: 'text' };
+  SIG.lec_set_board = { p_cls: 'text' };
+  STAFF.lec_fold_put = lec_fold_put;
+  STAFF.lec_fold_del = lec_fold_del;
+  STAFF.lec_set_board = lec_set_board;
+  w.LecMock.noFold = function (on) { if (on !== undefined) NOFOLD = !!on; return NOFOLD; };
+  w.LecMock.foldRows = function () { return clone(fTab(load())); };
+  w.LecMock.foldSeed = function () { var d = load(), r = d.fds === 1 || fSeed(d); save(d); return !!r; };
 
   /* ======================================================= RX1 말하기 무대(12-26) 흉내 — lec_rx_*(class-setup.sql RX1 절과 같은 규칙 · 둘이 다르면 SQL 이 기준)
      세트 칸 rx = 고른 종류(구문 ih · sh · en · 어휘 vo) | null · 녹음 줄(srec)의 열쇠 = '종류:문항'(ih:k12) + wv · seg · bad · was(지난번 다시) · 녹음할 수 = rec_n 을 함께 씀
@@ -8314,7 +8679,7 @@
     var st = sStart(d, a.p_key), s;
     if (st.e) return st.e;
     s = sFind(d, a.p_set);
-    if (!s || !sOpen(s, st.k.cls) || !rxOf(s) || rxOf(s).indexOf(a.p_kind) < 0) return { ok: false, err: 'none' };
+    if (!s || !sOpen(s, st.k.cls, st.k.sid) || !rxOf(s) || rxOf(s).indexOf(a.p_kind) < 0) return { ok: false, err: 'none' };
     if (a.p_k == null || sRkAny(s).indexOf(a.p_k) < 0) return { ok: false, err: 'pick' };
     var pv = rLatestMap(d, st.k.sid, s.id)[a.p_kind + ':' + a.p_k];   /* 바로 앞 냄이 «다시»였나(안 들은 냄이면 그 줄의 was 를 이어받음) */
     return recNew(d, st.k, s, a.p_kind + ':' + a.p_k, a, { was: !!pv && (pv.mark === 'again' || (pv.mark === '' && !!pv.was)), wv: /^[0-9a-z]{0,120}$/.test(str(a.p_wv)) ? str(a.p_wv) : '', seg: rxSegIn(a.p_seg) });
@@ -8405,7 +8770,7 @@
       d.srec.forEach(function (r) {
         var kk = r.sid + '\u0000' + r.k;
         if (r.set_id !== s.id || r.sid === '' || (r.st !== 'done' && r.st !== 'gone') || !has(ks, r.k)) return;
-        if (has(ro, r.sid) && ro[r.sid].some(function (c) { return s.class_ids.indexOf(c) >= 0; })) sid[r.sid] = 1;   /* 지금 이 세트의 반에 있는 학생만 */
+        if (has(ro, r.sid) && (ro[r.sid].some(function (c) { return s.class_ids.indexOf(c) >= 0; }) || sSids(s).indexOf(r.sid) >= 0)) sid[r.sid] = 1;   /* 지금 이 세트의 반에 있는 학생과 고른 학생만 */
         if (r.st === 'done' && tms(r.done_at) >= nowMs() - 30 * DAY && (!has(last, kk) || tms(r.done_at) > tms(last[kk].done_at))) last[kk] = r;
       });
       Object.keys(last).forEach(function (kk) { if (last[kk].mark === '') n += 1; });
@@ -8858,7 +9223,7 @@
       x = clone(a[i]); x.sid = sid;
       if (!isObj(x.cards) || !isArr(x.kn)) return false;
       s = sFind(d, x.set_id);
-      if (!s || !sOpen(s, who.cls)) continue;
+      if (!s || !sOpen(s, who.cls, who.skey)) continue;
       y = at(d.sprog, function (z) { return z.sid === sid && z.set_id === x.set_id; });
       if (y >= 0) d.sprog[y] = x; else d.sprog.push(x);
     }
@@ -8874,7 +9239,7 @@
         y = at(t, function (z) { return z.id === x.id; });
         if (y >= 0 && (t[y].sid !== sid || k === 'voice')) return false;
         s = (k === 'try' && x.set_id != null) || k === 'rec' ? sFind(d, x.set_id) : null;
-        if (((k === 'try' && x.set_id != null) || k === 'rec') && (!s || !sOpen(s, who.cls))) continue;
+        if (((k === 'try' && x.set_id != null) || k === 'rec') && (!s || !sOpen(s, who.cls, who.skey))) continue;
         if (k === 'qna' && !findLecture(d, x.lecture_id)) continue;
         if (y >= 0) t[y] = x; else t.push(x);
       }

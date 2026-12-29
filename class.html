@@ -3520,6 +3520,63 @@ html.dk .ob.o-lis{background-image:url(class-k3/o-lis-d.webp)}
 .wrap:not(#_) .ko .rs{margin-top:auto;padding-top:4px;color:var(--u-i2);font-size:14px;line-height:20px;font-weight:400}
 .wrap:not(#_) .ko .rs.am,.wrap:not(#_) .ko .rs.ok{font-weight:600}
 .wrap:not(#_) .ko .rs.sent::before,.wrap:not(#_) .ko .rs.am::before{content:none}
+/* FD1(12-29) 폴더를 연 반: 다음 세트 카드(오목한 판 위 한 장) · 폴더 줄(교재 머리와 같은 줄 + 가는 샴페인 막대) */
+.fdw{padding:8px;background:var(--u-tr);box-shadow:var(--u-trs)}
+.fdw:last-child,.fdz:last-child{border-radius:0 0 28px 28px}
+.fdn{border-radius:20px;background:var(--u-ky);box-shadow:var(--u-kys);overflow:hidden}
+button.fdx{display:flex;align-items:flex-start;gap:12px;box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:14px 12px 12px;border:0;background:none;color:var(--u-i1);font:inherit;text-align:left}
+button.fdx:active{background:var(--u-pr)}
+button.fdx:focus-visible{outline-offset:-3px;border-radius:20px}
+.fdx .mn{display:block;flex:1 1 auto;min-width:0}
+.fdx .mn>span{display:block}
+.fdx .fl{color:var(--u-i2);font-size:13px;line-height:18px}
+.fdx .ft{margin-top:2px;font-size:18px;line-height:25px;font-weight:600;letter-spacing:-.015em;word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+.fdx .fs{margin-top:3px;color:var(--u-i2);font-size:14px;line-height:20px;text-wrap:pretty}
+.fdx .ob{width:56px;height:52px;margin:-2px 0 0}
+.fdg{display:flex;align-items:center;gap:4px;padding:0 12px 14px}
+.wrap:not(#_) .fdg .btn-fill{flex:1 1 auto;width:auto;min-width:0;margin:0}
+button.fdq{flex:none;min-width:64px;min-height:48px;margin:0 -12px 0 0;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--u-i1);font:inherit;font-size:16px;line-height:22px;font-weight:600;white-space:nowrap}
+button.fdq:first-child{flex:1 1 auto;margin:0;box-shadow:inset 0 0 0 1px var(--u-ln)}
+button.fdq:active{background:var(--u-pr)}
+.fdz{display:flex;align-items:center;gap:8px;min-height:56px;box-sizing:border-box;margin:0;padding:10px 20px;color:var(--u-i1);font-size:17px;line-height:24px;font-weight:600}
+.fdz small{margin-left:auto;color:var(--u-i2);font-size:14px;line-height:20px;font-weight:400}
+.fdz svg,.fdb .bkb .bkc svg,.fdi svg{flex:none;width:16px;height:16px;fill:none;stroke:#9A7430;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+html.dk .fdz svg,html.dk .fdb .bkb .bkc svg,html.dk .fdi svg{stroke:#D2B074}
+.fdb + .fdb,.fdz + .fdb,.kset>.absln + .fdz,.kset>.absln + .fdb{box-shadow:inset 0 1px 0 var(--u-ln)}
+.fdb .bkb{position:relative;min-height:60px;padding-top:10px;padding-bottom:21px}
+.fdb:last-child .bkb[aria-expanded="false"]{min-height:66px;padding-bottom:27px}
+.fdb:last-child .bkb[aria-expanded="false"] .fdp{bottom:16px}
+.fdb .fdp{position:absolute;left:20px;right:20px;bottom:10px;height:5px;border-radius:2.5px;background:#EAE4D6;box-shadow:inset 0 1px 1.5px rgba(74,58,24,.22);overflow:hidden;pointer-events:none}
+.fdp b{display:block;height:100%;border-radius:2.5px;background:#D2B074}
+html.dk .fdb .fdp{background:#323834;box-shadow:none}
+.fdc{padding:0 0 6px}
+button.fdi{position:relative;display:flex;align-items:center;gap:10px;box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:8px 20px;border:0;background:none;color:var(--u-i1);font:inherit;font-size:15px;line-height:20px;text-align:left}
+.fdi + .fdi::before{content:"";position:absolute;left:20px;right:20px;top:0;border-top:1px solid var(--u-ln)}
+.fdi .k{flex:none;min-width:28px;white-space:nowrap;color:var(--u-i2);font-size:14px}
+.fdi .tt{flex:0 1 auto;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.fdi .v{flex:none;display:inline-flex;align-items:center;gap:4px;margin-left:auto;color:var(--u-i2);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fdi .v.am{color:var(--u-i1);font-weight:600}
+button.fdi:active{background:var(--u-pr)}
+button.fdi:focus-visible{outline-offset:-3px;border-radius:12px}
+/* 넓은 자리 = 그림 · 글 · 단추를 한 줄에 */
+@media (min-width:720px){
+  .wrap>.kset .fdn{display:flex;align-items:center}
+  .wrap>.kset .fdx{flex:1 1 auto;width:auto;min-width:0;align-items:center;gap:16px;padding:18px 12px}
+  .wrap>.kset .fdx .ob{order:-1;width:64px;height:59px;margin:0}
+  .wrap>.kset .fdg{flex:none;padding:0 12px 0 0}
+  .wrap:not(#_)>.kset .fdg .btn-fill{flex:none;min-width:220px;padding-left:24px;padding-right:24px}
+}
+@media (min-width:1000px){
+  .duo>.kset .fdn{display:flex;align-items:center}
+  .duo>.kset .fdx{flex:1 1 auto;width:auto;min-width:0;align-items:center;gap:16px;padding:18px 16px}
+  .wrap>.kset .fdx{padding:18px 16px}
+  .wrap>.kset .fdg{padding-right:16px}
+  .duo>.kset .fdx .ob{order:-1;width:64px;height:59px;margin:0}
+  .duo>.kset .fdg{flex:none;padding:0 16px 0 0}
+  .wrap:not(#_) .duo>.kset .fdg .btn-fill{flex:none;min-width:220px;padding-left:24px;padding-right:24px}
+  html.hv .wrap.hl .fdz,html.hv .wrap.hl .fdi{padding-left:24px;padding-right:24px}
+  html.hv .wrap.hl .fdp,html.hv .wrap.hl .fdi + .fdi::before{left:24px;right:24px}
+}
 /* 2 수업 자료 = 이름 한 줄씩 */
 .kdoc .pg{padding:0}
 button.pap{position:relative;display:flex;align-items:center;gap:8px;box-sizing:border-box;width:100%;min-width:0;min-height:60px;margin:0;padding:8px 20px;border:0;background:none;color:var(--u-i1);font:inherit;text-align:left}
@@ -5116,7 +5173,7 @@ window.__lecStart = function () {
     bnDrop(S.key);   /* GM1 */
     feedDrop(); /* JN1: 일지 보관 · 메모리 */
     S.key = ''; S.home = null; S.lectures = []; S.consent = null; S.att = null; S.paper = null; S.pdf = null; S.rng = null; hvSync();
-    S.al = null; S.alFresh = false; S.set = null; S.setDirty = false; S.setMore = S.docMore = false; S.bkO = S.bkA = null; S.ntsO = false;
+    S.al = null; S.alFresh = false; S.set = null; S.setDirty = false; S.setMore = S.docMore = false; S.bkO = S.bkA = S.fdO = null; S.ntsO = false;
     spkFresh();
     if (!/^#v=/.test(String(location.hash || ''))) clearHash();   /* P6(11-21): 강의 주소(#v= · 반 공지 · 알림)는 다시 들어온 뒤 그 강의로 · 나머지 해시만 걷음 */
     showLogin(M.again);
@@ -5256,7 +5313,7 @@ window.__lecStart = function () {
     feedDrop(); QD = {}; SEEN = null; ADDK = false; famRe();
     if (o.j) L.lsSet(JRSEEN0, { h: keyH(k), z: 1, s: o.j });   /* 그 자녀가 읽은 일지(다시 «새»로 안 보이게 · 동의 전이면 home0Mark 가 지움) */
     S.key = k; S.name = o.n; S.home = null; S.lectures = []; S.consent = null; S.att = null; S.paper = null; S.pdf = null; S.rng = null; hvSync();
-    S.al = null; S.alFresh = !!fresh && pwaStandalone(); S.nIds = null; S.set = null; S.setDirty = false; S.setMore = S.docMore = false; S.bkO = S.bkA = null; S.ntsO = false; S.hi = 0; S.loginErr = '';
+    S.al = null; S.alFresh = !!fresh && pwaStandalone(); S.nIds = null; S.set = null; S.setDirty = false; S.setMore = S.docMore = false; S.bkO = S.bkA = S.fdO = null; S.ntsO = false; S.hi = 0; S.loginErr = '';
     spkFresh();
     L.lsSet(LS.key, k); L.lsDel(LS.sess);
     if (ids && ids.length === 1) { clearHash('#v=' + encodeURIComponent(ids[0])); if (!/^00000000-/i.test(ids[0])) viaSet(ids[0], 'push'); }
@@ -5414,7 +5471,7 @@ window.__lecStart = function () {
   }
   function snapSel(el) {
     var t = el.closest ? el.closest('[data-top]') : null;
-    return (el.getAttribute('data-act') || '') + '|' + (el.getAttribute('data-id') || '') + '|' + (el.getAttribute('href') || '') + '|' + (t ? t.getAttribute('data-top') : '');
+    return (el.getAttribute('data-act') || '') + '|' + (el.getAttribute('data-id') || '') + '|' + (el.getAttribute('data-g') || '') + '|' + (el.getAttribute('href') || '') + '|' + (t ? t.getAttribute('data-top') : '');   /* data-g = 폴더 카드의 «시험 보기»와 «외우기»가 서로 바뀌지 않게 */
   }
   function snapAll(s) {
     var a = app.querySelectorAll('[data-act]'), o = [], i;
@@ -8800,7 +8857,7 @@ window.__lecStart = function () {
     if (hv) h = h.replace('@@X2@@', (abH || heroH || ag) && ex ? ' x2' + (bnc ? ' x3' : '') : '') + '</div>';   /* 12-29 창 폭 1000 이상: x2 = 큰 카드 왼쪽 + 시험 카드 오른쪽(x3 = 그 위에 시험 마침 카드 한 줄) */
     h += alCardHTML(); /* N1 새 영상 알림 카드(홈 화면 앱 · 폰 허락 전에만) */
     var sg = setGrpHTML(), dg = docGrpHTML(!sg);
-    sg = sg && dg ? '<div class="duo' + (S.setMore || S.docMore ? ' xo' : '') + '">' + sg + dg + '</div>' : sg + dg;   /* LI1 수업 자료(없으면 '') · UI1 둘 다 있으면 넓은 화면에서 나란히 */
+    sg = sg && dg ? '<div class="duo' + (S.setMore || S.docMore || fdOn() ? ' xo' : '') + '">' + sg + dg + '</div>' : sg + dg;   /* LI1 수업 자료(없으면 '') · UI1 둘 다 있으면 넓은 화면에서 나란히 */
     h += sg; /* S1 단어 · 구문 · 문법 묶음(없으면 '' = 픽셀 0) */
     if (!arr.length) {
       if (!PVS && (hv || (!sg && !jrLatest()))) h += '<div class="rows"><div class="empty">' + (k3Low() ? k3Img('f3', 'k3f') : '') + '아직 올라온 강의가 없어요.<br>수업 영상이 올라오면 여기에 보여요.</div></div>';   /* 세트 미리 보기 = 세트만 */
@@ -8817,6 +8874,7 @@ window.__lecStart = function () {
     if (S.nIds) alFlash();
     ytPre(arr);
     snapSave();
+    if (fdOn() && !SX && !LSP) setTimeout(function () { if (S.view === 'list' && !SX && !LSP) lsGet(function () { /* FD1: «시험 보기»가 바로 열리게 미리 읽음 */ }); }, 800);
     if (moOn() && (S.mo.lis.length || S.mo.doc.length)) setTimeout(function () { if (S.view === 'list') lisGet(function () { /* LI1: 미리 읽음 */ }); }, 1500);
     if (S.key) { famSeen(); setTimeout(famAsk, 300); }   /* GM1 */
     if (S.key && !HKQ['k' + S.key]) setTimeout(hkAsk, 300);   /* D1: 첫 화면을 그린 뒤 과제 표시 한 번 */
@@ -9241,9 +9299,9 @@ window.__lecStart = function () {
   /* 목록이 40개에서 잘려 그 앞 세트를 아직 못 받음 */
   function bnPart(from) {
     var a = S.set.sets, i, d, lo = '';
-    if (SNAPPING && a.length > 40) return true;
+    if (SNAPPING && a.length > 40 && a.filter(function (x) { return !fdOf(x); }).length > 40) return true;
     if (!(+S.set.more > 0)) return false;
-    for (i = 0; i < a.length; i += 1) { d = a[i] ? L.isoOf(a[i].on) : ''; if (d && (!lo || d < lo)) lo = d; }
+    for (i = 0; i < a.length; i += 1) { d = a[i] && (i < 40 || !fdOf(a[i])) ? L.isoOf(a[i].on) : ''; if (d && (!lo || d < lo)) lo = d; }   /* FD1: 40개 뒤의 폴더 세트는 먼저 온 것이라 경계가 아님 */
     return !lo || lo >= from;
   }
   function bnPick(from, end) {
@@ -10015,12 +10073,12 @@ window.__lecStart = function () {
     };
     document.head.appendChild(el);
   }
-  function lsOpen(s) {
+  function lsOpen(s, go) {
     var my = WRUN;
-    if (SX) { W.z = 1; SX.open(s); return; }
+    if (SX) { W.z = 1; if (go) setRun(go); else SX.open(s); return; }
     W.mode = 'sload';
     setPage(setHead('목록') + '<div class="sload"></div>');
-    lsGet(function (ok) { if (my !== WRUN || !W) return; if (ok) { W.z = 1; SX.open(s); } else setGo(s); });
+    lsGet(function (ok) { if (my !== WRUN || !W) return; if (ok) { W.z = 1; if (go) setRun(go); else SX.open(s); } else setGo(s, go); });
   }
   (function () {
     var i, n = 0;
@@ -10157,6 +10215,133 @@ window.__lecStart = function () {
       s2Draw(setTx(r && !r.ok ? r.err : 'none', 'open'));
     }, function () { if (my === WRUN && W) { W.busy = false; s2Draw(netTx()); } });
   }
+  /* ------- FD1(12-29) 폴더: 세트 줄의 fo(폴더 이름) · fi(폴더 안 차례)는 이 학생에게 연 폴더의 세트에만 옴 · 하나도 없으면 아래 함수가 모두 null = 전 그대로
+     폴더 차례 = 아직인 폴더(서버 차례 = 새것부터) → 다 한 폴더 · 안은 fi 차례 */
+  function fdOf(s) { return s && typeof s.fo === 'string' && KIND_W[s.kind] ? s.fo : ''; }
+  function fdOn() { var a = (S.set && S.set.ok && S.set.sets) || [], i; for (i = 0; i < a.length; i += 1) { if (fdOf(a[i])) return true; } return false; }
+  function fdList() {
+    var a = (S.set && S.set.ok && S.set.sets) || [], m = {}, g = [], o = [], d = [], i, k;
+    for (i = 0; i < a.length; i += 1) {
+      if (!(k = fdOf(a[i]))) continue;
+      if (!m['f' + k]) { m['f' + k] = { n: k, l: [], d: 0 }; g.push(m['f' + k]); }
+      m['f' + k].l.push({ s: a[i], i: i, f: +a[i].fi > 0 ? +a[i].fi : 1e9 });
+      if (setDone(a[i])) { m['f' + k].d += 1; if (fdAct(a[i]).g) m['f' + k].r = 1; }   /* r = 통과했으나 말하기가 남은 세트가 있음 */
+    }
+    for (i = 0; i < g.length; i += 1) {
+      g[i].l.sort(function (x, y) { return x.f - y.f || x.i - y.i; });
+      (g[i].d === g[i].l.length && !g[i].r ? d : o).push(g[i]);
+    }
+    g = o.concat(d);
+    return g.length ? g : null;
+  }
+  /* 그 세트에서 지금 할 일 하나 = {t 단추 글, g test · gu · rx, z 구문 어디부터(class-set.js 의 nextGu 와 같은 차례), m 외우기도 보임, q 상태 글을 뺌} ·
+     g '' = 지금은 할 것이 없음(w 'day' 오늘 더 못 봄 · 'hear' 다 내고 듣기 전) */
+  function fdAct(s) {
+    var m = s.me || {}, r = rxSum(s), n = +s.n || 0, a, i, c, said;
+    if (s.kind === 'voc') {
+      if (setDone(s)) return r && (r.a || r.d < r.n) ? { t: r.a ? '다시 말할 어휘 ' + r.a + '개' : '말하기', g: 'rx', q: r.a } : { g: '' };
+      if (m.test === 'open') return { t: '이어서 시험 보기', g: 'test', q: 1 };
+      if (m.test === 'fail' && m.left === 0) return { g: '', w: 'day', m: 1 };
+      return { t: m.test === 'fail' ? '다시 시험 보기' : '시험 보기', g: 'test', m: 1 };
+    }
+    if (s.kind === 'gram') {
+      if (setDone(s)) return { g: '' };
+      if (m.test === 'open') return { t: '이어서 풀기', g: 'test', q: 1 };
+      return m.next === 'tomorrow' ? { g: '', w: 'day' } : { t: '시작', g: 'test' };
+    }
+    if (setDone(s)) return { g: '' };
+    if (r) return r.a ? { t: '다시 말할 구문 ' + r.a + '개', g: 'gu', z: 0, q: 1 } : r.d < r.n ? { t: r.d ? '이어서 말하기' : '말하기', g: 'gu', z: 0 } : { g: '', w: 'hear' };
+    a = m.recs || []; c = { a: 0, d: 0, n: +s.pick || a.length }; said = Math.min(n, +m.said || 0);
+    for (i = 0; i < a.length; i += 1) { if (a[i] && a[i].st === 'again') c.a += 1; else if (a[i] && a[i].st) c.d += 1; }
+    if (c.a) return { t: '다시 녹음할 문장 ' + c.a + '개', g: 'gu', z: 2, q: 1 };
+    if (said < n) return { t: said ? '이어서 따라 말하기' : '따라 말하기', g: 'gu', z: 1 };
+    return c.d < c.n ? { t: '녹음', g: 'gu', z: 2 } : { g: '', w: 'hear' };
+  }
+  /* «다음 세트» 하나: ① 시험을 보던 것 ② 차례대로 첫 «아직» ③ 어휘 말하기가 남은 것 ④ 오늘은 더 못 하는 것 가운데 첫째 · x = 뺄 세트(지금 화면의 세트)
+     → {s, a} · 다 했음 = {z 1} · 다 내고 듣기 전 = {z 2} · 폴더 없음 = null */
+  function fdNext(x) {
+    var g = fdList(), i, j, s, a, ok, op = null, nx = null, rx = null, dy = null, hr = false;
+    if (!g) return null;
+    for (i = 0; i < g.length; i += 1) {
+      for (j = 0; j < g[i].l.length; j += 1) {
+        s = g[i].l[j].s;
+        if (x && String(s.id) === String(x)) continue;
+        a = fdAct(s); ok = setDone(s);
+        if (!ok && a.g) { if (!nx) nx = { s: s, a: a }; if (!op && s.me && s.me.test === 'open') op = { s: s, a: a }; }
+        else if (a.g) rx = rx || { s: s, a: a };
+        else if (a.w === 'day') dy = dy || { s: s, a: a };
+        else if (!ok) hr = true;
+      }
+    }
+    return op || nx || rx || dy || { z: hr ? 2 : 1 };
+  }
+  /* 다음에 할 세트(통과 화면 · 영상 끝): 연 폴더의 다음 세트 먼저 · 폴더가 없으면 전처럼 목록의 첫 «아직» */
+  function setNx(x) {
+    var f = fdNext(x), rows, i;
+    if (f && f.s && f.a.g) return f.s;
+    rows = setRows();
+    for (i = 0; i < rows.length; i += 1) { if (String(rows[i].id) !== String(x) && !setDone(rows[i]) && !fdOf(rows[i])) return rows[i]; }
+    return null;
+  }
+  /* 폴더 줄 안의 상태 한 마디(짧게 · 긴 말은 읽어 주는 이름에) → [글, 꼴] */
+  function fdSt(s) {
+    var m = s.me || {}, r = rxSum(s), ok = setDone(s), n = +s.n || 0, a = m.recs || [], i, na = 0, nd = 0, said = Math.min(n, +m.said || 0);
+    if (s.kind === 'gu') {
+      if (r) { na = r.a; nd = r.d; n = r.n; } else for (i = 0; i < a.length; i += 1) { if (a[i] && a[i].st === 'again') na += 1; else if (a[i] && a[i].st) nd += 1; }
+      if (na) return ['다시 ' + na, 'am'];
+      if (ok) return [r && r.g ? '냈어요' : r || a.length ? '좋아요' : '다 했어요', 'ok'];
+      if (!r) { if (!nd) return said ? [said + ' / ' + n, ''] : ['시작 전', '']; n = +s.pick || a.length; }
+      return nd >= n ? ['냈어요', ''] : nd ? [nd + ' / ' + n, ''] : ['시작 전', ''];
+    }
+    if (ok && r && r.a) return ['다시 ' + r.a, 'am'];
+    if (ok && r && r.d < r.n) return ['말하기 ' + r.d + ' / ' + r.n, ''];
+    if (ok) return ['통과', 'ok'];
+    if (m.test === 'open') return ['보는 중', ''];
+    if (s.kind === 'gram' ? m.next === 'tomorrow' : m.test === 'fail' && m.left === 0) return ['내일 다시', ''];
+    if (m.test === 'fail' || +m.tn > 0) return [+m.best > 0 ? '최고 ' + (+m.best) + '점' : '다시', ''];
+    return [+m.seen > 0 || +m.known > 0 ? '시험 전' : '시작 전', ''];
+  }
+  function fdUnit(s) { return KIND_W[s.kind] + ' ' + (+s.n || 0) + (s.kind === 'voc' ? '개' : s.kind === 'gram' ? '문제' : '문장'); }
+  /* 답 시간을 정한 세트 = 시험 단추를 누르기 전에 초를 알림(카드의 단추는 바로 첫 문제라 열자마자 시간이 감) */
+  function fdTm(s) { var a = L.setSec ? L.setSec(s.ans_t, 'c') : 0; return a ? '고르기 ' + a + '초 \u00B7 쓰기 ' + L.setSec(s.ans_t, 'w') + '초 안에 답해요' : ''; }
+  function fdHTML(g, t, tp, rest) {   /* rest = 폴더 밖에 남은 것이 있음 → «모두 통과했어요»를 말하지 않음 */
+    var x = fdNext(), s, a, v, h = '', i, j, l, w, on, nw, p, tm;
+    if (x.s) {
+      s = x.s; a = x.a; v = setRowHTML(s, t, false, 1);
+      w = a.w === 'day' ? '내일 다시 볼 수 있어요' : a.q ? '' : s.kind === 'gram' ? fdSt(s)[0] : v.vis.replace(/^시험 \u00B7 /, '');
+      if (w === a.t) w = '';
+      if (a.g === 'test' && +s.test_n > 0 && ((s.me || {}).test === 'open' || !((s.me || {}).test === 'fail' || +(s.me || {}).tn > 0))) w = (s.kind === 'voc' ? '시험 ' : '한 번에 ') + (+s.test_n) + '문제';   /* 문항 수를 따로 정한 세트 = 첫 시험 앞에서는 그 수(본 뒤에는 점수나 남은 수) */
+      tm = a.g === 'test' ? fdTm(s) : '';
+      h = '<div class="fdw"><div class="fdn"><button class="fdx" type="button" data-act="s1open" data-id="' + esc(s.id) + '" aria-label="' + esc('다음 세트 · ' + v.lab + (tm ? ' · ' + tm : '')) + '"><span class="mn"><span class="fl">다음 세트</span><span class="ft">' + esc(glue(s.title)) + '</span><span class="fs">' +
+        esc(glue(fdUnit(s) + (w ? ' \u00B7 ' + w : ''))) + '</span>' + (tm ? '<span class="fs">' + esc(tm) + '</span>' : '') + '</span><i class="ob o-' + s.kind + '" aria-hidden="true"></i></button>' +
+        (a.g || a.m ? '<div class="fdg">' + (a.g ? '<button class="btn-fill" type="button" data-act="s1fgo" data-g="' + a.g + '" data-z="' + (a.z || 0) + '" data-id="' + esc(s.id) + '">' + esc(a.t) + '</button>' : '') +
+          (a.m ? '<button class="fdq" type="button" data-act="s1fgo" data-g="mem" data-id="' + esc(s.id) + '">외우기</button>' : '') + '</div>' : '') + '</div></div>';
+    } else if (!rest) h = '<p class="fdz">' + (x.z === 1 ? HV_CHK + '모두 통과했어요' : '모두 냈어요<small>원장 선생님이 듣기 전</small>') + '</p>';
+    for (i = 0; i < g.length; i += 1) {
+      l = g[i].l; w = ''; nw = false; on = !!bkGet(S.fdO, g[i].n); p = l.length === g[i].d && !g[i].r;
+      for (j = 0; j < l.length; j += 1) {
+        s = l[j].s; v = fdSt(s);
+        if (nwId(s) === tp) nw = true;
+        w += '<button class="fdi" type="button" data-act="s1open" data-id="' + esc(s.id) + '" aria-label="' + esc(setRowHTML(s, t, false, 1).lab) + '"><span class="k">' + KIND_W[s.kind] + '</span><span class="tt">' + esc(glue(s.title)) + '</span>' + (nwId(s) === tp ? nwN() : '') +
+          '<span class="v' + (v[1] ? ' ' + v[1] : '') + '">' + esc(v[0]) + (v[1] === 'ok' ? HV_CHK : '') + '</span></button>';
+      }
+      h += '<section class="fdb"><h3 class="bkh"><button class="bkb" type="button" data-act="s1fd" data-fd="' + esc(g[i].n) + '" data-top="fd:' + esc(g[i].n) + '" aria-expanded="' + (on ? 'true' : 'false') + '" aria-controls="fdp' + i + '"><span class="bt">' + esc(g[i].n) + '</span>' +
+        (nw ? nwN(' 새로 올라옴 ') : '') + '<span class="bkc">' + (p ? '모두 통과' + HV_CHK : g[i].d + ' / ' + l.length + '<span class="sr"> 통과</span>') + '</span><i class="cv" aria-hidden="true"></i><span class="fdp" aria-hidden="true"><b style="width:' + Math.round(g[i].d * 100 / l.length) + '%"></b></span></button></h3>' +
+        '<div class="fdc" id="fdp' + i + '"' + (on ? '' : ' hidden') + '>' + w + '</div></section>';
+    }
+    return h;
+  }
+  /* 폴더 줄 접고 펴기(교재 머리와 같은 움직임) · 펼친 폴더는 세트에 다녀와도 그대로(S.fdO) */
+  function fdTog(b) {
+    var p = $(attr(b, 'aria-controls')), a, i;
+    if (!p) return;
+    p.hidden = !p.hidden;
+    if (!S.fdO) S.fdO = {};
+    S.fdO['b' + attr(b, 'data-fd')] = !p.hidden;
+    b.setAttribute('aria-expanded', p.hidden ? 'false' : 'true');
+    a = p.hidden ? [] : p.querySelectorAll('.fdi');
+    for (i = 0; i < a.length && i < 12; i += 1) anim(a[i], [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+  }
   /* 차례: 안 끝난 것(서버 차례 = 새것부터) → 끝난 것 */
   function setRows() {
     var a = (S.set && S.set.sets) || [], o = [], d = [], i;
@@ -10188,19 +10373,26 @@ window.__lecStart = function () {
     return '<span class="s1h"><i class="ob o-' + k + '" aria-hidden="true"></i><span class="tile"><b>' + (KIND_W[k] || '듣기') + '</b></span>' + (nw ? nwN() : '') + '</span>';
   }
   function setGrpHTML() {
-    var s = S.set, rows, due, show, h, i, x = null, t = L.isoDay(), nw = false, tp, all, li = moArr('lis').length;   /* LI1(12-27): 듣기도 같은 칸 */
+    var s = S.set, rows, due, show, h, i, x = null, t = L.isoDay(), nw = false, tp, all, li = moArr('lis').length, fd = fdList(), fa = [], rest = false;   /* LI1(12-27): 듣기도 같은 칸 */
     if (setPv() || ((!s || !s.ok) && !li)) return '';
     if (!s || !s.ok) s = {};
-    rows = setPick(li ? moRows() : setRows());
+    rows = li ? moRows() : setRows();
+    if (fd) {   /* FD1: 폴더의 세트는 폴더 줄에만 · 아래 판 = 폴더에 없는 세트와 듣기 */
+      rows = rows.filter(function (r) { return !fdOf(r); });
+      rest = +s.more > 0 || rows.some(function (r) { return r.lis ? lisLeft(r.lis) !== 0 : !setDone(r) || !!fdAct(r).g; });   /* 듣기의 틀린 문항 · 통과한 어휘의 말하기 · 아직 안 받은 지난 세트도 남은 것 */
+      for (i = 0; i < fd.length; i += 1) fa = fa.concat(fd[i].l.map(function (y) { return y.s; }));
+    }
+    rows = setPick(rows);
     due = s.due && +s.due.n > 0 ? s.due : null;
     if (LN && s.ok) x = LN.row(s, due);   /* ③b 오늘 볼 것 */
-    if (!rows.length && !due && !x) return '';
+    if (!rows.length && !due && !x && !fd) return '';
     show = S.setMore ? rows.length : Math.min(SK_TOP, rows.length);
     all = rows.length > SK_TOP;
-    tp = nwTop(rows, function (r) { return r.lis ? moNew(r.lis, 'lis', t) : isNewSet(r, t); }, function (r) { return r.lis ? r.lis.on : r.on; });
+    tp = nwTop(fa.concat(rows), function (r) { return r.lis ? moNew(r.lis, 'lis', t) : isNewSet(r, t); }, function (r) { return r.lis ? r.lis.on : r.on; });
     for (i = show; i < rows.length; i += 1) nw = nw || nwId(rows[i]) === tp;
     h = '<section class="sgrp kset" id="setGrp" aria-labelledby="setGrpT">' + shHTML('setGrpT', '학습 세트', all ? 's1more' : '', rows.length + (+s.more || 0), S.setMore, nw, 'sc-s', rows.length - show);
     if (x === null && due && +due.now > 0) h += '<button class="absln sdue' + (show ? ' up' : '') + '" type="button" data-act="s1due"><span class="k am">쌓인 오답 ' + (+due.n) + '개</span><span class="v">두 번 맞히면 빠져요</span></button>';   /* A8-8(12-22): 오늘 볼 것이 있으면 세트 위 */
+    if (fd) h += fdHTML(fd, t, tp, rest);
     if (show) {
       h += '<div class="s1g k22' + (show < SK_TOP ? ' ct' + show : '') + '" id="setGrpB">';   /* ct1~3 = 넷보다 적으면 넓은 화면에서 그 수만큼만 칸을 나눔(빈칸 없음) */
       for (i = 0; i < show; i += 1) h += rows[i].lis ? lisTile(rows[i].lis, t, nwId(rows[i]) === tp) : setRowHTML(rows[i], t, nwId(rows[i]) === tp);
@@ -10385,7 +10577,7 @@ window.__lecStart = function () {
     var d = s && s.on ? dayDiff(today, L.isoDay(s.on)) : 9999;
     return d >= 0 && d <= 3 && !setDone(s) && !setTouched(s);
   }
-  function setRowHTML(s, today, tp) {   /* tp = NEW 를 붙일 하나 */
+  function setRowHTML(s, today, tp, f) {   /* tp = NEW 를 붙일 하나 · f = 칸 대신 글만(FD1 폴더 줄과 다음 세트가 씀) */
     var m = s.me || null, n = +s.n || 0, k = s.kind, ok = setDone(s), mt = [], rs = '', rs2 = '', rc2 = '', un = '', pct = 0, rc, na = 0, ns = 0, nk = 0, why = 0, j, st, lab, vis,
         tn = +s.test_n || 0, /* 시험 문항 수(11-18 · 서버가 전부보다 적을 때만 보냄 · 0 = 전부) */
         nw = isNewSet(s, today || L.isoDay()), rx = rxSum(s);
@@ -10450,6 +10642,7 @@ window.__lecStart = function () {
     if (rs) lab.push(rs);
     if (un) lab.push(un);
     vis = rs2 || rs;
+    if (f) return { lab: lab.join(' · '), vis: vis };
     return '<button class="s1t ko srow" type="button" data-act="s1open" data-id="' + esc(s.id) + '" aria-label="' + esc(lab.join(' · ')) + '">' + koHTML(k, nw && tp) +
       '<span class="mn"><span class="tt">' + esc(glue(s.title)) + '</span>' + (vis ? '<span class="rs' + (rc2 ? ' ' + rc2 : '') + '">' + esc(glue(vis)) + '</span>' : '') + '</span></button>';
   }
@@ -10606,7 +10799,7 @@ window.__lecStart = function () {
     setLeave();
     if (W && W === w0 && S.view === 'set' && W.mode !== 'memsave' && W.mode !== 'gusave' && !PH) goHash('#s=' + setHid());
   }
-  function setOpen(id) {
+  function setOpen(id, go) {   /* go(FD1) = {g, z} 열면서 바로 할 일(다음 세트 카드) · 없으면 첫 화면 */
     var s = id ? setFind(id) : null;
     if (setPv() || !S.set || (id && !s)) return;
     if (PVE && (!s || (s.kind === 'gram' && !(LN && S.set.v2 && S.set.v2['eval'] && S.set.v2.gram)))) { pvNo(); return; }   /* SE1: 쌓인 오답 · 첫 화면 없는 문법 세트 */
@@ -10625,10 +10818,19 @@ window.__lecStart = function () {
     if (!PH) { var sh = '#s=' + setHid(); if (String(location.hash || '') !== sh) goHash(sh); }   /* F2: 목록에서 열면 쌓고 · 세트 안에서 다음 판이면 바꿔치기 */
     try { window.scrollTo(0, 0); } catch (e) { /* 없음 */ }
     if (LN && LN.open(s)) return;   /* ③b */
-    if (!(V2.s === 2 && L.v2u.on('eval'))) { lsOpen(s); return; }   /* SP1 새 틀 */
-    setGo(s);
+    if (!(V2.s === 2 && L.v2u.on('eval'))) { lsOpen(s, go); return; }   /* SP1 새 틀 */
+    setGo(s, go);
   }
-  function setGo(s) {
+  /* FD1: 첫 화면의 단추를 누른 것과 같은 길 · 받는 동안 «‹ 목록»을 누르면 늦게 온 답은 버려짐(WRUN) */
+  function setRun(go) {
+    if (go.g === 'test') { tStart(); return; }
+    if (go.g === 'gu') { W.gz = go.z; guLoad(); return; }
+    W.mode = 'sload';
+    setPage(setHead('목록') + '<div class="sload"></div>');
+    if (go.g === 'rx') rxVoc(); else if (lsOn() && SX.mem) SX.mem(); else memLoad();
+  }
+  function setGo(s, go) {
+    if (go) { setRun(go); return; }
     if (!s) tStart();
     else if (s.kind === 'voc') s2Draw('');
     else if (s.kind === 'gram') tStart();
@@ -10678,6 +10880,15 @@ window.__lecStart = function () {
     if (a.charAt(0) === 'L') { if (LN) LN.click(a.slice(1), el); return; }   /* ③b */
     if (a.charAt(0) === 'Z') { if (lsOn()) SX.click(a.slice(1), el); return; }   /* SP1 */
     if (a === 'open') { setOpen(attr(el, 'data-id')); return; }
+    if (a === 'fd') { fdTog(el); return; }   /* FD1 */
+    if (a === 'fgo') {
+      g = attr(el, 'data-g');
+      if (S.view !== 'list') return;
+      if (PVE && g === 'test') { pvNo(); return; }
+      if (g !== 'test') sayPrime();   /* 이 누름 안에서 말소리를 미리 엶 */
+      setOpen(attr(el, 'data-id'), { g: g, z: +attr(el, 'data-z') || 0 });
+      return;
+    }
     if (a === 'lis' || a === 'doc') { moTap(a, attr(el, 'data-id')); return; }   /* LI1 */
     if (a === 'dmore') { shTog(el, 'docMore'); return; }   /* UI1 모두 ↔ 접기 */
     if (a === 'mback') { moBack(); return; }
@@ -11666,10 +11877,7 @@ window.__lecStart = function () {
     return false;
   }
   function passNextHTML() {
-    var rows = setRows(), nx = null, i, l;
-    for (i = 0; i < rows.length && !nx; i += 1) {
-      if (String(rows[i].id) !== String(W.id) && !setDone(rows[i])) nx = { set: true, id: rows[i].id, lab: '다음 ' + KIND_W[rows[i].kind] + ' · ' + rows[i].title, sub: setSub(rows[i], false) };
-    }
+    var s = setNx(W.id), nx = s ? { set: true, id: s.id, lab: '다음 ' + KIND_W[s.kind] + ' · ' + s.title, sub: setSub(s, false) } : null, l;
     if (!nx && recMode() === 'agree') {
       l = contBest(listBase().reverse());
       if (l) nx = { id: l.id, lab: '이어서 보기 · ' + l.title, sub: leftOf(l, true) };
@@ -14219,7 +14427,7 @@ window.__lecStart = function () {
   function day10(v) { return String(v || '').slice(0, 10); }
   function endNext() {
     if (!T || !T.lec) return null;
-    var cur = T.lec, cid = String(cur.id), arr = listBase().reverse(), ab = absList(arr, attMap(), L.isoDay()), cd = day10(cur.posted_on), c = null, same = false, tie = false, i, l, d, rows;
+    var cur = T.lec, cid = String(cur.id), arr = listBase().reverse(), ab = absList(arr, attMap(), L.isoDay()), cd = day10(cur.posted_on), c = null, same = false, tie = false, i, l, d;
     for (i = 0; i < ab.length; i += 1) { if (String(ab[i].id) !== cid) return { id: ab[i].id, lab: '결석한 날 수업 하나 더', sub: lecSub(ab[i]) }; }
     if (cd) {
       for (i = 0; i < arr.length; i += 1) {
@@ -14233,8 +14441,8 @@ window.__lecStart = function () {
       if (c) return { id: c.id, lab: '다음 강의 보기', sub: lecSub(c) };
     }
     if (!setPv() && S.set && S.set.ok && recMode() === 'agree') {
-      rows = setRows();
-      for (i = 0; i < rows.length; i += 1) { if (!setDone(rows[i])) return { set: true, id: rows[i].id, lab: rows[i].title + ' 시작', sub: setSub(rows[i], true) }; }
+      l = setNx('');
+      if (l) return { set: true, id: l.id, lab: l.title + ' 시작', sub: setSub(l, true) };
     }
     return null;
   }
@@ -15732,7 +15940,7 @@ window.__lecStart = function () {
     QD = {};   /* 11-30 (나) 쓰던 질문 */
     SEEN = null;
     S.key = ''; S.name = ''; S.home = null; S.lectures = []; S.consent = null; S.att = null; S.paper = null; S.pdf = null; S.rng = null; hvSync();
-    S.al = null; S.alFresh = false; S.nIds = null; S.set = null; S.setDirty = false; S.setMore = S.docMore = false; S.bkO = S.bkA = null; S.ntsO = false;
+    S.al = null; S.alFresh = false; S.nIds = null; S.set = null; S.setDirty = false; S.setMore = S.docMore = false; S.bkO = S.bkA = S.fdO = null; S.ntsO = false;
     S.hi = 0;   /* cdl-15 첫날 인사 표시도(다음 학생이 이어받지 않게) */
     spkFresh();
     clearHash();

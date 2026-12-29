@@ -70,6 +70,7 @@ class Run:
             if net and net(r): return
             r.abort()
         c.route('**/*', rt)
+        c.add_init_script("try { if (!localStorage.getItem('hc-set-cls')) localStorage.setItem('hc-set-cls', '*'); } catch (e) {}")   # FD1 «모든 세트»에서 시작
         c.add_init_script('window.__lecNoTry = 1;' + pre)
         return c
     def page(self, c):

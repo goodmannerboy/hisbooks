@@ -330,8 +330,8 @@
     function paintL() {
       var a = rowsAll(), kind = m.on.length && rowOf(m.on[0]) ? rowOf(m.on[0]).kind : '', gs = [], by = {}, h = '', n = 0, qq = env.trim(m.q).toLowerCase().replace(/\s+/g, ''), lock = ph !== 'edit' && ph !== 'done';
       a.forEach(function (x) {
-        var g = env.clsNames((x.class_ids || []).slice().sort()) || '반 없음';
-        if (m.on.indexOf(x.id) >= 0) n += +x.n || 0;
+        var g = env.clsNames((x.class_ids || []).slice().sort()) || (env.who ? env.who(x) : '반 없음');
+        if (m.on.indexOf(x.id) >= 0) n += +x.n || 0; else if (env.skip && env.skip(x)) return;
         if (qq && (str(x.title) + g).toLowerCase().replace(/\s+/g, '').indexOf(qq) < 0 && m.on.indexOf(x.id) < 0) return;
         if (!has(by, g)) { by[g] = []; gs.push(g); }
         by[g].push(x);

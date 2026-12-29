@@ -46,6 +46,7 @@ def page(b, w=1360, h=860, q=''):
             return r.abort()
         r.continue_()
     c.route('**/*', rt)
+    c.add_init_script("try { if (!localStorage.getItem('hc-set-cls')) localStorage.setItem('hc-set-cls', '*'); } catch (e) {}")   # FD1 «모든 세트»에서 시작
     p = c.new_page()
     p.errs = []
     p.urls = c.urls
@@ -317,7 +318,8 @@ def t_kind(b):
 
 def t_next(b):
     p = page(b); p.evaluate("()=>{Storage.prototype.setItem=function(){throw new Error('full')};Storage.prototype.getItem=function(){throw new Error('no')}}")
-    new(p); paste(p, FULL); p.fill('#sd-title', '이어서 1'); act(p, '#sd [data-act=sxCls]'); act(p, '[data-act=spOpen]'); act(p, '[data-v="pc:85"]'); act(p, '[data-v="tm:3"]'); save(p)
+    new(p); paste(p, FULL); p.fill('#sd-title', '이어서 1'); p.query_selector('#sd [data-act=sxCls].on') or act(p, '#sd [data-act=sxCls]'); act(p, '[data-act=spOpen]')   # FD1 저장소가 막히면 «반» 화면 = 보던 반이 켜진 채
+    act(p, '[data-v="pc:85"]'); act(p, '[data-v="tm:3"]'); save(p)
     act(p, '#sd [data-act=sxNext]'); a = val(p); paste(p, FULL); v = val(p)
     ck('next', '저장소가 막혀도 다음 세트에 그대로', a.get('통과 기준') == '85점' and v.get('통과 기준') == '85점', (a, v))
     act(p, '#sd [data-act=sxCls]') if not p.query_selector('#sd [data-act=sxCls].on') else None

@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 40/40 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 41/41 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -80,6 +80,8 @@
 --   (QP1) 학생 질문은 선생님만 봄: lec_qna_list · lec_qna_peek(내 질문과 거기 달린 글만 · 전에 올라온 것도) · lec_ask(늘 private = true) · 표와 있던 줄은 그대로
 --   (SP1) 세트 통과 기준과 답 시간: lec_set.pass_pc(70~100 · 비면 90) · ans_t(0~3 · 비거나 0 이면 없음) · lec_set_pass(원장님) · lec__set_needp(통과 개수) · 어휘 예문 ex(lec__set_ex) ·
 --        보관함은 예문을 ex 칸으로 갈라 둠(lec__box_split · lec__box_join) · lec_see_try(학생으로 보기에서 시험까지 해 보기 · 쓴 것은 모두 되돌리고 답 속의 상태만 남음) · lec_see_ok(그 반 선생님에게 해설 x 도 늘 엶)
+--   (FD1) 보관함 폴더에 볼 사람: lec_fold(폴더 · 볼 반 · 고른 학생 sids = 번호|이름 · 시험 방식) · 폴더 세트 = lec_set 의 fold · box_id(보관함 세트 하나에 한 줄 · lec__fold_sync 가 맞춤) ·
+--        lec_fold_put · lec_fold_del · lec_set_board(한 반의 결과 칸) · 여는 규칙은 세 칸짜리 lec__set_open(세트, 반, 학생) · 학생 목록의 차례와 한 장만 = lec__set_order
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -33643,10 +33645,2773 @@ begin
 end
 $$;
 
+-- ===== FD1(12-29 원장님 «만들기») 세트를 반별로 보기 + 보관함 폴더에 볼 사람 정하기 =====
+--   폴더에 볼 반 · 학생을 한 번 정하면(lec_fold) 그 폴더의 세트마다 «폴더 세트» 한 줄(lec_set · fold = true · box_id)이 생겨 학생 폰에 나옴
+--   가) 표 · 칸  나) 안쪽 함수  다) 있던 함수 서른하나 다시 정함  라) 겉 함수 셋(lec_fold_put · lec_fold_del · lec_set_board)  마) 권한  바) 스스로 점검
+--   자물쇠 차례 = 보관함(pg_advisory lec_box) → lec_box → lec_fold → lec_set → 학생 기록
+
+-- 가) 표 · 칸
+create table if not exists public.lec_fold (
+  folder      text         primary key,
+  class_ids   text[]       not null default '{}'::text[],
+  sids        text[]       not null default '{}'::text[],
+  opt         jsonb        not null default '{}'::jsonb,
+  created_at  timestamptz  not null default now(),
+  updated_at  timestamptz  not null default now(),
+  constraint lec_fold_name_ok check (folder = btrim(folder) and char_length(folder) between 1 and 60),
+  constraint lec_fold_cls_ok  check (cardinality(class_ids) between 0 and 30 and array_position(class_ids, null) is null and not ('*' = any (class_ids)) and not ('' = any (class_ids))),
+  constraint lec_fold_sids_ok check (cardinality(sids) between 0 and 200 and array_position(sids, null) is null and not ('' = any (sids))),
+  constraint lec_fold_opt_ok  check (jsonb_typeof(opt) = 'object')
+);
+revoke all on public.lec_fold from public, anon, authenticated;
+alter table public.lec_fold enable row level security;
+-- box_id = 이 줄을 만든 보관함 세트(하나에 한 줄) · sids = 고른 학생(번호|이름 · 다른 기록의 sid 와 같음) · fold = 폴더가 만든 줄(볼 사람이 비어도 됨)
+alter table public.lec_set add column if not exists box_id uuid references public.lec_box (id) on delete set null;
+alter table public.lec_set add column if not exists sids text[] not null default '{}'::text[];
+alter table public.lec_set add column if not exists fold boolean not null default false;
+create unique index if not exists lec_set_box_uq on public.lec_set (box_id) where box_id is not null;
+create index if not exists lec_set_sids on public.lec_set using gin (sids);
+alter table public.lec_set drop constraint if exists lec_set_cls_ok;
+alter table public.lec_set add constraint lec_set_cls_ok check (cardinality(class_ids) between (case when fold then 0 else 1 end) and 30 and array_position(class_ids, null) is null
+                                                                and not ('*' = any (class_ids)) and not ('' = any (class_ids)));
+alter table public.lec_set drop constraint if exists lec_set_fold_ok;
+alter table public.lec_set add constraint lec_set_fold_ok check (cardinality(sids) between 0 and (case when fold then 200 else 0 end) and array_position(sids, null) is null and (fold or box_id is null));
+
+-- 나) 안쪽 함수
+-- 이 학생에게 열려 있나: 반이 겹치거나 고른 학생 · 반이 하나도 없는 학생(퇴원)은 닫힘
+create or replace function public.lec__set_open(s public.lec_set, p_cls text[], p_sid text) returns boolean
+language sql stable set search_path = public as $$
+  select coalesce(not s.hidden and s.posted_on <= public.lec__set_today() and cardinality(p_cls) > 0 and (s.class_ids && p_cls or p_sid = any (s.sids)), false)
+$$;
+
+-- 보관함 자리: {box, fd 폴더, fi 폴더 안 차례(1부터)} · 보관함에 없으면 {}
+create or replace function public.lec__box_of(p_set uuid) returns jsonb
+language sql stable set search_path = public as $$
+  select coalesce((select jsonb_build_object('box', b.id, 'fd', b.folder,
+                            'fi', (select count(*) from public.lec_box y where y.folder = b.folder and (y.ord, y.created_at, y.id) <= (b.ord, b.created_at, b.id)))
+                     from public.lec_box b where p_set = any (b.set_ids) order by b.created_at, b.id limit 1), '{}'::jsonb)
+$$;
+
+-- 시험 방식 다듬기: {tn 1~300, pc 70~100, at 1~3, rx [ih · sh · en · vo], vn 1~99999} · 빈 칸은 뺌 · 틀리면 null
+create or replace function public.lec__fold_opt(p jsonb) returns jsonb
+language plpgsql immutable set search_path = public as $$
+declare
+  v_o  jsonb := '{}'::jsonb;
+  v_rx jsonb;
+  t    record;
+begin
+  if jsonb_typeof(p) is distinct from 'object' then
+    return null;
+  end if;
+  for t in select * from (values ('tn', 1, 300), ('pc', 70, 100), ('at', 1, 3), ('vn', 1, 99999)) as w(k, lo, hi) loop
+    continue when coalesce(jsonb_typeof(p -> t.k), 'null') = 'null';
+    if jsonb_typeof(p -> t.k) <> 'number' or (p ->> t.k) !~ '^[0-9]{1,5}$' or (p ->> t.k)::integer not between t.lo and t.hi then
+      return null;
+    end if;
+    v_o := v_o || jsonb_build_object(t.k, (p ->> t.k)::integer);
+  end loop;
+  if coalesce(jsonb_typeof(p -> 'rx'), 'null') <> 'null' then
+    if jsonb_typeof(p -> 'rx') <> 'array' or exists (select 1 from jsonb_array_elements(p -> 'rx') as u(e) where u.e not in ('"ih"'::jsonb, '"sh"'::jsonb, '"en"'::jsonb, '"vo"'::jsonb)) then
+      return null;
+    end if;
+    select jsonb_agg(w.k order by w.o) into v_rx from unnest(array['ih', 'sh', 'en', 'vo']) with ordinality as w(k, o) where p -> 'rx' ? w.k;
+    if v_rx is not null then
+      v_o := v_o || jsonb_build_object('rx', v_rx);
+    end if;
+  end if;
+  return v_o;
+end
+$$;
+
+-- 맞춤: 보관함 세트마다 폴더 세트 한 줄을 폴더의 볼 사람 · 이름 · 문항에 맞춤(몇 번을 불러도 같음 · 바뀐 것이 없으면 줄을 안 건드림) · 부르는 쪽이 자물쇠를 잡음
+--   볼 사람은 폴더와 똑같이(거울) · 손으로 올린 세트가 이미 있는 반에도 열림 → 두 장이 되면 학생 목록이 한 장만 줌(lec__set_order)
+--   p_opt = 폴더의 시험 방식을 다시 적용 · 답 {made: 새로 만든 수, bad: 문항이 잘못된 세트 이름}
+create or replace function public.lec__fold_sync(p_box uuid[], p_opt boolean) returns jsonb
+language plpgsql volatile set search_path = public as $$
+declare
+  b       record;
+  l       public.lec_set;
+  v_raw   jsonb;
+  v_chk   jsonb;
+  v_items jsonb;
+  v_hi    integer;
+  v_tn    integer;
+  v_pc    integer;
+  v_at    integer;
+  v_rx    text[];
+  v_rn    integer;
+  v_id    uuid;
+  v_made  integer := 0;
+begin
+  for b in select x.id, x.folder, x.title, x.kind, x.items, x.ex, x.n, x.set_ids, coalesce(f.class_ids, '{}'::text[]) as cls, coalesce(f.sids, '{}'::text[]) as sids, coalesce(f.opt, '{}'::jsonb) as opt
+             from public.lec_box x left join public.lec_fold f on f.folder = x.folder
+            where x.id = any (p_box) order by x.folder, x.ord, x.created_at, x.id loop
+    select * into l from public.lec_set xs where xs.box_id = b.id for no key update;
+    continue when l.id is null and cardinality(b.cls) = 0 and cardinality(b.sids) = 0;
+    -- 시험 방식: lec_set_testn · lec_set_pass · lec_rx_set 과 같은 규칙(문법은 말하기 없음 · 구문은 시험 없음)
+    v_tn := case when b.kind <> 'gu' then (b.opt ->> 'tn')::integer end;   -- 문항이 그보다 적어도 폴더 값 그대로(낼 때 lec__set_tq 가 전부로 봄 · 나중에 늘면 저절로 먹음)
+    v_pc := case when b.kind <> 'gu' then (b.opt ->> 'pc')::integer end;
+    v_at := case when b.kind <> 'gu' then (b.opt ->> 'at')::integer end;
+    v_rx := array(select w.k from unnest(array['ih', 'sh', 'en', 'vo']) with ordinality as w(k, o)
+                   where coalesce(b.opt -> 'rx' ? w.k, false) and case when w.k = 'vo' then b.kind = 'voc' else b.kind = 'gu' end order by w.o);
+    v_rx := case when cardinality(v_rx) > 0 then v_rx end;
+    v_rn := case when b.kind = 'voc' and v_rx is not null then (b.opt ->> 'vn')::integer end;
+    v_raw := case when b.kind = 'voc' then public.lec__box_join(b.items, b.ex) else b.items end;
+    if l.id is null then
+      v_chk := public.lec__set_check(b.kind, v_raw);
+      if not coalesce((v_chk ->> 'ok')::boolean, false) then
+        return jsonb_build_object('made', v_made, 'bad', b.title);
+      end if;
+      v_items := public.lec__set_keys(b.kind, '[]'::jsonb, v_chk -> 'items', 0);
+      insert into public.lec_set (kind, title, class_ids, sids, fold, box_id, items, n, made_by, k_hi, created_at, test_n, pass_pc, ans_t, rx, rec_n, posted_on)
+      values (b.kind, b.title, b.cls, b.sids, true, b.id, v_items, b.n, 'Benjamin',
+              (select max(substr(u.e ->> 'k', 2)::integer) from jsonb_array_elements(v_items) as u(e)), now() - v_made * interval '1 millisecond',   -- 폴더 차례 = 목록 차례
+              v_tn, v_pc, v_at, v_rx, v_rn, public.lec__set_today())
+      returning id into v_id;
+      update public.lec_box x set set_ids = array_append(x.set_ids, v_id) where x.id = b.id;
+      v_made := v_made + 1;
+      continue;
+    end if;
+    v_items := l.items;
+    v_hi := l.k_hi;
+    if v_raw is distinct from (select jsonb_agg(u.e - 'k' order by u.o) from jsonb_array_elements(l.items) with ordinality as u(e, o)) then
+      v_chk := public.lec__set_check(b.kind, v_raw);
+      if not coalesce((v_chk ->> 'ok')::boolean, false) then
+        return jsonb_build_object('made', v_made, 'bad', b.title);
+      end if;
+      v_hi := coalesce(l.k_hi, public.lec__set_khi(l.id, l.items));
+      v_items := public.lec__set_keys(b.kind, l.items, v_chk -> 'items', v_hi);
+      select greatest(v_hi, coalesce(max(substr(u.e ->> 'k', 2)::integer), 0)) into v_hi
+        from jsonb_array_elements(v_items) as u(e) where coalesce(u.e ->> 'k', '') ~ '^k[0-9]{1,6}$';
+    end if;
+    update public.lec_set xs
+       set title = b.title, items = v_items, n = b.n, k_hi = v_hi, class_ids = b.cls, sids = b.sids, updated_at = now(),
+           posted_on = case when cardinality(xs.class_ids) + cardinality(xs.sids) = 0 and cardinality(b.cls) + cardinality(b.sids) > 0 then public.lec__set_today() else xs.posted_on end
+     where xs.id = l.id and (xs.title, xs.items, xs.n, xs.class_ids, xs.sids) is distinct from (b.title, v_items, b.n, b.cls, b.sids);
+    if coalesce(p_opt, false) then
+      update public.lec_set xs set test_n = v_tn, rx = v_rx, rec_n = v_rn, updated_at = now()
+       where xs.id = l.id and (xs.test_n, xs.rx, xs.rec_n) is distinct from (v_tn, v_rx, v_rn);
+      if b.kind <> 'gu' and (l.pass_pc, coalesce(l.ans_t, 0)) is distinct from (v_pc, coalesce(v_at, 0)) then
+        perform public.lec_set_pass(l.id, v_pc, v_at);   -- 새 기준을 이미 넘은 학생은 바로 통과
+      end if;
+    end if;
+  end loop;
+  return jsonb_build_object('made', v_made);
+end
+$$;
+
+-- 보관함에서 지우기: 폴더 세트는 학생 기록이 하나라도 있으면 숨긴 보통 세트로 남기고 · 없으면 lec_set_del 과 같은 뒤처리로 지움 · 손으로 올린 세트는 그대로
+create or replace function public.lec__box_rm(p_ids uuid[]) returns jsonb
+language plpgsql volatile set search_path = public as $$
+declare
+  r      record;
+  v_n    integer;
+  v_l    integer := 0;
+  v_kept integer := 0;
+begin
+  perform 1 from public.lec_box x where x.id = any (p_ids) order by x.id for update;
+  for r in select xs.id from public.lec_set xs where xs.box_id = any (p_ids) order by xs.id for update loop
+    v_l := v_l + 1;
+    if exists (select 1 from public.lec_set_prog xp where xp.set_id = r.id) or exists (select 1 from public.lec_set_try xt where xt.set_id = r.id)
+       or exists (select 1 from public.lec_set_rec xr where xr.set_id = r.id) then
+      update public.lec_set xs set hidden = true, box_id = null, updated_at = now() where xs.id = r.id;
+      v_kept := v_kept + 1;
+    else
+      delete from public.lec_set xs where xs.id = r.id;
+    end if;
+  end loop;
+  delete from public.lec_box x where x.id = any (p_ids);
+  get diagnostics v_n = row_count;
+  return jsonb_build_object('n', v_n, 'l', v_l, 'kept', v_kept);
+end
+$$;
+
+-- 이름을 고친 학생: 고른 학생 목록의 옛 열쇠를 새 열쇠로(새 열쇠가 이미 있으면 옛것만 뺌)
+create or replace function public.lec__fold_move(p_old text, p_new text) returns void
+language plpgsql volatile security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.lec_fold f where p_old = any (f.sids)) and not exists (select 1 from public.lec_set xs where xs.sids @> array[p_old]) then
+    return;
+  end if;
+  perform pg_advisory_xact_lock(hashtext('lec_box'));
+  update public.lec_fold f set sids = case when p_new = any (f.sids) then array_remove(f.sids, p_old) else array_replace(f.sids, p_old, p_new) end, updated_at = now()
+   where p_old = any (f.sids);
+  update public.lec_set xs set sids = case when p_new = any (xs.sids) then array_remove(xs.sids, p_old) else array_replace(xs.sids, p_old, p_new) end
+   where xs.sids @> array[p_old];
+end
+$$;
+
+-- 학생 목록의 차례(lec_set_home · lec_set_more 가 함께 씀): ids 보이는 세트 전부(앞부분 + 뒷부분) · f 앞부분 수 · x 연 폴더의 세트마다 {fo 폴더 이름, fi 폴더 안 차례}
+--   연 폴더가 없으면 공개일 새것부터 그대로 · f 40
+--   연 폴더가 있으면 앞부분 = 앞 40개와 연 폴더의 세트(새것부터 300개) · 같은 보관함 세트가 두 장 열리면 한 장만(통과한 것 → 마지막에 공부한 것 → 손으로 올린 것 → 새것)
+create or replace function public.lec__set_order(p_cls text[], p_sid text) returns jsonb
+language plpgsql stable set search_path = public as $$
+declare
+  v_fd  text[];
+  v_out jsonb;
+begin
+  if cardinality(p_cls) > 0 then
+    select array_agg(f.folder) into v_fd from public.lec_fold f where f.class_ids && p_cls or p_sid = any (f.sids);
+  end if;
+  if v_fd is null then
+    select jsonb_build_object('ids', coalesce(jsonb_agg(y.id order by y.posted_on desc, y.created_at desc, y.id), '[]'::jsonb), 'f', 40) into v_out
+      from public.lec_set y where public.lec__set_open(y, p_cls, p_sid);
+    return v_out;
+  end if;
+  with op as materialized (
+    select y.id, y.posted_on, y.created_at, y.box_id from public.lec_set y where public.lec__set_open(y, p_cls, p_sid)
+  ), bx as materialized (
+    select distinct on (u.sid) u.sid, z.id as box, z.folder, z.fi
+      from (select b.id, b.folder, b.set_ids, b.created_at, row_number() over (partition by b.folder order by b.ord, b.created_at, b.id) as fi
+              from public.lec_box b where b.folder = any (v_fd)) z
+     cross join lateral unnest(z.set_ids) as u(sid)
+     order by u.sid, z.created_at, z.id
+  ), j as materialized (
+    select op.*, bx.box, bx.folder, bx.fi, count(*) over (partition by bx.box) as c from op left join bx on bx.sid = op.id
+  ), d as (   -- 두 장 이상 열린 보관함 세트 안에서 보일 차례
+    select j.id, row_number() over (partition by j.box order by (xp.pass_at is not null) desc, greatest(xp.last_at, t.at, r.at) desc nulls last, (j.box_id is null) desc, j.posted_on desc, j.created_at desc, j.id) as rn
+      from j
+      left join public.lec_set_prog xp on xp.set_id = j.id and xp.sid = p_sid
+     cross join lateral (select max(coalesce(xt.done_at, xt.created_at)) as at from public.lec_set_try xt where xt.sid = p_sid and xt.set_id = j.id) t
+     cross join lateral (select max(coalesce(xr.done_at, xr.at)) as at from public.lec_set_rec xr where xr.sid = p_sid and xr.set_id = j.id) r
+     where j.box is not null and j.c > 1
+  ), k as (
+    select j.*, row_number() over (order by j.posted_on desc, j.created_at desc, j.id) as a,
+           count(j.box) over (order by j.posted_on desc, j.created_at desc, j.id rows unbounded preceding) as bn
+      from j where not exists (select 1 from d where d.id = j.id and d.rn > 1)
+  ), m as (
+    select k.*, k.a <= 40 or (k.box is not null and k.bn <= 300) as fr from k
+  )
+  select jsonb_build_object('ids', coalesce(jsonb_agg(m.id order by m.fr desc, m.a), '[]'::jsonb), 'f', count(*) filter (where m.fr),
+                            'x', coalesce(jsonb_object_agg(m.id, jsonb_build_object('fo', m.folder, 'fi', m.fi)) filter (where m.box is not null), '{}'::jsonb))
+    into v_out from m;
+  return v_out;
+end
+$$;
+
+-- 다) 있던 함수 다시 정함
+-- (FD1) lec_set_card — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_set_card(p_key text, p_set uuid, p_marks jsonb)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k     public.lec_key;
+  s     public.lec_set;
+  p     public.lec_set_prog;
+  v_day date := public.lec__set_today();
+  v_c   jsonb;
+  v_kk  text;
+  v_v   jsonb;
+  v_me  jsonb;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  if not public.lec__agreed(k.sid) then
+    return jsonb_build_object('ok', false, 'err', 'consent');
+  end if;
+  select * into s from public.lec_set xs where xs.id = p_set;
+  if not found or not public.lec__set_open(s, k.cls, k.sid) then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  if s.kind = 'gram' then
+    return jsonb_build_object('ok', false, 'err', 'kind');
+  end if;
+  if jsonb_typeof(p_marks) is distinct from 'object' or octet_length(p_marks::text) > 4096 then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  if (select count(*) from jsonb_object_keys(p_marks)) > 40
+     or exists (select 1 from jsonb_each(p_marks) as u(kk, v)
+                 where u.v not in ('0'::jsonb, '1'::jsonb) and not (s.kind = 'gu' and u.v = '2'::jsonb)) then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  insert into public.lec_set_prog (sid, set_id) values (k.sid, s.id) on conflict (sid, set_id) do nothing;
+  select * into p from public.lec_set_prog xp where xp.sid = k.sid and xp.set_id = s.id for update;
+  if p.sv_day = v_day and p.sv_n >= 200 then
+    return jsonb_build_object('ok', false, 'err', 'limit');
+  end if;
+  v_c := p.cards;
+  for v_kk, v_v in select u.kk, u.v from jsonb_each(p_marks) as u(kk, v) loop
+    if exists (select 1 from jsonb_array_elements(s.items) as y(e) where y.e ->> 'k' = v_kk) then
+      v_c := jsonb_set(v_c, array[v_kk],
+                       public.lec__set_mark(v_c -> v_kk, v_v in ('1'::jsonb, '2'::jsonb), case when s.kind = 'voc' then 'card' else 'say' end, v_day));
+      if v_v = '2'::jsonb then
+        v_c := jsonb_set(v_c, array[v_kk], (v_c -> v_kk) || jsonb_build_object('v', 1));
+      end if;
+    end if;
+  end loop;
+  update public.lec_set_prog xp
+     set cards = v_c, sv_n = case when xp.sv_day = v_day then xp.sv_n + 1 else 1 end, sv_day = v_day, last_at = now()
+   where xp.sid = k.sid and xp.set_id = s.id;
+  v_me := public.lec__set_me(s, k.sid, v_day);
+  if s.kind = 'voc' then
+    return jsonb_build_object('ok', true, 'seen', v_me -> 'seen', 'known', v_me -> 'known');
+  end if;
+  return jsonb_build_object('ok', true, 'seen', v_me -> 'seen', 'said', v_me -> 'said');
+end
+$$;
+
+-- (FD1) lec_set_due — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_set_due(p_key text)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k     public.lec_key;
+  t     public.lec_set_try;
+  v_day date := public.lec__set_today();
+  v_qs  jsonb;
+  v_cnt integer;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  if not public.lec__agreed(k.sid) then
+    return jsonb_build_object('ok', false, 'err', 'consent');
+  end if;
+  perform pg_advisory_xact_lock(hashtext('lec_set_due|' || k.sid));
+  select * into t from public.lec_set_try xt
+   where xt.sid = k.sid and xt.kind = 'due' and xt.done_at is null
+   order by xt.created_at desc limit 1;
+  if not found then
+    select count(*) into v_cnt from public.lec_set_try xt where xt.sid = k.sid and xt.kind = 'due' and xt.day = v_day;
+    if v_cnt >= 10 then
+      return jsonb_build_object('ok', false, 'err', 'limit');
+    end if;
+    select coalesce(jsonb_agg(z.q order by z.zz, z.on_ desc, z.cr desc, z.o), '[]'::jsonb) into v_qs
+      from (select jsonb_build_object(
+                     'k', u.e ->> 'k', 's', xs.id, 'kd', xs.kind, 't', xs.title,
+                     'f', case when xs.kind = 'voc' then 'w' when public.lec__set_opts(u.e ->> 's') is null then 'r' else 'c' end,
+                     'p', case when xs.kind = 'voc' then u.e ->> 'm' else u.e ->> 's' end,
+                     'o', case when xs.kind = 'voc' then null else to_jsonb(public.lec__set_opts(u.e ->> 's')) end,
+                     'a', case when xs.kind = 'voc' then u.e ->> 'w' else u.e ->> 'a' end,
+                     'x', case when xs.kind = 'voc' then '' else coalesce(u.e ->> 'x', '') end,
+                     'pt', case when xs.kind = 'voc' then '' else coalesce(u.e ->> 'p', '') end) as q,
+                   xp.cards -> (u.e ->> 'k') ->> 'z' as zz, xs.posted_on as on_, xs.created_at as cr, u.o
+              from public.lec_set xs
+              join public.lec_set_prog xp on xp.set_id = xs.id and xp.sid = k.sid
+             cross join lateral jsonb_array_elements(xs.items) with ordinality as u(e, o)
+             where xs.kind in ('voc', 'gram') and public.lec__set_open(xs, k.cls, k.sid)
+               and not public.lec__set_busy(k.sid, xs.id)
+               and public.lec__set_due_on(xp.cards -> (u.e ->> 'k'), v_day)
+             order by 2, 3 desc, 4 desc, 5
+             limit 20) z;
+    if jsonb_array_length(v_qs) = 0 then
+      return jsonb_build_object('ok', true, 'try', null, 'n', 0);
+    end if;
+    insert into public.lec_set_try (sid, set_id, kind, day, n, qs, ans)
+    values (k.sid, null, 'due', v_day, jsonb_array_length(v_qs), v_qs,
+            (select jsonb_agg(null::jsonb) from generate_series(1, jsonb_array_length(v_qs))))
+    returning * into t;
+  end if;
+  return public.lec__set_view(t, jsonb_build_object('set', null, 'title', '쌓인 오답', 'total', t.n, 'need', 0, 'kn', 0, 'round', 0));
+end
+$$;
+
+-- (FD1) lec_rec_begin — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_rec_begin(p_key text, p_set uuid, p_k text, p_mime text, p_bytes integer, p_ms integer)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k      public.lec_key;
+  s      public.lec_set;
+  v_n    integer;
+  v_path text;
+  v_id   uuid;
+  v_exp  timestamptz;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  if not public.lec__agreed(k.sid) then
+    return jsonb_build_object('ok', false, 'err', 'consent');
+  end if;
+  select * into s from public.lec_set xs where xs.id = p_set;
+  if not found or s.kind <> 'gu' or not public.lec__set_open(s, k.cls, k.sid) then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  if p_k is null or not (p_k = any (public.lec__set_rk(s.id, s.kind, s.items, s.rec_n))) then
+    return jsonb_build_object('ok', false, 'err', 'pick');
+  end if;
+  if p_mime is null or p_mime not in ('audio/webm', 'audio/mp4', 'audio/ogg') then
+    return jsonb_build_object('ok', false, 'err', 'mime');
+  end if;
+  if p_bytes is null or p_bytes not between 1 and 1048576 or p_ms is null or p_ms not between 0 and 46000 then
+    return jsonb_build_object('ok', false, 'err', 'size');
+  end if;
+  perform pg_advisory_xact_lock(hashtext('lec_rec_begin|' || k.sid));
+  select count(*) into v_n from public.lec_set_rec xr
+   where xr.sid = k.sid and xr.at >= (public.lec__set_today()::timestamp at time zone 'Asia/Seoul');
+  if v_n >= 400 then
+    return jsonb_build_object('ok', false, 'err', 'limit');
+  end if;
+  -- 같은 문장을 다시 보내면(올리기 실패 뒤 다시 보내기) 앞 올리기 표는 지울 것(old) · 다음 정리에서 파일까지 지움
+  update public.lec_set_rec xr set st = 'old' where xr.sid = k.sid and xr.set_id = s.id and xr.k = p_k and xr.st = 'wait';
+  v_path := s.id::text || '/' || replace(gen_random_uuid()::text, '-', '')
+            || case p_mime when 'audio/webm' then '.webm' when 'audio/mp4' then '.m4a' else '.ogg' end;
+  insert into public.lec_set_rec (sid, set_id, k, path, mime, bytes, ms, st, exp_at, at)
+  values (k.sid, s.id, p_k, v_path, p_mime, p_bytes, p_ms, 'wait', now() + interval '10 minutes', now())
+  returning id, exp_at into v_id, v_exp;
+  return jsonb_build_object('ok', true, 'id', v_id, 'path', v_path, 'exp_at', v_exp);
+end
+$$;
+
+-- (FD1) lec__v2_due — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec__v2_due(p_sid text, p_cls text[]) returns jsonb
+language sql stable set search_path = public as $$
+  select jsonb_build_object('n', coalesce(sum(y.n), 0)::integer,
+                            'now', coalesce(sum(y.nw) filter (where not public.lec__set_busy(p_sid, y.id)), 0)::integer)
+    from (select xs.id, count(*) as n, count(*) filter (where public.lec__set_due_on(c.card, public.lec__set_today())) as nw
+            from public.lec_set xs
+            join public.lec_set_prog xp on xp.set_id = xs.id and xp.sid = p_sid
+           cross join lateral (select xp.cards -> (u.e ->> 'k') as card from jsonb_array_elements(xs.items) as u(e)) c
+           where xs.kind in ('voc', 'gram') and public.lec__set_open(xs, p_cls, p_sid)
+             and coalesce(c.card ->> 'z', '') <> ''
+           group by xs.id) y
+$$;
+
+-- (FD1) lec_set_open_v2 — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_set_open_v2(p_key text, p_set uuid, p_md text)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k      public.lec_key;
+  rn     public.lec_set_run;
+  v_day  date := public.lec__set_today();
+  v_r    jsonb;
+  v_qs   jsonb;
+  v_no   integer;
+  v_cnt  integer;
+  v_o2   jsonb;  -- V2-5
+begin
+  if not coalesce((public.lec__v2_sw() ->> 'eval')::boolean, false) then
+    return jsonb_build_object('ok', false, 'err', 'off');
+  end if;
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  if not public.lec__agreed(k.sid) then
+    return jsonb_build_object('ok', false, 'err', 'consent');
+  end if;
+  if p_md is distinct from 'mem' and p_md is distinct from 'due'
+     and not coalesce(p_md in ('spell', 'guw', 'gram', 'review'), false) then   -- V2-3 새 판 넷
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  perform pg_advisory_xact_lock(hashtext('lec_v2|' || k.sid));
+  if p_md in ('spell', 'guw', 'gram', 'review') then   -- V2-3 새 판 = lec__v2_open3 한 곳(그 모드 스위치 · 판 꾸리기)
+    return public.lec__v2_open3(k, p_set, p_md);
+  end if;
+  if p_md = 'mem' then
+    v_r := public.lec_set_items(p_key, p_set);
+    if (v_r ->> 'ok') is distinct from 'true' then
+      return v_r;
+    end if;
+    select * into rn from public.lec_set_run xr
+     where xr.sid = k.sid and xr.set_id = p_set and xr.md = 'mem' and xr.day = v_day and xr.end_n is null and xr.shut = '{}'::jsonb
+     order by xr.created_at desc limit 1;
+    if not found then
+      select coalesce(max(xr.no), 0) + 1 into v_no from public.lec_set_run xr
+       where xr.sid = k.sid and xr.set_id = p_set and xr.md = 'mem';
+      insert into public.lec_set_run (sid, set_id, md, no, day, seed)
+      values (k.sid, p_set, 'mem', v_no, v_day, hashtext(k.sid || '|' || p_set::text || '|' || v_no::text))
+      returning * into rn;
+    end if;
+    -- V2-5: 켜진 인정 답 {열쇠: [맞춤 글]}(있을 때만 · 폰 채점 = 서버 채점)
+    if to_regprocedure('public.lec__v2_ok2s(uuid)') is not null then
+      v_o2 := public.lec__v2_ok2s(p_set);
+      if v_o2 <> '{}'::jsonb then
+        v_r := v_r || jsonb_build_object('ok2', v_o2);
+      end if;
+    end if;
+    return v_r || public.lec__v2_head(rn);
+  end if;
+  select * into rn from public.lec_set_run xr
+   where xr.sid = k.sid and xr.md = 'due' and xr.day = v_day and xr.end_n is null and xr.shut = '{}'::jsonb
+   order by xr.created_at desc limit 1;
+  if not found then
+    select count(*) into v_cnt from public.lec_set_run xr where xr.sid = k.sid and xr.md = 'due' and xr.day = v_day;
+    if v_cnt >= 10 then
+      return jsonb_build_object('ok', false, 'err', 'limit');
+    end if;
+    select coalesce(jsonb_agg(z.q order by z.zz, z.on_ desc, z.cr desc, z.o), '[]'::jsonb) into v_qs
+      from (select jsonb_build_object(
+                     'k', u.e ->> 'k', 's', xs.id,
+                     'f', case when xs.kind = 'voc' then 'w' when public.lec__set_opts(u.e ->> 's') is null then 'r' else 'c' end) as q,
+                   xp.cards -> (u.e ->> 'k') ->> 'z' as zz, xs.posted_on as on_, xs.created_at as cr, u.o
+              from public.lec_set xs
+              join public.lec_set_prog xp on xp.set_id = xs.id and xp.sid = k.sid
+             cross join lateral jsonb_array_elements(xs.items) with ordinality as u(e, o)
+             where xs.kind in ('voc', 'gram') and public.lec__set_open(xs, k.cls, k.sid)
+               and not public.lec__set_busy(k.sid, xs.id)
+               and public.lec__set_due_on(xp.cards -> (u.e ->> 'k'), v_day)
+             order by 2, 3 desc, 4 desc, 5
+             limit 20) z;
+    if jsonb_array_length(v_qs) = 0 then
+      return jsonb_build_object('ok', true, 'b', null, 'n', 0, 'q', '[]'::jsonb, 'today', to_char(v_day, 'YYYY-MM-DD'));
+    end if;
+    select count(*) + 1 into v_no from public.lec_set_run xr where xr.sid = k.sid and xr.md = 'due';
+    insert into public.lec_set_run (sid, set_id, md, no, day, n, qs, seed)
+    values (k.sid, null, 'due', v_no, v_day, jsonb_array_length(v_qs), v_qs, hashtext(k.sid || '||' || v_no::text))
+    returning * into rn;
+  end if;
+  select coalesce(jsonb_agg(jsonb_build_object(
+           's', xs.id, 'k', q.e ->> 'k', 'kd', xs.kind, 't', xs.title, 'f', q.e ->> 'f',
+           'p', case when xs.kind = 'voc' then it.e ->> 'm' else it.e ->> 's' end,
+           'o', case when xs.kind = 'voc' then null else to_jsonb(public.lec__set_opts(it.e ->> 's')) end,
+           'a', case when xs.kind = 'voc' then it.e ->> 'w' else it.e ->> 'a' end,
+           'x', case when xs.kind = 'voc' then '' else coalesce(it.e ->> 'x', '') end,
+           'pt', case when xs.kind = 'voc' then '' else coalesce(it.e ->> 'p', '') end) order by q.o), '[]'::jsonb)
+    into v_r
+    from jsonb_array_elements(rn.qs) with ordinality as q(e, o)
+    join public.lec_set xs on xs.id = (q.e ->> 's')::uuid
+   cross join lateral (select y.e from jsonb_array_elements(xs.items) as y(e) where y.e ->> 'k' = q.e ->> 'k' limit 1) it
+   where public.lec__set_open(xs, k.cls, k.sid) and not public.lec__set_busy(k.sid, xs.id) and not (rn.shut ? xs.id::text);
+  if to_regprocedure('public.lec__v2_ok2q(jsonb)') is not null then  -- V2-5: 쓰기 문항에 켜진 인정 답 a2(있을 때만)
+    v_r := public.lec__v2_ok2q(v_r);
+  end if;
+  return jsonb_build_object('ok', true, 'n', jsonb_array_length(v_r), 'q', v_r, 'title', '쌓인 오답') || public.lec__v2_head(rn);
+end
+$$;
+
+-- (FD1) lec_set_log_v2 — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_set_log_v2(p_key text, p_rows jsonb)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k      public.lec_key;
+  s      public.lec_set;
+  rn     public.lec_set_run;
+  v_cl   text;
+  v_e    jsonb;
+  v_r    jsonb;
+  v_ok   jsonb := '[]'::jsonb;
+  v_bad  jsonb := '[]'::jsonb;
+  v_new  text[] := '{}';
+  v_b    text;
+  v_it   jsonb;
+  v_q    jsonb;
+  v_f    text;
+  v_v    text;
+  v_sr   boolean;
+  v_okr  boolean;
+  v_src  text;
+  v_v1   boolean;
+  v_why  text;
+  v_ta   timestamptz;
+  v_set  uuid;
+  v_lim  integer;
+  v_lday date;
+  v_lcnt integer := 0;
+  v_id   text;
+  v_day  date;
+  v_sets uuid[] := '{}';
+  v_me   jsonb;
+  v_o2   bigint;  -- V2-5
+  v_qc   jsonb;   -- 11-23 새 판 문항의 세트 · 문항(판마다 한 번 · lec__v2_qc)
+  v_mg   boolean; -- 11-23 외우기 판: 세트를 못 씀(gone · 판마다 한 번)
+  v_mi   jsonb;   -- 11-23 외우기 판: 문항 열쇠 → 첫 문항(판마다 한 번)
+  v_lk   jsonb;   -- 11-23 검수 고침: 판 없는 줄의 세트 → 지금 문항 열쇠({s: {k: true}} · 볼 수 있는 세트만 · 세트마다 한 번 풂)
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  if not public.lec__agreed(k.sid) then
+    return jsonb_build_object('ok', false, 'err', 'consent');
+  end if;
+  if jsonb_typeof(p_rows) is distinct from 'array' then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  if jsonb_array_length(p_rows) > 100 or octet_length(p_rows::text) > 61440 then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  v_cl := coalesce(k.cls[1], '');
+  select c.lim into v_lim from public.lec_v2_cfg c where c.id = 1;
+  v_lim := coalesce(v_lim, 3000);
+  perform pg_advisory_xact_lock(hashtext('lec_v2|' || k.sid));
+  -- 1) 꼴 검사
+  for v_e in select x.e from jsonb_array_elements(p_rows) as x(e) loop
+    v_r := public.lec__v2_row(v_e);
+    if v_r is null then
+      if jsonb_typeof(v_e) = 'object' and jsonb_typeof(v_e -> 'id') = 'string' then
+        v_bad := v_bad || jsonb_build_array(left(v_e ->> 'id', 40));
+      end if;
+    else
+      v_ok := v_ok || jsonb_build_array(v_r);
+    end if;
+  end loop;
+  -- 2) 판마다
+  for v_b in select distinct x.e ->> 'b' from jsonb_array_elements(v_ok) as x(e) loop
+    select * into rn from public.lec_set_run xr where xr.id = v_b::uuid and xr.sid = k.sid;
+    if not found then
+      if exists (select 1 from public.lec_set_try xt where xt.id = v_b::uuid and xt.sid = k.sid and xt.kind in ('test', 'drill')) then
+        perform public.lec__v2_ev(k.sid, v_cl, v_b::uuid,
+                                  (select jsonb_agg(x.e) from jsonb_array_elements(v_ok) as x(e) where x.e ->> 'b' = v_b));
+      else
+        -- 판 없는 줄(폰이 만든 판 · 기록만) · 11-23 검수 고침: 넣는 줄 = 둘 가운데 하나 · 아니면 넣지 않고 bad(폰은 받은 것으로 치고 버림)
+        --   ① k 를 댔으면 s 가 이 학생이 볼 수 있는 세트(lec__set_open · 판 있는 갈래와 같은 꼴) · k 가 그 세트 문항에 지금 있는 열쇠
+        --      (운영 문항 열쇠는 lec__set_keys 가 늘 '^k[0-9]{1,6}$' 꼴로 매김 = 지금 열쇠면 그 꼴 · 꼴을 따로 다시 보지 않음)
+        --   ② k 가 빈 칸(열쇠를 대지 않음 = 옛 시험 · 드릴 · 쌓인 오답 판은 폰에 열쇠를 안 줌 · log 스위치 기록)이고 s 가 비었거나 볼 수 있는 세트
+        --   (남의 세트 · 없는 열쇠를 적어 열쇠 상한(lec__set_khi)을 올리는 길을 막음 · 세트마다 문항을 한 번만 풂)
+        select coalesce(jsonb_object_agg(xs.id::text,
+                          (select coalesce(jsonb_object_agg(y.e ->> 'k', true), '{}'::jsonb)
+                             from jsonb_array_elements(case when jsonb_typeof(xs.items) = 'array' then xs.items else '[]'::jsonb end) as y(e)
+                            where jsonb_typeof(y.e -> 'k') = 'string')), '{}'::jsonb)
+          into v_lk
+          from public.lec_set xs
+         where xs.id in (select distinct (x.e ->> 's')::uuid from jsonb_array_elements(v_ok) as x(e)
+                          where x.e ->> 'b' = v_b and x.e ->> 's' is not null)
+           and public.lec__set_open(xs, k.cls, k.sid);
+        insert into public.lec_set_log (id, sid, cl, b, bk, i, n, set_id, k, f, v, h, ms, nx, om, pr, ago, ta, day, pt, st, bo, why)
+        select x.e ->> 'id', k.sid, v_cl, v_b::uuid, 'log', (x.e ->> 'i')::integer, (x.e ->> 'n')::integer,
+               (x.e ->> 's')::uuid, x.e ->> 'k', x.e ->> 'f', x.e ->> 'v', (x.e ->> 'h')::boolean,
+               (x.e ->> 'ms')::integer, (x.e ->> 'nx')::integer, (x.e ->> 'om')::integer, (x.e ->> 'pr')::boolean,
+               (x.e ->> 'ago')::bigint, public.lec__v2_ta((x.e ->> 'ago')::bigint, null),
+               (public.lec__v2_ta((x.e ->> 'ago')::bigint, null) at time zone 'Asia/Seoul')::date,
+               (x.e ->> 'pt')::bigint, x.e ->> 'st', public.lec__v2_ta((x.e ->> 'ago')::bigint, null), 'log'
+          from jsonb_array_elements(v_ok) as x(e)
+         where x.e ->> 'b' = v_b
+           and case when coalesce(x.e ->> 'k', '') = '' then x.e ->> 's' is null or v_lk ? (x.e ->> 's')
+                    else coalesce((v_lk -> (x.e ->> 's')) ? (x.e ->> 'k'), false) end
+        on conflict (id) do nothing;
+        select v_bad || coalesce(jsonb_agg(x.e -> 'id'), '[]'::jsonb) into v_bad
+          from jsonb_array_elements(v_ok) as x(e)
+         where x.e ->> 'b' = v_b
+           and not (case when coalesce(x.e ->> 'k', '') = '' then x.e ->> 's' is null or v_lk ? (x.e ->> 's')
+                         else coalesce((v_lk -> (x.e ->> 's')) ? (x.e ->> 'k'), false) end);
+      end if;
+      continue;
+    end if;
+    if rn.md = 'mem' then
+      select * into s from public.lec_set xs where xs.id = rn.set_id;
+      -- 11-23 판마다 한 번(줄마다 큰 세트를 다시 풀지 않음 · 답은 예전 줄마다 셈과 같음 · 시험 실행이 옛 함수와 견줌)
+      v_mg := coalesce(s.id is null or not public.lec__set_open(s, k.cls, k.sid) or s.kind = 'gram', false);
+      v_mi := case when not v_mg then
+                (select coalesce(jsonb_object_agg(z.k, z.e), '{}'::jsonb)
+                   from (select distinct on (y.e ->> 'k') y.e ->> 'k' as k, y.e
+                           from jsonb_array_elements(s.items) with ordinality as y(e, o)
+                          where y.e ->> 'k' is not null
+                          order by y.e ->> 'k', y.o) z) end;
+    end if;
+    v_qc := case when rn.md not in ('mem', 'due') then public.lec__v2_qc(rn, k.cls) end;   -- 11-23 줄마다 큰 세트를 다시 풀지 않음
+    for v_e in select x.e from jsonb_array_elements(v_ok) as x(e) where x.e ->> 'b' = v_b order by (x.e ->> 'i')::integer, (x.e ->> 'ago')::bigint desc, x.e ->> 'id' loop
+      v_ta := public.lec__v2_ta((v_e ->> 'ago')::bigint, rn.created_at);
+      v_why := '';
+      v_sr := null;
+      v_okr := false;
+      v_src := '';
+      v_v1 := false;
+      v_it := null;
+      v_f := v_e ->> 'f';
+      v_v := v_e ->> 'v';
+      if rn.md = 'mem' then
+        v_set := rn.set_id;
+        if v_mg then
+          v_why := 'gone';
+        else
+          v_it := v_mi -> (v_e ->> 'k');
+          if v_it is null then
+            v_why := 'gone';
+          elsif v_f = 'k' and (v_v in ('0', '1') or (s.kind = 'gu' and v_v = '2')) then
+            v_okr := v_v in ('1', '2');
+            v_sr := v_okr;
+            v_v1 := v_v = '2';
+            v_src := case when s.kind = 'voc' then 'card' else 'say' end;
+          elsif v_f = 'sp' and s.kind = 'voc' then
+            v_sr := not (v_e ->> 'lg')::boolean and public.lec__set_spell_v2(v_v, s.items, v_e ->> 'k');
+            v_okr := v_sr and not (v_e ->> 'h')::boolean;
+            v_src := 'card';
+          elsif v_f = 'se' and s.kind = 'gu' then
+            v_sr := not (v_e ->> 'lg')::boolean and public.lec__set_sent_v2(v_v, v_it ->> 'e');
+            v_okr := v_sr and not (v_e ->> 'h')::boolean;
+            v_src := 'say';
+          else
+            v_why := 'gone';
+          end if;
+        end if;
+      elsif rn.md <> 'due' then   -- V2-3 새 판(spell · guw · gram · review) 채점 = lec__v2_judge 한 곳(11-23 판마다 만든 v_qc 로 · 답 같음)
+        v_q := public.lec__v2_judge_c(v_qc, v_e);
+        v_set := (v_q ->> 's')::uuid;
+        v_why := v_q ->> 'why';
+        v_f := v_q ->> 'f';
+        v_sr := (v_q ->> 'sr')::boolean;
+        v_okr := coalesce((v_q ->> 'ok')::boolean, false);
+        v_src := coalesce(v_q ->> 'src', '');
+        if v_why = '' then   -- V2-35 아래 V2-5 인정 답(sp · se · r)이 세트 종류(s.kind)를 읽음 · 이 판 줄의 세트로
+          select * into s from public.lec_set xs where xs.id = v_set;
+        end if;
+      else
+        v_set := case when (v_e ->> 's') is not null then (v_e ->> 's')::uuid end;
+        select q.e into v_q from jsonb_array_elements(rn.qs) as q(e)
+         where q.e ->> 's' = (v_e ->> 's') and q.e ->> 'k' = (v_e ->> 'k') limit 1;
+        if v_q is null then
+          v_why := 'gone';
+        else
+          select * into s from public.lec_set xs where xs.id = v_set;
+          if not found or not public.lec__set_open(s, k.cls, k.sid) then
+            v_why := 'gone';
+          else
+            select y.e into v_it from jsonb_array_elements(s.items) as y(e) where y.e ->> 'k' = (v_e ->> 'k') limit 1;
+            if v_it is null then
+              v_why := 'gone';
+            else
+              v_f := v_q ->> 'f';
+              if v_f = 'c' then
+                v_sr := public.lec__set_norm(v_v) = public.lec__set_norm(v_it ->> 'a');
+              else
+                v_sr := public.lec__set_match(v_v, case when s.kind = 'voc' then v_it ->> 'w' else v_it ->> 'a' end);
+              end if;
+              v_sr := coalesce(v_sr, false) and not (v_e ->> 'lg')::boolean and btrim(v_v) <> '';
+              v_okr := v_sr and not (v_e ->> 'h')::boolean;
+              v_src := 'due';
+            end if;
+          end if;
+        end if;
+      end if;
+      -- V2-5: 쓰기 답(단어 sp · 구문 se · 쌓인 오답 w · r)이 틀렸으면 켜진 인정 답(V2-5 절이 있을 때만 · 400자 넘는 답 빼고)
+      v_o2 := null;
+      if v_why = '' and v_sr is false and v_f in ('sp', 'se', 'w', 'r') and not (v_e ->> 'lg')::boolean
+         and to_regprocedure('public.lec__v2_ok2id(uuid,text,text,text)') is not null then
+        v_o2 := public.lec__v2_ok2id(v_set, v_e ->> 'k', s.kind, v_v);
+        if v_o2 is not null then
+          v_sr := true;
+          v_okr := not (v_e ->> 'h')::boolean;
+        end if;
+      end if;
+      -- 평가를 연 세트(닫은 뒤 답 · 지금 열린 시험 · 드릴) = 기록만(바른 답 엿보기 막기 · 옛 lec_set_ans 의 testing 과 같은 뜻)
+      if v_why = '' and ((rn.shut ? v_set::text and v_ta >= (rn.shut ->> v_set::text)::timestamptz)
+                         or public.lec__set_busy(k.sid, v_set)) then
+        v_why := 'shut';
+      end if;
+      insert into public.lec_set_log (id, sid, cl, b, bk, i, n, set_id, k, f, v, h, ms, nx, om, pr, sr, ok, src, v1,
+                                      ago, ta, day, pt, st, bo, why)
+      values (v_e ->> 'id', k.sid, v_cl, rn.id, rn.md, (v_e ->> 'i')::integer, (v_e ->> 'n')::integer, v_set,
+              v_e ->> 'k', coalesce(v_f, ''), v_v, (v_e ->> 'h')::boolean, (v_e ->> 'ms')::integer, (v_e ->> 'nx')::integer,
+              (v_e ->> 'om')::integer, (v_e ->> 'pr')::boolean, v_sr, v_okr, v_src, v_v1,
+              (v_e ->> 'ago')::bigint, v_ta, (v_ta at time zone 'Asia/Seoul')::date, (v_e ->> 'pt')::bigint, v_e ->> 'st',
+              rn.created_at, v_why)
+      on conflict (id) do nothing;
+      if found and v_o2 is not null then  -- V2-5: 채점 때 인정 답으로 맞음 표시
+        insert into public.lec_set_fix (ok2, log_id, ok, g) values (v_o2, v_e ->> 'id', true, true);
+      end if;
+      if found and v_why = '' then
+        v_new := v_new || (v_e ->> 'id');
+      end if;
+    end loop;
+    update public.lec_set_run xr
+       set last_i = greatest(xr.last_i, (select max((x.e ->> 'i')::integer) from jsonb_array_elements(v_ok) as x(e) where x.e ->> 'b' = v_b)),
+           end_n = greatest(xr.end_n, (select max((x.e ->> 'n')::integer) from jsonb_array_elements(v_ok) as x(e) where x.e ->> 'b' = v_b))
+     where xr.id = rn.id;
+  end loop;
+  -- 3) 새 줄만 (판 연 때 · 판 · 순번) 차례로 카드에 반영 · 하루 반영 한도(연습 줄만 셈)
+  for v_id, v_day, v_set in
+    select xl.id, xl.day, xl.set_id from public.lec_set_log xl
+     where xl.id = any (v_new) order by xl.bo, xl.b, xl.i, xl.id, xl.id
+  loop
+    if v_lday is distinct from v_day then
+      select count(*) into v_lcnt from public.lec_set_log xl
+       where xl.day = v_day and xl.sid = k.sid and xl.done and xl.bk in ('mem', 'due', 'spell', 'guw', 'gram', 'review');   -- V2-3
+      v_lday := v_day;
+    end if;
+    if v_lcnt >= v_lim then
+      update public.lec_set_log xl set why = 'lim' where xl.id = v_id;
+    elsif public.lec__v2_apply(v_id) = 'ok' then
+      v_lcnt := v_lcnt + 1;
+      if not (v_set = any (v_sets)) then
+        v_sets := v_sets || v_set;
+      end if;
+    end if;
+  end loop;
+  -- 4) 답(바른 답 0): got · bad · 반영한 세트의 요약(lec__set_me) · 목록 쌓인 오답 수
+  select coalesce(jsonb_agg(xl.id), '[]'::jsonb) into v_r
+    from public.lec_set_log xl
+   where xl.sid = k.sid and xl.id in (select x.e ->> 'id' from jsonb_array_elements(v_ok) as x(e));
+  select coalesce(jsonb_object_agg(xs.id::text, public.lec__set_me(xs, k.sid, public.lec__set_today())), '{}'::jsonb) into v_me
+    from public.lec_set xs where xs.id = any (v_sets);
+  return jsonb_build_object('ok', true, 'got', v_r, 'bad', v_bad, 'me', v_me, 'due', public.lec__v2_due(k.sid, k.cls));
+end
+$$;
+
+-- (FD1) lec__v2_todo — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec__v2_todo(p_sid text, p_cls text[], p_ex jsonb, p_day date, p_ron date)
+returns table (set_id uuid, kd text, k text, o bigint, gr integer, sk text, on_ date, cr timestamptz, z boolean, fm text)
+language sql stable set search_path = public as $$
+  with st as (
+    select xs.id as sid_, xs.kind as kd_, xs.items, xs.posted_on, xs.created_at, xp.cards, xp.first_at,
+           (public.lec__v2_exam_of(p_ex, xs.posted_on, xs.class_ids, p_day) ->> 'e')::date as ex
+      from public.lec_set xs
+      join public.lec_set_prog xp on xp.set_id = xs.id and xp.sid = p_sid
+     where public.lec__set_open(xs, p_cls, p_sid) and not public.lec__set_busy(p_sid, xs.id)
+  ),
+  lg as (
+    select xl.set_id as ls_, xl.k as lk, min(xl.day) as d0, max(xl.day) as d1
+      from public.lec_set_log xl
+     where xl.sid = p_sid and xl.why <> 'gone' and xl.set_id in (select st.sid_ from st)
+     group by xl.set_id, xl.k
+  ),
+  it as (
+    select st.sid_, st.kd_, st.posted_on, st.created_at, st.ex, u.e ->> 'k' as ik, u.o as io, u.e ->> 's' as iq,
+           st.cards -> (u.e ->> 'k') as c,
+           coalesce(least(lg.d0, public.lec__date(public.lec__v2_first(st.cards -> (u.e ->> 'k')))),
+                    case when jsonb_typeof(st.cards -> (u.e ->> 'k')) = 'object' then (st.first_at at time zone 'Asia/Seoul')::date end) as f,
+           greatest(lg.d1, public.lec__date(public.lec__v2_last(st.cards -> (u.e ->> 'k')))) as ls
+      from st
+     cross join lateral jsonb_array_elements(st.items) with ordinality as u(e, o)
+      left join lg on lg.ls_ = st.sid_ and lg.lk = u.e ->> 'k'
+  ),
+  rk as (
+    select it.*, case when it.ex > p_day and it.f < it.ex then it.ex end as ge
+      from it
+     where it.f is not null
+  ),
+  rn as (
+    select rk.*,
+           case when rk.ge is not null
+                then (row_number() over (partition by rk.ge order by rk.f, rk.posted_on, rk.created_at, rk.sid_, rk.io) - 1)::integer end as r,
+           case when rk.ge is not null then (count(*) over (partition by rk.ge))::integer end as n
+      from rk
+  ),
+  pl as (
+    select rn.*,
+           (select min(p.d)
+              from unnest(case when rn.ex is null or rn.ex > p_day then public.lec__v2_plan(rn.f, rn.ex, rn.r, rn.n) else '{}'::date[] end) as p(d)
+             where p.d <= p_day and (rn.ls is null or rn.ls < p.d) and (p_ron is null or p.d >= p_ron)) as pd,
+           rn.kd_ in ('voc', 'gram') and public.lec__set_due_on(rn.c, p_day) as zd
+      from rn
+  )
+  select pl.sid_, pl.kd_, pl.ik, pl.io,
+         case when pl.pd < p_day then 0 when pl.zd and not coalesce(pl.ex <= p_day, false) then 1 when pl.pd is not null then 2 else 3 end,
+         case when pl.pd < p_day then to_char(pl.pd, 'YYYY-MM-DD') when pl.zd then coalesce(pl.c ->> 'z', '') else to_char(pl.f, 'YYYY-MM-DD') end,
+         pl.posted_on, pl.created_at, pl.zd,
+         case pl.kd_ when 'voc' then 'sp' when 'gu' then 'se' else (case when public.lec__set_opts(pl.iq) is null then 'r' else 'c' end) end
+    from pl
+   where pl.pd is not null or pl.zd
+$$;
+
+-- (FD1) lec__v2_sum — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec__v2_sum(p_sid text, p_cls text[]) returns jsonb
+language plpgsql stable set search_path = public as $$
+declare
+  v_day  date := public.lec__set_today();
+  v_ex   jsonb := public.lec__v2_ex(p_sid);
+  v_n    jsonb;
+  v_sx   jsonb;
+begin
+  select jsonb_build_object('n', count(*), 'voc', count(*) filter (where z.kd = 'voc'), 'gu', count(*) filter (where z.kd = 'gu'),
+                            'gram', count(*) filter (where z.kd = 'gram'))
+    into v_n
+    from public.lec__v2_todo(p_sid, p_cls, v_ex, v_day, (select c.review_on from public.lec_v2_cfg c where c.id = 1)) z;
+  select coalesce(jsonb_object_agg(xs.id::text, x.w ->> 'e'), '{}'::jsonb) into v_sx
+    from public.lec_set xs
+   cross join lateral (select public.lec__v2_exam_of(v_ex, xs.posted_on, xs.class_ids, v_day) as w) x
+   where public.lec__set_open(xs, p_cls, p_sid) and (x.w ->> 'end')::date >= v_day;
+  return jsonb_build_object('n', (v_n ->> 'n')::integer, 'day', to_char(v_day, 'YYYY-MM-DD'), 'ex', v_sx, 'kd', v_n - 'n');
+end
+$$;
+
+-- (FD1) lec__v2_open3 — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec__v2_open3(k public.lec_key, p_set uuid, p_md text) returns jsonb
+language plpgsql volatile set search_path = public as $$
+declare
+  s      public.lec_set;
+  rn     public.lec_set_run;
+  v_day  date := public.lec__set_today();
+  v_set  uuid;
+  v_all  jsonb;
+  v_qs   jsonb;
+  v_q    jsonb;
+  v_left jsonb;
+  v_gu   jsonb;
+  v_no   integer;
+  v_cnt  integer;
+begin
+  if not coalesce((public.lec__v2_sw() ->> p_md)::boolean, false) then
+    return jsonb_build_object('ok', false, 'err', 'off');
+  end if;
+  if p_md <> 'review' then
+    select * into s from public.lec_set xs where xs.id = p_set;
+    if not found or not public.lec__set_open(s, k.cls, k.sid) then
+      return jsonb_build_object('ok', false, 'err', 'none');
+    end if;
+    if s.kind is distinct from (case p_md when 'spell' then 'voc' when 'guw' then 'gu' else 'gram' end) then
+      return jsonb_build_object('ok', false, 'err', 'kind');
+    end if;
+    if public.lec__set_busy(k.sid, s.id) then
+      return jsonb_build_object('ok', false, 'err', 'testing');
+    end if;
+    v_set := s.id;
+  else
+    select coalesce(jsonb_agg(jsonb_build_object('s', z.set_id, 'k', z.k, 'kd', z.kd, 'f', z.fm, 'z', z.z)
+                              order by case z.kd when 'voc' then 1 when 'gu' then 2 else 3 end, z.gr, z.sk, z.on_ desc, z.cr desc, z.o),
+                    '[]'::jsonb)
+      into v_all
+      from public.lec__v2_todo(k.sid, k.cls, public.lec__v2_ex(k.sid), v_day, (select c.review_on from public.lec_v2_cfg c where c.id = 1)) z;
+  end if;
+  select * into rn from public.lec_set_run xr
+   where xr.sid = k.sid and xr.md = p_md and xr.set_id is not distinct from v_set and xr.day = v_day and xr.end_n is null
+     and xr.shut = '{}'::jsonb
+   order by xr.created_at desc limit 1;
+  if not found then
+    select count(*) into v_cnt from public.lec_set_run xr where xr.sid = k.sid and xr.md = p_md and xr.day = v_day;
+    if v_cnt >= 200 then
+      return jsonb_build_object('ok', false, 'err', 'limit');
+    end if;
+    if p_md = 'review' then
+      select coalesce(jsonb_agg(case when (y.e ->> 'z')::boolean then jsonb_build_object('s', y.e -> 's', 'k', y.e -> 'k', 'f', y.e -> 'f', 'z', true)
+                                     else jsonb_build_object('s', y.e -> 's', 'k', y.e -> 'k', 'f', y.e -> 'f') end order by y.o), '[]'::jsonb)
+        into v_qs
+        from (select x.e, x.o from jsonb_array_elements(v_all) with ordinality as x(e, o)
+               where x.e ->> 'kd' = (v_all -> 0 ->> 'kd') order by x.o limit 20) y;
+    else
+      v_qs := public.lec__v2_pan(k.sid, s, p_md, v_day);
+    end if;
+    if jsonb_array_length(v_qs) = 0 then
+      return jsonb_build_object('ok', true, 'b', null, 'n', 0, 'q', '[]'::jsonb, 'today', to_char(v_day, 'YYYY-MM-DD'), 'kd', null)
+             || case when p_md = 'review' then jsonb_build_object('left', jsonb_build_object('voc', 0, 'gu', 0, 'gram', 0)) else '{}'::jsonb end;
+    end if;
+    select coalesce(max(xr.no), 0) + 1 into v_no from public.lec_set_run xr
+     where xr.sid = k.sid and xr.md = p_md and xr.set_id is not distinct from v_set;
+    insert into public.lec_set_run (sid, set_id, md, no, day, n, qs, seed)
+    values (k.sid, v_set, p_md, v_no, v_day, jsonb_array_length(v_qs), v_qs,
+            hashtext(k.sid || '|' || coalesce(v_set::text, '') || '|' || p_md || '|' || v_no::text))
+    returning * into rn;
+  end if;
+  select coalesce(jsonb_agg(public.lec__v2_q(xs, it.e, q.e ->> 'f')
+                            || case when (q.e ->> 'z')::boolean then jsonb_build_object('z', true) else '{}'::jsonb end order by q.o), '[]'::jsonb)
+    into v_q
+    from jsonb_array_elements(rn.qs) with ordinality as q(e, o)
+    join public.lec_set xs on xs.id = (q.e ->> 's')::uuid
+   cross join lateral (select y.e from jsonb_array_elements(xs.items) as y(e) where y.e ->> 'k' = q.e ->> 'k' limit 1) it
+   where public.lec__set_open(xs, k.cls, k.sid) and not public.lec__set_busy(k.sid, xs.id) and not (rn.shut ? xs.id::text);
+  if to_regprocedure('public.lec__v2_ok2q(jsonb)') is not null then   -- V2-35 쓰기 문항(sp · gw · se · r)에 켜진 인정 답 a2(V2-5 절이 있을 때만 · 폰 채점 = 서버 채점)
+    v_q := public.lec__v2_ok2q(v_q);
+  end if;
+  if p_md = 'review' then
+    select jsonb_build_object('voc', count(*) filter (where x.e ->> 'kd' = 'voc'), 'gu', count(*) filter (where x.e ->> 'kd' = 'gu'),
+                              'gram', count(*) filter (where x.e ->> 'kd' = 'gram'))
+      into v_left
+      from jsonb_array_elements(v_all) as x(e)
+     where not exists (select 1 from jsonb_array_elements(rn.qs) as q(e) where q.e ->> 's' = x.e ->> 's' and q.e ->> 'k' = x.e ->> 'k');
+  end if;
+  if p_md = 'guw' then   -- 11-23 쓴 문장 = 판 꾸리기와 같은 줄(ar · se · gone · log 뺌) · 카드 · 줄은 한 번씩만 읽음
+    select jsonb_build_object('sl', count(*) filter (where sd.k is not null and wr.k is null and pq.k is null),
+                              'ul', count(*) filter (where sd.k is null), 'sd', count(*) filter (where sd.k is not null))
+      into v_gu
+      from jsonb_array_elements(s.items) as u(e)
+      left join (select c.key as k
+                   from public.lec_set_prog xp
+                  cross join lateral jsonb_each(case when jsonb_typeof(xp.cards) = 'object' then xp.cards else '{}'::jsonb end) as c(key, value)
+                  where xp.sid = k.sid and xp.set_id = s.id and (c.value ->> 'g') = '1') sd on sd.k = u.e ->> 'k'
+      left join (select distinct xl.k from public.lec_set_log xl
+                  where xl.sid = k.sid and xl.set_id = s.id and xl.why not in ('gone', 'log') and xl.f in ('ar', 'se')) wr on wr.k = u.e ->> 'k'
+      left join (select distinct q.e ->> 'k' as k from jsonb_array_elements(rn.qs) as q(e) where q.e ->> 's' = s.id::text) pq on pq.k = u.e ->> 'k';
+  end if;
+  return jsonb_build_object('ok', true, 'n', jsonb_array_length(v_q), 'q', v_q,
+                            'title', case when p_md = 'review' then '오늘 볼 것' else s.title end,
+                            'kd', case when p_md = 'review' then v_q -> 0 ->> 'kd' else s.kind end)
+         || case when p_md = 'review' then jsonb_build_object('left', v_left) else '{}'::jsonb end
+         || case when p_md = 'guw' then jsonb_build_object('gu', v_gu) else '{}'::jsonb end
+         || public.lec__v2_head(rn);
+end
+$$;
+
+-- (FD1) lec__v2_qc — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec__v2_qc(p_run public.lec_set_run, p_cls text[]) returns jsonb
+language sql stable set search_path = public as $$
+  with q as (
+    select distinct on (x.e ->> 's', x.e ->> 'k') x.e, x.e ->> 's' as s, x.e ->> 'k' as k
+      from jsonb_array_elements(p_run.qs) with ordinality as x(e, o)
+     where x.e ->> 's' is not null and x.e ->> 'k' is not null
+     order by x.e ->> 's', x.e ->> 'k', x.o
+  ),
+  st as (
+    select xs.id, xs.kind, xs.items
+      from public.lec_set xs
+     where xs.id in (select q.s::uuid from q) and public.lec__set_open(xs, p_cls, p_run.sid)
+  ),
+  it as materialized (
+    select st.id, st.kind, y.e, y.o, y.e ->> 'k' as k,
+           case when st.kind = 'voc' then public.lec__set_norm(y.e ->> 'm') end as nm
+      from st
+     cross join lateral jsonb_array_elements(st.items) with ordinality as y(e, o)
+  ),
+  fi as (
+    select distinct on (it.id, it.k) it.id, it.k, it.e, it.nm
+      from it
+     where (it.id, it.k) in (select q.s::uuid, q.k from q)
+     order by it.id, it.k, it.o
+  )
+  select coalesce(jsonb_object_agg(g.s, g.m), '{}'::jsonb)
+    from (select q.s,
+                 jsonb_object_agg(q.k,
+                   jsonb_build_object('q', q.e)
+                   || case when st.id is not null then jsonb_build_object('sid', st.id, 'kd', st.kind) else '{}'::jsonb end
+                   || case when fi.e is not null then jsonb_build_object('it', fi.e) else '{}'::jsonb end
+                   || case when fi.e is not null and q.e ->> 'f' = 'sp'
+                           then jsonb_build_object('sx', (select coalesce(jsonb_agg(o.e order by o.o), '[]'::jsonb) from it o
+                                                           where o.id = st.id and (o.k = q.k or (fi.nm <> '' and o.nm = fi.nm))))
+                           else '{}'::jsonb end) as m
+            from q
+            left join st on st.id = q.s::uuid
+            left join fi on fi.id = st.id and fi.k = q.k
+           group by q.s) g
+$$;
+
+-- (FD1) lec_rx_begin — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_rx_begin(p_key text, p_set uuid, p_kind text, p_k text, p_mime text, p_bytes integer, p_ms integer, p_wv text, p_seg jsonb)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k      public.lec_key;
+  s      public.lec_set;
+  v_n    integer;
+  v_path text;
+  v_id   uuid;
+  v_exp  timestamptz;
+  v_kk   text;
+  v_seg  jsonb := null;
+  v_e    jsonb;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  if not public.lec__agreed(k.sid) then
+    return jsonb_build_object('ok', false, 'err', 'consent');
+  end if;
+  select * into s from public.lec_set xs where xs.id = p_set;
+  if not found or s.rx is null or p_kind is null or not (p_kind = any (s.rx)) or not public.lec__set_open(s, k.cls, k.sid) then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  if p_k is null or not (p_k = any (public.lec__rx_rk(s))) then
+    return jsonb_build_object('ok', false, 'err', 'pick');
+  end if;
+  if p_mime is null or p_mime not in ('audio/webm', 'audio/mp4', 'audio/ogg') then
+    return jsonb_build_object('ok', false, 'err', 'mime');
+  end if;
+  if p_bytes is null or p_bytes not between 1 and 1048576 or p_ms is null or p_ms not between 0 and 46000 then
+    return jsonb_build_object('ok', false, 'err', 'size');
+  end if;
+  -- 말한 구간: 배열 · 40쌍까지 · 쌍마다 0 ≤ 시작 ≤ 끝 ≤ 60000 의 수 둘 · 하나라도 아니면 통째로 비움
+  if jsonb_typeof(p_seg) = 'array' and jsonb_array_length(p_seg) <= 40 then
+    v_seg := '[]'::jsonb;
+    for v_e in select u.e from jsonb_array_elements(p_seg) with ordinality as u(e, o) order by u.o loop
+      if jsonb_typeof(v_e) is distinct from 'array' then
+        v_seg := null;
+      elsif jsonb_array_length(v_e) <> 2 or jsonb_typeof(v_e -> 0) <> 'number' or jsonb_typeof(v_e -> 1) <> 'number' then
+        v_seg := null;
+      elsif not ((v_e ->> 0)::numeric >= 0 and (v_e ->> 1)::numeric >= (v_e ->> 0)::numeric and (v_e ->> 1)::numeric <= 60000) then
+        v_seg := null;
+      else
+        v_seg := v_seg || jsonb_build_array(jsonb_build_array(round((v_e ->> 0)::numeric), round((v_e ->> 1)::numeric)));
+      end if;
+      exit when v_seg is null;
+    end loop;
+  end if;
+  v_kk := p_kind || ':' || p_k;
+  perform pg_advisory_xact_lock(hashtext('lec_rec_begin|' || k.sid));   -- 예전 녹음과 같은 자물쇠 · 하루 셈도 예전 녹음과 함께(여기 800 · lec_rec_begin 은 400)
+  select count(*) into v_n from public.lec_set_rec xr
+   where xr.sid = k.sid and xr.at >= (public.lec__set_today()::timestamp at time zone 'Asia/Seoul');
+  if v_n >= 800 then
+    return jsonb_build_object('ok', false, 'err', 'limit');
+  end if;
+  update public.lec_set_rec xr set st = 'old' where xr.sid = k.sid and xr.set_id = s.id and xr.k = v_kk and xr.st = 'wait';
+  v_path := s.id::text || '/' || replace(gen_random_uuid()::text, '-', '')
+            || case p_mime when 'audio/webm' then '.webm' when 'audio/mp4' then '.m4a' else '.ogg' end;
+  insert into public.lec_set_rec (sid, set_id, k, path, mime, bytes, ms, st, exp_at, at, wv, seg, was)
+  values (k.sid, s.id, v_kk, v_path, p_mime, p_bytes, p_ms, 'wait', now() + interval '10 minutes', now(),
+          case when coalesce(p_wv, '') ~ '^[0-9a-z]{0,120}$' then coalesce(p_wv, '') else '' end, v_seg,
+          -- 바로 앞 냄이 «다시»였나(아직 안 들은 냄이면 그 줄의 was 를 이어받음 = 선생님이 듣기 전에 두 번 고쳐 내도 남음)
+          coalesce((select xr.mark = 'again' or (xr.mark = '' and xr.was) from public.lec_set_rec xr
+                     where xr.sid = k.sid and xr.set_id = s.id and xr.k = v_kk and xr.st in ('done', 'gone') order by xr.done_at desc nulls last limit 1), false))
+  returning id, exp_at into v_id, v_exp;
+  return jsonb_build_object('ok', true, 'id', v_id, 'path', v_path, 'exp_at', v_exp);
+end
+$$;
+
+-- (FD1) lec__set_end — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec__set_end(t public.lec_set_try, p_sid text, p_cls text[]) returns jsonb
+language plpgsql stable set search_path = public as $$
+declare
+  s      public.lec_set;
+  p      public.lec_set_prog;
+  v_kn   integer := 0;
+  v_need integer;
+  v_tot  integer;
+  v_pass boolean;
+  v_cnt  integer;
+  v_next text;
+  v_out  integer;
+  v_due  integer;
+begin
+  if t.done_at is null then
+    return null;
+  end if;
+  if t.kind = 'due' then
+    select count(*) into v_out
+      from jsonb_array_elements(t.qs) as u(e)
+      join public.lec_set_prog xp on xp.sid = p_sid and xp.set_id = (u.e ->> 's')::uuid
+     where coalesce(xp.cards -> (u.e ->> 'k') ->> 'z', '') = '';
+    select count(*) into v_due
+      from public.lec_set xs
+      join public.lec_set_prog xp on xp.set_id = xs.id and xp.sid = p_sid
+     cross join lateral jsonb_array_elements(xs.items) as u(e)
+     where xs.kind in ('voc', 'gram') and public.lec__set_open(xs, p_cls, p_sid)
+       and coalesce(xp.cards -> (u.e ->> 'k') ->> 'z', '') <> '';
+    return jsonb_build_object('sc', t.sc, 'n', t.n, 'total', t.n, 'need', 0, 'kn', 0, 'pass', false,
+                              'ever', t.n - t.sc, 'f1', null, 'next', 'none', 'out', v_out, 'due', v_due);
+  end if;
+  select * into s from public.lec_set xs where xs.id = t.set_id;
+  select * into p from public.lec_set_prog xp where xp.sid = p_sid and xp.set_id = t.set_id;
+  -- 뽑아서 낸 판(drawn · test_n)은 이 판 문항 수가 전체 · 통과 수도 그 수로(다시 보기 = 새로 뽑은 판)
+  v_tot := case when t.drawn then t.n else coalesce(s.n, t.n) end;
+  if t.kind = 'test' then
+    v_need := public.lec__set_needp(v_tot, s.pass_pc);
+    select count(*) into v_kn from unnest(coalesce(p.kn, '{}'::text[])) as y(kk)
+     where y.kk in (select u.e ->> 'k' from jsonb_array_elements(coalesce(s.items, '[]'::jsonb)) as u(e));
+    v_pass := p.pass_at is not null;
+    select count(*) into v_cnt from public.lec_set_try xt
+     where xt.sid = p_sid and xt.set_id = t.set_id and xt.kind = 'test' and xt.day = public.lec__set_today();
+    v_next := case when v_pass then 'pass' when v_cnt < 5 then 'retake' else 'tomorrow' end;
+  else
+    v_need := public.lec__set_needp(t.n, s.pass_pc);
+    v_pass := t.sc >= v_need;
+    v_next := case when v_pass then 'pass' else 'tomorrow' end;
+  end if;
+  return jsonb_build_object('sc', t.sc, 'n', t.n, 'total', v_tot, 'need', v_need, 'kn', v_kn, 'pass', v_pass,
+                            'ever', t.n - t.sc, 'f1', p.f1, 'next', v_next)
+         || case when t.drawn then jsonb_build_object('draw', true, 'all', coalesce(s.n, t.n)) else '{}'::jsonb end;
+end
+$$;
+
+-- (FD1) lec_set_test — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_set_test(p_key text, p_set uuid)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k     public.lec_key;
+  s     public.lec_set;
+  p     public.lec_set_prog;
+  t     public.lec_set_try;
+  v_day date := public.lec__set_today();
+  v_qs  jsonb;
+  v_kn  integer;
+  v_cnt integer;
+  v_tq  integer;
+  v_first text[] := '{}'::text[];
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  if not public.lec__agreed(k.sid) then
+    return jsonb_build_object('ok', false, 'err', 'consent');
+  end if;
+  select * into s from public.lec_set xs where xs.id = p_set;
+  if not found or not public.lec__set_open(s, k.cls, k.sid) then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  if s.kind = 'gu' then
+    return jsonb_build_object('ok', false, 'err', 'kind');
+  end if;
+  v_tq := public.lec__set_tq(s.n, s.test_n);   -- 시험 문항 수(11-18 · null = 전부 · 예전 그대로)
+  insert into public.lec_set_prog (sid, set_id) values (k.sid, s.id) on conflict (sid, set_id) do nothing;
+  select * into p from public.lec_set_prog xp where xp.sid = k.sid and xp.set_id = s.id for update;
+  select count(*) into v_kn from unnest(p.kn) as y(kk)
+   where y.kk in (select u.e ->> 'k' from jsonb_array_elements(s.items) as u(e));
+  select * into t from public.lec_set_try xt
+   where xt.sid = k.sid and xt.set_id = s.id and xt.done_at is null
+   order by xt.created_at desc limit 1;
+  if not found then
+    if p.pass_at is not null then
+      return jsonb_build_object('ok', false, 'err', 'pass');
+    end if;
+    -- 고쳐서 남은 문항을 이미 다 맞혔으면 바로 통과(시험 문항 수를 정한 세트는 안 함 · 뽑은 판을 쳐야 통과)
+    if s.kind = 'voc' and v_tq is null and p.tn > 0 and v_kn >= public.lec__set_needp(s.n, s.pass_pc) then
+      update public.lec_set_prog xp set pass_at = now(), best = greatest(xp.best, (v_kn * 100) / s.n)
+       where xp.sid = k.sid and xp.set_id = s.id;
+      return jsonb_build_object('ok', false, 'err', 'pass');
+    end if;
+    select count(*) into v_cnt from public.lec_set_try xt
+     where xt.sid = k.sid and xt.set_id = s.id and xt.day = v_day and xt.kind in ('test', 'drill');
+    if s.kind = 'voc' and v_cnt >= 5 then
+      return jsonb_build_object('ok', false, 'err', 'limit');
+    end if;
+    if s.kind = 'gram' and v_cnt >= 1 then
+      return jsonb_build_object('ok', false, 'err', 'tomorrow');
+    end if;
+    -- 2판(11-23): 시험 문항 수를 정한 세트 = 지난 판(끝난 시험 · 드릴 가운데 맨 나중 하나)에서 첫 답이 틀린 문항 열쇠 → 새 판에 먼저(lec__set_qs2)
+    --   (11-23 §8-246) 첫 답 맞음 = 마지막 고침 줄(인정 답 다시 셈 · 옛 판 칸 = try_id · i · v2 평가 칸 = 그 줄 id) · 없으면 처음 판정(옛 lec_set_ans · v2 평가 같은 꼴)
+    if v_tq is not null then
+      select coalesce(array_agg(distinct u.q ->> 'k'), '{}'::text[]) into v_first
+        from (select xt.id, xt.qs, xt.ans from public.lec_set_try xt
+               where xt.sid = k.sid and xt.set_id = s.id and xt.kind in ('test', 'drill') and xt.done_at is not null
+               order by xt.created_at desc, xt.done_at desc limit 1) z
+       cross join lateral jsonb_array_elements(z.qs) with ordinality as u(q, o)
+       where coalesce((select fx.ok::text from public.lec_set_fix fx
+                        where (fx.try_id = z.id and fx.i = u.o::integer - 1)
+                           or fx.log_id in (select y.id from public.lec_set_log y
+                                             where y.b = z.id and y.bk = 'ev' and y.i = u.o::integer and y.why in ('', 'late'))
+                        order by fx.id desc limit 1),
+                      z.ans -> (u.o::integer - 1) ->> 'r') = 'false'
+         and (u.q ->> 'k') is not null;
+    end if;
+    v_qs := public.lec__set_qs2(s, p.kn, s.kind = 'voc' and p.tn > 0, v_first);
+    if jsonb_array_length(v_qs) = 0 then
+      return jsonb_build_object('ok', false, 'err', 'none');
+    end if;
+    insert into public.lec_set_try (sid, set_id, kind, day, n, qs, ans, drawn)
+    values (k.sid, s.id, case when s.kind = 'voc' then 'test' else 'drill' end, v_day, jsonb_array_length(v_qs), v_qs,
+            (select jsonb_agg(null::jsonb) from generate_series(1, jsonb_array_length(v_qs))), v_tq is not null)
+    returning * into t;
+    update public.lec_set_prog xp set tn = xp.tn + 1, last_at = now() where xp.sid = k.sid and xp.set_id = s.id
+    returning * into p;
+  end if;
+  -- 뽑아서 낸 판(drawn)은 이 판 문항 수가 전체 · draw · all(세트 문항 수)을 더 줌(연 판은 만든 그대로 이어 감)
+  return public.lec__set_view(t, jsonb_build_object(
+           'set', s.id, 'title', s.title, 'total', case when t.drawn then t.n else s.n end,
+           'need', public.lec__set_needp(case when t.drawn then t.n else s.n end, s.pass_pc),
+           'kn', case when s.kind = 'voc' then v_kn else 0 end, 'round', p.tn)
+         || case when t.drawn then jsonb_build_object('draw', true, 'all', s.n) else '{}'::jsonb end
+         || jsonb_strip_nulls(jsonb_build_object('pass_pc', s.pass_pc, 'ans_t', s.ans_t)));
+end
+$$;
+
+-- (FD1) lec_set_home — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_set_home(p_key text)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  k       public.lec_key;
+  v_day   date := public.lec__set_today();
+  v_sets  jsonb;
+  v_due   jsonb;
+  v_ids   uuid[];
+  v_o     jsonb;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  if not public.lec__agreed(k.sid) then
+    return jsonb_build_object('ok', false, 'err', 'consent');
+  end if;
+  v_o := public.lec__set_order(k.cls, k.sid);   -- FD1: 차례는 lec_set_home · lec_set_more 가 함께 쓰는 셈 하나
+  select coalesce(array_agg(y.v::uuid order by y.o), '{}'::uuid[]) into v_ids from jsonb_array_elements_text(v_o -> 'ids') with ordinality as y(v, o);
+  -- 시험 문항 수(test_n · 11-18)를 정한 단어 · 문법 세트만 test_n(한 번에 낼 수)을 더 주고 통과 수도 그 수로(정하지 않은 세트는 예전 그대로)
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'id', xs.id, 'kind', xs.kind, 'title', xs.title, 'n', xs.n,
+           'need', public.lec__set_needp(coalesce(case when xs.kind in ('voc', 'gram') then public.lec__set_tq(xs.n, xs.test_n) end, xs.n), xs.pass_pc),
+           'on', xs.posted_on, 'pick', cardinality(public.lec__set_rk(xs.id, xs.kind, xs.items, xs.rec_n)),
+           'me', public.lec__set_me(xs, k.sid, v_day))
+           || case when xs.kind in ('voc', 'gram') and public.lec__set_tq(xs.n, xs.test_n) is not null
+                   then jsonb_build_object('test_n', public.lec__set_tq(xs.n, xs.test_n)) else '{}'::jsonb end
+           || jsonb_strip_nulls(jsonb_build_object('pass_pc', xs.pass_pc, 'ans_t', xs.ans_t))
+           || coalesce(v_o -> 'x' -> xs.id::text, '{}'::jsonb)
+           order by xs.posted_on desc, xs.created_at desc, xs.id), '[]'::jsonb)
+    into v_sets
+    from public.lec_set xs
+   where xs.id = any (v_ids[1 : (v_o ->> 'f')::integer]);
+  -- 숨김 · 공개 전 · 다른 반 세트는 문항을 풀기 전에 거름(lec__set_open 은 xs 한 표 조건) ·
+  -- 시험 · 드릴 판이 열린 세트는 now 에서 뺌(lec__set_busy 는 세트마다 한 번)
+  select jsonb_build_object('n', coalesce(sum(y.n), 0)::integer,
+                            'now', coalesce(sum(y.nw) filter (where not public.lec__set_busy(k.sid, y.id)), 0)::integer)
+    into v_due
+    from (select xs.id, count(*) as n, count(*) filter (where public.lec__set_due_on(c.card, v_day)) as nw
+            from public.lec_set xs
+            join public.lec_set_prog xp on xp.set_id = xs.id and xp.sid = k.sid
+           cross join lateral (select cd.v as card   -- 카드는 세트마다 한 번만 펼침(11-30 §8-252 F1 · 값은 예전과 같음 · offset 0 = 바깥과 섞지 않음)
+                                 from jsonb_array_elements(xs.items) as u(e)
+                                 join jsonb_each(case when jsonb_typeof(xp.cards) = 'object' then xp.cards else '{}'::jsonb end) as cd(kk, v)
+                                   on cd.kk = u.e ->> 'k'
+                               offset 0) c
+           where xs.kind in ('voc', 'gram') and public.lec__set_open(xs, k.cls, k.sid)
+             and coalesce(c.card ->> 'z', '') <> ''
+           group by xs.id) y;
+  return jsonb_build_object('ok', true, 'today', to_char(v_day, 'YYYY-MM-DD'), 'agree', true,
+                            'sets', v_sets, 'due', v_due, 'rec', jsonb_build_object('ok', true))
+         || case when cardinality(v_ids) > (v_o ->> 'f')::integer then jsonb_build_object('more', cardinality(v_ids) - (v_o ->> 'f')::integer) else '{}'::jsonb end;
+end
+$$;
+
+-- (FD1) lec_set_more — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_set_more(p_key text, p_from integer)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  k       public.lec_key;
+  v_day   date := public.lec__set_today();
+  v_sets  jsonb;
+  v_ids   uuid[];
+  v_o     jsonb;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  if not public.lec__agreed(k.sid) then
+    return jsonb_build_object('ok', false, 'err', 'consent');
+  end if;
+  if p_from is null or p_from < 0 or p_from > 100000 then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  v_o := public.lec__set_order(k.cls, k.sid);   -- FD1: 차례는 lec_set_home · lec_set_more 가 함께 쓰는 셈 하나
+  select coalesce(array_agg(y.v::uuid order by y.o), '{}'::uuid[]) into v_ids from jsonb_array_elements_text(v_o -> 'ids') with ordinality as y(v, o);
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'id', xs.id, 'kind', xs.kind, 'title', xs.title, 'n', xs.n,
+           'need', public.lec__set_needp(coalesce(case when xs.kind in ('voc', 'gram') then public.lec__set_tq(xs.n, xs.test_n) end, xs.n), xs.pass_pc),
+           'on', xs.posted_on, 'pick', cardinality(public.lec__set_rk(xs.id, xs.kind, xs.items, xs.rec_n)),
+           'me', public.lec__set_me(xs, k.sid, v_day))
+           || case when xs.kind in ('voc', 'gram') and public.lec__set_tq(xs.n, xs.test_n) is not null
+                   then jsonb_build_object('test_n', public.lec__set_tq(xs.n, xs.test_n)) else '{}'::jsonb end
+           || jsonb_strip_nulls(jsonb_build_object('pass_pc', xs.pass_pc, 'ans_t', xs.ans_t))
+           || coalesce(v_o -> 'x' -> xs.id::text, '{}'::jsonb)
+           order by array_position(v_ids, xs.id)), '[]'::jsonb)
+    into v_sets
+    from public.lec_set xs
+   where xs.id = any (v_ids[(p_from + 1) : (p_from + 40)]);
+  return jsonb_build_object('ok', true, 'today', to_char(v_day, 'YYYY-MM-DD'), 'from', p_from, 'sets', v_sets,
+                            'more', greatest(cardinality(v_ids) - p_from - 40, 0))
+         -- (11-23 §8-246) v2 eval · guw 를 켰을 때만 = 목록 v2(lec_set_home_v2)와 같은 gw(이 쪽 세트의 써 보기 진도) · 끄면 칸 없음(글자 그대로)
+         || case when coalesce((public.lec__v2_sw() ->> 'eval')::boolean, false) and coalesce((public.lec__v2_sw() ->> 'guw')::boolean, false)
+                 then jsonb_build_object('gw', public.lec__v2_gw(k.sid, v_sets)) else '{}'::jsonb end;
+end
+$$;
+
+-- (FD1) lec_set_items — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_set_items(p_key text, p_set uuid)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  k       public.lec_key;
+  s       public.lec_set;
+  v_cards jsonb;
+  v_items jsonb;
+  v_me    jsonb;
+  v_out   jsonb;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  if not public.lec__agreed(k.sid) then
+    return jsonb_build_object('ok', false, 'err', 'consent');
+  end if;
+  select * into s from public.lec_set xs where xs.id = p_set;
+  if not found or not public.lec__set_open(s, k.cls, k.sid) then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  if s.kind = 'gram' then
+    return jsonb_build_object('ok', false, 'err', 'kind');
+  end if;
+  if s.kind = 'voc' and exists (select 1 from public.lec_set_try xt
+                                 where xt.sid = k.sid and xt.set_id = s.id and xt.kind = 'test' and xt.done_at is null) then
+    return jsonb_build_object('ok', false, 'err', 'testing');
+  end if;
+  select coalesce(xp.cards, '{}'::jsonb) into v_cards from public.lec_set_prog xp where xp.sid = k.sid and xp.set_id = s.id;
+  v_cards := coalesce(v_cards, '{}'::jsonb);
+  select coalesce(jsonb_agg(case when s.kind = 'voc'
+                                 then jsonb_build_object('k', u.e ->> 'k', 'n', coalesce(u.e ->> 'n', ''), 'w', u.e ->> 'w', 'm', u.e ->> 'm')
+                                      || jsonb_strip_nulls(jsonb_build_object('ex', u.e -> 'ex'))
+                                 else jsonb_build_object('k', u.e ->> 'k', 'n', coalesce(u.e ->> 'n', ''), 'e', u.e ->> 'e',
+                                                         't', u.e ->> 't', 'p', coalesce(u.e ->> 'p', '')) end
+                            order by u.o), '[]'::jsonb)
+    into v_items
+    from jsonb_array_elements(s.items) with ordinality as u(e, o);
+  if s.kind = 'voc' then
+    v_out := jsonb_build_object('ok', true, 'id', s.id, 'kind', s.kind, 'title', s.title, 'n', s.n, 'items', v_items, 'cards', v_cards);
+  else
+    v_me := public.lec__set_me(s, k.sid, public.lec__set_today());
+    v_out := jsonb_build_object('ok', true, 'id', s.id, 'kind', s.kind, 'title', s.title, 'n', s.n, 'items', v_items,
+                              'pick', to_jsonb(public.lec__set_rk(s.id, s.kind, s.items, s.rec_n)), 'cards', v_cards, 'recs', v_me -> 'recs',
+                              'rec', jsonb_build_object('ok', true));   -- 옛 화면이 녹음을 바로 열게(S1-b · 녹음 동의 없음) · pick = 녹음 문장(§8-252 · lec__set_rk)
+  end if;
+  if s.rx is not null then   -- RX1: 말하기를 고른 세트만
+    v_out := v_out || jsonb_build_object('rx', jsonb_build_object('kinds', to_jsonb(s.rx), 'ks', to_jsonb(public.lec__rx_rk(s)), 'st', public.lec__rx_me(s, k.sid, true)));
+  end if;
+  return v_out;
+end
+$$;
+
+-- (FD1) lec_see_try — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_see_try(p_sid text, p_fn text, p_args jsonb, p_st jsonb)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_name text;
+  v_my   text[];
+  r      record;
+  rr     public.lec_set_rec;
+  a      jsonb := case when jsonb_typeof(p_args) = 'object' then p_args else '{}'::jsonb end;
+  z      jsonb := case when p_st is null or jsonb_typeof(p_st) = 'null' then '{}'::jsonb else p_st end;
+  v_key  text := replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');
+  v_kh   text;
+  v_nn   text;
+  v_day  date := public.lec__set_today();
+  v_set  uuid;
+  v_sh   uuid[] := '{}'::uuid[];   -- 날을 하루 물린 판(오늘 본 횟수를 세지 않게)
+  v_in   uuid[] := '{}'::uuid[];   -- 보낸 것에 들어 있던 판
+  v_r    jsonb;
+  v_o    jsonb := '{}'::jsonb;
+  j      jsonb;
+  v_err  text;
+begin
+  select s.name into v_name from public.lec__staff() s;
+  if v_name is null then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if coalesce(p_fn, '') <> all (array['lec_home', 'lec_att', 'lec_mark_me', 'lec_views_me', 'lec_hk_me', 'lec_paper', 'lec_pdf', 'lec_qna_peek', 'lec_qna_list', 'lec_family',
+                                      'lec_range_me', 'lec_feed_me', 'lec_more', 'lec_lis_open', 'lec_doc_open', 'lec_set_home', 'lec_set_home_v2', 'lec_set_items', 'lec_set_more', 'lec_set_open_v2',
+                                      'lec_set_card', 'lec_set_test', 'lec_set_ans', 'lec_set_due', 'lec_lis_save', 'lec_rec_begin', 'lec_rx_begin', 'lec_rec_done',
+                                      'lec_mark_set', 'lec_hk_tap', 'lec_ask', 'lec_qdel', 'lec_voice_put', 'lec_voice_me', 'lec_voice_del', 'lec_cheer_put']) then
+    return jsonb_build_object('ok', false, 'err', 'fn');
+  end if;
+  v_my := public.lec__my_sids();
+  if not coalesce('*' = any (v_my) or p_sid = any (v_my), false) then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  select t.skey, t.rid, t.sname, t.cls into r from public.lec__roster() t where t.skey = p_sid limit 1;
+  if not found then return jsonb_build_object('ok', false, 'err', 'nomatch'); end if;
+  if jsonb_typeof(z) <> 'object' then return jsonb_build_object('ok', false, 'err', 'state'); end if;
+  if octet_length(z::text) > 1500000
+     or exists (select 1 from jsonb_each(z) as q(k, v)
+                 where q.k <> all (array['prog', 'try', 'lis', 'rec', 'qna', 'voice', 'cheer', 'mark', 'hk']) or jsonb_typeof(q.v) <> 'array') then
+    return jsonb_build_object('ok', false, 'err', 'state');
+  end if;
+  v_kh := public.lec__kh(v_key);
+  v_nn := substr(r.skey, length(r.rid) + 2);
+  begin
+    -- 그 학생이 지금 쓰고 있으면 0.7초만 기다림(서로 막히면 늘 이쪽이 물러남)
+    perform set_config('lock_timeout', '700ms', true);
+    insert into public.lec_key (kh, sid, rid, pin, sname, cls, sch, dev, made_by)
+    values (v_kh, r.skey, r.rid, '', r.sname, coalesce(r.cls, '{}'), public.lec__sch_of(r.skey), '학생으로 보기', v_name);
+
+    -- 1) 지금까지 해 본 것을 이 학생 줄 위에 얹음(학생 · 기기 칸은 늘 여기서 넣음 · 지금 열려 있지 않은 세트와 없어진 듣기 · 강의의 줄은 말없이 뺌)
+    begin
+      if z ? 'prog' then
+        delete from public.lec_set_prog x using jsonb_array_elements(z -> 'prog') as t(e) where x.sid = r.skey and x.set_id = (t.e ->> 'set_id')::uuid;
+        insert into public.lec_set_prog
+        select p.* from jsonb_array_elements(z -> 'prog') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_set_prog, t.e || jsonb_build_object('sid', r.skey)) as p
+         where exists (select 1 from public.lec_set q where q.id = p.set_id and public.lec__set_open(q, r.cls, r.skey));
+      end if;
+      if z ? 'try' then
+        -- 지우지 않고 덮음(그 판에 딸린 고침 줄이 함께 지워지지 않게)
+        select coalesce(array_agg((t.e ->> 'id')::uuid), '{}'::uuid[]) into v_in from jsonb_array_elements(z -> 'try') as t(e);
+        insert into public.lec_set_try as x
+        select p.* from jsonb_array_elements(z -> 'try') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_set_try, t.e || jsonb_build_object('sid', r.skey)) as p
+         where p.set_id is null or exists (select 1 from public.lec_set q where q.id = p.set_id and public.lec__set_open(q, r.cls, r.skey))
+        on conflict (id) do update set day = excluded.day, n = excluded.n, qs = excluded.qs, ans = excluded.ans, got = excluded.got, sc = excluded.sc,
+                                       done_at = excluded.done_at, drawn = excluded.drawn
+         where x.sid = excluded.sid;
+      end if;
+      if z ? 'lis' then
+        delete from public.lec_lis_try x using jsonb_array_elements(z -> 'lis') as t(e) where x.sid = r.skey and x.lis = (t.e ->> 'lis')::uuid;
+        insert into public.lec_lis_try
+        select p.* from jsonb_array_elements(z -> 'lis') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_lis_try, t.e || jsonb_build_object('sid', r.skey)) as p
+         where exists (select 1 from public.lec_lis q where q.id = p.lis);
+      end if;
+      if z ? 'rec' then
+        delete from public.lec_set_rec x using jsonb_array_elements(z -> 'rec') as t(e) where x.sid = r.skey and x.id = (t.e ->> 'id')::uuid;
+        insert into public.lec_set_rec
+        select p.* from jsonb_array_elements(z -> 'rec') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_set_rec, t.e || jsonb_build_object('sid', r.skey)) as p
+         where exists (select 1 from public.lec_set q where q.id = p.set_id and public.lec__set_open(q, r.cls, r.skey));
+      end if;
+      if z ? 'qna' then
+        -- 지우지 않고 덮음(내 질문에 달린 선생님 답이 함께 지워지지 않게) · 선생님 글은 못 끼움
+        insert into public.lec_qna as x
+        select p.* from jsonb_array_elements(z -> 'qna') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_qna, t.e || jsonb_build_object('sid', r.skey, 'sname', r.sname, 'teacher', null)) as p
+         where exists (select 1 from public.lec_lecture q where q.id = p.lecture_id)
+         order by (p.parent is not null)
+        on conflict (id) do update set body = excluded.body, stu_seen = excluded.stu_seen, deleted = excluded.deleted
+         where x.sid = excluded.sid;
+      end if;
+      if z ? 'voice' then
+        insert into public.lec_voice
+        select p.* from jsonb_array_elements(z -> 'voice') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_voice, t.e || jsonb_build_object('sid', r.skey, 'sname', r.sname, 'kh', v_kh, 'by_staff', false, 'teacher', null)) as p
+         order by (p.parent is not null);
+      end if;
+      if z ? 'cheer' then
+        delete from public.lec_cheer x using jsonb_array_elements(z -> 'cheer') as t(e) where x.sid = r.skey and x.day = (t.e ->> 'day')::date;
+        insert into public.lec_cheer
+        select p.* from jsonb_array_elements(z -> 'cheer') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_cheer, t.e || jsonb_build_object('sid', r.skey)) as p;
+      end if;
+      if z ? 'mark' then   -- 꺼서 지운 표시도 있어 통째로 바꿈
+        delete from public.lec_mark x where x.sid = r.skey;
+        insert into public.lec_mark
+        select p.* from jsonb_array_elements(z -> 'mark') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_mark, t.e || jsonb_build_object('sid', r.skey)) as p
+         where exists (select 1 from public.lec_lecture q where q.id = p.lecture_id);
+      end if;
+      if z ? 'hk' then
+        delete from public.lec_hk x where x.rid = r.rid and x.nn = v_nn;
+        insert into public.lec_hk
+        select p.* from jsonb_array_elements(z -> 'hk') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_hk, t.e || jsonb_build_object('rid', r.rid, 'nn', v_nn)) as p;
+      end if;
+    exception
+      when lock_not_available or deadlock_detected then v_err := 'busy';
+      when others then v_err := 'state';
+    end;
+
+    if v_err is null then
+      -- 2) 다른 점: 오늘 끝낸 판은 어제 본 것으로(하루 횟수 · 문법 «내일») · 통과한 세트의 시험은 처음부터
+      if p_fn in ('lec_set_home', 'lec_set_home_v2', 'lec_set_more', 'lec_set_card', 'lec_set_test', 'lec_set_ans', 'lec_set_due') then
+        with u as (update public.lec_set_try x set day = v_day - 1 where x.sid = r.skey and x.day = v_day and x.done_at is not null returning x.id)
+        select coalesce(array_agg(u.id), '{}'::uuid[]) into v_sh from u;
+      end if;
+      if p_fn = 'lec_set_test' then
+        v_set := (a ->> 'p_set')::uuid;
+        update public.lec_set_prog x set pass_at = null, kn = '{}'::text[], tn = 0, f1 = null, last_sc = null, best = 0
+         where x.sid = r.skey and x.set_id = v_set
+           and not exists (select 1 from public.lec_set_try t where t.sid = r.skey and t.set_id = v_set and t.done_at is null)
+           and (x.pass_at is not null
+                or exists (select 1 from public.lec_set q
+                            where q.id = v_set and q.kind = 'voc' and public.lec__set_tq(q.n, q.test_n) is null and x.tn > 0
+                              and (select count(*) from unnest(x.kn) as y(kk)
+                                    where y.kk in (select u.e ->> 'k' from jsonb_array_elements(q.items) as u(e))) >= public.lec__set_needp(q.n, q.pass_pc)));
+      end if;
+
+      -- 3) 실제 학생 함수를 그대로 부름
+      case p_fn
+        when 'lec_home'        then v_r := public.lec_home(v_key);
+        when 'lec_att'         then v_r := public.lec_att(v_key);
+        when 'lec_mark_me'     then v_r := public.lec_mark_me(v_key);
+        when 'lec_views_me'    then v_r := public.lec_views_me(v_key, (a ->> 'p_lecture')::uuid);
+        when 'lec_hk_me'       then v_r := public.lec_hk_me(v_key);
+        when 'lec_paper'       then v_r := public.lec_paper(v_key);
+        when 'lec_pdf'         then v_r := public.lec_pdf(v_key);
+        when 'lec_qna_peek'    then v_r := public.lec_qna_peek(v_key, (a ->> 'p_lecture')::uuid);
+        when 'lec_qna_list'    then v_r := public.lec_qna_list(v_key, (a ->> 'p_lecture')::uuid);
+        when 'lec_family'      then v_r := public.lec_family(v_key, coalesce(a ->> 'p_who', 's'));
+        when 'lec_range_me'    then v_r := public.lec_range_me(v_key);
+        when 'lec_feed_me'     then v_r := public.lec_feed_me(v_key, (a ->> 'p_after')::timestamptz, coalesce((a ->> 'p_n')::integer, 6), nullif(a -> 'p_pick', 'null'::jsonb));
+        when 'lec_more'        then v_r := public.lec_more(v_key);
+        when 'lec_lis_open'    then v_r := public.lec_lis_open(v_key, (a ->> 'p_id')::uuid);
+        when 'lec_doc_open'    then v_r := public.lec_doc_open(v_key, (a ->> 'p_id')::uuid);
+        when 'lec_set_home'    then v_r := public.lec_set_home(v_key);
+        when 'lec_set_home_v2' then v_r := public.lec_set_home_v2(v_key, null);
+        when 'lec_set_items'   then v_r := public.lec_set_items(v_key, (a ->> 'p_set')::uuid);
+        when 'lec_set_more'    then v_r := public.lec_set_more(v_key, (a ->> 'p_from')::integer);
+        when 'lec_set_open_v2' then v_r := public.lec_set_open_v2(v_key, (a ->> 'p_set')::uuid, a ->> 'p_md');
+        when 'lec_set_card'    then v_r := public.lec_set_card(v_key, (a ->> 'p_set')::uuid, a -> 'p_marks');
+        when 'lec_set_test'    then v_r := public.lec_set_test(v_key, v_set);
+        when 'lec_set_ans'     then v_r := public.lec_set_ans(v_key, (a ->> 'p_try')::uuid, (a ->> 'p_i')::integer, a ->> 'p_v');
+        when 'lec_set_due'     then v_r := public.lec_set_due(v_key);
+        when 'lec_lis_save'    then v_r := public.lec_lis_save(v_key, (a ->> 'p_id')::uuid, a -> 'p_d');
+        when 'lec_rec_begin'   then v_r := public.lec_rec_begin(v_key, (a ->> 'p_set')::uuid, a ->> 'p_k', a ->> 'p_mime', (a ->> 'p_bytes')::integer, (a ->> 'p_ms')::integer);
+        when 'lec_rx_begin'    then v_r := public.lec_rx_begin(v_key, (a ->> 'p_set')::uuid, a ->> 'p_kind', a ->> 'p_k', a ->> 'p_mime', (a ->> 'p_bytes')::integer, (a ->> 'p_ms')::integer,
+                                                               a ->> 'p_wv', nullif(a -> 'p_seg', 'null'::jsonb));
+        when 'lec_rec_done'    then   -- 실제 함수와 같은 차례 · 올린 파일이 있는지만 안 봄(파일은 이 화면 밖으로 나가지 않음)
+          select * into rr from public.lec_set_rec x where x.id = (a ->> 'p_id')::uuid and x.sid = r.skey;
+          if not found or rr.st <> 'wait' then
+            v_r := jsonb_build_object('ok', false, 'err', 'none');
+          elsif now() > rr.exp_at + interval '5 minutes' then
+            v_r := jsonb_build_object('ok', false, 'err', 'late');
+          else
+            update public.lec_set_rec x set st = 'old' where x.sid = rr.sid and x.set_id = rr.set_id and x.k = rr.k and x.st = 'done' and x.id <> rr.id;
+            update public.lec_set_rec x set st = 'done', done_at = now(), mark = '', why = 0, heard_by = '', heard_at = null where x.id = rr.id;
+            v_r := jsonb_build_object('ok', true, 'st', 'sent');
+          end if;
+        when 'lec_mark_set'    then v_r := public.lec_mark_set(v_key, (a ->> 'p_lecture')::uuid, (a ->> 'p_at')::integer, (a ->> 'p_on')::boolean);
+        when 'lec_hk_tap'      then v_r := public.lec_hk_tap(v_key, a ->> 'p_cls', a ->> 'p_dk', a ->> 'p_t', (a ->> 'p_v')::integer);
+        when 'lec_ask'         then v_r := public.lec_ask(v_key, (a ->> 'p_lecture')::uuid, a ->> 'p_body', (a ->> 'p_at')::integer, coalesce((a ->> 'p_private')::boolean, true),
+                                                          (a ->> 'p_parent')::uuid, coalesce(a ->> 'p_kind', 'content'));
+        when 'lec_qdel'        then   -- 해 본 질문만 지움
+          if exists (select 1 from jsonb_array_elements(coalesce(z -> 'qna', '[]'::jsonb)) as t(e) where t.e ->> 'id' = a ->> 'p_id') then v_r := public.lec_qdel(v_key, (a ->> 'p_id')::uuid);
+          else v_r := jsonb_build_object('ok', false, 'err', 'preview'); end if;
+        when 'lec_voice_put'   then v_r := public.lec_voice_put(v_key, a ->> 'p_cat', a ->> 'p_body', a ->> 'p_who', coalesce(a ->> 'p_whn', ''), (a ->> 'p_parent')::uuid, a ->> 'p_cid');
+        when 'lec_voice_me'    then v_r := public.lec_voice_me(v_key, coalesce((a ->> 'p_seen')::boolean, false));
+        when 'lec_voice_del'   then
+          if exists (select 1 from jsonb_array_elements(coalesce(z -> 'voice', '[]'::jsonb)) as t(e) where t.e ->> 'id' = a ->> 'p_id') then v_r := public.lec_voice_del(v_key, (a ->> 'p_id')::uuid);
+          else v_r := jsonb_build_object('ok', false, 'err', 'preview'); end if;
+        when 'lec_cheer_put'   then v_r := public.lec_cheer_put(v_key, (a ->> 'p_w')::integer);
+      end case;
+
+      -- 4) 이번에 새로 쓴 줄만 모음(얹은 것 + 방금 바뀐 것 · 이 부름이 쓴 줄은 xmin 이 이 부름 번호와 같거나 큼) · 날을 물린 판은 제 날로 돌리고, 보낸 것에 없던 판이면 뺌
+      update public.lec_set_try x set day = v_day where x.id = any (v_sh);
+      select jsonb_agg(to_jsonb(x) - 'sid') into j from public.lec_set_prog x where x.sid = r.skey and age(x.xmin) <= 0;
+      if j is not null then v_o := v_o || jsonb_build_object('prog', j); end if;
+      select jsonb_agg(to_jsonb(x) - 'sid' order by x.created_at, x.id) into j from public.lec_set_try x
+       where x.sid = r.skey and age(x.xmin) <= 0 and (x.id <> all (v_sh) or x.id = any (v_in));
+      if j is not null then v_o := v_o || jsonb_build_object('try', j); end if;
+      select jsonb_agg(to_jsonb(x) - 'sid') into j from public.lec_lis_try x where x.sid = r.skey and age(x.xmin) <= 0;
+      if j is not null then v_o := v_o || jsonb_build_object('lis', j); end if;
+      select jsonb_agg(to_jsonb(x) - 'sid' order by x.at, x.id) into j from public.lec_set_rec x where x.sid = r.skey and age(x.xmin) <= 0;
+      if j is not null then v_o := v_o || jsonb_build_object('rec', j); end if;
+      select jsonb_agg(to_jsonb(x) - 'sid' - 'sname' order by x.created_at, x.id) into j from public.lec_qna x where x.sid = r.skey and x.teacher is null and age(x.xmin) <= 0;
+      if j is not null then v_o := v_o || jsonb_build_object('qna', j); end if;
+      select jsonb_agg(to_jsonb(x) - 'sid' - 'sname' - 'kh' order by x.created_at, x.id) into j from public.lec_voice x where x.kh = v_kh;
+      if j is not null then v_o := v_o || jsonb_build_object('voice', j); end if;
+      select jsonb_agg(to_jsonb(x) - 'sid') into j from public.lec_cheer x where x.sid = r.skey and age(x.xmin) <= 0;
+      if j is not null then v_o := v_o || jsonb_build_object('cheer', j); end if;
+      if z ? 'mark' or p_fn = 'lec_mark_set' then
+        select coalesce(jsonb_agg(to_jsonb(x) - 'sid'), '[]'::jsonb) into j from public.lec_mark x where x.sid = r.skey;
+        v_o := v_o || jsonb_build_object('mark', j);
+      end if;
+      if z ? 'hk' or p_fn = 'lec_hk_tap' then
+        select coalesce(jsonb_agg(to_jsonb(x) - 'rid' - 'nn'), '[]'::jsonb) into j from public.lec_hk x where x.rid = r.rid and x.nn = v_nn;
+        v_o := v_o || jsonb_build_object('hk', j);
+      end if;
+    end if;
+    raise exception using errcode = 'LSEE0', message = 'LEC_SEE_UNDO';   -- 열쇠 · 얹은 것 · 방금 쓴 것을 통째로 되돌림(답 v_r · v_o · v_err 만 남음)
+  exception
+    when sqlstate 'LSEE0' then null;
+    when lock_not_available or deadlock_detected then v_err := 'busy';
+  end;
+  if v_err is not null then return jsonb_build_object('ok', false, 'err', v_err); end if;
+  return jsonb_build_object('ok', true, 'r', v_r, 'st', v_o);
+end
+$$;
+
+-- (FD1) lec__set_move — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec__set_move(p_old text, p_new text) returns void
+language plpgsql volatile security definer set search_path = public as $$
+begin
+  if p_old is null or p_new is null or p_old = p_new or p_old = '' or p_new = '' then
+    return;
+  end if;
+  perform public.lec__fold_move(p_old, p_new);   -- FD1
+  delete from public.lec_set_prog xp
+   where xp.sid = p_old and exists (select 1 from public.lec_set_prog y where y.sid = p_new and y.set_id = xp.set_id);
+  update public.lec_set_prog xp set sid = p_new where xp.sid = p_old;
+  update public.lec_set_try xt set sid = p_new where xt.sid = p_old;
+  update public.lec_set_rec xr set sid = p_new where xr.sid = p_old;
+  if exists (select 1 from public.lec_rec_ok xo where xo.sid = p_new) then
+    delete from public.lec_rec_ok xo where xo.sid = p_old;
+  else
+    update public.lec_rec_ok xo set sid = p_new where xo.sid = p_old;
+  end if;
+  perform public.lec__lis_move(p_old, p_new);   -- LI1
+end
+$$;
+
+-- (FD1) lec_set_list_staff — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_set_list_staff()
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_items jsonb;
+  v_n     integer;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'id', xs.id, 'kind', xs.kind, 'title', xs.title, 'class_ids', to_jsonb(xs.class_ids), 'posted_on', xs.posted_on,
+           'hidden', xs.hidden, 'n', xs.n, 'need', public.lec__set_needp(xs.n, xs.pass_pc), 'pick', to_jsonb(rk.ks), 'made_by', xs.made_by,
+           'test_n', xs.test_n, 'rec_n', xs.rec_n, 'pass_pc', xs.pass_pc, 'ans_t', xs.ans_t,
+           'created_at', xs.created_at, 'updated_at', xs.updated_at, 'fold', xs.box_id is not null, 'sids', to_jsonb(xs.sids),
+           'cnt', jsonb_build_object(
+             'did', (select count(*) from (select xp.sid from public.lec_set_prog xp
+                                            where xp.set_id = xs.id and (xp.tn > 0 or xp.cards <> '{}'::jsonb)
+                                           union select xt.sid from public.lec_set_try xt where xt.set_id = xs.id
+                                           union select xr.sid from public.lec_set_rec xr
+                                            where xr.set_id = xs.id and xr.st in ('done', 'gone') and xr.sid <> '') w),
+             'pass', (select count(*) from public.lec_set_prog xp where xp.set_id = xs.id and xp.pass_at is not null),
+             'open', (select count(distinct xt.sid) from public.lec_set_try xt where xt.set_id = xs.id and xt.done_at is null),
+             'fail', (select count(*) from public.lec_set_prog xp where xp.set_id = xs.id and xp.tn > 0 and xp.pass_at is null),
+             'recs', (select count(distinct xr.sid) from public.lec_set_rec xr
+                       where xr.set_id = xs.id and xr.st in ('done', 'gone') and xr.sid <> ''
+                         and xr.k in (select unnest(rk.ks))),
+             'unheard', (select count(*) from (select distinct on (xr.sid, xr.k) xr.mark from public.lec_set_rec xr
+                                                where xr.set_id = xs.id and xr.st = 'done' and xr.sid <> ''
+                                                  and xr.k in (select unnest(rk.ks))
+                                                order by xr.sid, xr.k, xr.done_at desc nulls last) z
+                          where z.mark = ''))) || coalesce(bx.j, '{}'::jsonb)
+           order by xs.posted_on desc, xs.created_at desc), '[]'::jsonb)
+    into v_items
+    from public.lec_set xs
+   cross join lateral (select public.lec__set_rk(xs.id, xs.kind, xs.items, xs.rec_n) as ks offset 0) rk
+    left join (select distinct on (u.sid) u.sid, jsonb_build_object('box', b.id, 'fd', b.folder, 'fi', b.fi) as j   -- FD1: 보관함 자리(lec__box_of 와 같은 셈)
+                 from (select x.id, x.folder, x.set_ids, x.created_at, row_number() over (partition by x.folder order by x.ord, x.created_at, x.id) as fi from public.lec_box x) b
+                cross join lateral unnest(b.set_ids) as u(sid)
+                order by u.sid, b.created_at, b.id) bx on bx.sid = xs.id;
+  -- 안 들은 녹음 = (세트 · 학생 · 문장)마다 가장 새 냄의 표시가 빈 것(밀린 옛 줄 · 세트 없는 줄 · 지금 문항에 없거나 고르지 않은 문장은 안 셈)
+  --   (11-30 §8-252) 녹음 문장 = 고른 문장(lec__set_rk) · 세트마다 열쇠를 한 번 풀어(rk) 녹음 줄과 맞춤
+  --   (12-01 운영 시험 실행에서 찾음) 녹음 줄마다 lec__set_rk 를 다시 부르는 실행 계획이 잡히면 300문장 × 30명에 3.9초 · 8.7초
+  --   → 구문 세트마다 한 번만 풀어 둔 표(materialized)와 맞춤 · 구문이 아닌 세트는 고른 문장이 없으므로(빈 배열) 처음부터 뺌 = 답은 같음
+  with rk as materialized (
+    select xs.id, public.lec__set_rk(xs.id, xs.kind, xs.items, xs.rec_n) as ks
+      from public.lec_set xs
+     where xs.kind = 'gu'
+  ), rkk as materialized (
+    select rk.id, u.kk from rk cross join lateral unnest(rk.ks) as u(kk)
+  )
+  select count(*) into v_n
+    from (select distinct on (xr.set_id, xr.sid, xr.k) xr.mark
+            from public.lec_set_rec xr
+            join rkk on rkk.id = xr.set_id and rkk.kk = xr.k
+           where xr.st = 'done' and xr.sid <> ''
+           order by xr.set_id, xr.sid, xr.k, xr.done_at desc nulls last) z
+   where z.mark = '';
+  return jsonb_build_object('ok', true, 'today', to_char(public.lec__set_today(), 'YYYY-MM-DD'), 'unheard', v_n, 'items', v_items);
+end
+$$;
+
+-- (FD1) lec_set_get — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_set_get(p_set uuid)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  s public.lec_set;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  select * into s from public.lec_set xs where xs.id = p_set;
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  return jsonb_build_object('ok', true, 'set', jsonb_build_object(
+           'id', s.id, 'kind', s.kind, 'title', s.title, 'class_ids', to_jsonb(s.class_ids), 'posted_on', s.posted_on,
+           'hidden', s.hidden, 'n', s.n, 'need', public.lec__set_needp(s.n, s.pass_pc), 'pick', to_jsonb(public.lec__set_rk(s.id, s.kind, s.items, s.rec_n)), 'items', s.items,
+           'test_n', s.test_n, 'rec_n', s.rec_n, 'pass_pc', s.pass_pc, 'ans_t', s.ans_t, 'made_by', s.made_by, 'created_at', s.created_at, 'updated_at', s.updated_at,
+           'fold', s.box_id is not null, 'sids', to_jsonb(s.sids)) || public.lec__box_of(s.id));
+end
+$$;
+
+-- (FD1) lec_set_staff — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_set_staff(p_set uuid)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  s       public.lec_set;
+  v_day   date := public.lec__set_today();
+  v_rows  jsonb;
+  v_often jsonb := '[]'::jsonb;
+  v_rk    text[];
+  v_rks   jsonb := '[]'::jsonb;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  select * into s from public.lec_set xs where xs.id = p_set;
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  v_rk := public.lec__set_rk(s.id, s.kind, s.items, s.rec_n);
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'sid', w.sid,
+           'sname', coalesce((select xk.sname from public.lec_key xk where xk.sid = w.sid order by xk.last_at desc limit 1),
+                             substr(w.sid, strpos(w.sid, '|') + 1)),
+           'last', (select max(z.at) from (select xp.last_at as at from public.lec_set_prog xp where xp.set_id = s.id and xp.sid = w.sid
+                                           union all select xt.created_at from public.lec_set_try xt where xt.set_id = s.id and xt.sid = w.sid
+                                           union all select xr.at from public.lec_set_rec xr where xr.set_id = s.id and xr.sid = w.sid) z),
+           s.kind, case when s.kind = 'gu'
+                        then (public.lec__set_me(s, w.sid, v_day) - 'recs') || jsonb_build_object('rc',
+                               (select jsonb_build_object('x', count(*),
+                                         'y', count(*) filter (where lr.st = 'done' and lr.mark = ''),
+                                         'z', count(*) filter (where lr.mark = 'again'), 'w', count(*) filter (where lr.mark = 'ok'))
+                                  from (select distinct on (xr.k) xr.st, xr.mark, xr.done_at
+                                          from public.lec_set_rec xr
+                                         where xr.set_id = s.id and xr.sid = w.sid and xr.st in ('done', 'gone') and xr.k = any (v_rk)
+                                         order by xr.k, xr.done_at desc nulls last) lr))
+                        else public.lec__set_me(s, w.sid, v_day) end)
+           order by w.sid), '[]'::jsonb)
+    into v_rows
+    from (select xp.sid from public.lec_set_prog xp where xp.set_id = s.id
+          union select xt.sid from public.lec_set_try xt where xt.set_id = s.id
+          union select xr.sid from public.lec_set_rec xr where xr.set_id = s.id and xr.sid <> '') w;
+  if s.kind in ('voc', 'gram') then
+    select coalesce(jsonb_agg(jsonb_build_object('k', y.kk, 'w', y.w, 'n', y.cnt) order by y.cnt desc, y.o), '[]'::jsonb)
+      into v_often
+      from (select u.e ->> 'k' as kk, left(case when s.kind = 'voc' then u.e ->> 'w' else u.e ->> 's' end, 40) as w, u.o,
+                   coalesce(cw.cnt, 0) as cnt
+              from jsonb_array_elements(s.items) with ordinality as u(e, o)
+              left join (select cd.kk, count(*) as cnt   -- 카드는 학생마다 한 번만 펼침(11-30 §8-252 F1 · 값은 예전과 같음)
+                           from public.lec_set_prog xp
+                          cross join lateral jsonb_each(case when jsonb_typeof(xp.cards) = 'object' then xp.cards else '{}'::jsonb end) as cd(kk, v)
+                          where xp.set_id = s.id and cd.v ? 'w'
+                          group by cd.kk) cw on cw.kk = u.e ->> 'k'
+             order by 4 desc, 3
+             limit 5) y
+     where y.cnt > 0;
+  end if;
+  if s.kind = 'gu' then
+    select coalesce(jsonb_agg(jsonb_build_object('k', pk.kk, 'no', pk.o, 'n', nn.n, 'un', coalesce(uu.un, 0)) order by pk.o), '[]'::jsonb)
+      into v_rks
+      from (select u.e ->> 'k' as kk, u.o from jsonb_array_elements(s.items) with ordinality as u(e, o)
+             where u.e ->> 'k' = any (v_rk)) pk
+      join (select xr.k, count(distinct xr.sid) as n from public.lec_set_rec xr
+             where xr.set_id = s.id and xr.st in ('done', 'gone') and xr.sid <> '' group by xr.k) nn on nn.k = pk.kk
+      left join (select z.k, count(*) filter (where z.mark = '') as un
+                   from (select distinct on (xr.sid, xr.k) xr.k, xr.mark from public.lec_set_rec xr
+                          where xr.set_id = s.id and xr.st = 'done' and xr.sid <> ''
+                          order by xr.sid, xr.k, xr.done_at desc nulls last) z
+                  group by z.k) uu on uu.k = pk.kk;
+  end if;
+  return jsonb_build_object('ok', true, 'today', to_char(v_day, 'YYYY-MM-DD'),
+                            'set', jsonb_build_object('id', s.id, 'kind', s.kind, 'title', s.title, 'class_ids', to_jsonb(s.class_ids),
+                                                      'posted_on', s.posted_on, 'hidden', s.hidden, 'n', s.n,
+                                                      'need', public.lec__set_needp(s.n, s.pass_pc), 'pick', to_jsonb(v_rk),
+                                                      'test_n', s.test_n, 'rec_n', s.rec_n, 'pass_pc', s.pass_pc, 'ans_t', s.ans_t,
+                                                      'items', case when s.kind = 'gu' then s.items else null end,
+                                                      'fold', s.box_id is not null, 'sids', to_jsonb(s.sids)) || public.lec__box_of(s.id),
+                            'rows', v_rows, 'often', v_often, 'rk', v_rks);
+end
+$$;
+
+-- (FD1) lec_set_wrong_staff — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_set_wrong_staff(p_cls text)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_day  date := public.lec__set_today();
+  v_cls  text := btrim(coalesce(p_cls, ''));
+  v_rows jsonb;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  if v_cls = '' or v_cls = '*' then
+    return jsonb_build_object('ok', false, 'err', 'cls');
+  end if;
+  with ro as materialized (   -- FD1: 이 반 학생(고른 학생으로 든 세트 · 폴더 세트의 줄은 이 반 학생에게 보이는 것만)
+    select z.skey, z.cls from public.lec__roster() z where v_cls = any (z.cls)
+  ), q as (
+    select xp.sid,
+           jsonb_build_object(
+             'k', u.e ->> 'k', 's', xs.id, 'kd', xs.kind, 't', xs.title,
+             'f', case when xs.kind = 'voc' then 'w' when public.lec__set_opts(u.e ->> 's') is null then 'r' else 'c' end,
+             'q', case when xs.kind = 'voc' then u.e ->> 'm' else u.e ->> 's' end,
+             'a', case when xs.kind = 'voc' then u.e ->> 'w' else u.e ->> 'a' end,
+             'pt', case when xs.kind = 'voc' then '' else coalesce(u.e ->> 'p', '') end,
+             'z', xp.cards -> (u.e ->> 'k') ->> 'z') as j,
+           xp.cards -> (u.e ->> 'k') ->> 'z' as zz, xs.posted_on as on_, xs.created_at as cr, u.o
+      from public.lec_set xs
+      join public.lec_set_prog xp on xp.set_id = xs.id
+     cross join lateral jsonb_array_elements(xs.items) with ordinality as u(e, o)
+     where xs.kind in ('voc', 'gram') and (v_cls = any (xs.class_ids) or xs.sids && array(select ro.skey from ro))
+       and (xs.box_id is null and v_cls = any (xs.class_ids)
+            or exists (select 1 from ro where ro.skey = xp.sid and public.lec__set_open(xs, ro.cls, ro.skey)))
+       and not xs.hidden and xs.posted_on <= v_day
+       and coalesce(xp.cards -> (u.e ->> 'k') ->> 'z', '') <> ''
+  ), g as (
+    select q.sid, count(*) as n, jsonb_agg(q.j order by q.zz, q.on_ desc, q.cr desc, q.o) as items
+      from q
+     group by q.sid
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'sid', g.sid,
+           'sname', coalesce((select xk.sname from public.lec_key xk where xk.sid = g.sid order by xk.last_at desc limit 1),
+                             substr(g.sid, strpos(g.sid, '|') + 1)),
+           'n', g.n, 'items', g.items) order by g.sid), '[]'::jsonb)
+    into v_rows
+    from g;
+  return jsonb_build_object('ok', true, 'today', to_char(v_day, 'YYYY-MM-DD'), 'cls', v_cls, 'rows', v_rows);
+end
+$$;
+
+-- (FD1) lec_rx_list — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_rx_list()
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_sets jsonb;
+  v_un   integer;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  with s as materialized (
+    select xs.id, xs.class_ids, xs.sids, xs.rx, xs.rec_n, public.lec__rx_rk(xs) as ks from public.lec_set xs where xs.rx is not null
+  ), kk as materialized (
+    select s.id, t.t || ':' || p.kk as k from s cross join lateral unnest(s.rx) as t(t) cross join lateral unnest(s.ks) as p(kk)
+  ), g as (   -- 학생 × 문항마다 한 줄: d 가장 새 냄 · dn 가장 새 «표시 없는» 냄(둘이 같으면 아직 안 들음) · 줄 세우기 없이 묶기만(36만 줄에서 1.6배 빠름)
+    select xr.set_id, xr.sid, xr.k, max(xr.done_at) filter (where xr.st = 'done') as d, max(xr.done_at) filter (where xr.st = 'done' and xr.mark = '') as dn
+      from public.lec_set_rec xr
+      join kk on kk.id = xr.set_id and kk.k = xr.k
+     where xr.st in ('done', 'gone') and xr.sid <> ''
+     group by xr.set_id, xr.sid, xr.k
+  ), w as materialized (
+    select g.set_id, g.sid, count(*) filter (where g.dn = g.d and g.d >= now() - interval '30 days') as un from g group by g.set_id, g.sid
+  ), ro as materialized (
+    select q.skey, q.cls from public.lec__roster() q
+  ), n as (
+    select w.set_id, count(*) as st
+      from w
+      join s on s.id = w.set_id
+      join ro on ro.skey = w.sid and (ro.cls && s.class_ids or ro.skey = any (s.sids))
+     group by w.set_id
+  ), u as (
+    select w.set_id, sum(w.un)::bigint as un from w group by w.set_id
+  )
+  select coalesce(jsonb_object_agg(s.id::text, jsonb_build_object('kinds', to_jsonb(s.rx), 'rn', s.rec_n, 'st', coalesce(n.st, 0), 'un', coalesce(u.un, 0))), '{}'::jsonb),
+         coalesce(sum(u.un), 0)
+    into v_sets, v_un
+    from s left join n on n.set_id = s.id left join u on u.set_id = s.id;
+  return jsonb_build_object('ok', true, 'un', v_un, 'sets', v_sets);
+end
+$$;
+
+-- (FD1) lec_set_put — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_set_put(p_id uuid, p_kind text, p_title text, p_cls text[], p_on date, p_items jsonb, p_pick integer[])
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  s       public.lec_set;
+  v_title text := btrim(coalesce(p_title, ''));
+  v_cls   text[];
+  v_chk   jsonb;
+  v_items jsonb;
+  v_n     integer;
+  v_pick  text[] := '{}';
+  v_id    uuid;
+  v_hi    integer := 0;
+  v_sp    jsonb;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  if p_id is not null then
+    perform pg_advisory_xact_lock(hashtext('lec_box'));   -- FD1: 보관함과 같은 자물쇠(폴더 세트면 보관함 세트도 고침)
+    select * into s from public.lec_set xs where xs.id = p_id for update;
+    if not found then
+      return jsonb_build_object('ok', false, 'err', 'none');
+    end if;
+    if s.kind is distinct from p_kind then
+      return jsonb_build_object('ok', false, 'err', 'kind');
+    end if;
+  end if;
+  if p_kind is null or p_kind not in ('voc', 'gu', 'gram') then
+    return jsonb_build_object('ok', false, 'err', 'kind');
+  end if;
+  if char_length(v_title) not between 1 and 60 then
+    return jsonb_build_object('ok', false, 'err', 'title');
+  end if;
+  select coalesce(array_agg(w.c order by w.o), '{}'::text[]) into v_cls
+    from (select btrim(u.c) as c, min(u.o) as o
+            from unnest(coalesce(p_cls, '{}'::text[])) with ordinality as u(c, o)
+           where btrim(coalesce(u.c, '')) not in ('', '*')
+           group by btrim(u.c)) w;
+  if s.box_id is null and (array_position(coalesce(p_cls, '{}'::text[]), '*') is not null or cardinality(v_cls) not between 1 and 30) then
+    return jsonb_build_object('ok', false, 'err', 'cls');
+  end if;
+  if jsonb_typeof(p_items) is distinct from 'array' or octet_length(p_items::text) > 1048576 then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  v_n := jsonb_array_length(p_items);
+  if v_n = 0 then
+    return jsonb_build_object('ok', false, 'err', 'items');
+  end if;
+  if p_kind <> 'gu' and v_n > (case p_kind when 'voc' then 300 else 50 end) then
+    return jsonb_build_object('ok', false, 'err', 'limit');
+  end if;
+  v_chk := public.lec__set_check(p_kind, p_items);
+  if not coalesce((v_chk ->> 'ok')::boolean, false) then
+    return v_chk;
+  end if;
+  -- FD1: 폴더 세트 = 보관함 세트를 고치고 맞춤에 맡김(볼 사람 · 공개일은 폴더에서만)
+  if s.box_id is not null then
+    v_title := public.lec__box_nm(p_title);
+    if char_length(v_title) not between 1 and 60 then
+      return jsonb_build_object('ok', false, 'err', 'title');
+    end if;
+    if exists (select 1 from public.lec_box x join public.lec_box y on y.folder = x.folder and y.id <> x.id where x.id = s.box_id and y.title = v_title) then
+      return jsonb_build_object('ok', false, 'err', 'dup');
+    end if;
+    v_sp := case when p_kind = 'voc' then public.lec__box_split(v_chk -> 'items') else jsonb_build_object('items', v_chk -> 'items') end;
+    update public.lec_box x set title = v_title, items = v_sp -> 'items', ex = nullif(v_sp -> 'ex', 'null'::jsonb), n = v_n, updated_at = now()
+     where x.id = s.box_id and (x.title, x.items, coalesce(x.ex, 'null'::jsonb)) is distinct from (v_title, v_sp -> 'items', coalesce(v_sp -> 'ex', 'null'::jsonb));
+    perform public.lec__fold_sync(array[s.box_id], false);
+    select * into s from public.lec_set xs where xs.id = p_id;
+    return jsonb_build_object('ok', true, 'id', s.id, 'n', s.n, 'pick', to_jsonb(public.lec__set_rk(s.id, s.kind, s.items, s.rec_n)), 'items', s.items);
+  end if;
+  -- 열쇠 상한(11-23 §8-246): 한 세트에서 한 번 쓴 열쇠는 다시 안 씀 · 고칠 때 k_hi 가 비었으면 처음 한 번만 문항 · 학생 기록에서 채움
+  if p_id is not null then
+    v_hi := coalesce(s.k_hi, public.lec__set_khi(s.id, s.items));
+  end if;
+  v_items := public.lec__set_keys(p_kind, case when p_id is null then '[]'::jsonb else s.items end, v_chk -> 'items', v_hi);
+  select greatest(v_hi, coalesce(max(substr(u.e ->> 'k', 2)::integer), 0)) into v_hi
+    from jsonb_array_elements(v_items) as u(e)
+   where coalesce(u.e ->> 'k', '') ~ '^k[0-9]{1,6}$';
+  -- (11-30 §8-252 · 원장님 «스피킹 녹음제출은 선생님이 구문을 올리는거 다 하도록») 녹음 문장 = 고른 문장(lec__set_rk) ·
+  --   p_pick(옛 관리 화면이 보내는 ★)은 받되 안 봄('pick' 오류 없음) · pick 칸은 늘 '{}'(칸 · 제약 그대로) · 돌려주는 'pick' = 녹음 문장 열쇠 ·
+  --   rec_n(스피킹 문장 수 · lec_set_recn)은 안 건드림 = 고쳐도 그대로 · 새 세트는 비어(null) 전부
+  if p_id is null then
+    insert into public.lec_set (kind, title, class_ids, posted_on, items, n, pick, made_by, k_hi)
+    values (p_kind, v_title, v_cls, coalesce(p_on, public.lec__set_today()), v_items, v_n, v_pick, 'Benjamin', v_hi)
+    returning id into v_id;
+  else
+    update public.lec_set xs
+       set title = v_title, class_ids = v_cls, posted_on = coalesce(p_on, xs.posted_on), items = v_items, n = v_n,
+           pick = v_pick, updated_at = now(), k_hi = v_hi, fold = false, sids = '{}'::text[]   -- FD1: 보관함에서 떨어진 옛 폴더 세트를 고치면 보통 세트
+     where xs.id = p_id;
+    v_id := p_id;
+  end if;
+  return jsonb_build_object('ok', true, 'id', v_id, 'n', v_n, 'pick', to_jsonb(public.lec__set_rk(v_id, p_kind, v_items, case when p_id is null then null else s.rec_n end)), 'items', v_items);
+end
+$$;
+
+-- (FD1) lec_set_del — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_set_del(p_set uuid)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_n integer;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  if not exists (select 1 from public.lec_set xs where xs.id = p_set) then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  if exists (select 1 from public.lec_set xs where xs.id = p_set and xs.box_id is not null) then
+    return jsonb_build_object('ok', false, 'err', 'fold');   -- 폴더 세트는 보관함에서만 지움(기록이 있으면 거기서 숨긴 세트로 남김)
+  end if;
+  with u as (update public.lec_set_rec xr set st = 'old' where xr.set_id = p_set and xr.st in ('wait', 'done') returning 1)
+  select count(*) into v_n from u;
+  delete from public.lec_set_rec xr where xr.set_id = p_set and xr.st = 'gone';
+  delete from public.lec_set xs where xs.id = p_set;
+  return jsonb_build_object('ok', true, 'recs', v_n);
+end
+$$;
+
+-- (FD1) lec_box_list — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_box_list()
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_items jsonb;
+  v_folds jsonb;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  with b as materialized (
+    select x.id, x.folder, x.title, x.kind, x.n, x.ord, x.ex is not null as ex, x.set_ids, x.created_at, x.updated_at from public.lec_box x
+  ), l as materialized (
+    select b.id as bid, u.sid from b cross join lateral unnest(b.set_ids) as u(sid)
+  ), up as materialized (
+    select l.bid, jsonb_agg(jsonb_build_object('set', xs.id, 'cls', to_jsonb(xs.class_ids), 'on', to_char(xs.posted_on, 'YYYY-MM-DD'))
+                              || case when xs.box_id is null then '{}'::jsonb else jsonb_build_object('fold', true, 'sids', to_jsonb(xs.sids)) end
+                            order by xs.posted_on desc, xs.created_at desc, xs.id) as v
+      from l join public.lec_set xs on xs.id = l.sid
+     where not xs.hidden and (xs.box_id is null or cardinality(xs.class_ids) + cardinality(xs.sids) > 0)   -- FD1: 볼 사람이 없는 폴더 세트는 올린 것이 아님
+     group by l.bid
+  )
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'id', b.id, 'folder', b.folder, 'title', b.title, 'kind', b.kind, 'n', b.n, 'ord', b.ord, 'ex', b.ex,
+           'up', coalesce(up.v, '[]'::jsonb), 'created_at', b.created_at, 'updated_at', b.updated_at)
+           order by b.folder, b.ord, b.created_at, b.id), '[]'::jsonb)
+    into v_items
+    from b left join up on up.bid = b.id;
+  select coalesce(jsonb_agg(jsonb_build_object('f', x.folder, 'cls', to_jsonb(x.class_ids), 'sids', to_jsonb(x.sids), 'opt', x.opt) order by x.folder), '[]'::jsonb)
+    into v_folds from public.lec_fold x;
+  return jsonb_build_object('ok', true, 'today', to_char(public.lec__set_today(), 'YYYY-MM-DD'), 'items', v_items, 'folds', v_folds);
+end
+$$;
+
+-- (FD1) lec_box_put — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_box_put(p_folder text, p_sets jsonb)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  b        public.lec_box;
+  v_folder text := public.lec__box_nm(p_folder);
+  v_e      jsonb;
+  v_i      integer;
+  v_byid   boolean;
+  v_new    boolean;
+  v_to     text;
+  v_title  text;
+  v_kind   text;
+  v_items  jsonb;
+  v_ex     jsonb;
+  v_sx     jsonb;
+  v_chk    jsonb;
+  v_n      integer;
+  v_tot    integer;
+  v_ord    integer;
+  v_r      text;
+  v_done   uuid[] := '{}';
+  v_res    jsonb[] := '{}';
+  v_err    jsonb;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  if p_folder is not null and char_length(v_folder) not between 1 and 60 then
+    return jsonb_build_object('ok', false, 'err', 'folder');
+  end if;
+  if jsonb_typeof(p_sets) is distinct from 'array' or octet_length(p_sets::text) > 1048576 then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  if jsonb_array_length(p_sets) = 0 then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  if jsonb_array_length(p_sets) > 60 then
+    return jsonb_build_object('ok', false, 'err', 'limit');
+  end if;
+  perform pg_advisory_xact_lock(hashtext('lec_box'));
+  select count(*) into v_tot from public.lec_box;
+  begin
+    for v_e, v_i in select u.e, u.o::integer - 1 from jsonb_array_elements(p_sets) with ordinality as u(e, o) order by u.o loop
+      if jsonb_typeof(v_e) is distinct from 'object' then
+        v_err := jsonb_build_object('err', 'input');
+        exit;
+      end if;
+      -- 고칠 줄 찾기(id) · 이름
+      b := null;
+      v_byid := coalesce(jsonb_typeof(v_e -> 'id'), 'null') <> 'null';
+      if v_byid then
+        if (v_e ->> 'id') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+          v_err := jsonb_build_object('err', 'input');
+          exit;
+        end if;
+        select * into b from public.lec_box x where x.id = (v_e ->> 'id')::uuid for update;
+        if not found then
+          v_err := jsonb_build_object('err', 'none');
+          exit;
+        end if;
+      elsif v_folder is null then
+        v_err := jsonb_build_object('err', 'folder');
+        exit;
+      end if;
+      v_title := case when jsonb_typeof(v_e -> 'title') in ('string', 'number') then public.lec__box_nm(v_e ->> 'title') when v_byid then b.title else '' end;
+      if char_length(v_title) not between 1 and 60 then
+        v_err := jsonb_build_object('err', 'title');
+        exit;
+      end if;
+      v_to := coalesce(v_folder, b.folder);
+      if v_byid then
+        if exists (select 1 from public.lec_box x where x.folder = v_to and x.title = v_title and x.id <> b.id) then
+          v_err := jsonb_build_object('err', 'dup');
+          exit;
+        end if;
+      else
+        select * into b from public.lec_box x where x.folder = v_to and x.title = v_title for update;
+      end if;
+      v_new := b.id is null;
+      -- 종류(고칠 때는 못 바꿈)
+      v_kind := coalesce(v_e ->> 'kind', case when v_byid then b.kind else 'voc' end);
+      if v_kind not in ('voc', 'gu', 'gram') or v_kind <> coalesce(b.kind, v_kind) then
+        v_err := jsonb_build_object('err', 'kind');
+        exit;
+      end if;
+      -- 문항: 있는 검사(lec__set_check)가 다듬어 준 것을 저장(열쇠 k 는 없음 · 올릴 때 lec_set_put 이 붙임)
+      v_sx := null;   -- SP1: 문항에 붙어 온 예문(보관함은 예문을 ex 칸에 따로 둠)
+      if coalesce(jsonb_typeof(v_e -> 'items'), 'null') = 'null' and v_byid then
+        v_items := b.items;
+        v_n := b.n;
+      else
+        v_n := case when jsonb_typeof(v_e -> 'items') = 'array' then jsonb_array_length(v_e -> 'items') else 0 end;
+        if v_n = 0 then
+          v_err := jsonb_build_object('err', 'items');
+          exit;
+        end if;
+        if v_kind <> 'gu' and v_n > (case v_kind when 'voc' then 300 else 50 end) then
+          v_err := jsonb_build_object('err', 'limit');
+          exit;
+        end if;
+        v_chk := public.lec__set_check(v_kind, v_e -> 'items');
+        if not coalesce((v_chk ->> 'ok')::boolean, false) then
+          v_err := v_chk - 'ok';
+          exit;
+        end if;
+        v_items := v_chk -> 'items';
+        if octet_length(v_items::text) > 1048576 then   -- 다듬으며 빈 칸 이름이 붙어 1MB 를 넘으면 나중에 못 올리므로 여기서 막음
+          v_err := jsonb_build_object('err', 'input');
+          exit;
+        end if;
+        if v_kind = 'voc' then
+          v_chk := public.lec__box_split(v_items);
+          v_items := v_chk -> 'items';
+          v_sx := nullif(v_chk -> 'ex', 'null'::jsonb);
+        end if;
+      end if;
+      -- 예문(단어만)
+      if coalesce(jsonb_typeof(v_e -> 'ex'), 'null') = 'null' and v_sx is not null then
+        v_ex := v_sx;
+      elsif coalesce(jsonb_typeof(v_e -> 'ex'), 'null') = 'null' then
+        v_ex := case when v_new or b.ex is null then null when v_items = b.items then b.ex else public.lec__box_exkeep(b.items, b.ex, v_items) end;
+      else
+        v_chk := public.lec__box_ex(v_e -> 'ex', case when v_kind = 'voc' or v_e -> 'ex' <> '[]'::jsonb then v_n else 0 end);
+        if not (v_chk ->> 'ok')::boolean or (v_kind <> 'voc' and jsonb_typeof(v_chk -> 'ex') = 'array') then
+          v_err := jsonb_build_object('err', 'input', 'why', 'ex');
+          exit;
+        end if;
+        v_ex := nullif(v_chk -> 'ex', 'null'::jsonb);
+      end if;
+      -- 저장
+      if v_new then
+        if v_tot >= 5000 then
+          v_err := jsonb_build_object('err', 'limit');
+          exit;
+        end if;
+        select coalesce(max(x.ord) + 1, 0) into v_ord from public.lec_box x where x.folder = v_to;
+        insert into public.lec_box (folder, title, kind, items, ex, n, ord)
+        values (v_to, v_title, v_kind, v_items, v_ex, v_n, v_ord)
+        returning * into b;
+        v_tot := v_tot + 1;
+        v_r := 'new';
+      elsif b.folder = v_to and b.title = v_title and b.items = v_items and b.ex is not distinct from v_ex then
+        v_r := 'same';
+      elsif b.id = any (v_done) then
+        v_err := jsonb_build_object('err', 'dup');
+        exit;
+      else
+        v_ord := b.ord;
+        if b.folder <> v_to then
+          select coalesce(max(x.ord) + 1, 0) into v_ord from public.lec_box x where x.folder = v_to;
+        end if;
+        update public.lec_box x
+           set folder = v_to, title = v_title, items = v_items, ex = v_ex, n = v_n, ord = v_ord, updated_at = now()
+         where x.id = b.id;
+        v_r := 'upd';
+      end if;
+      v_done := array_append(v_done, b.id);
+      v_res := array_append(v_res, jsonb_build_object('id', b.id, 'title', v_title, 'r', v_r, 'n', v_n));
+    end loop;
+    if v_err is not null then
+      raise exception 'LEC_BOX_STOP' using errcode = 'BX001';   -- 여기까지 넣은 것을 되돌림
+    end if;
+    v_chk := public.lec__fold_sync(v_done, false);   -- FD1: 볼 사람을 정한 폴더면 학생 쪽도 바로 맞춤
+    if v_chk ->> 'bad' is not null then
+      v_err := jsonb_build_object('err', 'items', 'title', v_chk ->> 'bad');
+      raise exception 'LEC_BOX_STOP' using errcode = 'BX001';
+    end if;
+  exception when sqlstate 'BX001' then
+    return jsonb_build_object('ok', false) || v_err || jsonb_build_object('s', v_i);
+  end;
+  return jsonb_build_object('ok', true, 'res', to_jsonb(v_res));
+end
+$$;
+
+-- (FD1) lec_box_move — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_box_move(p_ids uuid[], p_folder text)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_folder text := public.lec__box_nm(p_folder);
+  v_ids    uuid[];
+  v_title  text;
+  v_from   text[];
+  v_n      integer;
+  v_ord    integer;
+  v_r      jsonb;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  if v_folder is null or char_length(v_folder) not between 1 and 60 then
+    return jsonb_build_object('ok', false, 'err', 'folder');
+  end if;
+  select array_agg(w.id order by w.o) into v_ids
+    from (select u.id, min(u.o) as o from unnest(p_ids) with ordinality as u(id, o) group by u.id) w;
+  if v_ids is null then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  perform pg_advisory_xact_lock(hashtext('lec_box'));
+  perform 1 from public.lec_box x where x.id = any (v_ids) order by x.id for update;
+  get diagnostics v_n = row_count;
+  if v_n <> cardinality(v_ids) then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  select array_agg(x.id order by u.o), array_agg(distinct x.folder) into v_ids, v_from
+    from unnest(v_ids) with ordinality as u(id, o) join public.lec_box x on x.id = u.id
+   where x.folder <> v_folder;
+  if v_ids is null then
+    return jsonb_build_object('ok', true, 'n', 0);
+  end if;
+  select z.title into v_title
+    from (select x.title, u.o, row_number() over (partition by x.title order by u.o) as r
+            from unnest(v_ids) with ordinality as u(id, o) join public.lec_box x on x.id = u.id) z
+   where z.r > 1 or exists (select 1 from public.lec_box y where y.folder = v_folder and y.title = z.title)
+   order by z.o limit 1;
+  if found then
+    return jsonb_build_object('ok', false, 'err', 'dup', 'title', v_title);
+  end if;
+  select max(x.ord) + 1 into v_ord from public.lec_box x where x.folder = v_folder;
+  begin
+  if v_ord is null and cardinality(v_from) = 1 and (select count(*) from public.lec_box x where x.folder = v_from[1]) = cardinality(v_ids) then
+    update public.lec_box x set folder = v_folder, updated_at = now() where x.id = any (v_ids);
+    -- FD1: 모두를 없는 이름으로 = 폴더 이름 바꾸기 → 볼 사람도 함께(이미 있는 빈 폴더로 옮긴 것이면 그 폴더의 볼 사람을 따름)
+    update public.lec_fold f set folder = v_folder, updated_at = now()
+     where f.folder = v_from[1] and not exists (select 1 from public.lec_fold y where y.folder = v_folder);
+  else
+    update public.lec_box x set folder = v_folder, ord = coalesce(v_ord, 0) + u.o::integer - 1, updated_at = now()
+      from unnest(v_ids) with ordinality as u(id, o) where x.id = u.id;
+  end if;
+    v_r := public.lec__fold_sync(v_ids, false);
+    if v_r ->> 'bad' is not null then
+      raise exception 'LEC_BOX_STOP' using errcode = 'BX001';   -- 옮긴 것을 되돌림
+    end if;
+  exception when sqlstate 'BX001' then
+    return jsonb_build_object('ok', false, 'err', 'items', 'title', v_r ->> 'bad');
+  end;
+  return jsonb_build_object('ok', true, 'n', cardinality(v_ids));
+end
+$$;
+
+-- (FD1) lec_box_del — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_box_del(p_ids uuid[])
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_r jsonb;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  if coalesce(cardinality(p_ids), 0) = 0 then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  perform pg_advisory_xact_lock(hashtext('lec_box'));
+  v_r := public.lec__box_rm(p_ids);   -- FD1: 폴더 세트는 학생 기록이 있으면 숨긴 세트로 남김
+  return jsonb_build_object('ok', true, 'n', v_r -> 'n') || case when (v_r ->> 'l')::integer > 0 then jsonb_build_object('kept', v_r -> 'kept') else '{}'::jsonb end;
+end
+$$;
+
+-- (FD1) lec_box_from — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_box_from(p_set uuid, p_folder text)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  s        public.lec_set;
+  b        public.lec_box;
+  v_folder text := public.lec__box_nm(p_folder);
+  v_base   text;
+  v_title  text;
+  v_sfx    text;
+  v_i      integer := 1;
+  v_chk    jsonb;
+  v_sp     jsonb;
+  v_id     uuid;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  if v_folder is null or char_length(v_folder) not between 1 and 60 then
+    return jsonb_build_object('ok', false, 'err', 'folder');
+  end if;
+  perform pg_advisory_xact_lock(hashtext('lec_box'));
+  select * into s from public.lec_set xs where xs.id = p_set;
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  select * into b from public.lec_box x where p_set = any (x.set_ids) order by x.created_at, x.id limit 1;
+  if found then
+    return jsonb_build_object('ok', false, 'err', 'dup', 'folder', b.folder, 'title', b.title);
+  end if;
+  if (select count(*) from public.lec_box) >= 5000 then
+    return jsonb_build_object('ok', false, 'err', 'limit');
+  end if;
+  v_chk := public.lec__set_check(s.kind, s.items);
+  if not coalesce((v_chk ->> 'ok')::boolean, false) then
+    return v_chk;
+  end if;
+  v_sp := case when s.kind = 'voc' then public.lec__box_split(v_chk -> 'items') else jsonb_build_object('items', v_chk -> 'items') end;
+  v_base := public.lec__box_nm(s.title);
+  v_title := v_base;
+  while exists (select 1 from public.lec_box x where x.folder = v_folder and x.title = v_title) loop
+    v_i := v_i + 1;
+    v_sfx := ' (' || v_i || ')';
+    v_title := btrim(left(v_base, 60 - char_length(v_sfx))) || v_sfx;
+  end loop;
+  insert into public.lec_box (folder, title, kind, items, ex, n, ord, set_ids)
+  values (v_folder, v_title, s.kind, v_sp -> 'items', nullif(v_sp -> 'ex', 'null'::jsonb), s.n,
+          (select coalesce(max(x.ord) + 1, 0) from public.lec_box x where x.folder = v_folder), array[p_set])
+  returning id into v_id;
+  perform public.lec__fold_sync(array[v_id], false);   -- FD1
+  return jsonb_build_object('ok', true, 'id', v_id);
+end
+$$;
+
+-- (FD1) lec_forget — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_forget(p_skey text)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_name  text;
+  v_admin boolean;
+  v_n     integer;
+  v_m     integer;
+begin
+  select s.name, s.admin into v_name, v_admin from public.lec__staff() s;
+  if v_name is null or not v_admin then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if coalesce(btrim(p_skey), '') = '' then return jsonb_build_object('ok', false, 'err', 'input'); end if;
+  perform pg_advisory_xact_lock(hashtext('lec_move|' || p_skey));
+  perform pg_advisory_xact_lock(hashtext('lec_box'));   -- FD1
+  with d as (delete from public.lec_progress where sid = p_skey returning 1)
+  select count(*) into v_n from d;
+  delete from public.lec_session where sid = p_skey;
+  delete from public.lec_consent where sid = p_skey;
+  delete from public.lec_goal where sid = p_skey and p_skey <> '*';
+  select count(*) into v_m from public.lec_qna where sid = p_skey and parent is null;
+  delete from public.lec_qna where sid = p_skey;
+  delete from public.lec_fail where who = 'k:' || p_skey;
+  delete from public.lec_notice_read where sid = p_skey;   -- JN2
+  delete from public.lec_journal j   -- JN1
+   where j.rid = split_part(p_skey, '|', 1)   -- JN1
+     and (j.nn = substr(p_skey, length(split_part(p_skey, '|', 1)) + 2)   -- JN1
+          or not exists (select 1 from public.lec__roster() r where r.rid = j.rid and r.skey <> p_skey));   -- JN1
+  delete from public.lec_msg_queue m   -- JN1
+   where m.kind = 'j' and m.rid = split_part(p_skey, '|', 1)   -- JN1
+     and (m.nn = substr(p_skey, length(split_part(p_skey, '|', 1)) + 2)   -- JN1
+          or not exists (select 1 from public.lec__roster() r where r.rid = m.rid and r.skey <> p_skey));   -- JN1
+  delete from public.lec_hk h   -- HK1
+   where h.rid = split_part(p_skey, '|', 1)   -- HK1
+     and (h.nn = substr(p_skey, length(split_part(p_skey, '|', 1)) + 2)   -- HK1
+          or not exists (select 1 from public.lec__roster() r where r.rid = h.rid and r.skey <> p_skey));   -- HK1
+  delete from public.lec_hk_rate q where q.sid = p_skey;   -- HK1
+  delete from public.lec_voice v   -- VC1
+   where v.parent is null   -- VC1
+     and (v.sid = p_skey or v.kh in (select k.kh from public.lec_key k where k.sid = p_skey));   -- VC1
+  delete from public.lec_msg_queue m   -- VC2
+   where m.kind = 'v' and m.status = 'wait'   -- VC2
+     and not exists (select 1 from public.lec_voice c where c.id::text = m.ref);   -- VC2
+  if not exists (select 1 from public.lec__roster() r where r.skey = p_skey) then
+    delete from public.lec_key where sid = p_skey;
+    update public.lec_fold f set sids = array_remove(f.sids, p_skey), updated_at = now() where p_skey = any (f.sids);   -- FD1
+    update public.lec_set xs set sids = array_remove(xs.sids, p_skey) where xs.sids @> array[p_skey];   -- FD1
+  end if;
+  return jsonb_build_object('ok', true, 'progress', v_n, 'questions', v_m);
+end
+$$;
+
+
+-- 라) 겉 함수(원장님)
+-- 폴더 만들기 · 이름 바꾸기 · 볼 반 · 고른 학생 · 시험 방식(p_d 에 있는 칸만 바꿈)
+create or replace function public.lec_fold_put(p_folder text, p_d jsonb)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  f        public.lec_fold;
+  v_folder text := public.lec__box_nm(p_folder);
+  v_to     text;
+  v_new    boolean;
+  v_cls    text[];
+  v_sids   text[];
+  v_opt    jsonb;
+  v_re     boolean := false;
+  v_ids    uuid[];
+  v_r      jsonb;
+  v_n      integer;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  if v_folder is null or char_length(v_folder) not between 1 and 60 then
+    return jsonb_build_object('ok', false, 'err', 'folder');
+  end if;
+  if jsonb_typeof(p_d) is distinct from 'object' or octet_length(p_d::text) > 65536 then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  v_new := coalesce(p_d -> 'new' = 'true'::jsonb, false);
+  if not v_new and coalesce(jsonb_typeof(p_d -> 'name'), 'null') <> 'null' then
+    v_to := case when jsonb_typeof(p_d -> 'name') = 'string' then public.lec__box_nm(p_d ->> 'name') else '' end;
+    if char_length(v_to) not between 1 and 60 then
+      return jsonb_build_object('ok', false, 'err', 'folder');
+    end if;
+  end if;
+  if coalesce(jsonb_typeof(p_d -> 'cls'), 'null') <> 'null' then
+    if jsonb_typeof(p_d -> 'cls') <> 'array' then
+      return jsonb_build_object('ok', false, 'err', 'cls');
+    end if;
+    if exists (select 1 from jsonb_array_elements(p_d -> 'cls') as u(e) where jsonb_typeof(u.e) <> 'string' or btrim(u.e #>> '{}') in ('', '*')) then
+      return jsonb_build_object('ok', false, 'err', 'cls');
+    end if;
+    v_cls := array(select w.c from (select btrim(u.c) as c, min(u.o) as o from jsonb_array_elements_text(p_d -> 'cls') with ordinality as u(c, o) group by 1) w order by w.o);
+    if cardinality(v_cls) > 30 then
+      return jsonb_build_object('ok', false, 'err', 'cls');
+    end if;
+  end if;
+  if coalesce(jsonb_typeof(p_d -> 'sids'), 'null') <> 'null' then
+    if jsonb_typeof(p_d -> 'sids') <> 'array' then
+      return jsonb_build_object('ok', false, 'err', 'sid');
+    end if;
+    if exists (select 1 from jsonb_array_elements(p_d -> 'sids') as u(e) where jsonb_typeof(u.e) <> 'string') then
+      return jsonb_build_object('ok', false, 'err', 'sid');
+    end if;
+    v_sids := array(select w.c from (select u.c, min(u.o) as o from jsonb_array_elements_text(p_d -> 'sids') with ordinality as u(c, o) group by 1) w order by w.o);
+  end if;
+  if coalesce(jsonb_typeof(p_d -> 'opt'), 'null') <> 'null' then
+    v_opt := public.lec__fold_opt(p_d -> 'opt');
+    if v_opt is null then
+      return jsonb_build_object('ok', false, 'err', 'input');
+    end if;
+  end if;
+  perform pg_advisory_xact_lock(hashtext('lec_box'));
+  perform 1 from public.lec_box x where x.folder = v_folder order by x.id for update;
+  v_n := (select count(*) from public.lec_box x where x.folder = v_folder);
+  select * into f from public.lec_fold x where x.folder = v_folder for update;
+  if v_new and (f.folder is not null or v_n > 0) then
+    return jsonb_build_object('ok', false, 'err', 'dup');
+  elsif not v_new and f.folder is null and v_n = 0 then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  if v_to is not null and v_to <> v_folder
+     and (exists (select 1 from public.lec_box x where x.folder = v_to) or exists (select 1 from public.lec_fold x where x.folder = v_to)) then
+    return jsonb_build_object('ok', false, 'err', 'dup');
+  end if;
+  -- 고른 학생: 명단에 있으면 그대로 · 이름을 고친 학생은 lec_home 과 같은 규칙으로 새 이름 · 못 찾으면 이미 적혀 있던 것만 남김 · 옛 화면이 보낸 옛 이름은 그 번호가 한 명뿐이고 이미 이 폴더에 있을 때만 그 학생 · 처음 온 모르는 것은 뺌
+  if v_sids is not null then
+    with ro as materialized (select z.skey, z.rid, z.pins from public.lec__roster() z), w as (
+      select u.o, coalesce((select ro.skey from ro where ro.skey = u.c),
+                           (select case when count(*) = 1 and bool_or(exists (select 1 from public.lec_key k where k.sid = u.c and k.pin <> '' and k.pin = any (ro.pins))) then min(ro.skey) end
+                              from ro where ro.rid = split_part(u.c, '|', 1)),
+                           case when u.c = any (f.sids) then u.c end,
+                           (select case when count(*) = 1 and min(ro.skey) = any (f.sids) then min(ro.skey) end from ro where ro.rid = split_part(u.c, '|', 1))) as c
+        from unnest(v_sids) with ordinality as u(c, o))
+    select coalesce(array_agg(y.c order by y.o), '{}'::text[]) into v_sids from (select w.c, min(w.o) as o from w where w.c is not null group by w.c) y;
+    if cardinality(v_sids) > 200 then
+      return jsonb_build_object('ok', false, 'err', 'sid');
+    end if;
+  end if;
+  begin
+    if f.folder is null then
+      insert into public.lec_fold (folder) values (v_folder) returning * into f;
+    end if;
+    if v_to is not null and v_to <> v_folder then
+      update public.lec_box x set folder = v_to, updated_at = now() where x.folder = v_folder;
+      update public.lec_fold x set folder = v_to, updated_at = now() where x.folder = v_folder;
+      v_folder := v_to;
+    end if;
+    v_re := v_opt is not null;   -- 방식을 보내면 값이 같아도 다시 적용(따로 바꿔 둔 세트 · 옮겨 온 세트까지)
+    update public.lec_fold x set class_ids = coalesce(v_cls, x.class_ids), sids = coalesce(v_sids, x.sids), opt = coalesce(v_opt, x.opt), updated_at = now()
+     where x.folder = v_folder and (x.class_ids, x.sids, x.opt) is distinct from (coalesce(v_cls, x.class_ids), coalesce(v_sids, x.sids), coalesce(v_opt, x.opt));
+    select * into f from public.lec_fold x where x.folder = v_folder;
+    v_ids := array(select x.id from public.lec_box x where x.folder = v_folder);
+    v_r := public.lec__fold_sync(v_ids, v_re);
+    if v_r ->> 'bad' is not null then
+      raise exception 'LEC_BOX_STOP' using errcode = 'BX001';   -- 여기까지 바꾼 것을 되돌림
+    end if;
+  exception when sqlstate 'BX001' then
+    return jsonb_build_object('ok', false, 'err', 'items', 't', v_r ->> 'bad');
+  end;
+  select count(*) into v_n from public.lec_box x
+   where x.folder = v_folder and exists (select 1 from public.lec_set xs where xs.id = any (x.set_ids) and not xs.hidden and xs.posted_on <= public.lec__set_today()
+                                                                          and cardinality(xs.class_ids) + cardinality(xs.sids) > 0);
+  return jsonb_build_object('ok', true, 'folder', v_folder, 'cls', to_jsonb(f.class_ids), 'sids', to_jsonb(f.sids), 'opt', f.opt, 'made', v_r -> 'made', 'open', v_n);
+end
+$$;
+
+-- 폴더와 그 안의 세트를 모두 지움(세트는 lec_box_del 과 같은 규칙 · kept = 학생 기록이 있어 숨긴 세트로 남긴 수)
+create or replace function public.lec_fold_del(p_folder text)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_folder text := public.lec__box_nm(p_folder);
+  v_ids    uuid[];
+  v_n      integer;
+  v_r      jsonb;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  if v_folder is null or char_length(v_folder) not between 1 and 60 then
+    return jsonb_build_object('ok', false, 'err', 'folder');
+  end if;
+  perform pg_advisory_xact_lock(hashtext('lec_box'));
+  v_ids := array(select x.id from public.lec_box x where x.folder = v_folder order by x.id for update);
+  delete from public.lec_fold x where x.folder = v_folder;
+  get diagnostics v_n = row_count;
+  if v_n = 0 and cardinality(v_ids) = 0 then
+    return jsonb_build_object('ok', false, 'err', 'none');
+  end if;
+  v_r := public.lec__box_rm(v_ids);
+  return jsonb_build_object('ok', true, 'n', v_r -> 'n', 'kept', v_r -> 'kept');
+end
+$$;
+
+-- 한 반의 결과 칸(읽기만 · 그 반 학생 것만 · 기록이 있는 칸만 · 같은 보관함 세트에서 나온 세트의 기록까지 봄) = 세트(이 반이 보거나 이 반 학생이 고른 학생으로 든 것 · 숨긴 것도) + 이 반에 올린 듣기
+--   셈은 lec__set_me · lec__rx_me · lec__lis_me 와 같음(세트마다 부르면 느려 한 번에 셈)
+create or replace function public.lec_set_board(p_cls text)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_cls  text := btrim(coalesce(p_cls, ''));
+  v_ro   text[];
+  v_sets jsonb;
+  v_lis  jsonb;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  if v_cls in ('', '*') then
+    return jsonb_build_object('ok', false, 'err', 'cls');
+  end if;
+  v_ro := array(select z.skey from public.lec__roster() z where v_cls = any (z.cls));
+  with v as materialized (   -- 이 반의 줄
+    select xs.id, xs.posted_on, xs.created_at from public.lec_set xs where v_cls = any (xs.class_ids) or xs.sids && v_ro
+  ), tw as materialized (   -- 줄마다 살펴볼 세트 = 자기 + 같은 보관함 세트에서 나온 것(이 반에 안 열린 것도)
+    select v.id, v.id as cid from v
+    union
+    select u.sid, y.cid from public.lec_box b cross join lateral unnest(b.set_ids) as u(sid) join v on v.id = u.sid cross join lateral unnest(b.set_ids) as y(cid)
+  ), s as materialized (   -- kj = 어휘는 문항 열쇠마다 수(같은 열쇠가 둘이면 2) · 구문은 녹음 문장 열쇠(말하기를 고른 세트는 종류마다)
+    select xs.id, xs.kind, xs.box_id is null as hand,
+           case xs.kind when 'voc' then (select case when cardinality(w.a) = (select count(*) from jsonb_object_keys(w.o)) then w.o else (select jsonb_object_agg(z.k, z.n) from (select d.k, count(*) as n from unnest(w.a) as d(k) group by 1) z) end
+                                                      from (select y.a, jsonb_object(y.a, array_fill('1'::text, array[cardinality(y.a)])) as o from (select array(select u.e ->> 'k' from jsonb_array_elements(xs.items) as u(e) where u.e ->> 'k' is not null) as a offset 0) y offset 0) w)
+                        when 'gu' then (select jsonb_object_agg(w.k, 1) from (select coalesce(z.t || ':', '') || y.kk as k from unnest(q.ks) as y(kk) cross join unnest(coalesce(xs.rx, array[null::text])) as z(t)) w) end as kj,
+           cardinality(q.ks) * coalesce(cardinality(xs.rx), 1) as m
+      from public.lec_set xs
+     cross join lateral (select case when xs.kind = 'gu' then case when xs.rx is null then public.lec__set_rk(xs.id, xs.kind, xs.items, xs.rec_n) else public.lec__rx_rk(xs) end end as ks offset 0) q
+     where xs.id in (select tw.cid from tw)
+  ), p as materialized (   -- sn = 외우며 본 수(표를 잇지 않고 그 자리에서 셈: 카드가 많아도 빠르게)
+    select xp.set_id, xp.sid, xp.pass_at, xp.tn, xp.best, xp.last_at,
+           case when s.kind = 'voc' and jsonb_typeof(xp.cards) = 'object' then (select sum((s.kj ->> c.kk)::integer) from jsonb_each(xp.cards) as c(kk, v) where c.v ->> 's' = '1') end as sn
+      from public.lec_set_prog xp join s on s.id = xp.set_id where xp.sid = any (v_ro)
+  ), t as (
+    select xt.set_id, xt.sid, bool_or(xt.done_at is null) as op, max(coalesce(xt.done_at, xt.created_at)) as at from public.lec_set_try xt join s on s.id = xt.set_id where xt.sid = any (v_ro) group by 1, 2
+  ), ra as materialized (
+    select xr.set_id, xr.sid, xr.k, xr.mark, xr.done_at, xr.at, xr.st from public.lec_set_rec xr join s on s.id = xr.set_id where xr.sid = any (v_ro)
+  ), rt as (
+    select ra.set_id, ra.sid, max(coalesce(ra.done_at, ra.at)) as at from ra group by 1, 2
+  ), rl as (   -- 문장마다 가장 새 냄
+    select distinct on (ra.set_id, ra.sid, ra.k) ra.set_id, ra.sid, ra.mark, ra.st = 'gone' or coalesce(ra.done_at < now() - interval '30 days', false) as gx
+      from ra join s on s.id = ra.set_id and s.kind = 'gu'
+     where ra.st in ('done', 'gone') and s.kj ? ra.k
+     order by ra.set_id, ra.sid, ra.k, ra.done_at desc nulls last
+  ), r as (
+    select rl.set_id, rl.sid, count(*) as d, count(*) filter (where rl.mark = 'ok') as k, count(*) filter (where rl.mark = 'again') as a, count(*) filter (where rl.mark = '' and not rl.gx) as y
+      from rl group by 1, 2
+  ), c as (   -- 세트 × 학생의 칸
+    select coalesce(p.set_id, t.set_id) as id, coalesce(p.sid, t.sid) as sid, p.pass_at is not null as ps, greatest(p.last_at, t.at) as at,
+           jsonb_build_object('t', case when p.pass_at is not null then 'pass' when t.op then 'open' when coalesce(p.tn, 0) > 0 then 'fail' else 'none' end,
+                              'b', coalesce(p.best, 0), 'n', coalesce(p.tn, 0)) || case when s.kind = 'voc' then jsonb_build_object('s', coalesce(p.sn, 0)) else '{}'::jsonb end as j
+      from p full join t on t.set_id = p.set_id and t.sid = p.sid
+      join s on s.id = coalesce(p.set_id, t.set_id) and s.kind <> 'gu'
+    union all
+    select s.id, coalesce(p.sid, r.sid), false, greatest(p.last_at, rt.at),
+           jsonb_build_object('d', coalesce(r.d, 0), 'k', coalesce(r.k, 0), 'a', coalesce(r.a, 0), 'm', coalesce(s.m, 0), 'y', coalesce(r.y, 0))
+      from p full join r on r.set_id = p.set_id and r.sid = p.sid
+      join s on s.id = coalesce(p.set_id, r.set_id) and s.kind = 'gu'
+      left join rt on rt.set_id = coalesce(p.set_id, r.set_id) and rt.sid = coalesce(p.sid, r.sid)
+  ), o as (   -- 줄마다 한 칸: 통과한 것 → 마지막에 공부한 것 → 손으로 올린 것(학생 목록의 한 장 규칙과 같음) · 다른 세트의 기록이면 x
+    select distinct on (tw.id, c.sid) tw.id, c.sid, c.j || case when tw.cid <> tw.id then jsonb_build_object('x', tw.cid) else '{}'::jsonb end as j
+      from tw join c on c.id = tw.cid join s on s.id = tw.cid
+     order by tw.id, c.sid, c.ps desc, c.at desc nulls last, s.hand desc, (tw.cid = tw.id) desc, tw.cid
+  ), g as (
+    select o.id, jsonb_object_agg(o.sid, o.j) as c from o group by o.id
+  )
+  select coalesce(jsonb_agg(jsonb_build_object('id', v.id, 'c', coalesce(g.c, '{}'::jsonb)) order by v.posted_on desc, v.created_at desc, v.id), '[]'::jsonb)
+    into v_sets from v left join g on g.id = v.id;
+  select coalesce(jsonb_agg(jsonb_build_object('id', l.id, 'c', coalesce(w.c, '{}'::jsonb)) order by l.posted_on desc, l.created_at desc, l.id), '[]'::jsonb) into v_lis
+    from public.lec_lis l
+    join public.lec_aud a on a.id = l.aud
+    left join lateral (select jsonb_object_agg(x.sid, jsonb_build_object('g', x.j -> 'g', 'ok', x.j -> 'ok', 'm', cardinality(a.ans), 'p', x.j -> 'p')) as c
+                         from (select t.sid, public.lec__lis_me(a.ans, t) as j from public.lec_lis_try t where t.lis = l.id and t.sid = any (v_ro)) x) w on true
+   where v_cls = any (l.class_ids);
+  return jsonb_build_object('ok', true, 'today', to_char(public.lec__set_today(), 'YYYY-MM-DD'), 'at', now(), 'sets', v_sets, 'lis', v_lis);
+end
+$$;
+
+-- 마) 권한: 겉 함수 셋만 선생님 계정(안에서 원장님만)
+revoke all on function public.lec__set_open(public.lec_set, text[], text), public.lec__box_of(uuid), public.lec__fold_opt(jsonb), public.lec__fold_sync(uuid[], boolean), public.lec__box_rm(uuid[]),
+  public.lec__fold_move(text, text), public.lec__set_order(text[], text) from public, anon, authenticated;
+revoke all on function public.lec_fold_put(text, jsonb), public.lec_fold_del(text), public.lec_set_board(text) from public, anon;
+grant execute on function public.lec_fold_put(text, jsonb), public.lec_fold_del(text), public.lec_set_board(text) to authenticated;
+
+-- 바) 마흔한째 스스로 점검(가짜 폴더 · 가짜 반 + 실제 명단에서 한 명 · 이름은 찍지 않음 · 끝에 통째로 되돌림 · 명단이 비면 학생 쪽은 건너뜀)
+do $$
+declare
+  v_sfx text := substr(md5(random()::text || clock_timestamp()::text), 1, 10);
+  v_f   text;
+  v_c1  text;
+  v_c2  text;
+  v_b1  uuid;
+  v_b2  uuid;
+  v_s   uuid;
+  v_h   uuid;
+  v_sid text;
+  v_cls text[];
+  f     text;
+  r     jsonb;
+  x     jsonb;
+begin
+  begin
+    v_f := '점검 FD1 ' || v_sfx;
+    v_c1 := 'c-selftest-fd1a-' || v_sfx;
+    v_c2 := 'c-selftest-fd1b-' || v_sfx;
+    -- 1) 권한
+    if exists (select 1 from unnest(array['public.lec_fold_put(text, jsonb)', 'public.lec_fold_del(text)', 'public.lec_set_board(text)']) as t(g)
+                where has_function_privilege('anon', t.g, 'execute') or not has_function_privilege('authenticated', t.g, 'execute'))
+       or exists (select 1 from unnest(array['public.lec__set_open(public.lec_set, text[], text)', 'public.lec__box_of(uuid)', 'public.lec__fold_opt(jsonb)', 'public.lec__fold_sync(uuid[], boolean)', 'public.lec__box_rm(uuid[])',
+                                             'public.lec__fold_move(text, text)', 'public.lec__set_order(text[], text)']) as t(g)
+                   where has_function_privilege('anon', t.g, 'execute') or has_function_privilege('authenticated', t.g, 'execute'))
+       or has_table_privilege('anon', 'public.lec_fold', 'select') or has_table_privilege('authenticated', 'public.lec_fold', 'select')
+       or not (select c.relrowsecurity from pg_class c where c.oid = 'public.lec_fold'::regclass) then
+      raise exception '점검 실패(FD1 · 권한)';
+    end if;
+    foreach f in array array['', '{"role": "anon"}', '{"role": "authenticated", "email": "someone@example.com"}', '{"role": "anon", "email": "benjamin@his.kr"}', '{"role": "authenticated", "email": "selftest-fd1@his.kr"}'] loop
+      perform set_config('request.jwt.claims', f, true);
+      if public.lec_fold_put(v_f, '{"new": true}') ->> 'err' is distinct from 'forbidden' or public.lec_fold_del(v_f) ->> 'err' is distinct from 'forbidden' or public.lec_set_board(v_c1) ->> 'err' is distinct from 'forbidden' then
+        raise exception '점검 실패(FD1 · 로그인) %', f;
+      end if;
+    end loop;
+    perform set_config('request.jwt.claims', '{"role": "authenticated", "email": "benjamin@his.kr"}', true);
+    -- 2) 새 폴더에 볼 반 → 세트 둘을 넣으면 저절로 한 줄씩 · 다시 맞춰도 그대로
+    r := public.lec_fold_put(v_f, jsonb_build_object('new', true, 'cls', jsonb_build_array(v_c1), 'opt', '{"tn": 1, "pc": 80}'::jsonb));
+    if r is distinct from jsonb_build_object('ok', true, 'folder', v_f, 'cls', jsonb_build_array(v_c1), 'sids', '[]'::jsonb, 'opt', '{"tn": 1, "pc": 80}'::jsonb, 'made', 0, 'open', 0)
+       or public.lec_fold_put(v_f, '{"new": true}') ->> 'err' is distinct from 'dup' or public.lec_fold_put(v_f || '없음', '{}') ->> 'err' is distinct from 'none' then
+      raise exception '점검 실패(FD1 · 새 폴더) %', r;
+    end if;
+    r := public.lec_box_put(v_f, '[{"title": "하나", "items": [{"n": "1", "w": "apple", "m": "사과"}, {"n": "2", "w": "run", "m": "달리다"}]}, {"title": "둘", "items": [{"n": "1", "w": "sky", "m": "하늘"}]}]');
+    v_b1 := (r #>> '{res,0,id}')::uuid;
+    v_b2 := (r #>> '{res,1,id}')::uuid;
+    select xs.id into v_s from public.lec_set xs where xs.box_id = v_b1 and xs.class_ids = array[v_c1] and xs.fold and xs.test_n = 1 and xs.pass_pc = 80;
+    if v_s is null or (select count(*) from public.lec_set xs where xs.box_id in (v_b1, v_b2)) <> 2 or public.lec__fold_sync(array[v_b1, v_b2], true) is distinct from '{"made": 0}'::jsonb then
+      raise exception '점검 실패(FD1 · 맞춤) %', left(r::text, 300);
+    end if;
+    -- 3) 손으로 올린 세트가 있는 반에도 폴더가 켜짐(손 세트는 그대로) · 폴더 세트는 보관함에서만 지움
+    v_h := (public.lec_box_post(array[v_b2], array[v_c2], null, null) #>> '{made,0,set}')::uuid;
+    r := public.lec_fold_put(v_f, jsonb_build_object('cls', jsonb_build_array(v_c1, v_c2)));
+    if v_h is null or r ->> 'open' is distinct from '2' or (select count(*) from public.lec_set xs where xs.box_id in (v_b1, v_b2) and xs.class_ids = array[v_c1, v_c2]) <> 2
+       or not exists (select 1 from public.lec_set xs where xs.id = v_h and xs.class_ids = array[v_c2] and not xs.fold and xs.updated_at = xs.created_at) or public.lec_set_del(v_s) ->> 'err' is distinct from 'fold' then
+      raise exception '점검 실패(FD1 · 손으로 올린 세트) %', r;
+    end if;
+    -- 4) 고른 학생: 그 학생에게만 열림 · 폴더 이름과 차례 · 결과 칸 · 끄면 닫힘
+    select t.skey, t.cls into v_sid, v_cls from public.lec__roster() t where public.lec__agreed(t.skey) and cardinality(t.cls) > 0 order by t.skey collate "C" limit 1;
+    if v_sid is not null then
+      r := public.lec_fold_put(v_f, jsonb_build_object('cls', '[]'::jsonb, 'sids', jsonb_build_array(v_sid, '없는 학생|없는학생')));
+      x := (select t.e from jsonb_array_elements(public.lec_see(v_sid, 'lec_set_home') #> '{r,sets}') as t(e) where t.e ->> 'id' = v_s::text);
+      if r -> 'sids' is distinct from jsonb_build_array(v_sid) or x ->> 'fo' is distinct from v_f or x ->> 'fi' is distinct from '1'
+         or not (select public.lec__set_open(xs, v_cls, v_sid) and not public.lec__set_open(xs, v_cls, v_sid || '가') and not public.lec__set_open(xs, '{}', v_sid) from public.lec_set xs where xs.id = v_s) then
+        raise exception '점검 실패(FD1 · 고른 학생)';
+      end if;
+      -- 그 학생의 반에 손으로도 올림 → 목록에는 손으로 올린 것 한 장 · 폴더 세트에 기록이 생기면 폴더 세트 한 장 · 결과 칸은 두 줄 모두 같은 기록
+      v_h := (public.lec_box_post(array[v_b1], v_cls[1:1], null, null) #>> '{made,0,set}')::uuid;
+      x := (select jsonb_agg(t.e ->> 'id') from jsonb_array_elements(public.lec_see(v_sid, 'lec_set_home') #> '{r,sets}') as t(e) where t.e ->> 'id' in (v_s::text, v_h::text));
+      if v_h is null or x is distinct from jsonb_build_array(v_h) then
+        raise exception '점검 실패(FD1 · 한 장만) %', x;
+      end if;
+      insert into public.lec_set_prog (sid, set_id, tn, best) values (v_sid, v_s, 1, 1);
+      x := (select jsonb_agg(t.e ->> 'id') from jsonb_array_elements(public.lec_see(v_sid, 'lec_set_home') #> '{r,sets}') as t(e) where t.e ->> 'id' in (v_s::text, v_h::text));
+      r := (select jsonb_object_agg(t.e ->> 'id', t.e -> 'c' -> v_sid) from jsonb_array_elements(public.lec_set_board(v_cls[1]) -> 'sets') as t(e) where t.e ->> 'id' in (v_s::text, v_h::text));
+      if x is distinct from jsonb_build_array(v_s) or r is distinct from jsonb_build_object(v_s, '{"t": "fail", "b": 1, "n": 1, "s": 0}'::jsonb, v_h, jsonb_build_object('t', 'fail', 'b', 1, 'n', 1, 's', 0, 'x', v_s)) then
+        raise exception '점검 실패(FD1 · 결과 칸) %', r;
+      end if;
+      perform public.lec_fold_put(v_f, '{"sids": []}');
+      if (select public.lec__set_open(xs, v_cls, v_sid) from public.lec_set xs where xs.id = v_s) then
+        raise exception '점검 실패(FD1 · 끔)';
+      end if;
+    else
+      insert into public.lec_set_prog (sid, set_id, tn, best) values (v_c1 || '|가', v_s, 1, 1);
+    end if;
+    -- 5) 폴더 지우기: 기록이 있는 세트는 숨겨 남기고 없는 세트는 지움
+    r := public.lec_fold_del(v_f);
+    if r is distinct from '{"ok": true, "n": 2, "kept": 1}'::jsonb or not (select xs.hidden and xs.box_id is null from public.lec_set xs where xs.id = v_s)
+       or (select count(*) from public.lec_set_prog xp where xp.set_id = v_s) <> 1 or exists (select 1 from public.lec_fold y where y.folder = v_f) then
+      raise exception '점검 실패(FD1 · 지우기) %', r;
+    end if;
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 40/40 통과' as "점검",
+       '점검 41/41 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",

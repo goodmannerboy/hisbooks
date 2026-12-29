@@ -668,6 +668,7 @@ def main():
             if ONLY and n not in ONLY:
                 continue
             c = b.new_context(viewport={'width': 1280, 'height': 860}, locale='ko-KR', timezone_id='Asia/Seoul')
+            c.add_init_script("try { if (!localStorage.getItem('hc-set-cls')) localStorage.setItem('hc-set-cls', '*'); } catch (e) {}")   # FD1 «모든 세트»에서 시작
             c.add_init_script(SPY); c.add_init_script("window.__prints = 0; window.print = function () { window.__prints += 1; };")
             c.on('request', lambda r: away.append(r.url) if r.url.startswith('http') and not r.url.startswith((ORIGIN, 'https://i.ytimg.com/')) else None)
             c.route('https://i.ytimg.com/**', lambda r: yt_img(r))

@@ -1219,6 +1219,7 @@ def main():
                         tag, t0 = '%d %s' % (vw, n), time.time()
                         errs, outside = [], []
                         ctx = b.new_context(viewport={'width': vw, 'height': vh}, locale='ko-KR', timezone_id='Asia/Seoul', has_touch=vw < 760, is_mobile=vw < 760)
+                        ctx.add_init_script("try { if (!localStorage.getItem('hc-set-cls')) localStorage.setItem('hc-set-cls', '*'); } catch (e) {}")   # FD1 «모든 세트»에서 시작
                         ctx.add_init_script(SPY)
                         page = ctx.new_page()
                         page.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'i.ytimg.com' not in str((m.location or {}).get('url') or '') else None)

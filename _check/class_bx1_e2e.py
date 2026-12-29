@@ -214,16 +214,16 @@ def t_box(page, tag):
     C = lambda n, c, d='': check(tag, n, c, d)
     goto(page)
     page.click('nav.tabs [data-act=tab][data-v=set]')
-    wait(page, "() => /보관함 6/.test((document.getElementById('bx-seg') || {}).textContent || '')")
-    C('두 칸 고르기 글과 수', txt(page, '#bx-seg .vsg') == ['올린 세트 3', '보관함 6'], txt(page, '#bx-seg .vsg'))
+    wait(page, "() => /보관함/.test((document.getElementById('bx-seg') || {}).textContent || '')"); page.wait_for_timeout(600)
+    C('두 칸 고르기 글', txt(page, '#bx-seg .vsg') == ['반', '보관함'], txt(page, '#bx-seg .vsg'))
     wait(page, "() => !!document.querySelector('.sxt')")
     C('처음은 «올린 세트» · 옛 화면 그대로', page.query_selector('[data-act=sxNew]') and len(txt(page, '.sxt')) == 1)
     n0 = len(rpc(page, 'lec_set_staff_v2')) + len(rpc(page, 'lec_set_staff'))
     page.click('[data-act=bxSeg][data-v=box]')
-    C('보관함: 폴더 둘 · 요약', txt(page, '#bx-fl .sx-it') == [F1 + ' 세트 3 · 어휘 60', F2 + ' 세트 3 · 어휘 9 · 구문 2 · 문법 2'], txt(page, '#bx-fl .sx-it'))
+    C('보관함: 폴더 둘 · 요약', txt(page, '#bx-fl .sx-it') == [F1 + ' 세트 3 · 어휘 60 아직 닫혀 있어요', F2 + ' 세트 3 · 어휘 9 · 구문 2 · 문법 2 아직 닫혀 있어요'], txt(page, '#bx-fl .sx-it'))
     C('첫 폴더가 열림', one(page, '#bx-r h2') == F1 and len(txt(page, '#bx-r tbody tr')) == 3)
     C('올라가 있는 반 · 날짜', re.match(r'^고1 A반 · \d+\.\d+$', txt(page, '#bx-r td.up')[0] or ''), txt(page, '#bx-r td.up'))
-    C('고르기 전 = 안내 · 올리기 꺼짐', one(page, '.bx-n') == '올릴 세트를 고르세요' and page.is_disabled('[data-act=bxUp]'))
+    C('고르기 전 = 아래 줄 없음(FD1 고른 때만)', not page.query_selector('.bx-n') and not page.query_selector('[data-act=bxUp]'))
     page.click('#bx-r tbody tr:nth-child(2) td.num')
     C('줄을 눌러 고름', page.is_checked('#bx-r tbody tr:nth-child(2) input') and one(page, '.bx-n') == '1세트 · 어휘 10개', one(page, '.bx-n'))
     page.click('#bx-r tbody tr:nth-child(3) input')
@@ -233,10 +233,10 @@ def t_box(page, tag):
     page.click('#bx-all')
     C('모두 고르기', one(page, '.bx-n') == '3세트 · 어휘 60개', one(page, '.bx-n'))
     page.click('#bx-all')
-    C('모두 풀기', one(page, '.bx-n') == '올릴 세트를 고르세요')
+    C('모두 풀기', not page.query_selector('.bx-n'))
     pick(page, F1 + ' 18~24번')
     page.click('[data-act=bxF][data-v="%s"]' % F2)
-    C('폴더를 바꾸면 고른 것이 비워짐', one(page, '#bx-r h2') == F2 and one(page, '.bx-n') == '올릴 세트를 고르세요')
+    C('폴더를 바꾸면 고른 것이 비워짐', one(page, '#bx-r h2') == F2 and not page.query_selector('.bx-n'))
     C('종류마다 단위', txt(page, '#bx-r td.num') == ['9개', '2문장', '2문제'], txt(page, '#bx-r td.num'))
     # 찾기
     page.click('#bx-q')
@@ -319,10 +319,10 @@ def t_post(page, tag):
     C('공지 문구 복사', wait(page, "() => navigator.clipboard.readText().then(function (x) { return x.indexOf('어휘 세트 2개') >= 0; })"))
     page.click('#sd .ntf [data-act=sdClose]')
     wait(page, "() => /고2 B반/.test((document.querySelector('#bx-r td.up') || {}).textContent || '')")   # 다시 읽은 목록이 온 뒤
-    C('닫으면 보관함 그대로 · 고른 것 비움', one(page, '#bx-r h2') == F1 and one(page, '.bx-n') == '올릴 세트를 고르세요')
+    C('닫으면 보관함 그대로 · 고른 것 비움', one(page, '#bx-r h2') == F1 and not page.query_selector('.bx-n'))
     up = txt(page, '#bx-r td.up')
     C('올라가 있는 반이 바로 바뀜', '고2 B반' in up[0] and '고1 A반 · 고2 B반' in up[1] and up[2] == '–', up)
-    C('올린 세트 수', wait(page, "() => /올린 세트 5/.test(document.getElementById('bx-seg').textContent)"), one(page, '#bx-seg'))
+    C('올린 세트 수', page.evaluate("() => Promise.resolve(LecMock.staff.rpc('lec_set_list_staff', {})).then(function (r) { return (r.data || r).items.length; })") == 5)
     st = page.evaluate("() => { var d = Lec; return LecMock.staff.rpc('lec_set_list_staff', {}).then(function (r) { r = r.data || r; return r.items.map(function (x) { return [x.title, x.test_n, x.class_ids.length]; }); }); }")
     C('시험 문항 수는 문항이 더 많은 세트에만', st[0] == [F1 + ' 18~24번', 20, 1] and st[1] == [F1 + ' 29~35번', None, 2], st)
     # 다시 올리기: 모두 올라간 반은 꺼짐
@@ -391,7 +391,7 @@ def t_post(page, tag):
     page.wait_for_timeout(60)
     page.keyboard.press('Escape')
     C('20초가 넘으면 닫힘', not sdopen(page))
-    C('늦게 온 답은 알림과 목록으로', toast(page, '세트 1개를 올렸어요') and wait(page, "() => /고1 A반/.test(document.querySelector('#bx-r tbody tr:last-child td.up').textContent)"), ttext(page))
+    C('늦게 온 답은 알림과 목록으로', toast(page, '세트 1개를 올렸어요') and wait(page, "() => /고1 A반/.test((document.querySelector('#bx-r tbody tr:last-child td.up') || {}).textContent)"), ttext(page))
 
 
 def t_tidy(page, tag):
@@ -689,7 +689,7 @@ def t_from(page, tag):
     C = lambda n, c, d='': check(tag, n, c, d)
     goto(page)
     tab(page, False)
-    wait(page, "() => /보관함 6/.test((document.getElementById('bx-seg') || {}).textContent || '')")
+    wait(page, "() => /보관함/.test((document.getElementById('bx-seg') || {}).textContent || '')"); page.wait_for_timeout(600)
     page.click('[data-act=sxSel][data-s="%s"]' % SV)
     page.click('[data-act=bxFrom]')
     C('이미 이어진 세트 = 알림', toast(page, '이미 «%s» 폴더에 있어요' % F1) and not page.query_selector('#bx-from-s'), ttext(page))
@@ -725,7 +725,7 @@ def t_edge(page, tag):
     goto(page, '?demo=1&nobox=1')
     page.click('nav.tabs [data-act=tab][data-v=set]')
     page.wait_for_timeout(500)
-    C('함수 없는 서버: «올린 세트» 그대로 · 담기 단추 없음', page.query_selector('[data-act=sxNew]') and not page.query_selector('[data-act=bxFrom]') and txt(page, '#bx-seg .vsg') == ['올린 세트 3', '보관함'], txt(page, '#bx-seg .vsg'))
+    C('함수 없는 서버: «올린 세트» 그대로 · 담기 단추 없음', page.query_selector('[data-act=sxNew]') and not page.query_selector('[data-act=bxFrom]') and txt(page, '#bx-seg .vsg') == ['반', '보관함'], txt(page, '#bx-seg .vsg'))
     page.click('[data-act=bxSeg][data-v=box]')
     C('보관함 = SQL 안내 한 줄', '서버 준비(SQL)를 먼저' in one(page, '#main') and not page.query_selector('[data-act=bxXl]'))
     n = len(rpc(page, 'lec_box_list'))
@@ -765,7 +765,7 @@ def t_keys(page, tag):
     goto(page)
     page.focus('nav.tabs [data-act=tab][data-v=set]')
     page.keyboard.press('Enter')
-    wait(page, "() => /보관함 6/.test((document.getElementById('bx-seg') || {}).textContent || '')")
+    wait(page, "() => /보관함/.test((document.getElementById('bx-seg') || {}).textContent || '')"); page.wait_for_timeout(600)
 
     def to(js, n=60):
         for _ in range(n):
@@ -939,6 +939,7 @@ def run(browser, tag, vw, vh, parts, shots=False):
     ctx = browser.new_context(viewport={'width': vw, 'height': vh}, locale='ko-KR', timezone_id='Asia/Seoul', permissions=['clipboard-read', 'clipboard-write'])
     outside, errs, dialogs = [], [], []
     try:
+        ctx.add_init_script("try { if (!localStorage.getItem('hc-set-cls')) localStorage.setItem('hc-set-cls', '*'); } catch (e) {}")   # FD1 «모든 세트»에서 시작
         ctx.add_init_script(SPY)
         ctx.on('request', lambda r: outside.append(r.url) if not re.match(re.escape(ORIGIN) + r'/|about:|data:|blob:|https://i\.ytimg\.com/', r.url) else None)
         for name, fn in parts:

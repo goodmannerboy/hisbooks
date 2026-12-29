@@ -339,7 +339,7 @@
       function hit(x, n) { return !s || (str(x.title) + ' ' + n).toLowerCase().indexOf(s) >= 0; }
       if (W.tab === 'w') { put(q('.q-pl'), h + leftW()); return; }
       h += '<div class="q-se"><svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="#6B6557" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.2"/><path d="M12 12l3.6 3.6"/></svg><input type="search" data-i="q" data-f="q" value="' + esc(W.q) + '" placeholder="이름으로 찾기" aria-label="이름으로 찾기" autocomplete="off"></div><div class="q-ls">';
-      sets().forEach(function (x) { var n = env.clsNames(x.class_ids) || '반 없음'; if (!hit(x, n)) return; if (!has(by, '#' + n)) { by['#' + n] = []; g.push(n); } by['#' + n].push(x); any += 1; });
+      sets().forEach(function (x) { var n = env.clsNames(x.class_ids) || (env.who ? env.who(x) : '반 없음'); if (!hit(x, n) || (env.skip && env.skip(x) && at(key(x.id, false)) < 0)) return; if (!has(by, '#' + n)) { by['#' + n] = []; g.push(n); } by['#' + n].push(x); any += 1; });
       g.forEach(function (n) { h += '<h5>' + esc(n) + '</h5>' + by['#' + n].map(function (x) { return row(x, false); }).join(''); });
       boxes().forEach(function (x) { var n = str(x.folder); if (!hit(x, n)) return; if (!has(fb, '#' + n)) { fb['#' + n] = []; fo.push(n); } fb['#' + n].push(x); any += 1; });
       if (fo.length) {

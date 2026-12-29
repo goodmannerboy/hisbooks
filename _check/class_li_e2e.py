@@ -50,6 +50,7 @@ class Run:
             if r.request.url.startswith((self.url, 'data:', 'blob:')): r.continue_()
             else: r.abort()
         c.route('**/*', rt)
+        c.add_init_script("try { if (!localStorage.getItem('hc-set-cls')) localStorage.setItem('hc-set-cls', '*'); } catch (e) {}")   # FD1 «모든 세트»에서 시작
         if pre: c.add_init_script(pre)
         p = c.new_page(); p.set_default_timeout(8000); p._er = []; p._con = []
         p.on('pageerror', lambda e: p._er.append(str(e)[:400]))

@@ -338,7 +338,7 @@
       again = !gu && s.me && s.me.test === 'pass' && window.__lecPvSee && window.__lecPvTry;   /* 선생님이 «학생으로 보기»에서 해 볼 때만: 통과한 세트의 시험도 바로 */
     sub = gu ? n + '문장' : n + '개' + (+s.test_n > 0 && +s.test_n < n ? ' · 시험 ' + (+s.test_n) + '문제' : '') + ' · ' + pcOf(s) + '점부터 통과';
     page(head('목록') + H.cdx(x.kind, s.title, sub + (tt ? '</p><p class="smt z2">' + tt : ''), '<div class="zst' + (x.kind === 'voc' && H.rx(s) ? ' n3' : '') + '">' + stats(x) + '</div>') +
-      '<p class="err" id="sErr" role="alert">' + esc(err || '') + '</p>' + list(x) +
+      '<p class="err" id="sErr" role="alert">' + esc(err && (x.items || x.hx !== err) ? err : '') + '</p>' + list(x) +
       (nx.tq ? '<button class="ztx" type="button" data-act="s1test">바로 시험 보기</button>' : (again ? '<button class="ztx" type="button" data-act="s1test">시험 다시 보기</button>' : '')) +
       '<div class="zsp"></div><div class="zft st">' + (nx.q ? '<p class="zq1 k" style="margin:0 0 12px">' + esc(nx.q) + '</p>' : '') +
       '<button class="btn-fill" type="button" data-act="s1' + nx.a + '"' + (nx.w ? ' data-w="1"' : '') + (nx.z != null ? ' data-z="' + nx.z + '"' : '') + (nx.off ? ' disabled' : '') + '>' + esc(nx.t) + '</button></div>', 'zhm');
@@ -361,6 +361,8 @@
       group(tap);
     });
   }
+  /* FD1 다음 세트 카드의 «외우기» = 첫 화면을 거치지 않고: 틀린 어휘 › 아직 안 본 묶음 › 처음부터 */
+  function mem() { H.mem(function () { var x = W(); if (wrongs(x).length) flow(true); else if (chunk(x)) flow(false); else H.mem(); }); }
   function group(tap) {
     var x = W(), f = x.fl, ks = f.g[f.i], sub = [], i, q;
     for (i = 0; i < ks.length; i += 1) sub.push(x.byK[ks[i]]);
@@ -813,5 +815,5 @@
     if (!L.setPc) { L.setPc = function () { return 90; }; L.setSec = function () { return 0; }; }   /* 올린 직후 몇 분 옛 class-api.js 를 만나도 세트가 열리게(= 90점 · 시간 없음) */
     css();
   }
-  w.LecSet = { init: init, open: open, home: home, click: click, leave: leave, card: cardPg, memEnd: memEnd, test: test, result: result, sent: sent, fail: fail, late: late };
+  w.LecSet = { init: init, open: open, home: home, click: click, leave: leave, card: cardPg, mem: mem, memEnd: memEnd, test: test, result: result, sent: sent, fail: fail, late: late };
 })(window);

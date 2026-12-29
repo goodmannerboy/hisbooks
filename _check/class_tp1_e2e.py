@@ -121,6 +121,7 @@ def ctx_of(br, ua=UA_A, w=390, h=844, mobile=True, **o):
     if mobile:
         kw.update(has_touch=True, is_mobile=True, device_scale_factor=2)
     c = br.new_context(**kw)
+    c.add_init_script("try { if (!localStorage.getItem('hc-set-cls')) localStorage.setItem('hc-set-cls', '*'); } catch (e) {}")   # FD1 «모든 세트»에서 시작
     c.add_init_script(PHONE % json.dumps(o))
 
     def mock(rt):

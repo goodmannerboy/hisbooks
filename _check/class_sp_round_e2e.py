@@ -46,6 +46,7 @@ def pair(b):
         if 'i.ytimg.com' not in u:   # 강의 사진(유튜브)은 전부터 부르던 것 · 막기만 함
             out.append(u)
     c.route('**/*', rt)
+    c.add_init_script("try { if (!localStorage.getItem('hc-set-cls')) localStorage.setItem('hc-set-cls', '*'); } catch (e) {}")   # FD1 «모든 세트»에서 시작
     c.add_init_script(E.SAY % '{}'); c.add_init_script(E.NOSR)
     t, s = c.new_page(), c.new_page()
     s.set_viewport_size({'width': 390, 'height': 844})

@@ -3812,7 +3812,12 @@
   function boxArr(p, k) {
     return p.then(function (r) { return r.ok && !isArr(r[k]) ? { ok: false, err: 'error' } : r; });
   }
-  function boxList(call) { return boxArr(staffCall(call, 'lec_box_list', {}), 'items'); }
+  function boxList(call) {
+    return boxArr(staffCall(call, 'lec_box_list', {}), 'items').then(function (r) {
+      if (r.ok && !isArr(r.folds)) r.folds = null;   /* 볼 사람 표(FD1 12-29) · null = 아직 안 넣은 서버 */
+      return r;
+    });
+  }
   function boxGet(call, id) {
     return staffCall(call, 'lec_box_get', { p_id: id || null }).then(function (r) {
       return r.ok && !(isObj(r.set) && isArr(r.set.items)) ? { ok: false, err: 'error' } : r;
@@ -3827,6 +3832,16 @@
     return boxArr(staffCall(call, 'lec_box_post', { p_ids: boxStrs(ids), p_cls: boxStrs(cls), p_on: on || null, p_test_n: v }), 'made');
   }
   function boxFrom(call, set, folder) { return staffCall(call, 'lec_box_from', { p_set: set || null, p_folder: str(folder) }); }
+  /* FD1(12-29) 보관함 폴더에 볼 사람 · 옛 서버(함수 없음) = 'old'
+     foldPut(폴더, {new?: true, name?: 새 이름, cls?: [반], sids?: [학생 열쇠], opt?: {tn, pc, at, rx, vn}}) = {folder, cls, sids, opt, made, open} · 준 칸만 바꿈 ·
+     foldDel(폴더) = {n, kept 학생 기록이 있어 숨긴 세트로 남긴 수} · setBoard(반) = {today, at, sets: [{id, c: {학생: 칸}}], lis: [{id, c}]} */
+  function foldPut(call, folder, d) { return staffCall(call, 'lec_fold_put', { p_folder: str(folder), p_d: isObj(d) ? d : {} }); }
+  function foldDel(call, folder) { return staffCall(call, 'lec_fold_del', { p_folder: str(folder) }); }
+  function setBoard(call, cls) {
+    return staffCall(call, 'lec_set_board', { p_cls: str(cls) }).then(function (r) {
+      return r.ok && !(isArr(r.sets) && isArr(r.lis)) ? { ok: false, err: 'error' } : r;
+    });
+  }
   /* ------------------------------------------------------------- RX1(12-26) 말하기 무대: 입해석 ih · 쉐도잉 sh · 영어로 말하기 en · 어휘 말하기 vo
      서버 = class-setup.sql RX1 절 · 냄 = 지금 녹음 길 그대로(recPut · recDone) · 녹음 줄의 열쇠만 '종류:문항'(ih:k12) · 옛 서버 = 'old' */
   var RX = {
@@ -4043,6 +4058,7 @@
     setStaff: setStaff, setRecsStaff: setRecsStaff,
     setWrongStaff: setWrongStaff, recMark: recMark, recClean: recClean,
     boxList: boxList, boxGet: boxGet, boxPut: boxPut, boxMove: boxMove, boxDel: boxDel, boxPost: boxPost, boxFrom: boxFrom,
+    foldPut: foldPut, foldDel: foldDel, setBoard: setBoard,
     RX: RX, rxOrder: rxOrder, RX_R: RX_R, rxWhy: rxWhy, rxPairs: rxPairs, koText: koText, rxWave: rxWave, rxUnwave: rxUnwave,
     rxBegin: rxBegin, rxSend: rxSend, rxSet: rxSet, rxStaff: rxStaff, rxMark: rxMark, rxList: rxList
   };

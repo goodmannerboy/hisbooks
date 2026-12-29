@@ -71,6 +71,7 @@ class T(object):
     def __init__(self, b):
         self.k = b.new_context(viewport={'width': W, 'height': 800 if not PH else 780}, device_scale_factor=2 if PH else 1, is_mobile=PH and W < 800, has_touch=PH and W < 800, locale='ko-KR', timezone_id='Asia/Seoul')
         self.k.route('**/*', lambda r: r.continue_() if r.request.url.startswith(ORIGIN) or r.request.url.startswith('data:') else r.abort())
+        self.k.add_init_script("try { if (!localStorage.getItem('hc-set-cls')) localStorage.setItem('hc-set-cls', '*'); } catch (e) {}")   # FD1 «모든 세트»에서 시작
         g = self.g = self.k.new_page()
         g.set_default_timeout(6000); g.set_default_navigation_timeout(30000)
         self.er = []

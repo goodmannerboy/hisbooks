@@ -235,6 +235,7 @@ def t_wk():
             k = dict(R.pw.devices['iPhone 14']); k.pop('default_browser_type', None)
             if vp: k['viewport'] = vp; k.pop('screen', None)
             c = R.br.new_context(locale='ko-KR', color_scheme='light', service_workers='block', **k); c.route('**/*', lambda r: r.continue_() if r.request.url.startswith((R.url, 'data:', 'blob:')) else r.abort())
+            c.add_init_script("try { if (!localStorage.getItem('hc-set-cls')) localStorage.setItem('hc-set-cls', '*'); } catch (e) {}")   # FD1 «모든 세트»에서 시작
             p = c.new_page(); p.set_default_timeout(20000); er = []; p.on('pageerror', lambda e: er.append(str(e)[:300]))
             def tp(s, n=0): p.locator(s).nth(n).tap(); p.wait_for_timeout(250)
             p.goto(R.url + 'class-admin.html?demo=1&t=1&lis=1'); p.wait_for_selector('.tabs .ni'); p.wait_for_function('() => !!window.LecLisT'); p.wait_for_timeout(900)
