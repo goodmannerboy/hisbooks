@@ -5,23 +5,23 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 > Task :app:packageDebugResources
 > Task :app:processDebugNavigationResources
 > Task :app:javaPreCompileDebug
-> Task :app:checkDebugAarMetadata
-> Task :app:mapDebugSourceSetPaths
 > Task :app:parseDebugLocalResources
-> Task :app:compileDebugNavigationResources
+> Task :app:mapDebugSourceSetPaths
+> Task :app:checkDebugAarMetadata
 > Task :app:generateDebugRFile
-> Task :app:mergeDebugResources
+> Task :app:compileDebugNavigationResources
 > Task :app:compileDebugJavaWithJavac
 > Task :app:createDebugCompatibleScreenManifests
 > Task :app:extractDeepLinksDebug
 > Task :app:processDebugMainManifest
+> Task :app:mergeDebugResources
 > Task :app:processDebugManifest
 > Task :app:preDebugUnitTestBuild UP-TO-DATE
 > Task :app:javaPreCompileDebugUnitTest
-> Task :app:processDebugManifestForPackage
 > Task :app:compressDebugJavaRes NO-SOURCE
 > Task :app:compressDebugUnitTestJavaRes NO-SOURCE
 > Task :app:extractDebugUnitTestJavaRes
+> Task :app:processDebugManifestForPackage
 > Task :app:processDebugResources
 > Task :app:bundleDebugClassesToRuntimeJar
 > Task :app:bundleDebugClassesToCompileJar

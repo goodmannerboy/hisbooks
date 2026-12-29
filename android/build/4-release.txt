@@ -21,9 +21,9 @@
 > Task :app:processReleaseManifest
 > Task :app:extractProguardFiles UP-TO-DATE
 > Task :app:compressReleaseJavaRes NO-SOURCE
+> Task :app:mergeReleaseJavaResource
 > Task :app:mergeReleaseStartupProfile
 > Task :app:mergeReleaseJniLibFolders
-> Task :app:mergeReleaseJavaResource
 > Task :app:mergeReleaseNativeLibs NO-SOURCE
 > Task :app:stripReleaseDebugSymbols NO-SOURCE
 > Task :app:writeReleaseAppMetadata
@@ -31,8 +31,8 @@
 > Task :app:configureReleaseDependencies
 > Task :app:extractReleaseNativeSymbolTables NO-SOURCE
 > Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
-> Task :app:parseReleaseIntegrityConfig
 > Task :app:compressReleaseAssets
+> Task :app:parseReleaseIntegrityConfig
 > Task :app:sdkReleaseDependencyData
 > Task :app:writeReleaseSigningConfigVersions
 > Task :app:processReleaseManifestForPackage
