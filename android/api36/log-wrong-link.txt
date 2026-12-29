@@ -1,109 +1,160 @@
-I/SatelliteAppTracker( 1283): onPackageModified : io.github.goodmannerboy.hisclass
-I/Blockstore( 1892): [DataStoreImpl] Clearing Blockstore Data for package io.github.goodmannerboy.hisclass [CONTEXT service_id=258 ]
-D/nativeloader( 4224): Configuring clns-9 for other apk /data/app/~~WC6c6SLMIppakgNFsdaw_w==/io.github.goodmannerboy.hisclass-HgzQQD3i8G0uY1v7V1SCHw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~WC6c6SLMIppakgNFsdaw_w==/io.github.goodmannerboy.hisclass-HgzQQD3i8G0uY1v7V1SCHw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-V/GraphicsEnvironment( 4224): io.github.goodmannerboy.hisclass is not listed in per-application setting
-V/GraphicsEnvironment( 4224): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
-D/CarrierSvcBindHelper( 1283): onPackageModified: io.github.goodmannerboy.hisclass
-D/ImsResolver( 1283): maybeAddedImsService, packageName: io.github.goodmannerboy.hisclass
-V/ImsResolver( 1283): searchForImsServices: package=io.github.goodmannerboy.hisclass, users=[UserHandle{0}]
-D/SatelliteController( 1283): packageStateChanged: package:io.github.goodmannerboy.hisclass DefaultSmsPackageName:com.google.android.apps.messaging
-V/ImsResolver( 1283): searchForImsServices: package=io.github.goodmannerboy.hisclass, users=[UserHandle{0}]
-I/AiAiEcho( 1666): AppIndexer Package:[io.github.goodmannerboy.hisclass] UserProfile:[0] Enabled:[true].
-I/AiAiEcho( 1666): AppFetcherImplV2 updateApps package:[io.github.goodmannerboy.hisclass], userId:[0], reason:[package is updated.].
-D/LauncherAppsCallbackImpl( 1376): onPackageAdded triggered for packageName=io.github.goodmannerboy.hisclass, user=UserHandle{0}
-D/PackageUpdatedTask( 1376): Package updated: mOp=ADD packages=[io.github.goodmannerboy.hisclass], user=UserHandle{0}
-D/SessionCommitReceiver( 1376): Removing unneeded PromiseIcon for package: io.github.goodmannerboy.hisclass, install reason: 0, alreadyAddedPromiseIcon: false
-D/ProfileInstaller( 4224): Installing profile for io.github.goodmannerboy.hisclass
-D/PackageUpdatedTask( 1376): Package updated: mOp=UPDATE packages=[io.github.goodmannerboy.hisclass], user=UserHandle{0}
-I/ContentCaptureHelper( 1743): Setting logging level to DEBUG
-D/AndroidRuntime( 5180): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime( 5180): Using default boot image
-I/AndroidRuntime( 5180): Leaving lock profiling enabled
-D/AndroidRuntime( 5180): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime( 5180): Shutting down VM
-D/CarrierSvcBindHelper( 1283): onHandleForceStop: [io.github.goodmannerboy.hisclass]
-D/nativeloader( 5451): Configuring clns-9 for other apk /data/app/~~WC6c6SLMIppakgNFsdaw_w==/io.github.goodmannerboy.hisclass-HgzQQD3i8G0uY1v7V1SCHw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~WC6c6SLMIppakgNFsdaw_w==/io.github.goodmannerboy.hisclass-HgzQQD3i8G0uY1v7V1SCHw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-V/GraphicsEnvironment( 5451): io.github.goodmannerboy.hisclass is not listed in per-application setting
-V/GraphicsEnvironment( 5451): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
-I/ActivityTaskManager(  674): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s667ms
-I/ImeTracker(  674): io.github.goodmannerboy.hisclass:77235416: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
-I/GoogleInputMethodService( 1580): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
-I/ImeTracker( 5451): io.github.goodmannerboy.hisclass:77235416: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
-I/HisClass( 5451): open kind=link waited=0
-D/TwaLauncher( 5451): Storing delegation token for established TWA session (provider=com.android.chrome).
-D/TwaLauncher( 5451): Launching Trusted Web Activity.
-I/ContentCaptureHelper( 5520): Setting logging level to DEBUG
-D/PackageUpdatedTask( 1376): Package updated: mOp=UPDATE packages=[io.github.goodmannerboy.hisclass], user=UserHandle{0}
-I/AiAiEcho( 1666): AppIndexer Package:[io.github.goodmannerboy.hisclass] UserProfile:[0] Enabled:[true].
-I/AiAiEcho( 1666): AppFetcherImplV2 updateApps package:[io.github.goodmannerboy.hisclass], userId:[0], reason:[package is updated.].
-I/TWAConnectionPool( 5520): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?demo=1&app=1
-I/ContentCaptureHelper( 5520): Setting logging level to DEBUG
-I/ContentCaptureHelper( 5520): Setting logging level to DEBUG
-D/ProfileInstaller( 5451): Installing profile for io.github.goodmannerboy.hisclass
-D/AndroidRuntime( 5716): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime( 5716): Using default boot image
-I/AndroidRuntime( 5716): Leaving lock profiling enabled
-D/AndroidRuntime( 5716): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime( 5716): Shutting down VM
-I/HisClass( 5451): open kind=link waited=0
-D/TwaLauncher( 5451): Storing delegation token for established TWA session (provider=com.android.chrome).
-D/TwaLauncher( 5451): Launching Trusted Web Activity.
-I/ActivityTaskManager(  674): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +706ms
-I/ContentCaptureHelper( 5520): Setting logging level to DEBUG
-I/ContentCaptureHelper( 5520): Setting logging level to DEBUG
-D/AndroidRuntime( 5930): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime( 5930): Using default boot image
-I/AndroidRuntime( 5930): Leaving lock profiling enabled
-D/AndroidRuntime( 5930): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime( 5930): Shutting down VM
-I/TWAConnectionPool( 5520): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?demo=1&t=2&app=1
-D/AndroidRuntime( 5988): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime( 5988): Using default boot image
-I/AndroidRuntime( 5988): Leaving lock profiling enabled
-D/AndroidRuntime( 5988): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime( 5988): Shutting down VM
-I/GrantPermissionsViewModel( 1100): Logged buttons presented and clicked permissionGroupName=android.permission-group.NOTIFICATIONS uid=10216 selectedPrecision=0 package=io.github.goodmannerboy.hisclass presentedButtons=9 clickedButton=1 isPermissionRationaleShown=false sessionId=3304303206194322063 targetSdk=36
-I/GrantPermissionsViewModel( 1100): Permission grant result requestId=3304303206194322063 callingUid=10216 callingPackage=io.github.goodmannerboy.hisclass permission=android.permission.POST_NOTIFICATIONS isImplicit=false result=4 isPermissionRationaleShown=falseisPackageRestrictedByEnhancedConfirmation=false
-I/TWAConnectionPool( 5520): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html
-I/NotificationListener( 1376): received notification posted event - io.github.goodmannerboy.hisclass#UserHandle{0},category=-1
-D/CarrierSvcBindHelper( 1283): onHandleForceStop: [io.github.goodmannerboy.hisclass]
-I/NotificationListener( 1376): received notification removed event - io.github.goodmannerboy.hisclass#UserHandle{0},category=-1
-D/nativeloader( 6342): Configuring clns-9 for other apk /data/app/~~WC6c6SLMIppakgNFsdaw_w==/io.github.goodmannerboy.hisclass-HgzQQD3i8G0uY1v7V1SCHw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~WC6c6SLMIppakgNFsdaw_w==/io.github.goodmannerboy.hisclass-HgzQQD3i8G0uY1v7V1SCHw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-V/GraphicsEnvironment( 6342): io.github.goodmannerboy.hisclass is not listed in per-application setting
-V/GraphicsEnvironment( 6342): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
-I/HisClass( 6342): open kind=missed waited=118
-I/ActivityTaskManager(  674): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s347ms
-D/TwaLauncher( 6342): Storing delegation token for established TWA session (provider=com.android.chrome).
-I/ImeTracker(  674): io.github.goodmannerboy.hisclass:d97daedb: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
-I/ImeTracker( 6342): io.github.goodmannerboy.hisclass:d97daedb: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
-D/TwaLauncher( 6342): Launching Trusted Web Activity.
-I/GoogleInputMethodService( 1580): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
-I/ContentCaptureHelper( 6366): Setting logging level to DEBUG
-I/TWAConnectionPool( 6366): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?app=1
-I/ContentCaptureHelper( 6366): Setting logging level to DEBUG
-I/ContentCaptureHelper( 6366): Setting logging level to DEBUG
-D/ProfileInstaller( 6342): Installing profile for io.github.goodmannerboy.hisclass
-D/CarrierSvcBindHelper( 1283): onHandleForceStop: [io.github.goodmannerboy.hisclass]
-I/AndroidRuntime( 6418): VM exiting with result code 0, cleanup skipped.
-D/nativeloader( 6512): Configuring clns-9 for other apk /data/app/~~WC6c6SLMIppakgNFsdaw_w==/io.github.goodmannerboy.hisclass-HgzQQD3i8G0uY1v7V1SCHw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~WC6c6SLMIppakgNFsdaw_w==/io.github.goodmannerboy.hisclass-HgzQQD3i8G0uY1v7V1SCHw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-V/GraphicsEnvironment( 6512): io.github.goodmannerboy.hisclass is not listed in per-application setting
-V/GraphicsEnvironment( 6512): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
-I/HisClass( 6512): open kind=link waited=0
-I/ActivityTaskManager(  674): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s465ms
-D/TwaLauncher( 6512): Storing delegation token for established TWA session (provider=com.android.chrome).
-I/ImeTracker(  674): io.github.goodmannerboy.hisclass:f290caf1: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
-I/GoogleInputMethodService( 1580): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
-I/ImeTracker( 6512): io.github.goodmannerboy.hisclass:f290caf1: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
-D/TwaLauncher( 6512): Launching Trusted Web Activity.
-I/ContentCaptureHelper( 6533): Setting logging level to DEBUG
-I/TWAConnectionPool( 6533): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?demo=1&app=1
-I/ContentCaptureHelper( 6533): Setting logging level to DEBUG
-I/ContentCaptureHelper( 6533): Setting logging level to DEBUG
-D/ProfileInstaller( 6512): Installing profile for io.github.goodmannerboy.hisclass
-D/AndroidRuntime( 6732): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime( 6732): Using default boot image
-I/AndroidRuntime( 6732): Leaving lock profiling enabled
-D/AndroidRuntime( 6732): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime( 6732): Shutting down VM
-I/ContentCaptureHelper( 6533): Setting logging level to DEBUG
-D/CarrierSvcBindHelper( 1283): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+D/nativeloader( 4417): Configuring clns-9 for other apk /data/app/~~h4yyT1Uy4x9OJM4zY0w0wA==/io.github.goodmannerboy.hisclass-AM_vVIxbyW0fouwpD5r59w==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~h4yyT1Uy4x9OJM4zY0w0wA==/io.github.goodmannerboy.hisclass-AM_vVIxbyW0fouwpD5r59w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment( 4417): io.github.goodmannerboy.hisclass is not listed in per-application setting
+V/GraphicsEnvironment( 4417): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
+I/ActivityTaskManager(  670): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +2s583ms
+I/ImeTracker(  670): io.github.goodmannerboy.hisclass:6b060531: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/GoogleInputMethodService( 1655): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+I/ImeTracker( 4417): io.github.goodmannerboy.hisclass:6b060531: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+I/HisClass( 4417): open kind=missed waited=1828
+D/TwaLauncher( 4417): Storing delegation token for established TWA session (provider=com.android.chrome).
+D/TwaLauncher( 4417): Launching Trusted Web Activity.
+I/ContentCaptureHelper( 4465): Setting logging level to DEBUG
+I/TWAConnectionPool( 4465): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?app=1
+I/ContentCaptureHelper( 4465): Setting logging level to DEBUG
+I/ContentCaptureHelper( 4465): Setting logging level to DEBUG
+D/ProfileInstaller( 4417): Installing profile for io.github.goodmannerboy.hisclass
+D/SessionCommitReceiver( 1364): Removing unneeded PromiseIcon for package: io.github.goodmannerboy.hisclass, install reason: 0, alreadyAddedPromiseIcon: false
+D/LauncherAppsCallbackImpl( 1364): onPackageAdded triggered for packageName=io.github.goodmannerboy.hisclass, user=UserHandle{0}
+D/PackageUpdatedTask( 1364): Package updated: mOp=ADD packages=[io.github.goodmannerboy.hisclass], user=UserHandle{0}
+D/PackageUpdatedTask( 1364): Package updated: mOp=UPDATE packages=[io.github.goodmannerboy.hisclass], user=UserHandle{0}
+I/ContentCaptureHelper( 1764): Setting logging level to DEBUG
+I/AiAiEcho( 1676): AppIndexer Package:[io.github.goodmannerboy.hisclass] UserProfile:[0] Enabled:[true].
+I/AiAiEcho( 1676): AppFetcherImplV2 updateApps package:[io.github.goodmannerboy.hisclass], userId:[0], reason:[package is updated.].
+D/PackageUpdatedTask( 1364): Package updated: mOp=UPDATE packages=[io.github.goodmannerboy.hisclass], user=UserHandle{0}
+I/PhenotypeModule( 1655): PhenotypeModule.handleResult():322 fetchAndUpdate() : Success, hasFlags=true, fetchStatus=PhenotypeFetchStatus{reason=BROADCAST, timestamp=1798503940372, isFullFetch=true, success=true, fetchedFlagsCount=1109, deletedFlagsCount=0, isEmpty=false, isDelta=false, totalTime=597, failureMessage=null, registeredFormFactor=phone, fetchedFormFactor=phone, serverToken=CAMSOg0_15vyAAPvD8cZtVOSIskTA_4FOLINnoPcAwTaBATWAAQBBLsXBCkEAQS6H4wGBOYE-xcDGwP7CwM=}
+D/AndroidRuntime( 5036): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 5036): Using default boot image
+I/AndroidRuntime( 5036): Leaving lock profiling enabled
+D/AndroidRuntime( 5036): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 5036): Shutting down VM
+D/CarrierSvcBindHelper( 1289): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+I/AndroidRuntime( 4615): VM exiting with result code 0, cleanup skipped.
+D/nativeloader( 5145): Configuring clns-9 for other apk /data/app/~~h4yyT1Uy4x9OJM4zY0w0wA==/io.github.goodmannerboy.hisclass-AM_vVIxbyW0fouwpD5r59w==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~h4yyT1Uy4x9OJM4zY0w0wA==/io.github.goodmannerboy.hisclass-AM_vVIxbyW0fouwpD5r59w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment( 5145): io.github.goodmannerboy.hisclass is not listed in per-application setting
+V/GraphicsEnvironment( 5145): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
+I/HisClass( 5145): open kind=missed waited=70
+D/TwaLauncher( 5145): Storing delegation token for established TWA session (provider=com.android.chrome).
+I/ActivityTaskManager(  670): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +2s107ms
+I/ImeTracker(  670): io.github.goodmannerboy.hisclass:9d104065: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/GoogleInputMethodService( 1655): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+I/ImeTracker( 5145): io.github.goodmannerboy.hisclass:9d104065: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+D/TwaLauncher( 5145): Launching Trusted Web Activity.
+I/ContentCaptureHelper( 5166): Setting logging level to DEBUG
+I/TWAConnectionPool( 5166): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?app=1
+I/ContentCaptureHelper( 5166): Setting logging level to DEBUG
+I/ContentCaptureHelper( 5166): Setting logging level to DEBUG
+D/ProfileInstaller( 5145): Installing profile for io.github.goodmannerboy.hisclass
+D/CarrierSvcBindHelper( 1289): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+D/nativeloader( 5543): Configuring clns-9 for other apk /data/app/~~h4yyT1Uy4x9OJM4zY0w0wA==/io.github.goodmannerboy.hisclass-AM_vVIxbyW0fouwpD5r59w==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~h4yyT1Uy4x9OJM4zY0w0wA==/io.github.goodmannerboy.hisclass-AM_vVIxbyW0fouwpD5r59w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment( 5543): io.github.goodmannerboy.hisclass is not listed in per-application setting
+V/GraphicsEnvironment( 5543): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
+I/HisClass( 5543): open kind=missed waited=52
+D/TwaLauncher( 5543): Storing delegation token for established TWA session (provider=com.android.chrome).
+I/ActivityTaskManager(  670): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s786ms
+I/ImeTracker(  670): io.github.goodmannerboy.hisclass:785898fb: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/ImeTracker( 5543): io.github.goodmannerboy.hisclass:785898fb: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+I/GoogleInputMethodService( 1655): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+D/TwaLauncher( 5543): Launching Trusted Web Activity.
+I/ContentCaptureHelper( 5567): Setting logging level to DEBUG
+I/TWAConnectionPool( 5567): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?app=1
+I/ContentCaptureHelper( 5567): Setting logging level to DEBUG
+I/ContentCaptureHelper( 5567): Setting logging level to DEBUG
+D/ProfileInstaller( 5543): Installing profile for io.github.goodmannerboy.hisclass
+D/CarrierSvcBindHelper( 1289): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+I/AndroidRuntime( 5615): VM exiting with result code 0, cleanup skipped.
+D/nativeloader( 5735): Configuring clns-9 for other apk /data/app/~~h4yyT1Uy4x9OJM4zY0w0wA==/io.github.goodmannerboy.hisclass-AM_vVIxbyW0fouwpD5r59w==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~h4yyT1Uy4x9OJM4zY0w0wA==/io.github.goodmannerboy.hisclass-AM_vVIxbyW0fouwpD5r59w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment( 5735): io.github.goodmannerboy.hisclass is not listed in per-application setting
+V/GraphicsEnvironment( 5735): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
+I/HisClass( 5735): open kind=plain waited=0
+I/ActivityTaskManager(  670): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s292ms
+D/TwaLauncher( 5735): Storing delegation token for established TWA session (provider=com.android.chrome).
+I/ImeTracker(  670): io.github.goodmannerboy.hisclass:47ab8d10: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/ImeTracker( 5735): io.github.goodmannerboy.hisclass:47ab8d10: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+I/GoogleInputMethodService( 1655): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+D/TwaLauncher( 5735): Launching Trusted Web Activity.
+I/ContentCaptureHelper( 5753): Setting logging level to DEBUG
+I/TWAConnectionPool( 5753): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?app=1
+I/ContentCaptureHelper( 5753): Setting logging level to DEBUG
+I/ContentCaptureHelper( 5753): Setting logging level to DEBUG
+D/ProfileInstaller( 5735): Installing profile for io.github.goodmannerboy.hisclass
+D/CarrierSvcBindHelper( 1289): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+I/AndroidRuntime( 5800): VM exiting with result code 0, cleanup skipped.
+D/nativeloader( 5933): Configuring clns-9 for other apk /data/app/~~h4yyT1Uy4x9OJM4zY0w0wA==/io.github.goodmannerboy.hisclass-AM_vVIxbyW0fouwpD5r59w==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~h4yyT1Uy4x9OJM4zY0w0wA==/io.github.goodmannerboy.hisclass-AM_vVIxbyW0fouwpD5r59w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment( 5933): io.github.goodmannerboy.hisclass is not listed in per-application setting
+V/GraphicsEnvironment( 5933): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
+I/HisClass( 5933): open kind=link waited=0
+I/ActivityTaskManager(  670): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s280ms
+D/TwaLauncher( 5933): Storing delegation token for established TWA session (provider=com.android.chrome).
+I/ImeTracker(  670): io.github.goodmannerboy.hisclass:3f66eaa7: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/GoogleInputMethodService( 1655): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+I/ImeTracker( 5933): io.github.goodmannerboy.hisclass:3f66eaa7: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+D/TwaLauncher( 5933): Launching Trusted Web Activity.
+I/ContentCaptureHelper( 5973): Setting logging level to DEBUG
+I/TWAConnectionPool( 5973): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?demo=1&app=1
+I/ContentCaptureHelper( 5973): Setting logging level to DEBUG
+I/ContentCaptureHelper( 5973): Setting logging level to DEBUG
+D/ProfileInstaller( 5933): Installing profile for io.github.goodmannerboy.hisclass
+D/AndroidRuntime( 6128): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 6128): Using default boot image
+I/AndroidRuntime( 6128): Leaving lock profiling enabled
+D/AndroidRuntime( 6128): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 6128): Shutting down VM
+I/HisClass( 5933): open kind=link waited=0
+D/TwaLauncher( 5933): Storing delegation token for established TWA session (provider=com.android.chrome).
+I/ActivityTaskManager(  670): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +458ms
+D/TwaLauncher( 5933): Launching Trusted Web Activity.
+I/ContentCaptureHelper( 5973): Setting logging level to DEBUG
+I/ContentCaptureHelper( 5973): Setting logging level to DEBUG
+D/AndroidRuntime( 6590): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 6590): Using default boot image
+I/AndroidRuntime( 6590): Leaving lock profiling enabled
+D/AndroidRuntime( 6590): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 6590): Shutting down VM
+I/TWAConnectionPool( 5973): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?demo=1&t=2&app=1
+D/AndroidRuntime( 6659): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 6659): Using default boot image
+I/AndroidRuntime( 6659): Leaving lock profiling enabled
+D/AndroidRuntime( 6659): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 6659): Shutting down VM
+I/GrantPermissionsViewModel( 1098): Logged buttons presented and clicked permissionGroupName=android.permission-group.NOTIFICATIONS uid=10216 selectedPrecision=0 package=io.github.goodmannerboy.hisclass presentedButtons=9 clickedButton=1 isPermissionRationaleShown=false sessionId=-3174733611274669725 targetSdk=36
+I/GrantPermissionsViewModel( 1098): Permission grant result requestId=-3174733611274669725 callingUid=10216 callingPackage=io.github.goodmannerboy.hisclass permission=android.permission.POST_NOTIFICATIONS isImplicit=false result=4 isPermissionRationaleShown=falseisPackageRestrictedByEnhancedConfirmation=false
+I/TWAConnectionPool( 5973): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html
+I/NotificationListener( 1364): received notification posted event - io.github.goodmannerboy.hisclass#UserHandle{0},category=-1
+D/CarrierSvcBindHelper( 1289): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+I/NotificationListener( 1364): received notification removed event - io.github.goodmannerboy.hisclass#UserHandle{0},category=-1
+D/nativeloader( 7016): Configuring clns-9 for other apk /data/app/~~h4yyT1Uy4x9OJM4zY0w0wA==/io.github.goodmannerboy.hisclass-AM_vVIxbyW0fouwpD5r59w==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~h4yyT1Uy4x9OJM4zY0w0wA==/io.github.goodmannerboy.hisclass-AM_vVIxbyW0fouwpD5r59w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment( 7016): io.github.goodmannerboy.hisclass is not listed in per-application setting
+V/GraphicsEnvironment( 7016): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
+I/HisClass( 7016): open kind=plain waited=0
+D/TwaLauncher( 7016): Storing delegation token for established TWA session (provider=com.android.chrome).
+D/TwaLauncher( 7016): Launching Trusted Web Activity.
+I/ActivityTaskManager(  670): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s227ms
+I/ContentCaptureHelper( 7047): Setting logging level to DEBUG
+I/TWAConnectionPool( 7047): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?app=1
+I/ContentCaptureHelper( 7047): Setting logging level to DEBUG
+I/ContentCaptureHelper( 7047): Setting logging level to DEBUG
+D/ProfileInstaller( 7016): Installing profile for io.github.goodmannerboy.hisclass
+D/CarrierSvcBindHelper( 1289): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+I/AndroidRuntime( 7105): VM exiting with result code 0, cleanup skipped.
+D/nativeloader( 7219): Configuring clns-9 for other apk /data/app/~~h4yyT1Uy4x9OJM4zY0w0wA==/io.github.goodmannerboy.hisclass-AM_vVIxbyW0fouwpD5r59w==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~h4yyT1Uy4x9OJM4zY0w0wA==/io.github.goodmannerboy.hisclass-AM_vVIxbyW0fouwpD5r59w==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment( 7219): io.github.goodmannerboy.hisclass is not listed in per-application setting
+V/GraphicsEnvironment( 7219): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
+I/HisClass( 7219): open kind=link waited=0
+I/ActivityTaskManager(  670): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s271ms
+D/TwaLauncher( 7219): Storing delegation token for established TWA session (provider=com.android.chrome).
+I/ImeTracker(  670): io.github.goodmannerboy.hisclass:8da093ee: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/GoogleInputMethodService( 1655): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+I/ImeTracker( 7219): io.github.goodmannerboy.hisclass:8da093ee: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+D/TwaLauncher( 7219): Launching Trusted Web Activity.
+I/ContentCaptureHelper( 7239): Setting logging level to DEBUG
+I/TWAConnectionPool( 7239): Found io.github.goodmannerboy.hisclass.NotifyService to handle request for https://goodmannerboy.github.io/hisbooks/class.html?demo=1&app=1
+I/ContentCaptureHelper( 7239): Setting logging level to DEBUG
+I/ContentCaptureHelper( 7239): Setting logging level to DEBUG
+D/ProfileInstaller( 7219): Installing profile for io.github.goodmannerboy.hisclass
+D/AndroidRuntime( 7392): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 7392): Using default boot image
+I/AndroidRuntime( 7392): Leaving lock profiling enabled
+D/AndroidRuntime( 7392): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 7392): Shutting down VM
+I/ContentCaptureHelper( 7239): Setting logging level to DEBUG
+D/CarrierSvcBindHelper( 1289): onHandleForceStop: [io.github.goodmannerboy.hisclass]

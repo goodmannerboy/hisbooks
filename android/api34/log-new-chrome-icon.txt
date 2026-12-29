@@ -1,87 +1,83 @@
-D/nativeloader(10434): Configuring clns-6 for other apk /data/app/~~iZMR00IzT0lBvrh0oMXNrg==/io.github.goodmannerboy.hisclass-d61eiUnDqk2P33GbTbYsMw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~iZMR00IzT0lBvrh0oMXNrg==/io.github.goodmannerboy.hisclass-d61eiUnDqk2P33GbTbYsMw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-V/GraphicsEnvironment(10434): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
-V/GraphicsEnvironment(10434): io.github.goodmannerboy.hisclass is not listed in per-application setting
-I/ActivityTaskManager(  549): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s75ms
-I/ImeTracker(  549): io.github.goodmannerboy.hisclass:7f1ffd5c: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
-I/ImeTracker(  549): io.github.goodmannerboy.hisclass:7f1ffd5c: onCancelled at PHASE_SERVER_SHOULD_HIDE
-I/GoogleInputMethodService( 1674): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, false)
-W/InputManager-JNI(  549): Input channel object 'f7e08a6 Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
-D/AndroidRuntime(10484): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(10484): Using default boot image
-I/AndroidRuntime(10484): Leaving lock profiling enabled
-D/AndroidRuntime(10484): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(10484): Shutting down VM
-I/HisClass(10434): open kind=missed waited=5077 chrome=new
-W/AppSearchIcing(  549): icing-search-engine.cc:283: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/namespace_mapper/key_mapper_dir/key_mapper.
-D/TwaLauncher(10434): Storing delegation token for established TWA session (provider=com.android.chrome).
-D/TwaLauncher(10434): Launching Trusted Web Activity.
-I/ContentCaptureHelper(10405): Setting logging level to DEBUG
-D/ProfileInstaller(10434): Installing profile for io.github.goodmannerboy.hisclass
-I/ContentCaptureHelper(10405): Setting logging level to DEBUG
-I/ContentCaptureHelper(10405): Setting logging level to DEBUG
-D/AndroidRuntime(10634): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(10634): Using default boot image
-I/AndroidRuntime(10634): Leaving lock profiling enabled
-D/AndroidRuntime(10634): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(10634): Shutting down VM
-I/ImeTracker(  549): io.github.goodmannerboy.hisclass:fbe6f436: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
-I/ImeTracker(  549): io.github.goodmannerboy.hisclass:fbe6f436: onCancelled at PHASE_SERVER_SHOULD_HIDE
-I/GoogleInputMethodService( 1674): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, false)
-D/AndroidRuntime(10699): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(10699): Using default boot image
-I/AndroidRuntime(10699): Leaving lock profiling enabled
-D/AndroidRuntime(10699): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(10699): Shutting down VM
-I/GoogleInputMethodService( 1674): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)
-I/GoogleInputMethodService( 1674): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)
-I/GoogleInputMethodService( 1674): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)
-W/InputManager-JNI(  549): Input channel object 'd9170c7 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
-I/ImeTracker(  549): io.github.goodmannerboy.hisclass:14c78cd1: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
-I/ImeTracker(  549): io.github.goodmannerboy.hisclass:14c78cd1: onCancelled at PHASE_SERVER_SHOULD_HIDE
-D/CarrierSvcBindHelper( 1130): onHandleForceStop: [io.github.goodmannerboy.hisclass]
-I/ContentCaptureHelper( 1192): Setting logging level to DEBUG
-D/nativeloader(10745): Configuring clns-6 for other apk /data/app/~~iZMR00IzT0lBvrh0oMXNrg==/io.github.goodmannerboy.hisclass-d61eiUnDqk2P33GbTbYsMw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~iZMR00IzT0lBvrh0oMXNrg==/io.github.goodmannerboy.hisclass-d61eiUnDqk2P33GbTbYsMw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-V/GraphicsEnvironment(10745): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
-V/GraphicsEnvironment(10745): io.github.goodmannerboy.hisclass is not listed in per-application setting
-I/ContentCaptureHelper( 3751): Setting logging level to DEBUG
-I/ActivityTaskManager(  549): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s255ms
-I/ImeTracker(  549): io.github.goodmannerboy.hisclass:11bec0d2: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
-I/ImeTracker(  549): io.github.goodmannerboy.hisclass:11bec0d2: onCancelled at PHASE_SERVER_SHOULD_HIDE
-I/GoogleInputMethodService( 1674): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, false)
-W/InputManager-JNI(  549): Input channel object '8085b33 Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
-D/ProfileInstaller(10745): Skipping profile installation for io.github.goodmannerboy.hisclass
-D/AndroidRuntime(10783): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(10783): Using default boot image
-I/AndroidRuntime(10783): Leaving lock profiling enabled
-D/AndroidRuntime(10783): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(10783): Shutting down VM
-I/GoogleInputMethodService( 1674): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)
-I/GoogleInputMethodService( 1674): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)
-I/GoogleInputMethodService( 1674): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)
-I/GoogleInputMethodService( 1674): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)
-D/CarrierSvcBindHelper( 1130): onHandleForceStop: [io.github.goodmannerboy.hisclass]
-W/InputManager-JNI(  549): Input channel object '7b17ee3 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
-I/ImeTracker(  549): io.github.goodmannerboy.hisclass:6d3dd841: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
-I/ImeTracker(  549): io.github.goodmannerboy.hisclass:6d3dd841: onCancelled at PHASE_SERVER_SHOULD_HIDE
-I/ContentCaptureHelper( 1192): Setting logging level to DEBUG
-D/nativeloader(10832): Configuring clns-6 for other apk /data/app/~~iZMR00IzT0lBvrh0oMXNrg==/io.github.goodmannerboy.hisclass-d61eiUnDqk2P33GbTbYsMw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~iZMR00IzT0lBvrh0oMXNrg==/io.github.goodmannerboy.hisclass-d61eiUnDqk2P33GbTbYsMw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-I/ContentCaptureHelper( 3751): Setting logging level to DEBUG
-I/GoogleInputMethodService( 1674): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)
-V/GraphicsEnvironment(10832): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
-V/GraphicsEnvironment(10832): io.github.goodmannerboy.hisclass is not listed in per-application setting
-I/GoogleInputMethodService( 1674): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)
-I/ContentCaptureHelper( 3751): Setting logging level to DEBUG
-I/ContentCaptureHelper( 1192): Setting logging level to DEBUG
-I/ContentCaptureHelper( 3751): Setting logging level to DEBUG
-I/ActivityTaskManager(  549): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s219ms
-I/ImeTracker(  549): io.github.goodmannerboy.hisclass:bb8841b8: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
-I/ImeTracker(  549): io.github.goodmannerboy.hisclass:bb8841b8: onCancelled at PHASE_SERVER_SHOULD_HIDE
-I/GoogleInputMethodService( 1674): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, false)
-W/InputManager-JNI(  549): Input channel object '8e381f0 Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
-D/ProfileInstaller(10832): Skipping profile installation for io.github.goodmannerboy.hisclass
-D/AndroidRuntime(10889): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(10889): Using default boot image
-I/AndroidRuntime(10889): Leaving lock profiling enabled
-D/AndroidRuntime(10889): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(10889): Shutting down VM
-I/GoogleInputMethodService( 1674): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)
+D/nativeloader(10789): Configuring clns-6 for other apk /data/app/~~b-Mu3DaAfxtx5pg8rbcOeg==/io.github.goodmannerboy.hisclass-4gphYCJGNUwKIMGaQI_OoA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~b-Mu3DaAfxtx5pg8rbcOeg==/io.github.goodmannerboy.hisclass-4gphYCJGNUwKIMGaQI_OoA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment(10789): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
+V/GraphicsEnvironment(10789): io.github.goodmannerboy.hisclass is not listed in per-application setting
+I/ActivityTaskManager(  542): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s258ms
+I/ImeTracker(  542): io.github.goodmannerboy.hisclass:794cc6d9: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+I/ImeTracker(  542): io.github.goodmannerboy.hisclass:794cc6d9: onCancelled at PHASE_SERVER_SHOULD_HIDE
+I/GoogleInputMethodService( 1658): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, false)
+W/InputManager-JNI(  542): Input channel object 'ef242dd Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
+D/AndroidRuntime(10828): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10828): Using default boot image
+I/AndroidRuntime(10828): Leaving lock profiling enabled
+D/AndroidRuntime(10828): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10828): Shutting down VM
+I/HisClass(10789): open kind=missed waited=5156 chrome=new
+W/AppSearchIcing(  542): icing-search-engine.cc:283: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/namespace_mapper/key_mapper_dir/key_mapper.
+D/TwaLauncher(10789): Storing delegation token for established TWA session (provider=com.android.chrome).
+D/ProfileInstaller(10789): Installing profile for io.github.goodmannerboy.hisclass
+D/TwaLauncher(10789): Launching Trusted Web Activity.
+I/ContentCaptureHelper(10751): Setting logging level to DEBUG
+I/ContentCaptureHelper(10751): Setting logging level to DEBUG
+I/ContentCaptureHelper(10751): Setting logging level to DEBUG
+D/AndroidRuntime(10974): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10974): Using default boot image
+I/AndroidRuntime(10974): Leaving lock profiling enabled
+D/AndroidRuntime(10974): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10974): Shutting down VM
+I/ImeTracker(  542): io.github.goodmannerboy.hisclass:11aa096c: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+I/ImeTracker(  542): io.github.goodmannerboy.hisclass:11aa096c: onCancelled at PHASE_SERVER_SHOULD_HIDE
+I/GoogleInputMethodService( 1658): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, false)
+D/AndroidRuntime(11041): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(11041): Using default boot image
+I/AndroidRuntime(11041): Leaving lock profiling enabled
+D/AndroidRuntime(11041): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(11041): Shutting down VM
+I/GoogleInputMethodService( 1658): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)
+I/GoogleInputMethodService( 1658): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)
+I/GoogleInputMethodService( 1658): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)
+W/InputManager-JNI(  542): Input channel object '597476f io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
+I/ImeTracker(  542): io.github.goodmannerboy.hisclass:1077bd36: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+I/ImeTracker(  542): io.github.goodmannerboy.hisclass:1077bd36: onCancelled at PHASE_SERVER_SHOULD_HIDE
+D/CarrierSvcBindHelper( 1138): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+I/ContentCaptureHelper( 1184): Setting logging level to DEBUG
+D/nativeloader(11089): Configuring clns-6 for other apk /data/app/~~b-Mu3DaAfxtx5pg8rbcOeg==/io.github.goodmannerboy.hisclass-4gphYCJGNUwKIMGaQI_OoA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~b-Mu3DaAfxtx5pg8rbcOeg==/io.github.goodmannerboy.hisclass-4gphYCJGNUwKIMGaQI_OoA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment(11089): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
+V/GraphicsEnvironment(11089): io.github.goodmannerboy.hisclass is not listed in per-application setting
+I/ActivityTaskManager(  542): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s167ms
+I/ImeTracker(  542): io.github.goodmannerboy.hisclass:4228d371: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+I/ImeTracker(  542): io.github.goodmannerboy.hisclass:4228d371: onCancelled at PHASE_SERVER_SHOULD_HIDE
+I/GoogleInputMethodService( 1658): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, false)
+W/InputManager-JNI(  542): Input channel object '22cda0c Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
+D/ProfileInstaller(11089): Skipping profile installation for io.github.goodmannerboy.hisclass
+D/AndroidRuntime(11123): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(11123): Using default boot image
+I/AndroidRuntime(11123): Leaving lock profiling enabled
+D/AndroidRuntime(11123): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(11123): Shutting down VM
+I/GoogleInputMethodService( 1658): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)
+I/GoogleInputMethodService( 1658): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)
+I/GoogleInputMethodService( 1658): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)
+I/GoogleInputMethodService( 1658): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)
+W/InputManager-JNI(  542): Input channel object 'e4d3134 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
+I/ImeTracker(  542): io.github.goodmannerboy.hisclass:e2c8c489: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_REMOVE_CLIENT
+I/ImeTracker(  542): io.github.goodmannerboy.hisclass:e2c8c489: onCancelled at PHASE_SERVER_SHOULD_HIDE
+D/CarrierSvcBindHelper( 1138): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+I/ContentCaptureHelper( 1184): Setting logging level to DEBUG
+D/nativeloader(11170): Configuring clns-6 for other apk /data/app/~~b-Mu3DaAfxtx5pg8rbcOeg==/io.github.goodmannerboy.hisclass-4gphYCJGNUwKIMGaQI_OoA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~b-Mu3DaAfxtx5pg8rbcOeg==/io.github.goodmannerboy.hisclass-4gphYCJGNUwKIMGaQI_OoA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment(11170): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
+V/GraphicsEnvironment(11170): io.github.goodmannerboy.hisclass is not listed in per-application setting
+I/GoogleInputMethodService( 1658): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)
+I/GoogleInputMethodService( 1658): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)
+I/ContentCaptureHelper( 1184): Setting logging level to DEBUG
+I/ActivityTaskManager(  542): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s376ms
+I/ImeTracker(  542): io.github.goodmannerboy.hisclass:5fc6fcea: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+I/ImeTracker(  542): io.github.goodmannerboy.hisclass:5fc6fcea: onCancelled at PHASE_SERVER_SHOULD_HIDE
+I/GoogleInputMethodService( 1658): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, false)
+W/InputManager-JNI(  542): Input channel object '6edecf3 Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
+D/ProfileInstaller(11170): Skipping profile installation for io.github.goodmannerboy.hisclass
+D/AndroidRuntime(11226): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(11226): Using default boot image
+I/AndroidRuntime(11226): Leaving lock profiling enabled
+D/AndroidRuntime(11226): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(11226): Shutting down VM
+I/GoogleInputMethodService( 1658): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, true)

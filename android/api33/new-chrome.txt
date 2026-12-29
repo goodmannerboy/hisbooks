@@ -4,52 +4,42 @@ persist.sys.test_harness =
 ro.debuggable = 1
 device_demo_mode = null
 [1]
-topResumedActivity=ActivityRecord{2d611f9 u0 io.github.goodmannerboy.hisclass/.StartActivity} t19}
+topResumedActivity=ActivityRecord{66d7ac1 u0 io.github.goodmannerboy.hisclass/.StartActivity} t20}
 first_chrome_title | 크﻿롬﻿(Chrome) 화﻿면﻿이 한 번 나﻿와﻿요 | [63,1131][1017,1309] 
 first_chrome_line | 그 화﻿면﻿의 맨 아﻿래 단﻿추﻿를 누﻿르﻿면 히﻿즈﻿클﻿래﻿스﻿로 이﻿어﻿져﻿요 | [63,1341][1017,1484] 
 first_chrome_go | 계속하기 | [172,1579][907,1721] | 단추
 열린 쪽: 
 누름 계속하기 539 1650
 [2]
-topResumedActivity=ActivityRecord{7ac8618 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity} t20}
-title | Chrome에 오신 것을 환영합니다 | [151,1174][928,1259] 
-tos_and_privacy | Chrome을 사용하면 Google 서비스 약관과 Chrome 및 ChromeOS 추가 서비스 약관에 동의하는 것으로 간주됩니다. | [63,1343][1017,1473] 
-send_report_checkbox | 사용 통계와 비정상 종료 보고서를 Google로 전송하여 Chrome을 개선하는 데 동참하세요. | [63,1515][1017,1645] | 단추
-terms_accept | 동의하고 계속 | [370,2148][709,2274] | 단추
+topResumedActivity=ActivityRecord{d059f2 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity} t21}
+title | Chrome에 오신 것을 환영합니다 | [0,985][1080,1070] 
+signin_fre_continue_button | 기기에 계정 추가 | [63,1893][1017,2019] | 단추
+signin_fre_dismiss_button | 계정 없이 사용 | [63,2019][1017,2145] | 단추
+signin_fre_footer | 계속하면 서비스 약관에 동의하는 것으로 간주됩니다. 앱 개선을 위해 Chrome에서 사용 및 비정상 종료 데이터를 Google에 전송합니다. 관리 | [63,2177][1017,2274] 
 열린 쪽: 
 누름 뒤로
 [3]
-topResumedActivity=ActivityRecord{2d611f9 u0 io.github.goodmannerboy.hisclass/.StartActivity} t19}
+topResumedActivity=ActivityRecord{66d7ac1 u0 io.github.goodmannerboy.hisclass/.StartActivity} t20}
 first_chrome_title | 크﻿롬﻿(Chrome) 화﻿면﻿이 한 번 나﻿와﻿요 | [63,1131][1017,1309] 
 first_chrome_line | 그 화﻿면﻿의 맨 아﻿래 단﻿추﻿를 누﻿르﻿면 히﻿즈﻿클﻿래﻿스﻿로 이﻿어﻿져﻿요 | [63,1341][1017,1484] 
 first_chrome_go | 계속하기 | [172,1579][907,1721] | 단추
 열린 쪽: 
 누름 계속하기 539 1650
 [4]
-topResumedActivity=ActivityRecord{a8074d7 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity} t21}
-title | Chrome에 오신 것을 환영합니다 | [151,1174][928,1259] 
-tos_and_privacy | Chrome을 사용하면 Google 서비스 약관과 Chrome 및 ChromeOS 추가 서비스 약관에 동의하는 것으로 간주됩니다. | [63,1343][1017,1473] 
-send_report_checkbox | 사용 통계와 비정상 종료 보고서를 Google로 전송하여 Chrome을 개선하는 데 동참하세요. | [63,1515][1017,1645] | 단추
-terms_accept | 동의하고 계속 | [370,2148][709,2274] | 단추
+topResumedActivity=ActivityRecord{fc0a13 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity} t22}
+title | Chrome에 오신 것을 환영합니다 | [0,985][1080,1070] 
+signin_fre_continue_button | 기기에 계정 추가 | [63,1893][1017,2019] | 단추
+signin_fre_dismiss_button | 계정 없이 사용 | [63,2019][1017,2145] | 단추
+signin_fre_footer | 계속하면 서비스 약관에 동의하는 것으로 간주됩니다. 앱 개선을 위해 Chrome에서 사용 및 비정상 종료 데이터를 Google에 전송합니다. 관리 | [63,2177][1017,2274] 
 열린 쪽: 
-누름 크롬 아래 단추 539 2211
+누름 크롬 아래 단추 540 2082
 [5]
-topResumedActivity=ActivityRecord{a8074d7 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity} t21}
-signin_title | 동기화를 사용하시겠습니까? | [42,527][719,612] 
-signin_sync_title | 모든 기기의 비밀번호, 방문 기록 등 동기화 | [42,654][1038,716] 
-signin_sync_description | Google에서 내 방문 기록을 사용하여 Google 검색 및 다른 Google 서비스를 맞춤설정할 수 있습니다. | [42,716][1038,824] 
-signin_details_description | 언제든지 설정에서 동기화할 항목을 선택할 수 있습니다. | [42,911][1038,965] 
-negative_button | 취소 | [42,2169][273,2295] | 단추
-positive_button | 계정 추가 | [767,2169][1038,2295] | 단추
-열린 쪽: 
-누름 크롬 아래 단추 157 2232
-[6]
-topResumedActivity=ActivityRecord{cc8a565 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity} t19}
+topResumedActivity=ActivityRecord{a21e372 u0 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity} t20}
 - | 웹 보기 | [0,128][1080,2337] 
 snackbar_message | Chrome에서 실행 중 | [63,2246][849,2300] 
 snackbar_button | 확인 | [849,2210][1080,2336] | 단추
 열린 쪽: https://goodmannerboy.github.io/hisbooks/class.html https://goodmannerboy.github.io/hisbooks/class.html 
-지나온 길: 안내 크롬 안내 크롬 크롬 쪽
+지나온 길: 안내 크롬 안내 크롬 쪽
 [끝]
 - | 히즈클래스 | [0,128][1080,2339] 
 - | 히즈클래스 | [252,303][832,555] 
