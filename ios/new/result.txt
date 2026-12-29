@@ -31,3 +31,19 @@ Test Case '-[HisClassTests.RouteTests testPlaces]' passed (0.002 seconds).
 	 Executed 29 tests, with 0 failures (0 unexpected) in 45.933 (46.007) seconds
 통과 unit
 통과 웹 덧입히기
+Test Case '-[HisClassUITests.FlowTests test1First]' passed (39.609 seconds).
+Test Case '-[HisClassUITests.FlowTests test2PasteToLecture]' passed (120.902 seconds).
+Test Case '-[HisClassUITests.FlowTests test3Offline]' passed (20.521 seconds).
+Test Case '-[HisClassUITests.FlowTests test4Dark]' passed (28.698 seconds).
+Test Case '-[HisClassUITests.FlowTests test5OpenLink]' passed (26.760 seconds).
+Test Case '-[HisClassUITests.FlowTests test6Broken]' passed (43.161 seconds).
+Test Case '-[HisClassUITests.FlowTests test7Ask]' passed (59.199 seconds).
+Test Case '-[HisClassUITests.FlowTests test8Link]' passed (19.812 seconds).
+	 Executed 8 tests, with 0 failures (0 unexpected) in 358.661 (358.693) seconds
+통과 iphone
+통과 · 첫 화면: 로그인 칸이 생긴 뒤 0.4초에 그려진 것을 봄
+통과 · 붙여넣기 단추 → 초대 화면
+통과 · 들어간 뒤 클립보드를 비움
+통과 · 어두운 모습: 덮개 0.07 · 붙여넣기 0.07 · 웹 0.07 · {"web":"dark","app":"dark dark","cls":"k3 dk lgw","scheme":null}
+확인 · 앱 안 웹의 webkitSpeechRecognition: 있음
+통과 폰을 어둡게 쓰면 앱과 웹도 어두움
