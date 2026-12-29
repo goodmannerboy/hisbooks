@@ -1,0 +1,192 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/hisbooks/hisbooks/ios/../dd/Build/Products/HisClass_iphonesimulator26.2-x86_64.xctestrun -destination id=79E571E9-3D97-40D2-930D-B991235E59A4 -resultBundlePath /Users/runner/work/hisbooks/hisbooks/ios/../dd/unit-5300.xcresult -parallel-testing-enabled NO "-only-testing:HisClassTests"
+
+2026-12-29 00:01:49.356 xcodebuild[19948:57049] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/Users/runner/work/hisbooks/hisbooks/dd/unit-5300.xcresult
+
+2026-12-29 00:01:49.763 xcodebuild[19948:57049] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-29 00:01:54.875 xcodebuild[19948:57049] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-29 00:02:28.560848+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:28.564377+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:28.614701+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:28.615251+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:28.615832+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:28.616607+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:28.773830+0000 HisClass[21933:62577] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:28.774337+0000 HisClass[21933:62577] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:29.427852+0000 HisClass[21933:61942] [unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-29 00:02:29.428166+0000 HisClass[21933:61942] [unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+2026-12-29 00:02:29.428478+0000 HisClass[21933:61942] [MC] Error getting system group container for systemgroup.com.apple.configurationprofiles: 98
+2026-12-29 00:02:29.429352+0000 HisClass[21933:61942] [MC] Failed to get profile system group container path. Overriding with expected path: /Users/runner/Library/Developer/CoreSimulator/Devices/79E571E9-3D97-40D2-930D-B991235E59A4/data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles
+2026-12-29 00:02:29.579173+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:29.579839+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:29.590718+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:29.591291+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:29.591761+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:29.592435+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:31.296097+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:31.296571+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:33.390717+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:33.391416+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:34.542252+0000 HisClass[21933:61942] [ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-29 00:02:34.543087+0000 HisClass[21933:61942] [ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-29 00:02:34.550618+0000 HisClass[21933:61942] [Process] WebContent process (0x113000d00) took 4.941155 seconds to launch
+2026-12-29 00:02:34.573020+0000 HisClass[21933:62572] [default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 67BB647A-8524-43CC-AC0B-230681403CF2])
+2026-12-29 00:02:35.096028+0000 HisClass[21933:61942] [Process] GPU process (0x113002400) took 1.746789 seconds to launch
+2026-12-29 00:02:42.802740+0000 HisClass[21933:61942] [Process] 0x113000d00 - [PID=22160] WebProcessProxy::didBecomeUnresponsive:
+2026-12-29 00:02:42.804158+0000 HisClass[21933:61942] [Process] 0x104022a20 - [pageProxyID=8, webPageID=9, PID=22160] WebPageProxy::processDidBecomeUnresponsive:
+Test Suite 'All tests' started at 2026-12-29 00:02:42.853.
+Test Suite 'HisClassTests.xctest' started at 2026-12-29 00:02:42.859.
+Test Suite 'PartsTests' started at 2026-12-29 00:02:42.860.
+Test Case '-[HisClassTests.PartsTests testAgentLooksLikeSafari]' started.
+Test Case '-[HisClassTests.PartsTests testAgentLooksLikeSafari]' passed (0.068 seconds).
+Test Case '-[HisClassTests.PartsTests testAskViewWithBigText]' started.
+Test Case '-[HisClassTests.PartsTests testAskViewWithBigText]' passed (1.441 seconds).
+Test Case '-[HisClassTests.PartsTests testAskView]' started.
+2026-12-29 00:02:45.908363+0000 HisClass[21933:61942] [ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-29 00:02:45.923186+0000 HisClass[21933:61942] [unspecified] container_query_get_single_result: error = 2→(98) NOT_CODESIGNED
+2026-12-29 00:02:45.923479+0000 HisClass[21933:61942] [unspecified] container_system_group_path_for_identifier: error = ((container_error_t)98) NOT_CODESIGNED
+Test Case '-[HisClassTests.PartsTests testAskView]' passed (1.548 seconds).
+Test Case '-[HisClassTests.PartsTests testBridgeAnswersOurPage]' started.
+2026-12-29 00:02:45.966397+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:45.967107+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:45.967654+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:45.968204+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:46.049748+0000 HisClass[21933:61942] [ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-29 00:02:46.050717+0000 HisClass[21933:61942] [ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-29 00:02:46.732690+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:46.733503+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:46.750409+0000 HisClass[21933:61942] [ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+Test Case '-[HisClassTests.PartsTests testBridgeAnswersOurPage]' passed (1.380 seconds).
+Test Case '-[HisClassTests.PartsTests testBridgeRefusesOthers]' started.
+2026-12-29 00:02:47.332693+0000 HisClass[21933:62576] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 22573 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 22573 does not exist}>
+2026-12-29 00:02:47.333625+0000 HisClass[21933:62576] [ProcessSuspension] 0x1130128c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=22573, error: (null)
+2026-12-29 00:02:47.362109+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:47.362642+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:47.363266+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:47.364115+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+Test Case '-[HisClassTests.PartsTests testBridgeRefusesOthers]' passed (0.785 seconds).
+Test Case '-[HisClassTests.PartsTests testBundle]' started.
+Test Case '-[HisClassTests.PartsTests testBundle]' passed (0.010 seconds).
+Test Case '-[HisClassTests.PartsTests testClipAsksWithoutReading]' started.
+2026-12-29 00:02:48.229613+0000 HisClass[21933:62727] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))" UserInfo={NSLocalizedFailureReason=((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))}>
+2026-12-29 00:02:48.230032+0000 HisClass[21933:62727] [ProcessSuspension] 0x1130128c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=22641, error: (null)
+2026-12-29 00:02:48.233009+0000 HisClass[21933:61942] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000d13540 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-29 00:02:48.242695+0000 HisClass[21933:62727] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 22641 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 22641 does not exist}>
+2026-12-29 00:02:48.242956+0000 HisClass[21933:62727] [ProcessSuspension] 0x113012980 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=22641, error: (null)
+2026-12-29 00:02:48.247304+0000 HisClass[21933:61942] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000d0e7c0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+Test Case '-[HisClassTests.PartsTests testClipAsksWithoutReading]' passed (0.371 seconds).
+Test Case '-[HisClassTests.PartsTests testClipLeavesOthersAlone]' started.
+Test Case '-[HisClassTests.PartsTests testClipLeavesOthersAlone]' passed (0.159 seconds).
+Test Case '-[HisClassTests.PartsTests testClipLooksOnlyWhenWorth]' started.
+Test Case '-[HisClassTests.PartsTests testClipLooksOnlyWhenWorth]' passed (0.002 seconds).
+Test Case '-[HisClassTests.PartsTests testClipReadsOnOldSystem]' started.
+Test Case '-[HisClassTests.PartsTests testClipReadsOnOldSystem]' passed (0.142 seconds).
+Test Case '-[HisClassTests.PartsTests testClipStopsAfterTwoMisses]' started.
+Test Case '-[HisClassTests.PartsTests testClipStopsAfterTwoMisses]' passed (0.116 seconds).
+Test Case '-[HisClassTests.PartsTests testClipTakesPastedText]' started.
+Test Case '-[HisClassTests.PartsTests testClipTakesPastedText]' passed (0.087 seconds).
+Test Case '-[HisClassTests.PartsTests testClipTellsOursFromSelection]' started.
+2026-12-29 00:02:49.011552+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:49.011960+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:49.012433+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:49.012796+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:49.955729+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:49.956429+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:50.096214+0000 HisClass[21933:62576] [Query] Error for queryMetaDataSync: 2
+2026-12-29 00:02:50.110448+0000 HisClass[21933:62576] [Query] Error for queryMetaDataSync: 2
+2026-12-29 00:02:50.121709+0000 HisClass[21933:62576] [Query] Error for queryMetaDataSync: 2
+2026-12-29 00:02:51.326512+0000 HisClass[21933:61942] [RTILog] -[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  Can only perform input operation for an active session. sessionID = 8C06C658-8406-41AF-B77D-D51D75CE0FCA
+Test Case '-[HisClassTests.PartsTests testClipTellsOursFromSelection]' passed (2.917 seconds).
+Test Case '-[HisClassTests.PartsTests testDelegatesAreWired]' started.
+Test Case '-[HisClassTests.PartsTests testDelegatesAreWired]' passed (0.002 seconds).
+Test Case '-[HisClassTests.PartsTests testFailures]' started.
+Test Case '-[HisClassTests.PartsTests testFailures]' passed (0.002 seconds).
+Test Case '-[HisClassTests.PartsTests testKeeper]' started.
+Test Case '-[HisClassTests.PartsTests testKeeper]' passed (0.129 seconds).
+Test Case '-[HisClassTests.PartsTests testLinkWhileRetryIsUp]' started.
+2026-12-29 00:02:52.414393+0000 HisClass[21933:63604] [] nw_listener_socket_inbox_create_socket setsockopt SO_NECP_LISTENUUID failed [2: No such file or directory]
+2026-12-29 00:02:52.538908+0000 HisClass[21933:64462] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))" UserInfo={NSLocalizedFailureReason=((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))}>
+2026-12-29 00:02:52.539497+0000 HisClass[21933:64462] [ProcessS2026-12-29 00:02:52.546148+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+uspension] 0x113012980 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=22757, error: (null)
+2026-12-29 00:02:52.967081+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:52.967498+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:52.967902+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:52.968376+0000 HisClass[21933:64462] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 22757 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 22757 does not exist}>
+2026-12-29 00:02:52.970196+0000 HisClass[21933:64462] [ProcessSuspension] 0x113013220 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=22757, error: (null)
+2026-12-29 00:02:53.043013+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:53.048423+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:54.680637+0000 HisClass[21933:63604] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:54.684430+0000 HisClass[21933:63604] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:54.686148+0000 HisClass[21933:63604] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:54.686940+0000 HisClass[21933:63604] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:56.469857+0000 HisClass[21933:62572] [CandidateGeneration] Result accumulator timeout: 0.250000, exceeded.
+2026-12-29 00:02:56.767208+0000 HisClass[21933:61942] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:56.768282+0000 HisClass[21933:61942] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:02:56.769651+0000 HisClass[21933:61942] [Process] WebContent process (0x113013400) took 3.799808 seconds to launch
+2026-12-29 00:02:57.654202+0000 HisClass[21933:61942] [Loading] 0x10391e220 - [pageProxyID=63, webPageID=64, PID=22869] WebPageProxy::didFailLoadForFrame: frameID=66, isMainFrame=1, domain=NSURLErrorDomain, code=-1005
+2026-12-29 00:02:57.909939+0000 HisClass[21933:61942] [Process] 0x10391e220 - [pageProxyID=63, webPageID=64, PID=22869] WebPageProxy::didFailProvisionalLoadForFrame: frameID=66, isMainFrame=1, domain=WebKitErrorDomain, code=102, isMainFrame=1, willInternallyHandleFailure=0
+2026-12-29 00:02:58.921481+0000 HisClass[21933:62572] SecTaskLoadEntitlements failed error=22 cs_flags=200, pid=21933
+2026-12-29 00:02:59.234672+0000 HisClass[21933:62572] SecTaskCopyDebugDescription: HisClass[21933]/0#-1 LF=22
+2026-12-29 00:03:08.120069+0000 HisClass[21933:61942] [Process] 0x10391e220 - [pageProxyID=63, webPageID=64, PID=22869] WebPageProxy::didFailProvisionalLoadForFrame: frameID=66, isMainFrame=1, domain=NSURLErrorDomain, code=-999, isMainFrame=1, willInternallyHandleFailure=0
+2026-12-29 00:03:17.371785+0000 HisClass[21933:61942] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000c36d90 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-29 00:03:18.116812+0000 HisClass[21933:61942] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000cfefd0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-29 00:03:22.349916+0000 HisClass[21933:61942] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x600000d4c060 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-29 00:03:29.410182+0000 HisClass[21933:61942] [Process] 0x10391e220 - [pageProxyID=63, webPageID=64, PID=22869] WebPageProxy::didFailProvisionalLoadForFrame: frameID=66, isMainFrame=1, domain=NSURLErrorDomain, code=-999, isMainFrame=1, willInternallyHandleFailure=0
+2026-12-29 00:03:33.426825+0000 HisClass[21933:63604] [connection] nw_socket_handle_socket_event [C5:1] Socket SO_ERROR [54: Connection reset by peer]
+2026-12-29 00:03:33.452479+0000 HisClass[21933:63604] [connection] nw_protocol_socket_set_no_wake_from_sleep [C5:1] setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-29 00:03:33.454278+0000 HisClass[21933:63604] [] nw_protocol_socket_set_no_wake_from_sleep setsockopt SO_NOWAKEFROMSLEEP failed [22: Invalid argument]
+2026-12-29 00:03:33.455210+0000 HisClass[21933:63604] [connection] nw_protocol_socket_reset_linger [C5:1] setsockopt SO_LINGER failed [22: Invalid argument]
+2026-12-29 00:03:35.640379+0000 HisClass[21933:62577] [connection] [C1 ::1.53391 tcp, local: ::1.53385, definite, attribution: developer, server, prohibit joining] is already cancelled, ignoring cancel
+2026-12-29 00:03:35.642091+0000 HisClass[21933:62577] [connection] [C2 ::1.53402 tcp, local: ::1.53385, definite, attribution: developer, server, prohibit joining] is already cancelled, ignoring cancel
+2026-12-29 00:03:35.642930+0000 HisClass[21933:62577] [connection] [C3 ::1.53404 tcp, local: ::1.53385, definite, attribution: developer, server, prohibit joining] is already cancelled, ignoring cancel
+2026-12-29 00:03:35.644658+0000 HisClass[21933:62577] [connection] [C5 ::1.53478 tcp, local: ::1.53385, definite, attribution: developer, server, prohibit joining] is already cancelled, ignoring cancel
+Test Case '-[HisClassTests.PartsTests testLinkWhileRetryIsUp]' passed (43.597 seconds).
+Test Case '-[HisClassTests.PartsTests testPrivacyManifest]' started.
+Test Case '-[HisClassTests.PartsTests testPrivacyManifest]' passed (0.008 seconds).
+Test Case '-[HisClassTests.PartsTests testPushWords]' started.
+Test Case '-[HisClassTests.PartsTests testPushWords]' passed (0.007 seconds).
+Test Case '-[HisClassTests.PartsTests testRetryShowsItIsTrying]' started.
+Test Case '-[HisClassTests.PartsTests testRetryShowsItIsTrying]' passed (0.012 seconds).
+Test Case '-[HisClassTests.PartsTests testSamePage]' started.
+Test Case '-[HisClassTests.PartsTests testSamePage]' passed (0.003 seconds).
+Test Case '-[HisClassTests.PartsTests testScriptEscapes]' started.
+Test Case '-[HisClassTests.PartsTests testScriptEscapes]' passed (0.003 seconds).
+Test Suite 'PartsTests' passed at 2026-12-29 00:03:35.690.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 52.788 (52.830) seconds
+Test Suite 'RouteTests' started at 2026-12-29 00:03:35.691.
+Test Case '-[HisClassTests.RouteTests testAddresses]' started.
+Test Case '-[HisClassTests.RouteTests testAddresses]' passed (0.004 seconds).
+Test Case '-[HisClassTests.RouteTests testIds]' started.
+Test Case '-[HisClassTests.RouteTests testIds]' passed (0.003 seconds).
+Test Case '-[HisClassTests.RouteTests testInviteFromScheme]' started.
+Test Case '-[HisClassTests.RouteTests testInviteFromScheme]' passed (0.003 seconds).
+Test Case '-[HisClassTests.RouteTests testInviteFromText]' started.
+Test Case '-[HisClassTests.RouteTests testInviteFromText]' passed (0.005 seconds).
+Test Case '-[HisClassTests.RouteTests testLinks]' started.
+Test Case '-[HisClassTests.RouteTests testLinks]' passed (0.006 seconds).
+Test Case '-[HisClassTests.RouteTests testMayTalk]' started.
+Test Case '-[HisClassTests.RouteTests testMayTalk]' passed (0.007 seconds).
+Test Case '-[HisClassTests.RouteTests testPlaces]' started.
+Test Case '-[HisClassTests.RouteTests testPlaces]' passed (0.003 seconds).
+Test Suite 'RouteTests' passed at 2026-12-29 00:03:36.061.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.031 (0.370) seconds
+Test Suite 'HisClassTests.xctest' passed at 2026-12-29 00:03:36.062.
+	 Executed 29 tests, with 0 failures (0 unexpected) in 52.818 (53.203) seconds
+Test Suite 'All tests' passed at 2026-12-29 00:03:36.063.
+	 Executed 29 tests, with 0 failures (0 unexpected) in 52.818 (53.209) seconds
+2026-12-29 00:03:36.089690+0000 HisClass[21933:68828] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 22869 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 22869 does not exist}>
+2026-12-29 00:03:36.090269+0000 HisClass[21933:68828] [ProcessSuspension] 0x113012800 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=22869, error: (null)
+2026-12-29 00:03:36.092280+0000 HisClass[21933:68828] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 22869 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 22869 does not exist}>
+2026-12-29 00:03:36.092874+0000 HisClass[21933:68828] [ProcessSuspension] 0x1130128c0 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=22869, error: (null)
+2026-12-29 00:03:36.792 xcodebuild[19948:57049] [MT] IDETestOperationsObserverDebug: 101.640 elapsed -- Testing started completed.
+2026-12-29 00:03:36.792 xcodebuild[19948:57049] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 00:03:36.792 xcodebuild[19948:57049] [MT] IDETestOperationsObserverDebug: 101.640 sec, +101.640 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/hisbooks/hisbooks/dd/unit-5300.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
