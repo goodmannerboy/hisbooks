@@ -1,161 +1,197 @@
-12-29 00:44:15.013  9080  9080 D AndroidRuntime: Shutting down VM
-12-29 00:44:15.075   510  2364 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
-12-29 00:44:15.964   510  2364 I wm_finish_activity: [0,144974788,14,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,app-request]
-12-29 00:44:15.971   510  2364 I wm_pause_activity: [0,144974788,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,userLeaving=false,finish]
-12-29 00:44:15.979  2047  2047 I wm_on_top_resumed_lost_called: [144974788,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,topStateChangedWhenResumed]
-12-29 00:44:15.981  2047  2047 I wm_on_paused_called: [144974788,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performPause]
-12-29 00:44:15.985   510  1198 I wm_set_resumed_activity: [0,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,resumeTopActivity - onActivityStateChanged]
-12-29 00:44:15.985   510  1198 I wm_resume_activity: [0,33393711,14,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity]
-12-29 00:44:16.097   510  2364 I wm_finish_activity: [0,33393711,14,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,app-request]
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: Exception in upload method
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: com.google.android.apps.gsa.shared.r.d: Error code: 262182
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.ab.bk.d(PG:5)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.ar.d(PG:1)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.bo.b(PG:5)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.e.a(PG:2)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.a.run(PG:2)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bf.execute(PG:1)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.i(PG:1)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:12)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.c.a(PG:1)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bu.cancel(PG:1)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:17)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.bk.b.h.run(PG:2)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bf.execute(PG:1)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.i(PG:1)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:12)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.aj.a(PG:2)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.c.a(PG:1)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.o.c(PG:2)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.r.a(PG:1)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.c.e(PG:2)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.c.c(PG:3)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:5)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.cd.g.a.f.e(PG:2)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.o.e(PG:14)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.p.run(PG:1)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:463)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at java.lang.Thread.run(Thread.java:1012)
-12-29 00:44:16.137  1947  2313 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
-12-29 00:44:16.183   510  2364 I wm_pause_activity: [0,33393711,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,userLeaving=false,finish]
-12-29 00:44:16.191  8288  8288 I wm_on_activity_result_called: [33393711,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,ACTIVITY_RESULT]
-12-29 00:44:16.213   510   875 I wm_set_resumed_activity: [0,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,resumeTopActivity - onActivityStateChanged]
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: Exception in upload method
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: com.google.android.apps.gsa.shared.r.d: Error code: 262182
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.ab.bk.d(PG:5)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.ar.d(PG:1)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.bo.b(PG:5)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.e.a(PG:2)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.a.run(PG:2)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bf.execute(PG:1)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.i(PG:1)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:12)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.c.a(PG:1)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bu.cancel(PG:1)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:17)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.bk.b.h.run(PG:2)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bf.execute(PG:1)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.i(PG:1)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:12)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.aj.a(PG:2)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.c.a(PG:1)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.r.c(PG:1)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.n.e(PG:1)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.n.hh(PG:2)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.cd.g.a.f.e(PG:2)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.o.e(PG:14)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.p.run(PG:1)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:463)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at java.lang.Thread.run(Thread.java:1012)
-12-29 00:44:16.213  1947  2324 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
-12-29 00:44:16.214   510   875 I wm_resume_activity: [0,229796095,14,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity]
-12-29 00:44:16.221   510   535 I input_focus: [Focus request e98d4ce com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,reason=UpdateInputWindows]
-12-29 00:44:16.231   510   534 I wm_destroy_activity: [0,144974788,14,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,finish-transit]
-12-29 00:44:16.232   510   534 I wm_destroy_activity: [0,33393711,14,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,finish-transit]
-12-29 00:44:16.237   510   541 I am_pss  : [8744,90001,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1,57165824,39469056,14336,177463296,0,3,5]
-12-29 00:44:16.246   510   541 I am_pss  : [8464,10125,com.android.chrome:privileged_process0,44963840,28762112,12288,173010944,0,3,3]
-12-29 00:44:16.275  8354  8354 I wm_on_resume_called: [229796095,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,RESUME_ACTIVITY]
-12-29 00:44:16.276  8354  8354 I wm_on_top_resumed_gained_called: [229796095,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,topWhenResuming]
-12-29 00:44:16.279   510   618 I input_focus: [Focus entering e98d4ce com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity (server),reason=setFocusedWindow]
-12-29 00:44:16.354  8288  8288 I wm_on_stop_called: [33393711,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,LIFECYCLER_STOP_ACTIVITY]
-12-29 00:44:16.354  8288  8288 I wm_on_destroy_called: [33393711,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,performDestroy]
-12-29 00:44:16.499  2047  2047 I wm_on_stop_called: [144974788,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,LIFECYCLER_STOP_ACTIVITY]
-12-29 00:44:16.500  2047  2047 I wm_on_destroy_called: [144974788,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performDestroy]
-12-29 00:44:26.082   510   541 I am_pss  : [1075,10153,com.google.android.apps.nexuslauncher,53605376,43577344,12288,187318272,0,5,3]
+12-29 00:59:39.668   514   545 I am_pss  : [8095,90001,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1,56146944,38060032,34816,175173632,0,3,3]
+12-29 00:59:39.670   514   545 I am_pss  : [7624,10124,com.google.android.webview,6406144,3596288,32768,94441472,0,19,3]
+12-29 00:59:39.813   514   903 I wm_finish_activity: [0,190774057,14,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,app-request]
+12-29 00:59:39.839   514   903 I wm_pause_activity: [0,190774057,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,userLeaving=false,finish]
+12-29 00:59:39.868  5406  5406 I wm_on_top_resumed_lost_called: [190774057,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,topStateChangedWhenResumed]
+12-29 00:59:39.878  5406  5406 I wm_on_paused_called: [190774057,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performPause]
+12-29 00:59:39.912   514  1954 I wm_set_resumed_activity: [0,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,resumeTopActivity - onActivityStateChanged]
+12-29 00:59:39.912   514  1954 I wm_resume_activity: [0,40539294,14,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity]
+12-29 00:59:39.925   514  1965 I wm_finish_activity: [0,40539294,14,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,app-request]
+12-29 00:59:39.992   514  1965 I wm_pause_activity: [0,40539294,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,userLeaving=false,finish]
+12-29 00:59:40.116  7242  7242 I wm_on_activity_result_called: [40539294,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,ACTIVITY_RESULT]
+12-29 00:59:40.205   514  2071 I wm_set_resumed_activity: [0,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,resumeTopActivity - onActivityStateChanged]
+12-29 00:59:40.206   514  2071 I wm_resume_activity: [0,266560561,14,com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity]
+12-29 00:59:40.217   514   539 I input_focus: [Focus request f5fbe5 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,reason=UpdateInputWindows]
+12-29 00:59:40.217   514   538 I wm_destroy_activity: [0,190774057,14,com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,finish-transit]
+12-29 00:59:40.217   514   538 I wm_destroy_activity: [0,40539294,14,io.github.goodmannerboy.hisclass/com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,finish-transit]
+12-29 00:59:40.237  7346  7346 I wm_on_resume_called: [266560561,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,RESUME_ACTIVITY]
+12-29 00:59:40.237  7346  7346 I wm_on_top_resumed_gained_called: [266560561,org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity,topWhenResuming]
+12-29 00:59:40.295  7242  7242 I wm_on_stop_called: [40539294,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,LIFECYCLER_STOP_ACTIVITY]
+12-29 00:59:40.295  7242  7242 I wm_on_destroy_called: [40539294,com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity,performDestroy]
+12-29 00:59:40.332   514   623 I input_focus: [Focus entering f5fbe5 com.android.chrome/org.chromium.chrome.browser.customtabs.TranslucentCustomTabActivity (server),reason=setFocusedWindow]
+12-29 00:59:40.358   514   545 I am_pss  : [8218,10120,com.google.android.gms.persistent,83426304,60665856,31744,247619584,0,3,4]
+12-29 00:59:40.516  5406  5406 I wm_on_stop_called: [190774057,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,LIFECYCLER_STOP_ACTIVITY]
+12-29 00:59:40.516  5406  5406 I wm_on_destroy_called: [190774057,com.android.permissioncontroller.permission.ui.GrantPermissionsActivity,performDestroy]
+12-29 00:59:40.715   514   545 I am_pss  : [8315,10120,com.google.android.gms,73070592,50896896,31744,237244416,0,3,5]
+12-29 00:59:42.686   514   545 I am_pss  : [7676,10106,com.google.android.settings.intelligence,15863808,14417920,31744,110546944,0,19,0]
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: Exception in upload method
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: com.google.android.apps.gsa.shared.r.d: Error code: 262182
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.ab.bk.d(PG:5)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.ar.d(PG:1)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.bo.b(PG:5)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.e.a(PG:2)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.a.run(PG:2)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.i(PG:1)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:12)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.c.a(PG:1)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bu.cancel(PG:1)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:17)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.bk.b.h.run(PG:2)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.i(PG:1)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:12)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.j.a(PG:1)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.aj.a(PG:2)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.m(PG:2)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.c.a(PG:1)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.l(PG:3)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.common.util.concurrent.d.cancel(PG:8)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.o.c(PG:2)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.r.a(PG:1)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.c.e(PG:2)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.c.c(PG:3)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:5)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.cd.g.a.f.e(PG:2)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:463)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at java.lang.Thread.run(Thread.java:1012)
+12-29 00:59:44.272  1838  2444 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-29 00:59:48.260   514   545 I am_pss  : [1098,10153,com.google.android.apps.nexuslauncher,50357248,41299968,30720,179961856,0,5,3]
+12-29 00:59:48.945   514  2096 I dvm_lock_sample: [system_server,1,binder:514_1B,17,ActivityManagerService.java,12581,android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int),-,12764,int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, boolean, int, java.lang.String, java.lang.String, int),3]
+12-29 00:59:49.350   514  8902 I am_uid_active: 10105
+12-29 00:59:54.334   514   547 I am_proc_start: [0,8976,10108,com.google.android.apps.messaging:rcs,broadcast,{com.google.android.apps.messaging/com.google.android.ims.receiver.ProvisioningEventReceiver}]
+12-29 00:59:54.334   514   547 I ActivityManager: Start proc 8976:com.google.android.apps.messaging:rcs/u0a108 for broadcast {com.google.android.apps.messaging/com.google.android.ims.receiver.ProvisioningEventReceiver}
+12-29 00:59:54.356   514  2090 I am_proc_bound: [0,8976,com.google.android.apps.messaging:rcs]
+12-29 00:59:55.019   514   547 I am_proc_start: [0,9012,10140,com.google.android.apps.maps:server_recovery_process,broadcast,{com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}]
+12-29 00:59:55.019   514   547 I ActivityManager: Start proc 9012:com.google.android.apps.maps:server_recovery_process/u0a140 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+12-29 00:59:55.068   514   880 I am_proc_bound: [0,9012,com.google.android.apps.maps:server_recovery_process]
+12-29 00:59:55.153  9012  9012 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-29 00:59:55.173   514   880 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 9012) has died: fg  RCVR
+12-29 00:59:55.173   514   880 I am_proc_died: [0,9012,com.google.android.apps.maps:server_recovery_process,0,11]
+12-29 00:59:55.173   514   880 I am_broadcast_discard_app: [0,130468946,com.google.android.gms.phenotype.UPDATE,0,ResolveInfo{a4ae18b com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl m=0x108000}]
+12-29 00:59:55.214   514   547 I am_proc_start: [0,9038,10140,com.google.android.apps.maps:server_recovery_process,broadcast,{com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}]
+12-29 00:59:55.214   514   547 I ActivityManager: Start proc 9038:com.google.android.apps.maps:server_recovery_process/u0a140 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+12-29 00:59:55.242   514   865 I dvm_lock_sample: [system_server,1,binder:514_4,25,ActivityManagerService.java,12581,android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int),,0,null,5]
+12-29 00:59:55.252   514  2271 I dvm_lock_sample: [system_server,1,binder:514_20,10,ActivityManagerService.java,12631,boolean com.android.server.am.ActivityManagerService.stopServiceToken(android.content.ComponentName, android.os.IBinder, int),,0,null,2]
+12-29 00:59:55.289   514   533 I am_proc_bound: [0,9038,com.google.android.apps.maps:server_recovery_process]
+12-29 00:59:55.382  9038  9038 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-29 00:59:55.400   514   865 I ActivityManager: Process com.google.android.apps.maps:server_recovery_process (pid 9038) has died: fg  RCVR
+12-29 00:59:55.400   514   865 I am_proc_died: [0,9038,com.google.android.apps.maps:server_recovery_process,0,11]
+12-29 00:59:55.401   514   865 I am_broadcast_discard_app: [0,219401960,com.google.android.gms.phenotype.UPDATE,0,ResolveInfo{287a2b9 com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl m=0x108000}]
+12-29 00:59:55.629   514   545 I am_pss  : [7574,10125,com.android.chrome:privileged_process0,44792832,30007296,38912,170102784,0,3,3]
+12-29 00:59:55.991  7346  7565 I cr_media: Create MediaDrmBridge with level L3 and origin 5F4379220CBC024E1A3025183440A2DD
+12-29 00:59:56.072  7346  7346 E cr_media: EventListener: No session for event 1.
+12-29 00:59:56.136  7346  7565 I cr_media: Provisioning origin ID 5F4379220CBC024E1A3025183440A2DD
+12-29 00:59:56.331   514   903 I am_uid_running: 90002
+12-29 00:59:56.344  7346  7565 I cr_media: Create MediaDrmBridge with level L1 and origin 5F4379220CBC024E1A3025183440A2DD
+12-29 00:59:56.351  7346  7565 E cr_media: Security level L1 not supported!
+12-29 00:59:56.364  7346  7565 I cr_media: Create MediaDrmBridge with level L3 and origin 3FA0F971E8743E474B532C2A31927817
+12-29 00:59:56.378  7346  7346 E cr_media: EventListener: No session for event 1.
+12-29 00:59:56.396   514   547 W ActivityManager: Slow operation: 65ms so far, now at startProcess: returned from zygote!
+12-29 00:59:56.398   514   547 W ActivityManager: Slow operation: 67ms so far, now at startProcess: done updating battery stats
+12-29 00:59:56.398   514   547 I am_proc_start: [0,9080,90002,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2,,{com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2}]
+12-29 00:59:56.398   514   547 W ActivityManager: Slow operation: 67ms so far, now at startProcess: building log message
+12-29 00:59:56.398   514   547 I ActivityManager: Start proc 9080:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0ai2 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2}
+12-29 00:59:56.398   514   547 W ActivityManager: Slow operation: 67ms so far, now at startProcess: starting to update pids map
+12-29 00:59:56.399   514   547 W ActivityManager: Slow operation: 67ms so far, now at startProcess: done updating pids map
+12-29 00:59:56.461  7346  7565 I cr_media: Provisioning origin ID 3FA0F971E8743E474B532C2A31927817
+12-29 00:59:56.473   514   533 I am_proc_bound: [0,9080,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2]
+12-29 00:59:56.477   514   533 I am_uid_active: 90002
+12-29 00:59:56.494   514   546 I dvm_lock_sample: [system_server,1,ActivityManager,10,BroadcastQueue.java,1154,void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean),ActivityManagerService.java,12593,android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int),2]
+12-29 00:59:56.527  9080  9080 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 isIsolated=true
+12-29 00:59:56.557  9080  9080 I cr_ChildProcessService: Creating new ChildProcessService pid=9080
+12-29 00:59:56.606  7346  7565 I cr_media: Create MediaDrmBridge with level L1 and origin 3FA0F971E8743E474B532C2A31927817
+12-29 00:59:56.610  7346  7565 E cr_media: Security level L1 not supported!
+12-29 00:59:56.624  9080  9095 I cr_LibraryLoader: Successfully loaded native library
+12-29 00:59:56.625  9080  9095 I cr_CachingUmaRecorder: Flushed 11 samples from 11 histograms.
+12-29 00:59:56.724  9080  9095 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-29 00:59:56.728   514   865 I ActivityManager: Killing 9080:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0a125i-8998 (adj 0): isolated not needed
+12-29 00:59:56.728   514   865 I am_kill : [0,9080,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2,0,isolated not needed]
+12-29 00:59:56.738  7346  7346 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=9080)
+12-29 00:59:56.743   514  2271 I am_proc_died: [0,9080,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2,0,10]
+12-29 00:59:56.743   514  2271 I am_uid_stopped: 90002
+12-29 00:59:57.404   514  1965 I am_uid_running: 90003
+12-29 00:59:57.410   514   547 I am_proc_start: [0,9102,90003,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3,,{com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3}]
+12-29 00:59:57.410   514   547 I ActivityManager: Start proc 9102:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0ai3 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3}
+12-29 00:59:57.437   514   865 I am_proc_bound: [0,9102,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3]
+12-29 00:59:57.438   514   865 I am_uid_active: 90003
+12-29 00:59:57.445  9102  9102 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 isIsolated=true
+12-29 00:59:57.448  9102  9102 I cr_ChildProcessService: Creating new ChildProcessService pid=9102
+12-29 00:59:57.452  9102  9117 I cr_LibraryLoader: Successfully loaded native library
+12-29 00:59:57.452  9102  9117 I cr_CachingUmaRecorder: Flushed 11 samples from 11 histograms.
+12-29 00:59:57.455  9102  9102 I auditd  : type=1400 audit(0.0:56): avc: denied { setattr } for comm="ThreadPoolForeg" name="cr_en-us_100000_index.bin" dev="dm-34" ino=147547 scontext=u:r:isolated_app:s0:c512,c768 tcontext=u:object_r:app_data_file:s0:c125,c256,c512,c768 tclass=file permissive=0
+12-29 00:59:57.455  9102  9102 W ThreadPoolForeg: type=1400 audit(0.0:56): avc: denied { setattr } for name="cr_en-us_100000_index.bin" dev="dm-34" ino=147547 scontext=u:r:isolated_app:s0:c512,c768 tcontext=u:object_r:app_data_file:s0:c125,c256,c512,c768 tclass=file permissive=0
+12-29 00:59:57.474  9102  9117 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-29 00:59:57.476   514   865 I ActivityManager: Killing 9102:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0a125i-8997 (adj 0): isolated not needed
+12-29 00:59:57.476   514   865 I am_kill : [0,9102,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3,0,isolated not needed]
+12-29 00:59:57.486  7346  7346 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=9102)
+12-29 00:59:57.491   514  1965 I am_proc_died: [0,9102,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3,0,10]
+12-29 00:59:57.491   514  1965 I am_uid_stopped: 90003
+12-29 00:59:58.299   514   756 I am_uid_running: 90004
+12-29 00:59:58.305   514   547 I am_proc_start: [0,9124,90004,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4,,{com.android.chrome/org.chromium.content.app.SandboxedProcessService0:4}]
+12-29 00:59:58.305   514   547 I ActivityManager: Start proc 9124:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0ai4 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:4}
+12-29 00:59:58.331   514   756 I am_proc_bound: [0,9124,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4]
+12-29 00:59:58.332   514   756 I am_uid_active: 90004
+12-29 00:59:58.339  9124  9124 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4 isIsolated=true
+12-29 00:59:58.342  9124  9124 I cr_ChildProcessService: Creating new ChildProcessService pid=9124
+12-29 00:59:58.346  9124  9139 I cr_LibraryLoader: Successfully loaded native library
+12-29 00:59:58.346  9124  9139 I cr_CachingUmaRecorder: Flushed 11 samples from 11 histograms.
+12-29 00:59:58.380  9124  9139 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-29 00:59:58.381   514  1965 I ActivityManager: Killing 9124:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0a125i-8996 (adj 0): isolated not needed
+12-29 00:59:58.381   514  1965 I am_kill : [0,9124,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4,0,isolated not needed]
+12-29 00:59:58.389   514   756 I am_proc_died: [0,9124,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4,0,10]
+12-29 00:59:58.389  7346  7346 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=9124)
+12-29 00:59:58.389   514   756 I am_uid_stopped: 90004
+12-29 00:59:59.286   514  2096 I am_uid_running: 90005
+12-29 00:59:59.293   514   547 I am_proc_start: [0,9147,90005,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5,,{com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5}]
+12-29 00:59:59.293   514   547 I ActivityManager: Start proc 9147:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0ai5 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5}
+12-29 00:59:59.330   514  1965 I am_proc_bound: [0,9147,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5]
+12-29 00:59:59.331   514  1965 I am_uid_active: 90005
+12-29 00:59:59.338  9147  9147 I cr_SplitCompatApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5 isIsolated=true
+12-29 00:59:59.341  9147  9147 I cr_ChildProcessService: Creating new ChildProcessService pid=9147
+12-29 00:59:59.345  9147  9162 I cr_LibraryLoader: Successfully loaded native library
+12-29 00:59:59.345  9147  9162 I cr_CachingUmaRecorder: Flushed 11 samples from 11 histograms.
+12-29 00:59:59.374  9147  9162 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-29 00:59:59.376   514  1965 I ActivityManager: Killing 9147:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0a125i-8995 (adj 0): isolated not needed
+12-29 00:59:59.376   514  1965 I am_kill : [0,9147,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5,0,isolated not needed]
+12-29 00:59:59.386  7346  7346 W chromium: [WARNING:compositor_view.cc(342)] Child process died (type=6) pid=9147)
+12-29 00:59:59.388   514   865 I am_proc_died: [0,9147,com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5,0,10]
+12-29 00:59:59.388   514   865 I am_uid_stopped: 90005
+12-29 00:59:59.391   514   545 I am_pss  : [2053,10120,com.google.process.gapps,8471552,5742592,52224,99971072,0,19,1]
