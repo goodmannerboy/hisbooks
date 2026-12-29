@@ -24,7 +24,7 @@ INFO         |      Ok: Hardware GPU compatibility checks are not required
 INFO         |   Checking: hasSufficientSystem
 INFO         |      Ok: System requirements to run avd: `phone` are met
 WARNING      | Feature QuickbootFileBacked is disabled due to stability issues, if you really want that, the environment variable ANDROID_EMU_FORCE_QUICKBOOT_FILE_BACKED need to set to 1
-INFO         | Storing crashdata in: /tmp/android-runner/emu-crash-37.3.10.db, detection is enabled for process: 2299
+INFO         | Storing crashdata in: /tmp/android-runner/emu-crash-37.3.10.db, detection is enabled for process: 2364
 INFO         | Initializing gfxstream backend
 INFO         | startOpenglesRendererImpl: gpu info
 INFO         | 
@@ -131,7 +131,7 @@ INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0
 INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
 INFO         | Graphics Device Extensions N/A
 INFO         | Disabling sparse binding feature support
-INFO         | Sending adb public key [QAAAALnhM/d3K7i7P/GBAY/X1/Y5aMBToNnp1vWAMRdivTANMxUh8T9Fruvdpc/i0Gj1mdELRAIkvk5VbazMp5OvNuwBYrMaZYjAuf5PgNvZNxw6QDAoIseZ5NxEBbaRbzJ6mR7MR+H4lkBqIbeO1rW8ImDpv+3d1Zextqz7Cjnag3jjYy/aUbhROHlrXZVSWJV6OY6ZGFF2+WXImWDTvPMXbeatHJgNeHa++6Mmmj0dEOT+bAB32ibAXuphCxvng5kHKm0rdsAoOteLkzpxm631mJdgQmp3F3eEBW+Fl+AyrWxZAlorxngBAGg5CZGIvy7zeM0iut/fo2Dui7B3Qn1k9QD0YuidflOjTSrJlJxklmFL2n7Uhjp1/oSi69fJ7m45A98FIKZkbQNDlDPaKcaO/A1cdZN9ziPAc2cAEqUISYcIin5qMnAA8LaxAEm12IwcNseoPHtpNJj3qYeT8mBXoK1LLw9x5AwgBBlGF5vZpOypt4G4nC5njoJ2QyZNc0vhHAmvtt67zzbvTaslKGlwr7ZG5c+lyNGJLOmEdOqt18WgfrbmaOBw5f/rAULytZMv69QIQkM3CPB6aP0MycBg1qIhE2mJCRx80XKYIJ4bNs+C2iv1N2e26QESrGtOIJzMnSX7MwONzLXaNQNRRgxsePEl05whBYzFXptqso60bzd7ACTmTgEAAQA= runner@unknown]
+INFO         | Sending adb public key [QAAAAGOuiyO1vC+Cx6PfXLS4oNgpkfiMn7DbV8fquCgM41nRLr6K4BKvLsECVh+k1wqBX/2jNud1d64dgn3qEeCMmfy+oOME/hkBx5KmNssl5qHTXkSNnXdR06ARWZtX5yPFmaZ4U93SrUOnx0w8a74PtFdt7cPnpk/63B3NAefybITkE+jhhGdGNVA9aQRiOZQzNG+jtENgJZbJfsOSZu8tGg86Rlp2ElzYMQNsjeDdcgZQjFRe9+cR86OUsEZUhwvckH/ETef8JBtIi61zWgEs5s0R0zqD5gN2X+0QsvuBaqGHcicVxIpq6R3yd/pTQutDmYPbUZYTHpRSTBnyGn+1bJ4i8i6hq5Afsck83Hn2Vkg8BgzBfmE+fPQ1TOIwYGapgJo2ign/bSdqJz0+2tUL9CaciPCUAP65GVU7g2gHHcDS8CmELEsOHYD06kq2mi0und9y+LM5DnNwAmAeVp3AOg71CboSMCkOY8JSW+0rMYX8fmHPph3gIA+1RSijWNkRakZXkD39ameGL6vcpFGsGkYUrIj1LBpy6Gls2vT2LcsWWQX1AaZbVNrErwy/lQLU+eW+V2WywOS8y6xDCdsWbN/kTyLPdl1OR3+Mi9HZeX8TryY5WJVKNUTmYjjyth/nRVoDqN/bjoJtmOcIlCoNdwAIFGe1izKBSI/1Tx079pfSe0G6AAEAAQA= runner@unknown]
 INFO         | Userspace boot properties:
 INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
 INFO         |   androidboot.dalvik.vm.heapsize=576m
@@ -143,7 +143,7 @@ INFO         |   androidboot.hardware.vulkan=ranchu
 INFO         |   androidboot.logcat=*:V
 INFO         |   androidboot.opengles.version=196608
 INFO         |   androidboot.qemu=1
-INFO         |   androidboot.qemu.adb.pubkey=QAAAALnhM/d3K7i7P/GBAY/X1/Y5aMBToNnp1vWAMRdivTANMxUh8T9Fruvdpc/i0Gj1mdELRAIkvk5VbazMp5OvNuwBYrMaZYjAuf5PgNvZNxw6QDAoIseZ5NxEBbaRbzJ6mR7MR+H4lkBqIbeO1rW8ImDpv+3d1Zextqz7Cjnag3jjYy/aUbhROHlrXZVSWJV6OY6ZGFF2+WXImWDTvPMXbeatHJgNeHa++6Mmmj0dEOT+bAB32ibAXuphCxvng5kHKm0rdsAoOteLkzpxm631mJdgQmp3F3eEBW+Fl+AyrWxZAlorxngBAGg5CZGIvy7zeM0iut/fo2Dui7B3Qn1k9QD0YuidflOjTSrJlJxklmFL2n7Uhjp1/oSi69fJ7m45A98FIKZkbQNDlDPaKcaO/A1cdZN9ziPAc2cAEqUISYcIin5qMnAA8LaxAEm12IwcNseoPHtpNJj3qYeT8mBXoK1LLw9x5AwgBBlGF5vZpOypt4G4nC5njoJ2QyZNc0vhHAmvtt67zzbvTaslKGlwr7ZG5c+lyNGJLOmEdOqt18WgfrbmaOBw5f/rAULytZMv69QIQkM3CPB6aP0MycBg1qIhE2mJCRx80XKYIJ4bNs+C2iv1N2e26QESrGtOIJzMnSX7MwONzLXaNQNRRgxsePEl05whBYzFXptqso60bzd7ACTmTgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAGOuiyO1vC+Cx6PfXLS4oNgpkfiMn7DbV8fquCgM41nRLr6K4BKvLsECVh+k1wqBX/2jNud1d64dgn3qEeCMmfy+oOME/hkBx5KmNssl5qHTXkSNnXdR06ARWZtX5yPFmaZ4U93SrUOnx0w8a74PtFdt7cPnpk/63B3NAefybITkE+jhhGdGNVA9aQRiOZQzNG+jtENgJZbJfsOSZu8tGg86Rlp2ElzYMQNsjeDdcgZQjFRe9+cR86OUsEZUhwvckH/ETef8JBtIi61zWgEs5s0R0zqD5gN2X+0QsvuBaqGHcicVxIpq6R3yd/pTQutDmYPbUZYTHpRSTBnyGn+1bJ4i8i6hq5Afsck83Hn2Vkg8BgzBfmE+fPQ1TOIwYGapgJo2ign/bSdqJz0+2tUL9CaciPCUAP65GVU7g2gHHcDS8CmELEsOHYD06kq2mi0und9y+LM5DnNwAmAeVp3AOg71CboSMCkOY8JSW+0rMYX8fmHPph3gIA+1RSijWNkRakZXkD39ameGL6vcpFGsGkYUrIj1LBpy6Gls2vT2LcsWWQX1AaZbVNrErwy/lQLU+eW+V2WywOS8y6xDCdsWbN/kTyLPdl1OR3+Mi9HZeX8TryY5WJVKNUTmYjjyth/nRVoDqN/bjoJtmOcIlCoNdwAIFGe1izKBSI/1Tx079pfSe0G6AAEAAQA= runner@unknown
 INFO         |   androidboot.qemu.avd_name=phone
 INFO         |   androidboot.qemu.camera_hq_edge_processing=0
 INFO         |   androidboot.qemu.camera_protocol_ver=1
@@ -162,28 +162,27 @@ INFO         |   androidboot.vbmeta.digest=b3271ba499104f4631ae3723913d5c12574e0
 INFO         |   androidboot.vbmeta.hash_alg=sha256
 INFO         |   androidboot.vbmeta.size=6720
 INFO         |   androidboot.veritymode=enforcing
-WARNING: cannnot unmap ptr 0x7f7884401000 as it is in the protected range from 0x7f7784400000 to 0x7f7884600000
+WARNING: cannnot unmap ptr 0x7ffa7da01000 as it is in the protected range from 0x7ff97da00000 to 0x7ffa7dc00000
 pc_memory_init: above 4g size: 40000000
 INFO         | Monitoring duration of emulator setup.
 WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
 INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
-INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/2299/jwks/05d168bf-fb5f-4797-b253-1c7af925efed/active.jwk
-INFO         | Scanning /run/user/1001/avd/running/2299/jwks/05d168bf-fb5f-4797-b253-1c7af925efed for jwk keys.
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/2364/jwks/606e7310-6e09-4ec1-b5c8-dcc2613b8889/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/2364/jwks/606e7310-6e09-4ec1-b5c8-dcc2613b8889 for jwk keys.
 INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
-INFO         | Advertising in: /run/user/1001/avd/running/pid_2299.ini
-INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Advertising in: /run/user/1001/avd/running/pid_2364.ini
 INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
 INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
 INFO         | setDisplayActiveConfig: id:0, 1080x2400
 INFO         | emulatorSetupEnvironment: Environment scene is not required
 USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
-INFO         | Boot completed in 26383 ms
+INFO         | Boot completed in 31192 ms
 INFO         | Increasing screen off timeout, logcat buffer size to 2M.
-WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system accelerometer_rotation 1 ' failed: 'adb: device offline'
 WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system accelerometer_rotation 1 ' failed: 'adb: device 'emulator-5554' not found'
-INFO         | Created VkInstance:0x561044545000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x556405404800 for application:'Chromium' engine:''.
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
@@ -192,8 +191,8 @@ INFO         | Created VkInstance:0x561044545000 for application:'Chromium' engi
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x561044545000 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x56103a862000 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x556405404800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x5563fe1bc000 for application:'Chromium' engine:''.
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
@@ -202,8 +201,8 @@ INFO         | Created VkInstance:0x56103a862000 for application:'Chromium' engi
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x56103a862000 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x561047ab4800 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x5563fe1bc000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x556409b47000 for application:'Chromium' engine:''.
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
@@ -212,8 +211,8 @@ INFO         | Created VkInstance:0x561047ab4800 for application:'Chromium' engi
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x561047ab4800 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x56103a862000 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x556409b47000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x556405404800 for application:'Chromium' engine:''.
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
@@ -222,8 +221,8 @@ INFO         | Created VkInstance:0x56103a862000 for application:'Chromium' engi
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x56103a862000 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x56105d919000 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x556405404800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x5563fe1bc000 for application:'Chromium' engine:''.
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
@@ -232,8 +231,8 @@ INFO         | Created VkInstance:0x56105d919000 for application:'Chromium' engi
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x56105d919000 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x561049f22800 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x5563fe1bc000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x5564122e8800 for application:'Chromium' engine:''.
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
@@ -242,9 +241,9 @@ INFO         | Created VkInstance:0x561049f22800 for application:'Chromium' engi
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x561049f22800 for application:'Chromium' engine:''.
-ERROR        | bad color buffer handle 487
-INFO         | Created VkInstance:0x56106496f000 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x5564122e8800 for application:'Chromium' engine:''.
+ERROR        | bad color buffer handle 490
+INFO         | Created VkInstance:0x55640b961000 for application:'Chromium' engine:''.
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
@@ -253,8 +252,8 @@ INFO         | Created VkInstance:0x56106496f000 for application:'Chromium' engi
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x56106496f000 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x561044543800 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x55640b961000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x556405404800 for application:'Chromium' engine:''.
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
@@ -263,8 +262,8 @@ INFO         | Created VkInstance:0x561044543800 for application:'Chromium' engi
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x561044543800 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x561046fae800 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x556405404800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x556406a27000 for application:'Chromium' engine:''.
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
@@ -273,8 +272,8 @@ INFO         | Created VkInstance:0x561046fae800 for application:'Chromium' engi
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x561046fae800 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x56106496d800 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x556406a27000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x556405401800 for application:'Chromium' engine:''.
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
@@ -283,8 +282,8 @@ INFO         | Created VkInstance:0x56106496d800 for application:'Chromium' engi
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x56106496d800 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x561046fad000 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x556405401800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x556405299800 for application:'Chromium' engine:''.
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
@@ -293,8 +292,8 @@ INFO         | Created VkInstance:0x561046fad000 for application:'Chromium' engi
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x561046fad000 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x561046fae800 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x556405299800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x5563e9ae7800 for application:'Chromium' engine:''.
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
@@ -303,8 +302,8 @@ INFO         | Created VkInstance:0x561046fae800 for application:'Chromium' engi
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x561046fae800 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x561044545000 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x5563e9ae7800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x5563e5a9b800 for application:'Chromium' engine:''.
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
@@ -313,8 +312,8 @@ INFO         | Created VkInstance:0x561044545000 for application:'Chromium' engi
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x561044545000 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x561046fab800 for application:'Chromium' engine:''.
+INFO         | Destroyed VkInstance:0x5563e5a9b800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x5563e6ce5000 for application:'Chromium' engine:''.
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
@@ -323,8 +322,30 @@ INFO         | Created VkInstance:0x561046fab800 for application:'Chromium' engi
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
 ../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x561046fab800 for application:'Chromium' engine:''.
-INFO         | Wait for emulator (pid 2299) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+INFO         | Destroyed VkInstance:0x5563e6ce5000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x556404c91800 for application:'Chromium' engine:''.
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+INFO         | Destroyed VkInstance:0x556404c91800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x5563e9fb5000 for application:'Chromium' engine:''.
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
+../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
+INFO         | Destroyed VkInstance:0x5563e9fb5000 for application:'Chromium' engine:''.
+INFO         | Wait for emulator (pid 2364) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
 
 USER_INFO    | Snapshots have been disabled by the user, save request is ignored.
 INFO         | Saving snapshot 'default_boot' took 0 ms
+INFO         | removeAll
+WARNING      | Netsim Wifi dns:///localhost:41853 is gone due to Stream removed (CANCELLED)
