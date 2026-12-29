@@ -722,6 +722,7 @@
       if (X !== me) return;
       if (!r || !r.ok) { fail(r); return; }
       take(r);
+      if (me.o.cel) { me.o.cel.pre('mini'); me.o.cel.pre('lis'); }
       s = String(r.seen || '');
       for (i = 0; i < s.length; i += 1) { if (s.charAt(i) === '1') X.seen[i] = 1; }
       l = lget();
@@ -919,9 +920,14 @@
     X.d = false; X.busy = false; X.from = null; X.due = null; X.msg = '';
     if (X.tm) { clearTimeout(X.tm); X.tm = 0; }
     if (X.mv) { clearTimeout(X.mv); X.mv = 0; }
-    drawRes(); smooth(0);
+    celAt(wrong().length ? 'mini' : 'lis');
+    drawRes(); smooth(0); celGo();
     sign(listOf('x', X.xs));   /* 해설 주소는 결과를 보는 동안 받아 둠 */
   }
+
+  /* CEL(12-30) 오늘 처음 채점한 회차 = 헤드폰을 낀 모습(mini) · 모두 맞힘 · 다시 모두 맞힘 = 전구(lis) · X.ce = 이 결과 화면에 서 있는 것 */
+  function celAt(k) { var c = X.o.cel; if (c && X.ce !== k && c.ok(k) && c.lis(X.id)) { X.ce = k; X.cg = true; } }
+  function celGo() { if (X.cg) { X.cg = false; X.o.cel.run(X.ce); } }
 
   /* ------------------------------------------------------------ 듣기 2: 채점한 뒤 */
   function drawRes() {
@@ -930,7 +936,7 @@
     for (i = 0; i < b.length; i += 1) { if (!fixed(b[i])) left.push(b[i]); }
     X.left = left;
     h = head('목록', shortT(X.r.title), '채점 끝', 100) +
-      '<div class="sq big" role="status"><b>' + (X.n - b.length) + ' <em>/ ' + X.n + '</em></b><span>' + (!b.length ? '모두 맞았어요' : left.length ? '틀린 문항 ' + b.length + '개' : '틀린 문항 ' + b.length + '개 · 다시 모두 맞혔어요') + '</span></div><div class="n6 r' + (X.n > 18 ? ' n7' : '') + '">';
+      '<div class="sq big' + (X.ce ? ' ce' : '') + '" role="status"><b>' + (X.n - b.length) + ' <em>/ ' + X.n + '</em></b><span>' + (!b.length ? '모두 맞았어요' : left.length ? '틀린 문항 ' + b.length + '개' : (X.ce ? '' : '틀린 문항 ' + b.length + '개 · ') + '다시 모두 맞혔어요') + '</span></div>' + (X.ce ? X.o.cel.html(X.ce) : '') + '<div class="n6 r' + (X.n > 18 ? ' n7' : '') + (X.ce ? ' ce' : '') + '">';
     for (i = 0; i < X.n; i += 1) {
       k = X.pick[i] !== X.ans[i];
       h += '<button type="button" data-l="c' + i + '"' + (k ? ' class="x"' : '') + ' aria-label="' + (i + 1) + '번 ' + (k ? '틀림 · 다시 듣기' : '맞음 · ' + xn() + ' 보기') + '">' + (i + 1) + (k ? XX : CK) + '</button>';
@@ -968,10 +974,11 @@
     bPl(); pQ(); pA();
   }
   function rtPick(v) {
-    var k = X.rt.a[X.rt.i], m = $('lsM'), ok, a;
+    var k = X.rt.a[X.rt.i], m = $('lsM'), ok, a, was = fixed(k);
     if (X.rt.p || v === X.pick[k]) return;
     X.rt.p = v; ok = v === X.ans[k];
-    if (ok || !fixed(k)) { X.fix[k] = v; mk(k); dirty(600); }
+    if (ok || !was) { X.fix[k] = v; mk(k); dirty(600); }
+    if (ok && !was && !wrong().filter(function (j) { return !fixed(j); }).length) celAt('lis');   /* 틀린 것을 이번에 처음 다시 모두 맞힘 → 결과로 돌아갈 때 */
     pA();
     m.innerHTML = '<p class="okl' + (ok ? '' : ' no') + '" role="status">' + (ok ? CK + '맞았어요' : '<span>정답은 ' + cq(X.ans[k]) + '번이에요</span>') + '</p>';
     if (X.xs[k]) {
@@ -1127,7 +1134,7 @@
     if (c === 'z') { unzoom(); return; }
     pause(); X.msg = '';
     if (X.d) save(false);
-    drawRes(); smooth(X.y || 0);
+    drawRes(); smooth(X.cg ? 0 : X.y || 0); celGo();
   }
   function back() {
     if (!X) return;

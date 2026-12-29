@@ -725,13 +725,14 @@
     return true;
   }
   function result() {
-    var x = W(), t = x.t, e = t.end, voc = x.kind === 'voc', of, got, pct, pass = !!e.pass, pc = L.setPc(t.pc != null ? t.pc : (x.s && x.s.pass_pc)), h, wr = [], j, a, q, rx, ft = '', l = '', n, f1;
+    var x = W(), t = x.t, e = t.end, voc = x.kind === 'voc', of, got, pct, pass = !!e.pass, pc = L.setPc(t.pc != null ? t.pc : (x.s && x.s.pass_pc)), h, wr = [], j, a, q, rx, ft = '', l = '', n, f1, c1;
     q = score(x, t); of = q.of; got = q.got; pct = q.pct;
     for (j = 0; j < t.n; j += 1) { a = t.ans[t.ord[j]]; if (a && !a.r) wr.push(t.ord[j]); }
     n = wr.length;
-    f1 = pass && voc && H.pass1 ? H.pass1(x.id) : '';   /* 어휘 첫 통과 = 물고기(12-24 확정) · mark 가 통과로 적기 전에 */
+    c1 = pass && H.cel && H.cel.ok('set') && H.first(x.id);   /* CEL(12-30) 처음 통과 = 막대가 줄을 넘는 순간 물고기가 카드 위로 · mark 가 통과로 적기 전에 */
+    f1 = pass && voc && !c1 && H.pass1 ? H.pass1(x.id) : '';   /* 그 그림을 아직 못 받음 = 전 모양(어휘 첫 통과 = 물고기 · 12-24 확정) */
     mark(x, t);
-    h = head('목록') + '<section class="zrs' + (f1 ? ' f">' + f1 : '">') + '<h1>' + (pass ? '통과' : pct + '점 · 통과까지 ' + Math.max(1, pc - pct) + '점') + '</h1><p>' + (pass ? pct + '점 · ' : '') + of + (voc ? '개' : '문제') + ' 가운데 ' + got + '개 맞았어요</p>' + bar(pct, pc) +
+    h = head('목록') + (c1 ? H.cel.html('set') : '') + '<section class="zrs' + (c1 ? ' ce">' : f1 ? ' f">' + f1 : '">') + '<h1>' + (pass ? '통과' : pct + '점 · 통과까지 ' + Math.max(1, pc - pct) + '점') + '</h1><p>' + (pass ? pct + '점 · ' : '') + of + (voc ? '개' : '문제') + ' 가운데 ' + got + '개 맞았어요</p>' + bar(pct, pc) +
       (+e.ever > 0 ? '<p>틀린 ' + (+e.ever) + '개는 쌓인 오답에 담았어요.</p>' : '') + '</section>';
     if (voc && n) {
       for (j = 0; j < n; j += 1) {
@@ -751,6 +752,7 @@
     page(h + l + '<div class="zsp"></div><div class="zft st">' + ft + '</div>', 'zhm tres');
     stack();
     try { w.scrollTo(0, 0); } catch (e1) { /* 없음 */ }
+    if (c1) H.cel.run('set');
     if (voc && !pass) {   /* 단추의 수 = 이 세트에서 틀린 채 남은 어휘(앞 시험 것까지) */
       items(x, function () { var b = $('zWr'), c = wrongs(x).length; if (b && c && x.mode === 'res') b.textContent = b.textContent.replace(/\d+/, String(c)); });
     }

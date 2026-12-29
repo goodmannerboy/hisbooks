@@ -1713,10 +1713,11 @@ body.ins-on .mainw{margin-right:var(--ins-w)}
 .fd-t td{height:42px;padding:0 2px;border-bottom:1px solid var(--line2,rgba(60,45,10,.08));text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fd-t td[data-act]{cursor:pointer}
 .fd-t td[data-act]:hover{background:var(--fill2)}
-.fd-t td i{margin-left:2px;font-style:normal;font-size:12px;color:#9A7430}
+.fd-t td i{position:relative;margin-left:2px;font-style:normal;font-size:12px;color:#9A7430}
 .fd-t td.qn{color:#A39B88}
 .fd-t td.qi{font-size:12px;letter-spacing:-.3px;color:var(--ink2)}
 .fd-t td u{display:inline-block;width:6px;height:6px;margin-left:4px;border-radius:50%;background:#C9A361;vertical-align:middle}
+.fd-t td i u{position:absolute;top:-4px;right:0;width:5px;height:5px;margin:0}   /* 다 냈고 안 들은 녹음이 있음 = ✓ 위의 점(칸 폭 그대로) */
 .fd-t td.hit{animation:fdHit 4s var(--e-soft) both}
 @keyframes fdHit{0%,45%{background:#F3E8CD}100%{background:transparent}}
 .fd-who{margin:14px 0 0;padding:14px 0 0;border-top:1px solid var(--sep)}
@@ -2402,21 +2403,27 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .k2 .pg-today::after{z-index:-1;border:1px solid transparent;border-image:url(assets/lg/hdE_2.webp) 28.5714% 19.0476%/80px/60px stretch}
 .k2 .pg-today h1{color:#FFFBEE;font-weight:600;text-shadow:0 1px 0 rgba(150,130,80,.80),0 2px 2px rgba(0,24,14,.34),1px 4px 8px rgba(0,20,12,.34)}
 .k2 .pg-today .pgh-n{color:rgba(250,244,226,.86)}
-.k2 .pg-today .tools{gap:12px}
+.k2 .pg-today .tools,.k2 .pg-lec .tools{gap:12px}
 .k2 .pg-today .ibtn{color:#F3EAD2}
 .k2 .pg-today .btn{min-height:36px;padding:0 16px;border-radius:999px;background:none;color:#FFFBEE;box-shadow:inset 0 0 0 1px rgba(233,214,166,.78)}
 .k2 .pg-today .btn:hover{background:rgba(255,250,232,.07);color:#FFFBEE;box-shadow:inset 0 0 0 1px rgba(240,224,182,.92)}
 .k2 .pg-today .btn:active{background:rgba(0,24,14,.28);box-shadow:inset 0 0 0 1px rgba(233,214,166,.60);transform:none;filter:none}
 .k2 .pg-today .btn .i{color:#E3CF9C}
 /* «올리기» = 히즈북스의 «히즈클래스» 단추와 같은 3D 몸(황동 테 + 상아). 맨 밑 겹은 그림 조각 사이의 틈을 막음 */
-.k2 .pg-today .btn.fill,.k2 .pg-today .btn.fill:hover,.k2 .pg-today .btn.fill:active{position:relative;isolation:isolate;min-height:44px;padding:0 21px 0 17px;border:0;background:none;box-shadow:none;filter:none;color:#134430}
-.k2 .pg-today .btn.fill .i{color:#8A6F3A}
-.k2 .pg-today .btn.fill::after{content:"";position:absolute;inset:.5px;z-index:-2;border:2px solid transparent;border-radius:99px;background:url(assets/lg/hcVp_2.webp) -999px 0 no-repeat,linear-gradient(#FFFFF9,#FEFEF1 4px,#FEFEF1 calc(100% - 3px),#F3ECDE calc(100% - 2px),#C7BFA9 calc(100% - 1px),#B9AA94) padding-box,linear-gradient(#CDAF76,#AE925E 2.5px,#AE925E calc(100% - 2.5px),#BBA26B) border-box;pointer-events:none}
-.k2 .pg-today .btn.fill::before{content:"";position:absolute;inset:-16px;z-index:-1;border:0 solid transparent;border-width:0 40px;border-image:url(assets/lg/hcV_2.webp) 0 80 fill stretch;pointer-events:none}
-.k2 .pg-today .btn.fill:active::before{border-image-source:url(assets/lg/hcVp_2.webp)}
+.k2 .pg-today{--upn:url(assets/lg/hcV_2.webp);--upp:url(assets/lg/hcVp_2.webp)}.k2 .pg-lec{--upn:url(assets/lg/hcL_2.webp);--upp:url(assets/lg/hcLp_2.webp)}
+.k2 .pgh .up-w .btn.fill,.k2 .pgh .up-w .btn.fill:hover,.k2 .pgh .up-w .btn.fill:active{position:relative;isolation:isolate;min-height:44px;padding:0 21px 0 17px;border:0;background:none;box-shadow:none;filter:none;color:#134430}
+.k2 .pgh .up-w .btn.fill .i{color:#8A6F3A}
+.k2 .pgh .up-w .btn.fill::after{content:"";position:absolute;inset:.5px;z-index:-2;border:2px solid transparent;border-radius:99px;background:var(--upp) -999px 0 no-repeat,linear-gradient(#FFFFF9,#FEFEF1 4px,#FEFEF1 calc(100% - 3px),#F3ECDE calc(100% - 2px),#C7BFA9 calc(100% - 1px),#B9AA94) padding-box,linear-gradient(#CDAF76,#AE925E 2.5px,#AE925E calc(100% - 2.5px),#BBA26B) border-box;pointer-events:none}
+.k2 .pgh .up-w .btn.fill::before{content:"";position:absolute;inset:-16px;z-index:-1;border:0 solid transparent;border-width:0 40px;border-image:var(--upn) 0 80 fill stretch;pointer-events:none}
+.k2 .pgh .up-w .btn.fill:active::before{border-image-source:var(--upp)}
+/* 크림 바탕(«강의»)의 «올리기»도 같은 몸 — 그림자만 따뜻한 갈색(hcL). 곁의 단추는 «오늘»처럼 가는 황동 줄 알약 */
+.k2 .pg-lec .tools>.btn{min-height:36px;padding:0 16px;border-radius:999px;background:none;color:#134430;box-shadow:inset 0 0 0 1px rgba(150,120,62,.66)}
+.k2 .pg-lec .tools>.btn:hover{background:rgba(255,254,248,.6);color:#134430;box-shadow:inset 0 0 0 1px rgba(138,111,58,.85)}
+.k2 .pg-lec .tools>.btn:active{background:rgba(92,74,44,.09);box-shadow:inset 0 0 0 1px rgba(138,111,58,.7);transform:none;filter:none}
+.k2 .pg-lec .tools>.btn .i{color:#8A6F3A}
 @media (min-resolution:1.5dppx){.k2 .pg-today::before{background-image:url(assets/lg/hdA_2.jpg)}}
 @media (max-width:760px){.k2 .pg-today{margin:8px 0 28px;padding:0 12px}.k2 .pg-today::before,.k2 .pg-today::after{inset:-12px -4px -14px}.k2 .pg-today::before{background-image:url(assets/lg/hdP_2.jpg)}}
-@media (forced-colors:active){.k2 .pg-today::before,.k2 .pg-today::after,.k2 .pg-today .btn.fill::before,.k2 .pg-today .btn.fill::after{display:none}.k2 .pg-today .btn,.k2 .pg-today .btn.fill{border:1px solid ButtonText}}
+@media (forced-colors:active){.k2 .pg-today::before,.k2 .pg-today::after,.k2 .pgh .up-w .btn.fill::before,.k2 .pgh .up-w .btn.fill::after{display:none}.k2 .pg-today .btn,.k2 .pg-lec .tools>.btn,.k2 .pgh .up-w .btn.fill{border:1px solid ButtonText}}
 /* «오늘» 머리 끝 */
 /* 안쪽 3D 끝 */
 </style>

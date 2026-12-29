@@ -489,7 +489,7 @@ def setlines(p, a):
 
 GEO = r'''() => { const W = document.documentElement.clientWidth, o = {sw: document.documentElement.scrollWidth, W, small: [], cut: [], hit: []};
   document.querySelectorAll('.hwk button').forEach(b => { const r = b.getBoundingClientRect(); if (getComputedStyle(b).visibility !== 'hidden' && (r.width < 44 || r.height < 44)) o.small.push([Math.round(r.width), Math.round(r.height)]); });
-  document.querySelectorAll('.hwk *:not(.sr)').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && (r.right > W - 12 || r.left < 8)) o.cut.push(e.className || e.tagName); if (e.scrollWidth > e.clientWidth + 2 && !e.closest('.hwk-l,.sr') && !e.querySelector('small') && getComputedStyle(e).display !== 'inline') o.cut.push('넘침 ' + (e.className || e.tagName)); });
+  document.querySelectorAll('.hwk *:not(.sr)').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && (r.right > W - 12 || r.left < 8)) o.cut.push(e.className || e.tagName); if (e.scrollWidth > e.clientWidth + 2 && !e.closest('.hwk-l,.sr,.cel') && !e.querySelector('small') && getComputedStyle(e).display !== 'inline') o.cut.push('넘침 ' + (e.className || e.tagName)); });
   document.querySelectorAll('.hwk-r').forEach(r => { const q = s => r.querySelector(s).getBoundingClientRect(), t = q('.hwk-t span'), c = q('.hwk-o'), m = q('.hwk-t small'), x = q('.hwk-x'), b = q('.hwk-p'), g = r.classList.contains('g') && r.classList.contains('c') && !r.classList.contains('d'), n = document.createRange(); n.selectNodeContents(r.querySelector('.hwk-t small')); const mr = n.getBoundingClientRect();
     if (t.left < c.right - 1) o.hit.push('동그라미'); if (m.height && m.top < t.bottom - 1) o.hit.push('둘째 줄'); if (g && (x.top < t.bottom - 1 - 14 || mr.right > x.right - 24)) o.hit.push('취소'); if (r.classList.contains('c') && Math.max(t.bottom, m.bottom) > b.top) o.hit.push('큰 단추'); });
   return o; }'''
@@ -662,8 +662,8 @@ def part_e(br, url, o):
     ok('새 카드 = «과제 1/3» · 아직 안 끝낸 첫 과제(진행 중인 줄) · 높이 245', not x['rd'] and x['n'] == '과제 1/3' and x['bar'] == ['d', 'g', ''] and x['p'] == '단어 13일차 외우기' and x['h'] == 245, x)
     opn(p); tap(p, 1)
     tap(p, 2, wait=1500); b = hd()
-    ok('마지막 하나 = 카드 맨 아래 «모두 했어요 · 선생님께도 보여요» · «3/3» · 띠 모두 d(한 줄로 이어짐) · 리포트 안 밀림', b[:3] == ['3/3', ['d', 'd', 'd'], '모두 했어요 · 선생님께도 보여요'] and b[3] == a[3] and p.evaluate("() => getComputedStyle(document.querySelector('.hwk-s > .hwk-b')).columnGap") == '0px' and p.evaluate(OP) == [], b)   # HK2: 맨 아래 한 줄(.hwk-f) 대신 80 높이 칸
-    ok('모두 했어요 칸 = 높이 80 · 끝낸 것을 조용히 읽어 줌(polite)', p.evaluate("() => document.querySelector('.hwk-e').offsetHeight") == 80 and p.get_attribute('.hwk-v', 'aria-live') == 'polite' and p.text_content('.hwk-v') == '워크북 08번 쓰기 칸 채우기 완료 · 3/3', p.text_content('.hwk-v'))
+    ok('마지막 하나 = 카드 맨 아래 «과제를 모두 했어요 · 선생님께도 보여요» · «3/3» · 띠 모두 d(한 줄로 이어짐) · 리포트는 캐릭터 자리만큼만 내려감', b[:3] == ['3/3', ['d', 'd', 'd'], '과제를 모두 했어요 · 선생님께도 보여요'] and b[3] == a[3] + 112 and p.evaluate("() => getComputedStyle(document.querySelector('.hwk-s > .hwk-b')).columnGap") == '0px' and p.evaluate(OP) == [], b)   # HK2: 맨 아래 한 줄(.hwk-f) 대신 80 높이 칸
+    ok('모두 했어요 칸 = 높이 192 · 끝낸 것을 조용히 읽어 줌(polite)', p.evaluate("() => document.querySelector('.hwk-e').offsetHeight") == 192 and p.get_attribute('.hwk-v', 'aria-live') == 'polite' and p.text_content('.hwk-v') == '워크북 08번 쓰기 칸 채우기 완료 · 3/3', p.text_content('.hwk-v'))
     back(p); x = p.evaluate(CARD)
     ok('읽은 카드 = «과제 3/3 · 모두 했어요» · 띠 모두 d', x['rd'] and x['s'] == '과제 3/3 · 모두 했어요' and x['bar'] == ['d', 'd', 'd'], x)
     touch(p); x = p.evaluate(CARD)

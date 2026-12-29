@@ -3203,6 +3203,43 @@ html.dk .ti-y{opacity:.76}
 :root.k3 .g3u .rg64.f.l .ring{animation:none;opacity:0}:root.k3:not(.stg) .rg64.f.l .k3f,
 :root.k3 .g3u .rg64.f.l .k3f{animation:none;opacity:1}}
 /* K3 끝 */
+/* CEL(12-30 원장님 «바로 진행») 끝낸 순간의 한 장면: 물고기가 앞 종이(.ce) 뒤에서 한 번 올라와 멈춤
+   .cel 의 아랫변 = 앞 종이의 윗변 · --sk = 종이 뒤로 들어간 만큼 · 여기 적은 모양 = 멈춘 끝 그림(움직임은 celRun 이 잠깐 얹었다 걷음) */
+.cel{position:relative;pointer-events:none;-webkit-user-select:none;user-select:none}
+.celf{position:absolute;bottom:calc(0px - var(--sk,8px));-webkit-clip-path:inset(-90px -70px 0 -70px);clip-path:inset(-90px -70px 0 -70px)}
+.celf img{display:block;position:relative;width:100%;height:auto;transform-origin:50% 100%}
+.cels{position:absolute;left:3%;right:3%;bottom:var(--sk,8px);height:7px;background:radial-gradient(50% 100% at 50% 100%,rgba(16,44,30,.3),rgba(16,44,30,0))}
+.celg{position:absolute;left:23.75%;top:33%;width:100%;height:0;padding-top:100%;margin:-50% 0 0 -50%;border-radius:50%;opacity:.72;background:radial-gradient(circle,rgba(246,205,108,.78),rgba(246,214,140,.4) 38%,rgba(246,220,160,0) 68%)}
+.celc{position:absolute;left:50%;width:0;height:0;perspective:500px}
+.celp{position:absolute;left:0;top:0;border-radius:1px}
+.cel-set{height:104px}
+.cel-set .celf{left:50%;width:196px;margin-left:-98px}
+@media (max-height:430px){.cel-set{height:72px}.cel-set .celf{width:136px;margin-left:-68px}}   /* 가로로 눕힌 폰: 점수 줄이 아래 단추에 안 가리게 */
+.zrs.ce{position:relative;z-index:1}
+.zbar .celb{position:absolute;left:0;top:0;height:7px;border-radius:3.5px;overflow:hidden}
+.zbar .celb div{position:absolute;left:0;top:0;width:60px;height:7px;background:linear-gradient(90deg,rgba(255,252,238,0),rgba(255,252,238,.95),rgba(255,252,238,0))}
+.cel-lis,.cel-mini{height:16px}
+.cel-lis .celf{right:10px;width:150px;width:min(160px,calc(100% - 168px))}
+.cel-mini .celf{--sk:6px;right:20px;width:112px;width:min(112px,calc(100% - 168px))}
+.lisw .sq.big.ce{padding-left:26px;text-align:left}
+.lisw .n6.ce{position:relative;z-index:1;margin-top:0}
+html.hv.stg .g3end.ce .g3e1{height:88px;align-items:flex-end;padding-bottom:13px;box-sizing:border-box}
+html.hv.stg .g3end.ce .g3e2{position:relative;margin-top:0}
+html.hv.stg .g3end.ce .g3nx{position:relative;z-index:1;animation:none}
+.cel-vid{position:absolute;left:0;right:0;bottom:100%;height:0}
+.cel-vid .celf{right:14px;width:140px;width:min(150px,calc(100% - 172px))}
+.band .celo{position:absolute;border-radius:2px;background:#FFF6DC;box-shadow:0 0 12px 3px rgba(255,226,150,.75);opacity:0;pointer-events:none}
+@media (min-width:700px) and (min-height:501px){html.hv.stg .g3end.ce .g3e1,html.hv.stg .g3end.ce .g3e2{max-width:460px}html.hv.stg .g3end.ce .g3e1{height:116px;padding-bottom:18px;font-size:24px;line-height:32px}html.hv.stg .g3end.ce .g3ck{margin-bottom:3px}.cel-vid .celf{right:20px;width:200px}}
+.hwk{position:relative}
+.hwk ~ .jr-rep{position:relative;z-index:1}
+.cel-hwk{position:absolute;left:0;right:0;bottom:-16px;height:0}
+.cel-hwk .celf{--sk:2px;left:50%;width:148px;margin-left:-74px}
+.cel-hwk .celf.y{--sk:3px;width:196px;margin-left:-98px}
+.cel-hwk.nb{bottom:2px}   /* 카드 안에 섬 */
+.cel-hwk.nb .celf.y{width:168px;margin-left:-84px}
+.cel-hwk.nb .celf{--sk:0px;-webkit-clip-path:none;clip-path:none}   /* 반이 둘 = 리포트 위에 반 이름이 먼저 와서 올라설 종이가 없음 → 그 자리에 나타남 */
+.cel-hwk.nb .cels{display:none}
+:root.k3 .hwk .hwk-e.ce.f:not([hidden]){padding:14px 16px 132px}
 </style>
 <style>
 /* 로그인 3D(§8-317) : 화면 전체가 한 벽. 밝은 화면에서만 바뀌고 먹빛은 전과 같음. 그림이 없어도 그대로 쓰는 판이고, .lgp 는 그림을 모두 받은 뒤에만 붙음 */
@@ -7406,7 +7443,8 @@ window.__lecStart = function () {
     }
     if (!h) return '';
     t = document.createElement('div');   /* 그릴 때와 누를 때가 같은 함수(hkPaint)로 모양을 냄 */
-    t.innerHTML = '<div class="hwk' + HK_NC + '">' + h + '<div class="hwk-e f" hidden>' + k3Img('f1', 'k3f') + '<b>모두 했어요</b>' + HK_FT + '</div></div></section><p class="sr hwk-v" aria-live="polite"></p></div>';
+    if (!celMk().h) celPre('yay');
+    t.innerHTML = '<div class="hwk' + HK_NC + '">' + h + '<div class="hwk-e f' + (celOn() ? ' ce' : '') + '" hidden><b>과제를 모두 했어요</b>' + HK_FT + '</div></div></section>' + (celOn() ? celHTML('hwk', many) : '') + '<p class="sr hwk-v" aria-live="polite"></p></div>';
     HK.op = hkPaint(t);
     return t.innerHTML;
   }
@@ -7436,6 +7474,7 @@ window.__lecStart = function () {
     for (i = 0; i < s.length; i += 1) { t = 'hwk-b' + (s[i].d === s[i].n ? ' f' : ''); if (s[i].b.className !== t) s[i].b.className = t; }
     b = w.querySelector('.hwk-e'); t = !HK.l.length || n < HK.l.length || !!HK.ho;
     if (b && b.hidden !== t) b.hidden = t;
+    b = w.querySelector('.cel-hwk'); if (b && b.hidden !== t) b.hidden = t;
     c = function () {
       var e = (root || app).querySelectorAll('.hwk-n'), p;
       for (p = 0; p < e.length && p < s.length; p += 1) { t = hkCnt(s[p].d, s[p].n); if (e[p].textContent !== t) e[p].textContent = t; }
@@ -7514,7 +7553,7 @@ window.__lecStart = function () {
       } else if (!p.w) hkAn(n, [{ opacity: 1, visibility: 'visible', transform: y(p.h - q.h) }, { opacity: 0, visibility: 'visible', transform: y(p.h - q.h) }], 120, 'ease-out');
     }
     e = w.querySelector('.hwk-e');
-    if (!e.hidden && a.e !== b.e) hkAn(e, [{ opacity: 0 }, { opacity: 1 }], 240, 'ease-out', 200);
+    if (!e.hidden && a.e !== b.e) { hkAn(e, [{ opacity: 0 }, { opacity: 1 }], 240, 'ease-out', 200); celHwk(); }
   }
   /* 바뀐 값을 화면에(성장일지 = 칸 · 첫 화면 = 카드 글 + 한 줄) · tap = 손가락이 누른 줄 */
   function hkShow(tap) {
@@ -7607,6 +7646,7 @@ window.__lecStart = function () {
     if (!r) return;
     if (to < 2) { hkFree(); HK.ex = x.ky; }   /* 되돌린 줄 · 시작한 줄이 펼친 줄 */
     else {
+      HK.tp = jzNow();   /* CEL 방금 손으로 끝냄 */
       if (HK.ex === x.ky) HK.ex = '';
       if (HK.ho) hkHold(HK.ho.ky, HK.ho.lit); else if (i === op) hkHold(x.ky, v === 1);
       hkSay(app.querySelector('.hwk-v'), x, HK.l);
@@ -7700,6 +7740,7 @@ window.__lecStart = function () {
   }
   function hkStHTML() {
     var s = hkSt(), a, t, y;
+    if (celMk().s && !celMk().h) celPre('yay');   /* CEL 첫 화면에서 과제를 끝냄 → 일지를 열 때 쓸 그림 */
     if (!s || !s.v) return '';
     a = '<small>' + hkStTx(s) + '</small><b>' + esc(s.x.t) + '</b>';
     t = s.v === 1 || HK.sl; y = t ? '완료' : '되돌리기';
@@ -7741,6 +7782,7 @@ window.__lecStart = function () {
     if (to === 2) hkSay(app.querySelector('.hws .hwk-v'), s.x, s.l);
     hkShow('');
     hkGo(s.x, r, to);
+    if (to === 2) celSt(s.x, s.l);
   }
   var E1_PH = '<div class="e1ph w" aria-hidden="true"></div>',
     JR_NG = '<p class="jr-msg">리포트를 불러오지 못했어요.</p><button class="stxt e1re" type="button" data-act="jrre">다시 해 보기</button>';   /* E1-5: 나갔다 들어오지 않고 그 자리에서 */
@@ -7828,6 +7870,7 @@ window.__lecStart = function () {
     if (sn) jrSeenMark(lx);   /* JN5: «새 일지» 기억(기기 보관 · 돌아가면 첫 화면 카드가 읽은 모양) */
     if (E1.rep && (nz || FD.bad[tok])) { E1.rep = false; anim(app.querySelector('.jr-rep'), [{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: 'ease-out' }); }   /* E1-5 종류 · 날 바꿈 = 리포트만 */
     else e1Run();
+    celJr();
     jrFit(true);   /* JN4: 그린 바로 뒤(칠하기 전) 폭 맞춤 · 카드 높이가 바뀌면(글꼴 · 그림) 다시 */
     gx = app.querySelectorAll('.jr-gx');
     for (i = 0; i < gx.length; i += 1) { try { gx[i].scrollLeft = gx[i].scrollWidth; } catch (e) { /* 없음 */ } }   /* 그래프 = 가장 최근(오른쪽 끝)부터 */
@@ -10066,7 +10109,7 @@ window.__lecStart = function () {
           pv: pvAny, no: setNo, tx: setTx, net: netTx, gone: setGoneBy, info: setInfo, day: memDay, fp: sqFp, touch: tTouch, noMo: noMo, kw: KIND_W,
           mem: memLoad, memDraw: memDraw, memSave: memSave, memAuto: memAutoHTML, noTx: sayNoTx, fresh: setRefresh, cut: function () { WRUN += 1; }, rx: rxSum, rxGo: rxVoc, gu: guLoad, guSave: guSave,
           start: tStart, send: tSend, next: tNext, keep: tLock, err: tErr, idx: tIdx, gram: tGram, opts: tOpts, note: tNote, diff: tDiffHTML, xbox: xBoxHTML, gesc: gEsc, slot: tqSlot, mk: MK_SVG,
-          passNext: passNextHTML, wrong: resWrong, pass1: function (id) { return k3First(id) ? k3Img('f2', 'k3f') : ''; },
+          passNext: passNextHTML, wrong: resWrong, pass1: function (id) { return k3First(id) ? k3Img('f2', 'k3f') : ''; }, first: k3First, cel: { ok: celOk, html: celHTML, run: celRun },
           say: function (t) { if (!sayNo(t)) { sayStop(); sayOne(t, null); } }, sayNo: sayNo, hush: function () { sayStop(); audStop(); if (W && W.g) spkKill(W.g); } });
       }
       for (i = 0; i < a.length; i += 1) a[i](!!SX);
@@ -10120,10 +10163,10 @@ window.__lecStart = function () {
     var m = s && s.me, r, i;
     if (!m) return false;
     if (s.kind === 'gu') {
-      if ((r = rxSum(s))) return r.g + r.o >= r.n;   /* RX1: 고른 말하기가 모두 좋아요(못 들은 채 30일이 지난 것은 더 기다릴 것이 없으므로 끝난 것으로 봄) */
+      if ((r = rxSum(s))) return r.d >= r.n;   /* 고른 말하기를 모두 냄 = 완료(원장님 12-30: 선생님이 듣지 않아도) · «다시»가 온 문장은 d 에 안 들어 다시 할 것이 됨 */
       r = m.recs || [];
       if (!r.length) return +s.n > 0 && (+m.said || 0) >= +s.n;
-      for (i = 0; i < r.length; i += 1) { if (!r[i] || r[i].st !== 'ok') return false; }
+      for (i = 0; i < r.length; i += 1) { if (!r[i] || (r[i].st !== 'ok' && r[i].st !== 'sent')) return false; }
       return true;
     }
     return m.test === 'pass' || m.next === 'pass';
@@ -10158,6 +10201,7 @@ window.__lecStart = function () {
     }
     return r.n ? r : null;
   }
+  function guFull(s) { var r = rxSum(s); return !!r && r.d >= r.n && !r.a; }   /* CEL 낼 말하기가 하나도 안 남음 */
   function rxNm(t) { return (L.RX && L.RX[t] && L.RX[t].n) || ''; }
   function rxCnt(x) { return rxNm(x.t) + ' ' + rxSent(x) + ' / ' + (+x.n || 0); }
   /* 어휘 묶음의 길(외우기 판이 끝난 화면) */
@@ -10171,10 +10215,13 @@ window.__lecStart = function () {
       (r.a ? '<span class="tag amb">다시 ' + r.a + '</span>' : '<span class="st">' + r.d + ' / ' + r.n + '</span>') + ring(Math.floor((r.d + r.a) * 100 / r.n), r.d >= r.n) + '</button>' : '';
   }
   function rxGo(items, rx) {
-    var my = WRUN, gu = W.kind === 'gu', S1 = W.s;
+    var my = WRUN, gu = W.kind === 'gu', S1 = W.s, f0 = guFull(S1);
     W.mode = 'rx'; W.rx = { items: items, rx: rx };
     setPage(setHead('목록') + '<div class="sload"></div>');
-    function keep(sum) { if (S1.me && Array.isArray(sum)) S1.me.rx = sum; }
+    function keep(sum) {
+      if (S1.me && Array.isArray(sum)) S1.me.rx = sum;
+      if (gu && !f0 && guFull(S1)) CELW[sqFp(S.key) + W.id] = 1;   /* CEL 이번에 모두 냄(«연습하기»로 나가도 다음에 닫을 때 한 번) */
+    }
     rxGet(function (ok) {
       if (my !== WRUN || !W || W.mode !== 'rx') return;
       if (!ok) {
@@ -10188,7 +10235,7 @@ window.__lecStart = function () {
         tx: { rec: REC_TX, err: function (e) { return setTx(e, 'rec'); }, deny: function () { var os = pwaOs(); return os === 'ios' ? REC_TX.denyI : (os === 'android' ? denyA() : ''); }, os: pwaOs }, out: recOut,
         hold: function (n) { FR.n += n; },   /* 보내는 동안 새로 읽지 않음(§8-255) */
         on: {
-          close: function (sum) { keep(sum); if (gu && !lsOn()) { RXH = true; setBack(S.setDirty); RXH = false; } else rxOut(); },
+          close: function (sum) { keep(sum); if (gu && !lsOn()) { RXH = true; setBack(S.setDirty); RXH = false; } else if (!gu || !CELW[sqFp(S.key) + W.id] || !guFull(S1) || !celGu()) rxOut(); },
           drill: gu ? function (sum) { keep(sum); rxOut(1); } : null,
           dirty: function () { S.setDirty = true; },
           gone: function (r) { return setGoneBy(r); }
@@ -10289,7 +10336,7 @@ window.__lecStart = function () {
     if (s.kind === 'gu') {
       if (r) { na = r.a; nd = r.d; n = r.n; } else for (i = 0; i < a.length; i += 1) { if (a[i] && a[i].st === 'again') na += 1; else if (a[i] && a[i].st) nd += 1; }
       if (na) return ['다시 ' + na, 'am'];
-      if (ok) return [r && r.g ? '냈어요' : r || a.length ? '좋아요' : '다 했어요', 'ok'];
+      if (ok) return [r || a.length ? ((r ? r.o >= r.n : a.every(function (y) { return y.st === 'ok'; })) ? '좋아요' : '완료') : '다 했어요', 'ok'];
       if (!r) { if (!nd) return said ? [said + ' / ' + n, ''] : ['시작 전', '']; n = +s.pick || a.length; }
       return nd >= n ? ['냈어요', ''] : nd ? [nd + ' / ' + n, ''] : ['시작 전', ''];
     }
@@ -10534,7 +10581,7 @@ window.__lecStart = function () {
       if (!ok) { app.innerHTML = '<div class="wrap"><div class="sw"><div class="shd"><button class="backb" type="button" data-act="s1mback"><span class="ar" aria-hidden="true">‹</span>목록</button></div><div class="sres"><p class="sr2">' + esc(netTx()) + '</p><button class="btn-fill" type="button" data-act="s1mre">다시 해 보기</button></div></div></div>'; return; }
       r = moFind(c, id);
       window.LecLis.open({
-        kind: c, id: id, key: k, title: r ? r.title : (c === 'lis' ? '듣기' : '수업 자료'), api: L, app: app, esc: esc, net: netTx, sess: audPlayback, drawn: e1Run,
+        kind: c, id: id, key: k, title: r ? r.title : (c === 'lis' ? '듣기' : '수업 자료'), api: L, app: app, esc: esc, net: netTx, sess: audPlayback, drawn: e1Run, cel: { ok: celOk, pre: celPre, html: celHTML, run: celRun, lis: celLis },
         stage: stage, hold: function (n) { FR.n += n; },   /* 보내는 동안 새로 읽지 않음(§8-255) */
         ios: function () { return pwaOs() === 'ios' && !/KAKAOTALK/i.test(String(navigator.userAgent || '')); },
         note: function () { return L.pdfNote(pwaOs(), /KAKAOTALK/i.test(String(navigator.userAgent || ''))); },
@@ -10616,8 +10663,7 @@ window.__lecStart = function () {
         for (j = 0; j < rx.l.length; j += 1) mt.push(rxCnt(rx.l[j]));
         pct = Math.floor((rx.d + rx.a) * 100 / rx.n);   /* 낸 수 = 듣기 전 + 못 들은 채 지남 + 좋아요 + 다시 */
         if (rx.a) { rs2 = '다시 말할 문장 ' + rx.a; rc2 = 'am'; un = rs2 + (L.rxWhy(rx.ag, rx.w) ? ' · ' + L.rxWhy(rx.ag, rx.w) : ''); }
-        else if (ok) { rs = rx.g ? '냈어요' : '좋아요'; rc2 = rx.g ? 'sent' : 'ok'; }   /* 못 들은 것이 있으면 «좋아요»라고 하지 않음 */
-        else if (!rx.at) { rs = '냈어요 · 원장 선생님이 듣기 전'; rs2 = '냈어요'; rc2 = 'sent'; }
+        else if (ok) { rs = rx.o >= rx.n ? '좋아요' : '완료'; rc2 = 'ok'; }   /* 모두 좋아요를 받았을 때만 «좋아요» */
         else if (rx.d) rs = rxCnt(rx.at);
         else rs = '시작 전';
       } else if (+s.pick > 0) mt.push('녹음 ' + (+s.pick));
@@ -10629,9 +10675,8 @@ window.__lecStart = function () {
         }
         pct = +s.pick > 0 ? Math.floor((ns + nk) * 100 / +s.pick) : (n ? Math.floor(Math.min(n, +m.said || 0) * 100 / n) : 0);
         if (na) un = '다시 녹음할 문장 ' + na + (setWhy(why) ? ' · ' + setWhy(why) : '');
-        if (ok && +s.pick > 0) { rs = '좋아요'; rc2 = 'ok'; }
+        if (ok && +s.pick > 0) { rs = ns ? '완료' : '좋아요'; rc2 = 'ok'; }
         else if (ns + nk && !na && +s.pick > ns + nk) { rs2 = '남은 문장 ' + (+s.pick - ns - nk); rs = '냈어요 · ' + rs2; }   /* §8-252: 10문장씩 내는 중(일부만 냄) */
-        else if (ns && !na) { rs = '냈어요 · 원장 선생님이 듣기 전'; rs2 = '냈어요'; rc2 = 'sent'; }
         else if (+m.said > 0) rs = '따라 말하기 ' + Math.min(n, +m.said) + ' / ' + n;
         else if (!na) rs = '시작 전';
         if (na) { rs2 = '다시 녹음할 문장 ' + na; rc2 = 'am'; }
@@ -11461,6 +11506,7 @@ window.__lecStart = function () {
     while (t.pos < n && t.ans[t.ord[t.pos]]) t.pos += 1;
     t.i = t.pos < n ? t.ord[t.pos] : n;
     W.t = t; W.mode = 't';
+    if (W.kind !== 'due' && k3First(W.id)) celPre('set');
     if (t.pos >= n) { tAfter(); return; }
     tDraw();
   }
@@ -12314,6 +12360,7 @@ window.__lecStart = function () {
       cd = r.cards || {};
       for (j = 0; j < g.items.length && i0 < 0; j += 1) { if (!(g.items[j] && cd[g.items[j].k] && cd[g.items[j].k].g)) i0 = j; }
       g.allSaid = g.items.length > 0 && i0 < 0;
+      celPre('set');
       g.i = i0 > 0 ? i0 : 0;
       /* 30문장 넘는 세트(11-23 구문 한도 없음): 30문장씩 한 회(g.r0 = 이 회 첫 차례) · g.far = 따라 말하기로 간 가장 먼 차례(30 넘으면 녹음 열림) */
       g.r0 = g.i; g.far = g.allSaid ? g.items.length : g.i;
@@ -12745,7 +12792,7 @@ window.__lecStart = function () {
     W.mode = 'rec';
     if (!g.R) {
       for (k in g.recs) { if (g.recs.hasOwnProperty(k) && g.recs[k] && g.recs[k].st) any = true; }
-      g.R = { intro: !any, b: {}, on: null, msg: '', msg2: '', err: '', retry: false, busy: false, sent: false, done: {}, big: {}, bat: null, got: false, lost: false };
+      g.R = { intro: !any, b: {}, on: null, msg: '', msg2: '', err: '', retry: false, busy: false, sent: false, done: {}, big: {}, bat: null, got: false, lost: false, f0: !recNeed().length };
     }
     if (!g.R.bat) g.R.bat = recBat();
     recDraw();
@@ -12837,9 +12884,10 @@ window.__lecStart = function () {
     var g = W.g, R = g.R, p = recPick(), need = recNow(), left = recNeed().length, can = recCan(), live = can === 'ok', os = pwaOs(),
         h = setHead('목록'), no = {}, i, k, it, st, tag, ctl, all, wy, nk;
     if (R.sent) {
+      if (!left && !R.lost && !R.f0 && celGu()) return;   /* CEL */
       /* 남은 문장이 있으면(10문장씩 · §8-252) «남은 문장 m» + 다음 묶음 · 그 사이 녹음할 문장이 바뀌었으면 목록에서 다시 열게(새 문장으로) */
-      setPage(h + '<div class="sres">' + icon('check', 36) + '<p class="sr1">냈어요</p>' +
-        (!left ? '<p class="sr3">원장 선생님이 듣기 전</p><p class="sr3">원장 선생님이 «다시»를 보내면 그 문장만 다시 녹음해요.</p>' :
+      setPage(h + '<div class="sres">' + icon('check', 36) + '<p class="sr1">' + (!left && !R.lost ? '완료' : '냈어요') + '</p>' +
+        (!left ? '<p class="sr3">원장 선생님이 «다시»를 보내면 그 문장만 다시 녹음해요.</p>' :
           '<p class="sr3">' + (R.lost ? '녹음할 문장이 바뀌었어요. 목록에서\u00a0다시\u00a0열어\u00a0주세요.' : '남은 문장 ' + left) + '</p>') +
         (PVS ? '<p class="sr3 pvq">미리 보기라 녹음은 올리지 않았어요</p>' : '') +   /* 세트 미리 보기(§8-249): 잔잔한 한 줄 */
         (left && !R.lost ? '<button class="btn-fill" type="button" data-act="s1recn">' + (left < REC_B ? '남은 ' + left : '다음 ' + REC_B) + '문장 녹음</button><button class="btn-line" type="button" data-act="s1back">목록으로</button></div>' :
@@ -13273,6 +13321,197 @@ window.__lecStart = function () {
   function noMo() { try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return true; } }
   function anim(el, kf, o) { if (!el || noMo() || typeof el.animate !== 'function') return null; try { return el.animate(kf, o); } catch (e) { return null; } }
   function rmEl(e) { if (e && e.parentNode) e.parentNode.removeChild(e); }
+  /* ------------------------------------------------------------ CEL(12-30 · 원장님 «바로 진행») 끝낸 순간의 한 장면: 영상 · 세트 · 듣기 · 과제
+     끝까지 해낸 그때만(건너뛴 영상 · 통과 못 한 세트에는 없음) · 영상 · 듣기 · 과제 = 하루 처음 한 번 · 세트 = 처음 통과한 판(구문 = 녹음을 처음 모두 낸 때) · 소리 · 떨림 없음
+     단추가 먼저: 다음 단추는 처음부터 있음 · 아무 데나 누르면(글쇠도) 움직임이 곧바로 끝 그림으로 · 움직임 줄이기 = 멈춘 그림
+     그림을 아직 못 받았으면 기다리지 않고 전 모양 그대로(그날 표시도 안 씀) · 오늘 쓴 표시 = 이 폰에만(lec-cel) · 미리 보기 = 메모리만 */
+  var CEL_K = 'lec-cel', CELM = null, CELW = {}, CELI = {}, CELR = null, CELT = 0, CEL_IM = { vid: 'c-vid', mini: 'c-vid', set: 'c-set', lis: 'c-lis', yay: 'c-yay', hwk: 'c-zz' },
+    CEL_FO = ['linear-gradient(135deg,#EBCB80,#B98B34 60%,#DDB768)', 'linear-gradient(160deg,#C99E48,#94691F)', 'linear-gradient(120deg,#F7E2A6,#CFA24A)'];
+  function celOn() { return document.documentElement.classList.contains('k3'); }
+  function celMk() {   /* 오늘 이 학생이 본 장면 {v 영상 · l 듣기 번호 · h 과제 · s 첫 화면에서 과제를 끝냄} · g = 구문 세트(날이 바뀌어도 둠) */
+    var d = L.isoDay(), f = sqFp(S.key), o = CELM;
+    if (!o && !pvAny()) { try { o = JSON.parse(window.localStorage.getItem(CEL_K) || 'null'); } catch (e) { o = null; } }
+    if (!o || typeof o !== 'object' || o.d !== d || !o.m || typeof o.m !== 'object') o = { d: d, m: {}, g: o && o.g };
+    if (!o.g || typeof o.g !== 'object') o.g = {};
+    CELM = o;
+    if (!o.m[f] || typeof o.m[f] !== 'object') o.m[f] = {};
+    return o.m[f];
+  }
+  function celSet(t, v) { celMk()[t] = v; celSv(); }
+  function celSv() {
+    if (pvAny()) return;
+    try { window.localStorage.setItem(CEL_K, JSON.stringify(CELM)); } catch (e) { /* 저장 막힘 = 이 화면에서만 */ }
+  }
+  function celLis(id) {   /* 듣기 = 오늘 처음 채점한 회차에만(같은 회차에서 «다시 모두 맞힘»까지) */
+    var s = celMk();
+    id = String(id);
+    if (s.l && s.l !== id) return false;
+    if (!s.l) celSet('l', id);
+    return true;
+  }
+  function celPre(k) {   /* 곧 쓸 그림을 미리 받음 */
+    var n = CEL_IM[k], im;
+    if (!celOn() || CELI[n]) return;
+    im = CELI[n] = new Image();
+    im.onload = function () { im.ok = 1; };
+    im.onerror = function () { CELI[n] = null; };
+    im.src = 'class-k3/' + n + '.webp';
+  }
+  function celOk(k) { var im = CELI[CEL_IM[k]]; return celOn() && !!(im && im.ok); }
+  function celIm(k) { return '<img src="class-k3/' + CEL_IM[k] + '.webp" alt="" draggable="false" decoding="sync">'; }
+  document.addEventListener('error', function (e) {   /* 그림을 못 받음 = 장면을 빼고 앞 종이를 전 모양으로 · 만세만 못 받으면 자는 모습은 그대로 */
+    var g = e.target, p = g && g.closest ? g.closest('.cel') : null, q = p && p.parentNode, y, a, i;
+    if (!q) return;
+    y = g.closest('.y');
+    if (y) { rmEl(y); return; }
+    celEnd();
+    a = [].slice.call(q.querySelectorAll('.ce'));
+    if (p.closest('.ce')) a.push(p.closest('.ce'));
+    for (i = 0; i < a.length; i += 1) a[i].classList.remove('ce');
+    y = p.classList.contains('cel-hwk') ? q.querySelector('.hwk-e') : null;
+    if (y && !y.querySelector('.k3f')) y.insertAdjacentHTML('afterbegin', k3Img('f1', 'k3f'));
+    rmEl(p);
+  }, true);
+  function celHTML(k, nb) {
+    return '<div class="cel cel-' + k + (nb ? ' nb' : '') + '" aria-hidden="true"' + (k === 'hwk' ? ' hidden' : '') + '><div class="celf">' + (k === 'lis' ? '<div class="celg"></div>' : '') + celIm(k) + '<div class="cels"></div></div></div>';
+  }
+  function celEnd() {   /* 움직임을 걷음 = 끝 그림 */
+    var r = CELR, i;
+    CELR = null;
+    if (!r) return;
+    clearTimeout(r.t);
+    for (i = 0; i < r.a.length; i += 1) { try { r.a[i].cancel(); } catch (e) { /* 없음 */ } }
+    for (i = 0; i < r.x.length; i += 1) rmEl(r.x[i]);
+  }
+  function celRun(k, d0) {
+    var c = document.querySelector('.cel-' + k), u, R, end = 0, b, i, n, q, z, UP = 'cubic-bezier(.22,1,.36,1)';
+    celEnd();
+    if (!c || noMo() || typeof c.animate !== 'function') return;
+    d0 = d0 || 0; u = c.querySelector('.celf');
+    R = CELR = { a: [], x: [], t: 0 };
+    function an(e, kf, ms, at, ez, fl) {
+      var a = anim(e, kf, { duration: ms, delay: d0 + at, easing: ez || 'linear', fill: fl || 'both' });
+      if (a) R.a.push(a);
+      end = Math.max(end, d0 + at + ms);
+    }
+    function mk(p, cl, st, be) {
+      var e = document.createElement('div');
+      e.className = cl; e.style.cssText = st || '';
+      p.insertBefore(e, be || null); R.x.push(e);
+      return e;
+    }
+    function up(v, at, slow) {   /* 종이 뒤에서 한 번 올라와 자리를 잡고 멈춤 */
+      var g = v.querySelector('img'), s = v.querySelector('.cels');
+      if (c.classList.contains('nb')) an(g, [{ opacity: 0 }, { opacity: 1 }], 240, at, 'ease-out');
+      else if (slow) an(g, [{ transform: 'translateY(108%)', easing: UP }, { transform: 'translateY(-1.5%)', offset: 0.74, easing: 'ease-in-out' }, { transform: 'none' }], 760, at);
+      else an(g, [{ transform: 'translateY(108%) rotate(-3deg)', easing: UP }, { transform: 'translateY(-7%) rotate(1.4deg)', offset: 0.56, easing: 'cubic-bezier(.4,0,.6,1)' },
+        { transform: 'translateY(1.5%) rotate(0deg) scale(1.012,.97)', offset: 0.82, easing: 'ease-out' }, { transform: 'none' }], 640, at);
+      if (s) an(s, [{ opacity: 0 }, { opacity: 1 }], 200, at + 140);
+    }
+    function foil(o) {   /* 금박 = 물고기와 종이 뒤에서 솟았다 종이 뒤로 떨어짐 · 폭은 카드 안 */
+      var x = o.s * 7919 + 13, bx = mk(c, 'celc', 'bottom:' + o.b + 'px', c.firstChild), sp = Math.min(o.w, (c.offsetWidth || 320) / 2 - 2), j, m, e, sd, vx, h, ms, rx, ry, rz, fr, t, y;
+      function r() { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; }
+      for (j = 0; j < o.n; j += 1) {
+        e = document.createElement('div'); e.className = 'celp';
+        e.style.cssText = 'width:' + (5.5 + r() * 3).toFixed(1) + 'px;height:' + (9.5 + r() * 5).toFixed(1) + 'px;background:' + CEL_FO[j % 3];
+        bx.appendChild(e);
+        sd = j % 2 ? 1 : -1; vx = sd * sp * (0.3 + r() * 0.7); h = o.h * (0.62 + r() * 0.38); ms = 1350 + r() * 500;
+        rx = (r() * 2 + 1) * 360; ry = (r() * 1.4 + 0.5) * 360 * sd; rz = r() * 180; fr = [];
+        for (m = 0; m <= 16; m += 1) {
+          t = m / 16;
+          y = t > 0.476 ? -h + (h + o.b + 26) * Math.pow((t - 0.476) / 0.524, 1.7) : -h * Math.sin(t / 0.476 * Math.PI / 2);
+          fr.push({ transform: 'translate(' + (vx * (1 - Math.pow(1 - t, 2.2)) + Math.sin(t * 9 + j) * 5).toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotateX(' + Math.round(rx * t) + 'deg) rotateY(' + Math.round(ry * t) + 'deg) rotateZ(' + Math.round(rz) + 'deg)',
+            opacity: t < 0.02 || t > 0.93 ? 0 : 1, offset: t });
+        }
+        an(e, fr, ms, o.at + r() * 110);
+      }
+    }
+    if (k === 'vid') {   /* 아래 금빛 줄이 처음부터 끝까지 한 번 반짝임 */
+      up(u, 120);
+      b = $('band'); b = b ? b.querySelectorAll('.bt') : []; n = b.length; z = n > 1 ? Math.min(70, 560 / (n - 1)) : 0;
+      for (i = 0; i < n; i += 1) {
+        if (!b[i].offsetWidth) continue;
+        q = mk(b[i].parentNode, 'celo', 'left:' + b[i].offsetLeft + 'px;top:' + b[i].offsetTop + 'px;width:' + b[i].offsetWidth + 'px;height:' + b[i].offsetHeight + 'px');
+        an(q, [{ opacity: 0, transform: 'scaleY(1)' }, { opacity: 1, transform: 'scaleY(1.7)', offset: 0.4 }, { opacity: 0, transform: 'scaleY(1)' }], 420, 420 + i * z, 'ease-out');
+      }
+    } else if (k === 'set') {   /* 막대가 통과 줄을 넘는 순간 올라섬 */
+      b = document.querySelector('.zrs.ce .zbar u');
+      if (b) {
+        an(b, [{ clipPath: 'inset(-3px 100% -3px 0)' }, { clipPath: 'inset(-3px 0% -3px 0)' }], 620, 60, 'cubic-bezier(.3,.1,.2,1)');
+        q = mk(b.parentNode, 'celb', 'width:' + b.style.width, b.nextSibling);
+        an(mk(q, ''), [{ transform: 'translateX(-70px)' }, { transform: 'translateX(' + (q.offsetWidth + 10) + 'px)' }], 620, 760, 'ease-in-out');
+      }
+      foil({ n: 30, at: 600, b: 24, h: 74, w: 168, s: 7 });
+      up(u, 420);
+    } else if (k === 'hwk') {   /* 만세 → 이불을 덮고 잠 */
+      foil({ n: 46, at: 380, b: 32, h: 104, w: 172, s: 11 });
+      q = mk(c, 'celf y'); q.innerHTML = '<div>' + celIm('yay') + '</div>';
+      up(q, 160);
+      an(q.firstChild, c.classList.contains('nb') ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: 'none' }, { transform: 'translateY(112%)' }], 340, 2450, 'cubic-bezier(.4,0,.7,.2)');
+      an(mk(q, 'cels'), [{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.9 }, { opacity: 0 }], 2490, 300);
+      up(u, 2850, true);
+    } else {   /* 듣기: 전구에 불이 켜짐 · 틀린 것이 있으면 헤드폰을 낀 모습만 작게 */
+      up(u, 140);
+      b = c.querySelector('.celg');
+      if (b) an(b, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.06)', offset: 0.55 }, { opacity: 0.72, transform: 'scale(1)' }], 620, 760, 'ease-out');
+    }
+    R.t = setTimeout(celEnd, end + 120);
+  }
+  document.addEventListener('pointerdown', celEnd, true);
+  document.addEventListener('keydown', celEnd, true);
+  document.addEventListener('click', function (e) {   /* 끝 몇 초에서 두 번 톡톡(앞으로)의 둘째가 막 나온 다음 단추를 누르지 않게 */
+    if (!T || !T.celV || !T.g3end || Date.now() - T.g3endAt > 350 || !e.target || !e.target.closest || !e.target.closest('#g3End')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
+  /* 영상: 건너뛰지 않고 본 것만 — 이번에 처음 다 봄(본 구간 90%) · 다 본 강의를 다시 볼 때는 이번 바퀴가 90% · 화면이 꺼진 채 끝나면 다음 영상에서 */
+  function celVid() {
+    var D = T.durL > 0 ? T.durL : (+T.lec.dur || 0);
+    if (document.hidden || celMk().v || !celOk('vid')) return false;
+    return (T.rec && !T.vdone ? pctNow() : L.bmPct(L.bmOr(T.cur0 || '', T.local), D)) >= L.DONE;
+  }
+  /* 과제를 방금 모두 끝냄: 오늘 처음이고 손으로 방금 누른 때 = 만세 뒤 잠 · 그 밖에는 자는 모습이 조용히 나타남 */
+  function celHwk() {
+    var c = app.querySelector('.cel-hwk');
+    if (!c) return;
+    if (HK.tp && jzNow() - HK.tp < 2500 && !document.hidden && !celMk().h && celOk('yay')) { celSet('h', 1); celRun('hwk', 300); }
+    else anim(c, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 200, easing: 'ease-out', fill: 'both' });
+    celSee(c);
+  }
+  function celSee(c) {   /* 화면 아래에 있으면 보이는 데까지 */
+    var d = c.getBoundingClientRect().bottom + 56 - window.innerHeight;
+    if (d > 0) { try { window.scrollBy({ top: d, behavior: noMo() ? 'auto' : 'smooth' }); } catch (e) { window.scrollBy(0, d); } }
+    return d > 0;
+  }
+  function celGu() {   /* 구문 = 낼 녹음을 처음 모두 냄(세트마다 한 번) = 완료(원장님 12-30: 선생님이 듣지 않아도) → 시험 통과와 같은 카드 · 못 그리면 false = 전 그대로 */
+    var f = sqFp(S.key), id = String(W.id).slice(-12), a;
+    if (!lsOn() || document.hidden || !celOk('set')) return false;
+    celMk();
+    a = Array.isArray(CELM.g[f]) ? CELM.g[f] : [];
+    if (a.indexOf(id) >= 0) return false;
+    CELM.g[f] = a.concat(id).slice(-40); celSv();
+    if (window.LecRec) window.LecRec.close();
+    W.mode = 'gudone';
+    setPage(setHead('목록') + celHTML('set') + '<section class="zrs ce"><h1 tabindex="-1">완료</h1><p>' + (PVS ? '미리 보기라 녹음은 올리지 않았어요' : '말하기 녹음을 모두 냈어요') + '</p><span class="zbar" aria-hidden="true"><u data-e="1" style="width:100%"></u></span></section><div class="zsp"></div><div class="zft st">' + passNextHTML() + '</div>', 'lx zhm tres');
+    try { window.scrollTo(0, 0); } catch (e) { /* 없음 */ }
+    celRun('set');
+    return true;
+  }
+  function celSt(x, l) {   /* 첫 화면의 «완료»로 그 일지(x 와 같은 반 · 같은 날)의 마지막 과제를 끝냄 = 그 일지를 처음 열 때 같은 장면 */
+    var i;
+    for (i = 0; i < l.length; i += 1) { if (l[i].cls === x.cls && l[i].dk === x.dk && hkV(HK.m[l[i].ky]) !== 2) return; }
+    celSet('s', 1); celPre('yay');
+  }
+  function celJr() {   /* 일지를 다 그린 뒤 부름 */
+    var c = app.querySelector('.cel-hwk'), m = celMk(), u;
+    clearTimeout(CELT);
+    if (!c || c.hidden || !m.s || m.h || !celOk('yay')) return;
+    u = c.querySelector('.celf'); u.style.opacity = 0;
+    CELT = setTimeout(function () {
+      u.style.opacity = '';
+      if (S.view !== 'jr' || c.hidden || document.hidden || app.querySelector('.cel-hwk') !== c) return;
+      celSet('h', 1); celRun('hwk', celSee(c) ? 300 : 0);
+    }, 450);
+  }
   function onScr(r) { var H = window.innerHeight || 0; return !!r && r.width > 0 && r.bottom > 0 && r.top < H; }
   function mphBox(r, rad) { return { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: rad }; }
   function mphClear() { var a = document.querySelectorAll('.mph,.mph-bg'), i; for (i = 0; i < a.length; i += 1) rmEl(a[i]); }
@@ -13924,7 +14163,10 @@ window.__lecStart = function () {
     l2 = nx && !nx.set ? findLec(String(nx.id)) : null;
     g3CvLoad(l2);
     cv = g3CvOk(l2);
-    gp = T.rec && !g3Fin() ? g3Gap() : null;
+    fin = g3Fin();
+    if (!T.g3end) T.celV = fin && celVid();   /* CEL 오늘 처음 끝까지 본 영상 = 한 장면(글 단추 하나 · 처음부터 눌림 · 표지 없이) */
+    if (T.celV) cv = false;
+    gp = T.rec && !fin ? g3Gap() : null;
     if (gp) {
       cv = false;
       btn = '<button type="button" class="g3nx" data-act="g3gap" data-t="' + esc(String(gp.t)) + '">' + esc(gp.lab) + '</button>' +
@@ -13936,12 +14178,13 @@ window.__lecStart = function () {
     else if (cv) btn = '<button type="button" class="g3nx g3nc" data-act="endnext" data-id="' + esc(nx.id) + '" aria-label="' + esc(M.g3Nx + ' ' + l2.title + M.g3NxOpen) + '">' +
       '<span class="g3cv"></span><span>' + esc(M.g3Nx) + '</span><i aria-hidden="true">\u203A</i></button>';
     else btn = '<button type="button" class="g3nx" data-act="endnext" data-id="' + esc(nx.id) + '">' + esc(M.g3Next + ((l2 && l2.title) || nx.lab)) + '</button>';
-    fin = g3Fin();
-    var ce = cdlEnd(true);   /* cdl-5 처음 닿은 날 = «세 번 다 봤어요» */
-    h = '<div class="g3e1' + (fin ? '' : ' nd') + '"><span class="g3ck">' + icon('check', 20) + '</span><span>' + esc(fin ? (ce && ce[0] ? ce[0] : M.g3End) : M.g3Came) + '</span></div><div class="g3e2">' + btn + '</div>';
+    var ce = cdlEnd(true), c0;   /* cdl-5 처음 닿은 날 = «세 번 다 봤어요» */
+    h = '<div class="g3e1' + (fin ? '' : ' nd') + '"><span class="g3ck">' + icon('check', 20) + '</span><span>' + esc(fin ? (ce && ce[0] ? ce[0] : M.g3End) : M.g3Came) + '</span></div><div class="g3e2">' + (T.celV ? celHTML('vid') : '') + btn + '</div>';
     if (T.endSig !== h) {
+      c0 = T.celV ? e.querySelector('.cel') : null;
       T.endSig = h; e.innerHTML = h;
-      e.className = cv ? 'g3end cv' : 'g3end';
+      if (c0) e.querySelector('.g3e2').replaceChild(c0, e.querySelector('.cel'));   /* 진도 답으로 글만 바뀜 = 올라오던 물고기는 그대로 */
+      e.className = cv ? 'g3end cv' : T.celV ? 'g3end ce' : 'g3end';
       if (cv) e.querySelector('.g3cv').appendChild(T.g3cv.im);   /* 미리 받은 그림을 그대로 넣음(다시 받지 않음) */
       if (T.g3end) g3EndLate(e, Date.now() - T.g3endAt);
     }
@@ -13950,7 +14193,7 @@ window.__lecStart = function () {
     T.endOn = true; T.g3end = true; T.g3endAt = Date.now();
     e.hidden = false;
     if (v) v.classList.add('g3e');
-    if (fin) g3Lit();
+    if (T.celV) { celSet('v', 1); celRun('vid'); } else if (fin) g3Lit();
     rs = $('resume');
     if (rs) { rs.hidden = true; rs.removeAttribute('data-mv'); }
     T.mv = null; T.g3reOff = true;
@@ -13983,6 +14226,7 @@ window.__lecStart = function () {
     var D = T.durL > 0 ? T.durL : (+T.lec.dur || 0), nx;
     if (T.g3cvPre || !T.played || !(D > 0) || lecTime() < D - 90) return;
     T.g3cvPre = true;
+    if (!celMk().v) celPre('vid');
     nx = endNext();
     g3CvLoad(nx && !nx.set ? findLec(String(nx.id)) : null);
   }
@@ -14099,6 +14343,7 @@ window.__lecStart = function () {
     if (v) v.classList.remove('g3e');
     if (pw) { pw.hidden = true; pw.innerHTML = ''; }
     T.endOn = false; T.g3end = false; T.endSig = ''; T.g3cvUp = '';
+    if (T.celV) { T.celV = false; celEnd(); }
     if (T.pwaHint) T.pwaHint = false;
     T.stSig = ''; T.g3nSig = '';
   }
@@ -15292,6 +15537,7 @@ window.__lecStart = function () {
   }, true);
 
   function teardown() {
+    celEnd();
     lgWall(false);
     if (window.LecLis) window.LecLis.close();   /* LI1: 고른 답을 보내고 소리를 멈춤 */
     voStop();   /* VC1: 히즈톡 다시 받기 시계 */

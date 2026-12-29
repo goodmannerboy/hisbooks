@@ -746,7 +746,7 @@
       cue(X.err[0], X.err[1]); go('다시 해 보기', 'on');
       if (X.o.on.drill) s.push(['drill', '녹음 없이 연습하기']);
     } else if (!ks.length) {
-      cue(r.o === r.n ? '모두 좋아요를 받았어요' : (r.s > r.g ? '모두 냈어요 · 원장 선생님이 듣기 전' : '모두 냈어요')); go('정답과 견주기', 'on');
+      cue(r.o === r.n ? '모두 좋아요를 받았어요' : '모두 냈어요'); go('정답과 견주기', 'on');
       s.push(['redo', '처음부터 다시 말하기']);
       if (X.o.on.drill && !many) s.push(['drill', '연습하기']);
     } else {

@@ -123,7 +123,7 @@ def t_phone():
                 c, p = go(R, who, w, h, wait=700); f = p.tap if w < 1000 else p.click
                 for t in ('오늘', '강의'):
                     tab(p, t); p.evaluate("() => { const e = document.querySelector('.demo'); if (e) e.remove(); window.scrollTo(0, 0); }"); f(UP); p.wait_for_timeout(200); s = p.evaluate(SEEN); n = 3 if who == 'joey' else 4; ht = '52' if w <= 760 else '46'
-                    ck(s['it'] == [ht] * n and s['in'] and s['over'] <= 0 and s['gap'] == 10, '%d×%d %s %s' % (w, h, who, t), s); shot(p, 'w%d_%s_%s' % (w, who, 'today' if t == '오늘' else 'lec')); p.keyboard.press('Escape'); p.wait_for_timeout(60)
+                    ck(s['it'] == [ht] * n and s['in'] and s['over'] <= 0 and s['gap'] == 10, '%d×%d %s %s' % (w, h, who, t), s); shot(p, 'w%d_%s_%s' % (w, who, 'today' if t == '오늘' else 'lec')); p.keyboard.press('Escape'); p.wait_for_timeout(450)
                 f(UP); p.wait_for_timeout(120); f(LST + ' [data-act=upDoc]'); p.wait_for_timeout(450); ck(txt(p, '#sd-t') == '수업 자료 올리기' and p.locator('#main .menu').count() == 0, '%d %s · 눌러서 수업 자료' % (w, who), txt(p, '#sd-t')); ck(not p._er and not p._con, '오류 없음', (p._er, p._con)); c.close()
         # 글자를 두 배로 키운 폰: 줄이 접혀도 창 안
         c, p = go(R, w=360, h=740); p.add_style_tag(content='.up-m [role=menuitem]{font-size:28px!important;line-height:34px!important}.up-m .mk{font-size:24px!important;line-height:30px!important}'); p.evaluate("() => { const e = document.querySelector('.demo'); if (e) e.remove(); }"); p.tap(UP); p.wait_for_timeout(200); s = p.evaluate(SEEN); shot(p, 'big'); ck(s['box'][0] >= 0 and s['box'][2] <= 360 and s['over'] <= 0 and not any('가림' in x for x in s['it']), '글자를 키워도 옆으로 안 넘침', s); li.end(p, 'phone')

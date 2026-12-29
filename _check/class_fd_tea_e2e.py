@@ -143,9 +143,9 @@ def seed(p, t, m):
     p.evaluate("([i,c])=>{__b[i]=c}", [r['id'], {r['sid'][names.index(n)]: v for n, v in m.items()}])
 
 
-def tick(p):
+def tick(p, ms=5600):
     """15초를 기다리지 않고 표만 새로: 탭이 다시 보일 때의 길을 씀(5초가 넘은 것처럼 · 앱 전체 새로 읽기는 안 걸리게 짧게)"""
-    p.evaluate("()=>{var d=Date.prototype.getTime;Date.prototype.getTime=function(){return d.call(this)+5600};document.dispatchEvent(new Event('visibilitychange'));Date.prototype.getTime=d}")
+    p.evaluate("()=>{var d=Date.prototype.getTime;Date.prototype.getTime=function(){return d.call(this)+%d};document.dispatchEvent(new Event('visibilitychange'));Date.prototype.getTime=d}" % ms)
     p.wait_for_timeout(500)
 
 
@@ -156,7 +156,7 @@ def t_cell(b):
     ck(t, '«폴더 없이 올린 세트» 묶음', '#폴더 없이 올린 세트' in rows(p), rows(p))
     gu = p.evaluate("()=>{var e=document.querySelector('[data-kd=gu]');return e?e.closest('tr').querySelector('[data-act=fdSet]').innerText.trim():''}")
     seed(p, v, {k: x[0] for k, x in VOC.items()})
-    seed(p, gu, {'김하늘': {'d': 8, 'k': 8, 'a': 0, 'm': 10, 'y': 0}, '박구름': {'d': 10, 'k': 10, 'a': 0, 'm': 10, 'y': 0}, '이바다': {'d': 7, 'k': 5, 'a': 0, 'm': 10, 'y': 2}, '정단비': None})
+    seed(p, gu, {'김하늘': {'d': 8, 'k': 8, 'a': 0, 'm': 10, 'y': 0}, '박구름': {'d': 10, 'k': 10, 'a': 0, 'm': 10, 'y': 0}, '이바다': {'d': 7, 'k': 5, 'a': 0, 'm': 10, 'y': 2}, '정단비': None, '최새봄': {'d': 10, 'k': 0, 'a': 0, 'm': 10, 'y': 10}})
     tick(p); r = row(p, v); n = heads(p)
     ck(t, '어휘 칸 값', r['c'] == [VOC[x][1] for x in n], r['c'])
     ck(t, '✓ 는 통과만', r['ck'] == [n_ in ('김하늘', '최새봄') for n_ in n], r['ck'])
@@ -165,6 +165,11 @@ def t_cell(b):
     ck(t, '칸에 말(이름 · 결과)', '김하늘 · 92점 통과' in r['t'][n.index('김하늘')] and '안 함' in r['t'][n.index('이바다')], r['t'])
     g = row(p, gu)
     ck(t, '구문 칸 8/10 · 다 좋아요면 ✓ · 안 들은 녹음 점', [g['c'][n.index(x)] for x in ('김하늘', '박구름', '이바다', '정단비')] == ['8/10', '10/10', '7/10', '–'] and g['ck'][n.index('박구름')] and g['dot'][n.index('이바다')] and not g['dot'][n.index('김하늘')], g)
+    j = n.index('최새봄')
+    ck(t, '구문을 모두 냈으면 듣지 않아도 ✓ · 안 들은 녹음은 ✓ 위의 점(칸 밖으로 안 나감)', g['c'][j] == '10/10' and g['ck'][j] and g['dot'][j] and '안 들은 녹음 10' in g['t'][j] and
+       p.evaluate("()=>{var u=document.querySelector('.fd-t td i u'),r=u.getBoundingClientRect(),c=u.closest('td').getBoundingClientRect();return r.width>=4&&r.right<=c.right&&r.top>=c.top}"), g)
+    seed(p, gu, {'최새봄': {'d': 10, 'k': 0, 'a': 1, 'm': 10, 'y': 9}}); tick(p, 11600); g = row(p, gu)
+    ck(t, '«다시»가 하나라도 있으면 ✓ 없음', g['c'][j] == '10/10' and not g['ck'][j] and g['dot'][j] and '다시 1' in g['t'][j], g)
     ck(t, '머리 칸 scope', p.locator('.fd-t thead th[scope=col]').count() == 6 and p.locator('.fd-t tr[data-r] th[scope=row]').count() == len(a) and p.locator('.fd-t tr.f th[scope=rowgroup]').count() >= 2)
     cl(p, '.fd-t tr.f [data-act=fdGoF]', 600)
     ck(t, '폴더 이름 → 보관함의 그 폴더', p.query_selector('.fd-who') and F1 in T(p, '.sx-r h2'), T(p, '.sx-r'))

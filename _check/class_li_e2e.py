@@ -818,7 +818,12 @@ def t_b7():
         d = fitz.open(); g = d.new_page(width=400, height=300); g.insert_text((40, 40), 'note'); s = g.add_rect_annot(fitz.Rect(100, 100, 300, 200)); s.set_colors(stroke=(1, 0, 0), fill=(1, 0, 0)); s.set_flags(0); s.update(); g2 = d.new_page(width=400, height=300); s = g2.add_rect_annot(fitz.Rect(100, 100, 300, 200)); s.set_colors(stroke=(0, 0, 1), fill=(0, 0, 1)); s.set_flags(4); s.update(); q = os.path.join(TD, '필기.pdf'); d.save(q)
         p.set_input_files('#lt-file', q); rd(p); p.fill('#sd input[id^=lt-nm]', '필기'); cls(p, 0) if p.locator('#sd [data-act=ltCls].on').count() == 0 else None; p.evaluate("""() => { const s = LecMock.staff, o = s.filePut; window.__px = {}; s.filePut = function (b, path, x) { const n = path.split('/')[1]; const r = o.apply(s, arguments); if (n[0] !== 'p') return r; return createImageBitmap(x).then(m => { const k = document.createElement('canvas'); k.width = m.width; k.height = m.height; const g = k.getContext('2d'); g.drawImage(m, 0, 0); __px[n] = [].slice.call(g.getImageData(m.width >> 1, m.height >> 1, 1, 1).data, 0, 3); return r; }); }; }""")
         p.click('#lt-go'); p.wait_for_selector('#sd .lt-ok'); x = p.evaluate('() => __px'); ck(x.get('p01.webp', [0])[0] > 200 and x['p01.webp'][2] < 90 and x.get('p02.webp', [255])[0] < 90 and x['p02.webp'][2] > 200, 'PDF 위에 덧쓴 필기도 그림에 있음', x); esc(p)
-        opn(p); p.evaluate("() => { window.__raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 1; }"); p.set_input_files('#lt-file', f('관계대명사 정리.pdf')); p.wait_for_timeout(5000); t = txt(p, '#sd .pdc'); ck('4쪽' in t and '빼기' in t, '다른 탭에 가 있어도 끝까지 읽음', t); p.evaluate("() => { window.requestAnimationFrame = __raf; }")
+        opn(p); p.evaluate("() => { window.__raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 1; }"); p.set_input_files('#lt-file', f('관계대명사 정리.pdf')); t = ''
+        for _ in range(80):   # wait_for_function 은 막아 둔 그리기 신호를 기다려 못 씀 · 밀린 컴퓨터에서도 다 읽을 때까지
+            p.wait_for_timeout(500); t = txt(p, '#sd .pdc')
+            if '4쪽' in t and '읽는 중' not in t: break
+        ck('4쪽' in t and '빼기' in t and '읽는 중' not in t, '다른 탭에 가 있어도 끝까지 읽음', t)
+        p.evaluate("() => { window.requestAnimationFrame = __raf; }")
         # 8) 올리는 동안만 닫기 전에 물음 · 매달리면 끊고 알림
         dl = []; p.on('dialog', lambda q: (dl.append(q.type), q.dismiss()))
         p.evaluate("() => { const o = window.setTimeout; window.setTimeout = (f, ms, ...a) => o(f, ms > 20000 ? 300 : ms, ...a); __hang = 1; }"); p.fill('#sd input[id^=lt-nm]', '매달림'); cls(p, 0) if p.locator('#sd [data-act=ltCls].on').count() == 0 else None; p.click('#lt-go'); p.wait_for_timeout(150)

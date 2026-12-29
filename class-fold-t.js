@@ -136,7 +136,7 @@
     var CK = '<i aria-hidden="true">✓</i>';
     /* 칸 하나 {h 그림, c 모양, t 말} */
     function cell(p) {
-      var d, n, x, a;
+      var d, n, x, a, y;
       if (!p) return { h: '<span class="sr">안 연 세트</span>', c: 'q0', t: '' };
       if (!B || B.c !== cur()) return { h: '', c: 'q1', t: '' };
       d = p.d;
@@ -146,8 +146,9 @@
       if (p.k === 'gu') {
         n = +d.m || 0; x = +d.d || 0;
         if (!x) return no('안 냄');
-        a = n > 0 && (+d.k || 0) >= n;
-        return ok(x + '/' + n, a ? CK : (+d.y ? '<u aria-hidden="true"></u>' : ''), n + '개 가운데 ' + x + '개 냄' + (a ? ' · 모두 좋아요' : (+d.y ? ' · 안 들은 녹음 ' + (+d.y) : '') + (+d.a ? ' · 다시 ' + (+d.a) : '')));
+        a = n > 0 && x - (+d.a || 0) >= n;   /* 모두 냄 = 완료(원장님 12-30: 듣지 않아도 · 학생 앱의 setDone 과 같은 셈) · 점 = 안 들은 녹음이 있음 */
+        y = +d.y ? '<u aria-hidden="true"></u>' : '';
+        return ok(x + '/' + n, a ? CK.replace('</i>', y + '</i>') : y, n + '개 가운데 ' + x + '개 냄' + (n > 0 && (+d.k || 0) >= n ? ' · 모두 좋아요' : (+d.y ? ' · 안 들은 녹음 ' + (+d.y) : '') + (+d.a ? ' · 다시 ' + (+d.a) : '')));
       }
       if (p.k === 'lis') {
         n = +d.m || +p.it.n || 0;
@@ -177,7 +178,7 @@
       return o.folders().some(function (x) { return x.sets.length && a.indexOf(x.name) >= 0; }) ? '세트를 불러오는 중이에요' : '연 폴더에 아직 세트가 없어요';
     }
     function tblHtml() {
-      var gs = rows(), st = stu(cur()), n = st.length, w = n > 8 ? 54 : (n > 5 ? 56 : 76), h, wait = !B || B.c !== cur();
+      var gs = rows(), st = stu(cur()), n = st.length, w = n > 5 ? (gs.some(function (g) { return g.a.some(function (r) { return kd(r.it) === 'gu'; }); }) ? 64 : (n > 8 ? 54 : 56)) : 76, h, wait = !B || B.c !== cur();
       SG = sig(gs, st); K = {};
       if (!gs.length) return '<p class="empty">' + noTx() + '</p>';
       if (!n) return '<p class="empty">이 반에 학생이 없어요.</p>';
