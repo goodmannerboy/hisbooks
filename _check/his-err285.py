@@ -300,6 +300,8 @@ def e3(b, port):
     tx = []
     for page in ('index.html', 'index.base.html'):
         p = kiosk(b, port, page); tx.append(re.sub(r'[\d.:]+', '#', p.evaluate("()=>{ let e=document.querySelector('[data-kk]'); while(e&&getComputedStyle(e).position!=='fixed') e=e.parentElement; return e?e.innerText:''; }")).replace('뒷 ', '뒤 ').replace('전화번호 뒤 ', '뒤 ')); p.context.close()   # 키오스크 덮개만(뒤에 깔린 관리 화면 글은 판마다 다름 · «뒷 4자리» → «뒤 4자리»는 §8-294 · 앞에 «전화번호»를 붙인 것은 §8-317)
+    hd = [x.split('뒤 #')[0] for x in tx]; tx = [x[x.find('뒤 #'):] for x in tx]   # 머리는 v33.458(§8-336)에서 새로 짬 → 안내 글부터 끝까지만 견줌
+    ck('E3 머리에는 날짜 · 인사 · 시계', all(k in hd[0] for k in ('TODAY', '오늘도 반가워요', '#PM')), hd[0])
     ck('E3 대기 화면 글은 바탕과 같음', tx[0] == tx[1] and len(tx[0]) > 20, [(u, v) for u, v in zip(tx[0].split('\n'), tx[1].split('\n')) if u != v][:4] or [len(t) for t in tx])
 
 

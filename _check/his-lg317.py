@@ -74,9 +74,11 @@ def static():
     leak = [x for s, p in own for x in sels(s) if not re.match(p, x)]; few = [len(sels(s)) for s, _ in own]
     ck('S 꾸밈은 로그인 셋과 등하원 화면에만 걸림(다른 화면으로 안 샘 · %s줄)' % ' · '.join(map(str, few)), not leak and min(few) >= 30, leak[:4] or few)
     ck('S 등하원 그림은 처음에 못 받아도 저절로 다시 받아 봄', "this._wakeEnsure=function(){ if(window.__hisKiosk) self._z3Load();" in T and '(now - z.t) < 30000' in T)
-    at = lambda r: [-float(x or 0) for x in re.findall(r + r'::before\{[^}]*background-position:(-?[\d.]*)(?:em)? ', K)]
-    dg = at(r'\.kiow \.kr-t i\[data-d="[0-9c]"\]:not\(\[data-d=x\]\)'); wd = at(r'\.kiow \.kr-l\[data-o="[01]"\]') + at(r'\.kiow \.kr-p\[data-a=(?:PM|AM)\]')
-    ck('S 숫자 0~9 와 «:» · 등원 · 하원 · PM · AM 이 저마다 제 그림(차례대로 한 칸씩)', len(dg) == 11 and dg == sorted(set(dg)) and len(wd) == 4 and wd[0] < wd[1] and wd[2] < wd[3], [dg, wd])
+    N = cut(T, '/* 등하원 새 화면(§8-336)', '/* 등하원 새 화면 끝 */')     # 12-29 : 시각은 그림 조각 대신 글자로(가는 획) · 초록 판은 첫 화면의 머리와 결과 화면의 한마디에만
+    ck('S 시각 · 등원 · 하원 · AM · PM 은 글자로 씀(그림 조각은 안 남음)', 'data-d=' not in K and '.kr-l[data-o' not in K and '.kr-p[data-a' not in K and '{{ kResultHr }}<b>{{ kResultCl }}</b>{{ kResultMn }}' in T)
+    ck('S 초록 판은 두 곳뿐(첫 화면의 머리 · 결과 화면의 한마디) · 결과 화면 이름 위에는 없음', N.count('assets/k3/kpa.jpg') == 1 and N.count('assets/k3/kpr.jpg') == 1 and '.kiow .kio-hero{background:url(assets/k3/kpa.jpg)' in N and '.kiow .kr-nt{background:url(assets/k3/kpr.jpg)' in N)
+    ck('S 새 꾸밈에도 오래된 브라우저가 모르는 것 없음', not re.search(r':has\(|image-set|color-mix|@container|@layer|text-wrap|aspect-ratio:(?!1[0-9]/)|[0-9][sdl]v[hw]\b|(?<!-)mask(-image)?:', re.sub(r'\(min-aspect-ratio:[^)]*\)', '', N)))
+    leak = [x for x in sels(N) if not re.match(r'(\.kiow |\.z3k |\[data-kn="1"\] )*(\.(kio|kr|kfx|z3c|z3nv|kh|knl|knt)|\[data-kk)', x)]; ck('S 새 꾸밈은 등하원 화면에만 걸림', not leak and len(sels(N)) > 60, leak[:5] or len(sels(N)))
     ck('S 히즈클래스 꾸밈은 밝은 화면에서만(먹빛은 전과 같음)', not [x for x in re.findall(r'(?:^|\})\s*([^{}@/]+)\{', C1) if '.lgv' in x and 'html:not(.dk)' not in x and 'html.lgw' not in x], [x for x in re.findall(r'(?:^|\})\s*([^{}@/]+)\{', C1) if '.lgv' in x and 'html:not(.dk)' not in x][:3])
     if A.base and '안쪽 3D(히즈클래스)' not in open(os.path.join(ROOT, 'class.html'), encoding='utf-8').read():   # 안쪽 3D 부터는 로그인 밖도 일부러 바뀜
         d = subprocess.run(['git', '-C', ROOT, '-c', 'core.autocrlf=false', 'diff', '-U0', A.base, '--', 'class.html'], capture_output=True).stdout.decode('utf-8').split('\n')
@@ -156,9 +158,10 @@ def dark(b, port):
 
 KP = r"""()=>{ const q=s=>[...document.querySelectorAll(s)].filter(e=>e.getClientRects().length), n=x=>Math.round(x*10)/10, r=e=>{const b=e.getBoundingClientRect();return [n(b.left),n(b.top),n(b.right),n(b.bottom)];};
   const o={cls:document.documentElement.className.split(' ').filter(c=>/^(kio|z3)/.test(c)).sort().join(' '),h:innerHeight,w:innerWidth}; const res=q('.kio-res')[0];
-  if(res){ o.pos=q('.kio-tr,.kio-tr>span,.kr-t i,.kfx-n').map(r); const g=document.createRange(); g.selectNodeContents(q('.kfx-n')[0]); o.name=Math.max(...[...g.getClientRects()].filter(x=>x.width>1).map(x=>x.right)); o.nb=q('.kfx-n')[0].getBoundingClientRect().bottom; const t=q('.kio-tr')[0].getBoundingClientRect(); o.tl=t.left; o.tt=t.top; o.tr=t.right; o.tx=q('.kr-t')[0].textContent; o.lb=q('.kr-l')[0].textContent; o.ap=q('.kr-p')[0].textContent; o.bg=getComputedStyle(res).backgroundImage; o.ch=q('.z3c').length; }
+  if(res){ o.pos=q('.kio-tr,.kio-tr>span,.kfx-n,.kr-nt,.kr-nm,.kr-nf').map(r); const g=document.createRange(); g.selectNodeContents(q('.kfx-n')[0]); o.name=Math.max(...[...g.getClientRects()].filter(x=>x.width>1).map(x=>x.right)); o.nb=q('.kfx-n')[0].getBoundingClientRect().bottom; const t=q('.kio-tr')[0].getBoundingClientRect(); o.tl=t.left; o.tt=t.top; o.tr=t.right; o.tx=q('.kr-t')[0].textContent; o.lb=q('.kr-l')[0].textContent; o.ap=q('.kr-p')[0].textContent; o.bg=getComputedStyle(res).backgroundImage; o.ch=q('.z3c').length; }
   else { const k=q('.kio-pad [data-kk]'), T=s=>{ const e=q(s)[0]; if(!e) return null; const g=document.createRange(); g.selectNodeContents(e); return r(g); }; o.pos=q('.kio-gd,.kio-gx,.kio-st,[data-kdot],[data-ksame] button,.kio-pad [data-kk],.kio-note').map(r); o.gd=T('.kio-gd'); o.st=T('.kio-st'); o.gx=T('.kio-gx'); o.dot=q('[data-kdot]').map(r); o.under=innerHeight-Math.max(...k.map(e=>e.getBoundingClientRect().bottom)); o.bg=getComputedStyle(q('.kio-scr')[0]).backgroundImage; }
   return o; }"""
+MSGS = r"""()=>{ const L=window.__L,o={n:0,f:1,bad:[]},go=v=>{ if(typeof v==='string'){ if(!v.trim()) return; const s=v.replace(/\{이름\}/g,'가온').replace(/\{[A-Z]\}/g,'100'),r=L._kNoteFit(s),n=r.t.split('\n').length; o.n++; o.f=Math.min(o.f,parseFloat(r.f)); if(n>2||r.t.replace(/\s+/g,'')!==s.replace(/\s+/g,'')) o.bad.push(s); } else if(v&&typeof v==='object') Object.values(v).forEach(go); }; go(L._kMsgs()); return o; }"""
 IDLE = "()=>window.__L.setState({ kiosk:true, kioskExit:false, checkinDigits:'', checkinMsg:'', checkinResult:null })"
 DONE = "(a)=>window.__L.setState({ kiosk:true, kioskExit:false, checkinDigits:'', checkinMsg:'', checkinResult:Object.assign({name:'김가온',given:'가온',word:'등원',time:'16:52',birthday:false,seq:37}, a) })"
 TWO = "(x)=>window.__L.setState({ kiosk:true, kioskExit:x, checkinDigits:'12', checkinMsg:'', checkinResult:null })"
@@ -205,6 +208,9 @@ def kiosk(b, port, w, h):
             pass
         y = {}
         p.evaluate(IDLE); p.wait_for_timeout(300); y['첫'] = p.evaluate(KP); y['첫']['png'] = p.screenshot()
+        if v == '온 판':
+            y['시계'] = p.evaluate("()=>{const e=document.querySelector('[data-kclk]'),d=new Date(),h=d.getHours();return [e?e.textContent:'',((h%12)||12)+':'+('0'+d.getMinutes()).slice(-2)+(h<12?'AM':'PM')]}")
+            y['말'] = p.evaluate(MSGS)
         p.evaluate(TWO, False); p.wait_for_timeout(250); y['둘'] = p.evaluate(KP); y['둘']['png'] = p.screenshot()
         p.evaluate(TWO, True); p.wait_for_timeout(250); y['나가기'] = p.evaluate(KP); y['나가기']['png'] = p.screenshot()
         p.evaluate(SAME, True); p.wait_for_timeout(300); y['같은 번호'] = p.evaluate(KP); y['같은 번호']['png'] = p.screenshot(); p.evaluate(SAME, False); p.evaluate(IDLE); p.wait_for_timeout(150)
@@ -220,7 +226,9 @@ def kiosk(b, port, w, h):
             except Exception:
                 y['다시'].append(False)
         X[v] = y; er += p.errs; p.context.close()
-    a, z = X['온 판'], X['안 온 판']; back = z.pop('다시')
+    a, z = X['온 판'], X['안 온 판']; back = z.pop('다시'); clk = a.pop('시계'); say = a.pop('말')
+    ck(t + ': 머리의 시계가 지금 시각(%s)' % clk[0], clk[0] == clk[1], clk)
+    ck(t + ': 한마디 %d가지가 글자 하나 안 빠지고 두 줄 안 · 거의 제 크기(가장 작은 것 %.2f배)' % (say['n'], say['f']), say['n'] > 200 and not say['bad'] and say['f'] >= .9, say)
     ck(t + ': 그림을 다 받으면 벽과 3D 글자 · 못 받으면 그대로', 'kiow' in a['첫']['cls'] and 'kiow' not in z['첫']['cls'] and 'z3k' in z['첫']['cls'], [a['첫']['cls'], z['첫']['cls']])
     g = max(max([abs(p - q) for x, y in zip(a[k]['pos'], z[k]['pos']) for p, q in zip(x, y)] or [999]) if len(a[k]['pos']) == len(z[k]['pos']) else 999 for k in a if k != '생일')
     ck(t + ': 그림이 와도 자리가 안 움직임(가장 많이 움직인 곳 %.1fpx)' % g, g <= .6)

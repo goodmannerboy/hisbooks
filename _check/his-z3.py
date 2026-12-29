@@ -43,18 +43,18 @@ src = open(os.path.join(ROOT, 'index.html'), encoding='utf-8', newline='').read(
 adm = open(os.path.join(ROOT, 'class-admin.html'), encoding='utf-8', newline='').read()
 print('=' * 60 + '\n 관리 화면 · 키오스크 3D 검사 (his-z3 · §8-294)\n' + '=' * 60)
 
-# 1. 그림 (v33.449 · §8-317 에서 첫 화면의 큰 물고기 로고 한 장을 빼고 벽의 돋을새김으로 바꿈 → 20장에서 19장)
+# 1. 그림 (v33.449 · §8-317 에서 첫 화면의 큰 물고기 로고 한 장을 빼고 벽의 돋을새김으로 바꿈 → 20장에서 19장 · v33.458 · §8-336 에서 숫자 단추 여섯 모양을 zkey 한 장에 모음 → 18장)
 use = set(re.findall(r'assets/k3/(z[a-z0-9]+)\.webp', T + adm))
 for m in re.finditer(r"(?:get\(|const L = )\[('z[^\]]+)\]", T): use |= set(re.findall(r'z[a-z0-9]+', m.group(1)))
 use = sorted(use)
 have = sorted(f[:-5] for f in os.listdir(os.path.join(ROOT, 'assets', 'k3')) if re.match(r'z[a-z0-9]+\.webp$', f)); kb = sum(os.path.getsize(os.path.join(ROOT, 'assets', 'k3', f + '.webp')) for f in have) / 1024
-ck('쓰는 그림 %d장이 모두 있고, 안 쓰는 그림 없음(%.0fKB)' % (len(use), kb), use == have and len(use) == 19 and kb < 300, [sorted(set(use) ^ set(have)), kb])
+ck('쓰는 그림 %d장이 모두 있고, 안 쓰는 그림 없음(%.0fKB)' % (len(use), kb), use == have and len(use) == 18 and kb < 300, [sorted(set(use) ^ set(have)), kb])
 
 # 2. 키오스크
 KK = [x for x in tags(M, 'data-kk="{{ kk.key }}"')]
 ck('숫자 단추: 그림이 없어도 예전 단추 모양이 그대로 있음', len(KK) == 1 and 'background:{{' in KK[0] and 'box-shadow:' in KK[0], KK)
 ck('숫자 단추: 그림이 다 온 뒤에만 바꿈(html.z3k · z3p)', T.count("classList.add('z3k')") == 1 and T.count("classList.add('z3p')") == 1 and '.z3k [data-kk]::before' in T)
-ck('그림은 키오스크를 켤 때만 받음', T.count('this._z3Load();') == 2 and 'if (this.state && this.state.kiosk) { this._paintDots(); this._z3Load(); }' in T)
+ck('그림은 키오스크를 켤 때만 받음', T.count('this._z3Load();') == 2 and 'if (this.state && this.state.kiosk) { this._paintDots(); this._paintClk(); this._z3Load(); }' in T)
 ch = tags(M, 'class="z3c"')
 ck('캐릭터 자리는 하나 · 축하하는 날에만(생일 · 티어 · 등원 수 · 과제 연속 · 첫 등원)', len(ch) == 1 and M.count('value="{{ kFxCh }}"') == 1 and set(re.findall(r'\.z3c\[data-p=(\w+)\]', T)) == {'yay', 'gem', 'num', 'pot'})
 ck('첫 화면은 로고만(원장님 12-25 · v33.449 부터 벽의 돋을새김) · «전화번호 뒤 4자리»', 'zfish' not in T and 'z3w' not in T and 'class="kio-scr"' in M and T.count('뒷 4자리') == 0 and M.count('>전화번호 <b>뒤 4자리</b>를 눌러주세요</div>') == 1)
