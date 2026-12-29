@@ -338,6 +338,30 @@ sleep 2
 shot 5-icon-2
 sh_ input keyevent KEYCODE_HOME
 
+# ---------------------------------------------------------------- 켜지는 모습 영상(덮개와 쪽 사이에 흰 화면이 얼마나 보이는지 재려고)
+film() {
+  sh_ input keyevent KEYCODE_HOME
+  sleep 3
+  timeout 45 adb shell 'screenrecord --time-limit 15 --size 432x960 --bit-rate 1500000 /sdcard/film.mp4' < /dev/null > /dev/null 2>&1 &
+  local rec=$!
+  sleep 2
+  icon
+  wait $rec
+  sleep 1
+  adb pull /sdcard/film.mp4 "$OUT/film-$1.mp4" > /dev/null 2>&1 || see "켜지는 모습 $1: 영상을 못 찍음"
+  sh_ rm -f /sdcard/film.mp4
+}
+for m in light dark; do
+  [ $m = dark ] && sh_ cmd uimode night yes
+  stop
+  film "$m-cold"
+  # 크롬은 살아 있고 앱만 «뒤로»로 닫은 뒤(날마다 여는 모습)
+  sh_ input keyevent KEYCODE_BACK
+  sleep 2
+  film "$m-warm"
+done
+sh_ cmd uimode night no
+
 # ---------------------------------------------------------------- 스토어에 올릴 것처럼 줄인 앱
 stop
 crash wrong-link
