@@ -163,7 +163,9 @@ for u in "$H" "${H}class-admin.html" "${H}home.html" "http://goodmannerboy.githu
 done
 
 # ---------------------------------------------------------------- 처음 켬(이 폰에는 넘겨 준 글이 없음)
+# 홈 단추가 늦게 처리되면 방금 켠 앱이 뒤로 가므로 잠깐 기다림
 sh_ input keyevent KEYCODE_HOME
+sleep 4
 adb logcat -c
 icon
 for i in 1 2 3 4 5 6; do shot "1-first-$i"; done
@@ -172,7 +174,8 @@ shot 1-first-end
 o=$(last_open)
 w=$(echo "$o" | sed -n 's/.*waited=\([0-9]*\).*/\1/p')
 if [ -z "$w" ]; then
-  bad '처음 켬: 앱이 열기까지 가지 못함'
+  bad "처음 켬: 앱이 열기까지 가지 못함 (앞 화면 $(front))"
+  sh_ 'logcat -d -b events,system,main -v threadtime' | grep -E ' wm_|ActivityTaskManager|HisClass' | tail -400 > "$OUT/log-first.txt"
 elif [ "$w" -le 2900 ]; then
   ok "처음 켬: $o ms"
 else
