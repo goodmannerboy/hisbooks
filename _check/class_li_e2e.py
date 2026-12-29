@@ -436,7 +436,7 @@ def t_c1():
         p.click('.tabs [data-v=lec], .tabs .ni:nth-child(2)'); p.wait_for_timeout(700)
         print(txt(p, 'main h1'), '|', p.locator('tr.lr').count(), 'rows', p.locator('tr.lr[data-row^="doc:"]').count(), 'docs')
         shot(p, 'c1_lec')
-        p.click('[data-act=newLec]'); p.wait_for_timeout(500); shot(p, 'c1_new')
+        p.click('[data-act=upMenu]'); p.click('[data-act=newLec]'); p.wait_for_timeout(500); shot(p, 'c1_new')
         print('tabs', p.locator('#ed .lt-tabs').count())
         if p.locator('#ed .lt-tabs').count():
             p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(500); shot(p, 'c1_doc')
@@ -456,7 +456,7 @@ def t_c2():
         c, p = tea(R, net=True)
         tab(p, 2)
         n0 = p.locator('tr.lr[data-row^="doc:"]').count()
-        p.click('[data-act=newLec]'); p.wait_for_timeout(300)
+        p.click('[data-act=upMenu]'); p.click('[data-act=newLec]'); p.wait_for_timeout(300)
         p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(300)
         p.click('#sd [data-act=ltDput]'); ck('올릴 파일을' in txt(p, '#lt-msg'), '파일 없이 올리기 = 알림', txt(p, '#lt-msg'))
         t0 = time.time()
@@ -473,7 +473,7 @@ def t_c2():
         p.click('#sd .edfoot [data-act=sdClose]'); p.wait_for_timeout(500)
         ck(p.locator('tr.lr[data-row^="doc:"]').count() == n0 + 1, '표에 문서 줄 하나 늘어남')
         # 여러 개: PDF 둘 + 사진 둘
-        p.click('[data-act=newLec]'); p.wait_for_timeout(200); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(200)
+        p.click('[data-act=upMenu]'); p.click('[data-act=newLec]'); p.wait_for_timeout(200); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(200)
         p.set_input_files('#lt-file', [f('분사구문_연습_문제.pdf'), f('korea.pdf'), f('IMG_2031.jpg'), f('IMG_2032.jpg'), f('시험범위.hwp'), f('듣기.mp3')])
         p.wait_for_function("() => document.querySelectorAll('#sd .pdc').length === 3 && !document.querySelector('#sd .pdc.up')", timeout=40000); p.wait_for_timeout(200)
         print([x.inner_text().replace('\n', ' ') for x in p.locator('#sd .pdc').all()], '|', txt(p, '#lt-msg'))
@@ -556,20 +556,20 @@ def t_c5():
     with Run() as R:
         c, p = tea(R, 390, 844)
         p.click('.tabs .ni:nth-child(2)'); p.wait_for_timeout(500); shot(p, 'c5_lec')
-        p.click('[data-act=newLec]'); p.wait_for_timeout(300); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(300); shot(p, 'c5_doc'); p.click('#sd .x'); p.wait_for_timeout(200)
+        p.click('[data-act=upMenu]'); p.click('[data-act=newLec]'); p.wait_for_timeout(300); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(300); shot(p, 'c5_doc'); p.click('#sd .x'); p.wait_for_timeout(200)
         p.click('.tabs .ni:nth-child(5)'); p.wait_for_timeout(500); p.click('[data-act=ltSel] >> nth=0'); p.wait_for_timeout(800); shot(p, 'c5_set', True)
         p.click('[data-act=sxNew]'); p.wait_for_timeout(300); p.click('#sd [data-act=ltTab][data-v=lis]'); p.wait_for_timeout(200); p.click('#sd [data-act=ltAud] >> nth=0'); p.wait_for_timeout(200); shot(p, 'c5_lis'); p.click('#sd .x')
         p.click('.tabs .ni:nth-child(3)'); p.wait_for_timeout(500); p.click('.lt-nv'); p.wait_for_timeout(300); shot(p, 'c5_stat')
         ck(p.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 1"), '폰 = 옆으로 안 넘침'); end(p, '폰'); c.close()
         c, p = tea(R, 1366, 900, '&lis=0'); tab(p, 2)
-        ck(p.locator('tr.lr[data-row^="doc:"]').count() == 0, '옛 서버 = 문서 줄 없음'); p.click('[data-act=newLec]'); p.wait_for_timeout(300); ck(p.locator('.lt-tabs').count() == 0, '옛 서버 = 새 강의 그대로'); p.click('#ed .x'); tab(p, 5); ck(p.locator('[data-act=ltSel]').count() == 0, '옛 서버 = 듣기 줄 없음')
+        ck(p.locator('tr.lr[data-row^="doc:"]').count() == 0, '옛 서버 = 문서 줄 없음'); p.click('[data-act=upMenu]'); p.click('[data-act=newLec]'); p.wait_for_timeout(300); ck(p.locator('.lt-tabs').count() == 0, '옛 서버 = 새 강의 그대로'); p.click('#ed .x'); tab(p, 5); ck(p.locator('[data-act=ltSel]').count() == 0, '옛 서버 = 듣기 줄 없음')
         p.click('[data-act=sxNew]'); p.wait_for_timeout(300); ck(p.locator('.lt-tabs').count() == 0, '옛 서버 = 새 세트 그대로'); end(p, '옛 서버'); c.close()
-        c, p = tea(R, 1366, 900, ''); tab(p, 2); ck(p.locator('tr.lr[data-row^="doc:"]').count() == 0, '올린 것 없음 = 줄 없음'); p.click('[data-act=newLec]'); p.wait_for_timeout(300); ck(p.locator('.lt-tabs').count() == 1, '올린 것 없어도 갈래는 있음'); p.click('#ed .x'); end(p, '빈 서버'); c.close()
+        c, p = tea(R, 1366, 900, ''); tab(p, 2); ck(p.locator('tr.lr[data-row^="doc:"]').count() == 0, '올린 것 없음 = 줄 없음'); p.click('[data-act=upMenu]'); p.click('[data-act=newLec]'); p.wait_for_timeout(300); ck(p.locator('.lt-tabs').count() == 1, '올린 것 없어도 갈래는 있음'); p.click('#ed .x'); end(p, '빈 서버'); c.close()
         c, p = tea(R, 1366, 900, '&lis=1&as=joey'); tab(p, 2); d = p.locator('tr.lr[data-row^="doc:"]')
         ck(d.count() == 5, 'Joey = 맡은 반 문서 5개가 보임', str(d.count()))
         d.first.locator('.more').click(); p.wait_for_timeout(200); m = d.first.locator('.menu').inner_text().replace('\n', ' | '); print(m); ck('지우기' not in m and '고치기' not in m, '남이 올린 문서 = 고치기 · 지우기 없음', m); p.keyboard.press('Escape'); p.wait_for_timeout(150)
         d.first.locator('.ttl-a').click(); p.wait_for_timeout(600); ck('본 학생' in txt(p, '#sd-t'), '남이 올린 문서 이름 = 본 학생', txt(p, '#sd-t')); shot(p, 'c5_joey'); p.keyboard.press('Escape'); p.wait_for_timeout(200)
-        p.click('[data-act=newLec]'); p.wait_for_timeout(300); ck(txt(p, '#ed .lt-tabs') == '영상 | 수업 자료', 'Joey = 새 강의에 두 갈래', txt(p, '#ed .lt-tabs')); p.click('#ed .x')
+        p.click('[data-act=upMenu]'); p.click('[data-act=newLec]'); p.wait_for_timeout(300); ck(txt(p, '#ed .lt-tabs') == '수업 영상 | 수업 자료', 'Joey = 수업 영상 올리기에 두 갈래', txt(p, '#ed .lt-tabs')); p.click('#ed .x')
         m = p.locator('.tabs .ni').all_inner_texts(); ck(len(m) == 5 and '듣기' in m[4] and '세트' not in ''.join(m), '세트는 전처럼 원장님만 · 그 자리에 «듣기»(LT1)', str(m))
         tab(p, 3); ck(p.locator('.lt-nv').count() == 1, 'Joey 시청 현황에도 안 들어온 학생'); p.click('.lt-nv'); p.wait_for_timeout(200); print(txt(p, '.lt-nb'))
         end(p, 'Joey'); c.close()
@@ -585,7 +585,7 @@ def t_c6():
     with Run() as R:
         for w, h in ((390, 844), (360, 740)):
             c, p = tea(R, w, h)
-            p.click('.tabs .ni:nth-child(2)'); p.wait_for_timeout(300); p.click('[data-act=newLec]'); p.wait_for_timeout(200); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(300)
+            p.click('.tabs .ni:nth-child(2)'); p.wait_for_timeout(300); p.click('[data-act=upMenu]'); p.click('[data-act=newLec]'); p.wait_for_timeout(200); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(300)
             m = p.evaluate("() => { var s = document.querySelector('#sd').getBoundingClientRect(), f = document.querySelector('#sd .edfoot').getBoundingClientRect(); return [s.left, s.width, s.height, f.bottom, innerWidth, innerHeight, document.querySelector('.lt-mou').offsetWidth]; }")
             ck(m[0] == 0 and abs(m[1] - w) < 1 and abs(m[3] - m[5]) < 2, '폰 %d = 창이 꽉 차고 단추가 맨 아래' % w, str(m)); shot(p, 'c6_doc%d' % w)
             p.click('#sd .x'); p.wait_for_timeout(200)
@@ -602,7 +602,7 @@ def t_c7():
     def b64(n): return base64.b64encode(open(f(n), 'rb').read()).decode()
     with Run() as R:
         c, p = tea(R, net=True); tab(p, 2)
-        p.click('[data-act=newLec]'); p.wait_for_timeout(200); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(200)
+        p.click('[data-act=upMenu]'); p.click('[data-act=newLec]'); p.wait_for_timeout(200); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(200)
         for n, w in (('암호.pdf', '암호가 걸려'), ('많음.pdf', '200쪽까지'), ('깨짐.pdf', '읽지 못했')):
             p.set_input_files('#lt-file', f(n)); p.wait_for_timeout(150); p.wait_for_function("() => document.querySelector('#sd .pdc') && !document.querySelector('#sd .pdc.up')", timeout=15000); p.wait_for_timeout(200)
             t = txt(p, '#sd .pdc'); print(n, '|', t); ck(w in t, n + ' = 까닭 알림', t)
@@ -611,9 +611,9 @@ def t_c7():
             p.click('#sd .pdc [data-act=ltRm]'); p.wait_for_timeout(200); ck(p.locator('#sd .pdc').count() == 0, '빼기')
         p.evaluate(DROP, ['#lt-drop', [{'n': '관계대명사 정리.pdf', 't': 'application/pdf', 'b': b64('관계대명사 정리.pdf') if os.path.getsize(f('관계대명사 정리.pdf')) < 3e6 else b64('korea.pdf')}]])
         p.wait_for_function("() => document.querySelectorAll('#sd .pdc').length === 1 && !document.querySelector('#sd .pdc.up')", timeout=15000); ck(True, '끌어다 놓기'); print(txt(p, '#sd .pdc'))
-        p.click('#sd .x'); p.wait_for_timeout(300); p.click('[data-act=newLec]'); p.wait_for_timeout(200); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(300)
+        p.click('#sd .x'); p.wait_for_timeout(300); p.click('[data-act=upMenu]'); p.click('[data-act=newLec]'); p.wait_for_timeout(200); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(300)
         ck(p.locator('#sd .pdc').count() == 1 and '아까 고른' in txt(p, '#sd'), '× 로 닫았다 열면 고른 파일 그대로', txt(p, '#sd')[:160]); shot(p, 'c6_keep')
-        p.click('#sd .edfoot [data-act=ltStop]'); p.wait_for_timeout(300); p.click('[data-act=newLec]'); p.wait_for_timeout(200); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(300); ck(p.locator('#sd .pdc').count() == 0, '그만두기 = 비움')
+        p.click('#sd .edfoot [data-act=ltStop]'); p.wait_for_timeout(300); p.click('[data-act=upMenu]'); p.click('[data-act=newLec]'); p.wait_for_timeout(200); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(300); ck(p.locator('#sd .pdc').count() == 0, '그만두기 = 비움')
         end(p, '파일')
 
 
@@ -622,7 +622,7 @@ def t_c8():
     with Run() as R:
         c, p = tea(R, net=True); tab(p, 2); n0 = p.locator('tr.lr[data-row^="doc:"]').count()
         def opn():
-            p.click('[data-act=newLec]'); p.wait_for_timeout(200); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(200)
+            p.click('[data-act=upMenu]'); p.click('[data-act=newLec]'); p.wait_for_timeout(200); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(200)
         opn(); p.set_input_files('#lt-file', f('분사구문_연습_문제.pdf')); p.wait_for_timeout(100); p.wait_for_function("() => document.querySelector('#sd .pdc') && !document.querySelector('#sd .pdc.up')", timeout=15000)
         p.click('#sd [data-act=ltCls] >> nth=0')
         p.evaluate("() => { window.__lecUpFail = 1; }"); p.click('#sd [data-act=ltDput]'); p.wait_for_timeout(600)
@@ -640,7 +640,7 @@ def t_c9():
     with Run() as R:
         c, p = tea(R, net=True); tab(p, 2); n0 = p.locator('tr.lr[data-row^="doc:"]').count()
         def opn():
-            p.click('[data-act=newLec]'); p.wait_for_timeout(200); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(200)
+            p.click('[data-act=upMenu]'); p.click('[data-act=newLec]'); p.wait_for_timeout(200); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(200)
         # 인터넷 없음
         opn(); p.set_input_files('#lt-file', f('판서 사진.png')); p.wait_for_timeout(100); p.wait_for_function("() => document.querySelector('#sd .pdc') && !document.querySelector('#sd .pdc.up')", timeout=15000)
         p.fill('#sd .lt-r input[type=text]', '판서'); p.click('#sd [data-act=ltCls] >> nth=0'); p.evaluate("() => { var s = LecMock.staff; window.__rpc = window.__rpc || s.rpc; s.rpc = function () { return Promise.reject(new TypeError('Failed to fetch')); }; }"); p.click('#sd [data-act=ltDput]'); p.wait_for_timeout(900); print('인터넷 없음:', txt(p, '#lt-msg')); ck('인터넷' in txt(p, '#lt-msg'), '인터넷 없음 = 알림')
@@ -659,7 +659,7 @@ def t_d1():
         # 1 듣기 + 문서 올리기
         tab(p, 5); p.click('[data-act=sxNew]'); p.wait_for_timeout(300); p.click('#sd [data-act=ltTab][data-v=lis]'); p.wait_for_timeout(200)
         p.click('#sd [data-act=ltAud] >> nth=0'); p.click('#sd [data-act=ltCls] >> nth=0'); p.click('#sd [data-act=ltPut]'); p.wait_for_function("() => /올렸어요/.test((document.querySelector('#sd-t')||{}).textContent||'')"); p.keyboard.press('Escape')
-        tab(p, 2); p.click('[data-act=newLec]'); p.wait_for_timeout(200); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(200); p.set_input_files('#lt-file', f('korea.pdf')); p.wait_for_timeout(100); p.wait_for_function("() => document.querySelector('#sd .pdc') && !document.querySelector('#sd .pdc.up')", timeout=15000)
+        tab(p, 2); p.click('[data-act=upMenu]'); p.click('[data-act=newLec]'); p.wait_for_timeout(200); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(200); p.set_input_files('#lt-file', f('korea.pdf')); p.wait_for_timeout(100); p.wait_for_function("() => document.querySelector('#sd .pdc') && !document.querySelector('#sd .pdc.up')", timeout=15000)
         p.fill('#lt-nm-1', '분사 정리'); p.click('#sd [data-act=ltCls] >> nth=0'); p.click('#sd [data-act=ltDput]'); p.wait_for_function("() => /올렸어요/.test((document.querySelector('#sd-t')||{}).textContent||'')", timeout=15000); p.keyboard.press('Escape'); p.wait_for_timeout(300)
         # 2 학생
         s = c.new_page(); s.set_default_timeout(8000); s._er = []; s._con = []; s.on('pageerror', lambda e: s._er.append(str(e)[:300])); s.set_viewport_size({'width': 390, 'height': 844}); s._q = 'class.html?demo=1&t=1'
@@ -761,7 +761,7 @@ def t_b6():
         for w in ('ed', 'sd'):
             c, p = R.page(1366, 900, '&lis=1', page='class-admin.html'); held = []; c.route('**/class-lis-t.js*', lambda r: held.append(r))
             p.goto(R.url + p._q); p.wait_for_selector('.tabs .ni')
-            if w == 'ed': p.click('.tabs .ni:nth-child(2)'); p.click('[data-act=newLec]'); p.fill('#ed-title', '쓰는 중'); n = p.locator('#ed .lt-tabs').count()
+            if w == 'ed': p.click('.tabs .ni:nth-child(2)'); p.click('[data-act=upMenu]'); p.click('[data-act=newLec]'); p.fill('#ed-title', '쓰는 중'); n = p.locator('#ed .lt-tabs').count()
             else: p.click('.tabs .ni:nth-child(5)'); p.click('[data-act=sxNew]'); p.fill('#sd-txt', 'apple\t사과'); n = p.locator('#sd .lt-tabs').count()
             held[0].continue_(); p.wait_for_function('() => !!window.LecLisT', timeout=9000); p.wait_for_timeout(900)
             v = p.input_value('#ed-title') if w == 'ed' else p.input_value('#sd-txt'); m = p.locator('#%s .lt-tabs' % w).count()
@@ -782,7 +782,7 @@ def t_b7():
      s.filePut = function (b, path, x) { ids[path.split('/')[0]] = 1; if (__hang) return new Promise(() => {}); if (__bad && Object.keys(ids).length >= __bad) return Promise.reject(new Error('x')); __up.push([path.split('/')[1], x.type, x.size]); window.__last = x; return o.apply(s, arguments); };
      s.rpc = function (fn) { return window.__net ? Promise.reject(new TypeError('Failed to fetch')) : r.apply(s, arguments); }; window.__ids0 = () => { ids = {}; }; }"""
     DOC = "() => LecMock.db().li.doc.filter(x => !x.demo).map(x => x.title + '|' + x.class_ids + '|' + x.st + '|' + (x.pg || []).length)"
-    def opn(p): p.click('[data-act=newLec]'); p.wait_for_timeout(200); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(200)
+    def opn(p): p.click('[data-act=upMenu]'); p.click('[data-act=newLec]'); p.wait_for_timeout(200); p.click('#ed [data-act=ltTab][data-v=doc]'); p.wait_for_timeout(200)
     def rd(p): p.wait_for_timeout(150); p.wait_for_function("() => document.querySelector('#sd .pdc') && !document.querySelector('#sd .pdc.up')", timeout=30000)
     def cls(p, i): p.locator('#sd [data-act=ltCls]').nth(i).click()
     def msg(p, w): p.wait_for_function("(w) => ((document.querySelector('#lt-msg') || {}).textContent || '').indexOf(w) >= 0", arg=w, timeout=20000)

@@ -73,7 +73,7 @@ def t_joey():
         # 다른 줄 누르기 · 다른 쪽에 갔다 오기
         p.locator('#main .sx-it').nth(1).click(); p.wait_for_timeout(600); b = p.evaluate("() => document.querySelector('#main .sx-r h2').innerText"); tab(p, '강의'); tab(p, '듣기'); ck(p.evaluate("() => document.querySelector('#main .sx-r h2').innerText") == b and len(names(p)) == 5, '다른 쪽에 갔다 와도 그대로', b)
         # 새 강의 창 · 수업 자료 갈래는 그대로
-        tab(p, '강의'); p.click('[data-act=newLec]'); p.wait_for_timeout(500); ck(p.locator('#ed .lt-tabs').count() == 1 and '수업 자료' in T(p, '#ed .lt-tabs') and '듣기' not in T(p, '#ed .lt-tabs'), '새 강의 = 영상 · 수업 자료 그대로', T(p, '#ed .lt-tabs'))
+        tab(p, '강의'); p.click('[data-act=upMenu]'); p.click('[data-act=newLec]'); p.wait_for_timeout(500); ck(p.locator('#ed .lt-tabs').count() == 1 and '수업 자료' in T(p, '#ed .lt-tabs') and '듣기' not in T(p, '#ed .lt-tabs'), '새 강의 = 영상 · 수업 자료 그대로', T(p, '#ed .lt-tabs'))
         li.end(p, 'joey')
 
 def t_three():

@@ -2283,6 +2283,18 @@ body:has(>#app>.k2)::before{background:var(--w3-wl) 0 0/100% 100vh no-repeat #F8
 .k2 .menu,.sx-pp{background:#FAF7EC;border-color:transparent;box-shadow:0 0 0 .75px var(--w3-br),0 1px 2px rgba(40,34,14,.14),0 12px 30px -8px rgba(40,34,14,.32)}
 .k2 .menu [role=menuitem]:hover,.k2 .menu [role=menuitem]:focus{background:#184932}
 .k2 .menu .red-t:hover,.k2 .menu .red-t:focus{background:var(--red)}
+/* UP1 «올리기» 목록(12-29): 단추 바로 아래 · 오른쪽 끝을 맞춤 · 줄 46(폰 52) · 눌러서 연 때는 첫 줄을 칠하지 않고 자판으로 열면 칠함 · 열린 동안만 머리를 아래 카드 위로 · 좁아서 단추가 둘째 줄로 꺾여도 오른쪽에 붙음(목록이 화면 밖으로 안 나감) */
+.k2 .up-w{position:relative;display:inline-flex}
+.k2 .pgh.mn{position:relative;z-index:32}
+.k2 .pg-today .tools,.k2 .pg-lec .tools{justify-content:flex-end}
+.k2 .menu.up-m{top:calc(100% + 10px);width:max-content;min-width:min(270px,calc(100vw - 32px));max-width:calc(100vw - 16px);padding:8px;border-radius:16px;scroll-margin:12px}
+.k2 .menu.up-m.up{top:auto;bottom:calc(100% + 10px)}
+.k2 .up-m [role=menuitem]{height:auto;min-height:46px;gap:12px;padding:6px 14px;border-radius:9px;font-size:15px;line-height:20px;font-weight:600;white-space:normal}
+.k2 .up-m [role=menuitem] .i{width:20px;height:20px}
+.k2 .up-m .mk{font-size:13px;line-height:18px;font-weight:400}
+.k2 .up-m:not(.up-k) [role=menuitem]:focus:not(:hover){background:transparent;color:var(--ink)}
+.k2 .up-m:not(.up-k) [role=menuitem]:focus:not(:hover) .i,.k2 .up-m:not(.up-k) [role=menuitem]:focus:not(:hover) .mk{color:var(--ink2)}
+@media (max-width:760px){.k2 .menu.up-m{min-width:min(288px,calc(100vw - 32px))}.k2 .up-m [role=menuitem]{min-height:52px;font-size:16px}}
 .k2 .sx-it .sx-k,.k2 .sx-hd .sx-k,.k2 .bx-t .nm .sx-k{background:#FEFCF6;box-shadow:0 0 0 .5px var(--w3-br)}
 @media (max-width:860px){.sxt tr,.lo tr{background:#FEFCF6;border-color:var(--w3-ln)}.sxt.bx-t tr{background:transparent}}
 /* 초록 단추 */
@@ -2409,7 +2421,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 .k2 .pg-today .btn:hover{background:rgba(255,250,232,.07);color:#FFFBEE;box-shadow:inset 0 0 0 1px rgba(240,224,182,.92)}
 .k2 .pg-today .btn:active{background:rgba(0,24,14,.28);box-shadow:inset 0 0 0 1px rgba(233,214,166,.60);transform:none;filter:none}
 .k2 .pg-today .btn .i{color:#E3CF9C}
-/* «새 강의» = 히즈북스의 «히즈클래스» 단추와 같은 3D 몸(황동 테 + 상아). 맨 밑 겹은 그림 조각 사이의 틈을 막음 */
+/* «올리기» = 히즈북스의 «히즈클래스» 단추와 같은 3D 몸(황동 테 + 상아). 맨 밑 겹은 그림 조각 사이의 틈을 막음 */
 .k2 .pg-today .btn.fill,.k2 .pg-today .btn.fill:hover,.k2 .pg-today .btn.fill:active{position:relative;isolation:isolate;min-height:44px;padding:0 21px 0 17px;border:0;background:none;box-shadow:none;filter:none;color:#134430}
 .k2 .pg-today .btn.fill .i{color:#8A6F3A}
 .k2 .pg-today .btn.fill::after{content:"";position:absolute;inset:.5px;z-index:-2;border:2px solid transparent;border-radius:99px;background:url(assets/lg/hcVp_2.webp) -999px 0 no-repeat,linear-gradient(#FFFFF9,#FEFEF1 4px,#FEFEF1 calc(100% - 3px),#F3ECDE calc(100% - 2px),#C7BFA9 calc(100% - 1px),#B9AA94) padding-box,linear-gradient(#CDAF76,#AE925E 2.5px,#AE925E calc(100% - 2.5px),#BBA26B) border-box;pointer-events:none}
@@ -3432,6 +3444,7 @@ window.__lecAdminStart = function () {
     paint(app, '<div class="wrap k2"><div class="frame">' + sideHtml() + '<div class="mainw">' + demoHtml() + '<main id="main">' + pageHead(tb) +
       (tb === 'stat' ? statHtml() : (tb === 'qna' ? qnaHtml() : (tb === 'set' ? setHtml() : (tb === 'today' ? todayHtml() : lecHtml())))) + '</main>' + whoHtml(1) + '</div></div></div>');
     niSlide(ni);
+    menuTap(); if (S.menu) menuPlace();   /* UP1 */
     if (tb === 'set') bxAfter(bf);   /* BX1 */
     if (tb === 'stat') { stuFilter(); mxFit(); }
     qvSync();
@@ -3543,14 +3556,53 @@ window.__lecAdminStart = function () {
   function pageHead(tb) {
     var h, n = '', tools = '';
     var rl = '<button type="button" class="ibtn" data-act="reload" aria-label="다시 불러오기" title="다시 불러오기">' + nIcon('refresh') + '</button>';
-    var nl = '<button type="button" class="btn fill" data-act="newLec">' + nIcon('plus') + '새 강의</button>';
+    var nl = upBtn();   /* UP1 */
     var rg = D.rg && D.rg.mine.length ? '<button type="button" class="btn" data-act="rngOpen">' + nIcon('cal') + '시험 범위</button>' : '';
     if (tb === 'today') { h = '오늘'; n = longDay(today()); tools = rl + rg + nl; }
     else if (tb === 'lec') { h = '강의'; n = D.vis.length + '개' + (LT && LT.n() ? ' · 문서 ' + LT.n() + '개' : ''); tools = rl + rg + nl; }
     else if (tb === 'stat') { h = '시청 현황'; tools = rl; }
     else if (tb === 'qna') { h = '질문'; tools = rl; }
     else { h = sxOn() ? '세트' : '듣기'; tools = rl; }
-    return '<header class="pgh pg-' + tb + '"><h1>' + h + '</h1>' + (n ? '<span class="pgh-n">' + esc(n) + '</span>' : '') + '<div class="tools">' + tools + '</div></header>';
+    return '<header class="pgh pg-' + tb + (S.menu === '+' ? ' mn' : '') + '"><h1>' + h + '</h1>' + (n ? '<span class="pgh-n">' + esc(n) + '</span>' : '') + '<div class="tools">' + tools + '</div></header>';
+  }
+  /* UP1(12-29 · 원장님 «바꾸기» · 옛 이름 «새 강의»): 올릴 것을 이름으로 고름 — 예전엔 «새 강의»를 눌러야 «수업 자료»가, «세트»로 가야 «듣기»가 보였음.
+     «…» 메뉴와 같은 장치(S.menu = '+' · 바깥 누름 · Esc · ↑↓ Home End Tab) · 여닫을 때 쪽은 그대로 두고 목록만 넣고 뺌 */
+  function upCan(v) { return !LT || !LT.can || LT.can(v); }   /* 부품이 아직 안 왔으면 보여 줌(누르면 받아서 엶) */
+  function upBtn() {
+    var on = S.menu === '+';
+    return '<span class="up-w"><button type="button" class="btn fill" data-act="upMenu" data-k="up" data-bf="upl" aria-haspopup="menu" aria-expanded="' + (on ? 'true' : 'false') + '">' + nIcon('plus') + '올리기</button>' + (on ? upMenuHtml() : '') + '</span>';
+  }
+  function upMenuHtml() {
+    function it(act, ic, label, mk) {
+      return '<button type="button" role="menuitem" tabindex="-1" data-act="' + act + '" data-k="up:' + act + '">' + nIcon(ic) + '<span>' + label + '</span>' + (mk ? '<span class="mk">' + mk + '</span>' : '') + '</button>';
+    }
+    return '<div class="menu up-m' + (S.mkb ? ' up-k' : '') + '" role="menu" aria-label="올릴 것 고르기">' + it('newLec', 'lecture', '수업 영상') + (upCan('doc') ? it('upDoc', 'doc', '수업 자료', 'PDF · 사진') : '') +
+      (upCan('lis') ? it('upLis', 'ear', '듣기', '모의고사 · 중학') : '') + (sxOn() ? it('upSet', 'sets', '어휘 · 구문 · 문법') : '') + '</div>';
+  }
+  function upDraw() {   /* 목록만 넣거나 뺌 · 단추가 없는 쪽이면 false */
+    var w = document.querySelector('#main .up-w'), m = w && w.querySelector('.menu'), on = S.menu === '+';
+    if (!w) return false;
+    if (m) w.removeChild(m);
+    if (on) w.insertAdjacentHTML('beforeend', upMenuHtml());
+    w.firstChild.setAttribute('aria-expanded', on ? 'true' : 'false');
+    w.closest('.pgh').classList.toggle('mn', on);
+    menuTap();
+    return true;
+  }
+  /* 아이폰은 누를 수 없는 글자나 빈 곳을 누르면 click 을 주지 않음 → 목록(«올리기» · 줄의 «…»)이 열린 동안만 #app 이 받게 함 = 바깥을 누르면 닫힘 · 내용이 짧은 쪽도 화면 끝까지(minHeight) · 그동안 번쩍임은 끔 */
+  function menuTap() { var on = !!S.menu, c = app.style; app.onclick = on ? function () {} : null; c.webkitTapHighlightColor = on ? 'transparent' : ''; c.minHeight = on ? '100vh' : ''; }
+  function menuOff() { var u = S.menu === '+'; S.menu = ''; S.upN = (S.upN || 0) + 1; if (!u || !upDraw()) render(); }
+  function upEd() { openEditor(''); if (S.ed) S.ed.back = 'upl'; }   /* back = 닫으면 «올리기» 단추로 초점(data-bf="upl" · 보관함 «반에 올리기»의 up 과 다른 이름) */
+  function upOpen(v) { if (LT.go) LT.go(v); else upEd(); }
+  /* 수업 자료 · 듣기: 부품(class-lis-t.js)이 아직 안 왔거나 못 받았으면 받아서 엶 · 기다리는 사이 다른 쪽 · 다른 이름 · 목록을 눌렀으면 열지 않음(upN = 목록을 닫을 때마다 하나씩) */
+  function upGo(v) {
+    var n, tb = curTab();
+    function same() { return S.upN === n && curTab() === tb && pageNewOk(); }
+    menuOff(); n = S.upN;
+    if (LT) { upOpen(v); return; }
+    bxFocus('upl'); toast('여는 중이에요');
+    ltRe();
+    ltGet().then(function () { if (LT && same()) { toastOff(); upOpen(v); } }, function () { if (same()) toast('열지 못했어요. 인터넷을 확인하고 한 번 더 눌러 주세요', true); });
   }
   /* «2026-11-18» → «11월 18일 수요일» */
   function longDay(iso) {
@@ -3572,6 +3624,7 @@ window.__lecAdminStart = function () {
       phone: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.8h2"/>',   /* IV1 */
       ear: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.4" y="13.6" width="4.2" height="6.4" rx="1.8"/><rect x="16.4" y="13.6" width="4.2" height="6.4" rx="1.8"/>',   /* LT1 머리에 쓰는 이어폰 */
       link: '<path d="M10 13.5a4.5 4.5 0 0 0 6.6.4l2.6-2.6a4.6 4.6 0 0 0-6.5-6.5l-1.4 1.4"/><path d="M14 10.5a4.5 4.5 0 0 0-6.6-.4l-2.6 2.6a4.6 4.6 0 0 0 6.5 6.5l1.4-1.4"/>',
+      doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 16.5h4"/>',   /* UP1 */
       plus: '<path d="M12 5v14M5 12h14"/>',
       refresh: '<path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.6"/><path d="M20 4v4.6h-4.6"/>',
       cal: '<rect x="4" y="5.5" width="16" height="14.5" rx="2.6"/><path d="M4 10h16M8.5 3.5v3.6M15.5 3.5v3.6"/>',
@@ -4033,8 +4086,8 @@ window.__lecAdminStart = function () {
   /* 2차: 썸네일 줄 목록(표 짜임 그대로 · 줄은 CSS 격자) · 묶음마다 tbody 하나(머리 = 이번 주 · 지난주 · 달) */
   function lecHtml() {
     var lecs = D.vis.slice().sort(lecSort), list = LT ? LT.mix(lecs) : lecs, h, i, g, pg = null;   /* LI1: 문서 줄({__doc})은 class-lis-t.js 가 그림 */
-    h = '<section class="card lec" aria-label="강의 ' + lecs.length + '개' + (list.length > lecs.length ? ' · 문서 ' + (list.length - lecs.length) + '개' : '') + '">';   /* 2차: 제목 · «시험 범위» · «새 강의»는 쪽 머리(pageHead) */
-    if (!list.length) return h + '<p class="empty">아직 올린 강의가 없어요. «새 강의»를 눌러 첫 강의를 올려 보세요.</p></section>' + othHtml();
+    h = '<section class="card lec" aria-label="강의 ' + lecs.length + '개' + (list.length > lecs.length ? ' · 문서 ' + (list.length - lecs.length) + '개' : '') + '">';   /* 2차: 제목 · «시험 범위» · «올리기»는 쪽 머리(pageHead) */
+    if (!list.length) return h + '<p class="empty">아직 올린 강의가 없어요. «올리기»를 눌러 첫 강의를 올려 보세요.</p></section>' + othHtml();
     h += '<table class="lt"><thead><tr><th scope="col" class="c2">강의</th><th scope="col" class="bk">교재</th><th scope="col" class="cl">반</th>' +
       '<th scope="col" class="dt">수업일</th><th scope="col" class="len">길이</th><th scope="col" class="pub">공개</th><th scope="col">완료</th><th scope="col">질문</th>' +
       '<th scope="col"><span class="sr">미리 보기</span></th><th scope="col"><span class="sr">더 보기</span></th></tr></thead>';
@@ -5872,13 +5925,15 @@ window.__lecAdminStart = function () {
     if (!S.ed) return false;
     ytDestroy();
     clearTimeout(ytT); clearTimeout(txtT);
+    var bk = S.ed.back;
     S.ed = null;
     $('ed').hidden = true; $('edb').hidden = true; $('ed').innerHTML = '';
+    if (bk) bxFocus(bk);   /* UP1 «올리기»에서 연 창 = 닫으면 그 단추로 */
     return true;
   }
   function edHtml(l) {
     var dis = S.ed.can ? '' : ' disabled', h;
-    h = '<div class="dh"><div class="dt"><h2 id="ed-t">' + (l ? (S.ed.can ? '강의 고치기' : '강의 정보') : '새 강의') + '</h2>' +
+    h = '<div class="dh"><div class="dt"><h2 id="ed-t">' + (l ? (S.ed.can ? '강의 고치기' : '강의 정보') : '수업 영상 올리기') + '</h2>' +
       (l ? '<div class="mut dh-m">' + dhSub(['올린 사람 ' + (l.created_by || '모름'), l.created_at ? whenFull(l.created_at) : '']) + '</div>' : '') +
       (!l && S.ed.kept ? '<div class="mut dh-m" id="ed-kept"><span>지난번에 쓰던 칸이에요</span><span class="kd"> · <button type="button" class="lnk" data-act="edKeepDel">지우기</button></span></div>' : '') +
       '</div><button type="button" class="x" data-act="edClose" aria-label="닫기">×</button></div><div class="db' + (l && S.ed.can ? ' edx' : '') + '">' + (!l && !S.ed.notice && LT ? LT.tabs('vid') : '');   /* 11-22 결론안 10: edx = 강의 고치기에서만(새 강의 · 강의 정보는 그대로) */
@@ -6909,7 +6964,7 @@ window.__lecAdminStart = function () {
     var ids = isArr(rw.class_ids) ? rw.class_ids : [], el = $('ed'), b;
     ytDestroy();
     clearTimeout(ytT); clearTimeout(txtT);
-    S.ed = { notice: true, can: false, id: '', chs: null, other: [], cls: {}, pushId: sid ? str(sid) : '' };
+    S.ed = { notice: true, can: false, id: '', chs: null, other: [], cls: {}, pushId: sid ? str(sid) : '', back: S.ed ? S.ed.back : '' };
     el.innerHTML = '<div class="dh"><div class="dt"><h2 id="ed-t">' + esc(str(rw.title)) + '</h2><p class="mut">강의를 올렸어요</p></div>' +
       '<button type="button" class="x" data-act="edClose" aria-label="닫기">×</button></div>' +
       '<section class="ntc" aria-labelledby="ed-ntt"><div class="nth"><span class="tag t-sage">방금 올렸어요</span><b id="ed-ntt">' +
@@ -12297,7 +12352,7 @@ window.__lecAdminStart = function () {
   }
   /* 부품이 늦게 온 때: 이미 열어 둔 «새 강의» · «새 세트» 창에 갈래만 끼워 넣음(쓰던 칸은 그대로) */
   function ltSeg() {
-    var a = S.ed && !S.ed.id && !S.ed.notice ? ['#ed .db', LT.tabs('vid')] : S.sd && S.sd.t === 'put' && !S.sd.id && !S.sd.box && !S.sd.from && !S.sd.loading ? ['#sd .db', LT.tabs('set')] : null,
+    var a = S.ed && !S.ed.id && !S.ed.notice ? ['#ed .db', LT.tabs('vid')] : S.sd && S.sd.t === 'put' && !S.sd.id && !S.sd.box && !S.sd.from && !S.sd.loading ? ['#sd .db', LT.tabs('set')] : S.sd && S.sd.t === 'doc' && !S.sd.id ? ['#sd .db', LT.tabs('doc')] : null,
       e = a && a[1] ? document.querySelector(a[0]) : null;
     if (e && !e.querySelector('.lt-tabs')) e.insertAdjacentHTML('afterbegin', a[1]);
   }
@@ -12447,7 +12502,7 @@ window.__lecAdminStart = function () {
     }
     /* 2차 «…» 메뉴: 메뉴 밖을 누르면 닫힘(누른 것은 그대로 함) */
     var hadMenu = !!S.menu;
-    if (S.menu && !(el && el.closest && el.closest('#main .menu')) && a !== 'rowMenu') { S.menu = ''; render(); }
+    if (S.menu && !(el && el.closest && el.closest('#main .menu')) && a !== 'rowMenu' && a !== 'upMenu') menuOff();
     if (!a) { if (!hadMenu) rowClick(ev); return; }
     if (el.disabled) return;
     var s = attr(el, 'data-s'), l = attr(el, 'data-l'), c = attr(el, 'data-c'), v = attr(el, 'data-v'), q = attr(el, 'data-q');
@@ -12461,6 +12516,10 @@ window.__lecAdminStart = function () {
     }
     switch (a) {
       case 'rowMenu': if (S.menu === l) closeMenu(true); else openMenu(l); break;
+      case 'upMenu': if (ev.detail > 1) break; S.mkb = !ev.detail; if (S.menu === '+') closeMenu(true); else openMenu('+'); break;   /* UP1 «올리기» · 두 번 빠르게 눌러도 열린 채 · mkb = 자판으로 엶(첫 줄을 칠함) */
+      case 'upDoc': upGo('doc'); break;
+      case 'upLis': upGo('lis'); break;
+      case 'upSet': menuOff(); sxOpenPut(''); if (S.sd) S.sd.back = 'upl'; break;
       case 'mnEdit': S.menu = ''; render(); openEditor(l); break;
       case 'mnPost': S.menu = ''; render(); openEditor(l); if ($('ed-post')) { try { $('ed-post').focus(); $('ed-post').scrollIntoView({ block: 'center' }); } catch (e) {} } break;
       case 'mnHide': S.menu = ''; render(); lecHide(l, null); break;
@@ -12531,7 +12590,7 @@ window.__lecAdminStart = function () {
           function (x) { return '진도 ' + (x.progress || 0) + '개 · 질문 ' + (x.questions || 0) + '개를 지웠어요' + (x.iv ? ' · 설치 링크는 닫지 못했어요' : ''); },
           function () { S.ask.forget = null; sxClean(); /* 그 학생 녹음은 서버가 old 로 바꿈 → 파일까지 바로 정리(원장님만) */ });
         break;
-      case 'newLec': openEditor(''); break;
+      case 'newLec': menuOff(); upEd(); break;
       case 'editLec': openEditor(l); break;
       case 'colOpen': openDrawer({ t: 'col', l: l, c: c, f: 'auto' }, inDw); break;   /* A4 ② */
       case 'mxMore': mxMore(); break;
@@ -12672,7 +12731,7 @@ window.__lecAdminStart = function () {
       case 'qdelYes': act('qdel', el, DA.qdelete(q), '지웠어요', function () { S.ask.qdel = null; }); break;
       /* 편집 칸 */
       case 'edClose': edDropIfNew(); closeEditor(); break;
-      case 'edAway': edAway(); break;   /* P3: 바깥 판 = 닫되 채운 칸은 남김 */
+      case 'edAway': if (!(ev.detail > 1)) edAway(); break;   /* P3: 바깥 판 = 닫되 채운 칸은 남김 · UP1: 이름을 두 번 눌러도 둘째 누름이 방금 연 창을 닫지 않게 */
       case 'edKeepDel': edKeepDel(); break;
       case 'edSave': edSave(el); break;
       case 'edDupDay': edDupDay(l); break;
@@ -12810,7 +12869,7 @@ window.__lecAdminStart = function () {
       case 'rxRe': rxAgain(t); break;
       case 'sxW1': if (s && c) sxW1Tap(s, c); break;   /* V2-5 */
       case 'sxOk2': if (s && c) sxOk2(el, s, c, q, v === '1'); break;   /* V2-5 */
-      case 'sdClose': sxClose(); break;
+      case 'sdClose': if (el.id !== 'sdb' || !(ev.detail > 1)) sxClose(); break;   /* UP1: 바깥 판의 둘째 누름은 넘김 */
       case 'sxKind':
         if (!S.sd || S.sd.t !== 'put' || S.sd.id || S.sd.busy) break;
         S.sd.forced = v; S.sd.more = false;
@@ -12955,18 +13014,28 @@ window.__lecAdminStart = function () {
     return !!b;
   }
   /* 2차 «…» 메뉴: 열면 첫 항목에 초점 · 닫을 때 back 이면 «…» 단추로 초점 */
-  function menuBtn(id) { return document.querySelector('#main [data-act=rowMenu][data-l="' + String(id).replace(/["\\]/g, '') + '"]'); }
+  function menuBtn(id) { return document.querySelector(id === '+' ? '#main [data-act=upMenu]' : '#main [data-act=rowMenu][data-l="' + String(id).replace(/["\\]/g, '') + '"]'); }
   function menuItems() { var m = document.querySelector('#main .menu'); return m ? [].slice.call(m.querySelectorAll('[role=menuitem]')) : []; }
   function openMenu(id) {
-    S.menu = id; render();
-    var m = document.querySelector('#main .menu'), r, it = menuItems();
-    if (m) { r = m.getBoundingClientRect(); if (r.bottom > window.innerHeight - 8 && r.height + 48 < r.top) m.className += ' up'; }
+    var u = S.menu;
+    S.menu = id;
+    if (id === '+' && !u && upDraw()) menuPlace(); else render();
+    var m = document.querySelector('#main .menu'), it = menuItems();
     if (it[0]) try { it[0].focus(); } catch (e) {}
+    if (m && id === '+' && m.getBoundingClientRect().bottom > window.innerHeight) try { m.scrollIntoView({ block: 'nearest' }); } catch (e2) {}   /* 낮은 창(가로로 든 폰) */
+  }
+  /* 목록 자리: 아래가 모자라면 위로 · 아주 좁은 창이면 왼쪽 끝을 맞춤 — 연 채로 쪽이 새로 그려져도(render) 그 자리 */
+  function menuPlace() {
+    var m = document.querySelector('#main .menu'), r;
+    if (!m) return;
+    r = m.getBoundingClientRect();
+    if (r.bottom > window.innerHeight - 8 && r.height + 48 < r.top) { m.className += ' up'; r = m.getBoundingClientRect(); }
+    if (S.menu === '+' && r.left < 8) m.style.right = (r.left - 8) + 'px';
   }
   function closeMenu(back) {
     var id = S.menu, b;
     if (!id) return false;
-    S.menu = ''; render();
+    menuOff();
     if (back) { b = menuBtn(id); if (b) try { b.focus(); } catch (e) {} }
     return true;
   }
@@ -12979,7 +13048,7 @@ window.__lecAdminStart = function () {
   function menuKey(ev) {
     var t = ev.target, it, ix, id, b;
     if (!S.menu) {
-      if ((ev.key === 'ArrowDown' || ev.key === 'Down') && t && t.getAttribute && t.getAttribute('data-act') === 'rowMenu') { ev.preventDefault(); openMenu(t.getAttribute('data-l')); return true; }
+      if ((ev.key === 'ArrowDown' || ev.key === 'Down') && t && t.getAttribute && /^(rowMenu|upMenu)$/.test(t.getAttribute('data-act') || '')) { ev.preventDefault(); S.mkb = true; openMenu(t.getAttribute('data-act') === 'upMenu' ? '+' : t.getAttribute('data-l')); return true; }
       return false;
     }
     it = menuItems(); ix = it.indexOf(document.activeElement);
@@ -12987,6 +13056,7 @@ window.__lecAdminStart = function () {
     if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp' || ev.key === 'Down' || ev.key === 'Up' || ev.key === 'Home' || ev.key === 'End') {
       ev.preventDefault();
       if (!it.length) return true;
+      S.mkb = true; if (S.menu === '+') it[0].parentNode.classList.add('up-k');   /* UP1 화살표를 쓰면 그때부터 칠함 */
       if (ev.key === 'Home') ix = 0;
       else if (ev.key === 'End') ix = it.length - 1;
       else if (ev.key === 'ArrowDown' || ev.key === 'Down') ix = (ix + 1) % it.length;
@@ -13132,6 +13202,7 @@ window.__lecAdminStart = function () {
       ev.preventDefault();
       if (edKeepTxt() && edHasTxt(ev.dataTransfer.files)) edKeepGone();   /* P3: 남겨 둔 칸에 txt 가 있는데 새 txt 를 놓음 = 다른 강의 → 비우고 새로 */
       var kd = !!(S.edKeep || S.edDraft);   /* Y2(11-21 · 검수): 남긴 칸에 이어 넣음 = 알림 글로 알림(섞임 판단은 그대로) */
+      if (S.menu) menuOff();   /* UP1 목록을 연 채 놓아도 창 뒤에 남지 않게 */
       openEditor('');
       edFiles(ev.dataTransfer.files);
       if (kd) toast(ED_KEEP_ON, false, { ms: 2400 });
@@ -13164,7 +13235,7 @@ window.__lecAdminStart = function () {
         openEditor('');
         setEl('ed-yt', v);
         ytCheck();
-        toast(k ? '새 강의로 열었어요 · 쓰던 칸은 비웠어요' : (kp ? ED_KEEP_ON : '새 강의로 열었어요 · Esc 닫기'), false, { ms: 2400 });
+        toast(k ? '수업 영상 올리기를 열었어요 · 쓰던 칸은 비웠어요' : (kp ? ED_KEEP_ON : '수업 영상 올리기를 열었어요 · Esc 닫기'), false, { ms: 2400 });
         return;
       }
     }
@@ -13387,7 +13458,7 @@ window.__lecAdminStart = function () {
   /* «지우기» = 남긴 칸을 버리고 빈 «새 강의»로 */
   function edKeepGone() { S.edKeep = null; S.edDraft = null; dfDrop('ed'); }
   var ED_KEEP_ON = '쓰던 칸에 이어 넣었어요 · 다른 강의면 «지우기»';   /* Y2(11-21): 남긴 칸을 비우지 않고 이어 씀(붙여 넣기 · 끌어 놓기) */
-  function edKeepDel() { edKeepGone(); closeEditor(); openEditor(''); }
+  function edKeepDel() { var b = S.ed && S.ed.back; edKeepGone(); closeEditor(); openEditor(''); if (b && S.ed) S.ed.back = b; }
   /* 남겨 둔 칸(이 쪽에서 닫아 둔 것 · 쪽을 떠났다 돌아온 글)의 링크 · txt */
   function edKeepYt() { return S.edKeep ? str(S.edKeep.v.yt) : (S.edDraft ? str(S.edDraft.yt) : ''); }
   function edKeepTxt() { return trim(S.edKeep ? S.edKeep.v.txt : (S.edDraft ? S.edDraft.txt : '')); }
