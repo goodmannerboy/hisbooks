@@ -1,75 +1,75 @@
 [home-1 · 5초]
 앞 화면 = 우리 일감 안의 크롬
-page https://goodmannerboy.github.io/hisbooks/class.html?demo=1&hk=1&jn=1&lis=1&omr=1&vo=1&app=1 (물어본 주소 · visible)
- 0.0 179M zygote64
- 0.0 7.7M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
- 0.0 7.3M wificond
- 0.0  92M webview_zygote
- 0.0 7.0M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
- 0.0 8.4M ueventd
+page https://goodmannerboy.github.io/hisbooks/class.html?demo=1&hk=1&jn=1&lis=1&omr=1&vo=1&app=1
+ 0.0 177M zygote64
+ 0.0 8.0M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
+ 0.0 7.2M wificond
+ 0.0  93M webview_zygote
+ 0.0 7.3M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
+ 0.0 8.2M ueventd
  0.0 3.7M traced_probes
  0.0 4.1M traced
- 0.0 5.2M top -b -q -n 1 -m 7 -o %CPU,RES,ARGS
- 0.0 2.8M tombstoned
- 7.1 356M system_server
-46.4  37M surfaceflinger
-[home-2 · 13초]
+ 3.3 5.0M top -b -q -n 1 -m 7 -o %CPU,RES,ARGS
+ 0.0 3.1M tombstoned
+ 0.0 387M system_server
+26.6  36M surfaceflinger
+[home-2 · 8초]
 앞 화면 = 우리 일감 안의 크롬
 page https://goodmannerboy.github.io/hisbooks/class.html?demo=1&hk=1&jn=1&lis=1&omr=1&vo=1&app=1
- 0.0 179M zygote64
- 0.0 7.7M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
- 0.0 7.3M wificond
- 0.0  92M webview_zygote
- 0.0 7.0M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
- 0.0 8.4M ueventd
+ 0.0 177M zygote64
+ 0.0 8.0M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
+ 0.0 7.2M wificond
+ 0.0  93M webview_zygote
+ 0.0 7.3M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
+ 0.0 8.2M ueventd
  0.0 3.7M traced_probes
  0.0 4.1M traced
- 3.7 5.2M top -b -q -n 1 -m 7 -o %CPU,RES,ARGS
- 0.0 2.8M tombstoned
-37.0 360M system_server
- 3.7  37M surfaceflinger
-[home-3 · 15초]
+ 3.5 5.1M top -b -q -n 1 -m 7 -o %CPU,RES,ARGS
+ 0.0 3.1M tombstoned
+ 0.0 388M system_server
+35.7  36M surfaceflinger
+[home-3 · 12초]
 앞 화면 = 우리 일감 안의 크롬
 page https://goodmannerboy.github.io/hisbooks/class.html?demo=1&hk=1&jn=1&lis=1&omr=1&vo=1&app=1
- 0.0 179M zygote64
- 0.0 7.7M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
- 0.0 7.3M wificond
- 0.0  92M webview_zygote
- 0.0 7.0M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
- 0.0 8.4M ueventd
+ 0.0 177M zygote64
+ 0.0 8.0M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
+ 0.0 7.2M wificond
+ 0.0  93M webview_zygote
+ 0.0 7.3M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
+ 0.0 8.2M ueventd
  0.0 3.7M traced_probes
  0.0 4.1M traced
- 3.8 5.2M top -b -q -n 1 -m 7 -o %CPU,RES,ARGS
- 0.0 2.8M tombstoned
- 0.0 371M system_server
- 0.0  37M surfaceflinger
-[home-4 · 18초]
+ 7.4 5.1M top -b -q -n 1 -m 7 -o %CPU,RES,ARGS
+ 0.0 3.1M tombstoned
+ 0.0 388M system_server
+48.1  36M surfaceflinger
+[home-4 · 14초]
 앞 화면 = 우리 일감 안의 크롬
 page https://goodmannerboy.github.io/hisbooks/class.html?demo=1&hk=1&jn=1&lis=1&omr=1&vo=1&app=1
- 0.0 179M zygote64
- 0.0 7.7M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
- 0.0 7.3M wificond
- 0.0  92M webview_zygote
- 0.0 7.0M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
- 0.0 8.4M ueventd
+ 0.0 177M zygote64
+ 0.0 8.0M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
+ 0.0 7.2M wificond
+ 0.0  93M webview_zygote
+ 0.0 7.3M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
+ 0.0 8.2M ueventd
  0.0 3.7M traced_probes
  0.0 4.1M traced
- 7.6 5.1M top -b -q -n 1 -m 7 -o %CPU,RES,ARGS
- 0.0 2.8M tombstoned
- 0.0 372M system_server
- 3.8  37M surfaceflinger
-[home-5 · 19초]
+ 3.7 5.1M top -b -q -n 1 -m 7 -o %CPU,RES,ARGS
+ 0.0 3.1M tombstoned
+ 3.7 389M system_server
+ 0.0  36M surfaceflinger
+[home-5 · 16초]
 앞 화면 = 우리 일감 안의 크롬
 page https://goodmannerboy.github.io/hisbooks/class.html?demo=1&hk=1&jn=1&lis=1&omr=1&vo=1&app=1
- 0.0 179M zygote64
- 0.0 7.7M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
- 0.0 7.3M wificond
- 0.0  92M webview_zygote
- 0.0 7.0M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
- 0.0 8.4M ueventd
+ 0.0 177M zygote64
+ 0.0 8.0M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
+ 0.0 7.2M wificond
+ 0.0  93M webview_zygote
+ 0.0 7.3M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
+ 0.0 8.2M ueventd
  0.0 3.7M traced_probes
  0.0 4.1M traced
- 7.6 5.2M top -b -q -n 1 -m 7 -o %CPU,RES,ARGS
- 0.0 2.8M tombstoned
- 3.8 372M system_server
-38.4  37M surfaceflinger
+ 7.4 5.1M top -b -q -n 1 -m 7 -o %CPU,RES,ARGS
+ 0.0 3.1M tombstoned
+37.0 364M system_server
+ 3.7  36M surfaceflinger
