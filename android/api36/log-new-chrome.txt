@@ -1,146 +1,143 @@
-D/nativeloader( 9867): Configuring clns-9 for other apk /data/app/~~Vy5N0_GSWV27bHCvFdGq0w==/io.github.goodmannerboy.hisclass-HUlGuiDYFY1EbIB43BW5vg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~Vy5N0_GSWV27bHCvFdGq0w==/io.github.goodmannerboy.hisclass-HUlGuiDYFY1EbIB43BW5vg==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-V/GraphicsEnvironment( 9867): io.github.goodmannerboy.hisclass is not listed in per-application setting
-V/GraphicsEnvironment( 9867): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
-I/ActivityTaskManager(  668): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +2s699ms
-I/ImeTracker(  668): io.github.goodmannerboy.hisclass:bdd90b5a: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
-I/GoogleInputMethodService( 1780): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
-I/ImeTracker( 9867): io.github.goodmannerboy.hisclass:bdd90b5a: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
-D/AndroidRuntime( 9897): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime( 9897): Using default boot image
-I/AndroidRuntime( 9897): Leaving lock profiling enabled
-D/AndroidRuntime( 9897): Calling main entry com.android.commands.uiautomator.Launcher
-D/ProfileInstaller( 9867): Installing profile for io.github.goodmannerboy.hisclass
-D/AndroidRuntime( 9897): Shutting down VM
-I/HisClass( 9867): open kind=link waited=0 chrome=new
-D/TwaLauncher( 9867): Storing delegation token for established TWA session (provider=com.android.chrome).
-D/TwaLauncher( 9867): Launching Trusted Web Activity.
-I/ContentCaptureHelper( 9829): Setting logging level to DEBUG
-I/ContentCaptureHelper( 9829): Setting logging level to DEBUG
-D/AndroidRuntime(10024): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(10024): Using default boot image
-I/AndroidRuntime(10024): Leaving lock profiling enabled
-D/AndroidRuntime(10024): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(10024): Shutting down VM
-I/ImeTracker(  668): io.github.goodmannerboy.hisclass:538baff5: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
-I/GoogleInputMethodService( 1780): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
-I/ImeTracker( 9867): io.github.goodmannerboy.hisclass:538baff5: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
-D/AndroidRuntime(10073): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(10073): Using default boot image
-I/AndroidRuntime(10073): Leaving lock profiling enabled
-D/AndroidRuntime(10073): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(10073): Shutting down VM
-I/HisClass( 9867): open kind=link waited=0 chrome=new
-D/TwaLauncher( 9867): Storing delegation token for established TWA session (provider=com.android.chrome).
-D/TwaLauncher( 9867): Launching Trusted Web Activity.
-I/ContentCaptureHelper(10049): Setting logging level to DEBUG
-I/ContentCaptureHelper(10049): Setting logging level to DEBUG
-D/AndroidRuntime(10167): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(10167): Using default boot image
-I/AndroidRuntime(10167): Leaving lock profiling enabled
-D/AndroidRuntime(10167): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(10167): Shutting down VM
-I/ContentCaptureHelper(10049): Setting logging level to DEBUG
-I/HisClass( 9867): open kind=link waited=0
-D/TwaLauncher( 9867): Storing delegation token for established TWA session (provider=com.android.chrome).
-D/TwaLauncher( 9867): Launching Trusted Web Activity.
-W/TWAConnectionPool(10049): No TWA candidates for https://goodmannerboy.github.io/hisbooks/class-app.html?c=0123456789abcdef0123456789abcdef&w=s&app=1 have been registered.
-I/ContentCaptureHelper(10049): Setting logging level to DEBUG
-W/cr_TWAClient(10049): Failed to connect to TWA to execute command
-W/cr_TWAClient(10049): java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: No service exists for scope
-W/cr_TWAClient(10049): 	at N0.d(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:21)
-W/cr_TWAClient(10049): 	at N0.get(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:81)
-W/cr_TWAClient(10049): 	at OK4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:9)
-W/cr_TWAClient(10049): 	at android.os.MessageQueue.nativePollOnce(Native Method)
-W/cr_TWAClient(10049): 	at android.os.MessageQueue.nextLegacy(MessageQueue.java:913)
-W/cr_TWAClient(10049): 	at android.os.MessageQueue.next(MessageQueue.java:1025)
-W/cr_TWAClient(10049): 	at android.os.Looper.loopOnce(Looper.java:196)
-W/cr_TWAClient(10049): 	at android.os.Looper.loop(Looper.java:338)
-W/cr_TWAClient(10049): 	at android.app.ActivityThread.main(ActivityThread.java:9067)
-W/cr_TWAClient(10049): 	at java.lang.reflect.Method.invoke(Native Method)
-W/cr_TWAClient(10049): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
-W/cr_TWAClient(10049): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
-W/cr_TWAClient(10049): Caused by: java.lang.IllegalArgumentException: No service exists for scope
-W/cr_TWAClient(10049): 	at MK4.b(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:68)
-W/cr_TWAClient(10049): 	at oP1.a(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:355)
-W/cr_TWAClient(10049): 	at RK4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:39)
-W/cr_TWAClient(10049): 	at ps0.a(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:30)
-W/cr_TWAClient(10049): 	at ps0.b(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:33)
-W/cr_TWAClient(10049): 	at ps0.T(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:7)
-W/cr_TWAClient(10049): 	at Yn.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:115)
-W/cr_TWAClient(10049): 	at LY.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:99)
-W/cr_TWAClient(10049): 	at MD.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:30)
-W/cr_TWAClient(10049): 	at org.chromium.chrome.browser.customtabs.CustomTabActivity.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:56)
-W/cr_TWAClient(10049): 	at MO.F(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:1)
-W/cr_TWAClient(10049): 	at IZ.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:51)
-W/cr_TWAClient(10049): 	at kV.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:52)
-W/cr_TWAClient(10049): 	... 9 more
-W/cr_TWAClient(10049): Unable to check notification permission.
-I/ContentCaptureHelper(10049): Setting logging level to DEBUG
-I/ContentCaptureHelper(10049): Setting logging level to DEBUG
-D/AndroidRuntime(10275): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(10275): Using default boot image
-I/AndroidRuntime(10275): Leaving lock profiling enabled
-D/AndroidRuntime(10275): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(10275): Shutting down VM
-D/AndroidRuntime(10395): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(10395): Using default boot image
-I/AndroidRuntime(10395): Leaving lock profiling enabled
-D/AndroidRuntime(10395): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(10395): Shutting down VM
-D/AndroidRuntime(10417): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(10417): Using default boot image
-I/AndroidRuntime(10417): Leaving lock profiling enabled
-D/AndroidRuntime(10417): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(10417): Shutting down VM
-D/CarrierSvcBindHelper( 1281): onHandleForceStop: [io.github.goodmannerboy.hisclass]
-I/AndroidRuntime(10147): VM exiting with result code 0, cleanup skipped.
-D/nativeloader(10450): Configuring clns-9 for other apk /data/app/~~Vy5N0_GSWV27bHCvFdGq0w==/io.github.goodmannerboy.hisclass-HUlGuiDYFY1EbIB43BW5vg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~Vy5N0_GSWV27bHCvFdGq0w==/io.github.goodmannerboy.hisclass-HUlGuiDYFY1EbIB43BW5vg==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-V/GraphicsEnvironment(10450): io.github.goodmannerboy.hisclass is not listed in per-application setting
-V/GraphicsEnvironment(10450): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
-I/HisClass(10450): open kind=missed waited=1644
-I/ActivityTaskManager(  668): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +2s781ms
-D/TwaLauncher(10450): Storing delegation token for established TWA session (provider=com.android.chrome).
-I/ImeTracker(  668): io.github.goodmannerboy.hisclass:c09605f3: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
-I/ImeTracker(10450): io.github.goodmannerboy.hisclass:c09605f3: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
-I/GoogleInputMethodService( 1780): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
-D/TwaLauncher(10450): Launching Trusted Web Activity.
-I/ContentCaptureHelper(10471): Setting logging level to DEBUG
-D/ProfileInstaller(10450): Installing profile for io.github.goodmannerboy.hisclass
-W/TWAConnectionPool(10471): No TWA candidates for https://goodmannerboy.github.io/hisbooks/class.html?app=1 have been registered.
-I/ContentCaptureHelper(10471): Setting logging level to DEBUG
-W/cr_TWAClient(10471): Failed to connect to TWA to execute command
-W/cr_TWAClient(10471): java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: No service exists for scope
-W/cr_TWAClient(10471): 	at N0.d(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:21)
-W/cr_TWAClient(10471): 	at N0.get(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:81)
-W/cr_TWAClient(10471): 	at OK4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:9)
-W/cr_TWAClient(10471): 	at android.os.MessageQueue.nativePollOnce(Native Method)
-W/cr_TWAClient(10471): 	at android.os.MessageQueue.nextLegacy(MessageQueue.java:913)
-W/cr_TWAClient(10471): 	at android.os.MessageQueue.next(MessageQueue.java:1025)
-W/cr_TWAClient(10471): 	at android.os.Looper.loopOnce(Looper.java:196)
-W/cr_TWAClient(10471): 	at android.os.Looper.loop(Looper.java:338)
-W/cr_TWAClient(10471): 	at android.app.ActivityThread.main(ActivityThread.java:9067)
-W/cr_TWAClient(10471): 	at java.lang.reflect.Method.invoke(Native Method)
-W/cr_TWAClient(10471): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
-W/cr_TWAClient(10471): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
-W/cr_TWAClient(10471): Caused by: java.lang.IllegalArgumentException: No service exists for scope
-W/cr_TWAClient(10471): 	at MK4.b(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:68)
-W/cr_TWAClient(10471): 	at oP1.a(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:355)
-W/cr_TWAClient(10471): 	at RK4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:39)
-W/cr_TWAClient(10471): 	at ps0.a(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:30)
-W/cr_TWAClient(10471): 	at ps0.b(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:33)
-W/cr_TWAClient(10471): 	at ps0.T(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:7)
-W/cr_TWAClient(10471): 	at Yn.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:115)
-W/cr_TWAClient(10471): 	at LY.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:99)
-W/cr_TWAClient(10471): 	at MD.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:30)
-W/cr_TWAClient(10471): 	at org.chromium.chrome.browser.customtabs.CustomTabActivity.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:56)
-W/cr_TWAClient(10471): 	at MO.F(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:1)
-W/cr_TWAClient(10471): 	at IZ.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:51)
-W/cr_TWAClient(10471): 	at kV.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:52)
-W/cr_TWAClient(10471): 	... 9 more
-W/cr_TWAClient(10471): Unable to check notification permission.
-I/ContentCaptureHelper(10471): Setting logging level to DEBUG
-D/AndroidRuntime(10605): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(10605): Using default boot image
-I/AndroidRuntime(10605): Leaving lock profiling enabled
-D/AndroidRuntime(10605): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(10605): Shutting down VM
+D/nativeloader(10079): Configuring clns-9 for other apk /data/app/~~SBTCsJWRirZQ1eiM8XY_3A==/io.github.goodmannerboy.hisclass-GDlCQTou-GqbJ8No_4aBMA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~SBTCsJWRirZQ1eiM8XY_3A==/io.github.goodmannerboy.hisclass-GDlCQTou-GqbJ8No_4aBMA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment(10079): io.github.goodmannerboy.hisclass is not listed in per-application setting
+V/GraphicsEnvironment(10079): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
+I/ActivityTaskManager(  668): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s752ms
+I/ImeTracker(  668): io.github.goodmannerboy.hisclass:b353fc: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/GoogleInputMethodService( 1571): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+I/ImeTracker(10079): io.github.goodmannerboy.hisclass:b353fc: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+D/AndroidRuntime(10111): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10111): Using default boot image
+I/AndroidRuntime(10111): Leaving lock profiling enabled
+D/AndroidRuntime(10111): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10111): Shutting down VM
+D/ProfileInstaller(10079): Installing profile for io.github.goodmannerboy.hisclass
+I/HisClass(10079): open kind=link waited=0 chrome=new
+D/TwaLauncher(10079): Storing delegation token for established TWA session (provider=com.android.chrome).
+D/TwaLauncher(10079): Launching Trusted Web Activity.
+I/ContentCaptureHelper(10036): Setting logging level to DEBUG
+I/ContentCaptureHelper(10036): Setting logging level to DEBUG
+D/AndroidRuntime(10236): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10236): Using default boot image
+I/AndroidRuntime(10236): Leaving lock profiling enabled
+D/AndroidRuntime(10236): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10236): Shutting down VM
+I/ImeTracker(  668): io.github.goodmannerboy.hisclass:cb2042e: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/GoogleInputMethodService( 1571): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+I/ImeTracker(10079): io.github.goodmannerboy.hisclass:cb2042e: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+D/AndroidRuntime(10288): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10288): Using default boot image
+I/AndroidRuntime(10288): Leaving lock profiling enabled
+D/AndroidRuntime(10288): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10288): Shutting down VM
+I/HisClass(10079): open kind=link waited=0 chrome=new
+D/TwaLauncher(10079): Storing delegation token for established TWA session (provider=com.android.chrome).
+D/TwaLauncher(10079): Launching Trusted Web Activity.
+I/ContentCaptureHelper(10265): Setting logging level to DEBUG
+I/ContentCaptureHelper(10265): Setting logging level to DEBUG
+D/AndroidRuntime(10385): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10385): Using default boot image
+I/AndroidRuntime(10385): Leaving lock profiling enabled
+D/AndroidRuntime(10385): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10385): Shutting down VM
+I/ContentCaptureHelper(10265): Setting logging level to DEBUG
+I/HisClass(10079): open kind=link waited=0
+D/TwaLauncher(10079): Storing delegation token for established TWA session (provider=com.android.chrome).
+D/TwaLauncher(10079): Launching Trusted Web Activity.
+W/TWAConnectionPool(10265): No TWA candidates for https://goodmannerboy.github.io/hisbooks/class-app.html?c=0123456789abcdef0123456789abcdef&w=s&app=1 have been registered.
+I/ContentCaptureHelper(10265): Setting logging level to DEBUG
+W/cr_TWAClient(10265): Failed to connect to TWA to execute command
+W/cr_TWAClient(10265): java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: No service exists for scope
+W/cr_TWAClient(10265): 	at N0.d(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:21)
+W/cr_TWAClient(10265): 	at N0.get(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:81)
+W/cr_TWAClient(10265): 	at OK4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:9)
+W/cr_TWAClient(10265): 	at android.os.MessageQueue.nativePollOnce(Native Method)
+W/cr_TWAClient(10265): 	at android.os.MessageQueue.nextLegacy(MessageQueue.java:913)
+W/cr_TWAClient(10265): 	at android.os.MessageQueue.next(MessageQueue.java:1025)
+W/cr_TWAClient(10265): 	at android.os.Looper.loopOnce(Looper.java:196)
+W/cr_TWAClient(10265): 	at android.os.Looper.loop(Looper.java:338)
+W/cr_TWAClient(10265): 	at android.app.ActivityThread.main(ActivityThread.java:9067)
+W/cr_TWAClient(10265): 	at java.lang.reflect.Method.invoke(Native Method)
+W/cr_TWAClient(10265): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+W/cr_TWAClient(10265): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+W/cr_TWAClient(10265): Caused by: java.lang.IllegalArgumentException: No service exists for scope
+W/cr_TWAClient(10265): 	at MK4.b(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:68)
+W/cr_TWAClient(10265): 	at oP1.a(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:355)
+W/cr_TWAClient(10265): 	at RK4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:39)
+W/cr_TWAClient(10265): 	at ps0.a(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:30)
+W/cr_TWAClient(10265): 	at ps0.b(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:33)
+W/cr_TWAClient(10265): 	at ps0.T(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:7)
+W/cr_TWAClient(10265): 	at Yn.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:115)
+W/cr_TWAClient(10265): 	at LY.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:99)
+W/cr_TWAClient(10265): 	at MD.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:30)
+W/cr_TWAClient(10265): 	at org.chromium.chrome.browser.customtabs.CustomTabActivity.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:56)
+W/cr_TWAClient(10265): 	at MO.F(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:1)
+W/cr_TWAClient(10265): 	at IZ.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:51)
+W/cr_TWAClient(10265): 	at kV.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:52)
+W/cr_TWAClient(10265): 	... 9 more
+W/cr_TWAClient(10265): Unable to check notification permission.
+I/ContentCaptureHelper(10265): Setting logging level to DEBUG
+I/ContentCaptureHelper(10265): Setting logging level to DEBUG
+D/AndroidRuntime(10581): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10581): Using default boot image
+I/AndroidRuntime(10581): Leaving lock profiling enabled
+D/AndroidRuntime(10581): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10581): Shutting down VM
+D/AndroidRuntime(10612): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10612): Using default boot image
+I/AndroidRuntime(10612): Leaving lock profiling enabled
+D/AndroidRuntime(10612): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10612): Shutting down VM
+D/AndroidRuntime(10633): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10633): Using default boot image
+I/AndroidRuntime(10633): Leaving lock profiling enabled
+D/AndroidRuntime(10633): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10633): Shutting down VM
+D/CarrierSvcBindHelper( 1263): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+I/AndroidRuntime(10360): VM exiting with result code 0, cleanup skipped.
+D/nativeloader(10665): Configuring clns-9 for other apk /data/app/~~SBTCsJWRirZQ1eiM8XY_3A==/io.github.goodmannerboy.hisclass-GDlCQTou-GqbJ8No_4aBMA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~SBTCsJWRirZQ1eiM8XY_3A==/io.github.goodmannerboy.hisclass-GDlCQTou-GqbJ8No_4aBMA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment(10665): io.github.goodmannerboy.hisclass is not listed in per-application setting
+V/GraphicsEnvironment(10665): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
+I/HisClass(10665): open kind=missed waited=873
+D/TwaLauncher(10665): Storing delegation token for established TWA session (provider=com.android.chrome).
+I/ActivityTaskManager(  668): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s384ms
+D/TwaLauncher(10665): Launching Trusted Web Activity.
+I/ContentCaptureHelper(10687): Setting logging level to DEBUG
+W/TWAConnectionPool(10687): No TWA candidates for https://goodmannerboy.github.io/hisbooks/class.html?app=1 have been registered.
+I/ContentCaptureHelper(10687): Setting logging level to DEBUG
+W/cr_TWAClient(10687): Failed to connect to TWA to execute command
+W/cr_TWAClient(10687): java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: No service exists for scope
+W/cr_TWAClient(10687): 	at N0.d(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:21)
+W/cr_TWAClient(10687): 	at N0.get(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:81)
+W/cr_TWAClient(10687): 	at OK4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:9)
+W/cr_TWAClient(10687): 	at android.os.MessageQueue.nativePollOnce(Native Method)
+W/cr_TWAClient(10687): 	at android.os.MessageQueue.nextLegacy(MessageQueue.java:913)
+W/cr_TWAClient(10687): 	at android.os.MessageQueue.next(MessageQueue.java:1025)
+W/cr_TWAClient(10687): 	at android.os.Looper.loopOnce(Looper.java:196)
+W/cr_TWAClient(10687): 	at android.os.Looper.loop(Looper.java:338)
+W/cr_TWAClient(10687): 	at android.app.ActivityThread.main(ActivityThread.java:9067)
+W/cr_TWAClient(10687): 	at java.lang.reflect.Method.invoke(Native Method)
+W/cr_TWAClient(10687): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+W/cr_TWAClient(10687): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+W/cr_TWAClient(10687): Caused by: java.lang.IllegalArgumentException: No service exists for scope
+W/cr_TWAClient(10687): 	at MK4.b(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:68)
+W/cr_TWAClient(10687): 	at oP1.a(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:355)
+W/cr_TWAClient(10687): 	at RK4.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:39)
+W/cr_TWAClient(10687): 	at ps0.a(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:30)
+W/cr_TWAClient(10687): 	at ps0.b(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:33)
+W/cr_TWAClient(10687): 	at ps0.T(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:7)
+W/cr_TWAClient(10687): 	at Yn.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:115)
+W/cr_TWAClient(10687): 	at LY.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:99)
+W/cr_TWAClient(10687): 	at MD.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:30)
+W/cr_TWAClient(10687): 	at org.chromium.chrome.browser.customtabs.CustomTabActivity.o(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:56)
+W/cr_TWAClient(10687): 	at MO.F(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:1)
+W/cr_TWAClient(10687): 	at IZ.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:51)
+W/cr_TWAClient(10687): 	at kV.run(chromium-TrichromeChromeGoogle6432.aab-stable-694313738:52)
+W/cr_TWAClient(10687): 	... 9 more
+W/cr_TWAClient(10687): Unable to check notification permission.
+I/ContentCaptureHelper(10687): Setting logging level to DEBUG
+D/ProfileInstaller(10665): Installing profile for io.github.goodmannerboy.hisclass
+D/AndroidRuntime(10808): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10808): Using default boot image
+I/AndroidRuntime(10808): Leaving lock profiling enabled
+D/AndroidRuntime(10808): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10808): Shutting down VM
