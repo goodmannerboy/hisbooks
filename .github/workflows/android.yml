@@ -149,7 +149,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [33, 34, 35, 36]
+        # 그림 흉내 장치: 안드로이드 16 은 옛 값(swiftshader_indirect)이면 새 첫 화면을 그리다 가상 폰이 통째로 꺼짐.
+        # 옛 값은 에뮬레이터 36.4.9 부터 버려졌고 지금 기본은 lavapipe
+        include:
+          - { api: 33, gpu: swiftshader_indirect }
+          - { api: 34, gpu: swiftshader_indirect }
+          - { api: 35, gpu: swiftshader_indirect }
+          - { api: 36, gpu: lavapipe }
     env:
       ANDROID_USER_HOME: /home/runner/.android
       ANDROID_AVD_HOME: /home/runner/.android/avd
@@ -187,7 +193,7 @@ jobs:
           yes | "$BIN/sdkmanager" --install platform-tools emulator "$IMG" > out/sdk.txt 2>&1
           set -o pipefail
           echo no | "$BIN/avdmanager" create avd --force -n phone -k "$IMG" -d pixel_6
-          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -gpu swiftshader_indirect -no-snapshot \
+          nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -gpu ${{ matrix.gpu }} -no-snapshot \
             -noaudio -no-boot-anim -camera-back none -camera-front none -memory 4096 -cores 4 > out/emulator.txt 2>&1 &
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           ADB="$ANDROID_HOME/platform-tools/adb"
