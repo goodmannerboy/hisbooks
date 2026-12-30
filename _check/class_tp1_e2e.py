@@ -26,6 +26,7 @@ UA_K = UA_A + ' KAKAOTALK/25.10.0 (INAPP)'
 UA_D = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36'
 UA_P = 'Mozilla/5.0 (iPad; CPU OS 16_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.3 Mobile/15E148 Safari/604.1'
 UA_I = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'
+UA_I27, UA_I18 = UA_I.replace('Version/26.0', 'Version/27.0'), UA_I.replace('Version/26.0', 'Version/18.6')   # iOS 27 도 «18_6»처럼 굳은 글자로 적힘 → 판은 Version 으로만
 R1 = '00000000-0a01-4111-8111-1111111111%02d'
 R2 = '00000000-0a02-4222-8222-2222222222%02d'
 KEY = 'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM'
@@ -304,13 +305,13 @@ def suite_demo(br, tag, ios=False):
         check(tag, '아이패드 = «아이패드는 iPadOS 16.4부터»', '아이패드는 iPadOS 16.4부터' in t and '아이폰' not in t, t)
         c.close()
     # ── 4. 폰 브라우저 = 설치 안내
-    cases = [('사파리', UA_I, ['공유', '홈 화면에 추가', '추가'])] if ios else [
+    cases = [('사파리 26', UA_I, ['오른쪽 아래', '공유', '홈 화면에 추가', '«더 보기»', '추가']), ('사파리 27', UA_I27, ['주소 왼쪽', '공유', '맨 아래', '더 보기', '홈 화면에 추가', '추가']), ('사파리 18', UA_I18, ['화면 아래 가운데', '공유', '홈 화면에 추가', '추가'])] if ios else [
         ('크롬', UA_A, ['홈 화면에 추가', '설치', '새 아이콘으로 열어', '메뉴에 «히즈어학원 열기»가 보이면']), ('삼성 인터넷', UA_S, ['크롬으로 열기']), ('카카오톡', UA_K, ['카카오톡 안에서는', '다른 브라우저로 열기'])]
     for nm, u, want in cases:
         c, pg = ctx_of(br, ua=u, app=False, **o)
         goto(pg)
         t = pg.evaluate(CARD)
-        check(tag, '%s = 홈 화면 추가 안내' % nm, all(x in t for x in want) and '이 폰으로 알림 받기' not in t and pg.evaluate(WIDE) <= 0, t)
+        check(tag, '%s = 홈 화면 추가 안내' % nm, all(x in t for x in want) and (not ios or (('웹 앱으로 열기' in t) == (u != UA_I18) and ('⋯ 가 없으면 ≡ 또는 공유부터' in t) == (u == UA_I))) and '이 폰으로 알림 받기' not in t and pg.evaluate(WIDE) <= 0, t)
         shot(pg, tag + '_5_inst_%d.png' % cases.index((nm, u, want)))
         if nm == '크롬':
             pg.evaluate("() => { var e = new Event('beforeinstallprompt', { cancelable: true }); e.prompt = function () { window.__pr = 1; }; e.userChoice = Promise.resolve({ outcome: 'accepted' }); window.dispatchEvent(e); window.__pd = e.defaultPrevented; }")

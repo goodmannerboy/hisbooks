@@ -7422,6 +7422,7 @@ window.__lecAdminStart = function () {
   };
   /* 학부모 그림의 칩 그림(학생 화면 class.html icon() 과 같은 줄) */
   var INS_P = {
+    lines: ['M4 6.5h16', 'M4 12h16', 'M4 17.5h10.6'],
     dots: ['M4 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0', 'M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0', 'M18 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0'],
     share: ['M8 9H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1', 'M12 14V3', 'M9 6l3-3l3 3'],
     dl: ['M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2', 'M7 11l5 5l5-5', 'M12 4v12']
@@ -7538,7 +7539,7 @@ window.__lecAdminStart = function () {
     var cv = document.createElement('canvas'), c = cv.getContext('2d'), colW = (W - P * 2 - G) / 2, cp = 18, inner = colW - cp * 2;
     var ink = '#0C4631', sub = (getComputedStyle(document.documentElement).getPropertyValue('--ink2') || '').trim() || '#57534A', LH = 36, CH = 28;   /* C2 */
     var cols = [
-      { t: '아이폰', s: [[{ k: '사파리로 열기' }], [{ i: 'dots' }, '→', { i: 'share', k: '공유' }], [{ k: '홈 화면에 추가' }, '→', { k: '추가' }]] },
+      { t: '아이폰', s: [[{ k: '사파리로 열기' }], [{ i: 'lines' }, '또는', { i: 'dots' }, '→', { i: 'share', k: '공유' }], [{ k: '더 보기' }, '→', { k: '홈 화면에 추가' }], [{ k: '추가' }]] },
       { t: '갤럭시', s: [[{ k: '다른 브라우저로 열기' }], [{ i: 'dl', k: '설치하기' }], ['홈 화면 아이콘']] }
     ];
     function font(px, b) { c.font = (b ? '700 ' : '400 ') + px + 'px ' + F; }
@@ -7648,7 +7649,7 @@ window.__lecAdminStart = function () {
     if (!p) { p = d.createElement('div'); p.id = 'insp'; p.className = 'insp'; d.body.appendChild(p); }
     p.innerHTML = '<div class="iph">히즈클래스 · 홈 화면에 앱으로</div>' +
       '<div class="ipq">' + insQrSvg('#000000') + '<div class="ipqt">카메라 앱으로 찍고,<br>폰 화면 안내대로</div></div>' +
-      '<div class="ipl">아이폰: ⋯ → 공유 → 홈 화면에 추가 → 추가</div>' +
+      '<div class="ipl">아이폰: ≡ 또는 ⋯ → 공유 → 더 보기 → 홈 화면에 추가 → 추가</div>' +
       '<div class="ipl">갤럭시: 설치하기 → 설치 · 없으면 화면 안내대로</div>';
     if (!st) { st = d.createElement('style'); st.id = 'insps'; st.textContent = '@page{size:A5;margin:8mm}'; d.head.appendChild(st); }
     insCls('insprint', true);
@@ -12117,6 +12118,8 @@ window.__lecAdminStart = function () {
       bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/>',
       share: '<path d="M8 9H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1"/><path d="M12 14V3"/><path d="M9 6l3-3l3 3"/>',
       kebab: '<path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/>',
+      lines: '<path d="M4 6.5h16M4 12h16M4 17.5h10.6" stroke-width="2"/>',
+      down: '<path d="M6 9.5l6 6l6-6" stroke-width="2"/>',
       dots: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>'
     };
     return '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + p[n] + '</svg>';
@@ -12135,16 +12138,19 @@ window.__lecAdminStart = function () {
   function tpBtn(a, t) { return '<button type="button" class="btn fill tpb" data-act="' + a + '"' + (TP.busy ? ' disabled' : '') + '>' + esc(t) + '</button>'; }
   /* 폰 브라우저 = 홈 화면에 추가하는 길(카톡 안 · 갤럭시 = 크롬 · 아이폰 = 사파리) */
   function tpInst() {
-    var os = tpOs(), ua = tpUa(), pad = tpPad(), s1;
+    var os = tpOs(), ua = tpUa(), pad = tpPad(), s1, iv = +(/Version\/(\d+)/.exec(ua) || [0, 0])[1];   /* 사파리 판 */
     if (TP.inst) return '<p class="tpn">홈 화면에 추가했어요. 새로 생긴 «히즈클래스 관리» 아이콘으로 열어 로그인하면 알림을 켤 수 있어요.</p>';
     if (/KAKAOTALK/i.test(ua)) return '<p class="tpn">카카오톡 안에서는 추가할 수 없어요.</p>' + tpBtn('tpOut', os === 'ios' ? '사파리로 열기' : '다른 브라우저로 열기');
     if (os === 'ios') {
       if (/CriOS/.test(ua)) s1 = ['주소창 오른쪽 ' + tpKy('share', '공유') + '를 누르세요', ''];
       else if (/FxiOS|EdgiOS|OPiOS|NAVER|Whale|DaumApps|GSA\//.test(ua)) s1 = ['사파리에서 이 화면을 열고 ' + tpKy('share', '공유') + '를 누르세요', ''];
-      else if (pad) s1 = ['주소창 옆 ' + tpKy('share', '공유') + '를 누르세요', '안 보이면 ' + tpKy('dots', '', '더 보기') + ' 부터 누르세요'];
-      else s1 = ['오른쪽 아래 ' + tpKy('dots', '', '더 보기') + ' → ' + tpKy('share', '공유') + '를 누르세요', '공유 단추가 바로 보이면 그것부터'];
-      return tpOl([s1, [tpKy('', '홈 화면에 추가') + '를 누르세요', '안 보이면 목록을 아래로 내려 보세요'], ['오른쪽 위 ' + tpKy('', '추가') + '를 누르세요', '«웹 앱으로 열기»는 켜 둔 채로'],
-        ['홈 화면의 새 아이콘으로 열어 로그인하세요', '']]);
+      else if (pad) s1 = ['오른쪽 위 ' + tpKy('share', '공유') + '를 누르세요', iv === 26 ? '안 보이면 ' + tpKy('dots', '', '더 보기') + ' 부터 누르세요' : ''];
+      else if (iv && iv < 26) s1 = ['화면 아래 가운데 ' + tpKy('share', '공유') + '를 누르세요', ''];
+      else s1 = [(iv >= 27 ? '주소 왼쪽 ' + tpKy('lines', '', '페이지 메뉴') : '오른쪽 아래 ' + tpKy('dots', '', '더 보기')) + ' → ' + tpKy('share', '공유') + '를 누르세요', iv === 26 ? '⋯ 가 없으면 ≡ 또는 공유부터' : '공유 단추가 바로 보이면 그것부터'];   /* iOS 27 부터 ⋯ 가 없고 주소 왼쪽 ≡ */
+      var add = tpKy('', '홈 화면에 추가') + '를 누르세요', low = '안 보이면 목록을 아래로 내려 보세요';
+      return tpOl([s1].concat(iv >= 27 ? [[(pad ? '' : '맨 아래 ') + tpKy('down', '더 보기') + '를 누르세요', '«홈 화면에 추가»가 바로 보이면 그것부터'], [add, low]] :   /* iOS 27 공유 창은 «더 보기»(∨) 안에 있음 */
+        [[add, iv && iv < 26 ? low : '안 보이면 «더 보기» → 아래로 내려 보세요']], [['오른쪽 위 ' + tpKy('', '추가') + '를 누르세요', iv >= 26 ? '«웹 앱으로 열기»는 켜 둔 채로' : iv ? '' : '«웹 앱으로 열기»가 보이면 켜 둔 채로'],   /* 이 스위치는 iOS 26 부터 */
+        ['홈 화면의 새 아이콘으로 열어 로그인하세요', '']]));
     }
     if (TP.bip) return tpBtn('tpInst', '홈 화면에 추가') + '<p class="tpn">추가한 아이콘으로 열어 로그인하면 알림을 켤 수 있어요.</p>';
     if (!/Chrome\/\d/.test(ua) || /SamsungBrowser|\bwv\)|EdgA|OPR\/|Firefox|NAVER|Whale|DaumApps|Instagram|FBAN|FBAV|Line\//i.test(ua)) {

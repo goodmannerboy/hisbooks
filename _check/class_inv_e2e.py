@@ -2,7 +2,7 @@
 """히즈클래스 «학생마다 자기 설치 링크»(IV1 · §8-320) 화면 시험
 python _check/class_inv_e2e.py             (전부 · 2분쯤)
 python _check/class_inv_e2e.py 설치 보내기    (이름이 든 것만 · 한 가지씩은 20초 안)
-- 이름: 설치갤럭시 · 설치아이폰 · 설치카톡 · 설치못씀 · 첫화면 · 첫화면둘째폰 · 첫화면끊김 · 첫화면시험링크 · 그대로 · 넘김 · 미리보기 · 보내기 · 내보내기 · 링크취소 · 보내기폰 · 권한
+- 이름: 설치갤럭시 · 설치아이폰 · 아이폰화살표 · 앱안안내 · 설치카톡 · 설치못씀 · 첫화면 · 첫화면둘째폰 · 첫화면끊김 · 첫화면시험링크 · 그대로 · 넘김 · 미리보기 · 보내기 · 내보내기 · 링크취소 · 보내기폰 · 권한
 - 진짜 서버는 부르지 않음: 연습 서버(?demo=1)만 쓰고, 설치 화면이 묻는 lec_inv_peek 하나만 가짜 답 · 그 밖의 바깥 요청은 막고 하나하나 적어 0 이어야 맞음
 - HIS_INV_SHOTS=폴더 면 그림을 남김(연습 학생만) · 컴퓨터가 붐비면 HIS_INV_MS=25000 · HIS_INV_ENG=webkit 이면 사파리 쪽으로 · HIS_INV_ROOT=다른 폴더의 파일로
 """
@@ -16,6 +16,10 @@ ENG = os.environ.get('HIS_INV_ENG') or 'chromium'
 AND = 'Mozilla/5.0 (Linux; Android 14; SM-S921N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Mobile Safari/537.36'
 IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1'
 IOS18 = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1'
+IOS27 = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1'   # iOS 27 도 «18_7»로 적힘 → 판은 Version 으로만
+PAD = 'Mozilla/5.0 (iPad; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1'
+CRI = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/149.0.0.0 Mobile/15E148 Safari/604.1'
+WAY = ('주소 왼쪽', '오른쪽 아래', '아래 가운데')   # 아이폰 사파리의 «공유» 자리: 27 부터 · 26 · 18 까지
 KAK = 'Mozilla/5.0 (Linux; Android 14; SM-S918N Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36;KAKAOTALK 2511700'
 PC = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36'
 CODE = '0123456789abcdef0123456789abcdef'
@@ -115,9 +119,29 @@ def 설치갤럭시(R):
 
 
 def 설치아이폰(R):
-    for ua, k in ((IOS, 'ios26'), (IOS18, 'ios18')):
+    for ua, k, w, m in ((IOS27, 'ios27', WAY[0], '더 보기 → 홈 화면에 추가 안 보이면 아래로'), (IOS, 'ios26', WAY[1], '안 보이면 아래로 또는 ‘더 보기’'), (IOS18, 'ios18', WAY[2], '홈 화면에 추가 안 보이면 아래로')):
         g = R.page(ua, 375, 635, peek=OKP, pre=INST); ins(R, g); g.wait_for_selector('[data-k=who] .ch'); g.tap('.ch[data-a=p]'); g.wait_for_selector('[data-k=%s]' % k); g.wait_for_timeout(300); pic(g, k)
-        ck(k + ': 그림 안내 · 주소가 앱 주소로 바뀜(홈 화면에 이 주소가 담김)', g.url.endswith('class.html?c=' + CODE + '&w=p'), g.url); end(g, k)
+        ck(k + ': 그림 안내 · 주소가 앱 주소로 바뀜(홈 화면에 이 주소가 담김)', g.url.endswith('class.html?c=' + CODE + '&w=p'), g.url)
+        t = ' '.join(g.inner_text('body').split()); ck(k + ': «공유»와 «홈 화면에 추가» 자리를 그 아이폰대로 적음', [x for x in WAY if x in t] == [w] and m in t and ('또는 ‘더 보기’' in t) == ('없으면 ≡ 또는 공유' in t) == (k == 'ios26') and '홈 화면에 추가' in t and '오른쪽 위 추가' in t, t[:400]); end(g, k)
+
+
+# 화살표가 진짜 단추를 가리키는지 · 글을 가리지 않는지(iOS 27 ≡ 는 왼쪽에서 116px = 393px 폰의 실제 화면을 잰 값)
+AT = """() => { var a = document.querySelector('.dr-fa').getBoundingClientRect(), n = document.querySelector('.fan').getBoundingClientRect(), l = Math.min(a.left, n.left), r = Math.max(a.right, n.right),
+  h = Array.prototype.filter.call(document.querySelectorAll('.ct, .cs2, .nt, .cp svg'), function (e) { var b = e.getBoundingClientRect(); return b.bottom > a.top - 6 && b.top < a.bottom && b.right > l && b.left < r; }).map(function (e) { return e.textContent.slice(0, 20) || e.tagName; });
+  return { x: Math.round(a.left + a.width / 2), hit: h, band: getComputedStyle(document.getElementById('ap'), '::after').content !== 'none', over: document.documentElement.scrollWidth > innerWidth, sc: document.documentElement.scrollHeight - innerHeight }; }"""
+
+
+def 아이폰화살표(R):
+    for w, h in ((393, 700), (375, 660), (375, 587), (320, 500)):
+        g = R.page(IOS27, w, h, peek=OKP, pre=INST); ins(R, g); g.wait_for_selector('[data-k=who] .ch'); g.tap('.ch[data-a=s]'); g.wait_for_selector('[data-k=ios27] .dr-fa'); g.wait_for_timeout(300); f = g.evaluate(AT); pic(g, 'ios27_%d_%d' % (w, h))
+        ck('iOS 27 화살표 %d×%d: 주소 왼쪽 ≡ 를 가리킴 · 글과 겹치지 않음' % (w, h), abs(f['x'] - 116) <= 1 and (not f['hit'] or (f['band'] and h < 560)) and not f['over'] and (f['sc'] <= 1 or h < 560), f); end(g, '%d×%d' % (w, h))
+
+
+def 앱안안내(R):   # 로그인 화면의 «홈 화면에 앱으로 추가»(교실 QR · 주소 끝 i=1)
+    for ua, n, w, h, m, e in ((IOS27, '아이폰 27', '주소 왼쪽', '목록을 아래로', 1, '는 켜 둔 채로'), (IOS, '아이폰 26', '오른쪽 아래', '«더 보기» → 아래로', 0, '는 켜 둔 채로'), (IOS18, '아이폰 18', '화면 아래 가운데', '목록을 아래로', 0, ''), (PAD, '아이패드', '오른쪽 위', '목록을 아래로', 1, '는 켜 둔 채로'), (CRI, '아이폰 크롬', '주소창 오른쪽', '«더 보기» → 아래로', 0, '가 보이면 켜 둔 채로')):   # e = «웹 앱으로 열기» 뒤의 말(이 스위치는 iOS 26 부터라 18 에는 없음) · m = 공유 창 맨 아래 «더 보기»를 먼저 누르는 폰(iOS 27 · 아이패드도)
+        g = R.page(ua, 820 if ua == PAD else 375, 700); g.goto(R.url + 'class.html?demo=1&i=1', wait_until='load'); g.wait_for_selector('.pwol li'); g.wait_for_timeout(250); pic(g, 'in_' + n.replace(' ', ''))
+        t = g.evaluate("Array.prototype.map.call(document.querySelectorAll('.pwol li'),function(e){return e.innerText.replace(/\\s+/g,' ').trim()})"); z = g.evaluate("Array.prototype.map.call(document.querySelectorAll('.pwol li'),function(e){return Math.round(e.getBoundingClientRect().height)})")
+        ck('앱 안 안내 · ' + n + ': 차례와 자리 말이 맞고 줄이 안 넘침', len(t) == 3 + m and w in t[0] and '공유' in t[0] and (not m or (('맨 아래' in t[1]) == (ua != PAD) and '더 보기' in t[1])) and '홈 화면에 추가' in t[1 + m] and h in t[1 + m] and '추가' in t[2 + m] and (('«웹 앱으로 열기»' + e) in t[2 + m] if e else '웹 앱' not in t[2 + m]) and ('⋯ 가 없으면 ≡ 또는 공유부터' in t[0]) == (ua == IOS) and max(z) <= 56 and not g.evaluate('document.documentElement.scrollWidth > innerWidth'), (t, z)); end(g, n)
 
 
 def 설치카톡(R):
@@ -217,7 +241,7 @@ def 권한(R):
     g = adm(R, q='&as=joey'); g.evaluate("LecMock.inv.mode('all')"); g.evaluate("document.querySelector('[data-act=reload]').click()"); until(g, "document.querySelector('.side [data-act=ivOpen]')"); op(g); ck('켠 뒤 다른 선생님 = 시험 링크 칸 없음', '내 폰으로 먼저' not in dw(g), dw(g)[:200]); end(g, '켠 뒤')
 
 
-ALL = [설치갤럭시, 설치아이폰, 설치카톡, 설치못씀, 첫화면, 첫화면둘째폰, 첫화면끊김, 첫화면시험링크, 그대로, 넘김, 미리보기, 보내기, 내보내기, 링크취소, 보내기폰, 권한]
+ALL = [설치갤럭시, 설치아이폰, 아이폰화살표, 앱안안내, 설치카톡, 설치못씀, 첫화면, 첫화면둘째폰, 첫화면끊김, 첫화면시험링크, 그대로, 넘김, 미리보기, 보내기, 내보내기, 링크취소, 보내기폰, 권한]
 if __name__ == '__main__':
     pick = sys.argv[1:]
     with Run() as R:
