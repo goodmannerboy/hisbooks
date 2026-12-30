@@ -74,6 +74,7 @@ ck('그 카드들의 바탕은 #F8F4E5 하나', all(re.search(r'style="[^"]*back
 ck('벽과 머리판은 찍을 때 캔버스로(_k3W) · 월간 · 성적 · 종합은 좌우가 맞는 판으로(_capPair), 실패하면 예전 방법(_cap2Cols)', T.count('_k3W(root, step) {') == 1 and T.count('_capPair(clone, id, R, pre)') >= 2 and T.count('_cap2Cols(clone)') >= 2)
 ck('공지 본문에 초록 글자 없음(원장님 12-29)', not re.search(r'(?<![-\w])color:\s*(?:#154931|#0C4631|#184831|#1D5A3E|#2F5C46|var\(--(?:green|success|text-link))', C['noticecap'][0][C['noticecap'][0].index('data-k3p="s"'):]))
 ck('옛 웰컴 그림과 글꼴은 남겨 둠(열려 있던 옛 화면이 씀)', all(os.path.exists(os.path.join(ROOT, 'assets/k3', f)) for f in ('wel.webp', 'wel_b.webp', 'eb.woff', 'ebi.woff', 'nrel_b.webp')))
+ck('지금 웰컴 그림 = wel_c.webp(§8-349) · 앱 기능에 학습 폴더와 OMR 이 든 새 그림', os.path.exists(os.path.join(ROOT, 'assets/k3/wel_c.webp')) and T.count("im.src = 'assets/k3/wel_c.webp'") == 1 and 'wel_b' not in T)
 # 4. 등록 확정 창
 ck('등록 확정 창은 하나 · <main> 밖', T.count('data-welw="1"') == 1 and T.index('data-welw="1" style') < T.index('<main class="scroll-y"'))
 ck('창의 단추: 그림 복사 · 안내 글 복사 · 방금 등록 취소 · 닫기', all(x in T for x in ('welcome.onCopy', 'welcome.onText', 'welcome.onRevert', 'welcome.onClose')) and 'class.html?i=1' in T)
