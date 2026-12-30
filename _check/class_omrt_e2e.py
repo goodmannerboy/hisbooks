@@ -462,6 +462,10 @@ def t_old():
             ck('OMR' not in txt(p) and p.evaluate('() => !window.LecOmrT && !window.LecOmrD && localStorage.getItem("hc-omr") === null'), '글자도 파일도 없음'); ok_end(p, q or 'omr 없음'); c.close()
 
 
+TWO = """() => { const b = [...document.querySelectorAll('#sd .om-two>.om-cd')].map(e => { const r = e.getBoundingClientRect(), l = e.lastElementChild.getBoundingClientRect(); return [e.querySelector('.om-hh').innerText.split('\\n')[0], r.left, r.top, r.bottom, r.bottom - l.bottom]; }), z = b[b.length - 1];
+  return [b.map(x => x[0]), z[1] > b[0][1] && Math.abs(b[0][2] - b[1][2]) < 1 && Math.abs(b[0][3] - z[3]) < 1 && b.every(x => x[4] < 22), b.every((x, i) => !i || (x[1] === b[0][1] && x[2] > b[i - 1][3])), b.map(x => x.slice(1).map(Math.round))]; }"""
+
+
 def t_width():
     """폭 360 · 390 · 768 · 820 · 1280 · 1600: 목록 · 결과 · 올리는 창 셋 · 지문 · 학생(접힌 것까지 펴서)"""
     with li.Run() as R:
@@ -469,11 +473,14 @@ def t_width():
             c, p = go(R, w=w, h=h); sel(p, '2025년 9월'); n = '%d' % w; w0 = 0
             audit(p, n + ' 결과', w0); shot(p, '30 결과 ' + n, True)
             p.click('#main .om-q >> nth=0'); p.wait_for_timeout(200); audit(p, n + ' 지문', w0); full(p, '31 지문 ' + n); p.click(SD + ' .x'); p.wait_for_timeout(120)
-            p.click('#main .om-nm >> nth=0'); p.wait_for_timeout(350); audit(p, n + ' 학생', w0); shot(p, '32 학생 ' + n); fo(p); p.click(SD + ' [data-act=omVs]'); p.wait_for_timeout(120); audit(p, n + ' 학생 · 다 폄', w0); one_green(p, n); full(p, '35 학생 전체 ' + n); p.click(SD + ' .x'); p.wait_for_timeout(120)
+            p.click('#main .om-nm >> nth=0'); p.wait_for_timeout(350); audit(p, n + ' 학생', w0); shot(p, '32 학생 ' + n); z = p.evaluate(TWO); ck(z[0] == ['왜 틀렸나', '유형마다 틀린 비율', '성장하고 있나'] and z[1 if w > 560 else 2], n + ' 학생 창 · 두 칸의 아래 끝이 같고 빈자리 없음' if w > 560 else n + ' 학생 창 · 한 줄로 차례대로', z); fo(p); p.click(SD + ' [data-act=omVs]'); p.wait_for_timeout(120); audit(p, n + ' 학생 · 다 폄', w0); one_green(p, n); full(p, '35 학생 전체 ' + n); p.click(SD + ' .x'); p.wait_for_timeout(120)
             new(p); p.locator(SD + ' [data-act=omKey]').nth(0).click(); p.click(SD + ' [data-act=omNm][data-v=own]'); p.fill('#om-nt', '20~24, 29~41'); audit(p, n + ' 모의고사', w0); shot(p, '33 모의고사 ' + n)
             p.click(SD + ' [data-act=omSrc][data-v=own]'); p.wait_for_timeout(120); audit(p, n + ' 학원 자료', w0); u = p.locator(SD + ' [data-act=omNw][data-v="1"]')
             if u.count(): u.click()
             p.fill('#om-kt', '연습 자료'); p.fill('#om-tx', '1. 3 2. 1 4. 5 5. 2/4 6. 주관식'); p.click('#om-gd [data-i="2"]'); audit(p, n + ' 정답 넣기', w0); shot(p, '34 정답 넣기 ' + n); ok_end(p, n); c.close()
+        c, p = go(R, w=1280, h=900); sel(p, '2025년 9월')   # 시험이 셋이 안 되면 두 칸뿐: 짧은 쪽이 줄 사이를 넓혀 맞춤
+        for nm in ('이바다', '최새봄', '박구름'): stu(p, nm); z = p.evaluate(TWO); ck(len(z[0]) == 2 and z[1], nm + ' 창 · 두 칸의 아래 끝이 같음', z); shut(p)
+        ok_end(p, '두 칸'); c.close()
 
 
 def t_wk():

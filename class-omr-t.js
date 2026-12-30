@@ -60,7 +60,7 @@
     '.om-sd .om-big{margin:0;font-size:26px;line-height:35px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}.om-big+p,.om-wr p,.om-do p,.om-ex p{text-align:left}.om-big+p{margin:4px 0 0;font-size:15px;line-height:23px;color:var(--ink2)}' +
     '.om-dos{margin:14px 0 -8px}.om-do{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:8px 14px;min-height:66px;padding:9px 0;border-top:1px solid var(--w3-ln)}' +
     '.om-do i{font-style:normal;font-size:18px;font-weight:600;text-align:center}.om-do b{display:block;font-size:15px;line-height:22px;font-weight:600}.om-do small{display:block;font-size:13px;line-height:19px;color:var(--ink2)}.om-do .btn{min-width:122px}.om-do .om-ac .btn{min-width:0}.om-do p{margin:0;font-size:15px;line-height:22px;font-weight:600}' +
-    '.om-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:14px;margin-top:14px}.om-two>.om-cd{margin:0}.om-two>.om-cd:only-child{grid-column:1/-1}' +
+    '.om-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:14px;margin-top:14px}.om-two>.om-cd{display:flex;flex-direction:column;margin:0}.om-two>.om-cd:only-child{grid-column:1/-1}.om-two .om-br{flex:1 0 auto;align-content:center}.om-t3{grid-template-rows:1fr auto}.om-t3>.om-cd:first-child{grid-row:1/3}' +
     '.om-sd .om-hh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;font-size:16px;line-height:23px;font-weight:600;color:var(--ink)}.om-hh span{font-size:13px;line-height:18px;font-weight:400;color:var(--ink2);text-align:right}.om-hh u{display:inline-block;width:2px;height:12px;margin-right:6px;background:var(--ink);vertical-align:-1.5px;text-decoration:none}' +
     '.om-br{display:grid;grid-template-columns:128px minmax(0,1fr) 38px;align-items:center;gap:10px;min-height:33px;font-size:14px;line-height:19px;font-variant-numeric:tabular-nums}.om-br>b{position:relative;height:8px;border-radius:4px;background:#EAE4D6}.om-br>b i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#DFCDA0}.om-br.t>b i{background:linear-gradient(180deg,#F0DDB2,#D2B074 50%,#B08A48)}' +
     '.om-br>b u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink)}.om-br em{font-style:normal;text-align:right}.om-br .few{grid-column:2/-1;color:var(--ink2)}.om-br.t{font-weight:600}.om-br.w{grid-template-columns:36px minmax(0,1fr) 30px;gap:0 10px;min-height:0;padding:7px 0}.om-br.w small{grid-column:2/-1;margin-top:3px;font-size:13px;line-height:19px;font-weight:400;color:var(--ink2)}.om-br small b,.om-t.ty small b{font-weight:600;color:var(--ink)}.om-wl{display:block}.om-wl b,.om-kv dd b{font-weight:600}.om-t.ty small{display:block;font-size:13px;line-height:19px;color:var(--ink2)}' +
@@ -123,7 +123,7 @@
     '}' +
     '@media (max-width:560px){' +
       '.om-gd{grid-template-columns:repeat(5,minmax(0,1fr))}.om-cd{padding:16px}.om-tb{padding:4px 0 0}.om-top{padding:0}.om-cd.fo{padding:0 16px}.om-wr{padding:2px 16px}.om-q{padding:12px 11px}.om-q b{display:block}.om-q .w{font-size:12.5px}' +
-      '.om-two{grid-template-columns:minmax(0,1fr)}.om-sd .om-big{font-size:23px;line-height:31px}.om-do{grid-template-columns:18px minmax(0,1fr);gap:8px 10px}.om-do>.btn,.om-do>.om-ac{grid-column:2;justify-self:start}.om-who .r{margin-left:48px;flex:1 0 60%}.om-hd .om-ac .btn{padding:0 16px}' +
+      '.om-two{grid-template:none/minmax(0,1fr)}.om-t3>.om-cd:first-child{grid-row:auto}.om-sd .om-big{font-size:23px;line-height:31px}.om-do{grid-template-columns:18px minmax(0,1fr);gap:8px 10px}.om-do>.btn,.om-do>.om-ac{grid-column:2;justify-self:start}.om-who .r{margin-left:48px;flex:1 0 60%}.om-hd .om-ac .btn{padding:0 16px}' +
     '}';
 
   function limit(p, ms) {   /* 기다림 끝: 인터넷이 매달리면 끊음 */
@@ -890,14 +890,14 @@
       }).join('') + '</tbody></table>';
     }
     function stuHtml() {
-      var sd = S.sd, d = sd.d, ls = d && isArr(d.list) ? d.list : [], mk = ls.filter(function (y) { return y.f; }).length, n, top, w, two, h, cls = str(d && d.cls) || str(sd.r.cls);
+      var sd = S.sd, d = sd.d, ls = d && isArr(d.list) ? d.list : [], mk = ls.filter(function (y) { return y.f; }).length, n, top, w, a, b, t, two, h, cls = str(d && d.cls) || str(sd.r.cls);
       h = '<div class="dh"><div class="dt om-who">' + av(sd.name) + '<h2 id="sd-t">' + esc(sd.name) + '</h2><span class="mut">' + esc(cls) + '</span>' +
         (ls.length ? '<span class="mut r">' + (mk === ls.length ? '모의고사 ' : '시험 ') + ls.length + '회' + (num(d.it) ? ' · ' + num(d.it) + '문항' : '') + '</span>' : '') + '</div><button type="button" class="x" data-act="sdClose" aria-label="닫기">×</button></div><div class="db om-sd">';
       if (!d) return h + '<p class="om-nt" style="margin:0 0 14px">' + esc(sd.msg || '불러오는 중이에요') + (sd.msg ? ' <button type="button" class="btn sm" data-act="omStuRe">다시 불러오기</button>' : '') + '</p>' + exCd(sd) + '</div>';
       n = sumCz(allCz(d)); top = lead(allCz(d)); w = GN[d.wk];
       h += '<section class="om-cd"><p class="om-big">' + (top ? top[1] : n >= FEW ? '막힌 곳이 한쪽으로 쏠리지 않았어요' : '더 풀면 막힌 곳이 또렷해져요') + '</p><p>' + (w ? w[1] + ' 같은 점수대보다 유난히 많이 틀려요.' : '유난히 약한 유형은 아직 안 보여요.') + '</p>' + doHtml(sd, d, top) + '</section>';
-      two = whyCd(d) + tyCd(d);
-      h += (two ? '<div class="om-two">' + two + '</div>' : '') + trCd(d, top) + exCd(sd);
+      a = whyCd(d); b = tyCd(d); t = trCd(d, top); two = a && b && t;   /* 셋이 다 있으면 셋째는 둘째 아래(왼쪽 칸이 길어 오른쪽이 비지 않게) */
+      h += (a || b ? '<div class="om-two' + (two ? ' om-t3' : '') + '">' + a + b + (two ? t : '') + '</div>' : '') + (two ? '' : t) + exCd(sd);
       if (ls.length) {
         h += fold(sd, 'ty', '유형별 문항 수', tyTb(d)) + fold(sd, 'ls', '푼 시험 ' + ls.length + '회', '<table class="om-t ty"><thead><tr><th scope="col">시험</th><th scope="col" class="r">맞은 수</th><th scope="col" class="r">시간</th></tr></thead><tbody>' + ls.map(function (y) { var b = czTx(cz(y.wy)); return '<tr><td>' + esc(y.title) + (b ? '<small>' + esc(b) + '</small>' : '') + '</td><td class="r">' + num(y.ok) + ' / ' + num(y.n) + '</td><td class="r">' + (num(y.used) ? X.mins(y.used) + '분' : '–') + '</td></tr>'; }).join('') + '</tbody></table>');
       }
