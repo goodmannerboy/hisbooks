@@ -436,9 +436,17 @@ for m in light dark; do
   [ $m = dark ] && sh_ cmd uimode night yes
   stop
   film "$m-cold"
+  # 시작 화면은 크롬이 덮은 뒤에 닫힘(바로 닫으면 폰의 바탕화면이 비침). 남아 있으면 «뒤로»를 두 번 눌러야 함
+  if sh_ dumpsys activity activities | tr -d '\r' | grep -E 'Hist +#[0-9]+: ActivityRecord' | grep -q "$PKG/.StartActivity"; then bad "켜지는 모습 $m: 쪽이 열렸는데 시작 화면이 아래에 남음"; else ok "켜지는 모습 $m: 쪽이 열리자 시작 화면은 닫힘"; fi
   # 크롬은 살아 있고 앱만 «뒤로»로 닫은 뒤(날마다 여는 모습)
   sh_ input keyevent KEYCODE_BACK
   sleep 2
+  top=$(sh_ dumpsys activity activities | tr -d '\r' | grep -m1 -E 'topResumedActivity=|ResumedActivity:')
+  case "$top" in
+    *"$PKG"*) bad "켜지는 모습 $m: «뒤로»를 눌렀는데 시작 화면이 남음" ;;
+    *com.android.chrome*|'') see "켜지는 모습 $m: «뒤로» 뒤의 맨 위 화면 = ${top:-못 읽음}" ;;
+    *) ok "켜지는 모습 $m: «뒤로» 한 번에 앱이 닫힘" ;;
+  esac
   film "$m-warm"
 done
 sh_ cmd uimode night no

@@ -58,6 +58,8 @@ public class StartActivity extends LauncherActivity {
     private boolean mWaitPage;
     /** 그렇게 기다리다 앱이 꺼졌다 살아남 */
     private boolean mWaitedBefore;
+    /** 크롬에 넘긴 뒤 이 화면을 닫는 일. 크롬이 다 그려 이 화면을 덮은 뒤({@link #onStop})에 함 */
+    @Nullable private Runnable mClose;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -127,9 +129,23 @@ public class StartActivity extends LauncherActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        // 크롬이 이 화면을 덮기 전에 «뒤로»로 돌아옴 = 앱을 닫는 것
+        close();
+    }
+
+    @Override
     protected void onStop() {
         mVisible = false;
         super.onStop();
+        close();
+    }
+
+    private void close() {
+        Runnable close = mClose;
+        mClose = null;
+        if (close != null) close.run();
     }
 
     @Override
@@ -251,7 +267,9 @@ public class StartActivity extends LauncherActivity {
                     rememberAsked();
                     // 라이브러리가 준 일 = 이 화면을 바로 닫기. 크롬 첫 화면이 뜨는 폰에서는 «뒤로»로 돌아올 자리라서
                     // 남겨 두고, 쪽이 열리면 닫음
+                    // 여느 때도 바로 닫으면 크롬이 그리기 전까지 폰의 바탕화면이 비침 → 크롬이 덮은 뒤에 닫음
                     if (mChromeNew) mWaitPage = true;
+                    else if (mVisible) mClose = completionCallback;
                     else if (completionCallback != null) completionCallback.run();
                 }, fallbackStrategy);
             }
