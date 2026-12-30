@@ -1110,6 +1110,7 @@ html.stg .band .bt{background:rgba(255,255,255,.34)}
 .cis .ci-t{display:block;font-size:17px;line-height:22px;font-weight:600}
 .cis .ci-d{display:block;margin-top:2px;font-size:15px;line-height:21px;color:var(--ink2);text-align:justify}
 .cons.ob .cur{width:100%;margin:8px 0 0;padding:12px 0 0;border-top:1px solid var(--line);font-size:13px;line-height:18px;font-weight:600;color:var(--ink2)}
+.cons.ob .cur + .snc{margin:0;padding:4px 0 0;border-top:0}.cons.ob .snc{font-weight:500}.cons.ob .snc span{white-space:nowrap}.cons.ob .snc a{display:inline-block;margin:-13px -6px;padding:13px 6px;font-weight:600}   /* SND1 단추 소리 출처 */
 .cons.ob .btns{width:100%;margin-top:24px}
 .cons.ob .btn-fill{min-height:50px;border-radius:25px;font-size:17px;font-weight:600}
 .cons.ob .err{width:100%}
@@ -5539,6 +5540,7 @@ window.__lecStart = function () {
     e.stopPropagation();
     if (e.stopImmediatePropagation) e.stopImmediatePropagation();
     el = findAct(e.target);
+    if (e.isTrusted && sndBtn(e.target)) sndTap();   /* SND1 · 이 누름은 여기서 막히고 잠시 뒤 대신 눌리므로 톡은 지금 */
     if (el && app.contains(el)) SNAP_TAP = { s: snapSel(el), i: snapAll(snapSel(el)).indexOf(el), a: el.getAttribute('data-act') || '', h: el.getAttribute('href') || '' };
     if (!SNAP_SLOW) SNAP_SLOW = setTimeout(function () {
       SNAP_SLOW = 0;
@@ -6491,6 +6493,7 @@ window.__lecStart = function () {
     /* 2차(11-18): 한 장 꼴 · 줄 글은 그대로(이름 뒤 «: »는 화면 읽기 몫으로 남김) · 날짜 줄은 맨 아래 · 다시 읽기 = 아래 «닫기» 하나 */
     var h = '<div class="wrap"><div class="cons ob"><span class="ob-ic" aria-hidden="true">' + icon('doc', 30) + '</span>' +
       '<h1>히즈클래스 기록 안내</h1>' + recHTML() + (cur ? '<p class="cur">' + cur + '</p>' : '') +
+      (again && sndAC() ? '<p class="cur snc">단추 소리: Google Material product sounds를 고쳐 씀 <span>(<a href="https://creativecommons.org/licenses/by/4.0/deed.ko" target="_blank" rel="noopener">CC BY 4.0</a>)</span></p>' : '') +   /* SND1 */
       (again ? '' : '<div class="btns"><button class="btn-fill" type="button" data-act="agree">동의하고 들어가기</button></div>' +
       '<p id="cErr" class="err" role="alert"></p>') +
       '</div>' + (again ? '<div class="obf"><button class="btn-gray" type="button" data-act="recback">닫기</button></div>' : '') + '</div>';
@@ -9141,7 +9144,7 @@ window.__lecStart = function () {
       '<div class="me1"><span class="mav" aria-hidden="true">' + esc(avTxt()) + '</span><h2 id="pwaH">' + esc(S.name) + '</h2></div>' +
       gx(many ? '<div class="cells" role="group" aria-label="자녀">' + kc + kadd + '</div>' : '') +
       gx((mkCnt(null) ? '<div class="cells"><button class="cell mkc" type="button" data-act="memk">' + mkSvg(22, false) + '<span class="ct">담아 둔 장면 ' + mkCnt(null) + '</span>' + ch + '</button></div>' : '') +   /* DH1-1 담은 것이 있을 때만 */
-      famRowHTML() + schemeRowHTML()) +
+      famRowHTML() + schemeRowHTML() + sndRowHTML()) +
       gx((c1 ? '<div class="cells">' + c1 + '</div>' : '') +
       '<div class="cells"><a class="cell" href="#rec" data-act="merec">' + icon('doc', 22) + '<span class="ct">기록 안내</span>' + ch + '</a></div>' +
       (!many && kadd ? '<div class="cells">' + kadd + '</div>' : '')) +
@@ -12236,6 +12239,7 @@ window.__lecStart = function () {
   }
   /* 아이폰 소리 길(Safari audioSession): 마이크를 쓴 뒤 말소리가 작은 스피커로 가지 않게 «playback» 으로 되돌림 */
   function audSess(type) {
+    if (type === 'play-and-record') sndOff(true);   /* SND1 */
     try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* 없음 */ }
   }
   function audPlayback() { audSess('playback'); }
@@ -12250,6 +12254,91 @@ window.__lecStart = function () {
   function audIdle(on) {
     var g = W && W.g;
     return !(g && ((g.R && g.R.on && g.R.on !== on) || (g.sp && g.sp.st === 'listen')));
+  }
+  /* SND1(12-30 · §8-341) 단추 소리: 초록 큰 단추(이어서 보기 · 외우기 · 시험 보기 · 목록으로 · 다음 세트 · 과제 «시작» …)를 누르면 42ms 짜리 «톡» 하나
+     조용한 곳 = 카드 넘기기 · 답 고르기 · 문제의 «확인»과 «다음» · 말하기와 녹음 · 듣기(제 단추 data-l) · 영상이나 목소리가 나는 중 · 마이크를 쓰는 중
+     소리 길은 누를 때만 잠깐 열고 0.5초 뒤 쉼 · 마이크를 열거나 앱을 내리면 닫음 · audioSession 은 건드리지 않음(발음 · 듣기 · 녹음이 쓰는 값) · 못 내면 그냥 조용함
+     끄기 = 이름 시트 «단추 소리»(이 폰에만 · 미리 보기는 메모리만) · 모두 끄기 = SND_ON 을 false 로
+     SND_P = 48kHz 한 채널 16비트 2,016칸 · Google «Material product sounds» 의 navigation_hover-tap 을 고쳐 씀(CC BY 4.0 · 받은 곳 github.com/nana-4/materia-sound-theme · 출처 줄 = «기록 안내» 맨 아래) */
+  var SND_ON = true, SND_K = 'lec-snd', SNDV = null, SNDX = null, SNDB = null, SNDU = false, SNDT = 0, SNDL = 0,
+    SND_NO = { yes: 1, know: 1, chk: 1, next: 1, Lchk: 1, Lnext: 1, Zok: 1, Zre: 1, play: 1, gnext: 1, gumore: 1, toB: 1, spk: 1, spkend: 1, spknext: 1, reveal: 1, mic: 1, send: 1, recn: 1, out: 1 },
+    SND_P = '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';
+  function sndAC() { return SND_ON ? window.AudioContext || window.webkitAudioContext || null : null; }
+  function sndOn() {
+    var v;
+    if (SNDV !== null) return SNDV;
+    try { v = L.lsGet(SND_K, 1); } catch (e) { v = 1; }
+    SNDV = v !== 0 && v !== false && v !== '0';
+    return SNDV;
+  }
+  function sndBtn(t) {   /* 소리 나는 단추(눌리는 것만) · a = 첫 화면의 큰 영상 카드(초록 «이어서 보기»가 카드 안 그림이라 카드째) */
+    var b = t && t.closest ? t.closest('button.btn-fill,button.hwk-p,button.vo-go1,a.hero,.hero a.absgo') : null, a;
+    if (!b || b.disabled || attr(b, 'aria-disabled') === 'true') return null;
+    a = attr(b, 'data-act');
+    if (!a) return b.type === 'submit' && b.form ? b : null;   /* 로그인 «들어가기» */
+    return a.indexOf('s1') === 0 && SND_NO[a.slice(2)] === 1 ? null : b;
+  }
+  function sndBusy() {   /* 목소리 · 마이크 · 영상이 먼저 */
+    var v = -1;
+    if (SF.c || SAYNOW || !audIdle(null) || (window.LecRec && window.LecRec.isOpen())) return true;   /* LecRec = 말하기 녹음 무대 */
+    try { if (T && T.P) v = T.P.state(); } catch (e) { v = -1; }
+    return v === 1 || v === 3;
+  }
+  function sndOff(end) {   /* 쉼 · end = 닫음 */
+    var x = SNDX, p;
+    clearTimeout(SNDT);
+    if (!x) return;
+    if (x.state !== 'running') end = true;   /* 열리지 않은 길은 닫고 다음에 새로 */
+    if (end) { SNDX = null; SNDU = false; }
+    try { p = end ? x.close() : x.suspend(); if (p && p.then) p.then(null, function () { /* 없음 */ }); } catch (e) { /* 없음 */ }
+  }
+  function sndRest() {   /* 목소리를 부르거나 나는 동안에는 소리 길을 건드리지 않고 끝난 뒤 쉼(길어도 10초) */
+    if ((SF.c || SAYNOW) && Date.now() - SNDL < 1e4) SNDT = setTimeout(sndRest, 300); else sndOff();
+  }
+  function sndWake(ms) {   /* 소리 길 열기 · ms 뒤 쉼 */
+    var AC = sndAC(), x = SNDX, b, d, i, v, p;
+    if (!AC) return null;
+    if (!x) x = SNDX = new AC();
+    if (!SNDB) {
+      b = atob(SND_P); SNDB = x.createBuffer(1, b.length / 2, 48000); d = SNDB.getChannelData(0);
+      for (i = 0; i < d.length; i += 1) { v = b.charCodeAt(2 * i) + 256 * b.charCodeAt(2 * i + 1); d[i] = (v > 32767 ? v - 65536 : v) / 32768; }
+    }
+    if (x.state !== 'running' && (ms < 1e3 || SNDU)) { p = x.resume(); if (p && p.then) p.then(null, function () { /* 없음 */ }); }
+    clearTimeout(SNDT); SNDT = setTimeout(sndRest, ms);
+    return x;
+  }
+  function sndTap() {
+    var x, q, t = Date.now();
+    if (!sndOn() || t - SNDL < 80 || sndBusy()) return;
+    try {
+      x = sndWake(500);
+      if (!x) return;
+      q = x.createBufferSource(); q.buffer = SNDB; q.connect(x.destination); q.start(0); SNDL = t; SNDU = true;   /* 걸어 두면 화면을 그리느라 바빠도 길이 열리는 대로 남 */
+      (function w() {   /* 길이 늦으면: 0.2초가 지났거나 그새 목소리가 «나기 시작하면» 버림(발음 위에 겹치지 않게 · 부르는 중(SF.c)은 아직 안 난 것) */
+        if (x.state === 'running' || x !== SNDX) return;
+        if (Date.now() - t > 200 || SAYNOW) q.disconnect(); else setTimeout(w, 16);
+      }());
+    } catch (e) { sndOff(true); }
+  }
+  document.addEventListener('pointerdown', function (e) {   /* 손이 닿을 때 미리 열어 둠 = 뗄 때 바로 남(큰 카드는 밀어 내리다 닿는 일이 많아 빼 둠) */
+    var b = sndOn() ? sndBtn(e.target) : null;
+    if (!b || b.tagName === 'A' || sndBusy()) return;
+    try { sndWake(1500); } catch (e1) { sndOff(true); }
+  }, { capture: true, passive: true });
+  document.addEventListener('click', function (e) { if (e.isTrusted && sndBtn(e.target)) sndTap(); }, true);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) sndOff(true); });
+  /* 이름 시트 «단추 소리» = «화면» 줄과 같은 꼴 · «켬»을 누르면 한 번 들려줌 */
+  function sndRowHTML() {
+    var on = sndOn();
+    function b(v, t) { return '<button type="button" data-act="mesnd" data-v="' + v + '" aria-pressed="' + ((v === 1) === on ? 'true' : 'false') + '">' + t + '</button>'; }
+    return sndAC() ? '<div class="cells"><div class="mscm" role="group" aria-label="단추 소리"><span class="ct">단추 소리</span><span class="seg">' + b(1, '켬') + b(0, '끔') + '</span></div></div>' : '';
+  }
+  function sndSet(on) {
+    var bs = document.querySelectorAll('[data-act="mesnd"]'), i;
+    SNDV = on;
+    if (!pvAny()) { if (on) L.lsDel(SND_K); else L.lsSet(SND_K, 0); }
+    for (i = 0; i < bs.length; i += 1) bs[i].setAttribute('aria-pressed', (attr(bs[i], 'data-v') === '1') === on ? 'true' : 'false');
+    if (on) sndTap(); else sndOff(true);
   }
   /* 한 조각 말하기: cb(d) · d = onstart ~ onend 로 잰 길이(안 오면 글자 수 × 90ms)
      nost 가 있으면: speak 뒤 1.5초 안에 onstart 가 없음(아이폰이 누름 밖 speak 를 막음 · 크롬 not-allowed) = 소리를 거두고 nost() · cb 는 안 부름
@@ -16273,6 +16362,7 @@ window.__lecStart = function () {
     else if (act === 'famw') { famWord(el); }   /* GM1 뜻 보기 */
     else if (act === 'famc') { famCheer(el); }   /* GM1 한마디 */
     else if (act === 'mescm') { schemeSet(attr(el, 'data-v')); }   /* 다크 먹빛(12-09) «화면» */
+    else if (act === 'mesnd') { sndSet(attr(el, 'data-v') === '1'); }   /* SND1 «단추 소리» */
     else if (act === 'mepwa') { pwaSwap($('pwaBtn'), ''); }
     else if (act === 'meal') { pwaSwap($('alHow'), 'al'); }
     else if (act === 'memk') { if (pwa.el && pwa.kind === 'me') { pwa.mkf = null; pwa.mkb = true; pwa.kind = 'mk'; mkSwapIn(); } }   /* DH1-1 이름 시트 안에서 판 글만 바꿈(같은 «#me» 기록 · 시트 그대로) */

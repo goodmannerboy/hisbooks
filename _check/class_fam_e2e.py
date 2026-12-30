@@ -195,7 +195,7 @@ def part_c(br, url, o):
     ok('고른 적 없음 · 자녀 하나 = 학생(카드 없음 · 가벼운 부름 하나)', p.evaluate(CARD) is None and p.evaluate(LINE) is None and p.evaluate(CALLS) == ['mes'], p.evaluate(CALLS))
     sheet(p)
     a = p.evaluate("() => { const r = [...document.querySelectorAll('#pwaSheet .mscm')]; return r.map(x => x.getAttribute('aria-label') + ':' + [...x.querySelectorAll('button')].map(b => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' ')); }")
-    ok('이름 판 = «이 폰은» 이 «화면» 바로 위', a[0] == '이 폰은:학생* 보호자' and a[1].startswith('화면:') and len(a) == 2, a)
+    ok('이름 판 = «이 폰은» 이 «화면» 바로 위 · 맨 아래 «단추 소리»', a[0] == '이 폰은:학생* 보호자' and a[1].startswith('화면:') and a[2] == '단추 소리:켬* 끔' and len(a) == 3, a)
     if o.shots:
         p.screenshot(path=os.path.join(o.shots, '이름판_390.png'))
     p.click('[data-act="mewho"][data-v="p"]'); p.wait_for_timeout(1500)
@@ -322,7 +322,7 @@ def part_e(br, url, o):
             p.screenshot(path=os.path.join(o.shots, '학생폰_한줄_%d%s.png' % (w, '_먹빛' if dark else '')))
         sheet(p)
         a = p.evaluate("() => [...document.querySelectorAll('#pwaSheet .mscm')].map(x => [x.scrollWidth - x.clientWidth, x.getBoundingClientRect().height])")
-        ok('이름 판 %d 넘침 0' % w, all(x[0] <= 0 and x[1] >= 44 for x in a) and len(a) == 2, a)
+        ok('이름 판 %d 넘침 0' % w, all(x[0] <= 0 and x[1] >= 44 for x in a) and len(a) == 3, a)
         if o.shots:
             p.screenshot(path=os.path.join(o.shots, '이름판_%d%s.png' % (w, '_먹빛' if dark else '')))
         clean(p, 'line%d' % w); c.close()
