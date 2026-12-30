@@ -281,10 +281,104 @@
   var TYS = ['R01', 'R02', 'R03', 'R04', 'R05', 'R06', 'R07', 'R08', 'R09', 'R10', 'R10', 'R11', 'R12', 'R13', 'R14', 'R14', 'R14', 'R15', 'R16', 'R16', 'R17', 'R17', 'R18', 'R19', 'R20', 'R21', 'R22', 'R23'];
   var REST = { 25: 4, 27: 2, 28: 5, 33: 3, 34: 1, 37: 5, 39: 2, 43: 4, 44: 2, 45: 5 };   /* 카드가 없는 번호 */
   var THREE = [6, 13, 15, 21, 29, 33, 34, 37, 39, 42];
+  /* 다시 풀 때 묻는 것(첫 벌만): kn 뜻을 묻는 문장 · km [바른 뜻, 틀린 뜻, 구문 이름, 틀린 뜻, 이름, 기본 이름] · kv [[어휘, 바른 뜻, 틀린 뜻, 꼬리표, 틀린 뜻, 꼬리표] …] · ol 보기 다섯의 이름(0 = 정답) · fs 어법의 구문 이름 */
+  var WY1 = {
+    18: { kn: 3, km: ['그래서 모든 주인에게 3월 20일까지 자전거에 이름표를 붙여 달라고 부탁드립니다.', '그래서 모든 주인이 3월 20일까지 자전거에 이름표를 붙였는지 여쭙고 있습니다.', 2, '그래서 제가 3월 20일까지 모든 주인의 자전거에 이름표를 붙이겠다고 알립니다.', 1, 2],
+      kv: [['attach', '붙이다', '떼어 내다', '', '빌려주다', ''], ['owner', '주인', '손님', '', '관리인', '']], ol: [4, 0, 1, 2, 4] },
+    19: { kn: 3, km: ['그때 조명이 켜졌고, 그녀는 앞줄에서 웃고 있는 할머니를 보았다.', '그때 조명이 켜졌고, 할머니는 앞줄에서 웃고 있는 그녀를 보았다.', 1, '그때 조명이 켜졌고, 그녀는 앞줄에 앉은 할머니를 보며 웃었다.', 3, 3],
+      kv: [['lights', '조명', '커튼', '', '음악', ''], ['front row', '앞줄', '뒷줄', '', '무대 옆', '']], ol: [4, 4, 0, 3, 3] },
+    20: { kn: 4, km: ['계획 안에 아무것도 넣지 않은 시간을 얼마쯤 남겨 두어야 한다.', '계획에 아무것도 없다면 얼마쯤 시간을 들여 그것을 채워야 한다.', 4, '아무것도 들어 있지 않은 계획은 얼마 동안 그대로 두어야 한다.', 3, 3],
+      kv: [['leave', '남겨 두다', '떠나다', '*', '빌리다', ''], ['nothing', '아무것도 없음', '무엇이든', '', '한 가지', '']], ol: [1, 1, 4, 4, 0] },
+    21: { kn: 6, km: ['좋은 결과 앞에 실수가 얼마나 많은지 보여 주어 그녀는 학생들이 계속하도록 돕는다.', '학생들이 계속하도록 도와서 그녀는 좋은 결과 앞에 실수가 얼마나 많은지 보여 준다.', 3, '학생들이 실수를 얼마나 많이 하는지 보여 주어 그녀는 좋은 결과가 나오도록 돕는다.', 2, 3],
+      kv: [['result', '결과', '까닭', '', '과정', ''], ['mistakes', '실수', '연습', '', '규칙', '']], ol: [1, 3, 3, 0, 4] },
+    22: { kn: 4, km: ['다른 사람들과 작품에 대해 이야기하면 그것을 더 깊이 이해하게 된다.', '다른 사람들과 함께 작품을 만들면 더 깊이 이해한 것을 이야기하게 된다.', 1, '작품에 대해 이야기하면 다른 사람들이 우리를 더 깊이 이해하게 된다.', 2, 1],
+      kv: [['work', '작품', '일', '*', '일터', ''], ['deeply', '깊이', '빠르게', '', '조용히', '']], ol: [3, 4, 3, 0, 1] },
+    23: { kn: 4, km: ['이렇게 도시의 나무는 환경의 건강과 사람들의 건강을 모두 떠받친다.', '이렇게 도시의 나무는 환경과 사람들의 건강이 떠받쳐 주어야 자란다.', 1, '이렇게 도시의 나무는 사람들의 건강을 위해 환경의 건강을 떠받친다.', 4, 1],
+      kv: [['support', '떠받치다', '막다', '', '발표하다', ''], ['environment', '환경', '정부', 'government', '설비', 'equipment']], ol: [4, 4, 0, 3, 1] },
+    24: { kn: 4, km: ['잊는 일은 더는 필요 없는 것을 치워서 중요한 것이 눈에 띄게 한다.', '잊는 일은 중요한 것이 눈에 띄지 않아서 그것을 필요 없게 한다.', 4, '우리는 필요 없는 것을 치우는 일을 잊어서 중요한 것만 눈에 띈다.', 1, 4],
+      kv: [['clears away', '치우다', '채우다', '', '기억하다', ''], ['stand out', '눈에 띄다', '사라지다', '', '참고 견디다', '']], ol: [0, 1, 1, 3, 4] },
+    26: { kn: 5, km: ['그녀는 수영을 배운 적이 없었고, 그것을 두고 자주 농담을 했다.', '그녀는 수영을 배우고 나서, 배우던 때를 두고 자주 농담을 했다.', 4, '그녀는 수영을 배운 적이 없는 사람들을 두고 자주 농담을 했다.', 3, 4],
+      kv: [['joked', '농담하다', '화내다', '', '걱정하다', ''], ['never', '한 번도 ~ 않다', '자주', '', '거의 다', '']] },
+    29: { fs: 1 },
+    30: { kn: 6, km: ['그 대신 그 가게만이 줄 수 있는 개인적인 서비스를 강화해야 한다.', '그 대신 개인적인 서비스만이 그 가게를 더 강하게 만들 수 있다.', 1, '그 대신 개인적인 서비스를 강화하는 일은 그 가게만이 할 수 있다.', 3, 3],
+      kv: [['strengthen', '강화하다', '줄이다', '', '길게 하다', 'lengthen'], ['instead', '그 대신', '게다가', '', '그러므로', '']] },
+    31: { kn: 5, km: ['꼭 넣어야 하는 세 항목이 그들에게 시작할 자리와 풀 문제를 주었다.', '그들은 시작할 자리와 풀 문제를 찾으려고 세 항목을 꼭 넣어야 했다.', 1, '세 항목을 꼭 넣게 하자 그들은 시작한 자리에서 문제를 풀어 주었다.', 2, 1],
+      kv: [['required', '꼭 넣어야 하는', '값비싼', '', '잃어버린', ''], ['items', '항목', '글자', '', '규칙', '']], ol: [4, 0, 1, 4, 2] },
+    32: { kn: 3, km: ['지도를 만드는 사람은 여행자에게 필요한 것을 정하고 나머지를 없애야 한다.', '여행자는 지도를 만드는 사람에게 필요한 것을 정하고 나머지를 없애야 한다.', 1, '지도를 만드는 사람은 여행자가 나머지를 없애야 하는지를 정해 주어야 한다.', 2, 2],
+      kv: [['remove', '없애다', '더하다', '', '그리다', ''], ['rest', '나머지', '휴식', '*', '지름길', '']], ol: [4, 3, 4, 1, 0] },
+    35: { kn: 0, km: ['구성원마다 맡은 일이 분명할 때 모둠 활동은 더 잘된다.', '모둠 활동이 더 잘될 때 구성원마다 맡은 일이 분명해진다.', 4, '맡은 일이 분명한 구성원이 한 명 있으면 모둠 활동이 더 잘된다.', 3, 4],
+      kv: [['role', '맡은 일', '규칙', 'rule', '목표', ''], ['member', '구성원', '기억', 'memory', '번호', 'number']] },
+    36: { kn: 2, km: ['처음에는 그 그물이 완벽하게 효과가 있는 것처럼 보였다.', '처음으로 그 그물을 완벽하게 만들어 낸 것처럼 보였다.', 1, '처음에는 그 그물을 완벽하게 만드는 일이 어려워 보였다.', 2, 2],
+      kv: [['work', '효과가 있다', '일하다', '*', '걷다', ''], ['net', '그물', '둥지', 'nest', '지붕', '']] },
+    38: { kn: -1, km: ['하지만 사실이 바뀌면 같은 습관이 문제를 일으킬 수 있다.', '하지만 문제가 생기면 같은 습관이 사실을 바꿀 수 있다.', 4, '하지만 같은 습관이 사실을 바꾸어 문제를 일으킬 수 있다.', 1, 4],
+      kv: [['cause', '일으키다', '막다', '', '고치다', ''], ['habit', '습관', '서식지', 'habitat', '재능', '']] },
+    40: { kn: 4, km: ['둘째 모둠은 서로 더 많이 묻고 그것을 풀 방법을 더 많이 시도했다.', '둘째 모둠은 서로 더 많이 묻는 것이 그것을 푸는 방법임을 알았다.', 2, '둘째 모둠은 더 많이 물어 온 다른 모둠을 도와 그것을 풀려고 했다.', 1, 2],
+      kv: [['each other', '서로', '저마다 따로', '', '선생님께', ''], ['tried', '시도하다', '피하다', '', '지친', 'tired']], ol: [0, 2, 4, 4, 2] },
+    41: { kn: 2, km: ['하지만 좋은 생각은 책상에서보다 복도에서 시작되는 일이 많다.', '하지만 좋은 생각은 복도에서보다 책상에서 시작되는 일이 많다.', 4, '하지만 좋은 생각이 많으면 책상에서 일어나 복도로 나가게 된다.', 1, 4],
+      kv: [['hallway', '복도', '책상', '', '회의실', ''], ['rather than', '~보다는', '~와 함께', '', '~ 때문에', '']], ol: [3, 0, 1, 1, 4] },
+    42: { kn: 8, km: ['그러므로 가장 좋은 사무실은 집중할 곳과 만날 곳을 모두 주는 곳이다.', '그러므로 가장 좋은 사무실은 만나는 곳에서도 집중할 수 있게 해 준다.', 2, '그러므로 사무실은 집중할 곳과 만날 곳 가운데 가장 좋은 한 곳을 준다.', 1, 3],
+      kv: [['offers', '내어 주다', '빼앗다', '', '바라다', ''], ['focus', '집중하다', '쉬다', '', '모이다', '']] }
+  };
+  /* 어휘 뜻 «기본꼴|꼴=뜻» · 뜻 앞의 온점 = 셈에 넣지 않음(이름 · 기능어) */
+  var GL = {}, GLX = { 18: { march: '3월' }, 20: { leave: '남겨 두다' }, 22: { work: '작품' }, 32: { leave: '빼다', rest: '나머지' }, 36: { work: '효과가 있다' } };
+  ('a=.하나의, 어떤;about=.~에 대하여, 약, 대략;above=~ 위에, 위의;absorb=흡수하다, 받아들이다;advice=조언, 충고;after=.~ 후에, ~ 뒤에;afternoon=오후;again=.다시, 또;age=나이, 시대, 나이가 들다;air=공기, 방송하다;allow|allows=허락하다, ~하게 해 주다;also=.또한, ~도;although=.비록 ~이지만;always=.항상, 언제나;am=.~이다, 있다(be의 현재형);' +
+    'an=.하나의, 어떤;and=.그리고, ~와;another=.또 하나의, 다른;answer=대답, 답, 대답하다;any=.어떤, 조금도, 누구든;anything=무엇이든, 아무것도;applause=박수갈채;are=.~이다, 있다(be의 현재형);area=지역, 분야, 넓이;around=.~ 주위에, 약, 대략;art=예술, 미술, 기술;as=.~로서, ~할 때, ~처럼;ask|asked|asking|asks=묻다, 부탁하다;at=.~에, ~에서;' +
+    'ate=먹었다(eat의 과거);attach=붙이다, 첨부하다;attention=주의, 관심, 집중;available=이용할 수 있는, 구할 수 있는;avoid=피하다, 막다;awake=깨어 있는, 깨다;away=떨어져, 멀리;b=비(알파벳 글자), 둘째 것;back=뒤로, 등, 되돌아;background=배경, 바탕;bacteria=박테리아, 세균;bad=나쁜, 안 좋은;bare=맨살의, 벌거벗은, 텅 빈;be=.~이다, 있다, 되다;' +
+    'beating=(심장이) 뛰는, 두드리는;became=되었다(become의 과거);because=.~ 때문에;become|becomes=~이 되다, ~해지다;bed=침대, 바닥;bee|bees=벌;before=.~ 전에, ~ 앞에;beginner|beginners=초보자;begin|begins=시작하다;behind=.~ 뒤에, 뒤처져;believe|believed=믿다, 생각하다;bend=구부리다, 굽다;best=최고의, 가장 잘(good·well의 최상급);' +
+    'better=더 나은, 더 잘(good·well의 비교급);bicycle|bicycles=자전거;bird|birds=새;blame=~을 탓하다, 비난, 책임;blank=빈, 빈칸;boat|boats=배, 보트;born=태어난, 타고난;both=.둘 다, 양쪽의;bottle|bottles=병;bought=샀다(buy의 과거);branch|branches=나뭇가지, 분야, 지점;break|breaking|breaks=깨다, 부수다, 휴식;breath=숨, 호흡;' +
+    'bridge|bridges=다리, 이어 주다;broken=깨진, 고장 난(break의 분사);building=건물, 짓는 것;bus=버스;but=.그러나, ~을 제외하고;by=.~에 의해, ~ 옆에, ~까지;cafe=카페;came=왔다(come의 과거);can=.~할 수 있다, 깡통;cannot=~할 수 없다;carefully=조심스럽게, 주의 깊게;carry=나르다, 지니다, (out) 수행하다;catch=잡다, (병에) 걸리다;' +
+    'cause=원인, 일으키다, 대의;center=중심, 중앙, 센터;chance=기회, 가능성, 우연;change|changes=변화, 바꾸다, 거스름돈;cherry|cherries=체리;city|cities=도시;classroom=교실;clear|clears=분명한, 맑은, 치우다;closer=더 가까운(close의 비교급);coffee=커피;cold=추운, 차가운, 감기;collect|collected=모으다, 수집하다;come=오다, 되다;' +
+    'common=흔한, 공통의;company|companies=회사, 함께 있음, 일행;compare=비교하다, 비유하다;compete=경쟁하다;complain|complained=불평하다, 항의하다;concrete=구체적인, 콘크리트;condition=조건, 상태, 길들이다;confusion=혼란, 혼동;constant=끊임없는, 일정한, 상수;content=내용, 콘텐츠, 만족하는;cook=요리하다, 요리사;cool=시원한, 식히다, 멋진;' +
+    'cooler=더 서늘한(cool의 비교급);copy=복사본, 베끼다, 복사하다;could=.~할 수 있었다, ~일 수도 있다;count=세다, 중요하다, 계산;course=과정, 강의, 방향;court=.;create=만들다, 창조하다;creative=창의적인;creativity=창의성;crowded=붐비는, 혼잡한;curtain=커튼, 막;customer|customers=고객, 손님;cut=자르다, 줄이다, 베인 상처;damage=손상, 피해, 손상시키다;' +
+    'daniel=.;dark=어두운, 어둠;date=날짜, 데이트, 연대를 추정하다;day=날, 하루, 낮;dear=친애하는, 소중한;decide|decided=결정하다, 결심하다;decision|decisions=결정, 판단;deeply=깊이, 몹시;delay=미루다, 지연시키다, 지연;describe|described=묘사하다, 설명하다;designer=디자이너, 설계자;design|designed=설계하다, 디자인, 고안하다;desk|desks=책상;' +
+    'detail|details=세부 사항, 상세히 말하다;died=죽었다(die의 과거);difference=차이;different=다른, 다양한;difficult=어려운, 힘든;dining=식사하기, 식사의;do=.하다;does=.하다(do의 3인칭 단수);dog=개;door=문;down=.아래로;draft|drafts=초안, 밑그림;draw|drawings=그리다, 끌어당기다, 이끌어 내다;dust=먼지;each=.각각의, 각자;early=이른, 초기의, 일찍;' +
+    'easier=더 쉬운(easy의 비교급);easy=쉬운;eat|eating=먹다;else\'s=다른 사람의;else=그 밖의, 다른;empty=빈, 비우다;end|ended=끝, 끝나다, 목적;enemy=적;energy=에너지, 기운;engineer=기술자, 공학자, 설계하다;environment=환경;even=.심지어, 훨씬, 평평한;every=.모든, ~마다;everyone=모든 사람;everything=모든 것;exchange=교환, 교환하다;' +
+    'explain=설명하다;explanation=설명;face=얼굴, 직면하다, 마주하다;fact|facts=사실;failure=실패, ~하지 못함;fail|failed=실패하다, ~하지 못하다;fair=공정한, 상당한, 박람회;fan|fanning=부채질하다, 부채;farmer=농부;fast=빠른, 빨리, 단식하다;feel=느끼다;few=.거의 없는, 적은 수의;figure=수치, 인물, 생각하다;fill|filled=채우다;find=찾다, 발견하다, 알게 되다;' +
+    'finger|fingers=손가락;finish|finished=끝내다, 끝나다;first=첫 번째의, 먼저, 처음;fisherman|fishermen=어부;fishing=낚시, 어업;flood=홍수, 물에 잠기다;focus=집중하다, 초점;food|foods=음식, 먹이;for=.~을 위해, ~ 동안, ~ 때문에;forget|forgetting=잊다;forgotten=잊힌(forget의 분사);formal=공식적인, 격식을 차린;' +
+    'found=찾았다(find의 과거), 설립하다;fourteen=열넷, 14;free=자유로운, 무료의, 풀어 주다;freedom=자유;freely=자유롭게;fresh=신선한, 새로운;friend=친구;from=.~에서, ~부터;front=앞쪽, 앞의;fruit=과일, 열매;full=가득 찬, 완전한, 배부른;gardener=정원사;gave=주었다(give의 과거);gently=부드럽게, 살며시;get|gets=얻다, 받다, ~하게 되다;give|gives=주다;' +
+    'going=가는, ~할 예정인(be going to);good=좋은, 선, 이익;go|goes=가다;grandmother=할머니;group|groups=집단, 무리, 묶다;grow=자라다, 커지다, 재배하다;guide=안내하다, 이끌다, 안내자;habit=습관;had=.가졌다(have의 과거);half=절반, 반의;hall=홀, 넓은 방, 복도;hallway=복도;hand|hands=손, 건네주다;hang=걸다, 매달리다;hard=어려운, 단단한, 열심히;' +
+    'hardly=거의 ~ 않다;hartwell=.;has=.가지고 있다(have의 3인칭 단수);have=.가지다, 먹다, ~하게 하다;he=.그는, 그가;health=건강, 보건;healthy=건강한, 건강에 좋은;hear=듣다;heart=심장, 마음, 핵심;held=잡았다, 열렸다(hold의 과거·분사);help|helping|helps=돕다, 도움;her=.그녀의, 그녀를;herself=.그녀 자신, 직접;hide=숨다, 숨기다, 가죽;' +
+    'hire|hired=고용하다, 빌리다;his=.그의, 그의 것;hole|holes=구멍;honey=꿀;hot=뜨거운, 더운, 매운;hour=시간, 한 시간;how=.어떻게, 얼마나, ~하는 방법;however=그러나, 아무리 ~해도;i=.나는, 내가;idea|ideas=생각, 아이디어, 개념;if=.만약 ~라면, ~인지 아닌지;imagine=상상하다;important=중요한;in=.~ 안에, ~에서, ~한 상태로;include=포함하다;' +
+    'increase=증가하다, 늘리다, 증가;insect|insects=곤충;inside=~ 안에, 안쪽, 내부;instead=대신에;interruption=방해, 중단;into=.~ 안으로, ~로(변화);is=.~이다, ~에 있다;it=.그것;item|items=물품, 항목;its=.그것의;itself=.그 자체, 스스로;joke|joked=농담하다, 농담;just=.그저, 단지, 막, 공정한;keep=유지하다, 계속하다, 지키다;' +
+    'kept=유지했다(keep의 과거·분사);key=핵심, 핵심적인, 열쇠;kind=종류, 친절한;kitchen=부엌, 주방;know|knows=알다;land=땅, 육지, 착륙하다;large=큰, 많은;last=마지막의, 지난, 지속되다;late=늦은, 늦게, 후기의;later=나중에, 더 늦은;learn=배우다, 알게 되다;learned=배웠다, 학습된, 학식 있는;leave=떠나다, 남기다, 휴가;leaves=잎들, 떠나다, 남기다;' +
+    'left=남은, 왼쪽, 떠났다;lena=.;license=면허, 사용권, 허가하다;light|lights=빛, 가벼운, 불을 붙이다;like=~ 같은, ~처럼, 좋아하다;likely=~할 것 같은, 가능성 있는;line=선, 줄, 줄을 서다;list=목록, 열거하다;listener=듣는 사람, 청자;little=작은, 거의 없는, 거의 ~ 않다;live=살다, 생방송의, 살아 있는;long=긴, 오래, 간절히 바라다;' +
+    'longer=더 긴, 더 오래(long의 비교급);look|looked|looking|looks=보다, ~해 보이다, 겉모습;lose|losing=잃다, 지다;lost=잃어버린, 길을 잃은, 잃었다;low=낮은, 낮게, 최저점;machine|machines=기계;made=만들었다, 만들어진(make의 과거·분사);make|makes=만들다, ~하게 하다;manager|managers=관리자, 경영자;many=.많은, 다수;map=지도, 지도로 나타내다;' +
+    'maple=.;mapmaker=지도 만드는 사람;march=행진하다, 행진, 3월;matter|mattered=중요하다, 문제, 물질;may=.~일지도 모른다, ~해도 된다, 5월;me=.나를, 나에게;measure=측정하다, 조치, 척도;meet=만나다, 충족시키다;meeting=회의, 만남;meetings=회의들, 만남들;member=구성원, 회원;memory|memories=기억, 기억력, 추억;mention=언급하다, 언급;menu=메뉴, 식단;' +
+    'messy=지저분한, 어질러진;method|methods=방법;mina=.;mind|minds=마음, 정신, 꺼리다;minute=분, 잠깐, 아주 작은;miss|missed=놓치다, 그리워하다;mistake|mistakes=실수, 잘못 알다;month|months=달, 개월;more=.더 많은, 더(many·much의 비교급);most=.대부분의, 가장(many·much의 최상급);move|moved=움직이다, 옮기다, 감동시키다;much=.많은, 많이, 훨씬;' +
+    'museum|museums=박물관, 미술관;must=.~해야 한다, ~임에 틀림없다;name=이름, 이름을 붙이다;near=.가까운, ~ 가까이, 다가가다;nectar=(꽃의) 꿀, 화밀;need|needs=필요로 하다, ~해야 하다, 필요;neighbor|neighbors=이웃, 이웃하다;net|nets=그물;never=.결코 ~ 않다, 한 번도 ~ 않다;new=새로운;night=밤;no=.하나도 없는, 아니요;nobody=아무도 ~ 않다;' +
+    'noise=소음, 소리, 잡음;not=.~않다, 아니다;note=메모, 음, 주목하다, 언급하다;nothing=아무것도 ~않다;notice|notices=알아차리다, 공지;now=지금, 이제;number=수, 숫자, 번호를 매기다;of=.~의, ~ 중에서;off=.떨어져, 벗어나, 꺼진;offer|offers=제공하다, 제안하다, 제안;office|offices=사무실, 직책;often=자주, 흔히;old=오래된, 늙은, 나이가 ~인;' +
+    'on=.~ 위에, ~에 관하여, 계속하여;once=한 번, 한때, 일단 ~하면;one|ones=.하나, 한 사람, (앞에 나온) 것;only=.오직, 단지, 유일한;open|opened=열린, 열다, 공개된;opposite=반대의, 반대되는 것, 맞은편의;or=.또는, 그렇지 않으면;orchard=과수원;order=순서, 질서, 주문하다, 명령;other=.다른, 다른 것, 다른 사람;others=.다른 사람들, 다른 것들;' +
+    'otherwise=그렇지 않으면, 다르게;our=.우리의;out=.밖으로, 밖에, 나가서;over=.~ 위에, ~ 넘게, ~ 동안, 끝난;own=.자신의, 소유하다;owner=주인, 소유자;page=쪽, 페이지;paid=지불했다(pay의 과거), 유급의;painting=그림, 그림 그리기;pair|pairs=한 쌍, 짝을 짓다;part=부분, 일부, 역할;passing=지나가는, 통과, 건네는;people=사람들, 국민, 민족;' +
+    'perfectly=완벽하게, 완전히;personal=개인의, 개인적인;picture=그림, 사진, 상상하다;pin|pins=핀, (핀으로) 꽂다;place|placed=장소, 놓다, 자리;plan|plans=계획, 계획하다;plate=접시, 판;play|played=놀다, 연주하다, (역할을) 하다, 연극;pleasant=즐거운, 쾌적한;point=요점, 점, 가리키다;popular=인기 있는, 대중적인;practice=연습, 관행, 실천하다;' +
+    'prefer=더 좋아하다, 선호하다;prevent=막다, 예방하다;price=가격, 값, 값을 매기다;problem|problems=문제;process=과정, 처리하다, 가공하다;proud=자랑스러워하는;puddle=물웅덩이;push=밀다, 몰아붙이다;puzzle|puzzles=수수께끼, 퍼즐, 당황하게 하다;question|questions=질문, 문제, 의문을 갖다;quiet=조용한;rainwater=빗물;rainy=비가 오는;' +
+    'rang=울렸다, 전화했다(ring의 과거);rather=오히려, 꽤, 차라리;reach=도달하다, 닿다, (손을) 뻗다;reason=이유, 이성, 추론하다;recover|recovered=회복하다, 되찾다;reed=.;relationship=관계;remember|remembers=기억하다;remove|removes=제거하다, 없애다;repair=수리하다, 수리;repeat=반복하다, 되풀이하다;report=보고하다, 보도하다, 보고서;' +
+    'require|required=필요로 하다, 요구하다;resident|residents=주민, 거주자;respect=존중, 존경하다, 측면;responsible=책임이 있는, 책임감 있는;rest=쉬다, 휴식, 나머지;restaurant=식당, 음식점;result=결과, (~의 결과로) 생기다;return=돌아가다, 돌려주다, 반환, 수익;ride=타다, 타고 가기;road=도로, 길;role|roles=역할;room|rooms=방, 공간, 여지;' +
+    'root|roots=뿌리, 근원, 뿌리내리다;rough=거친, 울퉁불퉁한, 대강의;row=줄, 열, 노를 젓다;rule|rules=규칙, 지배하다, 통치;same=.같은, 똑같은 것;save=구하다, 절약하다, 저축하다;saw=보았다(see의 과거), 톱;say|says=말하다, 예를 들면;school=학교, (물고기) 떼;second=두 번째의, 초, 둘째로;seem|seemed|seems=~처럼 보이다, ~인 것 같다;' +
+    'see|seeing=보다, 알다, 여기다;serve=제공하다, 섬기다, 도움이 되다;service=서비스, 봉사, (배구) 서브;shadow=그림자, 그늘;she=.그녀;shop|shops=가게, 쇼핑하다;short=짧은, 부족한, 키가 작은;shortcut|shortcuts=지름길, 손쉬운 방법;should=.~해야 한다, ~일 것이다;show|showed|showing=보여 주다, 쇼, 프로그램;silence=침묵, 고요;simple=단순한, 간단한;' +
+    'simply=단지, 그저, 간단히;six=.여섯;slip|slips=미끄러지다, 쪽지;slow=느린, 늦추다;slowly=천천히;small=작은;smile|smiling=미소, 미소 짓다;so=.그래서, 매우, 그렇게;solid=단단한, 고체, 견고한;solve|solved=해결하다, 풀다;some=.몇몇의, 어떤, 약간의;someone=누군가, 어떤 사람;something=어떤 것, 무언가;soon=곧, 머지않아;sooner=더 일찍(soon의 비교급);' +
+    'space=공간, 우주;spread=퍼지다, 퍼뜨리다, 확산;stairs=계단;stand=서다, 참다, 입장;start|started=시작하다, 출발하다, 시작;stay|stays=머무르다, ~인 채로 있다;stone=돌;stood=섰다(stand의 과거·분사);stop=멈추다, 막다, 정류장;storage=저장, 보관;store|stores=저장하다, 가게;story|stories=이야기, (건물의) 층;street=거리, 길;strengthen=강화하다;' +
+    'stronger=더 강한(strong의 비교급);student|students=학생;study=연구, 공부하다, 연구하다;succeed=성공하다, 뒤를 잇다;support=지지하다, 지원, 뒷받침하다;suppose=생각하다, 가정하다;surprised=놀란;swim=헤엄치다, 수영;tag|tags=이름표, 꼬리표;take=가져가다, 취하다, (시간이) 걸리다;talent=재능, 인재;talk|talking|talks=말하다, 이야기;task=과제, 일;' +
+    'teacher=선생님, 교사;team|teams=팀;ten=.열, 10;tend|tended=~하는 경향이 있다, 돌보다;test=시험, 검사, 시험하다;than=.~보다;thank=감사하다;that=.그, 저것, ~라는 것;the=.그;their=.그들의;them=.그들을, 그것들을;themselves=.그들 자신, 스스로;then=.그때, 그다음에, 그러면;there=.거기에, (there is) ~이 있다;therefore=그러므로;' +
+    'these=.이것들, 이;they=.그들, 그것들;thing|things=것, 물건, 일;think=생각하다;this=.이것, 이;three=.셋, 3;tightly=빽빽하게, 단단히;time=시간, 때, 번;to=.~로, ~에게, ~하는 것;told=말했다(tell의 과거·분사);too=.너무, 또한;took=가져갔다, 취했다(take의 과거);total=전체의, 합계, 총 ~이 되다;tour|tours=여행, 견학, 순회하다;town=마을, 소도시;' +
+    'traveler=여행자;tree|trees=나무;trouble=곤란, 문제, 괴롭히다;try|tried=노력하다, 시도하다;turned=~으로 바뀌었다, 돌았다;turns=~으로 바뀌다, (~ out) ~으로 밝혀지다;twenty=스물, 20;two-minute=2분짜리;two=.둘, 2;uncle|uncle\'s=삼촌;under=.~ 아래에, ~ 미만의;understand=이해하다;until=.~할 때까지;up=.위로, ~까지;us=.우리를, 우리에게;' +
+    'use=사용하다, 사용, 용도;used=사용된, 중고의, ~하곤 했다;useful=유용한;usually=보통, 대개;value|valued=가치, 가치 있게 여기다;very=.매우, 바로 그;violin=바이올린;visit=방문하다, 방문;visitor|visitors=방문객;walk|walked=걷다, 산책시키다, 걷기;wall=벽, 담;warm=따뜻한, 따뜻하게 하다;was=.~이었다, 있었다(be의 과거);waste|wasted=낭비하다, 낭비, 쓰레기;' +
+    'water=물, 물을 주다;way|ways=방법, 길, 방식;we=.우리;week|weeks=주, 일주일;were=.~이었다, 있었다(be의 과거);what=.무엇, 무슨, ~하는 것;when=.언제, ~할 때;which=.어느 것, 어떤, ~하는;while=.~하는 동안, ~인 반면에, 잠깐;whisper|whispered=속삭이다;who=.누구, ~하는 사람;whom=.누구를, ~하는 (사람);why=.왜, ~하는 이유;' +
+    'wider=더 넓은(wide의 비교급);will=.~할 것이다, 의지, 유언장;wing|wings=날개;wish=바라다, 소망, 소원;with=.~와 함께, ~을 가지고;without=.~ 없이;women=여자들, 여성들(woman의 복수);wonder=궁금해하다, 놀라움, 경이;wooden=나무로 만든;worker|workers=노동자, 일하는 사람;work|works=일하다, 효과가 있다, 일, 작품;would=.~할 것이다, ~하곤 했다;' +
+    'write=쓰다, 편지를 쓰다;writing=글쓰기, 글;wrong=틀린, 잘못된, 잘못;wrote=썼다(write의 과거);year|years=해, 년, 나이;yet=.아직, 그렇지만, 이미;you=.너, 당신, 여러분;your=.너의, 당신의').split(';').forEach(function (x) { var i = x.indexOf('='), k = x.slice(0, i); k.split('|').forEach(function (f) { GL['$' + f] = [k, x.slice(i + 1)]; }); });
+  function glOf(j, x) {
+    var o = {}, f;
+    (j.s.concat(j.gv || [], j.sum || []).join(' ').toLowerCase().match(/[a-z]+(?:['-][a-z]+)*/g) || []).forEach(function (w) { var g = GL['$' + w]; if (g) o[g[0]] = g[1]; });
+    for (f in x) if (x.hasOwnProperty(f)) o[GL['$' + f][0]] = x[f];
+    return o;
+  }
   var CARD = [{}, {}], Q = {};
   (function () {
-    var n;
-    for (n in P1) if (P1.hasOwnProperty(n)) CARD[0][n] = card(P1[n]);
+    var n, c, i;
+    for (n in P1) if (P1.hasOwnProperty(n)) {
+      c = CARD[0][n] = card(P1[n]);
+      for (i in WY1[n]) if (WY1[n].hasOwnProperty(i)) c.j[i] = WY1[n][i];
+      c.j.gl = glOf(c.j, GLX[n]);
+    }
     for (n in P2) if (P2.hasOwnProperty(n)) CARD[1][n] = card(P2[n]);
   }());
   var NQ = {};   /* 셋째 벌 {rk: {grade, yy, mm, cs: {번호: 카드}}} */
@@ -343,19 +437,27 @@
   function grp(ty) { return /^L\d\d$/.test(ty) ? 'l' : GRP[ty] || ''; }
 
   /* ================================================================ 선생님이 보는 지난 회차(지은 값 · 학생 앱에는 안 나옴 · 학생 한 명 창 lec_omr_stu 에만 더해짐)
-     cz 의 차례 = [e 요지와 단서, v 어휘, o 선택지, t 시간, s 실수] · w = 유형마다 틀린 수(다 더하면 cz 를 다 더한 것과 같음) · vo = 다시 풀 때 뜻을 틀린 어휘(문항: 낱말들) */
+     rd = [달, 날, 걸린 초, 틀린 번호와 막힌 곳(- = 말하지 않음)] · vo = 다시 풀 때 뜻을 틀린 어휘(문항: 낱말들) */
   var PAST = {
-    /* 김하늘 = 요지와 단서로 쏠림 · 빈칸과 함축 의미가 유난히 약함 · 학생 앱의 시험이 쓰는 지금 과제(O3 O4 O5)는 이 창의 셈에서 뺌(아래 skip) */
-    's1001|김하늘': { rd: [[3, 26, 4260, [7, 3, 2, 2, 1]], [4, 23, 4320, [6, 3, 2, 2, 0]], [6, 11, 4200, [5, 2, 2, 1, 1]], [7, 14, 4180, [4, 2, 2, 1, 1]], [9, 16, 4215, [3, 2, 2, 1, 0]], [10, 20, 4120, [1, 1, 1, 1, 1]]],
-      w: { R03: 1, R05: 1, R06: 2, R07: 3, R18: 2, R19: 1, R04: 4, R13: 4, R14: 13, R22: 3, R15: 1, R16: 7, R17: 8, R21: 1, R11: 3, R12: 3, R20: 2, R08: 1, R10: 1, R23: 1 },
+    /* 김하늘 = 논리로 쏠림 · 빈칸과 함축 의미가 유난히 약함 · 학생 앱의 시험이 쓰는 지금 과제(O3 O4 O5)는 이 창의 셈에서 뺌(아래 skip) */
+    's1001|김하늘': { rd: [
+      [3, 26, 4260, '21s3 22v2 23l1 24l1 30s3 31l3 32v3 33t2 34m1 35v1 36l2 38s3 39l2 41l1 44-'],
+      [4, 23, 4320, '21v2 24v3 25- 27o3 29s4 31o2 32l3 33o2 36l2 38l2 39l2 40l3 42l2'],
+      [6, 11, 4200, '20l1 21l3 24l1 30v1 31l3 32o4 33l3 36l2 37l2 38v2 40o1'],
+      [7, 14, 4180, '21l1 23l1 29s1 32v4 33s4 34s1 36v1 38v2 44t1 45t1'],
+      [9, 16, 4215, '29s4 31l3 32l3 36m1 38l2 39l2 43- 44t1'],
+      [10, 20, 4120, '30l2 32o1 33v1 36v1 42l2']],
       wk: 'i', ex: { l: 8, c: 30, i: 39, f: 50, g: 47, d: 14 },
       vo: '18:attach,available 19:tightly,applause 20:absorb,delay,bend 21:messy,opposite,drafts 22:notices,figure 23:bare,flood 24:blame,hardly 30:compete,relationship 31:include,required 32:puddle,remove 35:responsible,prevent,fair 36:complained,orchard,recovered 38:shortcuts,allows 40:talent,tended,confusion 41:exchange' },
-    /* 정단비 = 까닭이 고름 · 유난히 약한 유형 없음 */
-    's1005|정단비': { rd: [[6, 12, 4200, [2, 2, 2, 2, 2]], [7, 15, 4195, [2, 2, 2, 1, 2]], [9, 17, 4210, [2, 1, 2, 2, 1]], [10, 21, 4205, [1, 2, 1, 1, 1]]],
-      w: { R03: 1, R06: 1, R07: 2, R18: 1, R19: 1, R02: 1, R04: 2, R13: 2, R14: 5, R22: 1, R15: 1, R16: 4, R17: 4, R21: 1, R11: 2, R12: 1, R20: 1, R08: 1, R10: 1 },
+    /* 정단비 = 막힌 곳이 고름 · 유난히 약한 유형 없음 */
+    's1005|정단비': { rd: [
+      [6, 12, 4200, '20o2 21l1 24o4 25- 29s4 31s3 32t1 33m3 36v1 41l1'],
+      [7, 15, 4195, '19o1 29s1 32s4 33t2 35v1 36s3 38t2 39v3 43-'],
+      [9, 17, 4210, '27v2 30m1 31m1 36v1 38t2 39l2 40s2 44-'],
+      [10, 21, 4205, '21v2 23o4 24o1 32l3 36l2 42l2']],
       wk: null, ex: { l: 9, c: 23, i: 42, f: 40, g: 37, d: 11 }, vo: '22:silence 23:pleasant 26:hired,repair 31:blank 36:orchard 38:notice 41:hallway,formal' },
     /* 박구름 = 두 회차뿐 */
-    's1003|박구름': { rd: [[9, 18, 4230, [2, 1, 1, 1, 0]], [10, 22, 4190, [1, 1, 1, 1, 0]]], w: { R04: 1, R07: 1, R18: 1, R13: 1, R14: 2, R16: 2, R11: 1 }, wk: null, ex: {}, vo: '26:popular 32:detail 41:formal' }
+    's1003|박구름': { rd: [[9, 18, 4230, '21t2 29v1 32s3 36m1 40v2'], [10, 22, 4190, '24o2 31l3 32s4 36l2']], wk: null, ex: {}, vo: '26:popular 32:detail 41:formal' }
   };
 
   w.LecMockOmr = function (H) {
@@ -417,17 +519,147 @@
         if (rgt(k, n, t.pick[i])) { ok += 1; if (P) pt += s; } else bad.push(n);
         if (L2 && rgt(k, n, limPick(t, i, lim))) { lok += 1; if (P) lpt += s; }
       });
-      return { ok: ok, n: o.nos.length - sk.length, pt: pt, gr: gradeOf(pt), lok: lok, lpt: lpt, used: t.used, late: !!o.due_on && dayOf(t.graded_at) > o.due_on, bad: bad, left: bad.filter(function (n) { return !(t.fix && t.fix[n]); }) };
+      return { ok: ok, n: o.nos.length - sk.length, pt: pt, gr: gradeOf(pt), lok: lok, lpt: lpt, used: t.used, late: !!o.due_on && dayOf(t.graded_at) > o.due_on, bad: bad, left: bad.filter(function (n) { return !(t.fix && t.fix[n] && !t.fix[n].n); }) };   /* n = 물을 것이 남음 */
     }
     function stOf(t, r) { return !t ? 0 : t.graded_at ? (r.left.length ? 2 : 3) : 1; }
-    function cut(c, no) { var j = clone(c.j); if (no) { delete j.e; delete j.f; } return j; }
+    function cut(c, no) { var j = clone(c.j); if (no) { delete j.e; delete j.f; delete j.ol; } return j; }
+    function bare(j) { j = clone(j); ['gl', 'kn', 'km', 'kv', 'ol', 'fs'].forEach(function (x) { delete j[x]; }); return j; }   /* 종이와 선생님 화면에는 안 보냄 */
     var GEU = ['R03', 'R04', 'R05', 'R06', 'R07', 'R13', 'R14', 'R18', 'R19'];   /* 근거를 쓰는 유형 */
     function left(s, n) { return (s.match(/[\ud800-\udbff][\udc00-\udfff]|[^]/g) || []).slice(0, n).join(''); }   /* 글자 수로 자름(두 칸짜리 글자도 하나로 셈) */
-    function fxOf(k, no, x) {   /* k 누른 문장 · g 쓴 근거는 없으면 칸도 없음 */
-      var o = { p: x.p, a: ansOf(k, no), r: inn(ansOf(k, no), x.p) ? 1 : 0, e: x.e == null ? null : x.e, v: x.v || null };
+    function fxOf(k, no, x, c) {   /* 없는 것은 칸도 없음 · 물을 것이 남았으면(nx) 정답도 맞았는지도 알리지 않음 · c 막힌 곳 */
+      var o = { p: x.p, e: x.e == null ? null : x.e };
       if (x.k != null) o.k = x.k;
+      if (x.l) o.l = x.l;
+      if (x.w) o.w = x.w;
+      if (x.m != null) o.m = x.m;
+      if (x.n) { o.nx = 1; return o; }
+      o.a = ansOf(k, no); o.r = inn(ansOf(k, no), x.p) ? 1 : 0; o.v = x.v || null;
       if (x.g != null) o.g = x.g;
+      if (c) o.c = c;
       return o;
+    }
+
+    /* ---------------------------------------------------------------- 막힌 곳(12-30): v 어휘 · s 구문 · l 논리 · o 보기 · t 시간 · m 실수 + 세부 번호
+       저장하지 않고 그때그때 셈 · 문항마다 하나 = 먼저 막힌 곳 · 서버의 lec__omr_stk · lec__omr_pace · lec__omr_slip · lec__omr_why 와 한 줄씩 같음 */
+    function seen(k, n) { var c = cardOf(k, n), j = c && c.j; return !!(j && j.kn != null && j.kv && j.km); }   /* 뜻을 물을 수 있는 카드 */
+    function flowTy(ty) { return /^R(12|15|16|17|20|21)$/.test(ty); }
+    function stuck(k, n, x) {   /* '=' = 다시 푸니 맞음 · null = 말하지 않음 */
+      var c = cardOf(k, n), j = c && c.j, ty = tyOf(k, n), rt = inn(ansOf(k, n), x.p), i, v;
+      if (!j) return rt ? '=' : null;
+      if (x.l && x.l.length >= 5) return 'v1';
+      if (ty === 'R11') return !rt || inn(x.v, 0) ? 's' + (j.fs || '') : !x.v && j.f ? null : '=';
+      if (x.l && x.l.some(function (y) { return y.charAt(0) === '*'; })) return 'v2';
+      if (x.l) {
+        if (!x.w) return rt && x.e !== 0 ? '=' : null;
+        for (i = 0; i < x.w.length; i += 1) if (x.w[i]) { v = x.w[i] < 3 && j.kv && j.kv[i] ? j.kv[i][2 * x.w[i] + 1] : ''; return v === '*' ? 'v4' : v ? 'v3' : 'v2'; }
+        if (x.m) return 's' + (j.km ? j.km[x.m === 3 ? 5 : 2 * x.m] : '');
+      } else if (isArr(x.v) && x.v.filter(function (y) { return y === 0; }).length >= 2) return 'v2';   /* 옛 꼴: 어휘 셋 */
+      if (x.e === 0) return flowTy(ty) ? 'l2' : 'l1';
+      if (rt) return '=';
+      return /^R(04|13|14|18)$/.test(ty) ? 'l3' : flowTy(ty) ? 'l2' : /^R(08|09|10)$/.test(ty) ? 'o3' : 'o' + (x.p && j.ol && j.ol[x.p - 1] || '');
+    }
+    function more1(k, n, x) {   /* 더 물을 것이 있나: 어휘 둘과 문장 뜻 → (논리이고 근거를 쓰는 유형이면) 근거 한 줄 */
+      var z;
+      if (!x.l || !seen(k, n) || tyOf(k, n) === 'R11') return false;
+      z = stuck(k, n, x);
+      return x.w ? !!z && z.charAt(0) === 'l' && x.g == null && inn(GEU, tyOf(k, n)) : z === null;
+    }
+    function med(a) { var n = a.length, i = Math.floor((n - 1) / 2); a = a.slice().sort(function (x, y) { return x - y; }); return !n ? 0 : n % 2 ? a[i] : a[i] + (a[i + 1] - a[i]) * 0.5; }
+    /* 문항마다 쓴 초 → {b 빈칸의 이름, q {번호: 't' 막판에 몰아서 고름 · 'm3' 서둘러 고름}} */
+    function paceOf(o, k, t) {
+      var lim = o.mins ? o.mins * 60 : null, a = [], g = [], q = {}, pv = 0, sec = [], ng = 0, m, sh, big = 0, blank = 0, sk = skOf(k, o.nos);
+      function rd(n) { return k.kd !== 'mock' || n >= 18; }
+      if (!t.clk) return { b: 't', q: q };
+      if (lim && lim - t.used > 180) return { b: 'm', q: q };   /* 3분 넘게 남기고 낸 빈칸 */
+      o.nos.forEach(function (n, i) { if (t.at[i] >= 0) a.push([t.at[i], i, n]); });
+      a.sort(function (x, y) { return x[0] - y[0] || x[1] - y[1]; });
+      a.forEach(function (x, i) { if (i && x[0] - a[i - 1][0] <= 10) g[g.length - 1].push(x); else g.push([x]); });   /* 10초 안에 이어 누른 것은 한 묶음 */
+      g.forEach(function (x) {
+        var e = x[x.length - 1][0], s = (e - pv) / x.length;
+        pv = e;
+        if (x.some(function (y) { return rd(y[2]); })) ng += 1;
+        x.forEach(function (y) { if (rd(y[2])) sec.push([y[2], s, x.length, y[0]]); });
+      });
+      m = med(sec.map(function (x) { return x[1]; }));
+      if (sec.length < 6 || ng * 2 < sec.length || m < 15) return { b: 't', q: q };   /* 종이에 풀고 한꺼번에 적은 것 = 잴 수 없음 */
+      sh = Math.max(m / 4, 15);
+      sec.forEach(function (x) {
+        if (x[1] < sh) { if (lim && x[3] <= lim && x[3] >= lim - 180) { q[x[0]] = 't'; blank += 1; } else if (x[2] === 1) q[x[0]] = 'm3'; }
+        if (x[1] >= Math.max(m * 2.5, 180)) big += x[1] - m;
+      });
+      o.nos.forEach(function (n, i) { if (rd(n) && !inn(sk, n) && finOf(o, t, i) === 0) blank += 1; });
+      return { b: big > 0 && big >= 0.5 * m * blank ? 't1' : 't2', q: q };
+    }
+    function finOf(o, t, i) { var lim = o.mins ? o.mins * 60 : null; return t.clk && lim && t.used > lim ? limPick(t, i, lim) : t.pick[i]; }   /* 제한 시간이 끝났을 때의 답 */
+    function slipOf(o, k, t) {   /* 이어진 다섯 문항 이상이 옆 번호의 정답과 같고 그 가운데 넷 이상 틀림 → {번호: 1} */
+      var q = {};
+      [1, -1].forEach(function (s) {
+        var run = [];
+        function end() { var b = run.filter(function (y) { return !y[1]; }); if (run.length >= 5 && b.length >= 4) b.forEach(function (y) { q[y[0]] = 1; }); run = []; }
+        o.nos.forEach(function (n, i) {
+          var x = n + s >= k.no1 && n + s < k.no1 + k.n ? ansOf(k, n + s) : null, y = ansOf(k, n);
+          if (run.length && run[run.length - 1][0] !== n - 1) end();
+          if (y && x && x.length === 1 && t.pick[i] === x[0]) run.push([n, inn(y, t.pick[i])]); else end();
+        });
+        end();
+      });
+      return q;
+    }
+    function whyOf(o, k, t, r) {   /* {번호: 막힌 곳} · 다시 풀지 않은 것과 잴 수 없는 것은 없음 */
+      var out = {}, P = paceOf(o, k, t), Z = slipOf(o, k, t);
+      r.bad.forEach(function (n) {
+        var x = t.fix && t.fix[n], i = o.nos.indexOf(n), ty = tyOf(k, n), c = cardOf(k, n), z;
+        if (!x || x.n) return;
+        z = stuck(k, n, x);
+        if (z === '=') {
+          if (finOf(o, t, i) === 0) z = /^L/.test(ty) ? null : P.b;   /* 듣기의 빈칸은 시간 탓이 아님 */
+          else if (Z[n]) z = 'm2';
+          else if (t.fp && t.fp[i] && t.fp[i] !== t.pick[i] && rgt(k, n, t.fp[i])) z = 'm1';
+          else if (P.q[n]) z = P.q[n] === 't' ? P.b : 'm3';
+          else if (!c) z = null;
+          else z = /^R(08|09|10)$/.test(ty) ? 'o3' : c.j.ol && t.pick[i] && c.j.ol[t.pick[i] - 1] ? 'o' + c.j.ol[t.pick[i] - 1] : 'm';
+        }
+        if (z) out[n] = z;
+      });
+      if (r.lok != null) o.nos.forEach(function (n, i) { if (!inn(skOf(k, o.nos), n) && rgt(k, n, t.pick[i]) && !rgt(k, n, limPick(t, i, o.mins * 60))) out[n] = P.b; });   /* 끝에는 맞고 제한 시간 안의 답으로는 틀린 것 */
+      return out;
+    }
+    /* 눌러 본 어휘 ['*reward', 'adapt' …]: 그 카드의 뜻 풀이에 있고 세는 말만 · 마흔 개까지 */
+    function words(k, n, v) {
+      var c = cardOf(k, n), g = c && c.j.gl || {}, no = {}, i, out = [];
+      for (i in g) if (H.has(g, i) && g[i].charAt(0) !== '.') no[i.split('|')[0]] = 1;
+      v.slice(0, 40).forEach(function (x) { var s, b; if (typeof x !== 'string') return; s = x.charAt(0) === '*'; b = s ? x.slice(1) : x; if (no[b] === 1) { no[b] = 2; out.push(x); } });
+      return out;
+    }
+    function fixPut(k, n, x) {   /* 다시 고르기 = 번호마다 처음 한 번 · l 이 있으면 새 꼴 */
+      var f = { p: num(x.p, 0, 5), e: num(x.e, 0, 1) };
+      if (num(x.k, 0, 99) !== null) f.k = num(x.k, 0, 99);
+      if (isArr(x.l)) f.l = words(k, n, x.l);
+      else {   /* 옛 꼴: 어휘 셋과 근거까지 한 번에 */
+        f.v = bits(x.v);
+        if (typeof x.g === 'string' && inn(GEU, tyOf(k, n))) f.g = left(txt(x.g), 100);
+      }
+      if (more1(k, n, f)) f.n = 1;
+      return f;
+    }
+    function stpPut(k, n, f, y) {   /* 그다음 걸음 · 물을 것이 남은 때만 · 바뀐 것이 있으면 true */
+      var c = cardOf(k, n), w, m, v;
+      if (tyOf(k, n) === 'R11') { v = bits(y.v); if (v && !f.v) { f.v = v; return true; } return false; }
+      if (!f.n) return false;
+      if (!f.w) {
+        w = isArr(y.w) && y.w.length === c.j.kv.length && y.w.every(function (x) { return num(x, 0, 3) !== null; }) ? y.w.map(Number) : null;
+        m = num(y.m, 0, 3);
+        if (!w || (m === null && !w.some(function (x) { return x; }))) return false;
+        f.w = w;
+        if (!w.some(function (x) { return x; })) f.m = m;
+      } else {
+        if (typeof y.g !== 'string') return false;
+        f.g = left(txt(y.g), 100);
+        if (num(y.k, 0, 99) !== null) f.k = num(y.k, 0, 99);
+      }
+      delete f.n;
+      if (more1(k, n, f)) f.n = 1;
+      return true;
     }
 
     /* ---------------------------------------------------------------- 확인 시험 */
@@ -469,14 +701,26 @@
       return { open_on: H.L().addDays(dayOf(graded), 7), it: it, vo: null, pick: fill(it.length, 0), vp: null, first_at: null, last_at: null, graded_at: null, printed_at: null };
     }
     /* 세 걸음에서 틀린 어휘(번호 차례 · 스무 개까지 · 어법은 어휘 걸음이 없음) → [[낱말, [뜻 셋 섞음], 바른 자리]] */
+    function missed(j, x) {   /* 다시 풀 때 뜻을 틀렸거나 눌러 본 어휘 [어휘, 바른 뜻, 틀린 뜻, 틀린 뜻] · 눌러 본 것은 카드 v 에 있을 때만 틀린 뜻이 있음 */
+      var a = [];
+      if (isArr(x.v)) (j.v || []).forEach(function (v, i) { if (x.v[i] === 0) a.push(v); });
+      if (x.w) (j.kv || []).forEach(function (v, i) { if (x.w[i]) a.push([v[0], v[1], v[2], v[4]]); });
+      (x.l || []).forEach(function (y) {
+        var b = y.replace('*', ''), i, g = null, v;
+        for (i in j.gl) if (H.has(j.gl, i) && i.split('|')[0] === b) g = [b, j.gl[i], '', '', i.split('|')];
+        v = g && (j.v || []).filter(function (z) { return inn(g[4], z[0].toLowerCase()); })[0];
+        if (v) a.push(v); else if (g) a.push(g);
+      });
+      return a;
+    }
     function voMade(d, o, k, sid, t) {
       var a = [], seen = {};
       o.nos.forEach(function (n) {
         var x = t && t.fix && t.fix[n], c = cardOf(k, n);
-        if (!x || !isArr(x.v) || !c || !c.j.v || tyOf(k, n) === 'R11') return;
-        c.j.v.forEach(function (v, i) {
+        if (!x || !c || tyOf(k, n) === 'R11') return;
+        missed(c.j, x).forEach(function (v) {   /* 틀린 뜻 둘이 있는 것만 */
           var m, q = v[0].toLowerCase();
-          if (x.v[i] !== 0 || seen[q] || a.length >= 20) return;
+          if (!v[3] || seen[q] || a.length >= 20) return;
           seen[q] = 1;
           m = [1, 2, 3].map(function (y) { return [h5(sid + '|' + v[0] + '|' + y), y]; }).sort(function (p, z) { return p[0] < z[0] ? -1 : 1; }).map(function (y) { return y[1]; });   /* 1 = 바른 뜻 */
           a.push([v[0], m.map(function (y) { return v[y]; }), m.indexOf(1) + 1]);
@@ -508,11 +752,11 @@
       return null;
     }
     function one(d, o, sid) {
-      var k = key(d, o.key), t = d.om.tr[tkey(o, sid)] || null, r = resOf(d, o, k, t), sk = skOf(k, o.nos), au = audOf(d, k, o.nos), n = o.nos.length, q = {}, fx = {}, aud = null;
+      var k = key(d, o.key), t = d.om.tr[tkey(o, sid)] || null, r = resOf(d, o, k, t), sk = skOf(k, o.nos), au = audOf(d, k, o.nos), n = o.nos.length, q = {}, fx = {}, aud = null, wy = r ? whyOf(o, k, t, r) : {};
       if (r) r.bad.forEach(function (x) {
         var c = cardOf(k, x), f = t.fix && t.fix[x];
-        if (c) q[x] = cut(c, !f);
-        if (f) fx[x] = fxOf(k, x, f);
+        if (c) q[x] = cut(c, !f || f.n);
+        if (f) fx[x] = fxOf(k, x, f, wy[x]);
       });
       if (au) {
         aud = { id: au.id, n: au.ans.length, dur: au.dur, at: au.at, q: au.q };
@@ -543,7 +787,7 @@
         .sort(function (x, y) { return x.c.open_on < y.c.open_on ? -1 : x.c.open_on > y.c.open_on ? 1 : (x.o.at || 0) - (y.o.at || 0); }).map(function (x) { return { id: x.o.id, title: x.o.title, n: x.c.it.length, on: x.c.open_on, s: x.c.first_at ? 1 : 0 }; });
       return out;
     }
-    function tryNew(n) { return { pick: fill(n, 0), flag: fill(n, 0), at: fill(n, -1), lp: fill(n, -1), clk: false, used: 0, run_at: null, pz: 0, fix: {}, first_at: null, last_at: null, graded_at: null, done_at: null }; }
+    function tryNew(n) { return { pick: fill(n, 0), flag: fill(n, 0), at: fill(n, -1), lp: fill(n, -1), fp: fill(n, 0), clk: false, used: 0, run_at: null, pz: 0, fix: {}, first_at: null, last_at: null, graded_at: null, done_at: null }; }
     function bits(v) { return isArr(v) && v.length >= 1 && v.length <= 6 && v.every(function (x) { return num(x, 0, 1) !== null; }) ? v.map(Number) : null; }   /* 걸음 결과: 1~6칸 · 0 과 1 */
 
     function lec_omr_open(d, a) { return who(d, a, function (o, sid) { return one(d, o, sid); }); }
@@ -564,7 +808,8 @@
         }
         b4 = JSON.stringify(t);
         if (!t.graded_at) {
-          put('pick', 0, 5); put('flag', 0, 1); put('at', -1, 14400); put('lp', -1, 5);
+          put('pick', 0, 5); t.pick.forEach(function (v, i) { if (v && !t.fp[i]) t.fp[i] = v; }); put('flag', 0, 1);   /* fp = 처음 고른 답 */
+          put('at', -1, 14400); put('lp', -1, 5);
           if (t.clk) {
             f = flow(t); u = num(p.used, 0, 999999);
             if (u !== null && (u > f || (u < f && t.run_at && num(p.run, 0, 1) !== null))) { f = t.used = Math.min(14400, Math.max(t.used, u)); if (t.run_at) t.run_at = now; }   /* 줄여 보낸 것은 멈춤 · 이어서와 함께 온 것만 */
@@ -580,20 +825,9 @@
         }
         if (t.graded_at) {
           resOf(d, o, k, t).bad.forEach(function (n) {
-            var x = isObj(p.fix) ? p.fix[n] : null, y = isObj(p.stp) ? p.stp[n] : null, v;
-            if (isObj(x) && (t.fix[n] || num(x.p, 0, 5) !== null)) {
-              did.push(n);
-              if (!t.fix[n]) {   /* 번호마다 처음 한 번 · k 와 g 도 이때만 · g 는 근거를 쓰는 아홉 유형만('' = 모르겠어요) */
-                t.fix[n] = { p: num(x.p, 0, 5), e: num(x.e, 0, 1), v: bits(x.v) };
-                if (num(x.k, 0, 99) !== null) t.fix[n].k = num(x.k, 0, 99);
-                if (typeof x.g === 'string' && inn(GEU, tyOf(k, n))) t.fix[n].g = left(txt(x.g), 100);
-              }
-            }
-            if (isObj(y) && tyOf(k, n) === 'R11' && t.fix[n]) {
-              if (!inn(did, n)) did.push(n);
-              v = bits(y.v);
-              if (v && !t.fix[n].v) t.fix[n].v = v;
-            }
+            var x = isObj(p.fix) ? p.fix[n] : null, y = isObj(p.stp) ? p.stp[n] : null;
+            if (isObj(x) && (t.fix[n] || num(x.p, 0, 5) !== null)) { did.push(n); if (!t.fix[n]) t.fix[n] = fixPut(k, n, x); }
+            if (isObj(y) && t.fix[n]) { if (!inn(did, n)) did.push(n); stpPut(k, n, t.fix[n], y); }
           });
         }
         r = resOf(d, o, k, t);
@@ -603,18 +837,19 @@
         out = { ok: true, now: sec(), me: { s: stOf(t, r), used: flow(t), run: !!t.run_at } };
         if (!r || !(H.has(p, 'fix') || H.has(p, 'stp'))) return out;
         out.res = r; out.fx = {}; out.q = {}; out.x = {}; out.chk = chkMe(d, d.om.chk[id]);
-        aud = audOf(d, k, o.nos);
+        aud = audOf(d, k, o.nos); u = whyOf(o, k, t, r);
         did.forEach(function (n) {
           c = cardOf(k, n); au = aud && aud.x[n - 1];
-          out.fx[n] = fxOf(k, n, t.fix[n]);
-          if (c) { out.q[n] = { e: c.j.e }; if (c.j.f) out.q[n].f = c.j.f; }
+          out.fx[n] = fxOf(k, n, t.fix[n], u[n]);
+          if (t.fix[n].n) return;
+          if (c) { out.q[n] = { e: c.j.e }; ['f', 'ol'].forEach(function (z) { if (c.j[z]) out.q[n][z] = c.j[z]; }); }
           if (au && n <= aud.ans.length) out.x[n] = au;   /* 듣기 번호의 해설 그림 [폭, 높이] */
         });
         return out;
       });
     }
 
-    var HIDE = ['e', 'f', 'k', 'w', 'kw', 'b1', 'cl', 'cw', 'r', 'v'], EX = ['k', 'w', 'kw', 'e', 'f', 'b1', 'cl', 'cw'];
+    var HIDE = ['e', 'f', 'k', 'w', 'kw', 'b1', 'cl', 'cw', 'r', 'v', 'gl', 'kn', 'km', 'kv', 'ol', 'fs'], EX = ['k', 'w', 'kw', 'e', 'f', 'b1', 'cl', 'cw'];
     function chkOne(d, o, sid, c, vo) {
       var k = key(d, o.key), rd = chkReady(c), g = !!c.graded_at, r = null, V = c.vo || vo || [], out;
       out = { ok: true, now: sec(), id: o.id, title: o.title, on: c.open_on, ready: rd, n: c.it.length, it: [], vo: [], me: { s: chkS(c), pick: c.pick, vp: V.map(function (x, i) { return c.vp && c.vp[i] || 0; }), la: ep(c.last_at) }, res: null, a: null, ex: null, va: null };
@@ -767,31 +1002,13 @@
         return { id: x.id, key: x.key, title: x.title, kd: k.kd, n: x.nos.length - skOf(k, x.nos).length, no: nosTx(x.nos), nos: x.nos, mins: x.mins, cls: x.class_ids, on: x.posted_on, due: x.due_on, hidden: x.hidden, t: t, d: g, all: r.length, by: x.by, mine: H.sAdmin() || x.by === me.name };
       }) };
     });
-    /* 틀리고 다시 고른 문항이 어디서 막혔나 */
-    function czOf(o, k, t, r) {
-      var c = { t: 0, v: 0, e: 0, o: 0, s: 0 };
-      r.bad.forEach(function (n) {
-        var x = t.fix && t.fix[n], q = cardOf(k, n), rt;
-        if (!x) return;
-        rt = inn(ansOf(k, n), x.p);
-        if (t.pick[o.nos.indexOf(n)] === 0) { c.t += 1; return; }
-        if (!q) return;   /* 지문 자료가 없는 문항 = 까닭을 말하지 않음 */
-        if (tyOf(k, n) === 'R11') { if (rt && !inn(x.v, 0)) c.s += 1; else c.o += 1; return; }
-        if (isArr(x.v) && x.v.filter(function (v) { return v === 0; }).length >= 2) c.v += 1;
-        else if (x.e === 0) c.e += 1;
-        else if (!rt) c.o += 1;
-        else c.s += 1;
-      });
-      if (r.lok != null) o.nos.forEach(function (n, i) { if (!inn(skOf(k, o.nos), n) && rgt(k, n, t.pick[i]) && !rgt(k, n, limPick(t, i, o.mins * 60))) c.t += 1; });   /* 끝에는 맞고 제한 시간 안의 답으로는 틀린 수(음수가 될 수 없음) */
-      return c;
-    }
     S.lec_omr_staff = stf(function (d, a) {
       var o = of(d.om.omr, a.p_id), k, keep, rs, dist = {}, wr = [], cards = {}, geu = {}, rows, sk;
       if (!o || !H.liSee(d, o)) return E('none');
       k = key(d, o.key); keep = H.liKeep(d, o); rs = H.liIn(d, keep); sk = skOf(k, o.nos);
       o.nos.forEach(function (n) { dist[n] = [0, 0, 0, 0, 0, 0]; });
       rows = rs.map(function (s) {
-        var t = d.om.tr[tkey(o, s.skey)] || null, r = resOf(d, o, k, t), c = d.om.chk[tkey(o, s.skey)] || null, z = { sid: s.skey, name: s.sname, cls: clsTx(d, s, keep), cid: keep.filter(function (c) { return inn(s.cls, c); }).sort(), s: stOf(t, r), clk: !!(t && t.clk), used: t ? flow(t) : 0, pz: t ? t.pz : 0, late: r ? r.late : null, at: t && t.graded_at || null, ok: r ? r.ok : null, n: o.nos.length - sk.length, p: pOf(o, t, sk), lok: r ? r.lok : null, lpt: r ? r.lpt : null, pt: r ? r.pt : null, gr: r ? r.gr : null, bad: r ? r.bad : [], left: r ? r.left : [], cz: r ? czOf(o, k, t, r) : null, chk: null };
+        var t = d.om.tr[tkey(o, s.skey)] || null, r = resOf(d, o, k, t), c = d.om.chk[tkey(o, s.skey)] || null, z = { sid: s.skey, name: s.sname, cls: clsTx(d, s, keep), cid: keep.filter(function (c) { return inn(s.cls, c); }).sort(), s: stOf(t, r), clk: !!(t && t.clk), used: t ? flow(t) : 0, pz: t ? t.pz : 0, late: r ? r.late : null, at: t && t.graded_at || null, ok: r ? r.ok : null, n: o.nos.length - sk.length, p: pOf(o, t, sk), lok: r ? r.lok : null, lpt: r ? r.lpt : null, pt: r ? r.pt : null, gr: r ? r.gr : null, bad: r ? r.bad : [], left: r ? r.left : [], wy: r ? whyOf(o, k, t, r) : null, chk: null };
         if (c) { z.chk = chkMe(d, c); z.chk.pr = !!c.printed_at; }
         if (r) o.nos.forEach(function (n, i) { dist[n][t.pick[i]] += 1; });
         return z;
@@ -800,7 +1017,7 @@
       wr.sort(function (x, y) { return y[0] - x[0] || x[1] - y[1]; }).slice(0, 5).forEach(function (x) {
         var c = cardOf(k, x[1]), g;
         if (!c) return;
-        cards[x[1]] = clone(c.j);
+        cards[x[1]] = bare(c.j);
         /* 그 문항에 학생이 쓴 근거 [학생, 누른 문장 번호, 글] · 지금 정답으로 틀린 학생만 · rows 의 차례 */
         g = rows.map(function (z) { var t = d.om.tr[tkey(o, z.sid)], f = inn(z.bad, x[1]) && t.fix && t.fix[x[1]]; return f && typeof f.g === 'string' ? [z.sid, f.k == null ? null : f.k, f.g] : null; }).filter(function (z) { return z; });
         if (g.length) geu[x[1]] = g;
@@ -826,9 +1043,10 @@
     }
     function pastAt(x) { return H.pgts(Date.UTC(2026, x[0] - 1, x[1], 12, 0, 0)); }   /* 그 달 그날 밤 9시(서울) */
     function hasW(t, x) { return (' ' + t.toLowerCase().replace(/[^a-z0-9]+/g, ' ') + ' ').indexOf(' ' + x.toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/^ | $/g, '') + ' ') >= 0; }
-    function exOf(cs, no, x) {   /* 지문에서 그 낱말이 든 문장 · 빈칸이 뚫린 문장과 어휘 문항의 틀린 낱말이 든 문장은 뺌 · 없으면 빈 글 */
+    function exOf(cs, no, x, fs) {   /* 지문에서 그 낱말(fs = 그 낱말의 꼴들)이 든 문장 · 빈칸이 뚫린 문장과 어휘 문항의 틀린 낱말이 든 문장은 뺌 · 없으면 빈 글 */
       var c = cs[no], q = c.ty === 'R19' ? cs[42] : /^R(12|20)$/.test(c.ty) ? c : null, bad = q ? q.j.m[q.a - 1][0] : -1, a;
-      a = c.j.s.filter(function (y, i) { return i !== bad && y.indexOf('__') < 0 && hasW(y, x); }).concat((c.j.gv || []).filter(function (y) { return hasW(y, x); }));
+      function has1(y) { return (fs || [x]).some(function (f) { return hasW(y, f); }); }
+      a = c.j.s.filter(function (y, i) { return i !== bad && y.indexOf('__') < 0 && has1(y); }).concat((c.j.gv || []).filter(has1));
       return a[0] || '';
     }
     function vow(d, sid) {   /* 다시 풀 때 뜻을 틀린 어휘 [{w, m, ex, at: [자리 …]}] · 같은 낱말은 한 번 · 새것부터 · 백 개까지 · 만든 세트에 든 자리는 뺌(그 세트를 지우면 돌아옴) */
@@ -839,13 +1057,13 @@
         at += '|' + q;
         if (no[at]) return;
         if (by[q]) { by[q].at.push(at); return; }
-        by[q] = { w: v[0], m: v[1], ex: exOf(cs, n, v[0]), at: [at] };
+        by[q] = { w: v[0], m: v[1], ex: exOf(cs, n, v[0], v[4]), at: [at] };
         out.push(by[q]);
       }
       tries(d, sid).forEach(function (x) {
         x.o.nos.forEach(function (n) {
           var f = x.t.fix && x.t.fix[n], c = cardOf(x.k, n);
-          if (f && isArr(f.v) && c && c.j.v && tyOf(x.k, n) !== 'R11') c.j.v.forEach(function (v, i) { if (f.v[i] === 0) add(Q[x.k.rk], n, v, x.o.id + '|' + n + '|' + ep(x.t.first_at)); });
+          if (f && c && tyOf(x.k, n) !== 'R11') missed(c.j, f).forEach(function (v) { add(Q[x.k.rk], n, v, x.o.id + '|' + n + '|' + ep(x.t.first_at)); });
         });
       });
       if (P) P.vo.split(' ').forEach(function (x) {
@@ -886,30 +1104,30 @@
     }
     function nqOf(d, rk) { return NQ[rk] ? { k: NQ[rk], cs: NQ[rk].cs } : { k: byRk(d, rk), cs: Q[rk] }; }
     S.lec_omr_stu = stf(function (d, a) {
-      var W = whoS(d, a.p_sid), P, g = {}, ty = {}, list, cz = { t: 0, v: 0, e: 0, o: 0, s: 0 }, it = 0, G, T, nw = null, i, x;
+      var W = whoS(d, a.p_sid), P, g = {}, ty = {}, list, it = 0, G, T, nw = null, x;
       if (W.e) return W.e;
       P = PAST[a.p_sid];
-      function put(y, n, w1) {
+      function put(y, n, w1, z) {   /* c 그 유형의 틀린 문항이 막힌 곳 {막힌 곳: 수} */
         var q = grp(y);
         if (!q) return;
         if (!g[q]) g[q] = { g: q, n: 0, w: 0 };
-        if (!ty[y]) ty[y] = { ty: y, n: 0, w: 0 };
+        if (!ty[y]) ty[y] = { ty: y, n: 0, w: 0, c: {} };
         g[q].n += n; g[q].w += w1; ty[y].n += n; ty[y].w += w1;
+        if (z) ty[y].c[z] = (ty[y].c[z] || 0) + 1;
       }
       list = tries(d, a.p_sid).map(function (x) {
-        x.o.nos.forEach(function (n) { if (ansOf(x.k, n)) put(tyOf(x.k, n), 1, inn(x.r.bad, n) ? 1 : 0); });
-        return { id: x.o.id, title: x.o.title, ok: x.r.ok, n: x.r.n, used: x.r.used, at: x.t.graded_at, w: x.r.bad.length, cz: czOf(x.o, x.k, x.t, x.r), m: x.k.kd === 'mock' ? x.k.mm : null, f: full(x.k, x.o) };
+        var u = whyOf(x.o, x.k, x.t, x.r), kn = [0, 0];   /* kn 틀린 독해 문항 [까닭을 아는 수, 모두] */
+        x.o.nos.forEach(function (n) { var b = inn(x.r.bad, n), q = grp(tyOf(x.k, n)); if (ansOf(x.k, n)) put(tyOf(x.k, n), 1, b ? 1 : 0, b ? u[n] : null); if (b && q && q !== 'l') { kn[1] += 1; if (u[n]) kn[0] += 1; } });
+        return { id: x.o.id, title: x.o.title, ok: x.r.ok, n: x.r.n, used: x.r.used, at: x.t.graded_at, w: x.r.bad.length, wy: u, kn: kn, m: x.k.kd === 'mock' ? x.k.mm : null, f: full(x.k, x.o) };
       });
-      if (P) {
-        P.rd.forEach(function (x) {
-          var c = { t: x[3][3], v: x[3][1], e: x[3][0], o: x[3][2], s: x[3][4] }, w1 = c.t + c.v + c.e + c.o + c.s;
-          list.push({ id: '0a11d000-0300-4000-8000-' + ('000000000000' + x[0]).slice(-12), title: '2021년 ' + x[0] + '월 고1 모의고사', ok: 45 - w1, n: 45, used: x[2], at: pastAt(x), w: w1, cz: c, m: x[0], f: true });
-          KEYS[0].ty.forEach(function (y) { put(y, 1, 0); });
-        });
-        for (i in P.w) if (H.has(P.w, i)) put(i, 0, P.w[i]);
-      }
+      if (P) P.rd.forEach(function (x) {
+        var a1 = x[3].split(' '), c = {}, kn = [0, 0];
+        KEYS[0].ty.forEach(function (y) { put(y, 1, 0); });
+        a1.forEach(function (y) { var n = parseInt(y, 10), z = y.slice(String(n).length); put(KEYS[0].ty[n - 1], 0, 1, z !== '-' ? z : null); if (z !== '-') c[n] = z; if (grp(KEYS[0].ty[n - 1]) !== 'l') { kn[1] += 1; if (z !== '-') kn[0] += 1; } });
+        list.push({ id: '0a11d000-0300-4000-8000-' + ('000000000000' + x[0]).slice(-12), title: '2021년 ' + x[0] + '월 고1 모의고사', ok: 45 - a1.length, n: 45, used: x[2], at: pastAt(x), w: a1.length, wy: c, kn: kn, m: x[0], f: true });
+      });
       list.sort(function (x, y) { return H.tms(y.at) - H.tms(x.at); });
-      list.forEach(function (x) { var c; it += x.n; for (c in cz) if (H.has(cz, c)) cz[c] += x.cz[c]; });
+      list.forEach(function (x) { it += x.n; });
       G = GORD.filter(function (x) { return g[x]; }).map(function (x) { return g[x]; });
       T = Object.keys(ty).sort().map(function (y) { return ty[y]; });
       /* 유난히 약한 묶음 먼저 · 그다음 많이 틀린 묶음 차례로 · 뽑을 것이 있는 첫 묶음 */
@@ -918,7 +1136,7 @@
         x = pool(d, W.s, q, 10).length;
         if (x) nw = { g: q, n: x };
       });
-      return { ok: true, name: W.s.sname, cls: W.cn, n: list.length, it: it, g: G, ty: T, list: list, cz: cz, wk: P ? P.wk : null, ex: P ? clone(P.ex) : {}, vo: vow(d, a.p_sid).map(function (v) { return [v.w, v.m, v.ex]; }), vs: H.sAdmin(), nw: nw };
+      return { ok: true, name: W.s.sname, cls: W.cn, n: list.length, it: it, g: G, ty: T, list: list, wk: P ? P.wk : null, ex: P ? clone(P.ex) : {}, vo: vow(d, a.p_sid).map(function (v) { return [v.w, v.m, v.ex]; }), vs: H.sAdmin(), nw: nw };
     });
     S.lec_omr_new = stf(function (d, a) {
       var W = whoS(d, a.p_sid), n = a.p_n == null ? 10 : a.p_n, it;
@@ -928,7 +1146,7 @@
       it = pool(d, W.s, a.p_g, n);
       if (!it.length) return E('none');
       if (!d.om.made.some(function (m) { return m.sid === a.p_sid && m.g === a.p_g && m.day === H.today(); })) d.om.made.push({ sid: a.p_sid, g: a.p_g, day: H.today(), it: it, set: null });
-      it = it.map(function (x) { var y = nqOf(d, x[0]), c = y.cs[x[1]]; return { ty: c.ty, src: y.k.yy + '년 ' + y.k.mm + '월 ' + y.k.grade, no: x[1], f: x[1], a: y.k.ans ? ansOf(y.k, x[1]) : [c.a], q: clone(c.j) }; });
+      it = it.map(function (x) { var y = nqOf(d, x[0]), c = y.cs[x[1]]; return { ty: c.ty, src: y.k.yy + '년 ' + y.k.mm + '월 ' + y.k.grade, no: x[1], f: x[1], a: y.k.ans ? ansOf(y.k, x[1]) : [c.a], q: bare(c.j) }; });
       return { ok: true, g: a.p_g, st: [{ sid: a.p_sid, name: W.s.sname, cls: W.cn, it: it, n: it.length }] };
     });
     S.lec_omr_vset = stf(function (d, a) {   /* 원장님만 · 그 학생에게만 보이는 어휘 세트 한 줄(보통 세트와 같은 칸) · 알림 없음 */
@@ -955,8 +1173,8 @@
         if (!r) return;
         if (kind === 'chk') {
           if (!c) { c = chkMade(d, o, k, s.skey, s.cls, r.bad, t.graded_at); if (c) d.om.chk[tkey(o, s.skey)] = c; }   /* 채점할 때 못 만들었으면 다시 만들어 봄 */
-          if (c) { vo = voNow(d, o, k, s.skey, c); if (!c.printed_at) c.printed_at = now; it = c.it.map(function (x) { return { ty: Q[x.rk][x.no].ty, src: srcOf(byRk(d, x.rk)), no: x.no, f: x.f, a: ansOf(byRk(d, x.rk), x.no), q: clone(Q[x.rk][x.no].j) }; }); }
-        } else r.bad.forEach(function (n) { var q = cardOf(k, n); if (q) it.push({ ty: tyOf(k, n), src: srcOf(k), no: n, f: n, a: ansOf(k, n), q: clone(q.j) }); });
+          if (c) { vo = voNow(d, o, k, s.skey, c); if (!c.printed_at) c.printed_at = now; it = c.it.map(function (x) { return { ty: Q[x.rk][x.no].ty, src: srcOf(byRk(d, x.rk)), no: x.no, f: x.f, a: ansOf(byRk(d, x.rk), x.no), q: bare(Q[x.rk][x.no].j) }; }); }
+        } else r.bad.forEach(function (n) { var q = cardOf(k, n); if (q) it.push({ ty: tyOf(k, n), src: srcOf(k), no: n, f: n, a: ansOf(k, n), q: bare(q.j) }); });
         rest = r.bad.filter(function (n) { return !it.some(function (x) { return x.f === n; }); });
         vo = kind === 'chk' ? vo || [] : voMade(d, o, k, s.skey, t);
         /* vs · va = 앱의 vo · va 와 값도 차례도 같음(종이의 정답 자리가 앱과 어긋나지 않게) · 확인 시험지에만 */
@@ -990,13 +1208,17 @@
       add(4, 11, '빈칸 연습 문제집 1회', range(1, 20), null, ['c-g1a'], -10, null, 'Joey');
       add(5, 4, '2024년 9월 고1 모의고사', range(1, 45), 70, ['c-g1a'], -15, -7, 'Benjamin');
       add(6, 12, '구문 확인 자료', range(101, 110), null, ['c-g2b'], -2, 5, 'Dana');
-      /* geu {번호: [누른 문장 · null, 쓴 근거]} · bad {번호: 고른 답 · 0 비움} · late {번호: 시간이 끝났을 때의 답} · fix {번호: [다시 고른 답 · 'a' 맞음, 근거, [어휘]]} · 'all' = 모두 맞게 */
+      /* bad {번호: 고른 답 · 0 비움} · fp {번호: 처음 고른 답} · slow {번호: 더 쓴 초} · late {번호: 시간이 끝났을 때의 답}
+         fix {번호: [다시 고른 답 · 'a' 맞음, 둘째 누르기, '눌러 본 어휘 …', [어휘 둘], 문장 뜻]} · 'all' = 모두 맞게 · geu {번호: 쓴 근거} */
       function mk(n, sid, x) {
-        var o = of(m.omr, oid(n)), k = of(m.key, o.key), t = tryNew(o.nos.length), g = H.nowMs() - x.ago, st = x.used / o.nos.length, r, cls;
+        var o = of(m.omr, oid(n)), k = of(m.key, o.key), t = tryNew(o.nos.length), g = H.nowMs() - x.ago, slow = x.slow || {}, st = x.used * 0.95, cu = 0, r, cls;
+        o.nos.forEach(function (q) { st -= slow[q] || 0; });
         o.nos.forEach(function (q, i) {
           var a = ansOf(k, q);
           t.pick[i] = x.bad && H.has(x.bad, q) ? x.bad[q] : x.upto && q > x.upto ? 0 : a ? a[0] : 0;
-          if (x.clk && t.pick[i]) t.at[i] = x.late && H.has(x.late, q) ? x.lim + 30 * (1 + i % 12) : Math.min(x.lim || 14400, Math.round(st * (i + 1) * 0.9));
+          t.fp[i] = x.fp && x.fp[q] || t.pick[i];
+          cu += st / o.nos.length + (slow[q] || 0);
+          if (x.clk && t.pick[i]) t.at[i] = x.late && H.has(x.late, q) ? x.lim + 30 * (1 + i % 12) : Math.min(x.lim || 14400, Math.round(cu));
           if (x.late && H.has(x.late, q)) t.lp[i] = x.late[q];
         });
         (x.flag || []).forEach(function (q) { t.flag[o.nos.indexOf(q)] = 1; });
@@ -1007,10 +1229,11 @@
         t.used = x.clk ? x.used : 0; t.graded_at = H.pgts(g);
         r = resOf(d, o, k, t);
         r.bad.forEach(function (q) {
-          var f = x.fix === 'all' ? ['a', 1, [1, 1, 1]] : x.fix && x.fix[q], c = cardOf(k, q);
-          if (!f && x.rest) f = ['a', 1, [1, 1, 1]];
-          if (f) t.fix[q] = { p: f[0] === 'a' ? ansOf(k, q)[0] : f[0], e: c && c.ty !== 'R11' ? f[1] : null, v: c ? (c.ty === 'R11' ? f[2].slice(0, 2) : f[2]) : null };
-          if (t.fix[q] && x.geu && x.geu[q]) { if (x.geu[q][0] != null) t.fix[q].k = x.geu[q][0]; t.fix[q].g = x.geu[q][1]; }
+          var f = x.fix === 'all' ? ['a', 1] : x.fix && x.fix[q] || (x.rest ? ['a', 1] : null), c = cardOf(k, q), y;
+          if (!f) return;
+          y = t.fix[q] = fixPut(k, q, { p: f[0] === 'a' ? ansOf(k, q)[0] : f[0], e: c && c.ty !== 'R11' ? f[1] : null, k: c && c.j.k && f[1] ? c.j.k[0] : null, l: f[2] ? f[2].split(' ') : [] });
+          if (c) stpPut(k, q, y, c.ty === 'R11' ? { v: f[3] || [1, 1] } : { w: f[3] || c.j.kv.map(function () { return 0; }), m: f[4] || 0 });
+          if (y.n) stpPut(k, q, y, { g: x.geu && x.geu[q] || '', k: c.j.k[0] });
         });
         if (!resOf(d, o, k, t).left.length) t.done_at = H.pgts(g + 1800000);
         cls = H.roster(d).filter(function (s) { return s.skey === sid; })[0];
@@ -1018,14 +1241,17 @@
         if (r) m.chk[tkey(o, sid)] = r;
       }
       /* 김하늘 */
-      mk(5, HN, { ago: 8 * D, clk: 1, used: 4080, lim: 4200, bad: { 18: 4, 19: 5, 22: 3, 23: 4, 26: 2, 30: 1, 41: 5, 42: 2 }, fix: { 18: ['a', 0, [1, 1, 0]], 19: ['a', 1, [0, 1, 0]], 22: [3, 0, [1, 0, 1]], 23: ['a', 1, [1, 0, 1]], 26: ['a', 1, [1, 1, 1]], 30: ['a', 0, [1, 1, 0]], 41: ['a', 1, [1, 0, 1]], 42: ['a', 1, [1, 1, 0]] } });
+      mk(5, HN, { ago: 8 * D, clk: 1, used: 4080, lim: 4200, bad: { 18: 4, 19: 5, 22: 3, 23: 4, 26: 2, 30: 1, 41: 5, 42: 2 },
+        fix: { 18: ['a', 0, '', [2, 0]], 19: ['a', 1], 22: [3, 0], 23: ['a', 0, '', [0, 1]], 26: ['a', 0, '', [0, 0], 1], 30: ['a', 0], 41: ['a', 1, '*hallway'], 42: ['a', 0, 'constant interruption formal increase therefore'] }, geu: { 22: '함께 이야기하면 더 깊이 이해한다고 바로 말해서' } });
       mk(4, HN, { ago: 7 * D, used: 0, bad: { 4: 1, 9: 0, 16: 5 }, fix: 'all' });
-      mk(3, HN, { ago: 3 * D, clk: 1, used: 4620, lim: 4200, pz: 1, late: { 34: 0, 43: 0, 44: 5, 45: 0 }, bad: { 8: 0, 21: 1, 24: 4, 29: 2, 31: 0, 33: 2, 35: 2, 36: 4, 38: 5, 40: 3 }, flag: [21, 31, 36], fix: { 8: ['a', null, null], 21: ['a', 0, [1, 0, 1]] }, geu: { 21: [null, 'By showing 뒤에 부엌 문을 연다는 말의 뜻이 나와서'] } });
+      mk(3, HN, { ago: 3 * D, clk: 1, used: 4620, lim: 4200, pz: 1, late: { 34: 0, 43: 0, 44: 5, 45: 0 }, bad: { 8: 0, 21: 1, 24: 4, 29: 2, 31: 0, 33: 2, 35: 2, 36: 4, 38: 5, 40: 3 }, flag: [21, 31, 36], fix: { 8: ['a', null], 21: ['a', 0] }, geu: { 21: 'By showing 뒤에 부엌 문을 연다는 말의 뜻이 나와서' } });
       mk(2, HN, { ago: 0, clk: 1, open: 1, used: 750, lim: 2880, upto: 24, flag: [21, 23] });
       /* 선생님 쪽: 채점 여섯(위 김하늘까지) · 푸는 중 하나 · 안 한 학생 둘(정단비 · 강노을) */
-      mk(3, BD, { ago: 2.5 * D, clk: 1, used: 4140, lim: 4200, bad: { 3: 2, 12: 4, 20: 1, 21: 1, 23: 5, 24: 2, 31: 4, 32: 2, 33: 2, 36: 4, 38: 2, 40: 3, 41: 4 }, rest: 1, fix: { 20: ['a', 0, [0, 0, 1]], 21: [1, 0, [0, 1, 1]], 23: ['a', 1, [0, 0, 0]], 24: ['a', 1, [1, 0, 0]], 31: [4, 0, [1, 1, 1]], 32: [2, 1, [1, 1, 1]], 40: ['a', 0, [0, 1, 1]] }, geu: { 20: [null, ''], 21: [null, '모르는 말이라 앞뒤를 읽고 골랐어요'], 23: [4, '앞의 예를 In these ways 로 묶어서'], 24: [6, '마지막에 같은 말을 다시 해서'], 31: [5, 'three required items 가 시작할 자리를 줬다고 해서'], 32: [3, '지도 만드는 사람이 나머지를 뺀다고 해서'], 41: [2, 'Yet 뒤부터 글쓴이의 생각이라서'] } });
-      mk(3, SB, { ago: 1 * D, clk: 1, used: 5220, lim: 4200, pz: 2, late: { 39: 0, 41: 0, 42: 0, 43: 0, 44: 0, 45: 0 }, bad: { 21: 1, 29: 1, 31: 4, 34: 0, 36: 1, 37: 0, 38: 0, 40: 0 }, rest: 1, fix: { 29: ['a', null, [1, 0]], 31: [5, 1, [1, 1, 1]] }, geu: { 21: [6, '앞의 말을 쉬운 말로 다시 풀어 줘서'], 31: [3, '둘째 모둠만 꼭 넣을 것이 있었는데 더 빨리 끝내서'], 40: [4, ''] } });
-      mk(3, GW, { ago: 3.2 * D, clk: 1, used: 3960, lim: 4200, bad: { 29: 2, 31: 4 }, fix: 'all', geu: { 31: [5, '세 가지를 정해 준 것이 도움이 되었다고 해서'] } });
+      mk(3, BD, { ago: 2.5 * D, clk: 1, used: 4140, lim: 4200, bad: { 3: 2, 12: 4, 20: 1, 21: 1, 23: 5, 24: 2, 31: 4, 32: 2, 33: 2, 36: 4, 38: 2, 40: 3, 41: 4 }, fp: { 38: 3 }, rest: 1,
+        fix: { 20: ['a', 0], 21: [1, 1], 23: ['a', 0, '', [0, 1]], 24: ['a', 1], 31: [4, 0, '', [0, 0], 2], 32: [2, 1], 36: ['a', 0], 40: ['a', 0, 'puzzle confusion measure talent tend'] }, geu: { 21: '모르는 말이라 앞뒤를 읽고 골랐어요', 32: '지도 만드는 사람이 나머지를 뺀다고 해서' } });
+      mk(3, SB, { ago: 1 * D, clk: 1, used: 5220, lim: 4200, pz: 2, slow: { 31: 420, 36: 380 }, late: { 39: 0, 41: 0, 42: 0, 43: 0, 44: 0, 45: 0 }, bad: { 21: 1, 29: 1, 31: 4, 34: 0, 36: 1, 37: 0, 38: 0, 40: 0 }, rest: 1,
+        fix: { 21: ['a', 0], 29: ['a', null, '', [1, 0]], 31: [5, 1] }, geu: { 21: '앞의 말을 쉬운 말로 다시 풀어 줘서', 31: '둘째 모둠만 꼭 넣을 것이 있었는데 더 빨리 끝내서' } });
+      mk(3, GW, { ago: 3.2 * D, clk: 1, used: 3960, lim: 4200, bad: { 29: 2, 31: 4 }, fix: 'all' });
       mk(3, GR, { ago: 2.2 * D, used: 0, bad: { 1: 2, 5: 1, 8: 2, 11: 5, 15: 1, 19: 1, 21: 2, 22: 3, 25: 1, 28: 2, 29: 2, 30: 5, 31: 1, 32: 1, 33: 2, 35: 2, 36: 4, 39: 4, 40: 5, 42: 5 } });
       mk(3, SE, { ago: 4 * D, clk: 1, used: 4200, lim: 4200, bad: {} });
       mk(3, PG, { ago: 0, clk: 1, open: 1, used: 1500, lim: 4200, upto: 20 });
@@ -1088,6 +1314,7 @@
         Q: Q, NQ: NQ, keys: KEYS, md5: h5,
         /* 시험 손잡이: 시계를 초만큼 앞서 시작한 것으로 · 확인 시험 날짜를 날만큼 당김 */
         back: function (id, sid, s) { return shift(H.load(), function (d) { var t = d.om.tr[id + '|' + sid]; if (!t) return false; if (t.first_at) t.first_at = H.pgts(H.tms(t.first_at) - s * 1000); if (t.run_at) t.run_at = H.pgts(H.tms(t.run_at) - s * 1000); return true; }); },
+        why: { stuck: stuck, pace: paceOf, slip: slipOf, all: whyOf, res: resOf, fix: fixPut, stp: stpPut, tryNew: tryNew },
         age: function (id, sid, n) { return shift(H.load(), function (d) { var c = d.om.chk[id + '|' + sid]; if (!c) return false; c.open_on = H.L().addDays(c.open_on, -n); return true; }); }
       }
     };

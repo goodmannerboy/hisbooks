@@ -9,10 +9,10 @@
 
   var KEEP = 'hc-omr-last', KN = { mock: '모의고사', book: '문제집', own: '학원 자료' },
     GR = ['중1', '중2', '중3', '고1', '고2', '고3'], NO1 = 999,
-    /* 틀린 까닭: 짧은 이름 · 한 명 창의 큰 글 · «나아지고 있나»의 단위 */
-    CZ = [['t', '시간 모자람', '시간이 모자라서 틀려요', '시간이 모자라 틀린 문항'], ['v', '어휘 모름', '어휘를 몰라서 틀려요', '어휘를 몰라서 틀린 문항'], ['e', '요지 · 단서 못 찾음', '요지와 단서를 못 찾아서 틀려요', '요지 · 단서를 못 찾은 문항'],
-      ['o', '선택지 헷갈림', '지문은 읽었는데 선택지에서 틀려요', '선택지에서 틀린 문항'], ['s', '실수', '아는 문제를 실수로 틀려요', '실수로 틀린 문항']],
-    NX = { v: '어휘 세트부터', e: '요지와 단서 찾기', o: '선택지 견주기' },
+    /* 막힌 곳(왜 틀렸나) 여섯 갈래: 한 명 창의 큰 글 · «성장하고 있나»의 단위 · 이름과 세부는 class-omr-d.js 의 wy() */
+    CZ = [['v', '어휘를 몰라서 틀려요', '어휘에서 막힌 문항'], ['s', '문장 해석에서 막혀요', '구문에서 막힌 문항'], ['l', '해석은 되는데 글의 논리를 놓쳐요', '논리에서 막힌 문항'],
+      ['o', '글은 이해했는데 보기에서 틀려요', '보기에서 틀린 문항'], ['t', '풀 줄 아는데 시간이 모자라요', '시간이 모자란 문항'], ['m', '풀 줄 아는데 잘못 골라요', '실수로 틀린 문항']],
+    NX = { v: '어휘 세트부터', s: '문장 해석부터', l: '요지와 전개 찾기', o: '보기 견주기' },
     /* 유형 묶음: 이름 · 글 속에서 · 새 지문 시험지에서 하는 일 */
     GN = {
       i: ['빈칸 · 함축 의미', '빈칸과 함축 의미는', '단서에 밑줄을 긋고 근거를 쓰는 시험지'],
@@ -63,7 +63,7 @@
     '.om-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:14px;margin-top:14px}.om-two>.om-cd{margin:0}.om-two>.om-cd:only-child{grid-column:1/-1}' +
     '.om-sd .om-hh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;font-size:16px;line-height:23px;font-weight:600;color:var(--ink)}.om-hh span{font-size:13px;line-height:18px;font-weight:400;color:var(--ink2);text-align:right}.om-hh u{display:inline-block;width:2px;height:12px;margin-right:6px;background:var(--ink);vertical-align:-1.5px;text-decoration:none}' +
     '.om-br{display:grid;grid-template-columns:128px minmax(0,1fr) 38px;align-items:center;gap:10px;min-height:33px;font-size:14px;line-height:19px;font-variant-numeric:tabular-nums}.om-br>b{position:relative;height:8px;border-radius:4px;background:#EAE4D6}.om-br>b i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#DFCDA0}.om-br.t>b i{background:linear-gradient(180deg,#F0DDB2,#D2B074 50%,#B08A48)}' +
-    '.om-br>b u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink)}.om-br em{font-style:normal;text-align:right}.om-br .few{grid-column:2/-1;color:var(--ink2)}.om-br.t{font-weight:600}' +
+    '.om-br>b u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--ink)}.om-br em{font-style:normal;text-align:right}.om-br .few{grid-column:2/-1;color:var(--ink2)}.om-br.t{font-weight:600}.om-br.w{grid-template-columns:36px minmax(0,1fr) 30px;gap:0 10px;min-height:0;padding:7px 0}.om-br.w small{grid-column:2/-1;margin-top:3px;font-size:13px;line-height:19px;font-weight:400;color:var(--ink2)}.om-br small b,.om-t.ty small b{font-weight:600;color:var(--ink)}.om-wl{display:block}.om-wl b,.om-kv dd b{font-weight:600}.om-t.ty small{display:block;font-size:13px;line-height:19px;color:var(--ink2)}' +
     '.om-tr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:end;margin:0;padding:0;list-style:none}.om-tr li{text-align:center;font-size:13px;line-height:18px;color:var(--ink2)}.om-tr b{display:block;font-size:16px;line-height:22px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}.om-tr i{display:block;width:24px;min-height:2px;margin:3px auto 0;border-radius:4px 4px 0 0;background:linear-gradient(90deg,#E6D1A0,#D2B074 45%,#BE9A56)}.om-tr span{display:block;padding-top:5px;border-top:1px solid var(--w3-ln)}' +
     '.om-kv{display:grid;grid-template-columns:76px minmax(0,1fr);gap:5px 14px;margin:0;font-size:15px;line-height:23px}.om-kv dt{font-size:14px;color:var(--ink2)}.om-kv dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.om-kv+.om-ac{margin-top:14px}' +
     '.om-cd.fo{padding:0 20px}.om-fo{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;padding:0;border:0;background:none;font:inherit;font-size:16px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}.om-fo::after{content:"";flex:none;width:8px;height:8px;margin:-5px 4px 0 0;border:solid var(--ink2);border-width:0 1.75px 1.75px 0;transform:rotate(45deg)}.om-fo[aria-expanded=true]::after{margin-top:5px;transform:rotate(225deg)}.om-fo:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:10px}.om-cd.fo .om-t{margin-bottom:12px}' +
@@ -317,25 +317,41 @@
       }).join('') + '</ul>';
     }
     function fixed(r) { return Math.max(0, (r.bad || []).length - (r.left || []).length); }
+    /* wy {번호: 막힌 곳} → {갈래: 수} · deep = {갈래와 세부: 수} */
+    function cz(w, deep) { var c = {}, n, k; for (n in w || {}) { k = str(w[n]); if (X.wy(k)) { if (!deep) k = k.charAt(0); c[k] = (c[k] || 0) + 1; } } return c; }
+    function add(a, b) { var k; for (k in b) a[k] = (a[k] || 0) + num(b[k]); return a; }
     function sumCz(c) { return CZ.reduce(function (n, x) { return n + num((c || {})[x[0]]); }, 0); }
-    function byCz(c) {   /* 많은 차례 [열쇠, 이름, 큰 글, 단위, 수] */
-      return CZ.map(function (x, i) { return x.concat([num((c || {})[x[0]]), i]); }).sort(function (a, b) { return b[4] - a[4] || a[5] - b[5]; });
+    function byCz(c) {   /* 많은 차례 [갈래, 큰 글, 단위, 수] */
+      return CZ.map(function (x, i) { return x.concat([num((c || {})[x[0]]), i]); }).sort(function (a, b) { return b[3] - a[3] || a[4] - b[4]; });
     }
-    /* 까닭 하나로 말해도 될 만큼 쏠렸는가: 가장 많은 것이 여섯 문항부터, 둘째와의 차이가 우연으로 보기 어려울 때만 */
-    function lead(c) { var a = byCz(c); return a[0][4] >= 6 && a[0][4] - a[1][4] >= Math.sqrt(a[0][4] + a[1][4]) ? a[0] : null; }
+    /* 한 곳으로 말해도 될 만큼 쏠렸는가: 가장 많은 것이 여섯 문항부터, 둘째와의 차이가 우연으로 보기 어려울 때만 */
+    function lead(c) { var a = byCz(c); return sumCz(c) >= FEW && a[0][3] >= 6 && a[0][3] - a[1][3] >= Math.sqrt(a[0][3] + a[1][3]) ? a[0] : null; }
+    function czTx(c, n) { return byCz(c).slice(0, n || 6).filter(function (x) { return x[3]; }).map(function (x) { return X.wy(x[0]).a + '\u00a0' + x[3]; }).join('\u00a0· '); }
+    /* 세부 «요지 놓침 5 · 속뜻 놓침 2»(HTML) · k 갈래(없으면 모든 갈래) */
+    function bits(c, k, m) {
+      return Object.keys(c || {}).filter(function (y) { return (!k || y.charAt(0) === k) && X.wy(y).b && num(c[y]); }).sort(function (y, z) { return c[z] - c[y] || X.WO.indexOf(y.charAt(0)) - X.WO.indexOf(z.charAt(0)) || (y < z ? -1 : 1); }).slice(0, m || 9)
+        .map(function (y) { return esc(X.wy(y).b) + '\u00a0<b>' + num(c[y]) + '</b>'; }).join('\u00a0· ');
+    }
     function leftTx(r) { var n = (r.left || []).length; return !n ? '' : fixed(r) ? '다시 풀 문항 ' + n : '아직 다시 안 풀었어요'; }
-    function whyTx(r) {   /* 표의 «왜 틀렸나»: 가장 많은 까닭 하나 */
-      var a = byCz(r.cz)[0], l = leftTx(r);
-      if (!(r.bad || []).length) return '모두 맞음';
-      if (a[4]) return esc(a[1] + ' ' + a[4]) + (l ? '<small>' + esc(l) + '</small>' : '');
+    function whyTx(r) {   /* 표의 «왜 틀렸나»: 많은 갈래 셋까지 */
+      var a = czTx(cz(r.wy), 3), l = leftTx(r);
+      if (!(r.bad || []).length && !a) return '모두 맞음';
+      if (a) return esc(a) + (l ? '<small>' + esc(l) + '</small>' : '');
       return esc(l || '다시 푼 문항 ' + fixed(r));
     }
-    function czTx(r) { return byCz(r.cz).filter(function (x) { return x[4]; }).map(function (x) { return x[1] + ' ' + x[4]; }).concat(leftTx(r) || []).join(', '); }
-    /* 다 고친 오답이 셋 이상일 때, 시간 · 어휘 · 요지와 단서 · 선택지 가운데 가장 많은 것 하나 */
+    /* 한 시험의 막힌 곳: 갈래마다 한 줄 «논리 요지 놓침 22번 · 24번, 속뜻 놓침 21번» */
+    function whyLs(r) {
+      var w = r.wy || {}, by = {};
+      Object.keys(w).map(Number).sort(function (a, b) { return a - b; }).forEach(function (n) { var k = str(w[n]), c = k.charAt(0); if (!X.wy(k)) return; by[c] = by[c] || {}; (by[c][k] = by[c][k] || []).push(n + '번'); });
+      return byCz(cz(w)).filter(function (x) { return x[3]; }).map(function (x) {
+        return '<span class="om-wl"><b>' + X.wy(x[0]).a + '</b> ' + Object.keys(by[x[0]]).sort(function (y, z) { return by[x[0]][z].length - by[x[0]][y].length || (y < z ? -1 : 1); }).map(function (k) { return esc((X.wy(k).b ? X.wy(k).b + ' ' : '') + by[x[0]][k].join(' · ')); }).join(', ') + '</span>';
+      }).join('');
+    }
+    /* 다 고친 오답이 셋 이상일 때, 실수를 뺀 갈래 가운데 가장 많은 것 하나 */
     function nextTx(r, mins) {
-      var b = '', m = 0;
+      var b = '', m = 0, c = cz(r.wy);
       if (fixed(r) < 3) return '';
-      CZ.forEach(function (x) { var v = num((r.cz || {})[x[0]]); if (x[0] !== 's' && v > m) { m = v; b = x[0]; } });
+      CZ.forEach(function (x) { var v = num(c[x[0]]); if (x[0] !== 'm' && v > m) { m = v; b = x[0]; } });
       return b === 't' ? (mins ? mins + '분 재며 풀기' : '시간 재며 풀기') : NX[b] || '';
     }
     function timeTx(r) { return r.clk && num(r.used) ? X.mins(r.used) + '분' + (num(r.pz) ? ' · ' + r.pz + '번 멈춤' : '') : '시계 없이'; }
@@ -741,7 +757,13 @@
       });
     }
 
-    /* ---- 많이 틀린 문제: 지문 · 학생이 쓴 근거 ---- */
+    /* ---- 많이 틀린 문제: 지문 · 왜 틀렸나 · 학생이 쓴 근거 ---- */
+    function whoWhy(st, no) {
+      var by = {}, a;
+      st.rows.forEach(function (r) { var k = str((r.wy || {})[no]); if (X.wy(k)) (by[k] = by[k] || []).push(r.name); });
+      a = Object.keys(by).sort(function (y, z) { return by[z].length - by[y].length || X.WO.indexOf(y.charAt(0)) - X.WO.indexOf(z.charAt(0)) || (y < z ? -1 : 1); });
+      return a.length ? '<h3>왜 틀렸나</h3><div class="om-cd"><dl class="om-kv">' + a.map(function (k) { var y = X.wy(k); return '<dt>' + y.a + '</dt><dd>' + (y.b ? '<b>' + esc(y.b) + '</b> ' : '') + esc(by[k].join(' · ')) + '</dd>'; }).join('') + '</dl></div>' : '';
+    }
     function cardHtml() {
       var sd = S.sd, st = T.st && T.st.id === sd.x ? T.st.r : null, y = st && topOf(st).filter(function (z) { return z.no === sd.no; })[0], c = st && (st.cards || {})[sd.no], a, h, op, k, wr;
       if (!y) return head(sd.no + '번', '') + '<p class="empty">결과가 바뀌었어요. 창을 닫고 다시 눌러 주세요.</p></div>';
@@ -753,7 +775,8 @@
           (op ? '<ul class="om-op">' + op.map(function (t, i) { var on = a.indexOf(i + 1) >= 0; return '<li' + (on ? ' class="y"' : '') + '><span>' + X.N[i] + '</span><span>' + t + '</span><em>' + [on ? '정답' : '', num(y.d[i + 1]) ? num(y.d[i + 1]) + '명' : ''].filter(function (z) { return z; }).join(' · ') + '</em></li>'; }).join('') + '</ul>' : '') + '</div>';
       }
       if (!c || !op) h += '<div class="om-cd"><p class="om-ds">' + X.N.map(function (t, i) { var on = a.indexOf(i + 1) >= 0 || y.a === '*'; return '<span' + (on ? ' class="y"' : '') + '><span class="om-cn">' + t + '</span> <b>' + num(y.d[i + 1]) + '명</b>' + (on ? ' 정답' : '') + '</span>'; }).join('') + (num(y.d[0]) ? '<span>비운 학생 <b>' + num(y.d[0]) + '명</b></span>' : '') + '</p></div>';
-      if (!c) return h + '<p class="om-nt">이 문항은 앱에 지문이 없어요. 시험지에서 함께 보세요.</p></div>';
+      if (!c) return h + whoWhy(st, sd.no) + '<p class="om-nt">이 문항은 앱에 지문이 없어요. 시험지에서 함께 보세요.</p></div>';
+      h += whoWhy(st, sd.no);
       wr = ((st.wr || {})[sd.no] || []).map(function (w) { var r = stuRow(w[0]); return r ? [r.name, trim(str(w[2]))] : null; }).filter(function (w) { return w; });
       if (wr.length) h += '<h3>학생이 쓴 근거</h3><ul class="om-cd om-wr">' + wr.map(function (w) { return '<li>' + av(w[0]) + '<div><b>' + esc(w[0]) + '</b><p' + (w[1] ? '' : ' class="no"') + '>' + esc(w[1] || '모르겠어요') + '</p></div></li>'; }).join('') + '</ul>';
       a = k.map(function (n) { return [n, X.why(c, n)]; }).filter(function (w) { return w[1]; });
@@ -765,7 +788,7 @@
       return h + '</div>';
     }
 
-    /* ---- 학생 한 명: 왜 틀리나 → 할 일 → 까닭과 유형 → 나아지고 있나 → 이 시험 ---- */
+    /* ---- 학생 한 명: 왜 틀리나 → 할 일 → 까닭과 유형 → 성장하고 있나 → 이 시험 ---- */
     function stuRow(sid) { var a = T.st ? T.st.r.rows : [], i; for (i = 0; i < a.length; i += 1) if (a[i].sid === sid) return a[i]; return null; }
     function stuLoad(sd) {
       call('lec_omr_stu', { p_sid: sd.sid }).then(function (z) {
@@ -802,11 +825,13 @@
         return '<div class="om-do"><i>' + (i + 1) + '</i><div><b>' + esc(w[1]) + '</b><small>' + esc(w[2]) + '</small></div><button type="button" class="btn' + (i ? '' : ' fill') + '" data-act="' + w[3] + '"' + (T.prn && w[0] === 'n' ? ' disabled' : dis()) + '>' + w[4] + '</button></div>';
       }).join('') + '</div>';
     }
+    function allCz(d, deep) { return (d.list || []).reduce(function (c, y) { return add(c, cz(y.wy, deep)); }, {}); }   /* 지금까지 푼 시험을 모두 더함 */
     function whyCd(d) {
-      var a = byCz(d.cz), m = a[0][4];
+      var a = byCz(allCz(d)), c = allCz(d, true), m = a[0][3];
       if (!m) return '';
       return '<section class="om-cd">' + hh('왜 틀렸나', '문항') + a.map(function (x, i) {
-        return '<div class="om-br' + (i ? '' : ' t') + '"><span>' + x[1] + '</span><b aria-hidden="true">' + (x[4] ? '<i style="width:' + Math.round(x[4] / m * 100) + '%"></i>' : '') + '</b><em>' + x[4] + '</em></div>';
+        var b = bits(c, x[0]);
+        return '<div class="om-br w' + (i ? '' : ' t') + '"><span>' + X.wy(x[0]).a + '</span><b aria-hidden="true">' + (x[3] ? '<i style="width:' + Math.round(x[3] / m * 100) + '%"></i>' : '') + '</b><em>' + x[3] + '</em>' + (b ? '<small>' + b + '</small>' : '') + '</div>';
       }).join('') + '</section>';
     }
     function tyCd(d) {
@@ -823,15 +848,15 @@
       }).join('');
       return '<section class="om-cd">' + hh(a.some(function (k) { return g[k][0] >= FEW; }) ? '유형마다 틀린 비율' : '유형마다 틀린 문항', mk ? '<u></u>같은 점수대' : '') + h + '</section>';
     }
-    /* 45문항 모의고사가 셋부터 · 까닭으로 셀 때는 오답을 절반도 다시 안 푼 회차를 뺌(안 풀어서 적은 것이 나아진 것으로 보이지 않게) */
+    /* 45문항 모의고사가 셋부터 · 까닭으로 셀 때는 틀린 독해 문항의 절반도 까닭을 모르는 회차를 뺌(안 풀어서 적은 것이 나아진 것으로 보이지 않게) · kn [까닭을 아는 수, 모두] */
     function trCd(d, top) {
       var a = (d.list || []).filter(function (y) { return y.f; }).reverse(), b, m;
-      b = top ? a.filter(function (y) { return !num(y.w) || sumCz(y.cz) * 2 >= num(y.w); }) : [];
+      b = top ? a.filter(function (y) { var q = y.kn || [0, y.w]; return num(q[0]) * 2 >= num(q[1]); }) : [];
       if (b.length < 3) { b = a; top = null; }
       if (b.length < 3) return '';
-      b = b.slice(-6).map(function (y) { return [num(y.m), top ? num((y.cz || {})[top[0]]) : num(y.w), y.title]; });
+      b = b.slice(-6).map(function (y) { return [num(y.m), top ? num(cz(y.wy)[top[0]]) : num(y.w), y.title]; });
       m = Math.max.apply(null, b.map(function (y) { return y[1]; })) || 1;
-      return '<section class="om-cd">' + hh('나아지고 있나', top ? top[3] : '틀린 문항') + '<ul class="om-tr">' + b.map(function (y) { return '<li title="' + esc(y[2]) + '"><b>' + y[1] + '</b><i style="height:' + Math.round(y[1] / m * 50) + 'px"></i><span>' + (y[0] ? y[0] + '월' : '') + '</span></li>'; }).join('') + '</ul></section>';
+      return '<section class="om-cd">' + hh('성장하고 있나', top ? top[2] : '틀린 문항') + '<ul class="om-tr">' + b.map(function (y) { return '<li title="' + esc(y[2]) + '"><b>' + y[1] + '</b><i style="height:' + Math.round(y[1] / m * 50) + 'px"></i><span>' + (y[0] ? y[0] + '월' : '') + '</span></li>'; }).join('') + '</ul></section>';
     }
     function exCd(sd) {   /* 이 시험 */
       var r = sd.r, x = rowOf(sd.x) || {}, s = num(r.s), bad = r.bad || [], a = [], nx, h;
@@ -843,7 +868,7 @@
         kv(x.mins && r.lok != null ? '끝까지' : '맞은 수', num(r.n) + '문항 중 ' + num(r.ok) + '문항 맞음' + (r.pt != null ? ' · ' + r.pt + '점' : '') + (r.gr != null ? ' · ' + r.gr + '등급' : ''));
         kv('걸린 시간', timeTx(r) + (r.late ? ' · 늦게 냄' : ''));
         kv('틀린 번호', bad.length ? esc(bad.join(' · ')) : '모두 맞음');
-        if (bad.length || sumCz(r.cz)) kv('왜 틀렸나', esc(czTx(r) || '다시 푼 문항 ' + fixed(r)));
+        nx = whyLs(r); if (bad.length || nx) kv('왜 틀렸나', nx + (leftTx(r) ? '<span class="om-wl">' + esc(leftTx(r)) + '</span>' : nx ? '' : '다시 푼 문항 ' + fixed(r)));
         nx = bad.length ? nextTx(r, x.mins) : ''; kv('먼저 할 것', esc(nx)); kv('확인 시험', esc(chkTx(r).replace(/^확인 시험 /, '').replace(/^확인 시험지 /, '시험지 ')));
       }
       h += '<dl class="om-kv">' + a.join('') + '</dl>';
@@ -860,8 +885,8 @@
       return '<table class="om-t ty"><thead><tr><th scope="col">유형</th><th scope="col" class="r">푼 문항</th><th scope="col" class="r">틀린 문항</th></tr></thead><tbody>' + GS.map(function (k) {
         var by = {}, nm = [];
         if (!g[k]) return '';
-        (d.ty || []).forEach(function (z) { var t; if (X.g(z.ty) !== k || !num(z.n)) return; t = X.nm(z.ty); if (!by[t]) { by[t] = [0, 0]; nm.push(t); } by[t][0] += num(z.n); by[t][1] += num(z.w); });
-        return '<tr class="g"><td>' + GN[k][0] + '</td><td class="r">' + g[k][0] + '</td><td class="r">' + g[k][1] + '</td></tr>' + nm.filter(function (t) { return by[t][1]; }).sort(function (p, q) { return by[q][1] - by[p][1]; }).map(function (t) { return '<tr class="s"><td>' + esc(t) + '</td><td class="r">' + by[t][0] + '</td><td class="r">' + by[t][1] + '</td></tr>'; }).join('');
+        (d.ty || []).forEach(function (z) { var t; if (X.g(z.ty) !== k || !num(z.n)) return; t = X.nm(z.ty); if (!by[t]) { by[t] = [0, 0, {}]; nm.push(t); } by[t][0] += num(z.n); by[t][1] += num(z.w); add(by[t][2], z.c || {}); });
+        return '<tr class="g"><td>' + GN[k][0] + '</td><td class="r">' + g[k][0] + '</td><td class="r">' + g[k][1] + '</td></tr>' + nm.filter(function (t) { return by[t][1]; }).sort(function (p, q) { return by[q][1] - by[p][1]; }).map(function (t) { var b = bits(by[t][2], '', 3); return '<tr class="s"><td>' + esc(t) + (b ? '<small>' + b + '</small>' : '') + '</td><td class="r">' + by[t][0] + '</td><td class="r">' + by[t][1] + '</td></tr>'; }).join('');
       }).join('') + '</tbody></table>';
     }
     function stuHtml() {
@@ -869,12 +894,12 @@
       h = '<div class="dh"><div class="dt om-who">' + av(sd.name) + '<h2 id="sd-t">' + esc(sd.name) + '</h2><span class="mut">' + esc(cls) + '</span>' +
         (ls.length ? '<span class="mut r">' + (mk === ls.length ? '모의고사 ' : '시험 ') + ls.length + '회' + (num(d.it) ? ' · ' + num(d.it) + '문항' : '') + '</span>' : '') + '</div><button type="button" class="x" data-act="sdClose" aria-label="닫기">×</button></div><div class="db om-sd">';
       if (!d) return h + '<p class="om-nt" style="margin:0 0 14px">' + esc(sd.msg || '불러오는 중이에요') + (sd.msg ? ' <button type="button" class="btn sm" data-act="omStuRe">다시 불러오기</button>' : '') + '</p>' + exCd(sd) + '</div>';
-      n = sumCz(d.cz); top = lead(d.cz); w = GN[d.wk];
-      h += '<section class="om-cd"><p class="om-big">' + (top ? top[2] : n >= FEW ? '틀린 까닭이 한쪽으로 쏠리지 않았어요' : '더 풀면 까닭이 또렷해져요') + '</p><p>' + (w ? w[1] + ' 같은 점수대보다 유난히 많이 틀려요.' : '유난히 약한 유형은 아직 안 보여요.') + '</p>' + doHtml(sd, d, top) + '</section>';
+      n = sumCz(allCz(d)); top = lead(allCz(d)); w = GN[d.wk];
+      h += '<section class="om-cd"><p class="om-big">' + (top ? top[1] : n >= FEW ? '막힌 곳이 한쪽으로 쏠리지 않았어요' : '더 풀면 막힌 곳이 또렷해져요') + '</p><p>' + (w ? w[1] + ' 같은 점수대보다 유난히 많이 틀려요.' : '유난히 약한 유형은 아직 안 보여요.') + '</p>' + doHtml(sd, d, top) + '</section>';
       two = whyCd(d) + tyCd(d);
       h += (two ? '<div class="om-two">' + two + '</div>' : '') + trCd(d, top) + exCd(sd);
       if (ls.length) {
-        h += fold(sd, 'ty', '유형별 문항 수', tyTb(d)) + fold(sd, 'ls', '푼 시험 ' + ls.length + '회', '<table class="om-t ty"><thead><tr><th scope="col">시험</th><th scope="col" class="r">맞은 수</th><th scope="col" class="r">시간</th></tr></thead><tbody>' + ls.map(function (y) { return '<tr><td>' + esc(y.title) + '</td><td class="r">' + num(y.ok) + ' / ' + num(y.n) + '</td><td class="r">' + (num(y.used) ? X.mins(y.used) + '분' : '–') + '</td></tr>'; }).join('') + '</tbody></table>');
+        h += fold(sd, 'ty', '유형별 문항 수', tyTb(d)) + fold(sd, 'ls', '푼 시험 ' + ls.length + '회', '<table class="om-t ty"><thead><tr><th scope="col">시험</th><th scope="col" class="r">맞은 수</th><th scope="col" class="r">시간</th></tr></thead><tbody>' + ls.map(function (y) { var b = czTx(cz(y.wy)); return '<tr><td>' + esc(y.title) + (b ? '<small>' + esc(b) + '</small>' : '') + '</td><td class="r">' + num(y.ok) + ' / ' + num(y.n) + '</td><td class="r">' + (num(y.used) ? X.mins(y.used) + '분' : '–') + '</td></tr>'; }).join('') + '</tbody></table>');
       }
       return h + '</div>';
     }

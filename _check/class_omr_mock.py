@@ -65,12 +65,15 @@ def page(br, q='&omr=1', root=HERE):
 ME3 = {'s': 'n', 'used': 'n', 'run': 'b'}
 RESF = {'ok': 'n', 'n': 'n', 'pt': 'nz', 'gr': 'nz', 'lok': 'nz', 'lpt': 'nz', 'used': 'n', 'late': 'b', 'bad': ['n'], 'left': ['n']}
 CHKF = {'on': 's', 'n': 'n', 's': 'n', 'ok': 'nz', 'ready': 'b'}
-FXF = {'p': 'n', 'a': ['n'], 'r': 'n', 'e': 'nz', 'v': (['n'], 'z'), 'k?': 'n', 'g?': 's'}   # 이름 끝의 ? = 없어도 되는 칸
+FXF = {'p': 'n', 'a': ['n'], 'r': 'n', 'e': 'nz', 'v': (['n'], 'z'), 'k?': 'n', 'g?': 's', 'l?': ['s'], 'w?': ['n'], 'm?': 'n', 'c?': 's'}   # 이름 끝의 ? = 없어도 되는 칸 · l 눌러 본 어휘 w 어휘 둘 m 문장 뜻 c 막힌 곳
+FXN = {'p': 'n', 'e': 'nz', 'nx': 'n', 'k?': 'n', 'l': ['s'], 'w?': ['n'], 'm?': 'n'}   # 물을 것이 남음 = 정답 a · 맞음 r · 근거 g · 막힌 곳 c 가 없음
+WYN = 'v1 v2 v3 v4 s s1 s2 s3 s4 l1 l2 l3 o o1 o2 o3 o4 t t1 t2 m m1 m2 m3'.split()
 OPENF = {'ok': 'b', 'now': 'n', 'id': 's', 'title': 's', 'kd': 's', 'src': 's', 'nos': ['n'], 'ty': ['s'], 'sk': ['n'], 'n': 'n', 'no': 's', 'mins': 'nz', 'lim': 'nz', 'due': 'sz', 'late': 'b', 'full': 'b',
          'aud': ({'id': 's', 'n': 'n', 'dur': 'n', 'at': ['n'], 'q': 'x'}, 'z'), 'me': dict(ME3, clk='b', pz='n', fa='nz', la='nz', pick=['n'], flag=['n'], at=['n'], lp=['n']), 'res': 'z', 'q': {}, 'fx': {}, 'chk': 'z'}
 DONEF = dict(OPENF, aud=(dict(OPENF['aud'][0], x='x'), 'z'), res=RESF, q={'*': 'C'}, fx={'*': FXF}, chk=(CHKF, 'z'))
 AUTOF = {'ok': 'b', 'now': 'n', 'me': ME3}
 FIXF = dict(AUTOF, res=RESF, fx={'*': FXF}, q={'*': 'E'}, x={'*': 'x'}, chk=(CHKF, 'z'))
+NXF = dict(FIXF, fx={'*': FXN}, q={}, x={})
 MOREF = {'omr': [{'id': 's', 'title': 's', 'kd': 's', 'n': 'n', 'no': 's', 'mins': 'nz', 'on': 's', 'due': 'sz', 's': 'n', 'p': 'n', 'ok': 'nz', 'left': 'nz'}], 'chk': [{'id': 's', 'title': 's', 'n': 'n', 'on': 's', 's': 'n'}]}
 CHKO = {'ok': 'b', 'now': 'n', 'id': 's', 'title': 's', 'on': 's', 'ready': 'b', 'n': 'n', 'it': [{'ty': 's', 'src': 's', 'f': 'n', 'q': 'H'}], 'vo': [['x']], 'me': {'s': 'n', 'pick': ['n'], 'vp': ['n'], 'la': 'nz'}, 'res': 'z', 'a': 'z', 'ex': 'z', 'va': 'z'}
 CHKD = dict(CHKO, res={'ok': 'n', 'n': 'n', 'vok': 'n', 'vn': 'n'}, a=[['n']], ex=[{'?': 'k w kw e f b1 cl cw'}], va=['n'])
@@ -79,7 +82,7 @@ SHE = {'sid': 's', 'name': 's', 'cls': 's', 'it': [SHI], 'rest': ['n'], 'vo': [[
 SHAPE = {
     'lec_more · 시작 전': MOREF, 'lec_more · 확인 시험이 열린 뒤': MOREF, 'lec_omr_open · 시작 전': OPENF, 'lec_omr_open · 푸는 중': OPENF,
     'lec_omr_save · 시작': AUTOF, 'lec_omr_save · 답 저장': AUTOF, 'lec_omr_save · 멈춤': AUTOF, 'lec_omr_save · 이어 감': AUTOF, 'lec_omr_save · 채점': dict(DONEF, q={'*': 'C-'}, fx={}),
-    'lec_omr_save · 다시 고르기': FIXF, 'lec_omr_save · 다시 고르기 · 어법': FIXF, 'lec_omr_save · 어법 두 걸음': FIXF, 'lec_omr_open · 다시 고르는 중': DONEF, 'lec_omr_open · 다 함': DONEF,
+    'lec_omr_save · 다시 고르기': FIXF, 'lec_omr_save · 다시 고르기 · 어법': FIXF, 'lec_omr_save · 어법 두 걸음': FIXF, 'lec_omr_open · 다시 고르는 중': DONEF, 'lec_omr_save · 새 차례 · 다시 고르기': NXF, 'lec_omr_save · 새 차례 · 어휘 둘과 문장 뜻': NXF, 'lec_omr_open · 새 차례 도중': dict(DONEF, fx={'*': FXN}, q={'*': 'C-'}), 'lec_omr_save · 새 차례 · 근거': FIXF, 'lec_omr_open · 다 함': DONEF,
     'lec_omr_chk_open · 이레 전': dict(CHKO, it=[], vo=[]), 'lec_omr_chk_open · 시작 전': CHKO, 'lec_omr_chk_save · 자동 저장': {'ok': 'b', 'now': 'n'}, 'lec_omr_chk_save · 내기': CHKD,
     'lec_omr_box': {'ok': 'b', 'rows': [{'id': 's', 'kd': 's', 'rk': 'sz', 'g': 'sz', 'y': 'nz', 'm': 'nz', 'title': 's', 'n': 'n', 'no1': 'n', 'mins': 'nz', 'q': 'n', 'qn': ['n'], 'au': 'b', 'by': 's', 'mine': 'b'}]},
     'lec_omr_key_get': {'ok': 'b', 'id': 's', 'kd': 's', 'title': 's', 'g': 'sz', 'no1': 'n', 'n': 'n', 'ans': ['s'], 'ty': ['s'], 'p3': ['n'], 'mins': 'nz', 'used': 'n', 'mine': 'b'},
@@ -87,9 +90,9 @@ SHAPE = {
     'lec_omr_list': {'ok': 'b', 'today': 's', 'rows': [{'id': 's', 'key': 's', 'title': 's', 'kd': 's', 'n': 'n', 'no': 's', 'nos': ['n'], 'mins': 'nz', 'cls': ['s'], 'on': 's', 'due': 'sz', 'hidden': 'b', 't': 'n', 'd': 'n', 'all': 'n', 'by': 's', 'mine': 'b'}]},
     'lec_omr_staff': {'ok': 'b', 'today': 's', 'id': 's', 'key': 's', 'title': 's', 'kd': 's', 'src': 's', 'nos': ['n'], 'no': 's', 'ty': ['s'], 'sk': ['n'], 'ans': ['s'], 'mins': 'nz', 'due': 'sz', 'on': 's', 'cls': ['s'], 'hidden': 'b', 'by': 's', 'mine': 'b', 'cards': {'*': 'C'}, 'wr': {'*': [['x']]}, 'dist': {'*': ['n']},
                       'rows': [{'sid': 's', 'name': 's', 'cls': 's', 'cid': ['s'], 's': 'n', 'clk': 'b', 'used': 'n', 'pz': 'n', 'late': 'bz', 'at': 'sz', 'ok': 'nz', 'n': 'n', 'p': 'n', 'lok': 'nz', 'lpt': 'nz', 'pt': 'nz', 'gr': 'nz', 'bad': ['n'], 'left': ['n'],
-                                'cz': (dict.fromkeys('tveos', 'n'), 'z'), 'chk': (dict(CHKF, pr='b'), 'z')}]},
+                                'wy': ({'*': 's'}, 'z'), 'chk': (dict(CHKF, pr='b'), 'z')}]},
     'lec_omr_new': {'ok': 'b', 'g': 's', 'st': [{'sid': 's', 'name': 's', 'cls': 's', 'it': [SHI], 'n': 'n'}]}, 'lec_omr_vset': {'ok': 'b', 'id': 's', 'n': 'n', 'title': 's'},
-    'lec_omr_stu': {'ok': 'b', 'name': 's', 'cls': 's', 'n': 'n', 'it': 'n', 'cz': dict.fromkeys('tveos', 'n'), 'wk': 'sz', 'ex': {'l?': 'n', 'c?': 'n', 'i?': 'n', 'f?': 'n', 'g?': 'n', 'd?': 'n'}, 'vo': [['s']], 'vs': 'b', 'nw': ({'g': 's', 'n': 'n'}, 'z'), 'g': [{'g': 's', 'n': 'n', 'w': 'n'}], 'ty': [{'ty': 's', 'n': 'n', 'w': 'n'}], 'list': [{'id': 's', 'title': 's', 'ok': 'n', 'n': 'n', 'used': 'n', 'at': 's', 'w': 'n', 'cz': dict.fromkeys('tveos', 'n'), 'm': 'nz', 'f': 'b'}]},
+    'lec_omr_stu': {'ok': 'b', 'name': 's', 'cls': 's', 'n': 'n', 'it': 'n', 'wk': 'sz', 'ex': {'l?': 'n', 'c?': 'n', 'i?': 'n', 'f?': 'n', 'g?': 'n', 'd?': 'n'}, 'vo': [['s']], 'vs': 'b', 'nw': ({'g': 's', 'n': 'n'}, 'z'), 'g': [{'g': 's', 'n': 'n', 'w': 'n'}], 'ty': [{'ty': 's', 'n': 'n', 'w': 'n', 'c': {y + '?': 'n' for y in WYN}}], 'list': [{'id': 's', 'title': 's', 'ok': 'n', 'n': 'n', 'used': 'n', 'at': 's', 'w': 'n', 'wy': {'*': 's'}, 'kn': ['n'], 'm': 'nz', 'f': 'b'}]},
     'lec_omr_sheet · 오답 시험지': {'ok': 'b', 'title': 's', 'kind': 's', 'items': [SHE]}, 'lec_omr_sheet · 확인 시험지': {'ok': 'b', 'title': 's', 'kind': 's', 'items': [dict(SHE, vs=[['x']], va=['n'])]},
     'lec_omr_redo': {'ok': 'b'}, 'lec_omr_key_del': {'ok': 'b'}, 'lec_omr_del': {'ok': 'b'},
     '오류': {'ok': 'b', 'err': 's'}, '오류 input': {'ok': 'b', 'err': 's', 'f': 's'},
@@ -101,10 +104,10 @@ def fit(sp, v, w=''):
     if isinstance(sp, tuple):
         return [] if v is None else fit(sp[0], v, w)
     if sp in ('C', 'C-', 'H', 'E'):
-        no = {'C': (), 'C-': ('e', 'f'), 'H': ('e', 'f', 'k', 'w', 'kw', 'b1', 'cl', 'cw', 'r', 'v'), 'E': ()}[sp]
+        no = {'C': (), 'C-': ('e', 'f', 'ol'), 'H': ('e', 'f', 'k', 'w', 'kw', 'b1', 'cl', 'cw', 'r', 'v', 'gl', 'kn', 'kv', 'km', 'ol', 'fs'), 'E': ()}[sp]
         if not isinstance(v, dict):
             return ['%s 카드 아님' % w]
-        ok = not set(v) & set(no) and (set(v) <= {'e', 'f'} and 'e' in v if sp == 'E' else {'st', 's', 'o'} <= set(v))
+        ok = not set(v) & set(no) and (set(v) <= {'e', 'f', 'ol'} and 'e' in v if sp == 'E' else {'st', 's', 'o'} <= set(v))
         return [] if ok else ['%s 카드 칸 %s' % (w, sorted(v))]
     if isinstance(sp, str):
         k = 'z' if v is None else 'b' if isinstance(v, bool) else 'n' if isinstance(v, int) else 's' if isinstance(v, str) else '묶음'
@@ -319,7 +322,7 @@ def main():
         r2 = sv(JD, O1, {'pick': {'2': 1}, 'end': 1, 'used': 9000, 'pz': 5})
         ck('채점 뒤 바꾸기 · 두 번 채점 = 그대로', (r2['res'], r2['me'], r2['chk']) == (r['res'], r['me'], r['chk']), r2['me'])
         r = sv(JD, O1, {'fix': {'18': {'p': A1[18], 'e': 0, 'v': [1, 0, 1]}, '1': {'p': 1}, '31': {'p': 9}}})
-        ck('다시 고르기', r['fx'] == {'18': {'p': A1[18], 'a': [A1[18]], 'r': 1, 'e': 0, 'v': [1, 0, 1]}} and list(r['q']) == ['18'] and list(r['q']['18']) == ['e'] and r['res']['left'] == [2, 31, 44] and r['me'] == {'s': 2, 'used': 4760, 'run': False} and r['x'] == {} and set(r) == {'ok', 'now', 'me', 'res', 'fx', 'q', 'x', 'chk'}, r)
+        ck('다시 고르기', r['fx'] == {'18': {'p': A1[18], 'a': [A1[18]], 'r': 1, 'e': 0, 'v': [1, 0, 1], 'c': 'l1'}} and list(r['q']) == ['18'] and sorted(r['q']['18']) == ['e', 'ol'] and r['res']['left'] == [2, 31, 44] and r['me'] == {'s': 2, 'used': 4760, 'run': False} and r['x'] == {} and set(r) == {'ok', 'now', 'me', 'res', 'fx', 'q', 'x', 'chk'}, r)
         r = sv(JD, O1, {'fix': {'18': {'p': 5, 'e': 1, 'v': [1, 1, 1]}}})
         ck('다시 고르기는 처음 한 번', r['fx']['18']['p'] == A1[18] and r['fx']['18']['e'] == 0, r['fx'])
         r = op(JD, O1)
@@ -337,8 +340,9 @@ def main():
         ck('stp 는 다시 고르기 뒤에만', sv(HN, O3, {'stp': {'29': {'v': [1, 1]}}})['fx'] == {})
         r = sv(HN, O3, {'fix': {'29': {'p': 4}}})
         ck('어법 다시 고르기 = f 가 옴', r['fx']['29'] == {'p': 4, 'a': [4], 'r': 1, 'e': None, 'v': None} and set(r['q']['29']) == {'e', 'f'}, r['fx'])
-        r = sv(HN, O3, {'stp': {'29': {'v': [1, 0]}, '21': {'v': [1, 1]}}})
-        ck('stp 는 어법에만', r['fx']['29']['v'] == [1, 0] and list(r['fx']) == ['29'] and op(HN, O3)['fx']['21']['v'] == [1, 0, 1], r['fx'])
+        b4 = op(HN, O3)['fx']['21']
+        r = sv(HN, O3, {'stp': {'29': {'v': [1, 0]}, '21': {'v': [1, 1], 'w': [1, 1], 'm': 2, 'g': '바꾼 글'}}})
+        ck('어법의 v 는 어법에만 · 끝난 문항은 stp 로 안 바뀜', r['fx']['29']['v'] == [1, 0] and r['fx']['21'] == b4 == op(HN, O3)['fx']['21'], r['fx'])
         ck('stp 도 처음 한 번', sv(HN, O3, {'stp': {'29': {'v': [1, 1]}}})['fx']['29']['v'] == [1, 0])
         r = op(HN, O4)
         ck('문제집: 답 둘 · 모두 맞음 · 주관식', r['sk'] == [19, 20] and r['src'] == '' and r['res']['ok'] == 15 and r['res']['pt'] is None and r['fx']['9']['a'] == [3] and r['q'] == {} and r['lim'] is None and r['chk'] is None, r['res'])
@@ -352,10 +356,19 @@ def main():
         ck('확인 시험이 없는 과제 = none', er(co(HN, O1)) == 'none' == er(co(HN, O4)))
         r = co(HN, O5)
         ck('여는 칸(확인 시험)', set(r) == {'ok', 'now', 'id', 'title', 'on', 'ready', 'n', 'it', 'vo', 'me', 'res', 'a', 'ex', 'va'} and all(set(x) == {'ty', 'src', 'f', 'q'} for x in r['it']), sorted(r))
-        ck('확인 시험 열림', r['ready'] and r['n'] == 8 == len(r['it']) and r['me'] == {'s': 0, 'pick': [0] * 8, 'vp': [0] * 8, 'la': None} and [r[k] for k in ('res', 'a', 'ex', 'va')] == [None] * 4, r['me'])
+        ck('확인 시험 열림', r['ready'] and r['n'] == 8 == len(r['it']) and r['me'] == {'s': 0, 'pick': [0] * 8, 'vp': [0] * len(r['vo']), 'la': None} and [r[k] for k in ('res', 'a', 'ex', 'va')] == [None] * 4, r['me'])
         ck('같은 유형 · 아직 안 나간 회차', [x['f'] for x in r['it']] == [18, 19, 22, 23, 26, 30, 41, 42] and all(re.match(r'202[23]년 9월 고1 %d번$' % x['f'], x['src']) for x in r['it']), [(x['src'], x['f']) for x in r['it']])
-        ck('채점 전 가림', all(not set(x['q']) & {'e', 'f', 'k', 'w', 'kw', 'b1', 'cl', 'cw', 'r', 'v'} for x in r['it']))
-        ck('어휘 = 세 걸음에서 틀린 것', [x[0] for x in r['vo']] == ['available', 'tightly', 'applause', 'notices', 'bare', 'attention', 'exchange', 'interruption'] and all(len(set(x[1])) == 3 for x in r['vo']), [x[0] for x in r['vo']])
+        ck('채점 전 가림', all(not set(x['q']) & {'e', 'f', 'k', 'w', 'kw', 'b1', 'cl', 'cw', 'r', 'v', 'gl', 'kn', 'kv', 'km', 'ol', 'fs'} for x in r['it']), [sorted(x['q']) for x in r['it']][:2])
+        ex = []
+        z = op(HN, O5)
+        rk = p.evaluate('(i) => { const d = LecMock.db(), o = d.om.omr.find(x => x.id === i); return d.om.key.find(k => k.id === o.key).rk; }', O5)
+        for n, y in sorted(z['fx'].items(), key=lambda q: int(q[0])):   # 손셈: 뜻을 틀렸거나 눌러 본 어휘 가운데 틀린 뜻 둘이 있는 것(옛 꼴 v · 새 꼴 w · 눌러 본 l) · 어법은 빼고
+            j = QS[rk].get(n, {}).get('j', {})
+            if z['ty'][z['nos'].index(int(n))] == 'R11' or not j:
+                continue
+            fm = {q.split('|')[0]: q.split('|') for q in j.get('gl', {})}
+            ex += [v[0] for i, v in enumerate(j.get('v', [])) if (y.get('v') or [1] * 9)[i] == 0] + [v[0] for i, v in enumerate(j.get('kv', [])) if (y.get('w') or [0] * 9)[i]] + [v[0] for b in y.get('l', []) for v in j.get('v', []) if v[0].lower() in fm.get(b.lstrip('*'), [])]
+        ck('어휘 = 다시 풀 때 틀렸거나 눌러 본 것', [x[0] for x in r['vo']] == list(dict.fromkeys(ex))[:20] and len(ex) >= 5 and all(len(set(x[1])) == 3 and all(x[1]) for x in r['vo']), ([x[0] for x in r['vo']], ex))
         ck('빈 저장 = 아직 시작 전', cs(HN, O5, {}) == {'ok': True, 'now': NOW} and co(HN, O5)['me']['s'] == 0)
         ck('자동 저장', cs(HN, O5, {'pick': {'0': 3, '77': 1, '1': 8}, 'vp': {'0': 1, '99': 1}}) == {'ok': True, 'now': NOW})
         x = co(HN, O5)
@@ -363,8 +376,8 @@ def main():
         # 종이와 앱이 같은 차례(메인 12-30): 뽑은 것의 it · vs · va = 앱의 it · vo · va
         z = s('lec_omr_sheet', {'p_id': O5, 'p_sids': [HN], 'p_kind': 'chk'})['items'][0]
         x = cs(HN, O5, {'pick': {str(i): 1 for i in range(8)}, 'end': 1})
-        ck('내기', x['me']['s'] == 2 and x['res']['n'] == 8 and x['res']['vn'] == 8 and x['res']['ok'] == sum(a == [1] for a in x['a']) and x['res']['vok'] == sum(a == b for a, b in zip(x['va'], x['me']['vp'])) and len(x['ex']) == 8 and all(e['e'] and e['w'] for e in x['ex']), x['res'])
-        ck('종이의 vs · va = 앱의 vo · va(값과 차례)', z['vs'] == x['vo'] and z['va'] == x['va'] and len(z['va']) == 8, (z['va'], x['va']))
+        ck('내기', x['me']['s'] == 2 and x['res']['n'] == 8 and x['res']['vn'] == len(r['vo']) and x['res']['ok'] == sum(a == [1] for a in x['a']) and x['res']['vok'] == sum(a == b for a, b in zip(x['va'], x['me']['vp'])) and len(x['ex']) == 8 and all(e['e'] and e['w'] for e in x['ex']), x['res'])
+        ck('종이의 vs · va = 앱의 vo · va(값과 차례)', z['vs'] == x['vo'] and z['va'] == x['va'] and len(z['va']) == len(r['vo']), (z['va'], x['va']))
         ck('va = 바른 뜻의 자리 · vo 는 바른 뜻이 먼저', all(a[1] == b[1][k - 1] and sorted(a[1:]) == sorted(b[1]) and a[0] == b[0] for a, b, k in zip(z['vo'], z['vs'], z['va'])), z['vo'])
         ck('종이의 문항 차례 · 정답 = 앱', [('%s %d번' % (y['src'], y['no']), y['f'], y['a']) for y in z['it']] == [(y['src'], y['f'], a) for y, a in zip(x['it'], x['a'])], z['it'][0]['src'])
         r2 = cs(HN, O5, {'pick': {'0': 5}, 'end': 1})
@@ -425,20 +438,24 @@ def main():
         r = s('lec_omr_staff', {'p_id': O3})
         R = {x['sid']: x for x in r['rows']}
         ck('결과 아홉 줄', sorted(R) == sorted([HN, BD, PG, SB, JD, GW, GR, SE, GN]) and sorted(x['s'] for x in r['rows']) == [0, 0, 1, 2, 2, 3, 3, 3, 3], [(x['sid'], x['s']) for x in r['rows']])
-        ck('결과 칸', all(set(x) == {'sid', 'name', 'cls', 'cid', 's', 'clk', 'used', 'pz', 'late', 'at', 'ok', 'n', 'p', 'lok', 'lpt', 'pt', 'gr', 'bad', 'left', 'cz', 'chk'} for x in r['rows']), sorted(r['rows'][0]))
+        ck('결과 칸', all(set(x) == {'sid', 'name', 'cls', 'cid', 's', 'clk', 'used', 'pz', 'late', 'at', 'ok', 'n', 'p', 'lok', 'lpt', 'pt', 'gr', 'bad', 'left', 'wy', 'chk'} for x in r['rows']), sorted(r['rows'][0]))
         ck('고른 답 셈 = 채점한 여섯', len(r['dist']) == 45 and all(len(v) == 6 and sum(v) == 6 for v in r['dist'].values()), r['dist'].get('31'))
         w = {n: sum(n in x['bad'] for x in r['rows']) for n in r['nos']}
         top = sorted((-w[n], n) for n in w if w[n])[:5]
         ck('많이 틀린 다섯의 카드(카드가 있는 것만)', sorted(map(int, r['cards'])) == sorted(n for _, n in top if str(n) in QS['g1_2025_09']), (list(r['cards']), top))
-        ck('cz 다섯 갈래', R[BD]['cz'] == {'t': 0, 'v': 3, 'e': 3, 'o': 1, 's': 3}, R[BD]['cz'])
+        CZ = lambda *a: {q: sum(str(y)[:1] == q for w_ in a for y in (w_ or {}).values()) for q in 'vslotm'}   # 막힌 곳 → 갈래마다의 수
+        ck('막힌 곳 = 정한 이름뿐', all(y in WYN for q in r['rows'] for y in (q['wy'] or {}).values()), [q['wy'] for q in r['rows']])
+        ck('이바다의 막힌 곳', CZ(R[BD]['wy']) == {'v': 2, 's': 1, 'l': 4, 'o': 2, 't': 0, 'm': 1}, R[BD]['wy'])
         no = [n for n in R[BD]['bad'] if str(n) not in QS['g1_2025_09']]
-        ck('  지문 자료가 없는 문항은 까닭을 안 셈', R[BD]['left'] == [] and len(no) == 3 == len(R[BD]['bad']) - sum(R[BD]['cz'].values()), (R[BD]['bad'], no, R[BD]['left']))
-        ck('cz 비운 것 넷 + 시간 뒤에 맞힌 것 여섯', R[SB]['cz']['t'] == 10 and sum(R[SE]['cz'].values()) == 0, R[SB]['cz'])
-        ck('다시 안 고름 = 안 셈', sum(R[GR]['cz'].values()) == 0 and R[GR]['left'] == R[GR]['bad'] and len(R[GR]['bad']) == 20 and R[GR]['clk'] is False, R[GR])
-        ck('확인 시험 칸', R[BD]['chk']['s'] == 2 and R[BD]['chk']['pr'] is True and R[BD]['chk']['ok'] is not None and R[SE]['chk'] is None and R[JD]['cz'] is None, R[BD]['chk'])
+        ck('  지문 자료가 없는 문항은 까닭을 안 셈', R[BD]['left'] == [] and len(no) == 3 == len(R[BD]['bad']) - len(R[BD]['wy']) and not {str(n) for n in no} & set(R[BD]['wy']), (R[BD]['bad'], no, R[BD]['left']))
+        ck('비운 것 넷 + 시간 뒤에 맞힌 것 여섯 = 시간', CZ(R[SB]['wy'])['t'] == 10 and R[SE]['wy'] == {}, R[SB]['wy'])
+        ck('다시 안 고름 = 안 셈', R[GR]['wy'] == {} and R[GR]['left'] == R[GR]['bad'] and len(R[GR]['bad']) == 20 and R[GR]['clk'] is False, R[GR])
+        ck('확인 시험 칸', R[BD]['chk']['s'] == 2 and R[BD]['chk']['pr'] is True and R[BD]['chk']['ok'] is not None and R[SE]['chk'] is None and R[JD]['wy'] is None, R[BD]['chk'])
         r = s('lec_omr_stu', {'p_sid': BD})
         ck('유형 셈(이바다 = 지난 회차 없음)', r['name'] == '이바다' and r['n'] == 1 == len(r['list']) and [x['g'] for x in r['g']] == ['l', 'c', 'i', 'f', 'g', 'd'] and sum(x['n'] for x in r['g']) == 45 == sum(x['n'] for x in r['ty']) == r['it'] and sum(x['w'] for x in r['g']) == 13 == r['list'][0]['w'], r.get('g'))
-        ck('이바다의 까닭 = 결과 표의 까닭', r['cz'] == R[BD]['cz'] == r['list'][0]['cz'] and r['wk'] is None and r['ex'] == {} and (r['list'][0]['m'], r['list'][0]['f']) == (9, True), r['cz'])
+        ck('이바다의 막힌 곳 = 결과 표의 것 = 유형마다의 합', r['list'][0]['wy'] == R[BD]['wy'] and {q: sum(y['c'].get(q, 0) for y in r['ty']) for q in WYN} == {q: list(R[BD]['wy'].values()).count(q) for q in WYN} and r['wk'] is None and r['ex'] == {} and (r['list'][0]['m'], r['list'][0]['f']) == (9, True), (r['list'][0], r['ty']))
+        KN = lambda bad, wy: [sum(str(n) in wy for n in bad if int(n) >= 18), sum(int(n) >= 18 for n in bad)]   # 틀린 독해 문항 [까닭을 아는 수, 모두] · 듣기(1~17번)는 안 셈
+        ck('kn = 틀린 독해 문항 가운데 까닭을 아는 수', r['list'][0]['kn'] == KN(R[BD]['bad'], R[BD]['wy']) and r['list'][0]['kn'][1] < r['list'][0]['w'], (r['list'][0]['kn'], R[BD]['bad'], R[BD]['wy']))
         r = s('lec_omr_stu', {'p_sid': PG})
         ck('문제집 = 시계 없음 0 · 달 null · 45문항 모의고사 아님', [(x['used'], x['m'], x['f'], x['n']) for x in r['list'] if x['id'] == O4] == [(0, None, False, 18)] and r['n'] == 3 and r['it'] == 108, r['list'])
         ck('없는 학생', er(s('lec_omr_stu', {'p_sid': 'zz'})) == 'none')
@@ -536,6 +553,8 @@ def main():
              ('lec_omr_save · 시작', v({'start': 1, 'clk': 1})), ('lec_omr_save · 답 저장', v({'pick': {'1': 3}, 'used': 0})), ('lec_omr_save · 멈춤', v({'run': 0})), ('lec_omr_save · 이어 감', v({'run': 1})),
              ('lec_omr_open · 푸는 중', t(HN, 'lec_omr_open', p_id=O1)), ('lec_omr_save · 채점', v({'end': 1})), ('lec_omr_save · 다시 고르기', v({'fix': {'2': {'p': 1}, '18': {'p': 1, 'e': 0, 'v': [1, 0, 1]}}})),
              ('lec_omr_save · 다시 고르기 · 어법', v({'fix': {'29': {'p': 1}}})), ('lec_omr_save · 어법 두 걸음', v({'stp': {'29': {'v': [1, 0]}}})), ('lec_omr_open · 다시 고르는 중', t(HN, 'lec_omr_open', p_id=O1)),
+             ('lec_omr_save · 시작', t(BD, 'lec_omr_save', p_id=O1, p_d={'start': 1, 'clk': 1})), ('lec_omr_save · 채점', t(BD, 'lec_omr_save', p_id=O1, p_d={'end': 1})), ('lec_omr_save · 새 차례 · 다시 고르기', t(BD, 'lec_omr_save', p_id=O1, p_d={'fix': {'20': {'p': 1, 'e': 0, 'l': []}}})),
+             ('lec_omr_save · 새 차례 · 어휘 둘과 문장 뜻', t(BD, 'lec_omr_save', p_id=O1, p_d={'stp': {'20': {'w': [0, 0], 'm': 0}}})), ('lec_omr_open · 새 차례 도중', t(BD, 'lec_omr_open', p_id=O1)), ('lec_omr_save · 새 차례 · 근거', t(BD, 'lec_omr_save', p_id=O1, p_d={'stp': {'20': {'g': '글', 'k': 1}}})),
              ('lec_omr_open · 다 함', t(HN, 'lec_omr_open', p_id=O5)), ('lec_omr_open · 다 함', t(HN, 'lec_omr_open', p_id=O4)), ('lec_omr_chk_open · 이레 전', t(HN, 'lec_omr_chk_open', p_id=O3)), ('lec_omr_chk_open · 시작 전', t(HN, 'lec_omr_chk_open', p_id=O5)),
              ('lec_omr_chk_save · 자동 저장', t(HN, 'lec_omr_chk_save', p_id=O5, p_d={'pick': {'0': 1}})), ('lec_omr_chk_save · 내기', t(HN, 'lec_omr_chk_save', p_id=O5, p_d={'end': 1})),
              ('lec_omr_box', f('lec_omr_box')), ('lec_omr_key_get', f('lec_omr_key_get', {'p_id': I['BOOK']})), ('lec_omr_key_get', f('lec_omr_key_get', {'p_id': I['K1']})), ('lec_omr_list', f('lec_omr_list')),
@@ -582,7 +601,7 @@ def main():
         at.update({'2': 4300, '3': 4290, '5': 4280})
         r = t(JD, 'lec_omr_save', p_id=O1, p_d={'pick': pk, 'at': at, 'lp': {'2': A1[2], '3': 0, '5': A1[5]}, 'end': 1})
         z = [y for y in f('lec_omr_staff', {'p_id': O1})['rows'] if y['sid'] == JD][0]
-        ck('시간 안 44 → 끝 43 · 늦게 맞힌 것 하나 = 시간 1', (r['res']['lok'], r['res']['ok']) == (44, 43) and z['cz'] == {'t': 1, 'v': 0, 'e': 0, 'o': 0, 's': 0}, (r['res']['lok'], r['res']['ok'], z['cz']))
+        ck('시간 안 44 → 끝 43 · 늦게 맞힌 것 하나 = 시간 1', (r['res']['lok'], r['res']['ok']) == (44, 43) and len(z['wy']) == 1 and z['wy']['3'][0] == 't', (r['res']['lok'], r['res']['ok'], z['wy']))
         # 4) 아직 채점하지 않은 과제의 문항은 확인 시험에 안 나옴(다른 회차가 모두 나갔을 때도)
         L, N = f('lec_omr_list')['rows'], {}
         for y in f('lec_omr_box')['rows']:
@@ -609,7 +628,7 @@ def main():
         ck('카드에 kw · k 가 실려 감(해설은 아직 없음)', r['q']['41']['k'] == [2, 5, 8] and len(r['q']['41']['kw']) == 2 and 'e' not in r['q']['41'], r['q']['41'].get('kw'))
         ck('p 없이 온 k · g 는 안 들어감', fx({'20': {'k': 4, 'g': '글'}, '21': {'p': 9, 'g': '글'}})['fx'] == {})
         r = fx({'20': {'p': 5, 'e': 1, 'v': [1, 1, 1], 'k': 4, 'g': '  You should\n\t뒤에   할 일이\x07나와서 '}})
-        ck('k · g · 줄바꿈과 제어 글자는 빈칸 하나 · 앞뒤 빈칸 없앰', r['fx'] == {'20': {'p': 5, 'a': [5], 'r': 1, 'e': 1, 'v': [1, 1, 1], 'k': 4, 'g': 'You should 뒤에 할 일이 나와서'}}, r['fx'])
+        ck('k · g · 줄바꿈과 제어 글자는 빈칸 하나 · 앞뒤 빈칸 없앰', r['fx'] == {'20': {'p': 5, 'a': [5], 'r': 1, 'e': 1, 'v': [1, 1, 1], 'k': 4, 'g': 'You should 뒤에 할 일이 나와서', 'c': 't'}}, r['fx'])
         r = fx({'20': {'p': 1, 'k': 6, 'g': '바꾼 글'}}, stp={'20': {'k': 6, 'g': '바꾼 글'}})
         ck('처음 한 번만 · stp 로는 못 보냄', (r['fx']['20']['k'], r['fx']['20']['g'], r['fx']['20']['p']) == (4, 'You should 뒤에 할 일이 나와서', 5), r['fx'])
         r = fx({'21': {'p': 1, 'k': 6}})
@@ -629,10 +648,11 @@ def main():
         rk = {z['sid']: i for i, z in enumerate(r['rows'])}
         ck('wr = 많이 틀린 다섯의 카드에 든 것만', set(r['wr']) <= set(r['cards']) and {'21', '31'} <= set(r['wr']) and sorted(r['cards']) == ['21', '29', '31', '36', '40'], (list(r['wr']), list(r['cards'])))
         ck('wr 의 꼴 · rows 의 차례', all(len(z) == 3 and (z[1] is None or isinstance(z[1], int)) and isinstance(z[2], str) for a in r['wr'].values() for z in a) and all([rk[z[0]] for z in a] == sorted(rk[z[0]] for z in a) for a in r['wr'].values()), r['wr'])
-        ck('쓴 근거가 셋씩', [len(r['wr'][n]) for n in ('21', '31')] == [3, 3] and len({z[2] for a in r['wr'].values() for z in a if z[2]}) == sum(1 for a in r['wr'].values() for z in a if z[2]), r['wr'])
+        z = w.evaluate("([i, l]) => { const d = LecMock.db(); return l.map(n => Object.keys(d.om.tr).filter(k => k.startsWith(i + '|') && (d.om.tr[k].fix[n] || {}).g != null).map(k => k.slice(i.length + 1)).sort()); }", [O3, sorted(r['cards'])])
+        ck('쓴 근거 = 그 문항을 틀리고 글을 쓴 학생 모두 · 같은 글이 되풀이되지 않음', [sorted(y[0] for y in r['wr'].get(n, [])) for n in sorted(r['cards'])] == z and len({z[2] for a in r['wr'].values() for z in a if z[2]}) == sum(1 for a in r['wr'].values() for z in a if z[2]), r['wr'])
         ck('누른 문장은 그 카드의 k 안', all(z[1] is None or z[1] in r['cards'][n]['k'] for n, a in r['wr'].items() for z in a), r['wr'])
         x = t(HN, 'lec_omr_open', p_id=O3)['fx']
-        ck('김하늘의 21번 = 쓴 근거가 있고 누른 문장은 없음', x['21']['g'] and 'k' not in x['21'] and 'g' not in x['8'], x)
+        ck('김하늘의 21번 = 새 차례의 끝(누른 문장 · 어휘 둘 · 문장 뜻 · 쓴 근거) · 지문 없는 8번은 근거를 묻지 않음', x['21']['g'] and x['21']['k'] in r['cards']['21']['k'] and x['21']['w'] == [0, 0] and x['21']['m'] == 0 and not {'g', 'w', 'm', 'k'} & set(x['8']), x)
         z = f('lec_omr_key_get', {'p_id': I['K3']})['ans']
         z[20] = '1'   # 21번 답을 1 로 고치면 1 을 고른 학생은 맞은 것이 됨
         f('lec_omr_key_put', {'p_d': {'id': I['K3'], 'ans': z}})
@@ -643,29 +663,53 @@ def main():
         ck('확인 시험: 채점 뒤 kw 가 옴 · 근거는 안 받음', any('kw' in e for e in x['ex']) and '"g"' not in json.dumps(x), [sorted(e) for e in x['ex']][:3])
         ck('화면 오류 없음(근거 쓰기)', not w.bad, w.bad)
 
+        # ---------------------------------------------------------------- 새 차례(12-30): 다시 고르기 → 어휘 둘과 문장 뜻 → 근거 · 남은 동안 정답도 맞았는지도 안 감
+        w = page(br)
+        t = lambda sid, fn, **a: w.evaluate("([s, f, a]) => { a.p_key = T.key(s); return LecMock.rpc(f, a); }", [sid, fn, a])
+        t(BD, 'lec_omr_save', p_id=O1, p_d={'start': 1}); t(BD, 'lec_omr_save', p_id=O1, p_d={'end': 1})
+        sx = lambda **d: t(BD, 'lec_omr_save', p_id=O1, p_d=d)
+        hid = lambda r, n: 'e' not in r['q'].get(n, {}) and 'ol' not in r['q'].get(n, {}) and not {'a', 'r', 'v', 'g', 'c'} & set(r['fx'][n]) and r['fx'][n]['nx'] == 1 and int(n) in r['res']['left']
+        r = sx(fix={'20': {'p': A1[20], 'e': 0, 'l': ['없는말']}})
+        ck('다시 고르기(답은 맞고 한 곳을 틀림) = 이어서 · 정답도 맞음도 안 감', hid(r, '20') and r['fx']['20'] == {'p': A1[20], 'e': 0, 'l': [], 'nx': 1} and r['q'] == {}, (r['fx'], r['q']))
+        x = t(BD, 'lec_omr_open', p_id=O1)
+        ck('  다시 열어도 안 감', hid(x, '20'), (x['fx'], sorted(x['q']['20'])))
+        ck('  어휘가 맞는데 문장 뜻이 없으면 안 받음 · 근거를 먼저 보내도 안 받음', sx(stp={'20': {'w': [0, 0]}})['fx']['20'] == r['fx']['20'] == sx(stp={'20': {'g': '글'}})['fx']['20'])
+        r = sx(stp={'20': {'w': [0, 0], 'm': 0}})
+        ck('  논리 = 근거가 남음', hid(r, '20') and r['fx']['20']['w'] == [0, 0] and r['fx']['20']['m'] == 0, r['fx'])
+        r = sx(stp={'20': {'g': '글', 'k': 1}})
+        ck('  근거까지 = 끝 · 정답과 해설과 막힌 곳이 옴', r['fx']['20'] == {'p': A1[20], 'e': 0, 'k': 1, 'l': [], 'w': [0, 0], 'm': 0, 'a': [A1[20]], 'r': 1, 'v': None, 'g': '글', 'c': 'l1'} and 'e' in r['q']['20'] and 20 not in r['res']['left'], r['fx'])
+        ck('  끝난 뒤의 것은 안 받음', sx(fix={'20': {'p': 5, 'l': []}}, stp={'20': {'w': [1, 1], 'g': '바꿈'}})['fx'] == r['fx'])
+        r = sx(fix={'21': {'p': A1[21], 'e': 1, 'l': []}, '24': {'p': A1[24] % 5 + 1, 'e': 1, 'l': []}})
+        ck('  둘 다 맞으면 거기서 끝 · 하나라도 틀리면 이어서', r['fx']['21']['r'] == 1 and 'nx' not in r['fx']['21'] and hid(r, '24') and list(r['q']) == ['21'], (r['fx'], list(r['q'])))
+        r = sx(stp={'24': {'w': [0, 2]}})
+        ck('  어휘를 틀리면 거기서 끝', r['fx']['24']['c'][0] == 'v' and r['fx']['24']['w'] == [0, 2] and 'm' not in r['fx']['24'], r['fx'])
+        ck('화면 오류 없음(새 차례)', not w.bad, w.bad)
+
         # ---------------------------------------------------------------- 학생 한 명 · 새 지문 시험지 · 틀린 어휘 세트(새로 연 자료)
         w = page(br)
         t = lambda sid, fn, **a: w.evaluate("([s, f, a]) => { a.p_key = T.key(s); return LecMock.rpc(f, a); }", [sid, fn, a])
         f = lambda fn, a=None: w.evaluate('([f, a]) => T.s(f, a)', [fn, a or {}])
         su = lambda sid: f('lec_omr_stu', {'p_sid': sid})
         nw = lambda sid, g, **z: f('lec_omr_new', dict({'p_sid': sid, 'p_g': g}, **z))
+        CS = lambda y: CZ(*[z['wy'] for z in y['list']])   # 한 학생의 막힌 곳 = 회차마다 센 것의 합
         x = su(HN)
         pc = {y['g']: round(100 * y['w'] / y['n']) for y in x['g']}
-        ck('김하늘 = 그림 1번(6회 · 270문항 · 까닭)', (x['cls'], x['n'], x['it'], x['cz'], x['wk']) == (x['cls'], 6, 270, {'e': 26, 'v': 13, 'o': 11, 't': 8, 's': 4}, 'i') and x['cls'], (x['n'], x['it'], x['cz'], x['cls']))
-        ck('  달마다 요지와 단서 7 6 5 4 3 1', [(y['m'], y['cz']['e']) for y in x['list'][::-1]] == [(3, 7), (4, 6), (6, 5), (7, 4), (9, 3), (10, 1)] and all(y['f'] and y['n'] == 45 == y['ok'] + y['w'] and y['w'] == sum(y['cz'].values()) for y in x['list']), x['list'][0])
+        ck('김하늘 = 그림 1번(6회 · 270문항 · 까닭)', (x['n'], x['it'], CS(x), x['wk']) == (6, 270, {'l': 27, 'v': 12, 's': 8, 'o': 6, 't': 4, 'm': 2}, 'i') and x['cls'], (x['n'], x['it'], CS(x), x['cls']))
+        ck('  달마다 논리에서 막힌 수(PAST 손셈) · 틀린 문항은 달마다 줄어듦', [(y['m'], CZ(y['wy'])['l']) for y in x['list'][::-1]] == [(3, 6), (4, 6), (6, 7), (7, 2), (9, 4), (10, 2)] and all(a['w'] < z['w'] for a, z in zip(x['list'], x['list'][1:])) and all(y['f'] and y['n'] == 45 == y['ok'] + y['w'] and y['w'] >= len(y['wy']) for y in x['list']), [(y['m'], y['w'], y['wy']) for y in x['list']])
+        ck('  지난 자료에도 kn', all(y['kn'] == [len(y['wy']), y['w']] for y in x['list']), [(y['kn'], len(y['wy']), y['w']) for y in x['list']])
         ck('  유형마다 57 47 44 24 10', [pc[g] for g in 'ifgcdl'] == [57, 47, 44, 24, 10, 0] and x['ex'] == {'l': 8, 'c': 30, 'i': 39, 'f': 50, 'g': 47, 'd': 14}, (pc, x['ex']))
         ck('  틀린 어휘 34 · 예문에 그 낱말', len(x['vo']) == 34 == len({y[0] for y in x['vo']}) and all(len(y) == 3 and y[1] and re.search(r'(?<![a-z])' + y[0] + r'(?![a-z])', y[2].lower()) and '__' not in y[2] for y in x['vo']), [y for y in x['vo'] if not y[2]])
         ck('  새 지문 i 열 문항 · 원장님은 세트를 만들 수 있음', x['nw'] == {'g': 'i', 'n': 10} and x['vs'] is True, x['nw'])
         for sid, nm in ((HN, '김하늘'), (JD, '정단비'), (PG, '박구름'), (BD, '이바다'), (SB, '최새봄')):
             y = su(sid)
-            ck('셈이 서로 맞음 · ' + nm, y['n'] == len(y['list']) and y['it'] == sum(z['n'] for z in y['list']) and sum(z['w'] for z in y['g']) == sum(z['w'] for z in y['ty']) == sum(z['w'] for z in y['list']) and sum(z['n'] for z in y['g']) == y['it'] and all(y['cz'][k] == sum(z['cz'][k] for z in y['list']) for k in 'tveos')
-               and all(sum(z['w'] for z in y['ty'] if LG[z['ty']] == q['g']) == q['w'] for q in y['g']) and y['list'] == sorted(y['list'], key=lambda z: z['at'], reverse=True), (y['n'], y['it'], y['cz']))
-        top = lambda y: sorted(y['cz'].values(), reverse=True)
-        lean = lambda y: top(y)[0] >= 6 and top(y)[0] - top(y)[1] >= (top(y)[0] + top(y)[1]) ** .5
+            ck('셈이 서로 맞음 · ' + nm, y['n'] == len(y['list']) and y['it'] == sum(z['n'] for z in y['list']) and sum(z['w'] for z in y['g']) == sum(z['w'] for z in y['ty']) == sum(z['w'] for z in y['list']) and sum(z['n'] for z in y['g']) == y['it'] and all(sum(z['c'].get(k, 0) for z in y['ty']) <= sum(list(z['wy'].values()).count(k) for z in y['list']) for k in WYN) and all(sum(z['c'].values()) <= z['w'] for z in y['ty'])
+               and all(sum(z['w'] for z in y['ty'] if LG[z['ty']] == q['g']) == q['w'] for q in y['g']) and y['list'] == sorted(y['list'], key=lambda z: z['at'], reverse=True), (y['n'], y['it'], CS(y)))
+        top = lambda y: sorted(CS(y).values(), reverse=True)
+        lean = lambda y: sum(top(y)) >= 12 and top(y)[0] >= 6 and top(y)[0] - top(y)[1] >= (top(y)[0] + top(y)[1]) ** .5
         x, y, z = su(HN), su(JD), su(PG)
-        ck('한쪽으로 쏠림 / 고름(12개 이상) / 더 풀면(12개 아래 · 2회)', lean(x) and not lean(y) and sum(y['cz'].values()) == 33 and y['n'] == 4 and y['wk'] is None and not lean(z) and sum(z['cz'].values()) == 9 and z['n'] == 2 and z['ex'] == {}, (y['cz'], z['cz']))
+        ck('한쪽으로 쏠림 / 고름(12개 이상) / 더 풀면(12개 아래 · 2회)', lean(x) and not lean(y) and sum(top(y)) >= 12 and y['n'] == 4 and y['wk'] is None and not lean(z) and sum(top(z)) < 12 and z['n'] == 2 and z['ex'] == {}, (CS(x), CS(y), CS(z)))
         r = su(GN)
-        ck('푼 것이 없는 학생', (r['n'], r['it'], r['cz'], r['g'], r['vo'], r['ex'], r['wk'], r['nw']) == (0, 0, dict.fromkeys('tveos', 0), [], [], {}, None, None), r)
+        ck('푼 것이 없는 학생', (r['n'], r['it'], r['list'], r['ty'], r['g'], r['vo'], r['ex'], r['wk'], r['nw']) == (0, 0, [], [], [], [], {}, None, None), r)
         ck('학생 앱의 과제는 그대로(지난 회차는 안 나옴)', len(t(HN, 'lec_more')['omr']) == 5 and len(f('lec_omr_list')['rows']) == 6 and len(f('lec_omr_box')['rows']) == 9)
         # 새 지문 시험지
         ck('새 지문: 틀린 값', [(r.get('err'), r.get('f')) for r in (nw(HN, 'l'), nw(HN, 'z'), nw(HN, 'i', p_n=0), nw(HN, 'i', p_n=21), nw('zz', 'i'), nw(GN, 'i'))] == [('input', 'g'), ('input', 'g'), ('input', 'n'), ('input', 'n'), ('none', None), ('none', None)])
@@ -702,7 +746,7 @@ def main():
         ck('  세트가 보통 세트처럼 열림 · 남은 못 엶', t(HN, 'lec_set_items', p_set=r['id']).get('ok') is True and t(BD, 'lec_set_items', p_set=r['id']).get('ok') is False, t(HN, 'lec_set_items', p_set=r['id']))
         g = [f('lec_set_get', {'p_set': r['id']}), f('lec_set_list_staff'), f('lec_set_staff', {'p_set': r['id']})]
         ck('  선생님의 세트 보기 · 목록 · 결과가 열림', all(y.get('ok') is True for y in g) and '틀린 어휘 34개' in json.dumps(g[1], ensure_ascii=False), [str(y)[:160] for y in g])
-        ck('  만든 뒤 어휘는 빔 · 또 만들기 = none · 다른 칸은 그대로', su(HN)['vo'] == [] and f('lec_omr_vset', {'p_sid': HN}) == {'ok': False, 'err': 'none'} and su(HN)['cz'] == x['cz'] and w.evaluate('() => LecMock.db().set.length') == n0 + 1)
+        ck('  만든 뒤 어휘는 빔 · 또 만들기 = none · 다른 칸은 그대로', su(HN)['vo'] == [] and f('lec_omr_vset', {'p_sid': HN}) == {'ok': False, 'err': 'none'} and CS(su(HN)) == CS(x) and w.evaluate('() => LecMock.db().set.length') == n0 + 1)
         t(HN, 'lec_omr_save', p_id=O1, p_d={'start': 1}); t(HN, 'lec_omr_save', p_id=O1, p_d={'end': 1})
         t(HN, 'lec_omr_save', p_id=O1, p_d={'fix': {'20': {'p': 5, 'e': 1, 'v': [0, 1, 1]}, '29': {'p': 4, 'v': [0, 0]}, '30': {'p': 3, 'e': 1, 'v': [1, 1, 0]}}})
         y = su(HN)

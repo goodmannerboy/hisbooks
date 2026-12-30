@@ -4,12 +4,19 @@
 
    LecOmrD.nm(ty)            유형 이름 «빈칸»            LecOmrD.g(ty)  묶음 글자 l c i f g d · LecOmrD.G 묶음 이름 · LecOmrD.GO 묶음 차례
    LecOmrD.tx(ty, 'w'|'a')   지시문 — w 종이 · a 앱 · 'g' 종이에서 근거까지 쓰게 할 때(근거 쓰기가 없는 유형은 w 와 같음) · 'y' 앱에서 근거를 물을 때
-   LecOmrD.steps(ty, card)   오답 걸음 차례 ['k','y','v','r'] · card 가 없으면 ['r'] · 이름 = LecOmrD.sn(ty, 걸음)
-        k 근거 문장 · y 근거 쓰기(LecOmrD.geu 인 문항만) · b 이어질 단락 · w 이어 주는 말 · v 어휘 · r 다시 고르기(어법에서는 틀린 곳) · f 바른 꼴 · p 까닭
+   LecOmrD.steps(ty, card)   오답의 처음 걸음 ['r','k'] = 답을 다시 고르고 한 곳을 더 누름 · card 가 없으면 ['r'] · 어법 ['r','f','p'] · 이름 = LecOmrD.sn(ty, 걸음)
+        r 다시 고르기(어법에서는 틀린 곳) · k 근거 문장 · b 첫 단락에서 이어 주는 말 · w 주어진 문장에서 이어 주는 말 · f 바른 꼴 · p 까닭
+        그 뒤의 걸음(어휘 둘 → 문장 뜻 → 근거 쓰기)은 서버의 답(fx.nx)을 보고 학생 화면이 이어 감
+   LecOmrD.gw(card, 말)      지문의 어휘 하나 → [기본꼴, 뜻, 셈에 넣는지] · 없으면 null       LecOmrD.gk(card)  핵심 문장에 든 어휘(기본꼴)의 모음
+   LecOmrD.kl(ty, card)      칠한 문장이 무엇인지 한마디
+   LecOmrD.wy('s3')          막힌 곳의 이름 → {c 's', a '구문', d 한 줄 뜻, b '수식어 놓침'} · 갈래만 알면 b 는 '' · LecOmrD.WO 갈래의 차례 · LecOmrD.wyx('s') 그 갈래의 세부들
    LecOmrD.pass(card, o)     지문 HTML. o 는 모두 없어도 됨
         o.tap 's' 문장 · 'b' 단락 · 'w' 주어진 문장의 말 · 'm' 밑줄 다섯 을 누르는 자리로(role=button)
               눌린 자리 읽기: data-s 문장 번호 · data-b 단락 글자 · data-w "시작,끝" · data-m 1~5
-        o.k   [문장 번호] 근거 밑줄 · o.me 학생이 누른 문장 번호(옅은 바탕)      o.no  [문장 번호] 잘못 누른 문장
+        o.g   [기본꼴] 이면 지문의 어휘를 하나씩 누르는 자리로(data-g) · 이미 누른 것은 칠함(다시 고르는 동안에만)
+        o.tb  순서: 이 단락의 첫 문장만 말마다 누르는 자리로(o.tap 'w' 와 함께)
+        o.k   [문장 번호] 근거 밑줄 · o.me 칠할 문장 번호(-1 = 주어진 문장)      o.no  [문장 번호] 잘못 누른 문장
+        o.vw  굵게 보일 말(하나 또는 여럿) · o.vi 그 말을 찾을 문장
         o.c   true 면 순서 · 넣기의 이어 주는 말에 동그라미
         o.nb  [단락 글자] 잘못 누른 단락     o.yb 맞게 누른 단락 글자
         o.a   정답 번호 하나(다시 고른 뒤): 빈칸은 채우고, 순서는 맞는 차례로, 넣기는 그 자리에, 어법은 바른 꼴로, 무관은 그 문장에 표시
@@ -19,8 +26,7 @@
    LecOmrD.see(card)         밑줄로 보여 줄 문장 번호: 으뜸 + 강한 다른 문장. card.k 의 나머지는 눌러도 맞지만 먼저 보여 주지 않음
    LecOmrD.why(card, n)      문장 n 의 보기 답 한 줄(card.w · card.kw) · 없으면 ''
    LecOmrD.nt(ty)            지문에 붙는 알림 한 줄(장문 제목: 42번의 틀린 어휘) · 없으면 ''
-   LecOmrD.hit(ty, card, 걸음, 값)  눌러 맞았는지 · 값 = 문장 번호 | 단락 글자 | "시작,끝"
-   LecOmrD.hint(ty, card, 걸음, 값) 틀리게 눌렀을 때의 한 줄
+   LecOmrD.hit(ty, card, 걸음, 값, 단락)  눌러 맞았는지 · 값 = 문장 번호 | "시작,끝" · 단락 = 순서에서 고른 첫 단락
    LecOmrD.opts(card)        보기 다섯의 HTML 배열 · 보기가 없는 유형은 null(①~⑤ 단추만)
    LecOmrD.ansTx(a)          [3] → «③» · [2,4] → «② · ④» · 다섯이면 «모두 맞음»
    LecOmrD.parse(글, 방법)    정답 글 읽기 → {no1, a:['3','2,4','-',''], how:'pair'|'seq'|'row', amb, bad:[못 읽은 말]}
@@ -54,12 +60,12 @@
     R13: ['빈칸', 'i', 'k', BW, BA],
     R14: ['빈칸', 'i', 'k', BW, BA],
     R15: ['무관한 문장', 'f', 'k', MW, MA],
-    R16: ['글의 순서', 'f', 'b', CW, '주어진 글 바로 뒤에 올 단락을 누르세요.'],
+    R16: ['글의 순서', 'f', 'b', CW, '첫 문장에서 앞의 글을 이어받는 말을 누르세요.'],
     R17: ['문장 넣기', 'f', 'w', CW, '주어진 문장에서 앞뒤를 이어 주는 말을 누르세요.'],
     R18: ['요약문', 'c', 'k', '요약문 빈칸과 짝이 되는 문장에 밑줄을 그으시오.', '요약문 빈칸과 짝이 되는 문장을 누르세요.'],
     R19: ['장문 제목', 'c', 'k', MW, MA],
     R20: ['장문 어휘', 'g', 'k', VW, VA],
-    R21: ['장문 순서', 'f', 'b', CW, '주어진 글 바로 뒤에 올 단락을 누르세요.'],
+    R21: ['장문 순서', 'f', 'b', CW, '첫 문장에서 앞의 글을 이어받는 말을 누르세요.'],
     R22: ['지칭', 'i', '', '가리키는 사람의 이름을 밑줄 위에 쓰시오.', '밑줄마다 누구인지 적어 보세요.'],
     R23: ['장문 내용 일치', 'd', 'k', DW, '보기와 다른 내용이 든 문장을 누르세요.'],
     R24: ['이음말', 'i', 'k', '앞뒤 문장의 관계를 쓰시오.', '빈칸 앞뒤의 관계를 정해 주는 문장을 누르세요.']
@@ -67,12 +73,12 @@
   var LN = ['목적', '의견', '요지', '그림', '할 일 · 부탁', '금액 · 시각', '이유', '언급', '내용 불일치', '표', '짧은 응답', '긴 응답', '상황에 맞는 말', '주제', '세부 내용', '관계 · 장소', '심정 · 의도'];
   /* 근거 쓰기: 첫 걸음 이름 · 종이 지시문 · 앱의 물음. «그 근거»라고만 쓰면 글쓴이가 든 근거로 읽힐 수 있어 «그렇게 판단한 근거» */
   var YW = ' 밑줄을 긋고, 그렇게 판단한 근거를 쓰시오.';
-  var YM = ['요지', '글의 요지에' + YW, '이 문장을 요지로 고른 근거를 쓰세요.'];
-  var YB = ['단서', '빈칸의 단서에' + YW, '이 문장을 단서로 고른 근거를 쓰세요.'];
+  var YM = ['요지', '글의 요지에' + YW, '칠한 문장이 요지인 근거를 쓰세요.'];
+  var YB = ['단서', '빈칸의 단서에' + YW, '칠한 문장이 단서인 근거를 쓰세요.'];
   var YT = {
     R03: YM, R05: YM, R06: YM, R07: YM, R19: YM, R13: YB, R14: YB,
-    R04: ['같은 뜻', '밑줄 친 말과 뜻이 같은 문장에' + YW, '이 문장을 고른 근거를 쓰세요.'],
-    R18: ['짝 문장', '요약문 빈칸과 짝이 되는 문장에' + YW, '이 문장을 고른 근거를 쓰세요.']
+    R04: ['같은 뜻', '밑줄 친 말과 뜻이 같은 문장에' + YW, '칠한 문장이 밑줄 친 말과 같은 뜻인 근거를 쓰세요.'],
+    R18: ['짝 문장', '요약문 빈칸과 짝이 되는 문장에' + YW, '칠한 문장이 요약문 빈칸의 짝인 근거를 쓰세요.']
   };
   var SN = { k: '근거', y: '근거 쓰기', b: '이어질 단락', w: '이어 주는 말', v: '어휘', r: '다시 고르기', f: '바른 꼴', p: '까닭' };
   (function () {
@@ -104,16 +110,75 @@
 
   /* ── 걸음 ── */
   function steps(ty, c) {
-    var f = row(ty)[2], a = [];
+    var f = row(ty)[2];
     if (!c || !c.s || !c.s.length) return ['r'];
     if (f === 'g') return c.f && c.f.r === undefined ? ['r'] : ['r', 'f', 'p'];
-    if (f === 'b' ? c.b1 && c.blk : f === 'w' ? c.cw && c.cw.length && c.gv : f === 'k' && c.k && c.k.length) a.push(f);
-    if (geu(ty, c)) a.push('y');
-    if (c.v && c.v.length) a.push('v');
-    a.push('r');
-    return a;
+    return (f === 'b' ? c.blk && c.cl : f === 'w' ? c.cw && c.cw.length && c.gv : f === 'k' && c.k && c.k.length) ? ['r', f] : ['r'];
   }
   function sn(ty, s) { return s === 'r' && row(ty)[2] === 'g' ? '틀린 곳' : s === 'k' && YT[ty] ? YT[ty][0] : SN[s] || ''; }
+
+  /* 칠한 문장(card.kn)이 무엇인지 한마디 */
+  var KY = '칠한 문장이 요지예요.', KD = '칠한 문장이 단서예요.', KG = '칠한 문장이 답의 근거예요.';
+  var KL = {
+    R01: '칠한 문장에 글을 쓴 목적이 있어요.', R02: '칠한 문장에 심경이 드러나요.', R03: '칠한 문장이 글쓴이의 주장이에요.', R04: '칠한 문장이 밑줄 친 말과 같은 뜻이에요.',
+    R05: KY, R06: KY, R07: KY, R08: KG, R09: KG, R10: KG, R12: KD, R13: KD, R14: KD, R15: KY, R18: '칠한 문장이 요약문 빈칸의 짝이에요.', R19: KY, R20: KD, R23: KG, R24: KD
+  };
+  function kl(ty, c) { return see(c).indexOf(c.kn) >= 0 && KL[ty] || '칠한 문장에 나온 어휘예요.'; }
+
+  /* ── 막힌 곳(틀린 원인) ── 갈래 여섯 · 세부 스물. 문항마다 하나 = 먼저 막힌 곳. 서버(lec__omr_why)가 's3' 이나 's'(세부를 모름)로 줌 */
+  var WO = ['v', 's', 'l', 'o', 't', 'm'];
+  var WY = {
+    v: ['어휘', '뜻을 모른다', '모르는 어휘 5개 이상', '핵심 어휘 모름', '혼동 어휘', '다의어'],
+    s: ['구문', '어휘는 아는데 해석이 안 된다', '주어 · 동사 놓침', '목적어 · 보어 놓침', '수식어 놓침', '절 연결 놓침'],
+    l: ['논리', '해석은 되는데 무슨 말인지 모른다', '요지 놓침', '전개 구조 놓침', '속뜻 놓침'],
+    o: ['보기', '글은 이해했는데 보기에서 틀린다', '어휘만 같은 말', '일부만 맞는 말', '글과 반대인 말', '글에 없는 말'],
+    t: ['시간', '풀 줄 아는데 시간이 모자란다', '한 문항에 오래 씀', '전체가 느림'],
+    m: ['실수', '풀 줄 아는데 잘못 고른다', '맞은 답을 고침', '답을 밀려 적음', '서둘러 고름']
+  };
+  function wy(k) { var r = WY[String(k || '').charAt(0)], n = +String(k || '').charAt(1); return r ? { c: String(k).charAt(0), a: r[0], d: r[1], b: n && r[n + 1] || '' } : null; }
+  function wyx(c) { return (WY[c] || []).slice(2); }
+
+  /* ── 지문의 어휘 ── card.gl {'기본꼴|꼴|꼴': '뜻'} · 뜻 앞의 온점 = 셈에 넣지 않음(이름 · 기능어 · 각주에 뜻이 나온 말) */
+  var WD = /<[^>]*>|&(?:#39|quot|amp|lt|gt|nbsp);|[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]+(?:(?:&#39;|\u2019|-)[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]+)*/g;
+  var GC = null, GM = null;
+  function glo(c) {
+    var k, a, t, n, i, m;
+    if (!c || !c.gl) return null;
+    if (GC === c.gl) return GM;
+    m = {};
+    for (k in c.gl) if (Object.prototype.hasOwnProperty.call(c.gl, k)) {
+      a = k.split('|'); t = String(c.gl[k]); n = t.charAt(0) !== '.';
+      if (!n) t = t.slice(1) || '이름';
+      for (i = 0; i < a.length; i += 1) m['$' + a[i]] = [a[0], t, n];
+    }
+    GC = c.gl; GM = m;
+    return m;
+  }
+  function gw(c, x) { var m = glo(c); return m && m['$' + String(x).replace(/&#39;|\u2019/g, "'").toLowerCase()] || null; }
+  function gk(c) {   /* 핵심 문장(뜻을 묻는 문장 · 요지 문장)에 든 어휘 */
+    var a = see(c), o = {}, i, m, g;
+    if (!glo(c)) return o;
+    if (c.kn != null && a.indexOf(c.kn) < 0) a = a.concat([c.kn]);
+    for (i = 0; i < a.length; i += 1) {
+      m = esc(a[i] < 0 ? (c.gv || []).join(' ') : c.s[a[i]]).match(WD) || [];
+      m.forEach(function (x) { g = gw(c, x); if (g && g[2]) o[g[0]] = 1; });
+    }
+    return o;
+  }
+  /* 문장의 HTML 에서 뜻이 있는 말마다 누르는 자리로 · 단락 글자와 번호, 어법의 밑줄 다섯은 그대로 둠 */
+  function gloss(h, c, on, tm) {
+    var sk = 0, re = tm ? /class="od-[lnm]/ : /class="od-[ln]/;
+    return h.replace(WD, function (x) {
+      var g;
+      if (x.charAt(0) === '<') {
+        if (sk) { if (/^<\//.test(x)) sk -= 1; else if (!/^<br/.test(x)) sk += 1; } else if (re.test(x)) sk = 1;
+        return x;
+      }
+      if (sk || x.charAt(0) === '&') return x;
+      g = gw(c, x);
+      return g ? '<span class="od-g' + (has(on, g[0]) ? ' on' : '') + '" data-g="' + esc(g[0]) + '">' + x + '</span>' : x;
+    });
+  }
 
   /* ── 지문 그리기 ── */
   function btn(on, kind, v) { return on ? ' role="button" tabindex="0" data-' + kind + '="' + esc(v) + '"' : ''; }
@@ -134,9 +199,13 @@
     }
   }
   /* 문장 하나. cut = [시작, 끝, 넣을 HTML] 또는 [시작, 끝, 앞, 뒤] */
-  function weave(t, cut, v) {   /* v = 굵게 보일 자리(묻는 어휘) · 다른 표시 안에 들어 있어도 됨 */
+  function weave(t, cut, v) {   /* v = 굵게 보일 자리들(묻는 어휘) · 다른 표시 안에 들어 있어도 됨 */
     var h = '', at = 0, i, x;
-    function e(a, z) { return v && v[0] >= a && v[1] <= z ? esc(t.slice(a, v[0])) + '<b class="od-v">' + esc(t.slice(v[0], v[1])) + '</b>' + esc(t.slice(v[1], z)) : esc(t.slice(a, z)); }
+    function e(a, z) {
+      var r = '', p = a, j;
+      for (j = 0; v && j < v.length; j += 1) if (v[j][0] >= p && v[j][1] <= z) { r += esc(t.slice(p, v[j][0])) + '<b class="od-v">' + esc(t.slice(v[j][0], v[j][1])) + '</b>'; p = v[j][1]; }
+      return r + esc(t.slice(p, z));
+    }
     cut.sort(function (a, b) { return a[0] - b[0] || b[1] - a[1]; });
     for (i = 0; i < cut.length; i += 1) {
       x = cut[i];
@@ -172,43 +241,50 @@
     if (has(o.no, i)) cls += ' no';
     k = c.n5 ? c.n5.indexOf(i) : -1;
     if (k >= 0 && o.a === k + 1) cls += ' x';
-    return '<span class="' + cls + '" data-i="' + i + '"' + btn(on, 's', i) + '>' + (k >= 0 ? '<b class="od-n">' + N[k] + '</b> ' : '') + weave(t, cut, bold(o, i)).replace(/[ \t]*\n\s*/g, '<br>') + '</span>' + z;
+    x = o.tap === 'w' && o.tb && first(c, i) === o.tb ? words(t, o) : weave(t, cut, bold(o, i));
+    x = x.replace(/[ \t]*\n\s*/g, '<br>');
+    if (o.g) x = gloss(x, c, o.g, o.tap === 'm');
+    return '<span class="' + cls + '" data-i="' + i + '"' + btn(on, 's', i) + '>' + (k >= 0 ? '<b class="od-n">' + N[k] + '</b> ' : '') + x + '</span>' + z;
   }
   function run(c, a, z, o) {
     var h = [], i;
     for (i = a; i <= z; i += 1) h.push(sent(c, i, o));
     return h.join(' ');
   }
+  function words(t, o) {   /* 말마다 누르는 자리 */
+    var re = /\S+/g, h = [], m, v;
+    while ((m = re.exec(t))) { v = m.index + ',' + (m.index + m[0].length); h.push('<span class="od-w' + (o.nw && has(o.nw, v) ? ' no' : '') + (o.mw === v ? ' me' : '') + '"' + btn(!o.dn, 'w', v) + '>' + esc(m[0]) + '</span>'); }
+    return h.join(' ');
+  }
   /* 주어진 문장(넣기) · 주어진 글(순서) */
   function given(c, o) {
-    var t = c.gv.join(' '), cut = [], i, re, m, h;
-    if (o.tap === 'w') {
-      re = /\S+/g; h = [];
-      while ((m = re.exec(t))) h.push('<span class="od-w' + (o.nw && has(o.nw, m.index + ',' + (m.index + m[0].length)) ? ' no' : '') + '"' + btn(true, 'w', m.index + ',' + (m.index + m[0].length)) + '>' + esc(m[0]) + '</span>');
-      return h.join(' ');
-    }
+    var t = c.gv.join(' '), cut = [], i, h;
+    if (o.tap === 'w' && !o.tb) return words(t, o);
     if (o.c && c.cw) for (i = 0; i < c.cw.length; i += 1) cut.push([c.cw[i][0], c.cw[i][1], '<em class="od-c">', '</em>']);
-    return weave(t, cut, bold(o, -1));
+    h = weave(t, cut, bold(o, -1));
+    if (o.g) h = gloss(h, c, o.g);
+    return o.me === -1 ? '<span class="od-s k me">' + h + '</span>' : h;
   }
   function order(c, a) {   /* 정답 번호의 보기 «(B)-(A)-(C)» 에서 차례 */
     var m = a && c.o && c.o[a - 1] ? String(c.o[a - 1]).match(/[ABC]/g) : null;
     return m && m.length === 3 ? m : ['A', 'B', 'C'];
   }
   /* 어휘 단계에서 묻는 말(o.vw)이 처음 나오는 곳 = [문장(주어진 글은 -1), 시작, 끝] */
-  function spot(c, t) {
+  function spot(c, t, at) {
     var re = new RegExp('(^|[^A-Za-z])(' + String(t).trim().replace(/[^A-Za-z0-9\s]/g, '\\$&').replace(/\s+/g, '\\s+') + ')(?![A-Za-z])', 'i'), i, m;
     for (i = c.gv && c.gv.length ? -1 : 0; i < c.s.length; i += 1) {
+      if (at != null && i !== at) continue;
       m = re.exec(i < 0 ? c.gv.join(' ') : String(c.s[i]));
       if (m) return [i, m.index + m[1].length, m.index + m[0].length];
     }
     return null;
   }
-  function bold(o, i) { return o.vs && o.vs[0] === i ? [o.vs[1], o.vs[2]] : null; }
+  function bold(o, i) { return (o.vs || []).filter(function (x) { return x && x[0] === i; }).map(function (x) { return [x[1], x[2]]; }).sort(function (a, b) { return a[0] - b[0]; }); }
   function pass(c, o) {
     var h = '', i, k, a, x, p;
     o = o || {};
     if (!c || !c.s) return '';
-    o.vs = o.vw ? spot(c, o.vw) : null;
+    o.vs = o.vw ? [].concat(o.vw).map(function (t) { return spot(c, t, o.vi); }) : null;
     if (c.gv && c.gv.length && !(c.pos && o.a)) h += '<div class="od-gv">' + given(c, o) + '</div>';
     if (c.blk) {
       a = order(c, o.a);
@@ -229,13 +305,14 @@
     if (c.sum) {
       a = [];
       blanks(String(c.sum), o, c, function (s, e, t) { a.push([s, e, t]); });
-      h += '<div class="od-dn" aria-hidden="true">↓</div><div class="od-sum">' + weave(String(c.sum), a) + '</div>';
+      x = weave(String(c.sum), a);
+      h += '<div class="od-dn" aria-hidden="true">↓</div><div class="od-sum">' + (o.g ? gloss(x, c, o.g) : x) + '</div>';
     }
     if (c.fn && c.fn.length) h += '<div class="od-fn">' + c.fn.map(function (t) { return esc(/^\*/.test(t) ? t : '* ' + t); }).join('&nbsp;&nbsp; ') + '</div>';
     return '<div class="od" lang="en">' + h + '</div>';
   }
   function hole(c, k, o) {
-    if (o.a === k + 1) return '<span class="od-in">' + given(c, { c: o.c }) + '</span>';
+    if (o.a === k + 1) return '<span class="od-in">' + given(c, { c: o.c, me: o.me }) + '</span>';
     return '<b class="od-n">( ' + N[k] + ' )</b>';
   }
   function opts(c) {
@@ -248,58 +325,14 @@
   }
 
   /* ── 눌러 맞았는지 ── */
-  function hit(ty, c, s, v) {
-    var i, p;
+  function hit(ty, c, s, v, l) {
+    var i, p, a;
     if (s === 'k') return has(c.k, +v);
-    if (s === 'b') return c.b1 === v;
-    if (s === 'w') {
-      p = String(v).split(',');
-      for (i = 0; i < c.cw.length; i += 1) if (+p[0] < c.cw[i][1] && +p[1] > c.cw[i][0]) return true;
-      return false;
-    }
+    a = s === 'b' ? (c.cl && c.cl[l] ? [c.cl[l]] : []) : s === 'w' ? c.cw || [] : [];
+    p = String(v).split(',');
+    for (i = 0; i < a.length; i += 1) if (+p[0] < a[i][1] && +p[1] > a[i][0]) return true;
     return false;
   }
-  /* 글의 중심을 찾을 때: 누른 문장이 글에서 하는 일마다 한 줄 */
-  var HC = {
-    Q: '묻는 문장이에요. 그 물음에 답하는 문장을 찾으세요.',
-    N: '글쓴이가 뒤에서 뒤집는 생각이에요. 뒤집는 문장을 찾으세요.',
-    B: '무엇에 대한 글인지 알리는 문장이에요. 글쓴이의 생각은 다른 문장에 있어요.',
-    T: '글쓴이의 생각이지만 글 전체를 담지는 않아요.',
-    G: '글쓴이의 생각이지만 글 전체를 담지는 않아요.',
-    C: '한 부분만 묶는 문장이에요. 글 전체를 묶는 문장을 찾으세요.',
-    P: '앞 문장을 다시 말한 문장이에요. 더 넓게 말한 문장을 찾으세요.',
-    Y: '까닭을 말하는 문장이에요. 무엇의 까닭인지 찾으세요.',
-    D: '덧붙이는 문장이에요. 무엇에 덧붙인 말인지 찾으세요.',
-    E: '예시 문장이에요. 이 예로 보여 주려는 말을 찾으세요.',
-    S: '이야기나 장면이에요. 이 이야기로 하려는 말을 찾으세요.',
-    F: '연구 결과예요. 이 결과로 하려는 말을 찾으세요.'
-  };
-  /* 답의 단서를 찾을 때 */
-  var HK = {
-    Q: '묻는 문장이에요. 답을 말해 주는 문장을 찾으세요.',
-    N: '글쓴이가 뒤에서 뒤집는 생각이에요. 글쓴이의 생각을 찾으세요.',
-    B: '배경을 알리는 문장이에요. 답을 정해 주는 말은 다른 문장에 있어요.',
-    E: '예시 문장이에요. 이 예로 보여 주려는 말을 찾으세요.',
-    S: '이야기나 장면이에요. 이 이야기로 하려는 말을 찾으세요.',
-    F: '연구 결과예요. 이 결과로 하려는 말을 찾으세요.',
-    Y: '까닭을 말하는 문장이에요. 무엇의 까닭인지 찾으세요.',
-    D: '덧붙이는 문장이에요. 답을 정해 주는 문장을 찾으세요.'
-  };
-  function hint(ty, c, s, v) {
-    var r = c && c.r ? c.r.charAt(+v) : '', g = row(ty)[1], b;
-    if (s === 'b') return '이 단락의 첫 문장은 주어진 글을 바로 받지 않아요. 첫 문장을 다시 보세요.';
-    if (s === 'w') return '앞의 말을 받거나 흐름을 바꾸는 말을 찾으세요.';
-    if (s !== 'k') return '';
-    if (ty === 'R01') return '글을 쓴 까닭은 다른 문장에 있어요.';
-    if (ty === 'R02') return '마음이 드러난 곳은 다른 문장이에요.';
-    if (ty === 'R09' || ty === 'R23' || ty === 'R08') return '이 문장에는 어긋난 내용이 없어요.';
-    if (ty === 'R04' && c.ul && c.ul[0] === +v) return '밑줄이 든 문장이에요. 같은 뜻을 쉽게 말한 문장을 찾으세요.';
-    b = c.b == null ? [] : [].concat(c.b);
-    if (has(b, +v)) return '빈칸이 든 문장이에요. 답을 정해 주는 문장은 따로 있어요.';
-    if (g === 'c' && ty !== 'R18' || ty === 'R15') return HC[r] || '글 전체를 담는 문장이 아니에요. 더 넓게 말한 문장을 찾으세요.';
-    return HK[r] || '이 문장으로는 답을 정할 수 없어요. 다른 문장을 찾으세요.';
-  }
-
   /* ── 번호와 시각 ── */
   function nosTx(a) {
     var h = [], i, s;
@@ -434,6 +467,7 @@
     '.od .od-v{font-weight:700}',
     '.od .od-c{font-style:normal;padding:0 .22em;margin:0 -.08em;border:1.5px solid var(--od-gd,#B08A48);border-radius:1em}',
     '.od .od-s.k{text-decoration:underline;text-decoration-color:var(--od-gd,#B08A48);text-decoration-thickness:2px;text-underline-offset:.24em}',
+    '.od .od-g{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.od .od-g.on,.od .od-w.me{background:var(--od-me,rgba(210,176,116,.27));border-radius:3px;box-shadow:0 0 0 2px var(--od-me,rgba(210,176,116,.27))}',
     '.od .od-s.me{background:var(--od-me,rgba(210,176,116,.27));-webkit-box-decoration-break:clone;box-decoration-break:clone}',
     '.od .od-s.x{text-decoration:line-through;text-decoration-color:var(--od-r,#A33A2A)}',
     '.od .od-in,.od .od-fx{font-weight:600;color:var(--od-g,#174730)}.od .od-m.no u,.od .od-m.on u{text-decoration-thickness:2px}',
@@ -478,7 +512,7 @@
       nd += 1; d = n.data; st = st || n; fix = n.parentNode.closest('.od-n,.od-bl');
       for (i = 0; i < d.length; i += 1) {
         sp = d.charAt(i) === ' ';
-        if (!sp && (fix || !(d.charAt(i) === '\u2014' ? i : /[-\u2013]/.test(d.charAt(i)) && /[A-Za-z]{3}$/.test(d.slice(0, i)) && /^[A-Za-z]{3}/.test(d.slice(i + 1))))) continue;
+        if (!sp && (fix || !(d.charAt(i) === '\u2014' ? i || n.previousSibling : /[-\u2013]/.test(d.charAt(i)) && /[A-Za-z]{3}$/.test(d.slice(0, i)) && /^[A-Za-z]{3}/.test(d.slice(i + 1))))) continue;
         r.setStart(n, i); r.setEnd(n, i + 1); b = r.getBoundingClientRect();
         if (b.width < .2) continue;
         if (sp && !S) { S = b.width / k; if (b.width % 1 === 0) X = W - 1.8; }   /* 사파리는 글자 자리를 1px 단위로만 알려 줌 → 그만큼 넉넉히 */
@@ -550,7 +584,7 @@
     nm: function (ty) { return row(ty)[0]; }, g: function (ty) { return row(ty)[1]; },
     tx: tx, geu: geu, see: see, why: why, nt: function (ty) { return ty === 'R19' ? '이 글에는 42번의 틀린 어휘가 하나 들어 있어요.' : ''; }, known: function (ty) { return !!TY[ty]; },
     types: function () { return Object.keys(TY).sort(); },
-    steps: steps, sn: sn, pass: pass, even: even, opts: opts, hit: hit, hint: hint, ansTx: ansTx, order: order, two: two,
+    steps: steps, sn: sn, pass: pass, even: even, opts: opts, hit: hit, gw: gw, gk: gk, kl: kl, wy: wy, wyx: wyx, WO: WO, ansTx: ansTx, order: order, two: two,
     parse: parse, nosTx: nosTx, nosOf: nosOf, clock: clock, mins: mins, grade: grade
   };
 }(window));

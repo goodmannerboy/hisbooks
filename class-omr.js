@@ -15,7 +15,7 @@
     '.omw{--om-i:var(--u-i1);--om-q:var(--u-i2);--om-g:var(--u-gr);--om-r:#A33A2A;--om-gd:#B08A48;--om-gt:#775513;--om-ln:var(--u-ln);--om-cd:#FDFAF4;--om-tr:#EAE4D6;--om-hp:rgba(210,176,116,.2)}',
     'html.dk .omw{--om-g:#A9D3BB;--om-r:#F2A999;--om-gd:#C9A567;--om-gt:#E3C78F;--om-cd:#1B201D;--om-tr:#0C100E}',
     '.omw{--od-i:var(--om-i);--od-q:var(--om-q);--od-g:var(--om-g);--od-gd:var(--om-gd);--od-r:var(--om-r);--od-bd:var(--om-ln);color:var(--om-i)}',
-    '.omw *,.omw *:before,.omw *:after{box-sizing:border-box}.omw button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.omw p{margin:0}.omw h2{margin:0;font-size:inherit;font-weight:600}',
+    '.omw .od{touch-action:manipulation}.omw *,.omw *:before,.omw *:after{box-sizing:border-box}.omw button{font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.omw p{margin:0}.omw h2{margin:0;font-size:inherit;font-weight:600}',
     '.omw button:focus-visible,.omw [role=button]:focus-visible,.omw [tabindex="-1"]:focus-visible{outline:2px solid var(--om-gd);outline-offset:2px}.omw [tabindex="-1"]:focus{outline:0}',
     '.omw .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
     /* 머리 */
@@ -61,8 +61,12 @@
     '.omw .qs{margin:18px 0 10px!important;font-size:17px;line-height:25px;font-weight:600}.omw .ol{display:grid;gap:9px}.omw .omo{display:flex;align-items:flex-start;gap:9px;width:100%;min-height:50px;margin:0;padding:12px 16px;border:0;border-radius:20px;background:var(--u-ky);box-shadow:var(--u-kys);color:var(--om-i);font-size:16px;line-height:25px;text-align:left}html.dk .omw .omo{box-shadow:inset 0 0 0 1px var(--om-ln)}.omw .omo:active{box-shadow:var(--u-kyd)}.omw .omo .n{flex:none;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif}.omw .omo .t{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.omw .omo em{flex:none;font-style:normal;font-size:14px;color:var(--om-gt)}',
     '.omw .omo[aria-pressed=true],.omw .omo.ok{box-shadow:inset 0 0 0 2px var(--om-g)}html.dk .omw .omo[aria-pressed=true],html.dk .omw .omo.ok{box-shadow:inset 0 0 0 2px var(--om-g)}.omw .omo.ok em{color:var(--om-g);font-weight:600}.omw .omo.no em{color:var(--om-r)}.omw .omo[disabled]{opacity:1}.omw:not(#_) .ol div.omo{min-height:0;padding:5px 0;background:none;box-shadow:none}.omw:not(#_) .ol div.omo.ok,.omw:not(#_) .ol div.omo.no{padding:9px 13px;border-radius:16px;box-shadow:inset 0 0 0 2px var(--om-g)}.omw:not(#_) .ol div.omo.no{box-shadow:inset 0 0 0 1.5px var(--om-r)}',
     '.omw .o5{display:grid;grid-template-columns:repeat(5,56px);justify-content:space-between}.omw:not(#_) .o5 .omo{flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;width:56px;min-height:56px;padding:2px 0 0;border-radius:12px;background:none;box-shadow:none;text-align:center}.omw .o5 .omo .n{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:var(--u-ky);box-shadow:inset 0 0 0 1.5px var(--om-gd),var(--u-kys);color:var(--u-gr);font-family:inherit;font-size:21px;line-height:1;font-weight:600}.omw .o5 .omo:active .n{box-shadow:inset 0 0 0 1.5px var(--om-gd),var(--u-kyd)}.omw:not(#_) .o5 .omo[aria-pressed=true] .n{background:var(--w3-g);box-shadow:var(--w3-gs);color:#FFFBEE}.omw .o5 .omo.ok .n{box-shadow:inset 0 0 0 2.5px var(--om-g)}.omw .o5 .omo.no .n{box-shadow:inset 0 0 0 2px var(--om-r);color:var(--om-r)}.omw .o5 .omo em{font-size:12px;line-height:15px;white-space:nowrap}',
+    '.omw .lb{display:block;font-size:14px;line-height:19px;color:var(--om-q)}.omw .vp{margin-top:12px!important;font-size:16px;line-height:25px}.omw .vp b,.omw .nt2 b{font-weight:600}.omw .omo.was{background:none;box-shadow:inset 0 0 0 1px var(--om-ln)}html.dk .omw .omo.was{box-shadow:inset 0 0 0 1px var(--om-ln)}.omw .omo.was .t,.omw .omo.was .n{color:var(--om-q)}',
+    '.omw .od .od-s[role=button],.omw .od .od-w[role=button]{text-decoration:underline;text-decoration-color:var(--om-g);text-decoration-thickness:1px;text-underline-offset:.24em}',
     '.omw .od .od-s.me{max-width:none;overflow:visible;font-size:inherit;color:inherit;white-space:inherit;text-overflow:clip}',   /* 앱에 먼저 있던 .me(이름 한 줄)가 걸리는 것을 되돌림 */
     '.omw .ft{position:sticky;bottom:0;z-index:3;margin:0;padding:14px 20px calc(16px + env(safe-area-inset-bottom,0px));background:var(--u-cd);box-shadow:0 -1px 0 var(--om-ln),0 -6px 18px rgba(60,45,15,.08);border-radius:26px 26px 28px 28px}.omw .ft p{font-size:16px;line-height:24px}.omw .ft p+p{margin-top:4px}.omw .ft p.h{font-size:17px;line-height:25px;font-weight:600}.omw .ft p.ok{color:var(--om-g)}.omw .ft p.no{color:var(--om-r)}.omw:not(#_) .ft .omp,.omw:not(#_) .ft .oms{margin-top:12px}.omw .ft .ol{margin-top:10px}.omw .ft .wd{font-size:22px;line-height:30px;font-weight:600}.omw .ft.mt0{padding:0;box-shadow:none;background:none}',
+    '.omw .ft .nt2{font-size:15px;line-height:22px;color:var(--om-q)}.omw .ft .gw{display:flex;gap:10px;align-items:baseline;font-size:17px;line-height:25px}.omw .ft .gw b{font-weight:600}.omw .ft .pk{display:flex;align-items:center;gap:12px;margin-top:4px}.omw .ft .pk p{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;color:var(--om-q)}.omw:not(#_) .ft .pk button{margin:0}',
+    '.omw .vq{margin-top:10px}.omw .vw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}.omw .vw b{min-width:0;font-size:17px;line-height:25px;font-weight:600;overflow-wrap:anywhere}.omw:not(#_) .ft .vw button{margin:0}.omw .v3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.omw:not(#_) .v3 .omo{align-items:center;justify-content:center;min-height:48px;padding:7px 6px;border-radius:16px;font-size:16px;line-height:21px;text-align:center}.omw .ft .oms[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--om-g)}.omw .ft .wy{margin-top:6px}.omw .ft .wy .lb{display:inline-block;margin-right:9px}.omw .ft .wy b{font-weight:600}',
     '@media(max-height:620px){.omw .ft.lg{position:static}}.omw .lq{display:block;width:100%;height:auto;margin:12px 0 0;border-radius:14px;background:#FFF}',
     /* 근거 쓰기: 고른 문장 = 옅은 바탕 + 밑줄 · 쓴 뒤에 보기 답 */
     '.omw .ytx{display:block;width:100%;height:50px;margin:10px 0 0;padding:0 14px;border:1px solid #CDBF9C;border-radius:12px;background:var(--w3-f);box-shadow:var(--w3-fs);color:var(--om-i);font:inherit;font-size:17px;-webkit-appearance:none;appearance:none}.omw .ytx::placeholder{color:var(--om-q);opacity:1}.omw .ytx:focus{outline:0;border-color:#154931;box-shadow:var(--w3-ff)}html.dk .omw .ytx{border-color:#4A514C;background:#121613;box-shadow:none}html.dk .omw .ytx:focus{border-color:#C9A567;box-shadow:0 0 0 1px #C9A567}',
@@ -183,8 +187,8 @@
         l = me.k === 'omr' && r.me ? +r.me.s : -1;
         if (l >= 0 && me.s === s0 && me.fa === f0 && (s0 < 2 ? l !== 1 : l < 2)) { anew(l); return; }   /* 벌써 채점함 · 선생님이 다시 풀게 함 */
         if (l === 1 && n === me.sq && !me.dt.run) base(r.me);
-        if (r.fx || r.res) merge(r);
-        if (b.fix && me.v === 'f' && own(b.fix, me.f) && !own(me.r.fx, me.f)) { anew(l); return; }   /* 그사이 정답이 고쳐져 틀린 문항이 아니게 됨 */
+        if (r.fx || r.res) merge(r, n);
+        if (me.v === 'f' && (own(b.fix, me.f) && !own(me.r.fx, me.f) || own(b.stp, me.f) && !own(r.fx, me.f))) { anew(l); return; }   /* 그사이 정답이 고쳐져 틀린 문항이 아니게 됨 */
         lput(); nt();
         if (me.again) { me.again = false; save(false); }
         return;
@@ -417,7 +421,7 @@
   }
   function nums(a, n, d) { var b = [], i, v; for (i = 0; i < n; i += 1) { v = isArr(a) && a[i] != null ? +a[i] : d; b.push(v === v ? v : d); } return b; }
   function take(r) {
-    var m = r.me || {}, i, l, d, k, no, pk;
+    var m = r.me || {}, i, l, d, k, no, pk, c;
     X.r = r; X.fa = +m.fa || 0; X.nos = r.nos || []; X.n = X.nos.length; X.ix = {}; X.sk = [];
     for (i = 0; i < X.n; i += 1) { X.ix[X.nos[i]] = i; X.sk.push(!!(r.sk && r.sk.indexOf(X.nos[i]) >= 0)); }
     X.pick = nums(m.pick, X.n, 0); X.flag = nums(m.flag, X.n, 0); X.at = nums(m.at, X.n, -1); X.lp = nums(m.lp, X.n, -1);
@@ -443,9 +447,9 @@
       for (k in d) if (own(d, k)) {
         no = k.slice(1);
         if (k.charAt(0) === 'x' && !r.fx[no] && r.res && r.res.left.indexOf(+no) >= 0) put(k, d[k]);
-        if (k.charAt(0) === 'y' && ((r.fx[no] && !r.fx[no].v) || own(X.dt, 'x' + no))) put(k, d[k]);
+        if (k.charAt(0) === 'y') { c = r.fx[no]; if (c ? c.nx ? (d[k].g != null) === !!c.w : gram(no) && !c.v : own(X.dt, 'x' + no)) put(k, d[k]); }
       }
-      if (l.st) for (k in l.st) if (own(l.st, k) && r.res && (r.res.left.indexOf(+k) >= 0 || (r.fx[k] && !r.fx[k].v))) X.st[k] = l.st[k];
+      if (l.st) for (k in l.st) if (own(l.st, k) && l.st[k] && l.st[k].l && r.res && (r.res.left.indexOf(+k) >= 0 || mid(k))) X.st[k] = l.st[k];
     }
     if (X.o.cel && X.s < 3) X.o.cel.pre('lis');
     if (X.pk && X.s >= 2 && X.pk.some(function (v, j) { return v > 0 && v !== X.pick[j]; })) X.nw = 1;
@@ -456,16 +460,17 @@
     if (keys(X.dt).length) dirty(400);
     tell();
   }
-  function merge(r) {
+  function rk(f) { return !f ? 0 : f.nx ? f.m != null ? 2 : 1 : f.v ? 4 : 3; }   /* 그 문항을 어디까지 풀었나 */
+  function merge(r, n) {   /* n = 몇 번째로 보낸 것의 답인가 · 먼저 보낸 것의 답이 나중에 오면(다른 앱에 다녀와 두 번 보냄) 되돌아가지 않게 */
     var k, c, me = X, now = false, i, all;
-    if (r.res) { r.res.left = r.res.left || []; r.res.bad = r.res.bad || []; X.r.res = r.res; }
+    if (r.res && (n >= (X.mq || 0) || !X.r.res)) { r.res.left = r.res.left || []; r.res.bad = r.res.bad || []; X.r.res = r.res; X.mq = n; }
     if (r.me && r.me.s) X.s = +r.me.s;
     if (r.chk !== undefined) X.r.chk = r.chk;
     for (k in r.q || {}) if (own(r.q, k)) { c = X.r.q[k]; if (c && r.q[k]) { for (i in r.q[k]) if (own(r.q[k], i)) c[i] = r.q[k][i]; } }
     if (r.x && X.r.aud) { if (!isArr(X.r.aud.x)) X.r.aud.x = []; for (k in r.x) if (own(r.x, k)) X.r.aud.x[+k - 1] = r.x[k]; }
-    for (k in r.fx || {}) if (own(r.fx, k)) {
+    for (k in r.fx || {}) if (own(r.fx, k) && rk(r.fx[k]) >= rk(X.r.fx[k])) {
       X.r.fx[k] = r.fx[k];
-      if (!mid(k)) delete X.st[k];
+      if (done(k)) delete X.st[k];
       if (String(X.f) === k) now = true;
     }
     tell();
@@ -473,7 +478,11 @@
       all = X.r.res.bad.every(function (n) { return X.r.fx[n] && X.r.fx[n].r; });
       if (all) cel('re');
     }
-    if (me.v === 'f' && now) { fDraw(true); if (!mid(X.f)) glideF(); } else if (me.v === 'res') drawRes();
+    if (me.v === 'f' && now && nxt(X.f) && !(card(X.f) && card(X.f).kv)) { lput(); load(); return; }   /* 전에 받아 둔 옛 지문 자료 = 새것으로 다시 받음 */
+    if (me.v === 'f' && now) {
+      hold(350); fDraw(true);
+      if (!done(X.f) || !gram(X.f) && card(X.f)) focus('omI'); else glideF();
+    } else if (me.v === 'res') drawRes();
   }
   function cel(why2) { var c = X.o.cel; if (c && c.ok('lis') && c.once(X.id, why2)) { X.ce = 'lis'; X.cg = true; } }
   function celGo() { if (X.cg) { X.cg = false; X.o.cel.run(X.ce); } }
@@ -638,7 +647,7 @@
   /* ------------------------------------------------------------ 결과 */
   function nm(no) { return Q.nm(X.r.ty[X.ix[no]]); }
   function drawRes() {
-    var r = X.r, s = r.res, h, a = [], i, no, f, c = r.chk, two = s.lok != null, l = lim(), left = s.left.filter(function (x) { return !own(X.dt, 'x' + x); }).length, t, g = [], pt, p1, p2, dot = false;
+    var r = X.r, s = r.res, h, a = [], i, no, f, c = r.chk, two = s.lok != null, l = lim(), left = s.left.filter(function (x) { return !pend(x); }).length, t, g = [], pt, p1, p2, dot = false;
     X.v = 'res';
     /* 주인공 = 제한 시간 안의 점수 하나(점수가 없는 과제 = 맞은 수) */
     pt = s.pt != null; p1 = pt ? (two && s.lpt != null ? s.lpt : s.pt) : two ? s.lok : s.ok; p2 = pt ? s.pt : s.ok;
@@ -663,7 +672,7 @@
       t = '<div class="in"><h2 class="ttl">틀린 문항</h2>';
       for (i = 0; i < s.bad.length; i += 1) {
         no = s.bad[i]; f = r.fx[no];
-        a = f ? f.r ? ['고침', ' g'] : ['정답 봄', ''] : own(X.dt, 'x' + no) ? ['보내는 중', ''] : ['남음', ' vh'];
+        a = pend(no) ? ['보내는 중', ''] : f && !f.nx ? f.r ? ['고침', ' g'] : ['정답 봄', ''] : ['남음', ' vh'];
         t += '<button class="orw' + (i ? '' : ' n1') + (a[1] === ' vh' ? '' : ' fx') + '" type="button" data-o="f' + no + '"><span class="a">' + no + '번</span><span class="b">' + esc(nm(no)) + '</span><span class="c' + a[1] + '">' + a[0] + '</span></button>';
       }
       h += sec(t + '</div>');
@@ -680,20 +689,35 @@
   function pc1(a, b) { return b ? Math.max(0, Math.min(100, a * 100 / b)).toFixed(1) + '%' : '0'; }
 
   /* ------------------------------------------------------------ 틀린 문항 다시 풀기
-     걸음의 상태 st[번호] = {i 몇째 걸음, tr 틀리게 누른 수, no 틀리게 누른 곳, k 찾은 곳, dn 이 걸음을 마침, e 처음에 찾았는지, v 어휘 셋, g 어법 두 걸음,
-       근거 쓰기: m 맞게 누른 문장 · wt 쓰던 글 · wd 쓰기를 마침(그 뒤에만 보기 답을 화면에 넣음) · wx 두 번 틀려 쓰기를 건너뜀} */
+     답 다시 고르기(모르는 어휘를 누르면 뜻) → 한 곳 더 누르기(요지 문장 · 이어 주는 말) → 서버가 «끝»이면 정답과 막힌 곳,
+     «이어서»(fx.nx)면 칠한 문장의 어휘 둘 → 그 문장의 뜻 → 논리에서 막힌 아홉 유형만 근거 쓰기. 정답은 다 마친 뒤에 옴
+     걸음의 상태 st[번호] = {l 눌러 본 어휘 {기본꼴: 1 · 핵심 문장의 것은 2}, p 다시 고른 답, q 더 누른 곳, e 맞게 눌렀는지, k 맞게 누른 문장, w 어휘 둘에서 고른 것, g 어법 두 걸음, wt 쓰던 근거} */
   function ty(no) { return X.r.ty[X.ix[no]] || ''; }
   function card(no) { return X.r.q[no] || null; }
   function gram(no) { return ty(no) === 'R11' && !!card(no); }
   function mid(no) { var f = X.r.fx[no], c = card(no); return gram(no) && !!f && !f.v && !!(c.f && c.f.r) && !own(X.dt, 'y' + no); }   /* 어법: 다시 고른 뒤 두 걸음이 남음 */
+  function nxt(no) { var f = X.r.fx[no]; return !!(f && f.nx); }   /* 걸음이 남음 = 정답을 아직 모름 */
   function sts(no) { var c = card(no), f = X.r.fx[no], a = Q.steps(ty(no), c); return gram(no) && f && !(c.f && c.f.r) ? ['r'] : a; }
-  function S(no) { var s = X.st[no]; if (!s) s = X.st[no] = { i: 0, tr: 0, no: [], k: [], dn: 0, e: null, v: [], g: [] }; return s; }
-  function pend(no) { return own(X.dt, 'x' + no) && !X.r.fx[no]; }
-  function done(no) { return !!X.r.fx[no] && !mid(no); }
-  function curS(no) { if (done(no)) return ''; if (pend(no)) return 'r'; if (mid(no)) return sts(no)[Math.max(1, Math.min(2, S(no).g.length + 1))]; return sts(no)[Math.min(S(no).i, sts(no).length - 1)]; }
-  function nextNo(no) {   /* 아직 다시 안 고른 다음 번호 */
+  function S(no) { var s = X.st[no]; if (!s || !s.l) s = X.st[no] = { l: {}, p: null, q: null, e: null, k: null, w: [], g: [] }; return s; }
+  function pend(no) { return nxt(no) ? own(X.dt, 'y' + no) : own(X.dt, 'x' + no) && !X.r.fx[no]; }
+  function done(no) { return !!X.r.fx[no] && !mid(no) && !nxt(no); }
+  function top1(no) { var p = S(no).p, c = card(no); return p && c ? String(Q.order(c, p) || '').replace(/[^A-C]/g, '').charAt(0) : ''; }   /* 순서: 고른 차례의 첫 단락 */
+  function also(no) {   /* 답을 고른 뒤 한 곳 더 누르는 걸음 k b w · 없으면 '' */
+    var k = gram(no) ? '' : sts(no)[1] || '', c = card(no);
+    return k === 'b' && !(c.cl && c.cl[top1(no)]) ? '' : k;
+  }
+  function curS(no) {   /* 지금 걸음 = r 답 · k b w 한 곳 더 · v 어휘 둘 · t 문장 뜻 · y 근거 쓰기 · f p 어법 · q 보내는 중 · '' 마침 */
+    var f = X.r.fx[no], s, c;
+    if (done(no)) return '';
+    if (pend(no)) return 'q';
+    s = S(no); c = card(no);
+    if (mid(no)) return sts(no)[Math.max(1, Math.min(2, s.g.length + 1))];
+    if (nxt(no)) return f.w ? 'y' : (c.kv || []).every(function (x, i) { return s.w[i] === 0; }) ? 't' : 'v';
+    return s.p == null ? 'r' : also(no) || 'r';
+  }
+  function nextNo(no) {   /* 아직 다 풀지 않은 다음 번호 */
     var b = X.r.res.bad, i, j = b.indexOf(no), x;
-    for (i = 1; i <= b.length; i += 1) { x = b[(j + i + b.length) % b.length]; if (x !== no && !X.r.fx[x] && !pend(x)) return x; }
+    for (i = 1; i <= b.length; i += 1) { x = b[(j + i + b.length) % b.length]; if (x !== no && (!X.r.fx[x] || nxt(x)) && !pend(x)) return x; }
     return 0;
   }
   function openF(no) {
@@ -701,18 +725,19 @@
     if (!X.sub) { X.sub = 'f'; X.o.push(baseH() + '~f'); }
     toF(no);
   }
-  function toF(no) { pause(); hold(350); X.am = ''; X.f = no; X.t = 0; X.vm = ''; X.v = 'f'; fDraw(false); top0(); focus('omH'); }
+  function toF(no) { pause(); hold(350); X.am = ''; X.f = no; X.t = 0; X.vm = ''; X.gw = null; X.v = 'f'; fDraw(false); top0(); focus('omH'); }
   var LIVE = '<div class="ft lg mt0" id="omF"><div id="omQ" role="status" aria-live="polite"></div></div>';
   function fDraw(keep) {
     var no = X.f, b = X.r.res.bad, a;
     if (!keep || !$('omFb')) draw(head('목록', '', '<b>' + (b.indexOf(no) + 1) + '</b> / ' + b.length) + sec(band(no + '번', nm(no)) + '<div class="in" id="omFb"></div>' + LIVE, 'vs'));
-    a = D.activeElement; a = a && $('omFb').contains(a) ? ['data-s', 'data-b', 'data-w', 'data-m'].map(function (k) { return a.getAttribute(k) != null ? '[' + k + '="' + a.getAttribute(k) + '"]' : ''; }).join('') : '';
+    a = D.activeElement; a = a && $('omFb').contains(a) ? ['data-s', 'data-w', 'data-m'].map(function (k) { return a.getAttribute(k) != null ? '[' + k + '="' + a.getAttribute(k) + '"]' : ''; }).join('') : '';
     $('omFb').innerHTML = fBody(no); ev($('omFb')); fFoot();
     if (a) { a = $('omFb').querySelector(a); if (a) a.focus({ preventScroll: true }); }
     if ($('omAp')) { pA(); url(pth('a')); }
     pics(no); fit(1);
   }
   function wrt(no) { return Q.geu(ty(no), card(no)); }   /* 근거를 쓰는 문항 */
+  function gq(c) { return Q.why(c, c.kn) ? c.kn : c.k[0]; }   /* 근거를 쓸 문장 */
   function hd(c, n) { var a = String(c.s[n]).replace(/\s+/g, ' ').trim().split(' '); return '<i lang="en">' + esc(a.slice(0, 3).join(' ')) + (a.length > 3 ? ' …' : '') + '</i> '; }   /* 문장의 앞머리 */
   function geuH(c, m, g) {   /* 내 근거 · 보기 답 · 이 문장도 맞아요. m = 누른 문장(없으면 문장마다 한 줄) · g = 쓴 글 */
     var h = '', n = m != null && Q.why(c, m) ? +m : c.k[0], a = Q.see(c).filter(function (x) { return Q.why(c, x); }), one = m != null || !!g;
@@ -734,100 +759,116 @@
   }
   var READ = { R08: 1, R09: 1, R10: 1, R23: 1 };   /* 보기를 알아야 근거를 찾는 유형 = 처음부터 보기를 보임 */
   function fBody(no) {
-    var t = ty(no), c = card(no), a = sts(no), k = curS(no), f = X.r.fx[no], s = done(no) ? null : S(no), h = '', i, o = {}, d, tx, x, v, at = k ? a.indexOf(k) : a.length, cc = c, wr = wrt(no), m = f ? f.k : s && s.m, sn = wr && (f || !s || s.wd || s.wx);
-    if (a.length > 1) {
+    var t = ty(no), c = card(no), a = sts(no), k = curS(no), f = X.r.fx[no], d = done(no), n2 = nxt(no), s = d ? null : S(no), g = gram(no), h = '', i, o = {}, tx, x, at, me, cc = c, r = k === 'r' || (k === 'q' && !n2 && (!c || g));
+    if (g && a.length > 1) {
+      at = d ? a.length : Math.max(0, a.indexOf(k));
       h += '<ol class="stp">';
       for (i = 0; i < a.length; i += 1) h += '<li class="' + (i < at ? 'dn' : i === at ? 'on' : '') + '"' + (i === at ? ' aria-current="step"' : '') + '>' + Q.sn(t, a[i]) + '</li>';
       h += '</ol>';
     }
-    if (k === 'v') tx = '이 글에서 쓰인 뜻을 고르세요.';
+    if (r) tx = !c ? Q.tx(t, Q.g(t) === 'l' ? hasA(no) ? 'a' : 'w' : 'w') : g ? Q.tx(t, 'a') : '답을 다시 고르세요.';
     else if (k === 'f') tx = '바르게 고친 꼴을 고르세요.';
     else if (k === 'p') tx = '그렇게 고치는 까닭을 고르세요.';
-    else if (k === 'r') tx = !c ? Q.tx(t, Q.g(t) === 'l' ? hasA(no) ? 'a' : 'w' : 'w') : gram(no) ? Q.tx(t, 'a') : '답을 다시 고르세요.';
-    else if (k && k !== 'y') tx = Q.tx(t, 'a');   /* 근거 쓰기의 물음은 아래 판에 */
-    if (tx) h += '<p class="tx1" id="omI" tabindex="-1">' + esc(tx) + (!c && k ? '<br>' + (Q.g(t) === 'l' && hasA(no) ? '' : '시험지를 보며 다시 고르세요.') : '') + '</p>';
-    if (c && Q.nt(t)) h += '<p class="ntc"' + (tx ? '' : ' style="margin-top:0!important"') + '>' + esc(Q.nt(t)) + '</p>';
+    if (tx) h += '<p class="tx1" id="omI" tabindex="-1">' + esc(tx) + (!c ? '<br>' + (Q.g(t) === 'l' && hasA(no) ? '' : '시험지를 보며 다시 고르세요.') : '') + '</p>';
+    x = (r && c && c.gl ? '모르는 어휘를 누르면 뜻이 나와요. ' : '') + (c ? Q.nt(t) : '');
+    if (x) h += '<p class="ntc"' + (tx ? '' : ' style="margin-top:0!important"') + '>' + esc(x) + '</p>';
     if (!c && hasA(no) && Q.g(t) === 'l') h += audHTML(false) + (hasP(no) ? '<img class="lq" id="omLq" alt="' + no + '번 문제" hidden>' : '');
     if (c) {
-      if (k === 'k' || k === 'b' || k === 'w') {
-        if (!s.dn) { o.tap = { k: 's', b: 'b', w: 'w' }[k]; }
-        if (k === 'k') { o.no = s.no; o.k = s.dn ? wr ? Q.see(c) : s.k : []; }
-        if (k === 'b') { o.nb = s.no; if (s.dn) { o.yb = c.b1; o.c = true; } }
-        if (k === 'w') { o.nw = s.no; if (s.dn) o.c = true; }
-      } else {
-        o.k = wr ? (sn ? Q.see(c) : []).concat(m == null ? [] : [+m]) : f ? c.k : s && s.k && s.k.length ? s.k : a[0] === 'k' ? c.k : [];
-        if (wr && m != null) o.me = +m;
-        o.c = true;
-        if (k === 'v' && c.v[s.v.length]) o.vw = c.v[s.v.length][0];   /* 묻는 말을 지문에서 굵게 */
-        if (k === 'r' && !f && gram(no) && !pend(no)) o.tap = 'm';
-        if (f) { o.a = (f.a || [])[0]; o.p = f.p; if (k) { cc = {}; for (x in c) if (x !== 'f') cc[x] = c[x]; } }
-        else if (a[0] === 'b' && a.indexOf(k) > 0) o.yb = c.b1;
+      if (k === 'r') { if (g) o.tap = 'm'; if (c.gl) o.g = keys(s.l); }
+      else if (k === 'k') o.tap = 's';
+      else if (k === 'b' || k === 'w') { o.tap = 'w'; if (k === 'b') o.tb = top1(no); }
+      else if (k === 'q' && !n2) {   /* 방금 누른 곳 */
+        x = s.q == null ? '' : also(no);
+        if (x === 'k') o.me = +s.q; else if (x) { o.tap = 'w'; o.dn = 1; o.mw = s.q; if (x === 'b') o.tb = top1(no); }
+      } else if (n2) {
+        o.me = k === 'y' || f.w ? gq(c) : c.kn; o.k = [o.me];
+        if (k !== 'y' && !f.w) { o.vw = c.kv.map(function (y) { return y[0]; }); o.vi = c.kn; }
+      } else {   /* 마침 · 어법의 두 걸음 */
+        me = f.l && c.kn != null ? c.kn : f.k;
+        if (me != null) o.me = +me;
+        o.k = (wrt(no) ? Q.see(c) : c.k || []).concat(me == null ? [] : [+me]);
+        o.c = true; o.a = (f.a || [])[0]; o.p = f.p;
+        if (!d) { cc = {}; for (x in c) if (x !== 'f') cc[x] = c[x]; }
       }
       h += Q.pass(cc, o);
-      d = a[0] !== 'r' && at > 0;
-      if (wr) { if (f) h += '<div class="gb">' + geuH(c, m, f.g) + '</div>'; else if (sn && k !== 'k' && k !== 'y') h += '<p class="why">' + esc(m != null && Q.why(c, m) || c.w) + '</p>'; }
-      else if (c.w && d) h += '<p class="why">' + esc(c.w) + '</p>';
-      v = f && f.v && !gram(no) ? f.v : s ? s.v : [];
-      if (c.v && c.v.length && a.indexOf('v') >= 0 && (f || at >= a.indexOf('v'))) {
-        x = '';
-        for (i = 0; i < c.v.length; i += 1) if (f || v[i] != null) x += '<li><b lang="en">' + esc(c.v[i][0]) + '</b><span>' + esc(c.v[i][1]) + '</span>' + (v[i] === 0 ? '<em>다시 볼 어휘</em>' : '') + '</li>';
-        if (x) h += '<ul class="vl">' + x + '</ul>';
+      if (d) {
+        if (me != null && me === c.kn && c.km) h += '<p class="why"><span class="lb">칠한 문장의 뜻</span>' + esc(c.km[0]) + '</p>';
+        if (wrt(no)) h += '<div class="gb">' + geuH(c, f.k != null && +f.k === me && (!f.l || f.g != null) ? me : null, f.g) + '</div>';
+        else if (c.w) h += '<p class="why">' + esc(c.w) + '</p>';
+        h += wds(c, f, g);
+        if (g && c.f && c.f.p) h += '<p class="why">' + esc(c.f.p) + '</p>';
       }
-      if (f && !k && gram(no) && c.f && c.f.p) h += '<p class="why">' + esc(c.f.p) + '</p>';
     }
-    if (k === 'r' || !k || (c && READ[t])) h += optH(no, k);
-    if (f && !c && (x = xOf(no))) h += '<img class="lq" id="omLx" alt="' + no + '번 해설"' + (+x[0] && +x[1] ? ' width="' + +x[0] + '" height="' + +x[1] + '"' : '') + ' hidden>';
+    if (k === 'r' || d || (k === 'q' && !n2 && !also(no)) || (c && READ[t] && !n2)) h += optH(no, k);
+    if (d && !c && (x = xOf(no))) h += '<img class="lq" id="omLx" alt="' + no + '번 해설"' + (+x[0] && +x[1] ? ' width="' + +x[0] + '" height="' + +x[1] + '"' : '') + ' hidden>';
     return h;
   }
+  function wds(c, f, g) {   /* 어휘: 뜻을 물은 것은 한 줄씩 · 눌러 본 것은 이어서 */
+    var h = '', z = '', sn = {}, l = (f.l || []).map(function (x) { return String(x).replace(/^\*/, ''); });
+    function li(a, b, no) { h += '<li><b lang="en">' + esc(a) + '</b><span>' + esc(b) + '</span>' + (no ? '<em>다시 볼 어휘</em>' : '') + '</li>'; }
+    if (!f.l) { if (!g) (c.v || []).forEach(function (x, i) { li(x[0], x[1], f.v && f.v[i] === 0); }); } else {
+      (c.kv || []).forEach(function (x, i) { var m = Q.gw(c, x[0]), b = m ? m[0] : String(x[0]).toLowerCase(); sn['$' + b] = 1; li(x[0], x[1], f.w && f.w[i] || l.indexOf(b) >= 0); });
+      l.forEach(function (b) { var m = Q.gw(c, b); if (m && !sn['$' + b]) z += (z ? ' · ' : '') + '<b lang="en">' + esc(b) + '</b> ' + esc(m[1]); });
+    }
+    return (h ? '<ul class="vl">' + h + '</ul>' : '') + (z ? '<p class="vp"><span class="lb">눌러 본 어휘</span>' + z + '</p>' : '');
+  }
   function optH(no, k) {
-    var c = card(no), f = X.r.fx[no], op = c && Q.opts(c), first = X.pick[X.ix[no]], h = '', i, tap = k === 'r' && !f && !pend(no), p = pend(no) ? X.dt['x' + no].v.p : -1, cl, tg, A, B;
+    var c = card(no), f = done(no) ? X.r.fx[no] : null, op = c && Q.opts(c), first = X.pick[X.ix[no]], h = '', i, tap = k === 'r', p = f || tap ? -1 : S(no).p, cl, tg, A, B;
     for (i = 1; i <= 5; i += 1) {
       cl = ''; tg = '';
       if (f && (f.a || []).indexOf(i) >= 0) { cl = ' ok'; tg = '정답'; } else if (f && f.p === i) { cl = ' no'; tg = '고른 답'; }
-      if (!tg && first === i && (tap || f || p >= 0)) tg = op ? '처음 고른 답' : '처음 답';
-      A = tap ? '<button class="omo" type="button" data-o="r' + i + '"' : '<div class="omo' + cl + '"'; B = tap ? '</button>' : '</div>';
-      if (p >= 0) { A = '<button class="omo" type="button" disabled' + (p === i ? ' aria-pressed="true"' : ''); B = '</button>'; }
-      h += A + (op ? '' : ' aria-label="' + i + '번' + (tg ? ', ' + tg : '') + '"' + (tap || p >= 0 ? '' : ' role="img"')) + '>' + (op ? '<span class="n">' + Q.N[i - 1] + '</span><span class="t"' + (/[a-z]{3}/i.test(op[i - 1]) ? ' lang="en"' : '') + '>' + op[i - 1] + '</span>' : '<span class="n">' + i + '</span>') + (tg ? '<em>' + tg + '</em>' : '') + B;
+      if (!tg && first === i) { tg = op ? '처음 고른 답' : '처음 답'; if (!f) cl = ' was'; }   /* 틀린 답이니 다시 고를 수 없음 */
+      A = f ? '<div class="omo' + cl + '"' : '<button class="omo' + cl + '" type="button"' + (tap && first !== i ? ' data-o="r' + i + '"' : ' disabled' + (p === i ? ' aria-pressed="true"' : ''));
+      B = f ? '</div>' : '</button>';
+      h += A + (op ? '' : ' aria-label="' + i + '번' + (tg ? ', ' + tg : '') + '"' + (f ? ' role="img"' : '')) + '>' + (op ? '<span class="n">' + Q.N[i - 1] + '</span><span class="t"' + (/[a-z]{3}/i.test(op[i - 1]) ? ' lang="en"' : '') + '>' + op[i - 1] + '</span>' : '<span class="n">' + i + '</span>') + (tg ? '<em>' + tg + '</em>' : '') + B;
     }
     return '<div id="omO">' + (c && c.st && op ? '<p class="qs">' + esc(c.st) + '</p>' : '<div style="height:16px"></div>') + '<div class="' + (op ? 'ol' : 'o5') + '">' + h + '</div>' + (tap ? bt(0, 'r0', '모르겠어요', '', 'omt') : '') + '</div>';
   }
   function ie(a) { a = a || []; return Q.ansTx(a) + (a[a.length - 1] === 1 || a[a.length - 1] === 3 ? '이에요.' : '예요.'); }   /* 일 · 삼은 받침이 있음 */
-  function last3(no) { var c = card(no), s = S(no), n = c.v.length; return s.v.length >= n; }
-  function three(list, seed) {   /* 뜻 셋 단추 · data-o = c0(맞음) c1 c2 */
+  function three(list, seed, p) {   /* 셋 가운데 고르기 · data-o = c0(맞음) c1 c2 */
     var a = mix(seed, list.map(function (t, i) { return [t, i]; }));
-    return '<div class="ol">' + a.map(function (x) { return '<button class="omo" type="button" data-o="c' + x[1] + '"><span class="t">' + esc(x[0]) + '</span></button>'; }).join('') + '</div>';
+    return '<div class="ol">' + a.map(function (x) { return '<button class="omo" type="button" data-o="' + (p || 'c') + x[1] + '"><span class="t">' + esc(x[0]) + '</span></button>'; }).join('') + '</div>';
+  }
+  function had(no) {   /* 고른 답 한 줄 · 잘못 눌렀으면 바꾸기 */
+    var p = S(no).p, op = Q.opts(card(no));
+    return '<div class="pk"><p>고른 답 ' + (p ? '<span lang="en">' + Q.N[p - 1] + (op ? ' ' + op[p - 1] : '') + '</span>' : '모르겠어요') + '</p>' + bt(0, 'rb', '바꾸기', '', 'sm') + '</div>';
   }
   function fFoot() {
-    var no = X.f, k = curS(no), c = card(no), s = done(no) ? null : S(no), f = X.r.fx[no], h = '', n, e = $('omF'), wr = wrt(no), y = false;
+    var no = X.f, k = curS(no), c = card(no), s = done(no) ? null : S(no), f = X.r.fx[no], h = '', n, e = $('omF'), y = false, I = '<p class="h" id="omI" tabindex="-1">', lg = false;
     if (!e) return;
-    if (k === 'k' || k === 'b' || k === 'w') {
-      if (s.dn && wr) h = '<p class="h">밑줄 친 문장이에요.</p>' + geuH(c, null, '') + bt(1, 'nx', '다음');
-      else if (s.dn) h = '<p class="h ok">' + (s.tr < 2 ? '맞았어요.' : k === 'k' ? '밑줄 친 문장이에요.' : k === 'b' ? '(' + c.b1 + ') 단락이에요.' : '동그라미 친 말이에요.') + '</p>' + (c.w ? '<p>' + esc(c.w) + '</p>' : '') + bt(1, 'nx', '다음');
-      else if (s.no.length) h = '<p>' + esc(Q.hint(ty(no), c, k, s.no[s.no.length - 1])) + '</p>';
+    if (k === 'r') { if (X.gw) h = '<p class="gw"><b lang="en">' + esc(X.gw[0]) + '</b><span>' + esc(X.gw[1]) + '</span></p>'; }
+    else if (k === 'k' || k === 'b' || k === 'w') h = I + (k === 'b' ? '(' + top1(no) + ')의 ' : '') + esc(Q.tx(ty(no), 'a')) + '</p>' + had(no);
+    else if (k === 'q') {
+      h = X.net ? '<p class="h">연결이 끊겼어요.</p><p>고른 답은 남아 있어요. 이어지면 계속 풀 수 있어요.</p>' + bt(0, 're', '다시 보내기') + (nextNo(no) ? bt(1, 'nf', '다음 문항') : '') : '<p>' + (X.bad ? '지금은 닫힌 과제예요.' : '보내는 중이에요.') + '</p>';
+    } else if (k === 'v') {
+      lg = true;
+      h = I + '어휘의 뜻을 고르세요.</p><p class="nt2">' + esc(Q.kl(ty(no), c)) + '</p>' + c.kv.map(function (x, i) {
+        function b(j) { return ' type="button" data-o="v' + i + '_' + j + '" aria-pressed="' + (s.w[i] === j) + '"'; }
+        return '<div class="vq" role="group" aria-label="' + esc(x[0]) + '"><div class="vw"><b lang="en">' + esc(x[0]) + '</b><button class="btn-line oms sm"' + b(3) + '>모르겠어요</button></div><div class="v3">' +
+          mix(no + x[0], [[x[1], 0], [x[2], 1], [x[4], 2]]).map(function (z) { return '<button class="omo"' + b(z[1]) + '><span class="t">' + esc(z[0]) + '</span></button>'; }).join('') + '</div></div>';
+      }).join('');
+    } else if (k === 't') {
+      lg = true;
+      h = I + '칠한 문장의 뜻을 고르세요.</p><p class="nt2">' + c.kv.map(function (x) { return '<b lang="en">' + esc(x[0]) + '</b> ' + esc(x[1]); }).join(' · ') + '</p>' + three([c.km[0], c.km[1], c.km[3]], no + 't', 't') + bt(0, 't3', '모르겠어요', '', 'omt');
     } else if (k === 'y') {
       y = true;
-      h = s.wd ? '<div id="omI" tabindex="-1">' + geuH(c, s.m, s.wt) + '</div>' + bt(1, 'nx', '다음') :
-        '<p class="h" id="omI" tabindex="-1">' + esc(Q.tx(ty(no), 'y')) + '</p><input class="ytx" id="omYt" type="text" maxlength="100" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="무엇을 보고 알았나요?" aria-labelledby="omI" value="' + esc(s.wt || '') + '">' +
+      h = I + esc(Q.tx(ty(no), 'y')) + '</p><input class="ytx" id="omYt" type="text" maxlength="100" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="무엇을 보고 알았나요?" aria-labelledby="omI" value="' + esc(s.wt || '') + '">' +
         '<div class="two">' + bt(0, 'y0', '모르겠어요') + bt(1, 'y1', '확인') + '</div>';
-    } else if (k === 'v') {
-      h = X.vm || '';
-      if (last3(no)) h += bt(1, 'nx', '다음');
-      else { n = c.v[s.v.length]; h += '<p class="wd" lang="en">' + esc(n[0]) + '</p>' + three([n[1], n[2], n[3]], no + n[0]); }
-    } else if (pend(no)) {
-      h = X.net ? '<p class="h">연결이 끊겼어요.</p><p>고른 답은 남아 있어요. 이어지면 정답이 보여요.</p>' + bt(0, 're', '다시 보내기') + (nextNo(no) ? bt(1, 'nf', '다음 문항') : '') : '<p>보내는 중이에요.</p>';
     } else if (k === 'f' || k === 'p') {
-      n = s.g.length ? s.g[0] : -1;
+      lg = true; n = s.g.length ? s.g[0] : -1;
       if (k === 'f') h = '<p class="h ' + (f.r ? 'ok">맞았어요. 틀린 곳은 ' : 'no">틀린 곳은 ') + ie(f.a) + '</p>' + three([c.f.r].concat((c.f.x || []).slice(0, 2)), no + 'f');
       else h = '<p class="h ' + (n ? 'ok">맞았어요. ' : 'no">바른 꼴은 ') + '<span lang="en">' + esc(c.f.r) + '</span>' + (n ? '' : '입니다.') + '</p>' + three([c.f.p].concat((c.f.y || []).slice(0, 2)), no + 'p');
-    } else if (!k) {
-      h = X.vm || '';
-      if (h) { /* 어법의 까닭까지 방금 마침 = 그 한 줄이면 됨 */ } else if (f.r) h += '<p class="h ok">맞았어요.</p>'; else h += '<p class="h no">정답은 ' + ie(f.a) + '</p>';
+    } else {
+      lg = true; h = X.vm || '';
+      if (h) { /* 어법의 까닭까지 방금 마침 = 그 한 줄이면 됨 */ } else if (f.r) h += I.replace('"h"', '"h ok"') + '맞았어요.</p>'; else h += I.replace('"h"', '"h no"') + '정답은 ' + ie(f.a) + '</p>';
+      n = Q.wy(f.c);
+      if (n) h += '<p class="wy"><span class="lb">막힌 곳</span><b>' + n.a + '</b>' + (n.b ? ' ' + n.b : '') + '</p>';
       if (c && c.e) h += '<p>' + esc(c.e) + '</p>';
       n = nextNo(no);
       h += n ? bt(1, 'nf', '다음 문항') : bt(1, 'res', '결과 보기');
     }
     $('omQ').innerHTML = h;
-    e.className = 'ft' + (y ? ' yy' : ' lg') + (h ? '' : ' mt0');
+    e.className = 'ft' + (y ? ' yy' : lg ? ' lg' : '') + (h ? '' : ' mt0');
   }
   /* 고른 문장과 쓰는 칸이 함께 보이게: 자판이 올라오면(보이는 높이만 줄어듦) 아래 판을 자판 위로 올리고, sc 면 글을 밀어 고른 문장을 판 위에 둠 */
   function fit(sc) {
@@ -836,7 +877,7 @@
     if (i && D.activeElement === i && v && v.scale < 1.05) { top = v.offsetTop; bot = Math.min(H, v.offsetTop + v.height); up = H - v.height > 80; }
     y = up ? Math.round(H - v.height) + 'px' : '';
     if (q.style.marginBottom !== y) q.style.marginBottom = y;
-    m = X.o.app.querySelector(f.className.indexOf('yy') >= 0 ? '.od-s.me' : '.od-v');
+    m = X.o.app.querySelector('.od-s.me');
     for (n = 0; n < 4; n += 1) {
       f.style.transform = '';
       r = f.getBoundingClientRect();
@@ -856,75 +897,77 @@
     if (r.bottom <= v - b && r.top >= 0) return;
     glide((w.pageYOffset || 0) + (r.height > v - b - 20 ? r.top - 12 : r.bottom - (v - b) + 12));
   }
-  function tapP(k, v) {   /* 지문에서 누름 */
-    var no = X.f, s, c = card(no), r, m;
-    if (X.v !== 'f' || curS(no) !== (k === 'm' ? 'r' : k) || held()) return;
-    if (k === 'm') { repick(+v); return; }
-    s = S(no);
-    if (s.dn || s.no.indexOf(k === 'k' ? +v : v) >= 0) return;
-    if (Q.hit(ty(no), c, k, v)) {
-      if (s.e == null) s.e = s.tr ? 0 : 1;
-      if (k === 'k' && wrt(no)) {   /* 맞게 누른 문장을 남기고 바로 근거 쓰기로 */
-        r = X.o.app.querySelector('.od [data-i="' + +v + '"]').getBoundingClientRect().top;
-        s.m = +v; s.i = sts(no).indexOf('y'); s.tr = 0; s.no = []; hold(350);
-        lput(); fDraw(true); m = X.o.app.querySelector('.od-s.me'); if (m) { w.scrollBy(0, m.getBoundingClientRect().top - r); fit(1); }
-        focus('omI'); return;
-      }
-      s.dn = 1; if (k === 'k') s.k = c.k[0] === +v ? [+v] : [c.k[0], +v];
-    } else {
-      s.e = 0; s.tr += 1; s.no.push(k === 'k' ? +v : v);
-      if (s.tr >= 2) { s.dn = 1; if (k === 'k') { s.k = [c.k[0]]; if (wrt(no)) s.wx = 1; } }
-    }
-    lput(); fDraw(true);
+  function tapG(b) {   /* 답을 다시 고르는 동안 지문의 어휘를 누름 = 뜻을 보이고 적어 둠 */
+    var no = X.f, c = card(no), s, g;
+    if (X.v !== 'f' || curS(no) !== 'r') return;
+    g = Q.gw(c, b); if (!g) return;
+    s = S(no); X.gw = [g[0], g[1]];
+    if (g[2] && !own(s.l, g[0]) && keys(s.l).length < 40) { s.l[g[0]] = own(Q.gk(c), g[0]) ? 2 : 1; lput(); }
+    if (own(s.l, g[0])) [].forEach.call(X.o.app.querySelectorAll('.od-g'), function (e) { if (e.getAttribute('data-g') === g[0]) e.className = 'od-g on'; });
+    fFoot();
   }
-  function nx() {
-    var no = X.f, s = S(no);
-    if (held()) return;
-    if (curS(no) === 'y' && !s.wd) return;
-    s.i += curS(no) === 'k' && s.wx ? 2 : 1; s.tr = 0; s.no = []; s.dn = 0; X.vm = '';   /* 두 번 틀림 = 쓰기를 건너뜀 */
-    hold(350);   /* 빨리 두 번 누르면 같은 자리에 온 보기가 눌려 고르지 않은 답이 남음 */
-    lput(); fDraw(true); focus('omI');
-    if (curS(no) === 'r') glideF(); else if (curS(no) === 'v') { /* 그대로 */ }
+  function tapP(k, v) {   /* 지문에서 누름 */
+    var no = X.f, k2 = curS(no), s;
+    if (X.v !== 'f') return;
+    if (k === 'm') { if (k2 === 'r') repick(+v); return; }
+    if (k2 !== 'k' && k2 !== 'b' && k2 !== 'w' || (k === 's') !== (k2 === 'k')) return;
+    s = S(no); s.q = v; s.e = Q.hit(ty(no), card(no), k2, v, k2 === 'b' ? top1(no) : '') ? 1 : 0; s.k = k2 === 'k' && s.e ? +v : null;
+    send1(no);
+  }
+  function repick(p) {   /* 답을 다시 고름 → 한 곳 더 누르기(없으면 바로 보냄) */
+    var no = X.f, s, k;
+    if (curS(no) !== 'r' || held() || p && p === X.pick[X.ix[no]]) return;
+    s = S(no); s.p = p; s.q = s.e = s.k = null; X.gw = null; X.vm = '';
+    k = also(no);
+    if (!k) { if (!p && !gram(no) && sts(no)[1] === 'b') s.e = 0; send1(no); return; }
+    hold(350); lput(); fDraw(true); focus('omI');
+    k = X.o.app.querySelector(k === 'b' ? '.od-w' : '.od'); if (k) glide((w.pageYOffset || 0) + k.getBoundingClientRect().top - (curS(no) === 'b' ? w.innerHeight * .3 : 14));
+  }
+  function send1(no) {
+    var s = S(no), d = { p: s.p, e: s.e, l: keys(s.l).map(function (b) { return (s.l[b] === 2 ? '*' : '') + b; }) };
+    if (s.k != null) d.k = s.k;
+    hold(350); X.gw = null; X.vm = '';
+    put('x' + no, d); fDraw(true); dirty(0);
+  }
+  function again1() {   /* 잘못 고른 답 바꾸기 */
+    var no = X.f;
+    if (!/^[kbw]$/.test(curS(no))) return;
+    S(no).p = null; hold(350); lput(); fDraw(true); focus('omI'); glideF();
+  }
+  function pickV(i, j) {   /* 어휘의 뜻: 다 고르면 저절로 다음으로 */
+    var no = X.f, s, c = card(no), a, e;
+    if (curS(no) !== 'v') return;
+    s = S(no); s.w[i] = j;
+    a = c.kv.map(function (x, n) { return s.w[n] == null ? null : s.w[n]; });
+    if (a.indexOf(null) >= 0) { lput(); fFoot(); e = X.o.app.querySelector('[data-o="v' + i + '_' + j + '"]'); if (e) e.focus({ preventScroll: true }); return; }
+    hold(350);
+    if (a.some(function (x) { return x; })) { put('y' + no, { w: a }); fDraw(true); dirty(0); } else { lput(); fDraw(true); focus('omI'); }
+  }
+  function pickT(j) {   /* 칠한 문장의 뜻 */
+    var no = X.f;
+    if (curS(no) !== 't') return;
+    hold(350); put('y' + no, { w: S(no).w.slice(0, card(no).kv.length), m: j }); fDraw(true); dirty(0);
   }
   function wrote(ok) {   /* 근거 쓰기: 확인 · 모르겠어요 */
-    var no = X.f, s, e = $('omYt'), t;
+    var no = X.f, e = $('omYt'), t;
     if (X.v !== 'f' || curS(no) !== 'y' || !e || held()) return;
-    s = S(no); if (s.wd) return;
     t = ok ? String(e.value).replace(/\s+/g, ' ').trim().slice(0, 100) : '';
     if (ok && !t) { e.focus(); return; }
-    hold(350);
-    s.wt = t; s.wd = 1; e.blur();
-    lput(); fDraw(true); focus('omI');
+    hold(350); e.blur();
+    put('y' + no, { g: t, k: gq(card(no)) }); fDraw(true); dirty(0);
   }
-  function choose(j) {   /* 셋 가운데 고르기: 어휘 · 어법의 바른 꼴 · 까닭 */
-    var no = X.f, k = curS(no), s = S(no), c = card(no), x;
-    if (held()) return;
+  function choose(j) {   /* 어법: 바른 꼴 · 까닭 */
+    var no = X.f, k = curS(no), s, c = card(no);
+    if (held() || k !== 'f' && k !== 'p') return;
     hold(350);
-    if (k === 'v') {
-      x = c.v[s.v.length]; if (!x) return;
-      s.v.push(j ? 0 : 1);
-      X.vm = '<p class="h ' + (j ? 'no' : 'ok') + '"><span lang="en">' + esc(x[0]) + '</span> ' + esc(x[1]) + (j ? ' · 다시 볼 어휘' : ' · 맞았어요') + '</p>';
-    } else if (k === 'f' || k === 'p') {
-      s.g.push(j ? 0 : 1);
-      if (s.g.length >= 2) {
-        X.vm = '<p class="h ' + (j ? 'no">까닭: ' + esc(c.f.p) : 'ok">까닭도 맞았어요.') + '</p>';
-        put('y' + no, { v: s.g.slice(0, 2) });
-        X.r.fx[no].v = s.g.slice(0, 2); delete X.st[no];
-        dirty(0);
-      }
-    } else return;
+    s = S(no); s.g.push(j ? 0 : 1);
+    if (s.g.length >= 2) {
+      X.vm = '<p class="h ' + (j ? 'no">까닭: ' + esc(c.f.p) : 'ok">까닭도 맞았어요.') + '</p>';
+      put('y' + no, { v: s.g.slice(0, 2) });
+      X.r.fx[no].v = s.g.slice(0, 2); delete X.st[no];
+      dirty(0);
+    }
     lput(); fDraw(true); focus('omI');
-  }
-  function repick(p) {
-    var no = X.f, s, d;
-    if (curS(no) !== 'r' || X.r.fx[no] || pend(no) || held()) return;
-    hold(350); X.vm = '';
-    s = S(no);
-    d = { p: p, e: s.e, v: s.v.length ? s.v : null };
-    if (s.m != null) d.k = s.m;
-    if (s.wd) d.g = s.wt || '';
-    put('x' + no, d);
-    fDraw(true); dirty(0);
   }
   function nf() { var n = nextNo(X.f); if (n) toF(n); else back(); }
 
@@ -1056,13 +1099,13 @@
   function click(e) {
     var n = e.target, a, i, m;
     if (!X) return;
-    while (n && n !== D && !(n.getAttribute && (n.getAttribute('data-o') || (n.getAttribute('role') === 'button' && /(^| )od-/.test(n.className))))) n = n.parentNode;
+    while (n && n !== D && !(n.getAttribute && (n.getAttribute('data-o') || n.getAttribute('data-g') != null || (n.getAttribute('role') === 'button' && /(^| )od-/.test(n.className))))) n = n.parentNode;
     if (!n || n === D || !X.o.app.contains(n) || n.disabled) return;
     e.preventDefault();
     a = n.getAttribute('data-o');
     if (held() && !/^(back|again|play|b10|run)$/.test(a || '')) return;
-    if (!a) { ['s', 'b', 'w', 'm'].some(function (k) { var v = n.getAttribute('data-' + k); if (v == null) return false; tapP(k === 's' ? 'k' : k, v); return true; }); return; }
-    i = +a.slice(1);
+    if (!a) { ['g', 's', 'w', 'm'].some(function (k) { var v = n.getAttribute('data-' + k); if (v == null) return false; if (k === 'g') tapG(v); else tapP(k, v); return true; }); return; }
+    i = parseInt(a.slice(1), 10);
     if (a === 'back') back();
     else if (a === 'again') load();
     else if (a === 's1') start(X.r.mins ? 1 : 0);
@@ -1076,7 +1119,7 @@
     else if (a === 'endn') { if (!X.busy) noAsk(); }
     else if (a === 'fix') { m = X.r.res.left.filter(function (x) { return !pend(x); }); if (m.length) openF(m[0]); }
     else if (a === 'chk') X.o.on.go('c', X.id);
-    else if (a === 'nx') nx();
+    else if (a === 'rb') again1();
     else if (a === 'y1' || a === 'y0') wrote(a === 'y1');
     else if (a === 'nf') nf();
     else if (a === 'res') back();
@@ -1093,6 +1136,8 @@
     else if (/^f\d+$/.test(a)) openF(i);
     else if (/^c[0-2]$/.test(a)) choose(i);
     else if (/^r[0-5]$/.test(a)) repick(i);
+    else if (/^v\d_[0-3]$/.test(a)) pickV(i, +a.charAt(a.length - 1));
+    else if (/^t[0-3]$/.test(a)) pickT(i);
     else if (/^o[1-5]$/.test(a)) { if (X.ask) return; if (X.cp[X.i] !== i) { X.cp[X.i] = i; put('p' + X.i, i); dirty(); press1(n); m = X.o.app.querySelectorAll('.dots i')[X.i]; if (m) m.className = 'f c'; $('omQ').innerHTML = navC(); } }
     else if (/^w\d+_[1-3]$/.test(a)) { if (X.ask) return; m = a.slice(1).split('_'); if (X.vp[+m[0]] !== +m[1]) { X.vp[+m[0]] = +m[1]; put('v' + m[0], +m[1]); dirty(); press1(n); $('omQ').innerHTML = navC(); } }
     else if (/^x\d+$/.test(a)) { X.ox[i] = !X.ox[i]; n.setAttribute('aria-expanded', String(X.ox[i])); m = $('omX' + i); m.hidden = !X.ox[i]; m.innerHTML = X.ox[i] ? exH(i) : ''; ev(m); }

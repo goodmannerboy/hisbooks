@@ -2,7 +2,7 @@
 """히즈클래스 «OMR 채점» 학생 화면(OM1) 시험 · 연습 서버(?demo=1&t=1&omr=1&lis=1 · class-mock-omr.js)
 python _check/class_omr_e2e.py            (전부 · 갈래마다 따로 켬)
 python _check/class_omr_e2e.py 풀기 오답   (이름이 든 것만)
-- 이름: 첫줄 · 칸 · 시작 · 풀기 · 시계 · 닫았다 · 끊김 · 채점 · 엇갈림 · 결과 · 헷갈림 · 오답 · 쓰기 · 자판 · 두번 · 양쪽 · 어법 · 카드없음 · 이어서 · 다함 · 확인 · 종이 · 주소 · 알림 · 옛서버 · 장면 · 꼴 · 꼴어둠 · 폭 · 웹킷
+- 이름: 첫줄 · 칸 · 시작 · 풀기 · 시계 · 닫았다 · 끊김 · 채점 · 엇갈림 · 결과 · 헷갈림 · 오답 · 걸음 · 어휘누르기 · 막힌곳 · 막힌곳둘 · 칠한문장 · 쓰기 · 쓰기둘 · 자판 · 두번 · 양쪽 · 늦은답 · 늦은답둘 · 옛다시풀기 · 어법 · 카드없음 · 이어서 · 다함 · 확인 · 종이 · 주소 · 알림 · 옛서버 · 장면 · 꼴 · 꼴어둠 · 폭 · 웹킷
 - 지문 · 보기 · 정답은 연습 서버가 지어낸 것뿐 · 바깥 요청은 모두 막음 · HIS_OMR_SHOTS=폴더 면 그림을 남김 · HIS_OMR_ENG=webkit 이면 모두 웹킷으로
 """
 import sys, os, re, subprocess
@@ -194,11 +194,8 @@ def t_off():
         c, p = start(R); off(p, True); p.evaluate("() => { location.hash = '#o=' + LecMock.omr.ids.O2; }"); p.wait_for_selector('[data-o=again]'); ck('여는 중 끊김 = 다시 해 보기', True); shot(p, '20 끊김'); off(p, False); p.click('[data-o=again]'); p.wait_for_selector('#omT'); ck('다시 = 열림', True)
         off(p, True); t0 = p.evaluate('performance.now()'); dig(p, 2); ck('끊겨도 답은 바로 보임', cell(p, 25)['t'] == '2'); p.wait_for_timeout(1800); ck('«연결되면 저장돼요»', '연결되면 저장돼요' in txt(p, '#omW'), txt(p, '#omW'))
         p.click('[data-o=end]'); p.click('[data-o=endy]'); p.wait_for_function("() => /연결이 끊겼어요/.test(document.querySelector('#omE').textContent)"); ck('채점하다 끊김 = 알림 · 답 그대로', p.locator('[data-o=endy]').is_enabled() and not tr(p, 'O2')['graded_at']); off(p, False); p.click('[data-o=endy]'); p.wait_for_selector('#omR'); a = tr(p, 'O2'); ck('이어지면 답과 함께 채점', a['graded_at'] and a['pick'][7] == 2, a['pick']); c.close()
-        c, p = start(R, go='oO3'); js(p, '[data-o=f31]'); p.wait_for_timeout(300); off(p, True)
-        k = p.evaluate(CARD, 31); js(p, '[data-s="%d"]' % k['k'][0]); p.fill('#omYt', '끊긴 채 쓴 근거'); p.wait_for_timeout(400); p.click('[data-o=y1]'); p.wait_for_timeout(400); p.click('[data-o=nx]')
-        for i in range(3): js(p, '#omF [data-o=c0]'); p.wait_for_timeout(380)
-        p.click('[data-o=nx]'); p.wait_for_timeout(300); js(p, '[data-o=r2]'); p.wait_for_function("() => /연결이 끊겼어요/.test(document.querySelector('#omF').innerText)"); ck('다시 고르다 끊김 = 고른 답이 남고 정답은 안 보임', '정답은' not in txt(p) and '다음 문항' in txt(p, '#omF'), txt(p, '#omF')); shot(p, '21 다시 고르다 끊김')
-        p.click('[data-o=nf]'); p.wait_for_timeout(300); ck('다음 문항으로 갈 수 있음', '33번' in txt(p, '#omH')); p.go_back(); p.wait_for_selector('#omR'); ck('결과에 «보내는 중» · 남은 수에서 뺌', any('31번' in x and '보내는 중' in x for x in rows(p)) and '남은 7문항' in txt(p, '#omR'), rows(p)); p.reload(); p.wait_for_selector('#omR'); p.wait_for_timeout(1300); a = tr(p, 'O3'); ck('이어지면 저절로 감(걸음의 결과와 쓴 글까지)', a['fix'].get('31') and a['fix']['31']['e'] == 1 and a['fix']['31']['v'] == [1, 1, 1] and a['fix']['31']['g'] == '끊긴 채 쓴 근거' and a['fix']['31']['k'] == k['k'][0], a['fix'].get('31')); ck('결과가 바뀜', any('31번' in x and '보내는 중' not in x and '남음' not in x for x in rows(p)), rows(p)); clean(p); c.close()
+        c, p = start(R, go='oO3'); openf(p, 31); walk(p, 31, 'x', False, stop='y', say=False); off(p, True); p.fill('#omYt', '끊긴 채 쓴 근거'); p.click('[data-o=y1]'); p.wait_for_function("() => /연결이 끊겼어요/.test(document.querySelector('#omF').innerText)"); ck('다시 고르다 끊김 = 정답은 안 보임', not leak(p, 31) and '다음 문항' in txt(p, '#omF'), (leak(p, 31), txt(p, '#omF')))
+        p.click('[data-o=nf]'); p.wait_for_timeout(300); ck('다음 문항으로 갈 수 있음', '33번' in txt(p, '#omH')); p.go_back(); p.wait_for_selector('#omR'); ck('결과에 «보내는 중» · 남은 수에서 뺌', any('31번' in x and '보내는 중' in x for x in rows(p)) and '남은 7문항' in txt(p, '#omR'), rows(p)); off(p, False); p.reload(); p.wait_for_selector('#omR'); p.wait_for_timeout(1300); a = fixed(p, 31); ck('이어지면 저절로 감(걸음의 결과와 쓴 글까지)', a and a['e'] == 0 and a['w'] == [0, 0] and a['m'] == 0 and a['g'] == '끊긴 채 쓴 근거' and not a.get('n'), a); ck('결과가 바뀜', any('31번' in x and '보내는 중' not in x and '남음' not in x for x in rows(p)), rows(p)); clean(p); c.close()
 
 
 def t_grade():
@@ -206,8 +203,8 @@ def t_grade():
     with Run() as R:
         c, p = start(R, go='oO2'); calls(p); ck('다 안 골랐으면 상아 단추', 'oms' in p.get_attribute('#omEn', 'class')); p.click('[data-o=end]'); ck('비운 문항 알림', '비운 문항이 21개 있어요.' in txt(p, '#omQ') and '더 풀기' in txt(p, '#omQ'), txt(p, '#omQ')); shot(p, '07 비운 문항'); p.click('[data-o=endn]'); ck('더 풀기 = 숫자판으로', p.locator('[data-o=d1]').count() == 1 and not tr(p, 'O2')['graded_at'])
         for n in range(25, 46): tapcell(p, n); p.evaluate("() => document.querySelector('[data-o=d%d]').click()" % (n % 5 + 1))
-        ck('모두 고르면 초록', 'omp' in p.get_attribute('#omEn', 'class')); p.click('[data-o=end]'); ck('다 골라도 한 번 물음(되돌릴 수 없음)', '채점할까요?' in txt(p, '#omQ') and '답을 바꿀 수 없어요' in txt(p, '#omQ')); p.keyboard.press('Escape'); ck('Esc = 닫힘', p.locator('[data-o=d1]').count() == 1); p.click('[data-o=end]')
-        free(p); p.evaluate("() => { const b = document.querySelector('[data-o=endy]'); b.click(); b.click(); }"); p.wait_for_selector('#omR'); n = p.evaluate("() => window.__c.filter(x => x[1] && x[1].end).length"); ck('두 번 눌러도 채점은 한 번', n == 1, n); a = tr(p, 'O2'); ck('마지막에 누른 답까지 채점', a['graded_at'] and 0 not in a['pick'], a['pick']); ck('일부만 푸는 과제 = 점수와 등급 없음', '등급' not in txt(p, '#omR'), txt(p, '#omR')); clean(p)
+        ck('모두 고르면 초록', 'omp' in p.get_attribute('#omEn', 'class')); p.click('[data-o=end]'); ck('다 골라도 한 번 물음(되돌릴 수 없음)', '채점할까요?' in txt(p, '#omQ') and '답을 바꿀 수 없어요' in txt(p, '#omQ')); p.keyboard.press('Escape'); ck('Esc = 닫힘', p.locator('[data-o=d1]').count() == 1); free(p); p.click('[data-o=end]'); free(p)
+        p.evaluate("() => { const b = document.querySelector('[data-o=endy]'); b.click(); b.click(); }"); p.wait_for_selector('#omR'); n = p.evaluate("() => window.__c.filter(x => x[1] && x[1].end).length"); ck('두 번 눌러도 채점은 한 번', n == 1, n); a = tr(p, 'O2'); ck('마지막에 누른 답까지 채점', a['graded_at'] and 0 not in a['pick'], a['pick']); ck('일부만 푸는 과제 = 점수와 등급 없음', '등급' not in txt(p, '#omR'), txt(p, '#omR')); clean(p)
         p.go_back(); p.wait_for_selector('.s1om'); c.close()
         c, p = start(R, go='oO2'); p.evaluate("() => { const o = LecMock.omr, d = LecMock.db(), t = d.om.tr[o.ids.O2 + '|" + HN + "']; t.graded_at = t.last_at; t.used = 900; t.run_at = null; LecMock.save(d); }"); dig(p, 1); p.wait_for_selector('#omR', timeout=6000); ck('다른 기기에서 채점했으면 결과로', True); clean(p); c.close()
 
@@ -249,6 +246,13 @@ def t_cross():
         c, p = start(R, go='oO1'); lose(p, 'start'); p.click('[data-o=s1]'); p.wait_for_function("() => /연결이 끊겼어요/.test(document.querySelector('#omE').textContent)"); p.click('[data-o=s1]'); p.wait_for_selector('#omT'); ck('시작은 됐는데 답만 끊김 = 다시 누르면 그대로 이어짐', tr(p)['clk'] and txt(p, '#omP') == '멈춤'); clean(p); c.close()
         # 그사이 정답이 고쳐짐
         c, p = start(R, db="delete T('O3').fix['8']", go='oO3'); js(p, '[data-o=f8]'); p.wait_for_timeout(500); srv(p, "const k = d.om.key.find(k => k.id === d.om.omr.find(x => x.id === o.ids.O3).key); k.ans[8 - k.no1] = '*'"); js(p, '[data-o=r3]'); p.wait_for_selector('#omR', timeout=6000); ck('고치던 문항이 맞은 것이 됨 = 결과로(«보내는 중»에 안 멈춤)', not any(x.startswith('8번') for x in rows(p)) and '보내는 중' not in txt(p), rows(p)); clean(p); c.close()
+        c, p = start(R, go='oO3'); openf(p, 24); pick(p, 24, 2); spot(p, 24, 'k', 2, False); s = step(p); srv(p, "const k = d.om.key.find(k => k.id === d.om.omr.find(x => x.id === o.ids.O3).key); k.ans[24 - k.no1] = '*'"); js(p, '[data-o=v0_0]'); js(p, '[data-o=v1_0]'); js(p, '[data-o=t0]'); p.wait_for_selector('#omR', timeout=6000); ck('걸음을 보내는 사이에 맞은 것이 됨 = 다시 불러와 결과로', s == 'v' and not any(x.startswith('24번') for x in rows(p)) and '보내는 중' not in txt(p), (s, rows(p))); clean(p); c.close()
+        # 그사이 선생님이 과제를 닫음(숨김): 다시 고르기에서도, 걸음에서도 까닭을 말함
+        for w in ('fix', 'stp'):
+            c, p = start(R, go='oO3'); openf(p, 24); pick(p, 24, 2); HID = "d.om.omr.find(x => x.id === o.ids.O3).hidden = true"
+            if w == 'fix': srv(p, HID); spot(p, 24, 'k', 2, False)
+            else: spot(p, 24, 'k', 2, False); step(p); srv(p, HID); js(p, '[data-o=v0_0]'); js(p, '[data-o=v1_0]'); p.wait_for_timeout(500); js(p, '[data-o=t0]') if p.evaluate(STEP) == 't' else None
+            p.wait_for_timeout(700); t = txt(p, '#omF'); ck('닫힌 과제(%s) = «지금은 닫힌 과제예요.» · 정답은 안 보임' % w, '지금은 닫힌 과제예요.' in t and '보내는 중' not in t and not leak(p, 24), t); ck('  뒤로 갈 수 있음', (p.click('[data-o=back]'), p.wait_for_timeout(600), p.locator('#omF').count())[-1] == 0, txt(p)[:120]); clean(p); c.close()
         # 소리: 첫 누름 안에서 재생을 부름(아이폰은 누름과 떨어진 재생을 막음)
         for g, s in (('oO1', '[data-o=s1]'), ('oO3', '[data-o=f8]')):
             c, p = start(R, db="delete T('O3').fix['8']", go=g); js(p, s); p.wait_for_selector('#omAp'); p.wait_for_timeout(700); a = p.evaluate("() => { HTMLMediaElement.prototype.play = function () { window.__pl = window.__in ? 1 : 2; return Promise.reject(new DOMException('x', 'NotAllowedError')); }; window.__in = 1; document.querySelector('#omAp').click(); window.__in = 0; return window.__pl; }"); p.wait_for_timeout(200); ck('첫 누름 안에서 바로 재생 · 막히면 «한 번 더 눌러 주세요.»', a == 1 and txt(p, '#omAt') == '한 번 더 눌러 주세요.', (a, txt(p, '#omAt'))); c.close()
@@ -275,125 +279,252 @@ def t_flag():
 WR = '글쓴이가 이 문장에서 할 일을 바로 말해요'
 
 
+# ---------------------------------------------------------------- 다시 풀기(12-30 새 차례)
+# r 답 다시 고르기(지문의 어휘를 누르면 뜻) → k 문장 · b 순서의 이어 주는 말 · w 넣기의 이어 주는 말 → 서버가 «이어서»(nx)면 v 어휘 둘 → t 문장 뜻 → y 근거 한 줄 → end
+# 어법은 r → f 바른 꼴 → p 까닭 → end · q = 보내는 중이거나 끊김
+STEP = """() => { const h = s => !!document.querySelector('.omw ' + s), c = document.querySelector('.stp li.on');
+  return !document.querySelector('#omFb') ? '' : h('[data-o=re]') ? 'q' : h('#omYt') ? 'y' : h('[data-o=v0_0]') ? 'v' : h('[data-o=t0]') ? 't' : h('#omF [data-o=c0]') ? (c && c.textContent === '까닭' ? 'p' : 'f') : h('[data-o=r0]') ? 'r'
+    : h('.od [data-s][role=button]') ? 'k' : h('.od [data-w][role=button]') ? (h('.od-gv [data-w]') ? 'w' : 'b') : h('[data-o=nf], .omw [data-o=res]') ? 'end' : 'q'; }"""
+# 아직 물을 것이 남은 문항의 화면에 정답 · 맞았는지 · 해설 · 보기 답 · 보기 이름이 (읽기 도구가 읽는 글까지) 새는 것 · 처음 낸 답의 표시(«처음 고른 답»)는 괜찮음
+LEAK = """(no) => { const x = LecMock.omr.Q.g1_2025_09[no] || {}, j = x.j || {}, w = document.querySelector('.omw'), out = [], n = s => String(s).replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\\s+/g, ' '), h = n(w.outerHTML);
+  [j.e, j.w].concat(j.kw || [], j.f ? [j.f.p] : []).forEach(t => { if (t && h.indexOf(n(t)) >= 0) out.push('글: ' + t.slice(0, 16)); });
+  ['정답', '맞았어요', '틀렸', '틀린 곳은', '막힌 곳', '해설', '보기 답', '내 근거'].forEach(t => { if (h.indexOf(t) >= 0) out.push(t); });
+  ['.omo.ok', '.omo.no', '.od-bl.on', '.od-in', '.od-fx', '.od-c', '.od-m.on', '.od-m.no', '.od-s.x', '.od-b.yes', '.vl', '.wy', '#omLx'].forEach(s => { if (w.querySelector(s)) out.push(s); });
+  return out; }"""
+
+
+def ans(p, no): return p.evaluate("(no) => { const k = LecMock.omr.keys.find(k => k.rk === 'g1_2025_09'); return k.ans[no - k.no1].split(',').map(Number); }", no)
+def step(p):   # 보내는 동안을 지나 지금 걸음(끊겼으면 'q')
+    try: p.wait_for_function("(f) => { const s = eval(f)(); return s !== 'q' || document.querySelector('.omw [data-o=re]'); }", arg=STEP, timeout=6000)
+    except Exception: pass
+    return p.evaluate(STEP)
+def leak(p, no): return p.evaluate(LEAK, no)
+def net(p):   # 서버가 보낸 답을 적어 둠
+    p.evaluate("() => { const f = LecMock.rpc; window.__n = []; LecMock.rpc = function (n) { const g = x => { if (/omr/.test(n)) window.__n.push(JSON.parse(JSON.stringify(x))); return x; }, r = f.apply(this, arguments); return r && r.then ? r.then(g) : g(r); }; }")
+def spill(p, no):   # 받은 답 가운데, 그 문항이 아직 안 끝났는데 딸려 온 것(정답 a · 맞음 r · 막힌 곳 c · 해설 e · 바른 꼴 f · 보기 이름 ol · 해설 그림)
+    return p.evaluate("""(no) => { const out = [], ok = ['p', 'e', 'k', 'l', 'w', 'm', 'nx']; let n = 0; window.__n.forEach(r => { const f = r.fx && r.fx[no], q = r.q && r.q[no]; if (f && !f.nx) return; if (!f && !q) return; n += 1;
+      Object.keys(f || {}).forEach(k => { if (ok.indexOf(k) < 0) out.push('fx.' + k); }); ['e', 'f', 'ol'].forEach(k => { if (q && k in q) out.push('q.' + k); }); if (r.x && r.x[no]) out.push('x'); if (r.res && r.res.left.indexOf(+no) < 0) out.push('left'); }); return [n, out]; }""", no)
+def openf(p, no): js(p, '[data-o=f%d]' % no); p.wait_for_selector('#omFb'); p.wait_for_timeout(60)
+
+
+def tapw(p, *t):   # 지문의 어휘를 글자로 찾아 누름 → 뜻 상자의 글
+    o = []; free(p)
+    for x in t:
+        n = p.evaluate("(t) => { const e = [...document.querySelectorAll('.omw .od-g')].find(e => e.textContent.toLowerCase() === t.toLowerCase()); if (e) e.click(); return !!e; }", x); o.append(txt(p, '#omF .gw') if n else None)
+    return o
+
+
+def pick(p, no, a='a'):   # a 'a' 맞는 답 · 'x' 틀린 답(처음 낸 답 말고) · 0 모르겠어요 · 1~5 → 고른 수
+    r = ans(p, no); f0 = p.evaluate("(no) => { const b = document.querySelector('.omw .omo.was .n'); return b ? '①②③④⑤'.indexOf(b.textContent) + 1 || +b.textContent : 0; }", no)
+    v = r[0] if a == 'a' else [i for i in range(1, 6) if i not in r and i != f0][0] if a == 'x' else a
+    js(p, '[data-o=r%d]' % v); return v
+
+
+def spot(p, no, s, v, ok=True):   # 한 곳 더 누르기 → 누른 곳(문장 번호 · "시작,끝")
+    if s == 'k':
+        k = p.evaluate(CARD, no); x = ok if isinstance(ok, int) and not isinstance(ok, bool) else k['k'][-1] if ok else [j for j in range(len(k['s'])) if j not in k['k']][0]; js(p, '[data-s="%d"]' % x); return x
+    x = p.evaluate("([no, s, v, ok]) => { const x = LecMock.omr.Q.g1_2025_09[no], t = v ? LecOmrD.order(x.j, v)[0] : ''; const l = [...document.querySelectorAll('.omw [data-w][role=button]')].map(e => e.dataset.w); return l.find(w => LecOmrD.hit(x.ty, x.j, s, w, t) === ok); }", [no, s, v, bool(ok)]); js(p, '[data-w="%s"]' % x); return x
+
+
+def walk(p, no, a='a', s=True, tap=(), w=(0, 0), m=0, g=None, stop='', shots=None, say=True):
+    """열린 문항을 걸음마다 끝까지. a 다시 고를 답 · s 한 곳 더 누르기가 맞는지 · tap 눌러 볼 어휘 · w 어휘 둘 · m 문장 뜻(0 바름 · 1 · 2 틀림 · 3 모르겠어요) · g 근거('' = 모르겠어요) · stop 그 걸음 앞에서 멈춤
+    → (지나온 걸음, 서버에 남아야 할 것). 마치기 전의 걸음마다 정답이 새지 않는지 봄"""
+    x = {'p': None, 'e': None, 'l': []}; seen = []; bad = []; g = WR if g is None else g
+    for _ in range(9):
+        t = step(p); seen.append(t); free(p)
+        if t in ('', 'q', 'end') or t == stop: break
+        if t not in 'fp': bad += [t + ' ' + y for y in leak(p, no)]
+        if shots and t in shots: shot(p, shots[t])
+        if t == 'r':
+            for y in tap: b = p.evaluate("([no, y]) => { const c = LecMock.omr.Q.g1_2025_09[no].j, g = LecOmrD.gw(c, y); return g && g[2] ? (LecOmrD.gk(c)[g[0]] ? '*' : '') + g[0] : ''; }", [no, y]); tapw(p, y); x['l'] += [b] if b and b not in x['l'] else []
+            x['p'] = pick(p, no, a); y = p.evaluate("(no) => LecMock.omr.Q[ 'g1_2025_09'][no] ? LecOmrD.steps(LecMock.omr.Q.g1_2025_09[no].ty, LecMock.omr.Q.g1_2025_09[no].j)[1] : ''", no)
+            if y == 'b' and not x['p']: x['e'] = 0   # 순서에서 «모르겠어요» = 누를 단락이 없음
+        elif t in ('k', 'b', 'w'):
+            y = spot(p, no, t, x['p'], s); x['e'] = 0 if s is False else 1
+            if t == 'k' and x['e']: x['k'] = y
+        elif t == 'v':
+            for i, y in enumerate(w): js(p, '[data-o=v%d_%d]' % (i, y)); p.wait_for_timeout(30)
+            x['w'] = list(w)
+        elif t == 't': js(p, '[data-o=t%d]' % m); x['m'] = m
+        elif t == 'y':
+            if g: p.fill('#omYt', g); p.click('[data-o=y1]')
+            else: p.click('[data-o=y0]')
+            k = p.evaluate(CARD, no); x['g'] = g; x['k'] = k['kn'] if k['kn'] in k['k'][:1 + len(k.get('kw') or [])] else k['k'][0]
+        else: js(p, '#omF [data-o=c0]'); x.setdefault('v', []).append(1)
+        p.wait_for_timeout(60)
+    if say: ck('%d번 %s = 마치기 전에는 정답 · 맞음 · 해설이 화면에 없음' % (no, ' '.join(seen)), not bad, bad)
+    return seen, x
+
+
+def why_(p): return txt(p, '#omF .wy').replace('막힌 곳 | ', '').replace('막힌 곳', '').replace(' | ', ' ').strip()   # «어휘 혼동 어휘»
+def fixed(p, no, i='O3'): return tr(p, i)['fix'].get(str(no))
+def look(p): x = p.evaluate(AUD); return (x['ov'] == 0 and not x['small'] and not x['lo'], x)
+
+
+def t_fix():
+    """오답 걸음: 글의 중심 · 빈칸 · 순서 · 넣기 · 요약 · 무관 (맞게 = 두 번 누르면 끝 · 틀리게 = 끝까지)"""
+    with Run() as R:
+        c, p = start(R, db="T('O3').fix = {}"); net(p); goto(p, 'oO3'); calls(p); p.click('[data-o=fix]'); p.wait_for_timeout(300); ck('첫 틀린 문항부터 · 주소 한 겹', p.url.endswith('~f') and '8번' in txt(p, '#omH') and txt(p, '.omh .rt') == '1 / 10', (p.url, txt(p, '#omH')))
+        p.go_back(); p.wait_for_selector('#omR'); nm = {24: '글의 중심', 31: '빈칸', 36: '순서', 38: '넣기', 40: '요약', 35: '무관'}
+        for no in nm:
+            openf(p, no); s, x = walk(p, no); t = fixed(p, no); ck('%d번 %s = 다시 고르고 한 곳 더 · 둘 다 맞으면 거기서 끝 · 기록' % (no, nm[no]), s == ['r', {36: 'b', 38: 'w'}.get(no, 'k'), 'end'] and t == x and x['e'] == 1 and x['p'] in ans(p, no), (s, t, x)); ck('%d번 정답과 해설' % no, '맞았어요' in txt(p, '#omF') and p.locator('.omo.ok').count() == 1 and '다음 문항' in txt(p, '#omF') and p.evaluate(CARD, no)['e'] in txt(p, '#omF'), txt(p, '#omF')); a = look(p); ck('%d번 판면' % no, *a); ck('%d번 받은 답에도 마치기 전에는 정답이 없음' % no, spill(p, no)[0] > 0 and not spill(p, no)[1], spill(p, no))
+            if no == 24: shot(p, '18 다시 고른 뒤', True)
+            p.go_back(); p.wait_for_selector('#omR')
+        n = p.evaluate("() => window.__c.filter(x => x[1] && x[1].fix).map(x => Object.keys(x[1].fix).join())"); ck('문항마다 한 번만 보냄', n == [str(z) for z in nm], n); ck('고친 것이 결과에', sum('고침' in x for x in rows(p)) == 6, rows(p)); clean(p); c.close()
+def t_deep():
+    """틀리게 끝까지: 어휘 둘 → 문장 뜻 → 근거(논리에서 막힌 아홉 유형만)"""
+    sh = {24: {'r': '12 다시 고르기', 'k': '10 근거 문장', 'v': '11 어휘', 't': '11b 문장 뜻', 'y': '10b 근거 쓰기'}, 36: {'b': '14 순서'}, 38: {'w': '15 넣기'}, 40: {'k': '17 요약문'}, 31: {'k': '13 빈칸'}}
+    with Run() as R:
+        c, p = start(R, db="T('O3').fix = {}"); net(p); goto(p, 'oO3'); calls(p)
+        for no in (24, 31, 36, 38, 40, 35):
+            openf(p, no); s, x = walk(p, no, 'x', False, shots=sh.get(no)); t = fixed(p, no); e = ['r', {36: 'b', 38: 'w'}.get(no, 'k'), 'v', 't'] + (['y'] if no in (24, 31, 40) else []) + ['end']
+            ck('%d번 틀리게 = %s · 근거 쓰기는 %s' % (no, ' '.join(e), '있음' if 'y' in e else '없음'), s == e and t == x, (s, t, x)); ck('%d번 정답을 알려 줌 · 고른 답 표시 · 막힌 곳' % no, '정답은' in txt(p, '#omF') and p.locator('.omo.no').count() == 1 and why_(p).startswith('논리 '), txt(p, '#omF')); a = look(p); ck('%d번 판면' % no, *a); ck('%d번 받은 답 = 남은 걸음에는 정답 · 맞음 · 해설 · ol 없음' % no, spill(p, no)[0] >= 2 and not spill(p, no)[1], spill(p, no)); p.go_back(); p.wait_for_selector('#omR')
+        n = p.evaluate("() => { const l = {}; window.__c.forEach(x => ['fix', 'stp'].forEach(k => { if (x[1] && x[1][k]) for (const no in x[1][k]) (l[no] = l[no] || []).push(k + ':' + Object.keys(x[1][k][no]).sort().join('')); })); return l; }"); ck('걸음마다 제 것만 한 번 보냄', n['24'] == ['fix:elp', 'stp:mw', 'stp:gk'] and n['36'] == ['fix:elp', 'stp:mw'], n)
+        ck('틀리게 고친 것 = «정답 봄»', sum('정답 봄' in x for x in rows(p)) == 6, rows(p)); clean(p); c.close()
+        c, p = start(R, db="T('O3').fix = {}"); net(p); goto(p, 'oO3')
+        for no, e in ((31, None), (36, 0), (38, None)):   # 모르겠어요
+            openf(p, no); s, x = walk(p, no, 0, True); t = fixed(p, no); ck('%d번 모르겠어요 = 0 으로 기록 · 정답' % no, t == x and t['p'] == 0 and '정답은' in txt(p, '#omF') and p.locator('.omo.no').count() == 0 and (t['e'] == 0) == (no == 36), (s, t, x)); p.go_back(); p.wait_for_selector('#omR')
+        ck('순서의 «모르겠어요» = 한 곳 더 누르기 없이 바로 어휘 둘로', fixed(p, 36).get('w') == [0, 0]); openf(p, 24); s, x = walk(p, 24, 'x', False, w=(0, 2)); ck('어휘를 틀리면 거기서 끝 · 문장 뜻은 안 물음', s == ['r', 'k', 'v', 'end'] and fixed(p, 24) == x and 'm' not in fixed(p, 24) and '다시 볼 어휘' in txt(p, '#omFb') and txt(p, '#omFb').count('다시 볼 어휘') == 1, (s, fixed(p, 24), txt(p, '#omFb'))); p.go_back(); p.wait_for_selector('#omR')
+        openf(p, 40); s, x = walk(p, 40, 'x', False, w=(3, 0)); ck('어휘 «모르겠어요» = 3 · 끝', s[-2:] == ['v', 'end'] and fixed(p, 40)['w'] == [3, 0] and why_(p) == '어휘 핵심 어휘 모름', (s, fixed(p, 40), why_(p))); clean(p); c.close()
+
+
+def to_y(p, no, ok=False):   # 그 문항을 열고 근거 쓰기까지
+    openf(p, no); walk(p, no, 'a' if ok is False else 'x', ok, stop='y', say=False); p.wait_for_selector('#omYt'); p.wait_for_timeout(400); return p.evaluate(CARD, no)
 def hid(p, k):   # 보기 답이 화면에도 읽기 도구에도 없음
     return p.evaluate("(l) => { const h = document.querySelector('.omw').outerHTML.replace(/&#39;/g, \"'\").replace(/&quot;/g, '\"').replace(/&amp;/g, '&'); return l.every(t => h.indexOf(t) < 0); }", [x for x in [k.get('w')] + (k.get('kw') or []) if x])
 
 
-VW = """() => { const w = document.querySelector('#omQ .wd'); if (!w) return null;   // 묻는 어휘 = 지문에서 그 말만 굵게 · 아래 판에 안 가림
-  const l = [...document.querySelectorAll('.omw .od-v')], n = s => s.replace(/\\s+/g, ' ').trim().toLowerCase(), q = n(w.textContent);
-  const t = n([...document.querySelectorAll('.omw .od-gv, .omw .od-p, .omw .od-b')].map(e => e.textContent).join(' '));
-  const r = l[0] && l[0].getClientRects()[0], e = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-  return { w: q, n: l.length, want: new RegExp('(^|[^a-z])' + q.replace(/[^a-z0-9 ]/g, '\\\\$&') + '(?![a-z])').test(t) ? 1 : 0,
-    same: !!l[0] && n(l[0].textContent) === q && +getComputedStyle(l[0]).fontWeight >= 600, see: !!(e && e.closest('.od-v')) }; }"""
-
-
-def walk(p, no, wrong=False, r=None, shots=None):
-    """한 문항을 걸음마다 끝까지. wrong = 걸음마다 먼저 틀리게. → 걸음 이름 · 정답"""
-    k = p.evaluate(CARD, no); g = geu(p, no); seen = []; ans = p.evaluate("(no) => { const r = LecMock.omr.Q.g1_2025_09[no]; return r.a; }", no); ans = ans if isinstance(ans, int) else ans[0]
-    for i in range(18):
-        s = txt(p, '.stp li.on'); s = '' if s == '(없음)' else s
-        if s and (not seen or seen[-1] != s):
-            seen.append(s)
-            if shots and s in shots: shot(p, shots[s])
-        if p.locator('[data-o=nx]').count(): p.click('[data-o=nx]'); p.wait_for_timeout(400); continue
-        if p.locator('.od [data-s][role=button]').count():
-            if wrong:
-                w = [j for j in range(len(k['s'])) if j not in k['k']][:2]; js(p, '[data-s="%d"]' % w[0]); ck('%d번 틀린 문장 = 한 줄 안내' % no, len(txt(p, '#omF')) > 8 and p.locator('[data-o=nx]').count() == 0 and hid(p, k), txt(p, '#omF')); js(p, '[data-s="%d"]' % w[1]); n = 1 + len(k.get('kw') or []) if g else 1; ck('%d번 두 번 틀림 = 문장을 모두 보여 줌 · 쓰기는 없음' % no, '밑줄 친 문장이에요' in txt(p, '#omF') and all(p.locator('.od-s.k[data-i="%d"]' % j).count() == 1 for j in k['k'][:n]) and p.locator('.od-s.k').count() == n and p.locator('#omYt').count() == 0 and not hid(p, k), txt(p, '#omF'))
-            elif g: js(p, '[data-s="%d"]' % k['k'][-1]); ck('%d번 근거를 찾음 = 그 문장이 남고 바로 근거 쓰기 · 보기 답은 아직 없음' % no, p.locator('#omYt').count() == 1 and p.locator('.od-s.me.k[data-i="%d"]' % k['k'][-1]).count() == 1 and p.locator('.od-s.k').count() == 1 and p.locator('[data-o=nx]').count() == 0 and hid(p, k), txt(p, '#omF'))
-            else: js(p, '[data-s="%d"]' % k['k'][-1]); ck('%d번 근거를 찾음 · 밑줄 · 한 줄' % no, '맞았어요' in txt(p, '#omF') and p.locator('.od-s.k').count() >= 1 and (not k.get('w') or k['w'].replace(' ', '') in txt(p, '#omF').replace(' ', '').replace('|', '')), txt(p, '#omF'))
-        elif p.locator('#omYt').count():
-            p.fill('#omYt', WR); p.wait_for_timeout(370); p.click('[data-o=y1]'); p.wait_for_timeout(60); t = txt(p, '#omF'); ck('%d번 쓰고 나면 내 근거 · 보기 답 · 이 문장도 맞아요' % no, '내 근거 | ' + WR in t and '보기 답 | ' in t and k['w'] in t and all(x in t for x in k.get('kw') or []) and ('이 문장도 맞아요' in t) == (len(k.get('kw') or []) > 0 and True) and p.locator('.od-s.k').count() == len(set(k['k'][:1 + len(k.get('kw') or [])] + [k['k'][-1]])), t)
-            if shots and '쓴 뒤' in shots: shot(p, shots['쓴 뒤'])
-        elif p.locator('.od [data-b][role=button]').count():
-            if wrong: [js(p, '[data-b=%s]' % x) for x in 'ABC' if x != k['b1']]; ck('%d번 순서 두 번 틀림 = 단락과 이어 주는 말' % no, '(' + k['b1'] + ') 단락이에요' in txt(p, '#omF') and p.locator('.od-c').count() >= 1, txt(p, '#omF'))
-            else: js(p, '[data-b=%s]' % k['b1']); ck('%d번 순서 = 이어질 단락 · 동그라미' % no, '맞았어요' in txt(p, '#omF') and p.locator('.od-b.yes').count() == 1 and p.locator('.od-c').count() >= 1, txt(p, '#omF'))
-        elif p.locator('.od [data-w][role=button]').count():
-            free(p); a = p.evaluate("([no, wrong]) => { const c = LecMock.omr.Q.g1_2025_09[no], cw = (c.j || c).cw, l = [...document.querySelectorAll('.od [data-w]')], hit = e => { const v = e.dataset.w.split(',').map(Number); return cw.some(x => v[0] < x[1] && v[1] > x[0]); }; const pick = wrong ? l.filter(e => !hit(e)).slice(0, 2) : [l.find(hit)]; const ids = pick.map(e => e.dataset.w); ids.forEach(i => document.querySelector('[data-w=\"' + i + '\"]').click()); return ids.length; }", [no, wrong])
-            ck('%d번 넣기 = 이어 주는 말에 동그라미' % no, p.locator('.od-gv .od-c').count() >= 1 and p.locator('[data-o=nx]').count() == 1, txt(p, '#omF'))
-        elif p.locator('#omF [data-o^=c]').count():
-            free(p); v = p.evaluate(VW); ck('%d번 묻는 어휘 = 지문에서 그 말만 굵게 · 아래 판에 안 가림' % no, v is None or v['n'] == v['want'] and (not v['n'] or v['same'] and v['see']), v)
-            js(p, '#omF [data-o=%s]' % ('c1' if wrong else 'c0')); p.wait_for_timeout(370)
-        elif p.locator('[data-o=r1]').count(): js(p, '[data-o=r%d]' % (r if r is not None else ans)); p.wait_for_timeout(520)
-        else: break
-    return seen, ans
-
-
-def rec(p, no, a, e=1, v=None):   # 맞게 끝까지 했을 때 서버에 남을 것
-    x = {'p': a, 'e': e, 'v': v or [1, 1, 1]}; k = p.evaluate(CARD, no)
-    if e and geu(p, no): x.update(k=k['k'][-1], g=WR)
-    return x
-def t_fix():
-    """오답 걸음: 글의 중심 · 빈칸 · 순서 · 넣기 · 요약 · 무관 (맞게 · 틀리게)"""
-    with Run() as R:
-        c, p = start(R, db="T('O3').fix = {}", go='oO3'); calls(p); p.click('[data-o=fix]'); p.wait_for_timeout(300); ck('첫 틀린 문항부터 · 주소 한 겹', p.url.endswith('~f') and '8번' in txt(p, '#omH') and txt(p, '.omh .rt') == '1 / 10', (p.url, txt(p, '#omH')))
-        p.go_back(); p.wait_for_selector('#omR'); nm = {24: '글의 중심', 31: '빈칸', 36: '순서', 38: '넣기', 40: '요약', 35: '무관'}
-        sh = {24: {'요지': '10 근거 문장', '근거 쓰기': '10b 근거 쓰기', '쓴 뒤': '10c 쓴 뒤', '어휘': '11 어휘', '다시 고르기': '12 다시 고르기'}, 36: {'이어질 단락': '14 순서'}, 38: {'이어 주는 말': '15 넣기'}, 40: {'짝 문장': '17 요약문'}, 31: {'단서': '13 빈칸'}}
-        for no in (24, 31, 36, 38, 40, 35):
-            js(p, '[data-o=f%d]' % no); p.wait_for_timeout(250); s, a = walk(p, no, shots=sh.get(no)); t = tr(p, 'O3')['fix'].get(str(no)); ck('%d번 %s = %s 걸음 끝까지 · 기록' % (no, nm[no], '네' if geu(p, no) else '세'), len(s) == (4 if geu(p, no) else 3) and geu(p, no) == (no in (24, 31, 40)) and t == rec(p, no, a), (s, t)); ck('%d번 정답과 해설' % no, '맞았어요' in txt(p, '#omF') and p.locator('.omo.ok').count() == 1 and '다음 문항' in txt(p, '#omF'), txt(p, '#omF')); x = p.evaluate(AUD); ck('%d번 판면' % no, x['ov'] == 0 and not x['small'] and not x['lo'], x)
-            if no == 24: shot(p, '18 다시 고른 뒤', True)
-            p.go_back(); p.wait_for_selector('#omR')
-        ck('고친 것이 결과에', sum('고침' in x for x in rows(p)) == 6, rows(p)); clean(p); c.close()
-        c, p = start(R, db="T('O3').fix = {}", go='oO3')
-        for no in (24, 36, 38, 40):
-            js(p, '[data-o=f%d]' % no); p.wait_for_timeout(250); a = p.evaluate("(no) => { const a = LecMock.omr.Q.g1_2025_09[no].a; return (typeof a === 'number' ? a : a[0]) % 5 + 1; }", no); s, x = walk(p, no, True, a); t = tr(p, 'O3')['fix'].get(str(no)); ck('%d번 틀리게 = 처음 누른 것만 기록 · 근거 칸은 없음' % no, len(s) == 3 and t == {'p': a, 'e': 0, 'v': [0, 0, 0]}, (s, t)); ck('%d번 정답을 알려 줌 · 고른 답 표시' % no, '정답은' in txt(p, '#omF') and p.locator('.omo.no').count() == 1 and '다시 볼 어휘' in txt(p, '#omFb'), txt(p, '#omF')); p.go_back(); p.wait_for_selector('#omR')
-        ck('틀리게 고친 것 = «정답 봄»', sum('정답 봄' in x for x in rows(p)) == 4, rows(p)); js(p, '[data-o=f31]'); p.wait_for_timeout(300); walk(p, 31, r=0); t = tr(p, 'O3')['fix'].get('31'); ck('모르겠어요 = 0 으로 기록 · 정답', t and t['p'] == 0 and '정답은' in txt(p, '#omF'), (t, txt(p, '#omF'))); clean(p); c.close()
-
-
-def to_y(p, no, i=0):   # 그 문항을 열고 맞는 문장(i 째)을 눌러 근거 쓰기까지
-    js(p, '[data-o=f%d]' % no); p.wait_for_timeout(300); k = p.evaluate(CARD, no); js(p, '[data-s="%d"]' % k['k'][i]); p.wait_for_selector('#omYt'); p.wait_for_timeout(400); return k
-
-
-def to_end(p, r=1):   # 쓴 뒤부터 다시 고르기까지
-    p.click('[data-o=nx]'); p.wait_for_timeout(250)
-    while p.locator('#omF [data-o^=c]').count(): js(p, '#omF [data-o=c0]'); p.wait_for_timeout(380)
-    if p.locator('[data-o=nx]').count(): p.click('[data-o=nx]'); p.wait_for_timeout(250)
-    js(p, '[data-o=r%d]' % r); p.wait_for_timeout(700)
-
-
 def t_write():
-    """근거 쓰기: 보기 답은 쓴 뒤에만 · 빈칸 · 모르겠어요 · 약한 문장 · 태그 글자 · 100자 · 자판 · 다시 열기"""
+    """근거 쓰기: 보기 답은 쓴 뒤에만 · 빈칸 · 모르겠어요 · 태그 글자 · 100자 · 자판 · 다시 열기 · 아홉 유형만"""
     with Run() as R:
-        c, p = start(R, go='oO3'); calls(p); js(p, '[data-o=f24]'); p.wait_for_timeout(300); k = p.evaluate(CARD, 24); ck('문장을 고르기 전 = 보기 답이 어디에도 없음', hid(p, k)); y0 = p.evaluate("(i) => document.querySelector('[data-s=\"' + i + '\"]').getBoundingClientRect().top", k['k'][0]); js(p, '[data-s="%d"]' % k['k'][0]); p.wait_for_selector('#omYt'); p.wait_for_timeout(100)
-        a = p.evaluate("() => { const m = document.querySelector('.od-s.me'), s = getComputedStyle(m), i = document.querySelector('#omYt'), f = document.querySelector('#omF').getBoundingClientRect(), r = m.getBoundingClientRect(); return { top: r.top, bg: s.backgroundColor, ul: s.textDecorationLine, ph: i.placeholder, max: i.maxLength, fs: parseFloat(getComputedStyle(i).fontSize), see: r.top >= 0 && r.bottom <= f.top && f.bottom <= innerHeight + 1, foc: document.activeElement === i }; }")
-        ck('고른 문장 = 바탕 칠과 밑줄 · 제자리 · 쓰는 칸과 함께 보임', a['bg'] != 'rgba(0, 0, 0, 0)' and 'underline' in a['ul'] and a['see'] and (abs(a['top'] - y0) < 2 or a['top'] < y0), (a, y0)); ck('물음 · 옅은 글 · 100자 · 확대 안 되는 크기 · 자판이 저절로 안 올라옴', '이 문장을 요지로 고른 근거를 쓰세요.' in txt(p, '#omF') and a['ph'] == '무엇을 보고 알았나요?' and a['max'] == 100 and a['fs'] >= 16 and not a['foc'], a); ck('걸음 넷 · 초록 단추 하나', p.locator('.stp li').count() == 4 and txt(p, '.stp li.on') == '근거 쓰기' and p.locator('.omw .omp').count() == 1 and txt(p, '.omw .omp') == '확인'); ck('쓰기 전 = 보기 답이 화면에도 읽기 도구에도 없음', hid(p, k)); shot(p, '10b 근거 쓰기')
-        p.wait_for_timeout(300); p.click('[data-o=y1]'); ck('빈칸으로 «확인» = 그대로 · 칸으로', p.locator('#omYt').count() == 1 and p.evaluate("() => document.activeElement.id") == 'omYt' and hid(p, k)); p.fill('#omYt', '   '); p.click('[data-o=y1]'); ck('띄어쓰기만 = 그대로', p.locator('#omYt').count() == 1 and hid(p, k))
-        p.fill('#omYt', ''); p.keyboard.type('1 2 <b>"글"</b> & \'x\''); ck('숫자를 써도 답이 골라지지 않음', p.locator('#omYt').count() == 1 and p.input_value('#omYt').startswith('1 2 <b>')); p.evaluate("() => document.querySelector('#omYt').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true }))"); ck('한글을 짓는 중의 Enter = 안 넘어감', p.locator('#omYt').count() == 1); p.keyboard.press('Enter'); p.wait_for_timeout(100); t = txt(p, '#omF'); ck('Enter = 확인 · 태그 글자가 글자 그대로', '내 근거 | 1 2 <b>"글"</b> & \'x\'' in t and p.locator('#omF .gx b').count() == 0, t); ck('보기 답 · 이 문장도 맞아요(앞머리와 함께)', k['w'] in t and '이 문장도 맞아요' in t and all(x in t for x in k['kw']) and ' '.join(k['s'][k['k'][1]].split()[:3]) + ' …' in t, t); ck('강한 문장 = 모두 밑줄 · 바탕은 내가 고른 것만', p.locator('.od-s.k').count() == 1 + len(k['kw']) and p.locator('.od-s.me').count() == 1); ck('아직 서버로 안 보냄(다시 고를 때 함께)', not p.evaluate("() => window.__c.some(x => x[1] && x[1].fix)")); shot(p, '10c 쓴 뒤')
-        x = p.evaluate(AUD); ck('판면', x['ov'] == 0 and not x['small'] and not x['lo'], x); p.wait_for_timeout(300); to_end(p); t = tr(p, 'O3')['fix']['24']; ck('다시 고를 때 k · g 를 함께 보냄', t['k'] == k['k'][0] and t['g'] == '1 2 <b>"글"</b> & \'x\'' and t['p'] == 1, t); ck('답이 온 뒤에도 내 근거와 보기 답', '내 근거' in txt(p, '#omFb') and k['w'] in txt(p, '#omFb'), txt(p, '#omFb')); p.reload(); p.wait_for_selector('#omR'); js(p, '[data-o=f24]'); p.wait_for_timeout(300); ck('나중에 다시 열어도 같음', '1 2 <b>' in txt(p, '#omFb') and k['w'] in txt(p, '#omFb') and p.locator('.od-s.me').count() == 1 and p.locator('#omYt').count() == 0, txt(p, '#omFb')); shot(p, '10d 다시 연 문항', True); clean(p); c.close()
-        c, p = start(R, go='oO3'); k = to_y(p, 31, -1); ck('약한 문장도 맞다고 함', p.locator('.od-s.me[data-i="%d"]' % k['k'][-1]).count() == 1 and len(k['k']) > 1 + len(k.get('kw') or [])); p.click('[data-o=y0]'); p.wait_for_timeout(100); t = txt(p, '#omF'); ck('모르겠어요 = 내 근거 없이 보기 답 · 으뜸 문장도 밑줄', '내 근거' not in t and '보기 답' in t and k['w'] in t and p.locator('.od-s.k[data-i="%d"]' % k['k'][0]).count() == 1 and ' '.join(k['s'][k['k'][0]].split()[:3]) in t, t); shot(p, '10e 모르겠어요'); p.wait_for_timeout(300); to_end(p, 0); t = tr(p, 'O3')['fix']['31']; ck("모르겠어요 = '' 로 남음", t['g'] == '' and t['k'] == k['k'][-1] and t['p'] == 0, t); ck('다시 열린 화면에 빈 «내 근거»가 없음', '내 근거' not in txt(p, '#omFb') and '보기 답' in txt(p, '#omFb'), txt(p, '#omFb')); clean(p); c.close()
-        c, p = start(R, go='oO3'); to_y(p, 40); p.evaluate("() => { const e = document.querySelector('#omYt'); e.value = '가'.repeat(130); e.dispatchEvent(new Event('input', { bubbles: true })); }"); p.click('[data-o=y1]'); p.wait_for_timeout(400); x = p.evaluate(AUD); ck('긴 글 = 100자에서 자름 · 안 넘침', txt(p, '#omF').count('가' * 100) == 1 and '가' * 101 not in txt(p, '#omF') and x['ov'] == 0, x); clean(p); c.close()
-        c, p = start(R, go='oO3'); js(p, '[data-o=f21]'); p.wait_for_timeout(300); g = tr(p, 'O3')['fix']['21']; ck('전에 쓴 근거(누른 문장 없음)도 보임', g.get('g') and '내 근거 | ' + g['g'] in txt(p, '#omFb') and '보기 답' in txt(p, '#omFb'), (g, txt(p, '#omFb'))); clean(p); c.close()
-        c, p = start(R, db="const t = T('O3'), k = d.om.key.find(k => k.id === d.om.omr.find(x => x.id === o.ids.O3).key); t.pick[40] = (+k.ans[41 - k.no1][0] % 5) + 1; t.pick[41] = +k.ans[42 - k.no1][0]", go='oO3'); js(p, '[data-o=f41]'); p.wait_for_timeout(300); ck('장문 제목 = 42번의 틀린 어휘를 먼저 알림', '이 글에는 42번의 틀린 어휘가 하나 들어 있어요.' in txt(p, '#omFb'), txt(p, '#omFb')[:200]); k = p.evaluate(CARD, 41); js(p, '[data-s="%d"]' % k['k'][-1]); p.wait_for_selector('#omYt'); p.wait_for_timeout(300); a = p.evaluate(SEE); ck('긴 글에서도 고른 문장과 쓰는 칸이 함께', a['ok'], a); shot(p, '10f 장문'); clean(p); c.close()
-        c, p = start(R, go='oO3', db="const f = LecMock.rpc"); p.evaluate("() => { const f = LecMock.rpc; LecMock.rpc = function (n, a) { const g = x => { if (x && x.q) for (const k in x.q) delete x.q[k].kw; return x; }; const r = f.apply(this, arguments); return r && r.then ? r.then(g) : g(r); }; }"); goto(p, 'oO1'); goto(p, 'oO3'); k = to_y(p, 24); p.fill('#omYt', '가'); p.click('[data-o=y1]'); p.wait_for_timeout(100); ck('다른 문장의 보기 답이 없는 카드 = 그 줄 없이', '이 문장도 맞아요' not in txt(p, '#omF') and k['w'] in txt(p, '#omF'), txt(p, '#omF')); clean(p); c.close()
+        c, p = start(R, go='oO3'); calls(p); k = to_y(p, 24)
+        a = p.evaluate("() => { const m = document.querySelector('.od-s.me'), s = getComputedStyle(m), i = document.querySelector('#omYt'), f = document.querySelector('#omF').getBoundingClientRect(), r = m.getBoundingClientRect(); return { n: +m.dataset.i, top: r.top, bg: s.backgroundColor, ul: s.textDecorationLine, ph: i.placeholder, max: i.maxLength, fs: parseFloat(getComputedStyle(i).fontSize), see: r.top >= 0 && r.bottom <= f.top && f.bottom <= innerHeight + 1, foc: document.activeElement === i }; }")
+        ck('칠한 문장 = 바탕 칠과 밑줄 · 쓰는 칸과 함께 보임', a['n'] == k['kn'] and a['bg'] != 'rgba(0, 0, 0, 0)' and 'underline' in a['ul'] and a['see'], a); ck('물음 · 옅은 글 · 100자 · 확대 안 되는 크기 · 자판이 저절로 안 올라옴', '칠한 문장이 요지인 근거를 쓰세요.' in txt(p, '#omF') and a['ph'] == '무엇을 보고 알았나요?' and a['max'] == 100 and a['fs'] >= 16 and not a['foc'], (a, txt(p, '#omF'))); ck('초록 단추 하나', p.locator('.omw .omp').count() == 1 and txt(p, '.omw .omp') == '확인'); ck('쓰기 전 = 보기 답이 화면에도 읽기 도구에도 없음', hid(p, k) and not leak(p, 24), leak(p, 24)); shot(p, '10b 근거 쓰기')
+        p.click('[data-o=y1]'); ck('빈칸으로 «확인» = 그대로 · 칸으로', p.locator('#omYt').count() == 1 and p.evaluate("() => document.activeElement.id") == 'omYt' and hid(p, k)); p.fill('#omYt', '   '); p.click('[data-o=y1]'); ck('띄어쓰기만 = 그대로', p.locator('#omYt').count() == 1 and hid(p, k)); n0 = p.evaluate("() => window.__c.filter(x => x[1] && x[1].stp).length")
+        p.fill('#omYt', ''); p.keyboard.type('1 2 <b>"글"</b> & \'x\''); ck('숫자를 써도 답이 골라지지 않음', p.locator('#omYt').count() == 1 and p.input_value('#omYt').startswith('1 2 <b>')); p.evaluate("() => document.querySelector('#omYt').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true }))"); ck('한글을 짓는 중의 Enter = 안 넘어감', p.locator('#omYt').count() == 1); p.keyboard.press('Enter'); s = step(p); t = txt(p, '#omFb'); ck('Enter = 확인 · 한 번만 보냄 · 태그 글자가 글자 그대로', s == 'end' and '내 근거 | 1 2 <b>"글"</b> & \'x\'' in t and p.locator('#omFb .gx b').count() == 0 and p.evaluate("() => window.__c.filter(x => x[1] && x[1].stp).length") == n0 + 1, t); ck('보기 답 · 이 문장도 맞아요', k['w'] in t and '이 문장도 맞아요' in t and all(x in t for x in k['kw']) and ' '.join(k['s'][k['k'][1]].split()[:3]) + ' …' in t, t); ck('강한 문장 = 모두 밑줄 · 바탕은 칠한 문장만', p.locator('.od-s.k').count() == 1 + len(k['kw']) and p.locator('.od-s.me').count() == 1); shot(p, '10c 쓴 뒤')
+        ck('판면', *look(p)); t = fixed(p, 24); ck('k · g 가 남음', t['k'] == k['kn'] and t['g'] == '1 2 <b>"글"</b> & \'x\'', t); p.reload(); p.wait_for_selector('#omR'); openf(p, 24); ck('나중에 다시 열어도 같음', '1 2 <b>' in txt(p, '#omFb') and k['w'] in txt(p, '#omFb') and p.locator('.od-s.me').count() == 1 and p.locator('#omYt').count() == 0, txt(p, '#omFb')); shot(p, '10d 다시 연 문항', True); clean(p); c.close()
+        c, p = start(R, go='oO3'); k = p.evaluate(CARD, 31); w = k['k'][-1]; openf(p, 31); walk(p, 31, 'x', w, stop='v', say=False); t = fixed(p, 31); ck('약한 문장도 맞다고 함', t['e'] == 1 and t['k'] == w and len(k['k']) > 1 + len(k.get('kw') or []), t); walk(p, 31, g=''); t = txt(p, '#omFb'); f = fixed(p, 31); ck('모르겠어요 = 내 근거 없이 보기 답 · 으뜸 문장도 밑줄', '내 근거' not in t and '보기 답' in t and k['w'] in t and p.locator('.od-s.k[data-i="%d"]' % k['k'][0]).count() == 1, t); ck("모르겠어요 = '' 로 남음", f['g'] == '' and f['k'] == k['kn'], f); shot(p, '10e 모르겠어요'); p.reload(); p.wait_for_selector('#omR'); openf(p, 31); ck('다시 열린 화면에 빈 «내 근거»가 없음', '내 근거' not in txt(p, '#omFb') and '보기 답' in txt(p, '#omFb'), txt(p, '#omFb')); clean(p); c.close()
+        c, p = start(R, go='oO3'); to_y(p, 40); p.evaluate("() => { const e = document.querySelector('#omYt'); e.value = '가'.repeat(130); e.dispatchEvent(new Event('input', { bubbles: true })); }"); p.click('[data-o=y1]'); step(p); a = look(p); ck('긴 글 = 100자에서 자름 · 안 넘침', txt(p, '#omFb').count('가' * 100) == 1 and '가' * 101 not in txt(p, '#omFb') and a[0], a[1]); clean(p); c.close()
+        c, p = start(R, go='oO3'); openf(p, 21); g = fixed(p, 21); ck('전에 쓴 근거도 보임', g.get('g') and '내 근거 | ' + g['g'] in txt(p, '#omFb') and '보기 답' in txt(p, '#omFb'), (g, txt(p, '#omFb'))); clean(p); c.close()
+        c, p = start(R, db="const f = T('O3').fix['24'] = { p: 1, e: 1, v: [1, 0, 1], k: 4, g: '옛 꼴로 쓴 근거' }", go='oO3'); openf(p, 24); t = txt(p, '#omFb'); ck('옛 차례로 남긴 기록(어휘 셋 · 근거)도 그대로 열림', p.evaluate(STEP) == 'end' and '내 근거 | 옛 꼴로 쓴 근거' in t and p.locator('.vl li').count() == 3 and t.count('다시 볼 어휘') == 1, t); clean(p); c.close()
+def t_write2():
+    """근거 쓰기 둘째: 장문 · 다른 문장의 보기 답이 없는 카드 · 아홉 유형만"""
+    with Run() as R:
+        c, p = start(R, db="const t = T('O3'), k = d.om.key.find(k => k.id === d.om.omr.find(x => x.id === o.ids.O3).key); t.pick[40] = (+k.ans[41 - k.no1][0] % 5) + 1; t.pick[41] = +k.ans[42 - k.no1][0]", go='oO3'); openf(p, 41); ck('장문 제목 = 42번의 틀린 어휘를 먼저 알림', '이 글에는 42번의 틀린 어휘가 하나 들어 있어요.' in txt(p, '#omFb'), txt(p, '#omFb')[:200]); walk(p, 41, 'x', False, stop='y'); p.wait_for_timeout(400); a = p.evaluate(SEE); ck('긴 글에서도 칠한 문장과 쓰는 칸이 함께', a['ok'], a); shot(p, '10f 장문'); clean(p); c.close()
+        c, p = start(R); p.evaluate("() => { const f = LecMock.rpc; LecMock.rpc = function (n, a) { const g = x => { if (x && x.q) for (const k in x.q) delete x.q[k].kw; return x; }; const r = f.apply(this, arguments); return r && r.then ? r.then(g) : g(r); }; }"); goto(p, 'oO3'); k = to_y(p, 24); p.fill('#omYt', '가'); p.click('[data-o=y1]'); step(p); ck('다른 문장의 보기 답이 없는 카드 = 그 줄 없이', '이 문장도 맞아요' not in txt(p, '#omFb') and k['w'] in txt(p, '#omFb'), txt(p, '#omFb')); clean(p); c.close()
+        # 스물 남짓한 카드를 모두 틀리게 → 근거를 묻는 것은 아홉 유형에서만
+        nine = ('R03', 'R04', 'R05', 'R06', 'R07', 'R13', 'R14', 'R18', 'R19'); c, p = start(R, db="const t = T('O3'), k = d.om.key.find(k => k.id === d.om.omr.find(x => x.id === o.ids.O3).key), Q = o.Q.g1_2025_09; t.fix = {}; Object.keys(Q).forEach(n => { const a = +k.ans[n - 1][0], i = n - 1; t.pick[i] = a % 5 + 1; })", go='oO3'); ty = p.evaluate("() => { const Q = LecMock.omr.Q.g1_2025_09, o = {}; Object.keys(Q).forEach(n => { if (Q[n].j.kn != null) o[n] = Q[n].ty; }); return o; }"); out = {}; bad = []
+        for no in map(int, ty):
+            openf(p, no); s, x = walk(p, no, 'x', False, say=False); out[no] = 'y' in s
+            if s[-1] != 'end' or fixed(p, no) != x: bad.append((no, s, fixed(p, no), x))
+            p.go_back(); p.wait_for_selector('#omR')
+        ck('카드 %d장 모두 끝까지 · 기록이 누른 대로' % len(ty), not bad, bad); ck('근거 쓰기 = 논리로 나온 아홉 유형에서만', all(out[int(n)] == (ty[n] in nine) for n in ty) and {ty[n] for n in ty if out[int(n)]} == set(nine), {ty[n]: out[int(n)] for n in ty}); clean(p); c.close()
+        # 아홉 유형이라도 논리가 아니면 안 물음
+        c, p = start(R, db="T('O3').pick[23] = 5", go='oO3'); openf(p, 24); s, x = walk(p, 24, 2, True); ck('보기에서 막힘 = 근거를 안 물음', s == ['r', 'k', 'v', 't', 'end'] and why_(p) == '보기 어휘만 같은 말', (s, why_(p))); p.go_back(); p.wait_for_selector('#omR'); openf(p, 31); s, x = walk(p, 31, 'x', False, m=1); ck('구문에서 막힘 = 근거를 안 물음', s == ['r', 'k', 'v', 't', 'end'] and why_(p).startswith('구문 '), (s, why_(p))); clean(p); c.close()
+
+
+def t_tap():
+    """어휘 누르기: 뜻이 뜸 · 같은 말은 한 번 · 이름과 기능어는 안 셈 · 다섯 개부터 어휘 · 고른 뒤에는 안 눌림"""
+    ON = "() => [...document.querySelectorAll('.omw .od-g.on')].map(e => e.dataset.g)"
+    with Run() as R:
+        c, p = start(R); net(p); goto(p, 'oO3'); openf(p, 24); ck('안내 한 줄 · 뜻 상자는 아직 없음', '모르는 어휘를 누르면 뜻이 나와요.' in txt(p, '#omFb') and p.locator('.gw').count() == 0, txt(p, '#omFb')[:80]); gl = p.evaluate(CARD, 24)['gl']
+        a = tapw(p, 'gardener'); ck('누르면 뜻이 뜸', a == ['gardener | ' + gl['gardener']] if 'gardener' in gl else a[0] and a[0].startswith('gardener'), a); ck('누른 말에 칠', p.evaluate(ON) == ['gardener'], p.evaluate(ON)); shot(p, '12b 어휘 뜻')
+        a = tapw(p, 'minds' if 'minds' in txt(p, '.od') else 'mind'); tapw(p, 'mind'); n = len(set(p.evaluate(ON))); ck('같은 말(꼴이 달라도)은 한 번만 셈', n == 2, p.evaluate(ON)); s = lambda: p.evaluate("() => { const a = JSON.parse(localStorage.getItem('lec-omr0')), m = Object.values(a)[0], r = Object.values(m).find(x => x.st); return r ? r.st['24'].l : null; }"); ck('  이 기기에도 두 개', sorted(s()) == ['gardener', 'mind'], s())
+        a = tapw(p, 'the', 'of', 'we'); ck('기능어 = 뜻은 뜨고 온점은 안 보임 · 세지 않음', all(x and '.' not in x.split(' | ')[1][:1] and len(x.split(' | ')[1]) > 0 for x in a) and len(s()) == 2 and len(set(p.evaluate(ON))) == 2, (a, s())); ck('지문 어디에도 온점 붙은 뜻이 없음', p.evaluate("() => [...document.querySelectorAll('.omw [data-g]')].every(e => e.dataset.g[0] !== '.')"))
+        ck('판면', *look(p)); p.mouse.wheel(0, 400); p.wait_for_timeout(150); a = p.evaluate("() => { const g = document.querySelector('.gw').getBoundingClientRect(); return [g.top, g.bottom, innerHeight]; }"); ck('뜻 상자가 화면 안에 보임', a[0] >= 0 and a[1] <= a[2] + 1, a)
+        pick(p, 24); ck('답을 고른 뒤에는 안 눌림(어휘 자리가 사라지고 뜻도 닫힘)', step(p) == 'k' and p.locator('.omw .od-g').count() == 0 and p.locator('.gw').count() == 0); p.click('[data-o=rb]'); p.wait_for_timeout(400); ck('답 바꾸기로 돌아오면 = 누른 것이 그대로', step(p) == 'r' and sorted(set(p.evaluate(ON))) == ['gardener', 'mind'], p.evaluate(ON)); pick(p, 24); spot(p, 24, 'k', 1, True); step(p); ck('두 개 가운데 핵심 문장의 어휘가 있음 = 맞아도 핵심 어휘 모름', fixed(p, 24)['l'] == ['gardener', '*mind'] and why_(p) == '어휘 핵심 어휘 모름', (fixed(p, 24), why_(p))); t = txt(p, '#omFb'); ck('끝에 «눌러 본 어휘»와 뜻', '눌러 본 어휘' in t and 'gardener' in t and gl.get('gardener', '') in t, t); clean(p); c.close()
+        c, p = start(R, go='oO3'); openf(p, 24); tapw(p, 'gardener', 'price'); pick(p, 24); spot(p, 24, 'k', 1, True); step(p); ck('핵심 문장 밖의 어휘 둘 · 맞음 = 어휘 탓이 아님', fixed(p, 24)['l'] == ['gardener', 'price'] and why_(p)[:2] != '어휘', (fixed(p, 24), why_(p))); clean(p); c.close()
+        # 다섯 개부터
+        for n in (4, 5):
+            c, p = start(R); net(p); goto(p, 'oO3'); openf(p, 24); w = ['gardener', 'branches', 'license', 'plate', 'price'][:n]; a = tapw(p, *w); s, x = walk(p, 24, 'x', False, stop='v'); ck('%d개 = %s' % (n, '어휘에서 끝' if n == 5 else '이어서 물음'), all(a) and s[-1] == ('end' if n == 5 else 'v') and (n == 4 or why_(p) == '어휘 모르는 어휘 5개 이상'), (a, s, why_(p))); f = fixed(p, 24); ck('  기록 = 누른 차례대로 %d개' % n, len(f['l']) == n and bool(f.get('n')) == (n == 4), f)
+            if n == 5: ck('판면(눌러 본 어휘 다섯)', *look(p)); shot(p, '12c 어휘 다섯', True)
+            clean(p); c.close()
+        c, p = start(R, db="T('O3').fix = {}", go='oO3'); openf(p, 24); tapw(p, 'clears'); s, x = walk(p, 24, 'x', False); f = fixed(p, 24); ck('핵심 문장의 어휘 하나 = 거기서 끝 · 핵심 어휘 모름', s == ['r', 'k', 'end'] and [y[0] for y in f['l']] == ['*'] and why_(p) == '어휘 핵심 어휘 모름', (s, f, why_(p))); clean(p); c.close()
+        # 이름
+        c, p = start(R, db="const t = T('O3'), k = d.om.key.find(k => k.id === d.om.omr.find(x => x.id === o.ids.O3).key); t.pick[18] = +k.ans[18][0] % 5 + 1", go='oO3'); openf(p, 19); a = tapw(p, 'Mina'); ck('이름 = «이름»으로 뜨고 세지 않음', a == ['Mina | 이름'] or a == ['mina | 이름'], a); ck('  칠도 안 함', p.evaluate(ON) == [], p.evaluate(ON)); walk(p, 19, 'x', False, stop='v'); ck('  기록에도 없음', fixed(p, 19)['l'] == [], fixed(p, 19)); clean(p); c.close()
+        # 어법: 밑줄 다섯은 답을 고르는 자리
+        c, p = start(R, go='oO3'); openf(p, 29); ck('어법 = 밑줄 안의 말은 어휘 자리가 아님', p.locator('.od-m .od-g').count() == 0 and p.locator('.od-g').count() > 10); w = p.evaluate("() => [...new Set([...document.querySelectorAll('.od-g')].filter(e => LecOmrD.gw(LecMock.omr.Q.g1_2025_09[29].j, e.textContent)[2]).map(e => e.textContent.toLowerCase()))].slice(0, 5)"); tapw(p, *w); js(p, '.od [data-m="4"]'); step(p); f = fixed(p, 29); ck('어법도 다섯 개를 셈', len(f['l']) == 5 and f['e'] is None, f); clean(p); c.close()
+        # 자판 숫자로 골라도 같음 · 처음 낸 답은 다시 못 고름
+        c, p = start(R, go='oO3'); openf(p, 24); free(p); p.keyboard.press('4'); p.wait_for_timeout(100); ck('처음 낸 답(④)은 자판으로도 못 고름', step(p) == 'r' and p.locator('[data-o=r4]:not([disabled])').count() == 0); p.keyboard.press('1'); p.wait_for_timeout(450); ck('자판 숫자 = 다시 고르기', step(p) == 'k'); p.keyboard.press('2'); p.wait_for_timeout(100); ck('  그다음 걸음에서는 숫자가 안 먹음', step(p) == 'k' and '①' in txt(p, '.pk'), txt(p, '.pk')); clean(p); c.close()
+
+
+FXW = "const S = (n, x) => { t.fix[n] = o.why.fix(k, n, Object.assign({ p: +k.ans[n - k.no1][0], e: 1, l: [] }, x || {})); }, t = T('O3'), k = d.om.key.find(k => k.id === d.om.omr.find(x => x.id === o.ids.O3).key); t.lp = t.lp.map(() => -1); t.used = 4100; t.at = t.at.map((x, i) => 90 * (i + 1)); t.pz = 0; t.fix = {}; "
+CASE = [   # (막힌 곳, 문항, 처음 낸 답(None 그대로), 다시 고를 답, 한 곳 더, 누를 어휘, 어휘 둘, 문장 뜻, 근거)
+    ('어휘 모르는 어휘 5개 이상', 24, None, 'x', False, ('gardener', 'branches', 'license', 'plate', 'price'), (0, 0), 0, None), ('어휘 핵심 어휘 모름', 24, None, 'a', False, (), (1, 0), 0, None), ('어휘 혼동 어휘', 35, None, 'x', False, (), (1, 0), 0, None), ('어휘 다의어', 36, None, 'x', False, (), (1, 0), 0, None),
+    ('구문 주어 · 동사 놓침', 24, None, 'x', True, (), (0, 0), 2, None), ('구문 목적어 · 보어 놓침', 40, None, 'a', False, (), (0, 0), 1, None), ('구문 수식어 놓침', 35, None, 'x', False, (), (0, 0), 2, None), ('구문 절 연결 놓침', 24, None, 'x', True, (), (0, 0), 3, None),
+    ('논리 요지 놓침', 24, 4, 'a', False, (), (0, 0), 0, None), ('논리 전개 구조 놓침', 36, None, 'x', False, (), (0, 0), 0, None), ('논리 속뜻 놓침', 31, None, 'x', True, (), (0, 0), 0, None),
+    ('보기 어휘만 같은 말', 24, 4, 2, True, (), (0, 0), 0, None), ('보기 일부만 맞는 말', 18, 1, 4, True, (), (0, 0), 0, None), ('보기 글과 반대인 말', 24, 5, 4, True, (), (0, 0), 0, None), ('보기 글에 없는 말', 24, 4, 5, True, (), (0, 0), 0, None), ('보기 글과 반대인 말', 24, 4, 'a', True, (), (0, 0), 0, None)]
+
+
+def fresh(p): p.evaluate("() => { history.replaceState(null, '', location.pathname + location.search); }"); p.reload(); p.wait_for_selector('.s1om'); p.wait_for_timeout(300)   # 화면을 새로 켬(앞 화면의 0.35초 멈춤 표시가 남지 않게)
+
+
+def t_why():
+    """막힌 곳 스물: 어휘 넷 · 구문 넷 · 논리 셋 · 보기 넷 = 끝까지 눌러서 · 시간 둘 · 실수 셋 = 기록을 만들어 넣고 열어서"""
+    with Run() as R:
+        c, p = start(R)
+        for nm, no, f0, a, s, tap, w, m, g in CASE:
+            fresh(p); srv(p, FXW + ("t.pick[%d] = t.fp[%d] = %d" % (no - 1, no - 1, f0) if f0 else '0')); goto(p, 'oO3'); openf(p, no); st, x = walk(p, no, a, s, tap, w, m, g, say=False); ck('%d번 → %s (%s)' % (no, nm, ' '.join(st)), st[-1] == 'end' and why_(p) == nm and fixed(p, no) == x, (st, why_(p), fixed(p, no), x))
+        clean(p); c.close()
+def t_why2():
+    """막힌 곳: 시간 둘 · 실수 셋 · 이름만 «실수» · 말하지 않는 것"""
+    ALL_ = "[8,21,24,29,31,33,35,36,38,40]"; DAT = (
+        ('시간 전체가 느림', 31, "S(31)"), ('시간 한 문항에 오래 씀', 31, "for (let i = 32; i < 45; i++) t.at[i] += 0; t.at = t.at.map((x, i) => i < 23 ? 60 * (i + 1) : 60 * (i + 1) + 1300); t.used = 4100; S(31)"), ('실수 맞은 답을 고침', 38, "t.fp[37] = +k.ans[37]; S(38)"), ('실수 서둘러 고름', 33, "t.at = t.at.map((x, i) => i < 32 ? 90 * (i + 1) : 90 * i + 12); S(33)"),
+        ('실수', 35, "S(35)"), ('실수 답을 밀려 적음', 36, "for (let n = 35; n <= 40; n++) t.pick[n - 1] = t.fp[n - 1] = +k.ans[n]; S(36)"))
+    with Run() as R:
+        c, p = start(R)
+        for nm, no, db in DAT:
+            fresh(p); srv(p, FXW + db); goto(p, 'oO3'); openf(p, no); ck('%d번 → %s' % (no, nm), p.evaluate(STEP) == 'end' and why_(p) == nm and '맞았어요' in txt(p, '#omF'), (p.evaluate(STEP), why_(p)))
+        p.evaluate("() => { location.hash = ''; }"); p.wait_for_selector('.s1om'); srv(p, FXW + "S(8)"); goto(p, 'oO3'); openf(p, 8); ck('듣기를 비운 것 = 막힌 곳을 말하지 않음', p.locator('.wy').count() == 0 and '맞았어요' in txt(p, '#omF'), txt(p, '#omF')); clean(p); c.close()
 
 
 VV = "window.__v = new EventTarget(); Object.assign(window.__v, { scale: 1, offsetTop: 0, offsetLeft: 0, width: innerWidth, height: 0 }); Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => { if (!window.__v.height) window.__v.height = innerHeight; return window.__v; } }); window.__kb = (h, t) => { window.__v.height = h; window.__v.offsetTop = t || 0; window.__v.dispatchEvent(new Event('resize')); };"
 SEE = "() => { const v = window.visualViewport, m = document.querySelector('.od-s.me').getBoundingClientRect(), f = document.querySelector('#omF').getBoundingClientRect(), i = document.querySelector('#omYt').getBoundingClientRect(), t = v.offsetTop, b = Math.min(innerHeight, t + v.height), room = f.top - t; return { ok: f.bottom <= b + 1 && i.bottom <= b && m.top >= t - 1 && (m.bottom <= f.top || m.height > room - 20), m: [m.top, m.bottom], f: [f.top, f.bottom], b: b }; }"
+VW = """() => { const l = [...document.querySelectorAll('.omw .od-v')], m = document.querySelector('.omw .od-s.me'), f = document.querySelector('#omF').getBoundingClientRect(), n = s => s.replace(/\\s+/g, ' ').trim().toLowerCase();
+  const see = e => { const r = e.getClientRects()[0], x = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!(x && e.contains(x)); };
+  return { ask: [...document.querySelectorAll('#omQ .vq .vw b')].map(e => n(e.textContent)), bold: l.map(e => n(e.textContent)), text: n(m.textContent), me: +m.dataset.i, fat: l.every(e => +getComputedStyle(e).fontWeight >= 600), see: l.map(see), foot: [f.top, f.bottom, innerHeight], m: [m.getBoundingClientRect().top, m.getBoundingClientRect().bottom] }; }"""
+
+
+def t_vis():
+    """어휘 둘 · 문장 뜻에서 칠한 문장이 아래 판에 안 가림 · 묻는 어휘 = 그 말만 굵게"""
+    with Run() as R:
+        for w, h in ((390, 844), (360, 640), (820, 1180)):
+            c, p = start(R, w, h, db="const t = T('O3'), k = d.om.key.find(k => k.id === d.om.omr.find(x => x.id === o.ids.O3).key); t.pick[40] = (+k.ans[40][0] % 5) + 1; t.fix = {}", go='oO3')
+            for no in (24, 31, 36, 38, 40, 41):
+                openf(p, no); walk(p, no, 'x', False, stop='v', say=False); p.wait_for_timeout(450); k = p.evaluate(CARD, no); v = p.evaluate(VW) if k['kn'] >= 0 else None
+                if v: q = [x[0].lower() for x in k['kv']]; ck('%dx%d %d번 어휘 둘 = 칠한 문장에서 그 말만 굵게 · 안 가림' % (w, h, no), v['ask'] == q and v['me'] == k['kn'] and sorted(v['bold']) == sorted(x for x in q if x in v['text']) and len(v['bold']) >= 1 and v['fat'] and all(v['see']), v)
+                shot(p, '11c %d %d번 어휘' % (w, no)) if no in (36, 41) else None; walk(p, no, 'x', False, stop='t', say=False); p.wait_for_timeout(450)
+                a = p.evaluate("() => { const m = document.querySelector('.omw .od-s.me').getBoundingClientRect(), f = document.querySelector('#omF').getBoundingClientRect(); return { m: [m.top, m.bottom], f: [f.top, f.bottom], h: innerHeight, ok: f.bottom <= innerHeight + 1 && m.top >= -1 && (m.bottom <= f.top + 1 || m.height > f.top - 20) }; }"); ck('%dx%d %d번 문장 뜻 = 칠한 문장과 뜻 셋이 함께' % (w, h, no), a['ok'], a); shot(p, '11d %d %d번 문장 뜻' % (w, no)) if no in (24, 41) else None; p.go_back(); p.wait_for_selector('#omR')
+            clean(p); c.close()
 
 
 def t_kbd():
-    """자판이 올라온 높이: 고른 문장과 쓰는 칸이 함께 보임(보이는 높이만 줄어드는 폰 · 화면이 통째로 줄어드는 폰)"""
+    """자판이 올라온 높이: 칠한 문장과 쓰는 칸이 함께 보임(보이는 높이만 줄어드는 폰 · 화면이 통째로 줄어드는 폰)"""
     with Run() as R:
         for w, h, kb in ((390, 844, 336), (360, 640, 260), (820, 1180, 400)):
-            for no, i in ((24, 0), (31, -1), (40, 0)):
-                c, p = R.page(w, h, q='&omr=1&lis=1', pre=VV); R.login(p); goto(p, 'oO3'); to_y(p, no, i); p.focus('#omYt'); p.evaluate("(h) => window.__kb(h)", h - kb); p.wait_for_timeout(250); a = p.evaluate(SEE); ck('%dx%d %d번 자판 위 = 고른 문장 · 쓰는 칸 · 단추' % (w, h, no), a['ok'], a); shot(p, '10g 자판 %d %d번' % (w, no))
-                p.evaluate("() => window.scrollBy(0, 60)"); p.wait_for_timeout(150); f = p.evaluate(SEE); ck('  글을 밀어도 판은 자판 위에', f['f'][1] <= f['b'] + 1, f); p.keyboard.type('쓴 글'); b = p.locator('[data-o=y1]').bounding_box(); p.mouse.click(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); p.wait_for_timeout(100); ck('  자판이 올라온 채 «확인»이 한 번에 눌림', '내 근거 | 쓴 글' in txt(p, '#omF'), txt(p, '#omF')); p.evaluate("(h) => window.__kb(h)", h); p.wait_for_timeout(150); a = p.evaluate("() => { const f = document.querySelector('#omF'); return [f.style.transform, f.parentNode.style.marginBottom, Math.round(f.getBoundingClientRect().bottom) <= innerHeight + 1]; }"); ck('  자판이 내려가면 제자리', a == ['', '', True], a); clean(p); c.close()
+            for no in (24, 31, 40):
+                c, p = R.page(w, h, q='&omr=1&lis=1', pre=VV); R.login(p); goto(p, 'oO3'); to_y(p, no); p.focus('#omYt'); p.evaluate("(h) => window.__kb(h)", h - kb); p.wait_for_timeout(250); a = p.evaluate(SEE); ck('%dx%d %d번 자판 위 = 칠한 문장 · 쓰는 칸 · 단추' % (w, h, no), a['ok'], a); shot(p, '10g 자판 %d %d번' % (w, no))
+                p.evaluate("() => window.scrollBy(0, 60)"); p.wait_for_timeout(150); f = p.evaluate(SEE); ck('  글을 밀어도 판은 자판 위에', f['f'][1] <= f['b'] + 1, f); p.keyboard.type('쓴 글'); b = p.locator('[data-o=y1]').bounding_box(); p.mouse.click(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); step(p); ck('  자판이 올라온 채 «확인»이 한 번에 눌림', '내 근거 | 쓴 글' in txt(p, '#omFb'), txt(p, '#omFb')); p.evaluate("(h) => window.__kb(h)", h); p.wait_for_timeout(150); a = p.evaluate("() => { const f = document.querySelector('#omF'); return [f.style.transform, f.parentNode.style.marginBottom, Math.round(f.getBoundingClientRect().bottom) <= innerHeight + 1]; }"); ck('  자판이 내려가면 제자리', a == ['', '', True], a); clean(p); c.close()
         c, p = start(R, go='oO3'); to_y(p, 24); p.focus('#omYt'); p.set_viewport_size({'width': 390, 'height': 480}); p.wait_for_timeout(350); a = p.evaluate(SEE); ck('화면이 통째로 줄어드는 폰 = 같음', a['ok'], a); shot(p, '10h 줄어든 화면'); p.set_viewport_size({'width': 390, 'height': 844}); p.wait_for_timeout(200); ck('  돌아옴 · 쓴 칸 그대로', p.locator('#omYt').count() == 1); clean(p); c.close()
 
 
 def t_dbl():
-    """빨리 두 번 누름: 둘째 누름이 같은 자리에 새로 온 것을 누르지 않음(저장되면 되돌릴 수 없음)"""
-    TWO = "(s) => new Promise(ok => { const e = document.querySelector(s); e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, t = performance.now(); document.elementFromPoint(x, y).click(); const u = performance.now(); while (performance.now() - u < 120); const b = document.elementFromPoint(x, y); if (b) b.click(); ok([Math.round(performance.now() - t), b ? b.tagName + ' ' + b.className : '']); })"
-    AT = "() => { const l = document.querySelector('.stp li.on'); return { on: l && l.textContent, no: document.querySelectorAll('.od-s.no, .od-b.no, .od .no').length, me: document.querySelectorAll('#omYt, .od-s.me').length, vl: document.querySelectorAll('.vl li').length, nx: document.querySelectorAll('[data-o=nx]').length, st: /보내는 중|이어지면/.test(document.querySelector('.omw').innerText) }; }"
-    N = dict(no=0, me=0, vl=0, nx=0, st=False)
+    """빨리 두 번 누름: 둘째 누름이 같은 자리에 새로 온 것을 누르지 않음(보내면 되돌릴 수 없음)"""
+    # wait = 0 이면 그 자리에서 0.12초 뒤(그리는 동안 밀린 누름) · 아니면 그 밀리초 뒤(서버의 답이 와 새 걸음이 그려진 바로 뒤)
+    TWO = "([s, wait]) => new Promise(ok => { const e = document.querySelector(s); e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; e.click(); const go = () => { const b = document.elementFromPoint(x, y); if (b) b.click(); ok(b ? b.tagName + ' ' + b.className + ' ' + (b.getAttribute('data-o') || '') : ''); }; if (wait) setTimeout(go, wait); else { const u = performance.now(); while (performance.now() - u < 120); go(); } })"
+    ST = "() => { const a = JSON.parse(localStorage.getItem('lec-omr0') || '{}'), m = Object.values(a)[0] || {}, r = Object.values(m).find(x => x.st) || {}; return r.st || {}; }"
     with Run() as R:
         for h in (844, 667):
-            def two(p, s):
-                free(p); t = p.evaluate(TWO, s); p.wait_for_timeout(500); return t, p.evaluate(AT)
-            T = '390x%d ' % h; c, p = start(R, 390, h, go='oO3'); t, a = two(p, '[data-o=fix]'); ck(T + '«다시 풀기» 두 번 = 아무 문장도 안 눌림', a == dict(N, on='요지'), (t, a)); k = p.evaluate(CARD, 24)
-            [js(p, '[data-s="%d"]' % j) for j in [j for j in range(len(k['s'])) if j not in k['k']][:2]]; t, a = two(p, '[data-o=nx]'); ck(T + '두 번 틀린 뒤 «다음» 두 번 = 어휘를 안 고름', a == dict(N, on='어휘'), (t, a))
-            for _ in k['v']: js(p, '#omF [data-o=c0]')
-            t, a = two(p, '[data-o=nx]'); f = tr(p, 'O3')['fix'].get('24'); ck(T + '어휘 뒤 «다음» 두 번 = 답을 안 고름', a == dict(N, on='다시 고르기', vl=len(k['v'])) and not (f and f.get('p') is not None), (t, a, f)); js(p, '[data-o=r1]'); p.wait_for_selector('[data-o=nf]'); t, a = two(p, '[data-o=nf]'); ck(T + '«다음 문항» 두 번 = 아무것도 안 눌림', a == dict(N, on='틀린 곳') and '29' not in tr(p, 'O3')['fix'], (t, a)); clean(p); c.close()
-            c, p = start(R, 390, h, go='oO3'); to_y(p, 24); p.fill('#omYt', '가'); p.wait_for_timeout(400); p.click('[data-o=y1]'); t, a = two(p, '[data-o=nx]'); ck(T + '쓴 뒤 «다음» 두 번 = 어휘를 안 고름', a == dict(N, on='어휘', me=1), (t, a)); clean(p); c.close()
+            for gap in (0, 120, 260):
+                T = '390x%d %s ' % (h, gap or '바로'); c, p = start(R, 390, h, db="T('O3').fix = {}; T('O3').pick[7] = +d.om.key.find(k => k.id === d.om.omr.find(x => x.id === o.ids.O3).key).ans[7]", go='oO3'); k = p.evaluate(CARD, 24)
+                def two(s): free(p); b = p.evaluate(TWO, [s, gap]); p.wait_for_timeout(480); return b, step(p), p.evaluate(ST).get(str(no)) or {}
+                no = 21; b, s, z = two('[data-o=fix]'); ck(T + '«다시 풀기» 두 번 = 답도 어휘도 안 눌림', s == 'r' and z.get('p') is None and not z.get('l'), (b, s, z)); p.go_back(); p.wait_for_selector('#omR'); no = 24; openf(p, 24)
+                b, s, z = two('[data-o=r2]'); ck(T + '답을 두 번 = 문장을 안 누름', s == 'k' and z.get('q') is None and not fixed(p, 24), (b, s, z)); w = [j for j in range(len(k['s'])) if j not in k['k']][0]
+                b, s, z = two('[data-s="%d"]' % w); ck(T + '문장을 두 번 = 어휘를 안 고름', s == 'v' and not [x for x in z.get('w') or [] if x is not None] and 'w' not in fixed(p, 24), (b, s, z, fixed(p, 24))); js(p, '[data-o=v0_0]')
+                b, s, z = two('[data-o=v1_0]'); ck(T + '마지막 어휘를 두 번 = 문장 뜻을 안 고름', s == 't' and 'w' not in fixed(p, 24), (b, s, fixed(p, 24)))
+                b, s, z = two('[data-o=t0]'); f = fixed(p, 24); ck(T + '문장 뜻을 두 번 = 근거를 안 냄', s == 'y' and 'g' not in f and f['m'] == 0, (b, s, f)); p.fill('#omYt', '가')
+                b, s, z = two('[data-o=y1]'); ck(T + '«확인» 두 번 = 다음 문항으로 안 넘어감', s == 'end' and '24번' in txt(p, '#omH'), (b, s, txt(p, '#omH'))); no = 29
+                b, s, z = two('[data-o=nf]'); ck(T + '«다음 문항» 두 번 = 아무것도 안 눌림', s == 'r' and '29번' in txt(p, '#omH') and not fixed(p, 29) and z.get('p') is None and not z.get('l'), (b, s, z)); clean(p); c.close()
 
 
 def evk(p, m, s='.omw'):
@@ -407,7 +538,10 @@ def t_even():
         for no in (24, 29, 31, 35, 36, 38, 40): js(p, '[data-o=f%d]' % no); p.wait_for_timeout(300); evk(p, '%d번' % no); p.go_back(); p.wait_for_selector('#omR')
         js(p, '[data-o=f24]'); p.wait_for_timeout(300)
         for w, h in ((320, 568), (844, 390), (360, 740), (390, 844)): p.set_viewport_size({'width': w, 'height': h}); p.wait_for_timeout(350); evk(p, '폭을 %d 으로 바꿈' % w)
-        deep(p, 24, 'ynv'); evk(p, '다시 고르기'); x = p.evaluate("() => [1, 2, 3, 4, 5].map(i => getComputedStyle(document.querySelector('.omw [data-o=r' + i + ']')).textAlign)"); ck('보기는 왼쪽 그대로', x and all(i in ('left', 'start') for i in x), x)
+        deep(p, 24, 'r'); evk(p, '다시 고르기'); x = p.evaluate("() => [...document.querySelectorAll('.omw .omo')].map(e => getComputedStyle(e).textAlign)"); ck('보기는 왼쪽 그대로', len(x) == 5 and all(i in ('left', 'start') for i in x), x)
+        tapw(p, 'gardener'); evk(p, '어휘를 눌러 칠해짐'); pick(p, 24, 2)
+        for n, f in (('k', lambda: spot(p, 24, 'k', 2, False)), ('v', lambda: (js(p, '[data-o=v0_0]'), js(p, '[data-o=v1_0]'))), ('t', lambda: js(p, '[data-o=t0]')), ('y', lambda: (free(p), p.fill('#omYt', WR), p.click('[data-o=y1]')))): z = step(p); evk(p, '걸음 %s' % n); ck('  그 걸음에 닿음', z == n, z); f()
+        z = step(p); evk(p, '마친 뒤(정답과 근거가 칠해짐)'); ck('  마침', z == 'end', z)
         x = p.evaluate("""async () => { const EV = """ + EVEN + """, Q = LecMock.omr.Q.g1_2025_09, b = document.createElement('div'), bad = [], w8 = () => new Promise(z => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(z, 0)))); let n = 0; b.id = 'evT'; b.style.cssText = 'position:absolute;left:0;top:0;width:310px'; document.body.appendChild(b);
           for (const no of Object.keys(Q)) { const c = Object.assign({ ty: Q[no].ty }, Q[no].j || Q[no]); if (!c.s || !c.s.length) continue;
             for (const o of [{ tap: 's' }, { tap: 'w' }, { tap: 'b' }, { tap: 'm' }, { k: c.k, me: c.k && c.k[0], a: 1, p: 2, c: true }]) { if (o.tap === 'w' && !c.gv) continue; n++; b.innerHTML = LecOmrD.pass(c, o); const t = b.textContent, k = b.querySelectorAll('[role=button]').length; LecOmrD.even(b); const h = b.innerHTML, go = v => { const e = EV('#evT .od-p, #evT .od-b, #evT .od-gv, #evT .od-sum'); if (e.bad.length || e.ev !== e.p || b.textContent !== t || b.querySelectorAll('[role=button]').length !== k) bad.push([no, o.tap || '', v, e.bad.slice(0, 2), b.textContent === t]); };
@@ -426,37 +560,97 @@ def t_even():
 def t_gram():
     """어법: 틀린 곳 → 바른 꼴 → 까닭 · f 가 없는 카드"""
     with Run() as R:
-        c, p = start(R, go='oO3'); js(p, '[data-o=f29]'); p.wait_for_timeout(300); ck('밑줄 다섯을 누를 수 있음 · 숫자도', p.locator('.od [data-m]').count() == 5 and p.locator('[data-o=r1]').count() == 1); shot(p, '16 어법'); js(p, '.od [data-m="4"]'); p.wait_for_timeout(500); ck('맞으면 바른 꼴로(정답 꼴은 아직 안 보임)', '바른 꼴' in txt(p, '.stp li.on') and p.locator('.od-fx').count() == 0 and p.locator('#omF [data-o^=c]').count() == 3, txt(p, '#omF')); shot(p, '16b 바른 꼴')
-        p.go_back(); p.wait_for_selector('#omR'); p.reload(); p.wait_for_selector('#omR'); js(p, '[data-o=f29]'); p.wait_for_timeout(300); ck('나갔다 와도 바른 꼴 걸음부터', '바른 꼴' in txt(p, '.stp li.on')); js(p, '#omF [data-o=c0]'); p.wait_for_timeout(400); ck('까닭 걸음', '까닭' in txt(p, '.stp li.on')); js(p, '#omF [data-o=c1]'); p.wait_for_timeout(600); t = tr(p, 'O3')['fix']['29']; ck('두 걸음의 결과를 보냄', t['p'] == 4 and t['v'] == [1, 0], t); ck('끝 = 바른 꼴 · 까닭 · 해설', p.locator('.od-fx').count() == 1 and '까닭:' in txt(p, '#omF') and '다음 문항' in txt(p, '#omF'), txt(p, '#omF')); clean(p); c.close()
-        c, p = start(R, go='oO3'); js(p, '[data-o=f29]'); free(p); p.keyboard.press('1'); p.wait_for_timeout(500); ck('자판으로 틀리게 = 틀린 곳을 알려 줌', '틀린 곳은 ④' in txt(p, '#omF'), txt(p, '#omF')); c.close()
-        c, p = start(R); p.evaluate("() => { const f = LecMock.rpc; LecMock.rpc = function (n, a) { const g = x => { if (x && x.q && x.q['29']) delete x.q['29'].f; return x; }; const r = f.apply(this, arguments); return r && r.then ? r.then(g) : g(r); }; }"); goto(p, 'oO3'); js(p, '[data-o=f29]'); p.wait_for_timeout(300); js(p, '[data-o=r4]'); p.wait_for_timeout(600); ck('바른 꼴이 없는 카드 = 두 걸음을 건너뜀', '맞았어요' in txt(p, '#omF') and '다음 문항' in txt(p, '#omF') and p.locator('.stp').count() == 0, txt(p)); clean(p); c.close()
+        c, p = start(R); net(p); goto(p, 'oO3'); openf(p, 29); ck('밑줄 다섯을 누를 수 있음 · 숫자도', p.locator('.od [data-m]').count() == 5 and p.locator('[data-o=r1]').count() == 1); ck('고르기 전 = 바른 꼴도 까닭도 없음', not leak(p, 29) and not spill(p, 29)[1], (leak(p, 29), spill(p, 29))); shot(p, '16 어법'); js(p, '.od [data-m="4"]'); step(p); ck('맞으면 바른 꼴로(정답 꼴은 아직 안 보임)', '바른 꼴' in txt(p, '.stp li.on') and p.locator('.od-fx').count() == 0 and p.locator('#omF [data-o^=c]').count() == 3, txt(p, '#omF')); shot(p, '16b 바른 꼴')
+        p.go_back(); p.wait_for_selector('#omR'); p.reload(); p.wait_for_selector('#omR'); openf(p, 29); ck('나갔다 와도 바른 꼴 걸음부터', '바른 꼴' in txt(p, '.stp li.on')); js(p, '#omF [data-o=c0]'); p.wait_for_timeout(400); ck('까닭 걸음', '까닭' in txt(p, '.stp li.on')); js(p, '#omF [data-o=c1]'); p.wait_for_timeout(600); t = fixed(p, 29); ck('두 걸음의 결과를 보냄', t['p'] == 4 and t['v'] == [1, 0] and t['e'] is None, t); ck('끝 = 바른 꼴 · 까닭 · 해설', p.locator('.od-fx').count() == 1 and '까닭:' in txt(p, '#omF') and '다음 문항' in txt(p, '#omF'), txt(p, '#omF')); w = why_(p); ck('까닭을 틀림 = 막힌 곳이 바로 «구문 주어 · 동사 놓침»', w == '구문 주어 · 동사 놓침', w); p.go_back(); p.wait_for_selector('#omR'); p.reload(); p.wait_for_selector('#omR'); openf(p, 29); ck('  다시 열어도 같음', why_(p) == '구문 주어 · 동사 놓침', why_(p)); clean(p); c.close()
+        c, p = start(R, go='oO3'); openf(p, 29); free(p); p.keyboard.press('1'); step(p); ck('자판으로 틀리게 = 틀린 곳을 알려 줌', '틀린 곳은 ④' in txt(p, '#omF'), txt(p, '#omF')); c.close()
+        c, p = start(R, go='oO3'); openf(p, 29); s, x = walk(p, 29); ck('두 걸음 다 맞음 = 구문이라고 하지 않음', s == ['r', 'f', 'p', 'end'] and fixed(p, 29) == x and not why_(p).startswith('구문'), (s, fixed(p, 29), x, why_(p))); clean(p); c.close()
+        c, p = start(R); p.evaluate("() => { const f = LecMock.rpc; LecMock.rpc = function (n, a) { const g = x => { if (x && x.q && x.q['29']) delete x.q['29'].f; return x; }; const r = f.apply(this, arguments); return r && r.then ? r.then(g) : g(r); }; }"); goto(p, 'oO3'); openf(p, 29); js(p, '[data-o=r4]'); p.wait_for_timeout(600); ck('바른 꼴이 없는 카드 = 두 걸음을 건너뜀', '맞았어요' in txt(p, '#omF') and '다음 문항' in txt(p, '#omF') and p.locator('.stp').count() == 0, txt(p)); clean(p); c.close()
 
 
 def t_nocard():
     """카드가 없는 문항 · 듣기 문항(다시 듣기)"""
     with Run() as R:
-        c, p = start(R, db="T('O3').fix = {}; T('O3').pick[42] = 5; T('O3').lp[42] = 0; const k = d.om.key.find(k => k.id === d.om.omr.find(x => x.id === o.ids.O3).key), a = k.ans[43 - k.no1]; T('O3').pick[42] = a[0] === '5' ? 4 : 5", go='oO3')
-        js(p, '[data-o=f8]'); p.wait_for_timeout(500); t = txt(p); ck('다시 고르기 전 = 해설 그림 없음', p.locator('#omLx').count() == 0); ck('듣기 = 다시 듣기 · 숫자 다섯', '다시 듣기' in t and p.locator('[data-o=r5]').count() == 1 and '시험지를 보며' not in t, t); p.wait_for_timeout(500); shot(p, '19 듣기 문항')
+        c, p = start(R, db="T('O3').fix = {}; T('O3').pick[42] = 5; T('O3').lp[42] = 0; const k = d.om.key.find(k => k.id === d.om.omr.find(x => x.id === o.ids.O3).key), a = k.ans[43 - k.no1]; T('O3').pick[42] = a[0] === '5' ? 4 : 5"); net(p); goto(p, 'oO3')
+        openf(p, 8); p.wait_for_timeout(300); t = txt(p); ck('다시 고르기 전 = 해설 그림 없음', p.locator('#omLx').count() == 0); ck('듣기 = 다시 듣기 · 숫자 다섯', '다시 듣기' in t and p.locator('[data-o=r5]').count() == 1 and '시험지를 보며' not in t and '모르는 어휘' not in t, t); p.wait_for_timeout(500); shot(p, '19 듣기 문항')
         if SND: p.click('[data-o=play]'); p.wait_for_function("() => document.querySelector('#omAp').getAttribute('data-on') === 'true'", timeout=6000); ck('그 문항부터 소리가 남', True); ck('멈춤 단추로 바뀜', p.get_attribute('#omAp', 'aria-label') == '듣기 멈춤'); p.click('[data-o=play]'); p.wait_for_timeout(300); ck('다시 누르면 멈춤', p.get_attribute('#omAp', 'data-on') == 'false')
         else: p.click('[data-o=play]'); p.wait_for_timeout(1500); ck('소리를 못 내는 브라우저 = 한 줄 알림', '소리를 불러오지 못했어요' in txt(p), txt(p))
-        js(p, '[data-o=r3]'); p.wait_for_timeout(500); f = tr(p, 'O3')['fix']['8']; ck('기록 = 고른 답만', f['p'] == 3 and f['e'] is None and f['v'] is None, f); p.wait_for_function("() => { const e = document.querySelector('#omLx'); return !!e && !e.hidden && e.naturalWidth > 0; }"); ck('듣기 해설 그림 = 다시 고른 뒤에만', p.evaluate("() => { const e = document.querySelector('#omLx'); return !!e && !e.hidden && e.naturalWidth > 0; }")); shot(p, '19c 듣기 해설'); p.go_back(); p.wait_for_selector('#omR')
-        js(p, '[data-o=f43]'); p.wait_for_timeout(300); t = txt(p); ck('카드가 없는 독해 = 지시문과 «시험지를 보며»', '시험지를 보며 다시 고르세요.' in t and p.locator('.od').count() == 0 and '처음 답' in t, t); shot(p, '19b 카드 없음'); js(p, '[data-o=r0]'); p.wait_for_timeout(500); ck('모르겠어요 = 정답', '정답은' in txt(p, '#omF')); clean(p); c.close()
+        js(p, '[data-o=r3]'); p.wait_for_timeout(500); f = fixed(p, 8); ck('기록 = 고른 답만', f == {'p': 3, 'e': None, 'l': []}, f); p.wait_for_function("() => { const e = document.querySelector('#omLx'); return !!e && !e.hidden && e.naturalWidth > 0; }"); ck('듣기 해설 그림 = 다시 고른 뒤에만', p.evaluate("() => { const e = document.querySelector('#omLx'); return !!e && !e.hidden && e.naturalWidth > 0; }")); shot(p, '19c 듣기 해설'); p.go_back(); p.wait_for_selector('#omR')
+        openf(p, 43); t = txt(p); ck('카드가 없는 독해 = 지시문과 «시험지를 보며»', '시험지를 보며 다시 고르세요.' in t and p.locator('.od').count() == 0 and '처음 답' in t, t); shot(p, '19b 카드 없음'); js(p, '[data-o=r0]'); p.wait_for_timeout(500); ck('모르겠어요 = 정답 · 막힌 곳은 말하지 않음', '정답은' in txt(p, '#omF') and p.locator('.wy').count() == 0, txt(p, '#omF')); clean(p); c.close()
         if not SND: return   # 이 PC 의 웹킷(Playwright)은 연습 소리를 못 읽음
         c, p = start(R, go='oO1'); p.click('[data-o=s1]'); p.wait_for_selector('#omAp'); p.click('[data-o=play]'); p.wait_for_function("() => document.querySelector('#omAp').getAttribute('data-on') === 'true'", timeout=6000); p.wait_for_timeout(1300); ck('푸는 중 듣기 = 번호와 시각', re.search(r'듣기 1번 \| 0:0\d / ', txt(p, '#omAt')), txt(p, '#omAt')); shot(p, '04b 푸는 중 듣기'); p.click('[data-o=b10]'); p.wait_for_timeout(200); dig(p, 2); ck('듣는 동안 답을 눌러도 소리는 그대로', p.get_attribute('#omAp', 'data-on') == 'true'); p.go_back(); p.wait_for_selector('.s1om'); clean(p); c.close()
 
 
 def t_resume():
-    """어느 걸음에서 나가도 이어짐"""
+    """어느 걸음에서 나가도(새로 고침 · 뒤로 · 앱을 닫음) 그 걸음부터"""
     with Run() as R:
-        c, p = start(R, go='oO3'); js(p, '[data-o=f24]'); p.wait_for_timeout(300); k = p.evaluate(CARD, 24); w = [j for j in range(len(k['s'])) if j not in k['k']][0]; js(p, '[data-s="%d"]' % w); p.reload(); p.wait_for_selector('#omR'); ck('오답 화면에서 새로 고침 = 결과로', '~' not in p.url, p.url); js(p, '[data-o=f24]'); p.wait_for_timeout(300); ck('근거 한 번 틀린 채 이어짐', p.locator('.od-s.no').count() == 1 and len(txt(p, '#omF')) > 5, txt(p, '#omF')); js(p, '[data-s="%d"]' % k['k'][0]); ck('둘째에 맞음 = 근거 쓰기', p.locator('#omYt').count() == 1); p.type('#omYt', '쓰다가 닫은'); p.reload(); p.wait_for_selector('#omR'); js(p, '[data-o=f24]'); p.wait_for_timeout(400); ck('쓰다가 닫아도 쓴 글이 남음', p.input_value('#omYt') == '쓰다가 닫은' and p.locator('.od-s.me').count() == 1 and hid(p, k), txt(p, '#omF')); p.type('#omYt', ''); p.focus('#omYt'); p.keyboard.press('End'); p.keyboard.type(' 근거'); p.click('[data-o=y1]'); p.reload(); p.wait_for_selector('#omR'); js(p, '[data-o=f24]'); p.wait_for_timeout(400); ck('쓴 뒤에 닫아도 보기 답부터 이어짐', '내 근거 | 쓰다가 닫은 근거' in txt(p, '#omF') and k['w'] in txt(p, '#omF'), txt(p, '#omF')); p.click('[data-o=nx]'); p.wait_for_timeout(200); js(p, '#omF [data-o=c0]'); p.wait_for_timeout(400); p.click('[data-o=back]'); p.wait_for_selector('#omR'); p.click('[data-o=back]'); p.wait_for_selector('.s1om'); p.reload(); p.wait_for_selector('.s1om'); goto(p, 'oO3'); js(p, '[data-o=f24]'); p.wait_for_timeout(300); ck('어휘 둘째부터 이어짐', '어휘' in txt(p, '.stp li.on') and txt(p, '#omF .wd') == k['v'][1][0], txt(p, '#omF')); js(p, '#omF [data-o=c2]'); p.wait_for_timeout(400); js(p, '#omF [data-o=c0]'); p.wait_for_timeout(400); p.click('[data-o=nx]'); p.wait_for_timeout(300); p.reload(); p.wait_for_selector('#omR'); js(p, '[data-o=f24]'); p.wait_for_timeout(300); ck('다시 고르기부터 이어짐 · 근거와 어휘는 남아 있음', '다시 고르기' in txt(p, '.stp li.on') and p.locator('.od-s.k').count() >= 1 and p.locator('.vl li').count() == 3); js(p, '[data-o=r1]'); p.wait_for_timeout(500); t = tr(p, 'O3')['fix']['24']; ck('처음 누른 것만 기록(근거 0 · 어휘 1 0 1) · 쓴 글', t['e'] == 0 and t['v'] == [1, 0, 1] and t['g'] == '쓰다가 닫은 근거' and t['k'] == k['k'][0], t)
-        free(p); p.evaluate("() => document.querySelector('[data-o=nf]').click()"); p.wait_for_timeout(300); ck('다음 문항 = 다음 남은 번호', '29번' in txt(p, '#omH'), txt(p, '#omH')); clean(p); c.close()
+        c, p = start(R, go='oO3'); openf(p, 24)
+        def again(how):
+            if how == 'reload': p.reload(); p.wait_for_selector('#omR'); ck('오답 화면에서 새로 고침 = 결과로', '~' not in p.url, p.url) if step(p) == '' and not getattr(p, '_one', 0) else None; p._one = 1
+            elif how == 'back': p.click('[data-o=back]'); p.wait_for_selector('#omR')
+            else: p.click('[data-o=back]'); p.wait_for_selector('#omR'); p.click('[data-o=back]'); p.wait_for_selector('.s1om'); p.reload(); p.wait_for_selector('.s1om'); goto(p, 'oO3')
+            r = [x for x in rows(p) if x.startswith('24번')]; openf(p, 24); p.wait_for_timeout(350); return step(p), r[0] if r else ''
+        tapw(p, 'gardener', 'price'); a = again('reload'); on = p.evaluate("() => [...new Set([...document.querySelectorAll('.od-g.on')].map(e => e.dataset.g))].sort()"); ck('다시 고르기: 눌러 본 어휘가 그대로 칠해져 있음', a[0] == 'r' and on == ['gardener', 'price'] and a[1].endswith('남음'), (a, on))
+        pick(p, 24, 2)
+        for how in ('reload', 'back', 'home'): a = again(how); ck('한 곳 더 누르기부터 이어짐(%s) · 고른 답도 보임' % how, a[0] == 'k' and a[1].endswith('남음') and '②' in txt(p, '.pk') and not leak(p, 24), (a, txt(p, '.pk'), leak(p, 24)))
+        spot(p, 24, 'k', 2, False); step(p)
+        for how in ('reload', 'back', 'home'): a = again(how); ck('어휘 둘부터 이어짐(%s) · 결과 줄은 «남음»' % how, a[0] == 'v' and a[1].endswith('남음') and not leak(p, 24), (a, leak(p, 24)))
+        js(p, '[data-o=v0_0]'); a = again('reload'); ck('어휘 하나 고른 채 이어짐', a[0] == 'v' and p.get_attribute('[data-o=v0_0]', 'aria-pressed') == 'true' and p.locator('.vq [aria-pressed=true]').count() == 1, a); js(p, '[data-o=v1_0]'); step(p)
+        for how in ('reload', 'back', 'home'): a = again(how); ck('문장 뜻부터 이어짐(%s)' % how, a[0] == 't' and not leak(p, 24), (a, leak(p, 24)))
+        js(p, '[data-o=t0]'); step(p); p.type('#omYt', '쓰다가 닫은')
+        for how in ('reload', 'back', 'home'): a = again(how); ck('근거 쓰기부터 이어짐(%s) · 쓰던 글이 남음' % how, a[0] == 'y' and p.input_value('#omYt') == '쓰다가 닫은' and p.locator('.od-s.me').count() == 1 and not leak(p, 24), (a, leak(p, 24)))
+        p.focus('#omYt'); p.keyboard.press('End'); p.keyboard.type(' 근거'); p.click('[data-o=y1]'); step(p); a = again('reload'); t = fixed(p, 24); ck('마친 뒤 = 정답이 펴진 채 · 처음부터 누른 것이 모두 기록에', a[0] == 'end' and a[1].endswith('정답 봄') and t == {'p': 2, 'e': 0, 'l': ['gardener', 'price'], 'w': [0, 0], 'm': 0, 'g': '쓰다가 닫은 근거', 'k': p.evaluate(CARD, 24)['kn']}, (a, t))
+        a = p.evaluate("() => JSON.stringify(JSON.parse(localStorage.getItem('lec-omr0') || '{}'))"); ck('마친 뒤 = 이 기기에 남은 것이 없음', '"24"' not in a and '"d"' not in a, a); p.evaluate("() => { const b = document.querySelector('[data-o=nf]'); b.click(); }"); p.wait_for_timeout(300); ck('다음 문항 = 다음 남은 번호', '29번' in txt(p, '#omH'), txt(p, '#omH')); clean(p); c.close()
+        # 다른 기기에서 이어 풂: 이 기기에는 아무 자취가 없음
+        c, p = start(R, db="T('O3').fix['24'] = { p: 2, e: 0, l: [], n: 1 }; T('O3').fix['31'] = { p: 3, e: 1, k: 5, l: [], w: [0, 0], m: 0, n: 1 }", go='oO3'); ck('도중인 문항 = «남음» · 남은 수에 들어감', '남은 8문항 다시 풀기' in txt(p, '#omR') and all(x.endswith('남음') for x in rows(p) if x[:3] in ('24번', '31번')), rows(p)); openf(p, 24); ck('다른 기기에서 하다 만 것 = 어휘 둘부터', step(p) == 'v' and not leak(p, 24), leak(p, 24)); p.go_back(); p.wait_for_selector('#omR'); openf(p, 31); ck('  근거만 남은 것 = 근거 쓰기부터', step(p) == 'y' and not leak(p, 31), leak(p, 31)); clean(p); c.close()
 
 
 def t_done():
     """다 함 · 이미 고친 문항"""
     with Run() as R:
-        c, p = start(R, db="T('O3').fix = Object.fromEntries([8,21,24,29,31,33,35,36,38].map(n => [n, { p: 1, e: 1, v: n === 29 ? [1, 1] : [1, 1, 1] }]))", go='oO3'); ck('하나 남음', '남은 1문항 다시 풀기' in txt(p, '#omR')); p.click('[data-o=fix]'); p.wait_for_timeout(300); walk(p, 40); ck('마지막 = «결과 보기»', '결과 보기' in txt(p, '#omF'), txt(p, '#omF')); p.click('[data-o=res]'); p.wait_for_selector('#omR'); t = txt(p, '#omR'); ck('다 함', '틀린 문항을 모두 다시 풀었어요.' in t and '확인 시험이 나와요' in t and p.locator('[data-o=fix]').count() == 0, t); shot(p, '22 다 함'); p.go_back(); p.wait_for_selector('.s1om'); goto(p, 'oall'); ck('목록에도 «다 했어요»', any('2025년 9월' in x and '다 했어요' in x for x in rows(p)), rows(p)); c.close()
-        c, p = start(R, go='oO5'); js(p, '[data-o=f22]'); p.wait_for_timeout(300); t = txt(p); ck('고친 문항 = 근거 · 어휘 · 정답 · 해설이 펴진 채', p.locator('.od-s.k').count() >= 1 and p.locator('.vl li').count() == 3 and p.locator('.omo.ok').count() == 1 and '정답은' in txt(p, '#omF') and p.locator('.od [role=button]').count() == 0, t); shot(p, '23 고친 문항', True); clean(p); c.close()
+        c, p = start(R, db="T('O3').fix = Object.fromEntries([8,21,24,29,31,33,35,36,38].map(n => [n, { p: 1, e: 1, v: n === 29 ? [1, 1] : [1, 1, 1] }]))", go='oO3'); ck('하나 남음', '남은 1문항 다시 풀기' in txt(p, '#omR')); p.click('[data-o=fix]'); p.wait_for_timeout(300); walk(p, 40, 'x', False, stop='v'); ck('걸음이 남았으면 아직 다 한 것이 아님', not tr(p, 'O3')['done_at'] and '결과 보기' not in txt(p, '#omF'), tr(p, 'O3')['done_at']); walk(p, 40, 'x', False); ck('마지막 = «결과 보기»', '결과 보기' in txt(p, '#omF') and tr(p, 'O3')['done_at'], txt(p, '#omF')); p.click('[data-o=res]'); p.wait_for_selector('#omR'); t = txt(p, '#omR'); ck('다 함', '틀린 문항을 모두 다시 풀었어요.' in t and '확인 시험이 나와요' in t and p.locator('[data-o=fix]').count() == 0, t); shot(p, '22 다 함'); p.go_back(); p.wait_for_selector('.s1om'); goto(p, 'oall'); ck('목록에도 «다 했어요»', any('2025년 9월' in x and '다 했어요' in x for x in rows(p)), rows(p)); c.close()
+        c, p = start(R, go='oO5'); openf(p, 22); t = txt(p); ck('고친 문항 = 근거 · 어휘 둘 · 정답 · 해설이 펴진 채', p.locator('.od-s.k').count() >= 1 and p.locator('.vl li').count() == 2 and p.locator('.omo.ok').count() == 1 and '정답은' in txt(p, '#omF') and p.locator('.od [role=button], .od .od-g').count() == 0, t); shot(p, '23 고친 문항', True); clean(p); c.close()
+
+
+HOLD = "() => { const f = Lec.rpc; window.__hold = []; window.__slow = 0; Lec.rpc = function (a, b) { const r = f.apply(this, arguments); return b && b.p_d && (b.p_d.fix || b.p_d.stp) && window.__slow-- > 0 ? r.then(x => new Promise(ok => window.__hold.push(() => ok(x)))) : r; }; Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => window.__vis || 'visible' }); }"   # 서버는 바로 받고, 답만 늦게 옴
+AWAY = "() => { window.__vis = 'hidden'; document.dispatchEvent(new Event('visibilitychange')); window.__vis = ''; document.dispatchEvent(new Event('visibilitychange')); }"   # 다른 앱에 갔다 옴
+
+
+def t_late():
+    """늦은 답 · 저장 실패: 걸음마다 끊김 → 다시 보내기 · 서버는 받았는데 답만 끊김 · 먼저 보낸 것의 답이 나중에 옴"""
+    with Run() as R:
+        c, p = start(R); net(p); goto(p, 'oO3'); openf(p, 24)
+        def cut_(nm, act, nxt):   # 끊긴 채 누름 → 다시 보내기
+            off(p, True); act(); s = step(p); t = txt(p, '#omF'); ck(nm + ' 끊김 = 알림 · 다시 보내기 · 다음 문항 · 정답은 안 보임', s == 'q' and '연결이 끊겼어요.' in t and '다시 보내기' in t and '다음 문항' in t and not leak(p, 24), (s, t, leak(p, 24))); ck(nm + ' 판면', *look(p)); p.click('[data-o=re]'); p.wait_for_timeout(300); ck('  아직 끊겨 있으면 다시 같은 알림', step(p) == 'q', step(p)); off(p, False); p.wait_for_timeout(200); p.click('[data-o=re]'); s = step(p); p.wait_for_timeout(100); ck('  이어지면 = 다음 걸음(%s)' % nxt, step(p) == nxt, step(p))
+        cut_('한 곳 더', lambda: (pick(p, 24, 2), p.wait_for_timeout(380), spot(p, 24, 'k', 2, False)), 'v'); shot(p, '21 다시 고르다 끊김'); cut_('문장 뜻', lambda: (js(p, '[data-o=v0_0]'), js(p, '[data-o=v1_0]'), p.wait_for_timeout(380), js(p, '[data-o=t0]')), 'y'); cut_('근거', lambda: (p.fill('#omYt', '끊긴 채 쓴 근거'), p.click('[data-o=y1]')), 'end'); t = fixed(p, 24); ck('기록이 온전함', t == {'p': 2, 'e': 0, 'l': [], 'w': [0, 0], 'm': 0, 'g': '끊긴 채 쓴 근거', 'k': 4}, t); ck('받은 답에 정답이 샌 적 없음', not spill(p, 24)[1], spill(p, 24)); clean(p); c.close()
+        # 걸음마다 끊긴 채 닫음 → 다시 열면 저절로 감
+        c, p = start(R, go='oO3'); openf(p, 24)
+        for nm, act, nxt in (('한 곳 더', lambda: (pick(p, 24, 2), p.wait_for_timeout(380), spot(p, 24, 'k', 2, False)), 'v'), ('문장 뜻', lambda: (js(p, '[data-o=v0_0]'), js(p, '[data-o=v1_0]'), p.wait_for_timeout(380), js(p, '[data-o=t0]')), 'y'), ('근거', lambda: (p.fill('#omYt', '닫힌 채 쓴 근거'), p.click('[data-o=y1]')), 'end')):
+            off(p, True); act(); step(p); p.go_back(); p.wait_for_selector('#omR'); r = [x for x in rows(p) if x.startswith('24번')][0]; ck(nm + ' 끊긴 채 나감 = 결과에 «보내는 중» · 남은 수에서 뺌', '보내는 중' in r and '남은 7문항' in txt(p, '#omR'), (r, txt(p, '#omR'))); p.reload(); p.wait_for_selector('#omR'); p.wait_for_timeout(1100); openf(p, 24); ck('  다시 열면 저절로 가고 그다음 걸음부터(%s)' % nxt, step(p) == nxt, (step(p), fixed(p, 24)))
+        ck('  쓴 글까지', fixed(p, 24)['g'] == '닫힌 채 쓴 근거', fixed(p, 24)); clean(p); c.close()
+        # 서버는 받았는데 답만 끊김
+        c, p = start(R, go='oO3'); openf(p, 24)
+        for nm, col, act, nxt in (('한 곳 더', 'fix', lambda: (pick(p, 24, 2), p.wait_for_timeout(380), spot(p, 24, 'k', 2, False)), 'v'), ('문장 뜻', 'stp', lambda: (js(p, '[data-o=v0_0]'), js(p, '[data-o=v1_0]'), p.wait_for_timeout(380), js(p, '[data-o=t0]')), 'y'), ('근거', 'stp', lambda: (p.fill('#omYt', '답만 끊긴 근거'), p.click('[data-o=y1]')), 'end')):
+            lose(p, col); act(); s = step(p); p.click('[data-o=re]'); p.wait_for_timeout(250); ck(nm + ' 답만 끊김 → 다시 보내기 = 한 번만 적히고 이어짐', s == 'q' and step(p) == nxt, (s, step(p), fixed(p, 24)))
+        ck('  기록', fixed(p, 24) == {'p': 2, 'e': 0, 'l': [], 'w': [0, 0], 'm': 0, 'g': '답만 끊긴 근거', 'k': 4}, fixed(p, 24)); clean(p); c.close()
+def t_late2():
+    """먼저 보낸 것의 답이 나중에 옴: 지난 걸음으로 되돌아가지 않음"""
+    with Run() as R:
+        c, p = start(R, go='oO3'); p.evaluate(HOLD); openf(p, 24); p.evaluate("() => { window.__slow = 1; }"); pick(p, 24, 2); p.wait_for_timeout(380); spot(p, 24, 'k', 2, False); p.wait_for_timeout(300); ck('답이 늦는 동안 = 보내는 중 · 아무것도 안 새어 나옴', p.evaluate(STEP) == 'q' and '보내는 중' in txt(p, '#omF') and not leak(p, 24), txt(p, '#omF')); p.evaluate(AWAY); s = step(p); ck('다른 앱에 갔다 오면 다시 보내 이어짐', s == 'v', s)
+        js(p, '[data-o=v0_1]'); js(p, '[data-o=v1_0]'); p.wait_for_timeout(200); p.evaluate(AWAY); p.wait_for_timeout(300); s = step(p); ck('어휘에서 끝남(늦은 답은 아직 안 옴)', s == 'end' and why_(p) == '어휘 핵심 어휘 모름', (s, why_(p))); p.evaluate("() => window.__hold.shift()()"); p.wait_for_timeout(600); s = p.evaluate(STEP); ck('늦게 온 첫 답 = 끝난 문항을 되돌리지 않음', s == 'end' and '정답은' in txt(p, '#omF'), (s, txt(p, '#omF')[:120])); ck('  결과의 줄도 «정답 봄»', (p.go_back(), p.wait_for_selector('#omR'), [x for x in rows(p) if x.startswith('24번')][0].endswith('정답 봄'))[-1], rows(p)[2]); clean(p); c.close()
+        # 다음 문항으로 넘어간 뒤에 앞 문항의 늦은 답
+        c, p = start(R, go='oO3'); p.evaluate(HOLD); openf(p, 35); p.evaluate("() => { window.__slow = 1; }"); pick(p, 35); p.wait_for_timeout(380); spot(p, 35, 'k', 0, True); p.wait_for_timeout(200); p.go_back(); p.wait_for_selector('#omR'); openf(p, 36); pick(p, 36); p.wait_for_timeout(380); spot(p, 36, 'b', ans(p, 36)[0], True); p.wait_for_timeout(200); p.evaluate(AWAY); s = step(p); ck('둘째 문항이 먼저 끝남', s == 'end' and '36번' in txt(p, '#omH'), s); p.evaluate("() => window.__hold.shift()()"); p.wait_for_timeout(600); ck('첫 문항의 늦은 답 = 지금 보던 문항을 안 바꿈', p.evaluate(STEP) == 'end' and '36번' in txt(p, '#omH'), txt(p, '#omH')); p.go_back(); p.wait_for_selector('#omR'); t = txt(p, '#omR'); ck('  남은 수가 맞음(여덟에서 둘을 뺀 여섯)', '남은 6문항' in t and sum('남음' in x for x in rows(p)) == 6, (t, rows(p))); p.click('[data-o=fix]'); p.wait_for_timeout(300); ck('  «다시 풀기» = 아직 안 푼 문항으로', p.evaluate(STEP) == 'r' and '24번' in txt(p, '#omH'), (p.evaluate(STEP), txt(p, '#omH'))); clean(p); c.close()
+        # 카드를 받은 뒤에 서버의 카드에 물을 것이 새로 생김(자료를 나중에 올림)
+        c, p = start(R); p.evaluate("() => { const f = LecMock.rpc; LecMock.rpc = function (n) { const g = x => { if (n === 'lec_omr_open' && x && x.q && !window.__full) for (const k in x.q) ['kn', 'kv', 'km', 'gl'].forEach(y => delete x.q[k][y]); return x; }, r = f.apply(this, arguments); return r && r.then ? r.then(g) : g(r); }; }"); goto(p, 'oO3'); openf(p, 24); p.wait_for_timeout(100); ck('뜻 풀이가 없는 카드 = 안내도 어휘 자리도 없음', '모르는 어휘' not in txt(p, '#omFb') and p.locator('.od-g').count() == 0); p.evaluate('() => { window.__full = 1; }'); pick(p, 24, 2); p.wait_for_timeout(380); spot(p, 24, 'k', 2, False); p.wait_for_timeout(900); s = p.evaluate(STEP) if p.locator('#omF').count() else '결과'; ck('옛 카드를 들고 있는데 서버가 «이어서» = 새 자료로 다시 받아 멈추지 않음', s not in ('q', '') and not p._er, (s, txt(p, '.omw')[:200], p._er))
+        openf(p, 24) if s == '결과' else None; ck('  어휘의 뜻부터 이어짐', step(p) == 'v' and not leak(p, 24), (step(p), leak(p, 24))); st, x = walk(p, 24, 'x', False); ck('  끝까지', st[-1] == 'end' and fixed(p, 24)['w'] == [0, 0], (st, fixed(p, 24))); clean(p); c.close()
+
+
+def t_oldsv():
+    """옛 서버(카드에 뜻이 없고, 다시 고르면 그 자리에서 끝, 까닭 없음): 멈추지 않고 끝까지"""
+    OLD = "() => { const Q = LecMock.omr.Q; for (const r in Q) for (const n in Q[r]) ['gl', 'kn', 'kv', 'km', 'ol', 'fs'].forEach(k => delete Q[r][n].j[k]); const f = LecMock.rpc; LecMock.rpc = function () { const g = x => { if (x && x.fx) for (const n in x.fx) { const y = x.fx[n]; if (y) { ['l', 'w', 'm', 'c'].forEach(k => delete y[k]); if (y.v === undefined) y.v = null; } } return x; }, r = f.apply(this, arguments); return r && r.then ? r.then(g) : g(r); }; }"
+    with Run() as R:
+        c, p = start(R); p.evaluate(OLD); goto(p, 'oO3'); ck('결과가 열림', len(rows(p)) == 10, rows(p))
+        for no, a, s in ((24, 'x', False), (31, 'a', True), (36, 'x', False), (38, 'x', True), (40, 0, True), (35, 'a', False)): openf(p, no); st, x = walk(p, no, a, s); t = txt(p, '#omF'); ck('%d번 옛 서버 = 두 번 누르면 끝 · 정답과 해설 · 막힌 곳 줄 없음' % no, len(st) == 3 - (no == 36 and a == 0) and st[-1] == 'end' and ('맞았어요' in t) == (a == 'a') and p.locator('.wy').count() == 0 and '모르는 어휘를 누르면' not in txt(p), (st, t)); ck('  판면', *look(p)); p.go_back(); p.wait_for_selector('#omR')
+        openf(p, 29); s, x = walk(p, 29, 'x'); ck('29번 옛 서버 = 어법 세 걸음', s == ['r', 'f', 'p', 'end'], s); p.go_back(); p.wait_for_selector('#omR'); openf(p, 21); ck('전에 고친 것도 열림', step(p) == 'end'); clean(p); c.close()
 
 
 def chk_open(p): p.click('[data-o=chk]'); p.wait_for_function("() => /^#c=/.test(location.hash) && document.querySelector('#omQ, .st0')"); p.wait_for_timeout(300)
@@ -544,29 +738,27 @@ def t_cel():
         p.evaluate("() => { const o = LecMock.omr, d = LecMock.db(), T = i => d.om.tr[o.ids[i] + '|" + HN + "']; T('O3').fix = Object.fromEntries([8,21,24,29,31,33,35,36,38].map(n => [n, { p: +d.om.key.find(k => k.id === d.om.omr.find(x => x.id === o.ids.O3).key).ans[n - 1][0], e: 1, v: n === 29 ? [1, 1] : [1, 1, 1] }])); LecMock.save(d); }"); p.reload(); p.wait_for_selector('.s1om'); p.wait_for_timeout(900); goto(p, 'oO3'); p.wait_for_timeout(500); js(p, '[data-o=f40]'); p.wait_for_timeout(300); walk(p, 40); p.click('[data-o=res]'); p.wait_for_selector('#omR'); ck('다시 풀어 모두 맞힘 = 장면', p.locator('.omw .cel-lis').count() == 1); p.wait_for_timeout(2500); shot(p, '30c 다시 모두 맞힘'); clean(p); c.close()
 
 
-STATES = [('시작 전', 'oO1', None), ('푸는 중', 'oO2', None), ('멈춤', 'oO2', '#omP'), ('비운 문항', 'oO2', '[data-o=end]'), ('결과', 'oO3', None), ('근거', 'oO3', '[data-o=f24]'), ('빈칸', 'oO3', '[data-o=f31]'), ('순서', 'oO3', '[data-o=f36]'), ('넣기', 'oO3', '[data-o=f38]'), ('어법', 'oO3', '[data-o=f29]'), ('무관', 'oO3', '[data-o=f35]'),
-          ('요약', 'oO3', '[data-o=f40]'), ('고친 문항', 'oO3', '[data-o=f21]'), ('듣기 문항', 'oO3', '[data-o=f8]'), ('근거 쓰기', 'oO3', '[data-o=f24]', 'k0'), ('쓴 뒤', 'oO3', '[data-o=f24]', 'k0y'), ('두 번 틀림', 'oO3', '[data-o=f24]', 'xx'), ('어휘', 'oO3', '[data-o=f24]', 'k0yn'), ('다시 고르기', 'oO3', '[data-o=f24]', 'k0ynv'), ('다 함', 'oO4', None), ('확인 시험 전', 'cO3', None), ('확인 시험', 'cO5', None), ('목록', 'oall', None)]
+STATES = [('시작 전', 'oO1', None), ('푸는 중', 'oO2', None), ('멈춤', 'oO2', '#omP'), ('비운 문항', 'oO2', '[data-o=end]'), ('결과', 'oO3', None), ('다시 고르기', 'oO3', 24), ('빈칸', 'oO3', 31), ('순서', 'oO3', 36), ('넣기', 'oO3', 38), ('어법', 'oO3', 29), ('무관', 'oO3', 35),
+          ('요약', 'oO3', 40), ('고친 문항', 'oO3', 21), ('듣기 문항', 'oO3', 8), ('어휘 뜻', 'oO3', 24, 'g'), ('한 곳 더', 'oO3', 24, 'k'), ('순서 이어 주는 말', 'oO3', 36, 'b'), ('넣기 이어 주는 말', 'oO3', 38, 'w'), ('어휘 둘', 'oO3', 24, 'v'), ('문장 뜻', 'oO3', 24, 't'), ('근거 쓰기', 'oO3', 24, 'y'), ('쓴 뒤', 'oO3', 24, 'end'), ('어휘에서 끝', 'oO3', 24, 'g5'), ('바른 꼴', 'oO3', 29, 'f'), ('까닭', 'oO3', 29, 'p'), ('어법 끝', 'oO3', 29, 'end'),
+          ('다 함', 'oO4', None), ('확인 시험 전', 'cO3', None), ('확인 시험', 'cO5', None), ('목록', 'oall', None)]
 
 
-def deep(p, no, m):   # 근거 쓰기 뒤의 걸음까지
-    k = p.evaluate(CARD, no)
-    if m == 'xx': [js(p, '[data-s="%d"]' % j) for j in [j for j in range(len(k['s'])) if j not in k['k']][:2]]
-    else:
-        js(p, '[data-s="%d"]' % k['k'][0]); p.wait_for_timeout(400)
-        if 'y' in m: p.fill('#omYt', WR); p.click('[data-o=y1]'); p.wait_for_timeout(400)
-        if 'n' in m: p.click('[data-o=nx]'); p.wait_for_timeout(300)
-        if 'v' in m: [(js(p, '#omF [data-o=c0]'), p.wait_for_timeout(380)) for _ in k['v']]; p.click('[data-o=nx]')
-    p.wait_for_timeout(250)
+def deep(p, no, m):   # 그 걸음까지
+    if m == 'g': tapw(p, 'license')
+    elif m == 'g5': walk(p, no, 'x', False, tap=('gardener', 'branches', 'license', 'plate', 'price'), say=False)
+    else: walk(p, no, 'a' if no == 29 else 'x', False, stop=m, say=False)
+    p.wait_for_timeout(400); s = p.evaluate(STEP); ck('%d번 그 걸음에 닿음 ' % no + m, s == {'g': 'r', 'g5': 'end'}.get(m, m), s)
 
 
 def states(R, w, h, dark=False, tag='', want=None, few=False):
     c, p = start(R, w, h, dark=dark, db="T('O3').flag[13] = 1"); x = p.evaluate(AUD); ck('%d%s 첫 화면 칸' % (w, tag), x['ov'] == 0 and not x['small'] and not x['lo'], x)
     if want is not None: p.locator('.s1om').scroll_into_view_if_needed(); shot(p, want + ' 첫 화면')
     for n, g, k, *m in STATES:
-        if few and n not in ('푸는 중', '결과', '근거', '근거 쓰기', '쓴 뒤', '확인 시험'): continue
-        p.evaluate("() => { if (location.hash) location.hash = ''; }"); p.wait_for_selector('.s1om'); p.wait_for_timeout(150); p.evaluate("() => Object.keys(localStorage).filter(k => /omr0/.test(k)).forEach(k => localStorage.removeItem(k))"); goto(p, g)
-        if k: js(p, k); p.wait_for_timeout(250)
-        if m: deep(p, 24, m[0])
+        if few and n not in ('푸는 중', '결과', '다시 고르기', '어휘 뜻', '어휘 둘', '근거 쓰기', '쓴 뒤', '확인 시험'): continue
+        fresh(p); p.evaluate("() => Object.keys(localStorage).filter(k => /omr0/.test(k)).forEach(k => localStorage.removeItem(k))"); srv(p, "if (%d !== 21) delete T('O3').fix[%d]" % (k, k)) if isinstance(k, int) else None; goto(p, g)   # 앞에서 한 것은 비우고
+        if isinstance(k, int): openf(p, k); p.wait_for_timeout(250)
+        elif k: js(p, k); p.wait_for_timeout(250)
+        if m: deep(p, k, m[0])
         x = p.evaluate(AUD); ck('%d%s %s' % (w, tag, n), x['ov'] == 0 and not x['small'] and not x['lo'], x)
         if n == '푸는 중': ck('%d%s 번호가 한 줄' % (w, tag), p.evaluate("() => [...document.querySelectorAll('.omb .ce .n')].every(e => e.getClientRects().length === 1 && e.getBoundingClientRect().height < 24)"))
         if want is not None: shot(p, want + ' ' + n)
@@ -589,10 +781,10 @@ def t_webkit():
     """웹킷(아이폰 사파리와 같은 엔진)"""
     with Run() as R:
         R.br.close(); R.br = R.pw.webkit.launch(); states(R, 390, 844, tag=' 웹킷', want='웹킷')
-        c, p = start(R, go='oO1'); p.click('[data-o=s1]'); p.wait_for_selector('#omT'); a = p.evaluate("() => { const b = document.querySelector('#omB'); return b.scrollHeight - b.clientHeight; }"); ck('웹킷 = 한 화면', a <= 0, a); [dig(p, v) for v in (3, 1, 4)]; p.wait_for_timeout(1700); ck('웹킷 = 누르기 · 저장', tr(p)['pick'][:3] == [3, 1, 4], tr(p)['pick'][:4]); p.go_back(); p.wait_for_selector('.s1om'); goto(p, 'oO3'); js(p, '[data-o=f24]'); p.wait_for_timeout(300); s, a = walk(p, 24); ck('웹킷 = 오답 한 문항(근거 쓰기까지)', tr(p, 'O3')['fix'].get('24') == rec(p, 24, a), tr(p, 'O3')['fix'].get('24')); clean(p, '웹킷'); c.close()
+        c, p = start(R, go='oO1'); p.click('[data-o=s1]'); p.wait_for_selector('#omT'); a = p.evaluate("() => { const b = document.querySelector('#omB'); return b.scrollHeight - b.clientHeight; }"); ck('웹킷 = 한 화면', a <= 0, a); [dig(p, v) for v in (3, 1, 4)]; p.wait_for_timeout(1700); ck('웹킷 = 누르기 · 저장', tr(p)['pick'][:3] == [3, 1, 4], tr(p)['pick'][:4]); p.go_back(); p.wait_for_selector('.s1om'); goto(p, 'oO3'); openf(p, 24); s, a = walk(p, 24, 'x', False); ck('웹킷 = 오답 한 문항(근거 쓰기까지)', s[-2:] == ['y', 'end'] and fixed(p, 24) == a, (s, fixed(p, 24))); clean(p, '웹킷'); c.close()
 
 
-ALL = {'첫줄': t_first, '칸': t_tile, '헷갈림': t_flag, '쓰기': t_write, '자판': t_kbd, '두번': t_dbl, '양쪽': t_even, '시작': t_start, '풀기': t_go, '시계': t_clock, '닫았다': t_reopen, '끊김': t_off, '채점': t_grade, '엇갈림': t_cross, '결과': t_res, '오답': t_fix, '어법': t_gram, '카드없음': t_nocard, '이어서': t_resume, '다함': t_done, '확인': t_chk, '종이': t_paper, '주소': t_addr, '알림': t_alert, '옛서버': t_old, '장면': t_cel, '꼴': t_look, '꼴어둠': t_dark, '폭': t_wide, '웹킷': t_webkit}
+ALL = {'첫줄': t_first, '칸': t_tile, '헷갈림': t_flag, '쓰기': t_write, '쓰기둘': t_write2, '자판': t_kbd, '두번': t_dbl, '양쪽': t_even, '시작': t_start, '풀기': t_go, '시계': t_clock, '닫았다': t_reopen, '끊김': t_off, '채점': t_grade, '엇갈림': t_cross, '결과': t_res, '오답': t_fix, '걸음': t_deep, '어휘누르기': t_tap, '막힌곳': t_why, '막힌곳둘': t_why2, '칠한문장': t_vis, '늦은답': t_late, '늦은답둘': t_late2, '옛다시풀기': t_oldsv, '어법': t_gram, '카드없음': t_nocard, '이어서': t_resume, '다함': t_done, '확인': t_chk, '종이': t_paper, '주소': t_addr, '알림': t_alert, '옛서버': t_old, '장면': t_cel, '꼴': t_look, '꼴어둠': t_dark, '폭': t_wide, '웹킷': t_webkit}
 
 if __name__ == '__main__':
     want = [a for a in sys.argv[1:] if a in ALL]

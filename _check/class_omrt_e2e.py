@@ -224,6 +224,10 @@ def stu(p, n): p.click('#main .om-nm:has-text("%s")' % n); p.wait_for_timeout(45
 def shut(p): p.click(SD + ' .x'); p.wait_for_timeout(150)
 
 
+CO, CN = 'vslotm', dict(zip('vslotm', ('어휘', '구문', '논리', '보기', '시간', '실수')))   # 막힌 곳 여섯 갈래의 차례와 이름
+def cat(w): o = {}; [o.__setitem__(x[0], o.get(x[0], 0) + 1) for x in (w or {}).values()]; return sorted(o.items(), key=lambda x: (-x[1], CO.index(x[0])))   # {번호: 막힌 곳} → 많은 차례 [(갈래, 수)]
+def flat(t): return re.sub(r'\s+', ' ', t.replace('\u00a0', ' ')).strip()
+def nmof(p, k): return p.evaluate("(k) => LecOmrD.wy(k)", k)
 def fo(p):
     for i in range(p.locator(SD + ' .om-fo').count()): p.locator(SD + ' .om-fo').nth(i).click(); p.wait_for_timeout(80)
 
@@ -249,20 +253,26 @@ def t_res():
         rows = p.evaluate("() => [...document.querySelectorAll('#main .om-t.res tbody tr')].map(r => [r.querySelector('.om-nm>span:last-child').innerText + (r.querySelector('.late') ? ' | ' + r.querySelector('.late').innerText : '')].concat([...r.children].slice(1).map(e => e.innerText.trim().replace(/\\s*\\n+\\s*/g, ' | '))))"); ck([r[0].split(' | ')[0] for r in rows] == ['김하늘', '서은별', '윤가람', '이바다', '최새봄', '한겨울'], '이름 차례(가나다)', [r[0] for r in rows])
         for r in rows: n = r[0].split(' | ')[0]; ck(r[2].split()[0] == str(45 - len(HAND[n])), n + ' = 끝까지 %d문항 맞음' % (45 - len(HAND[n])), r)
         g = {r[0].split(' | ')[0]: r for r in rows}; ck([g[k][3] for k in ('김하늘', '이바다', '윤가람', '최새봄')] == ['77분', '69분', '–', '87분'], '걸린 시간(4620초 77 · 4140초 69 · 시계 없이 · 5220초 87)', [g[k][3] for k in g]); ck('늦게 냄' in g['최새봄'][0] and '늦게' not in g['이바다'][0], '마감 뒤에 낸 학생', g['최새봄'][0])
-        lk = p.evaluate("() => { const o = {}; LecMock.staff; const d = LecMock.db(); return LecMock.staff.__r.call(LecMock.staff, 'lec_omr_staff', { p_id: LecMock.omr.ids.O3 }).then(r => { r.rows.forEach(x => { o[x.name] = [x.lok == null && x.clk && x.used ? x.ok : x.lok, x.lok == null && x.clk && x.used ? x.pt : x.lpt, x.pt, x.cz, x.lok]; }); return o; }); }")
+        lk = p.evaluate("() => { const o = {}; LecMock.staff; const d = LecMock.db(); return LecMock.staff.__r.call(LecMock.staff, 'lec_omr_staff', { p_id: LecMock.omr.ids.O3 }).then(r => { r.rows.forEach(x => { o[x.name] = [x.lok == null && x.clk && x.used ? x.ok : x.lok, x.lok == null && x.clk && x.used ? x.pt : x.lpt, x.pt, x.wy, x.lok, x.left.length]; }); return o; }); }")
         ck(all(g[k][1] == ('–' if lk[k][0] is None else '%d %s점' % (lk[k][0], lk[k][1])) and g[k][2].endswith('%s점' % lk[k][2]) for k in g), '70분 안에 · 끝까지의 점수 = 서버 값', [g, lk]); ck([k for k in g if g[k][1] == '–'] == ['윤가람'] and all(g[k][1] == g[k][2] for k in ('서은별', '이바다', '한겨울')) and [k for k in g if lk[k][4] is not None] == ['김하늘', '최새봄'], '시간 안에 다 풀었으면 두 칸이 같음 · 시계 없이 푼 학생만 «–»', [[k, g[k][1], g[k][2]] for k in g])
-        NM = {'t': '시간 모자람', 'v': '어휘 모름', 'e': '요지 · 단서 못 찾음', 'o': '선택지 헷갈림', 's': '실수'}
         for k in g:
-            z = lk[k][3] or {}; m = max(z.values() or [0]); w = g[k][4]; ck(w == '모두 맞음' if not HAND[k] else any(w.startswith('%s %d' % (NM[i], m)) for i in z if z[i] == m) if m else '다시 안 풀었어요' in w, k + ' · 왜 틀렸나 = 가장 많은 까닭', [w, z])
+            z = lk[k][3] or {}; w = flat(g[k][4]); q = ' · '.join('%s %d' % (CN[a], n) for a, n in cat(z)[:3]); ck(w.startswith(q) and (w[len(q):].strip(' |') in ('', '다시 풀 문항 %d' % lk[k][5])) if z else w == '모두 맞음' if not HAND[k] else '다시 안 풀었어요' in w, k + ' · 왜 틀렸나 = 많은 갈래 셋까지 · 서버 값', [w, q, z])
+        ck(any(len(cat(lk[k][3])) > 3 for k in g), '갈래가 넷 이상인 학생이 있어도 셋만', {k: cat(lk[k][3]) for k in g})
         ck('다시 풀 문항 8' in g['김하늘'][4], '다시 풀 문항 수', g['김하늘'][4]); ck(g['이바다'][5] == '8 / 10' and g['서은별'][5] == '–', '확인 시험 결과', [g['이바다'][5], g['서은별'][5]])
         # 틀린 번호 · 까닭 모두 · 확인 시험지 단추는 이름을 눌러 보는 창에
         for k in g:
             stu(p, k); z = kv(p); b = HAND[k]; ck(z['틀린 번호'].replace(' ', '') == ('·'.join(map(str, b)) if b else '모두맞음') and '45문항 중 %d문항 맞음' % (45 - len(b)) in z.get('끝까지', z.get('맞은 수', '')), k + ' 창 = 틀린 번호 %d개' % len(b), z); ck(p.locator(SD + ' [data-act=omPrn]').count() == (2 if b else 0), k + ' 창 · 시험지 단추', z)
-            if k == '김하늘': ck(z['걸린 시간'] == '77분 · 1번 멈춤' and '다시 풀 문항 8' in z['왜 틀렸나'] and '시간 모자람 5' in z['왜 틀렸나'] and '먼저 할 것' not in z, '김하늘 창 · 시간과 까닭', z)
+            if k == '김하늘': ck(z['걸린 시간'] == '77분 · 1번 멈춤' and '다시 풀 문항 8' in z['왜 틀렸나'] and '시간 ' in z['왜 틀렸나'] and '먼저 할 것' not in z, '김하늘 창 · 시간과 까닭', z)
             if k == '윤가람': ck(z['걸린 시간'] == '시계 없이' and '아직 다시 안 풀었어요' in z['왜 틀렸나'] and '먼저 할 것' not in z, '윤가람 창', z)
             if k == '최새봄': ck(z['걸린 시간'] == '87분 · 2번 멈춤 · 늦게 냄', '최새봄 창', z)
-            if k == '이바다': ck(z['먼저 할 것'] == '어휘 세트부터' and z['확인 시험'] == '10문항 중 8문항 맞음', '이바다 창 · 먼저 할 것 · 확인 시험', z)
+            if k == '이바다': ck(z['먼저 할 것'] == (lambda c: {'v': '어휘 세트부터', 's': '문장 해석부터', 'l': '요지와 전개 찾기', 'o': '보기 견주기', 't': '70분 재며 풀기'}[c[0][0]])([x for x in cat(lk[k][3]) if x[0] != 'm']) and z['확인 시험'] == '10문항 중 8문항 맞음', '이바다 창 · 먼저 할 것 · 확인 시험', z)
             if k == '한겨울': ck('먼저 할 것' not in z, '먼저 할 것은 다시 푼 문항이 셋 이상일 때만', z)
+            if lk[k][3]:   # 갈래마다 한 줄 · 세부마다 번호: 한 문항도 빠지거나 겹치지 않음
+                L = [flat(x) for x in p.evaluate("() => [...document.querySelectorAll('#sd .om-kv .om-wl')].map(e => e.innerText)")]; L = [x for x in L if '다시 풀 문항' not in x]; o = {}
+                for x in L:
+                    a, r = x.split(' ', 1)
+                    for y in r.split(', '): v = re.match(r'(.*?)((?:\d+번(?: · )?)+)$', y); [o.__setitem__(n, (a, v.group(1).strip())) for n in re.findall(r'\d+', v.group(2))]
+                e = {n: (lambda y: (y['a'], y['b']))(nmof(p, x)) for n, x in lk[k][3].items()}; ck(o == e and [x.split(' ')[0] for x in L] == [CN[a] for a, _ in cat(lk[k][3])] and sum(len(re.findall(r'\d+번', x)) for x in L) == len(e), k + ' 창 · 갈래마다 한 줄 · 번호 %d개가 서버와 같음' % len(e), [L, lk[k][3]])
             shut(p)
         no = txt(p, '#main .om-no'); ck([x in no for x in ('강노을', '박구름', '푸는 중', '정단비')] == [True] * 4, '안 낸 학생 셋', no)
         audit(p, '결과'); one_green(p, '결과'); sel(p, '구문 확인'); s = txt(p, '.om-sx .sx-r'); ck('아직 낸 학생이 없어요' in s and p.locator('#main [data-act=omPrn]').count() == 0, '낸 학생이 없으면 단추 대신 글', s); shot(p, '18 결과 - 낸 학생 없음')
@@ -272,14 +282,21 @@ def t_res():
         c, p = go(R, open_=False); p.evaluate("() => { const d = LecMock.db(), s = d.set[0], z = JSON.parse(JSON.stringify(s)); z.id = 'aaaa0000-0000-4000-8000-000000000001'; z.title = '한 학생 세트'; z.class_ids = []; z.sids = ['s1002|이바다']; z.fold = false; z.box_id = null; z.box = null; z.hidden = false; d.set.push(z); LecMock.save(d); }"); p.reload(); p.wait_for_selector('.tabs [data-v=omr]'); p.click('.tabs [data-v=set]'); p.wait_for_timeout(800); m = p.evaluate("() => [...document.querySelectorAll('#main .sx-it')].filter(e => e.innerText.includes('한 학생 세트')).map(e => e.querySelector('.m').innerText)"); ck(len(m) == 1 and m[0].startswith('이바다 · '), '세트 목록에 학생 이름', m); ok_end(p, '세트 목록'); c.close()
 
 
+def whos(p, no):   # 문항 창의 «왜 틀렸나» = 그 문항에서 막힌 학생의 이름 모두(한 명도 빠지거나 겹치지 않음)
+    a = p.evaluate("() => { const h = [...document.querySelectorAll('#sd h3')].find(e => e.textContent === '왜 틀렸나'), d = h && h.nextElementSibling; return d ? [...d.querySelectorAll('dt')].map(e => [e.innerText.trim(), e.nextElementSibling.innerText.replace(/\\u00a0/g, ' ').trim()]) : []; }")
+    z = p.evaluate("(no) => LecMock.staff.__r.call(LecMock.staff, 'lec_omr_staff', { p_id: LecMock.omr.ids.O3 }).then(r => r.rows.filter(x => (x.wy || {})[no]).map(x => [x.name, LecOmrD.wy(x.wy[no]).a, LecOmrD.wy(x.wy[no]).b]))", no); o = {}
+    for n, c, b in z: o.setdefault((c, b), []).append(n)
+    ck(sorted(a) == sorted([c, (b + ' ' if b else '') + ' · '.join(n)] for (c, b), n in o.items()), '%d번 창 · 왜 틀렸나 = 학생 %d명' % (no, len(z)), [a, z]); return len(z)
+
+
 def t_card():
     """많이 틀린 문제: 지문 · 강한 요지 문장 밑줄 · 학생이 쓴 근거 · 보기 답"""
     with li.Run() as R:
         c, p = go(R); sel(p, '2025년 9월'); p.click('#main .om-q >> nth=0'); p.wait_for_timeout(250); t = txt(p, SD); ck('31번 · 빈칸' in t and '6명 중 5명 틀림' in t and '④를 고른 학생 3명' in t and all(x in t for x in ('학생이 쓴 근거', '보기 답', '핵심 어휘')) and p.locator(SD + ' .om-op li').count() == 5, '지문 · 보기 다섯 · 쓴 근거 · 보기 답 · 어휘', t[:300]); ck(p.evaluate("() => { const e = document.querySelectorAll('#sd .om-op li em'); return [...e].reduce((a, x) => a + (parseInt(x.textContent.replace(/^정답 · /, '')) || 0), 0); }") == 5, '보기마다 고른 학생 수(비운 1명 빼고 다섯)')
         full(p, '19 많이 틀린 문제의 지문'); audit(p, '지문'); x = p.evaluate(EVEN, '#sd .od-p'); ck(x['p'] == x['ev'] == 1 and x['l'] > 4 and not x['bad'], '영어 지문 = 모든 줄이 양쪽에 붙음', x)
-        w = p.evaluate("() => [...document.querySelectorAll('#sd .om-wr li')].map(e => [e.querySelector('b').innerText, e.querySelector('p').innerText])"); z = p.evaluate("() => LecMock.staff.__r.call(LecMock.staff, 'lec_omr_staff', { p_id: LecMock.omr.ids.O3 }).then(r => [r.wr['31'].map(x => [r.rows.find(y => y.sid === x[0]).name, x[2]]), LecOmrD.see(r.cards[31]).length, r.cards[31].s.length])"); ck(w == z[0] and len(w) == 3, '쓴 근거 = 서버의 이름과 글', [w, z[0]])
+        w = p.evaluate("() => [...document.querySelectorAll('#sd .om-wr li')].map(e => [e.querySelector('b').innerText, e.querySelector('p').innerText])"); z = p.evaluate("() => LecMock.staff.__r.call(LecMock.staff, 'lec_omr_staff', { p_id: LecMock.omr.ids.O3 }).then(r => [r.wr['31'].map(x => [r.rows.find(y => y.sid === x[0]).name, x[2]]), LecOmrD.see(r.cards[31]).length, r.cards[31].s.length])"); ck(w == z[0] and len(w) >= 1, '쓴 근거 = 서버의 이름과 글', [w, z[0]]); whos(p, 31)
         p.keyboard.press('Escape'); p.wait_for_timeout(200); ck(foc(p) == 'omCard', '닫으면 그 문제로 초점', foc(p))
-        for i in (1, 2): p.click('#main .om-q >> nth=%d' % i); p.wait_for_timeout(250); ck(len(txt(p, SD + ' .om-ps')) > 60 and 'undefined' not in txt(p, SD) and 'null' not in txt(p, SD), txt(p, '#sd-t') + ' 창', txt(p, SD)[:200]); full(p, '20 지문 - ' + txt(p, '#sd-t').replace(' · ', ' ')); shut(p)
+        for i in (1, 2): p.click('#main .om-q >> nth=%d' % i); p.wait_for_timeout(250); ck(len(txt(p, SD + ' .om-ps')) > 60 and 'undefined' not in txt(p, SD) and 'null' not in txt(p, SD), txt(p, '#sd-t') + ' 창', txt(p, SD)[:200]); whos(p, int(re.match(r'\d+', txt(p, '#sd-t')).group())); full(p, '20 지문 - ' + txt(p, '#sd-t').replace(' · ', ' ')); shut(p)
         ok_end(p, '지문'); c.close()
         # 41번: 강한 문장 셋 모두 밑줄 · 쓴 글과 이름은 글자로만 · 빈 글 = 모르겠어요 · 글이 없으면 절도 없음 · 지문 없는 문항
         c, p = go(R); p.evaluate("""() => { const s = LecMock.staff, r0 = s.rpc; s.rpc = function (fn, a) { return r0.call(s, fn, a).then(r => { if (fn === 'lec_omr_staff' && r.cards) { const x = window.__m || {};
@@ -297,8 +314,21 @@ def t_stu():
     """학생 창: 머리 · 유형별 표(손셈) · 비율 · 다시 풀게 하기"""
     with li.Run() as R:
         c, p = go(R, h=1000); sel(p, '2025년 9월'); stu(p, '김하늘'); t = txt(p, SD); ck('김하늘' == txt(p, '#sd-t') and '고1 A반' in t and '모의고사 6회 · 270문항' in t, '머리: 이름 · 반 · 회차와 문항 수', t[:200]); full(p, '21 학생 창'); audit(p, '학생 창')
-        ck(heads(p) == ['왜 틀렸나', '유형마다 틀린 비율', '나아지고 있나', '이 시험', '유형별 문항 수', '푼 시험 6회'], '차례', heads(p)); fs = p.evaluate("() => [...document.querySelectorAll('#sd *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()) && e.offsetWidth).map(e => [parseFloat(getComputedStyle(e).fontSize), getComputedStyle(e).fontWeight, e.className, e.innerText.slice(0, 10)])"); m = max(f[0] for f in fs); ck([f[2] for f in fs if f[0] == m] == ['om-big'], '가장 큰 글자 = 까닭 한 줄 하나', [f for f in fs if f[0] == m]); ck({f[1] for f in fs} <= {'400', '600', '700'}, '굵기', sorted({f[1] for f in fs})); one_green(p, '학생 창')
+        ck(heads(p) == ['왜 틀렸나', '유형마다 틀린 비율', '성장하고 있나', '이 시험', '유형별 문항 수', '푼 시험 6회'], '차례', heads(p)); fs = p.evaluate("() => [...document.querySelectorAll('#sd *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim()) && e.offsetWidth).map(e => [parseFloat(getComputedStyle(e).fontSize), getComputedStyle(e).fontWeight, e.className, e.innerText.slice(0, 10)])"); m = max(f[0] for f in fs); ck([f[2] for f in fs if f[0] == m] == ['om-big'], '가장 큰 글자 = 까닭 한 줄 하나', [f for f in fs if f[0] == m]); ck({f[1] for f in fs} <= {'400', '600', '700'}, '굵기', sorted({f[1] for f in fs})); one_green(p, '학생 창')
         ck(p.locator(SD + ' .om-t').count() == 0, '표 둘은 접혀 있음'); fo(p); ck(p.locator(SD + ' .om-t').count() == 2 and p.locator(SD + ' .om-fo[aria-expanded=true]').count() == 2, '누르면 펴짐'); ck(foc(p) == 'omFo', '초점 그대로', foc(p)); full(p, '21 학생 창 - 다 폄'); shut(p)
+        for k in ('김하늘', '이바다', '정단비', '서은별'):   # 여섯 줄의 합 = 회차마다 센 것의 합 = 푼 시험 표의 합 · 세부의 합 = 그 줄의 수
+            stu(p, k); fo(p); b = br(p, '왜 틀렸나') or []; w = p.evaluate("(nm) => { const s = LecMock.staff; return s.__r.call(s, 'lec_omr_staff', { p_id: LecMock.omr.ids.O3 }).then(z => s.__r.call(s, 'lec_omr_stu', { p_sid: z.rows.find(y => y.name === nm).sid })).then(r => r.list.map(x => x.wy || {})); }", k); e = {}
+            for x in w:
+                for a, n in cat(x): e[a] = e.get(a, 0) + n
+            ck({x[0]: int(x[1]) for x in b if int(x[1])} == {CN[a]: n for a, n in e.items()} and (len(b) == 6 if e else not b), k + ' · 여섯 줄 = 회차 %d개의 합 %d' % (len(w), sum(e.values())), [b, e])
+            q = p.evaluate("() => [...document.querySelectorAll('#sd .om-br.w')].map(e => [+e.querySelector('em').innerText, e.querySelector('small') ? e.querySelector('small').innerText.replace(/5개 이상/g, '').match(/\\d+/g).reduce((a, x) => a + +x, 0) : 0])"); d = {}
+            for x in w:
+                for y in x.values(): d[y[0]] = d.get(y[0], 0) + (len(y) > 1)
+            ck([x[1] for x in q if x[0]] == [d[a] for a, n in sorted(e.items(), key=lambda x: (-x[1], CO.index(x[0])))], k + ' · 세부의 합', [q, d])
+            t = p.evaluate("() => [...document.querySelectorAll('#sd .om-t.ty')].pop() ? [...[...document.querySelectorAll('#sd .om-t.ty')].pop().querySelectorAll('td:first-child small')].map(e => e.innerText) : []"); f = {}
+            for x in t:
+                for a, n in re.findall(r'(어휘|구문|논리|보기|시간|실수) (\d+)', flat(x)): f[a] = f.get(a, 0) + int(n)
+            ck(f == {CN[a]: n for a, n in e.items()}, k + ' · 푼 시험 표의 합', [f, e]); shut(p)
         for k in ('김하늘', '이바다', '정단비'):   # 묶음마다 푼 문항 · 틀린 문항을 낱낱이 세어 견줌(지난 회차가 더해진 학생은 서버의 유형 하나하나를 더해서)
             stu(p, k); fo(p); g = p.evaluate("() => { const o = {}; document.querySelectorAll('#sd .om-t.ty tr.g').forEach(r => { o[r.cells[0].innerText.trim()] = [+r.cells[1].innerText, +r.cells[2].innerText]; }); return o; }")
             h = p.evaluate("""(nm) => { const X = LecOmrD, N = { i: '빈칸 · 함축 의미', f: '순서 · 문장 넣기', g: '어법 · 어휘', c: '주제 · 제목 · 요지', d: '내용 일치 · 도표', l: '듣기' }, s = LecMock.staff, d = LecMock.db(); return s.__r.call(s, 'lec_omr_staff', { p_id: LecMock.omr.ids.O3 }).then(z => s.__r.call(s, 'lec_omr_stu', { p_sid: z.rows.find(y => y.name === nm).sid }).then(r => { const o = {}, q = {}; r.ty.forEach(y => { const e = N[X.g(y.ty)]; if (!e) return; o[e] = o[e] || [0, 0]; o[e][0] += y.n; o[e][1] += y.w; });
@@ -315,33 +345,47 @@ def t_stu():
 
 
 def t_weak():
-    """약점 분석: 까닭 한 줄의 규칙 · 유형 한 줄 · 자료가 0 · 1 · 2회일 때 · 나아지고 있나 · 옛 서버의 답"""
-    L = lambda n, **k: [dict({'id': 'x%d' % i, 'title': '모의고사 %d' % i, 'ok': 35, 'n': 45, 'used': 4000, 'at': '2026-01-01', 'w': 10, 'cz': {'t': 0, 'v': 1, 'e': 7, 'o': 1, 's': 1}, 'm': (i % 12) + 1, 'f': True}, **k) for i in range(n)]
+    """약점 분석: 까닭 한 줄의 규칙 · 유형 한 줄 · 자료가 0 · 1 · 2회일 때 · 성장하고 있나 · 옛 서버의 답"""
+    def W(v=0, s=0, l=0, o=0, t=0, m=0, d=1): a = [c + (str(d) if d else '') for c, n in zip('vslotm', (v, s, l, o, t, m)) for _ in range(n)]; return {str(i + 1): x for i, x in enumerate(a)}
+    L = lambda n, **k: [dict({'id': 'x%d' % i, 'title': '모의고사 %d' % i, 'ok': 35, 'n': 45, 'used': 4000, 'at': '2026-01-01', 'w': 10, 'wy': W(1, 0, 7, 1, 0, 1), 'kn': [10, 10], 'm': (i % 12) + 1, 'f': True}, **k) for i in range(n)]
     G = [{'g': 'i', 'n': 36, 'w': 23}, {'g': 'c', 'n': 12, 'w': 3}, {'g': 'd', 'n': 11, 'w': 5}]
-    B = {'ok': True, 'cls': '고1 A반', 'it': 270, 'cz': {'t': 0, 'v': 0, 'e': 0, 'o': 0, 's': 0}, 'wk': None, 'ex': {}, 'g': G, 'ty': [], 'list': L(3), 'vo': [], 'vs': True, 'nw': None}
+    B = {'ok': True, 'cls': '고1 A반', 'it': 270, 'wk': None, 'ex': {}, 'g': G, 'ty': [], 'list': L(3), 'vo': [], 'vs': True, 'nw': None}
     with li.Run() as R:
         c, p = go(R, h=1000); sel(p, '2025년 9월')
         def st(**k): p.evaluate(HOOK, {'lec_omr_stu': dict(B, **k)}); stu(p, '이바다')
-        E, V, O, T_, S_ = '요지와 단서를 못 찾아서 틀려요', '어휘를 몰라서 틀려요', '지문은 읽었는데 선택지에서 틀려요', '시간이 모자라서 틀려요', '아는 문제를 실수로 틀려요'
-        N0, N1 = '더 풀면 까닭이 또렷해져요', '틀린 까닭이 한쪽으로 쏠리지 않았어요'
-        for z, w in (((0, 19, 31, 12, 4), E), ((0, 3, 6, 0, 0), E), ((0, 6, 4, 0, 0), N0), ((0, 0, 0, 5, 0), N0), ((9, 0, 0, 0, 0), T_), ((0, 0, 2, 0, 10), S_), ((0, 14, 4, 3, 0), V), ((1, 2, 3, 12, 0), O), ((0, 5, 6, 2, 0), N1), ((2, 3, 3, 2, 2), N1), ((2, 3, 3, 2, 1), N0), ((0, 0, 0, 0, 0), N0)):
-            cz = dict(zip('tveos', z)); st(cz=cz); ck(big(p)[0] == w, '시간 %d · 어휘 %d · 요지 %d · 선택지 %d · 실수 %d → %s' % (z + (w,)), big(p)); b = br(p, '왜 틀렸나')
-            ck(b is None if not sum(z) else len(b) == 5 and [int(x[1]) for x in b] == sorted(z, reverse=True) and [x[4] for x in b] == [True] + [False] * 4 and b[0][2] == 100, '까닭 다섯 줄은 많은 차례 · 하나도 없으면 칸도 없음', b); shut(p)
+        TOP = dict(zip('vslotm', ('어휘를 몰라서 틀려요', '문장 해석에서 막혀요', '해석은 되는데 글의 논리를 놓쳐요', '글은 이해했는데 보기에서 틀려요', '풀 줄 아는데 시간이 모자라요', '풀 줄 아는데 잘못 골라요')))
+        N0, N1 = '더 풀면 막힌 곳이 또렷해져요', '막힌 곳이 한쪽으로 쏠리지 않았어요'
+        # 큰 한 줄 = 문항 12 이상 · 가장 많은 것 a 가 6 이상 · 둘째 b 와의 차이가 √(a+b) 이상 (어휘 구문 논리 보기 시간 실수)
+        for z, w in (((6, 2, 2, 1, 1, 0), 'v'), ((6, 2, 2, 1, 0, 0), N0), ((5, 2, 2, 2, 1, 0), N1), ((6, 3, 1, 1, 1, 0), 'v'), ((7, 4, 1, 0, 0, 0), N1), ((8, 4, 0, 0, 0, 0), 'v'), ((6, 6, 0, 0, 0, 0), N1), ((11, 0, 0, 0, 0, 0), N0), ((12, 0, 0, 0, 0, 0), 'v'),
+                     ((0, 12, 0, 3, 0, 0), 's'), ((2, 3, 19, 6, 0, 1), 'l'), ((2, 0, 3, 10, 0, 1), 'o'), ((0, 0, 0, 2, 9, 1), 't'), ((0, 0, 0, 2, 0, 10), 'm'), ((2, 2, 2, 2, 2, 2), N1), ((0,) * 6, N0)):
+            st(list=[dict(L(1)[0], wy=W(*z)), dict(L(1)[0], id='y', wy={})]); ck(big(p)[0] == TOP.get(w, w), '%s → %s' % (' '.join('%s %d' % x for x in zip(CN.values(), z)), TOP.get(w, w)), big(p)); b = br(p, '왜 틀렸나')
+            ck(b is None if not sum(z) else len(b) == 6 and [int(x[1]) for x in b] == sorted(z, reverse=True) and {x[0]: int(x[1]) for x in b} == dict(zip(CN.values(), z)) and [x[4] for x in b] == [True] + [False] * 5 and b[0][2] == 100, '여섯 줄은 많은 차례 · 하나도 없으면 칸도 없음', b); shut(p)
+        # 두 회차로 나뉘어도 더해서 · 세부는 많은 차례 · 세부를 모르는 것은 수에만
+        st(list=[dict(L(1)[0], wy={'20': 'l1', '21': 'l3', '22': 'l1', '23': 'l', '24': 'v2', '25': 'zz', '26': None, '27': 'l9'}), dict(L(1)[0], id='y', wy={'20': 'l1', '21': 'l2', '30': 'l1', '31': 'l3', '32': 'o', '33': 't', '34': 'm3'})]); b = br(p, '왜 틀렸나'); q = p.evaluate("() => [...document.querySelectorAll('#sd .om-br.w')].map(e => e.querySelector('small') ? e.querySelector('small').innerText : '')"); ck({x[0]: int(x[1]) for x in b} == {'논리': 9, '어휘': 1, '구문': 0, '보기': 1, '시간': 1, '실수': 1} and flat(q[0]) == '요지 놓침 4 · 속뜻 놓침 2 · 전개 구조 놓침 1' and big(p)[0] == TOP['l'], '두 회차를 더함 · 세부 차례 · 모르는 이름은 빼고 셈', [b, q, big(p)]); audit(p, '여섯 줄'); full(p, '23 학생 여섯 줄'); shut(p)
         for k, w in (('i', '빈칸과 함축 의미는'), ('f', '순서와 문장 넣기는'), ('g', '어법과 어휘는'), ('c', '주제 · 제목 · 요지는'), ('d', '내용 일치와 도표는'), ('l', '듣기는'), (None, '')): st(wk=k); ck(big(p)[1] == (w + ' 같은 점수대보다 유난히 많이 틀려요.' if k else '유난히 약한 유형은 아직 안 보여요.'), '유형 한 줄 · %s' % k, big(p)); shut(p)
         for ex, n in (({}, 0), ({'i': 38}, 1), ({'i': 38, 'c': 18, 'd': 9}, 2)): st(ex=ex); b = br(p, '유형마다 틀린 비율'); ck(sum(x[3] is not None for x in b) == n and ('같은 점수대' in txt(p, SD)[txt(p, SD).find('유형마다'):]) == (n > 0), '눈금 %d개 · 없으면 «같은 점수대» 글도 없음' % n, b); shut(p)
         # 자료가 적을 때: 0 · 1 · 2회
         st(g=[], list=[], it=0); t = txt(p, SD); ck(heads(p) == ['이 시험'] and N0 in t and '회 ·' not in t and '아직 안 보여요' in t and not dos(p), '0회: 두 줄과 이 시험뿐 · 빈 상자 없음', [heads(p), t[:200]]); full(p, '23 학생 0회'); audit(p, '0회'); shut(p)
-        for n in (1, 2): st(list=L(n), it=45 * n, g=[{'g': 'i', 'n': 6 * n, 'w': 2 * n}, {'g': 'l', 'n': 5, 'w': 1}], cz=dict(zip('tveos', (0, 2, 2 * n, 1, 0)))); ck('나아지고 있나' not in heads(p) and '모의고사 %d회 · %d문항' % (n, 45 * n) in txt(p, SD) and br(p, '유형마다 틀린 비율' if n > 1 else '유형마다 틀린 문항') is not None, '%d회: «나아지고 있나» 없음' % n, heads(p)); full(p, '23 학생 %d회' % n); audit(p, '%d회' % n); shut(p)
-        # 나아지고 있나
+        for n in (1, 2): st(list=L(n), it=45 * n, g=[{'g': 'i', 'n': 6 * n, 'w': 2 * n}, {'g': 'l', 'n': 5, 'w': 1}]); ck('성장하고 있나' not in heads(p) and '모의고사 %d회 · %d문항' % (n, 45 * n) in txt(p, SD) and br(p, '유형마다 틀린 비율' if n > 1 else '유형마다 틀린 문항') is not None, '%d회: «성장하고 있나» 없음' % n, heads(p)); full(p, '23 학생 %d회' % n); audit(p, '%d회' % n); shut(p)
+        # 성장하고 있나
         tr = lambda: p.evaluate("() => { const s = document.querySelector('#sd .om-tr'); return s ? [s.parentNode.querySelector('h3 span').innerText].concat([...s.children].map(e => e.querySelector('b').innerText + '/' + e.querySelector('span').innerText)) : null; }")
-        ls = [dict(L(1)[0], id='t%d' % i, m=m, w=w, cz=dict(zip('tveos', (1, 1, e, 1, 0)))) for i, (m, w, e) in enumerate(((11, 9, 3), (10, 9, 4), (9, 10, 5), (7, 11, 6), (6, 11, 7), (4, 12, 8), (3, 13, 9)))]
-        st(list=ls, cz=dict(zip('tveos', (7, 7, 42, 7, 0)))); ck(tr() == ['요지 · 단서를 못 찾은 문항', '8/4월', '7/6월', '6/7월', '5/9월', '4/10월', '3/11월'], '최근 여섯 회 · 오래된 것부터 · 아래는 달', tr()); shut(p)
-        st(list=ls, cz=dict(zip('tveos', (7, 7, 8, 7, 0)))); ck(tr() == ['틀린 문항', '12/4월', '11/6월', '11/7월', '10/9월', '9/10월', '9/11월'], '안 쏠렸으면 틀린 문항 수', tr()); shut(p)
-        st(list=[dict(ls[0], cz=dict(zip('tveos', (0,) * 5)))] + ls[1:4], cz=dict(zip('tveos', (3, 3, 15, 3, 0)))); ck(tr() == ['요지 · 단서를 못 찾은 문항', '6/7월', '5/9월', '4/10월'], '아직 다시 안 푼 회차는 «0문항»으로 안 그림', tr()); shut(p)
-        st(list=[dict(ls[0], cz=dict(zip('tveos', (0,) * 5)))] + ls[1:3], cz=dict(zip('tveos', (3, 3, 15, 3, 0)))); ck(tr() == ['틀린 문항', '10/9월', '9/10월', '9/11월'], '그래서 셋이 안 되면 틀린 문항 수로', tr()); shut(p)
+        ls = [dict(L(1)[0], id='t%d' % i, m=m, w=w, wy=W(1, 0, e, 1, 1, 0), kn=[e + 3, w]) for i, (m, w, e) in enumerate(((11, 9, 3), (10, 9, 4), (9, 10, 5), (7, 11, 6), (6, 11, 7), (4, 12, 8), (3, 13, 9)))]
+        st(list=ls); ck(tr() == ['논리에서 막힌 문항', '8/4월', '7/6월', '6/7월', '5/9월', '4/10월', '3/11월'], '최근 여섯 회 · 오래된 것부터 · 아래는 달', tr()); shut(p)
+        st(list=[dict(x, wy=W(4, 0, 4, 1, 1, 0)) for x in ls]); ck(tr() == ['틀린 문항', '12/4월', '11/6월', '11/7월', '10/9월', '9/10월', '9/11월'], '안 쏠렸으면 틀린 문항 수', tr()); shut(p)
+        st(list=[dict(ls[0], wy={}, kn=[0, 9])] + ls[1:4]); ck(tr() == ['논리에서 막힌 문항', '6/7월', '5/9월', '4/10월'], '아직 다시 안 푼 회차는 «0문항»으로 안 그림', tr()); shut(p)
+        st(list=[dict(ls[0], wy={}, kn=[0, 9])] + ls[1:3]); ck(tr() == ['틀린 문항', '10/9월', '9/10월', '9/11월'], '그래서 셋이 안 되면 틀린 문항 수로', tr()); shut(p)
+        for q, y, m in (([4, 8], True, '꼭 반이면 씀'), ([4, 9], False, '까닭을 아는 것이 반이 안 되는 회차는 빠짐'), ([5, 9], True, '듣기를 많이 틀려도 독해의 반을 알면 씀')):   # kn = 틀린 독해 문항 [까닭을 아는 수, 모두]
+            st(list=[dict(ls[0], w=20, kn=q)] + ls[1:4]); ck(tr() == ['논리에서 막힌 문항', '6/7월', '5/9월', '4/10월'] + ['3/11월'] * y, 'kn %s · %s' % (q, m), tr()); shut(p)
+        st(list=[{k: v for k, v in x.items() if k != 'kn'} for x in ls]); ck(tr() == ['틀린 문항', '12/4월', '11/6월', '11/7월', '10/9월', '9/10월', '9/11월'], 'kn 이 없는 앞 서버 = 틀린 문항 수로', tr()); shut(p)
         st(list=ls[:2] + [dict(ls[2], f=False, m=None)]); ck(tr() is None and '시험 3회' in txt(p, SD) and '모의고사 3회' not in txt(p, SD), '45문항 모의고사가 셋이 안 되면 없음 · 섞이면 «시험 N회»', tr()); shut(p)
-        # 새 칸이 없는 앞 서버의 답 · 못 불러올 때
-        p.evaluate("() => { window.__fx = {}; const s = LecMock.staff, r0 = s.rpc; s.rpc = function (fn, a) { return r0.call(s, fn, a).then(r => { if (fn === 'lec_omr_stu' && window.__old) { r = JSON.parse(JSON.stringify(r)); ['cls', 'it', 'cz', 'wk', 'ex', 'vo', 'vs', 'nw'].forEach(k => delete r[k]); (r.list || []).forEach(y => ['w', 'cz', 'm', 'f'].forEach(k => delete y[k])); } return r; }); }; window.__old = 1; }"); stu(p, '이바다'); t = txt(p, SD); ck('undefined' not in t and 'NaN' not in t and not dos(p) and '이 시험' in heads(p) and '고1' in t, '새 칸이 없는 답이어도 있는 것만 보임', t[:300]); shut(p)
+        # 앞 서버의 답: 1 = 새 칸이 하나도 없음 · 2 = 까닭을 옛 이름(cz {t v e o s})으로 보냄 · 표와 학생 창과 문항 창이 멈추지 않고 있는 것만 보임
+        p.evaluate("""() => { window.__fx = {}; const s = LecMock.staff, r0 = s.rpc, OC = { t: 5, v: 14, e: 4, o: 3, s: 1 }; s.rpc = function (fn, a) { return r0.call(s, fn, a).then(r => { if (!window.__old || !/^lec_omr_(stu|staff)$/.test(fn)) return r; r = JSON.parse(JSON.stringify(r)); const o2 = window.__old === 2, f = y => { delete y.wy; if (o2) y.cz = OC; else ['cz'].concat(fn === 'lec_omr_stu' ? ['w', 'm', 'f'] : []).forEach(k => delete y[k]); };
+          (r.rows || []).forEach(f); (r.list || []).forEach(f); (r.ty || []).forEach(y => delete y.c); if (fn === 'lec_omr_stu') { if (o2) r.cz = OC; else ['cls', 'it', 'wk', 'ex', 'vo', 'vs', 'nw'].forEach(k => delete r[k]); } return r; }); }; }""")
+        for v in (1, 2):
+            p.evaluate("(v) => { window.__old = v; }", v); sel(p, '빈칸 연습'); sel(p, '2025년 9월'); t = txt(p, '.om-sx .sx-r'); BAD = lambda t: any(x in t for x in ('undefined', 'NaN', '[object', 'null')); ck(not BAD(t) and '6명 냄' in t and '다시 푼 문항' in t, '앞 서버 %d · 결과 표' % v, t[:400]); audit(p, '앞 서버 %d 표' % v)
+            stu(p, '이바다'); fo(p); t = txt(p, SD); ck(not BAD(t) and '이 시험' in heads(p) and '왜 틀렸나' not in heads(p) and big(p)[0] == N0 and '고1' in t and (v == 2 or not dos(p)), '앞 서버 %d · 학생 창 = 있는 것만 보임' % v, [heads(p), t[:300]]); full(p, '23 앞 서버 %d' % v); audit(p, '앞 서버 %d 학생' % v); shut(p)
+            p.click('#main .om-q >> nth=0'); p.wait_for_timeout(250); t = txt(p, SD); ck(not BAD(t) and p.evaluate("() => ![...document.querySelectorAll('#sd h3')].some(e => e.textContent === '왜 틀렸나')") and '학생이 쓴 근거' in t, '앞 서버 %d · 문항 창 = «왜 틀렸나» 없이' % v, t[:200]); shut(p)
+        p.evaluate("() => { window.__old = 0; }")
         p.evaluate(HOOK, {'lec_omr_stu': 'net'}); stu(p, '이바다'); t = txt(p, SD); ck('인터넷' in t and '틀린 번호' in t, '못 불러와도 이 시험은 보임', t[:200]); p.evaluate(HOOK, {}); p.click(SD + ' [data-act=omStuRe]'); p.wait_for_timeout(500); ck(p.locator(SD + ' .om-big').count() == 1, '다시 불러오기'); ok_end(p, '약점'); c.close()
 
 
@@ -356,7 +400,7 @@ def t_newp():
             p.evaluate(HOOK, {'lec_omr_new': f})
             with c.expect_page() as e: p.click(SD + ' [data-act=omNewP]')
             p.wait_for_timeout(600); ck(e.value.is_closed() and m in toast(p) and p.locator(SD + ' [data-act=omNewP]').is_enabled(), '실패(%s) · 빈 창을 닫고 알림' % f, [e.value.is_closed(), toast(p)])
-        shut(p); p.evaluate("(f) => { window.__fx = f; }", {'lec_omr_stu': {'cz': {'t': 0, 'v': 14, 'e': 4, 'o': 3, 's': 0}}}); stu(p, '김하늘'); d = dos(p); ck([x[2] for x in d] == [['세트 만들기*'], ['시험지 뽑기']] and d[0][0] == '1' and d[0][1].startswith('틀린 어휘'), '어휘가 가장 많으면 어휘 세트가 1번', d); shut(p)
+        shut(p); p.evaluate("(f) => { window.__fx = f; }", {'lec_omr_stu': {'list': [{'id': 'x', 'title': '모의고사', 'ok': 24, 'n': 45, 'used': 4000, 'at': '2026-01-01', 'w': 21, 'm': 9, 'f': True, 'wy': {str(i): 'v2' if i < 15 else 'l1' if i < 19 else 'o1' for i in range(1, 22)}}]}}); stu(p, '김하늘'); d = dos(p); ck([x[2] for x in d] == [['세트 만들기*'], ['시험지 뽑기']] and d[0][0] == '1' and d[0][1].startswith('틀린 어휘'), '어휘가 가장 많으면 어휘 세트가 1번', d); shut(p)
         W = {'i': '밑줄을 긋고 근거를', 'c': '요지에 밑줄', 'f': '동그라미', 'g': '틀린 곳을 고치고', 'd': '근거가 되는 곳에 밑줄'}
         for g in W: p.evaluate("(f) => { window.__fx = f; }", {'lec_omr_stu': {'nw': {'g': g, 'n': 7}, 'vo': []}}); stu(p, '김하늘'); d = dos(p); s = p.evaluate("() => document.querySelector('#sd .om-do small').innerText"); ck(len(d) == 1 and '새 지문 7문항' in d[0][1] and W[g] in s, '묶음 %s 의 할 일 글' % g, [d, s]); shut(p)
         p.evaluate("(f) => { window.__fx = f; }", {'lec_omr_stu': {'nw': None, 'vo': []}}); stu(p, '김하늘'); ck(not dos(p) and p.locator(SD + ' .om-dos').count() == 0, '할 일이 없으면 줄도 없음', dos(p)); ok_end(p, '새 지문'); c.close()
