@@ -456,7 +456,7 @@
       }
       if (l.st) for (k in l.st) if (own(l.st, k) && l.st[k] && l.st[k].l && r.res && (r.res.left.indexOf(+k) >= 0 || mid(k))) X.st[k] = l.st[k];
     }
-    if (X.o.cel && X.s < 2) X.o.cel.pre('lis');
+    if (X.o.cel && (X.s < 2 || X.r.res && X.r.res.left.length)) X.o.cel.pre('lis');   /* 곧 채점하거나 고칠 문항이 남음 = 장면 그림을 미리 받음 */
     if (X.pk && X.s >= 2 && X.pk.some(function (v, j) { return v > 0 && v !== X.pick[j]; })) X.nw = 1;
     if (X.nw === 2) X.cur = null;   /* 새 풀이 = 1번부터 */
     X.pk = null;
@@ -487,10 +487,10 @@
     if (me.v === 'f' && now) {
       hold(350); fDraw(true);
       if (!done(X.f) || !gram(X.f) && card(X.f)) focus('omI'); else glideF();
-    } else if (me.v === 'res') drawRes();
+    } else if (me.v === 'res') { drawRes(); celGo(); }
   }
   function cel(why2) { var c = X.o.cel; if (c && c.ok('lis') && c.once(X.id, why2)) { X.ce = 'lis'; X.cg = true; } }
-  function celGo() { if (X.cg) { X.cg = false; X.o.cel.run(X.ce, 0, 500); } }   /* 500 = 마지막 번호가 금색으로 찰 때 전구가 켜짐 */
+  function celGo() { if (X.cg) { X.cg = false; X.o.cel.run(X.ce, 0, allOk(X.r.res) ? 500 : 0); } }   /* 500 = 마지막 번호가 금색으로 찰 때 전구가 켜짐 */
 
   /* ------------------------------------------------------------ 시작 전 */
   function meta() { var r = X.r, a = [r.no + '번']; if (r.mins) a.push(r.mins + '분'); if (r.due) a.push(day(r.due) + '까지'); return a.join(' · '); }
