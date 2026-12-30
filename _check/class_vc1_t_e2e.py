@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """VC1 선생님 쪽 «히즈톡»(12-10) 시험 — 관리 앱 «질문» 가름 · 대화 화면 + 히즈북스 «오늘» 알약.
 
-실행: py -3 _check/class_vc1_t_e2e.py [admin] [idx] [wk] [shots=<폴더>]
+실행: py -3 _check/class_vc1_t_e2e.py [admin] [그사이] [idx] [wk] [shots=<폴더>]
   admin = class-admin.html?demo=1(흉내 서버 class-mock.js) · Chromium 1280 · 원장님(benjamin) · 담당 선생님(joey)
+  그사이 = 가정이 답을 기다리지 않고 이어 쓴 글이 화면에 없는 채로 답 · 확인했어요 · 마무리를 누름(12-30) · Chromium 1280
   idx   = index.html(히즈북스) · supabase.co 로 가는 요청을 모두 이 파일이 가로채 가짜 답(실제 서버에 아무것도 안 보냄)
   wk    = admin 을 WebKit 1280 으로 한 번 더(웹킷 자물쇠는 부르는 쪽이 잡음)
   환경 변수 HIS_CLASS_PORT · HIS_CLASS_OUT 으로 포트 · 출력 폴더를 바꿈(class_serve 와 같음)
@@ -16,7 +17,7 @@ from playwright.sync_api import sync_playwright
 from class_serve import Serve, ORIGIN, REPO, out
 
 ARGS = [a for a in sys.argv[1:]]
-ONLY = set(a for a in ARGS if '=' not in a) or {'admin', 'idx'}
+ONLY = set(a for a in ARGS if '=' not in a) or {'admin', '그사이', 'idx'}
 SHOTS = next((a.split('=', 1)[1] for a in ARGS if a.startswith('shots=')), '')
 BASE = ORIGIN + '/class-admin.html'
 RES = []
@@ -28,7 +29,7 @@ def check(tag, name, cond, detail=''):
     print(('ok  ' if ok else 'FAIL') + ' [%s] %s' % (tag, name) + ('' if ok else '  · ' + str(detail)[:900]), flush=True)
 
 
-def wait_js(pg, js, arg=None, timeout=6000):
+def wait_js(pg, js, arg=None, timeout=15000):   # 바쁜 컴퓨터의 WebKit 은 새로 그리는 데 6초를 넘길 때가 있음
     try:
         pg.wait_for_function(js, arg=arg, timeout=timeout)
         return True
@@ -297,6 +298,207 @@ def suite_admin(pg, tag):
     check(tag, '자바스크립트 오류 0(옛 서버)', not errs, errs)
 
 
+def suite_between(pg, tag):
+    """12-30: 답 · 확인했어요 · 마무리 바로 앞에 목록을 한 번 더 받음 → 못 본 가정 글이 있으면 하지 않고 보여 줌"""
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
+    # 선생님 함수 부름을 적어 둠 · __listBad = 목록 받기만 실패 · __slow = {함수: 늦출 ms | 'hang' 답 없음 | 'err' 실패}
+    LOG = """() => { const s = LecMock.staff, f = s.rpc; window.__rpc = []; window.__slow = {}; window.__listBad = false;
+      s.rpc = function (fn, a) { const k = fn + (a && a.p && a.p.op ? ':' + a.p.op : ''), go = () => f.call(s, fn, a), bad = () => Promise.reject({ status: 503, message: 'Service Unavailable' }); if (/^lec_voice_/.test(fn)) window.__rpc.push(k.slice(10));
+        const d = window.__slow[k]; if (d === 'hang') return new Promise(() => {}); if (d === 'err' || (fn === 'lec_voice_list' && window.__listBad)) return bad(); return d ? new Promise(r => setTimeout(r, d)).then(go) : go(); }; }"""
+    HOLD = '그사이 새 글이 와서 아직 보내지 않았어요'
+    TOAST = '그사이 새 글이 왔어요 · 읽고 다시 눌러 주세요'
+    fam = lambda nm, t: pg.evaluate("(a) => window.__lecVoFamily(a[0], a[1])", [nm, t])
+    texts = "() => Array.prototype.map.call(document.querySelectorAll('.vdet .vbb'), function (b) { return b.textContent; })"
+    said = lambda t: wait_js(pg, "(t) => document.body.innerText.indexOf(t) >= 0", t)
+    n_of = lambda nm, t: len([x for x in row_of(pg, nm)['thread'] if x['body'] == t])
+    cls = lambda nm: row_of(pg, nm)['closed'] is True
+
+    def calls(op):
+        a = pg.evaluate("() => window.__rpc.splice(0)")
+        return a[:a.index(op) + 1] if op in a else a
+
+    def start():
+        reset(pg, '?demo=1')
+        goto(pg, '?demo=1#voice')
+        wait_js(pg, "() => !!document.querySelector('.vmail')")
+        time.sleep(0.5)
+        pg.evaluate(LOG)
+
+    # 확인했어요
+    start()
+    pick(pg, '이바다')
+    time.sleep(0.4)
+    calls('')
+    f = fam('이바다', '하나 더 여쭐게요')
+    pg.click('.vdh [data-act=voOk]')
+    a = said(TOAST)
+    b = wait_js(pg, "() => Array.prototype.some.call(document.querySelectorAll('.vdet .vbb'), function (x) { return x.textContent === '하나 더 여쭐게요'; })")
+    c = calls('mark:ok')
+    check(tag, '[확인했어요] 그사이 새 글 → 알림 글 · 새 글이 화면에 · 확인은 안 됨(st sent · 부름 0)', f and a and b and row_of(pg, '이바다')['st'] == 'sent' and 'mark:ok' not in c and 'list' in c, (a, b, row_of(pg, '이바다')['st'], c))
+    shot(pg, 't_between_ok.png')
+    pg.click('.vdh [data-act=voOk]')
+    ok = wait_js(pg, "() => !document.querySelector('.vdh [data-act=voOk]')")
+    c = calls('mark:ok')
+    check(tag, '[확인했어요] 읽고 한 번 더 → 확인됨 · 바로 앞에 목록을 한 번 받음', ok and row_of(pg, '이바다')['st'] == 'ok' and c.count('mark:ok') == 1 and c[-2:] == ['list', 'mark:ok'], (ok, row_of(pg, '이바다')['st'], c))
+    # 마무리
+    f = fam('이바다', '마무리 전에 하나 더요')
+    pg.click('.vdh [data-act=voClose]')
+    b = wait_js(pg, "() => Array.prototype.some.call(document.querySelectorAll('.vdet .vbb'), function (x) { return x.textContent === '마무리 전에 하나 더요'; })")
+    a = said(TOAST)
+    c = calls('mark:close')
+    check(tag, '[마무리] 그사이 새 글 → 알림 글 · 새 글이 화면에 · 닫지 않음(st sent)', f and a and b and not cls('이바다') and row_of(pg, '이바다')['st'] == 'sent' and 'mark:close' not in c and pg.locator('.vdet textarea').count() == 1, (a, b, c))
+    pg.click('.vdh [data-act=voClose]')
+    ok = wait_js(pg, "() => !!document.querySelector('.vdet .vend')")
+    check(tag, '[마무리] 한 번 더 → 마무리됨', ok and cls('이바다'), ok)
+    # 답
+    pick(pg, '김하늘')
+    time.sleep(0.4)
+    calls('')
+    f = fam('김하늘', '아, 14번도요')
+    pg.fill('.vdet textarea', '13번은 이렇게 풀어요')
+    pg.click('.vdet .vsend')
+    a = wait_js(pg, "(t) => { var e = document.querySelector('.vm.r.fail .vfail') || document.querySelector('.vfail'); return !!e && e.textContent.indexOf(t) === 0; }", HOLD)
+    btn = pg.evaluate("() => Array.prototype.map.call(document.querySelectorAll('.vfail button'), function (b) { return b.textContent; })")
+    tx = pg.evaluate(texts)
+    c = calls('reply')
+    check(tag, '답: 그사이 새 글 → 말풍선이 남고 «아직 보내지 않았어요 [이대로 보내기] [고쳐 쓰기]» · 새 글이 화면에 · 서버에 답 0', f and a and btn == ['이대로 보내기', '고쳐 쓰기'] and '아, 14번도요' in tx and '13번은 이렇게 풀어요' in tx and n_of('김하늘', '13번은 이렇게 풀어요') == 0 and 'reply' not in c and row_of(pg, '김하늘')['st'] == 'sent', (a, btn, tx, c))
+    shot(pg, 't_between_reply.png')
+    pg.evaluate("() => { for (var i = 0; i < 2; i += 1) { var b = document.querySelector('[data-act=voRetry]'); if (b) b.click(); } }")
+    ok = wait_js(pg, "() => !document.querySelector('.vfail') && !document.querySelector('.vm.r.pend')")
+    wait_js(pg, "() => document.querySelectorAll('.vdh [data-act=voOk]').length === 0")
+    r = row_of(pg, '김하늘')
+    tx = pg.evaluate(texts)
+    check(tag, '[이대로 보내기](두 번 눌러도) → 서버에도 화면에도 한 줄 · 상태 ans', ok and n_of('김하늘', '13번은 이렇게 풀어요') == 1 and tx.count('13번은 이렇게 풀어요') == 1 and r['st'] == 'ans', (ok, n_of('김하늘', '13번은 이렇게 풀어요'), tx, r['st']))
+    # 고쳐 쓰기
+    fam('김하늘', '15번도 궁금해요')
+    pg.fill('.vdet textarea', '고쳐 쓸 답')
+    pg.click('.vdet .vsend')
+    wait_js(pg, "() => !!document.querySelector('.vfail')")
+    pg.click('[data-act=voEdit]')
+    ok = wait_js(pg, "() => !document.querySelector('.vfail') && document.querySelector('.vdet textarea').value === '고쳐 쓸 답'")
+    check(tag, '[고쳐 쓰기] → 글이 칸으로 · 서버에 답 0', ok and n_of('김하늘', '고쳐 쓸 답') == 0, pg.input_value('.vdet textarea'))
+    # 새 글이 없으면 예전 그대로
+    calls('')
+    pg.fill('.vdet textarea', '15번까지 답이에요')
+    pg.click('.vdet .vsend')
+    ok = wait_js(pg, "() => !document.querySelector('.vfail') && !document.querySelector('.vm.r.pend') && Array.prototype.some.call(document.querySelectorAll('.vm.r .vbb'), function (b) { return b.textContent === '15번까지 답이에요'; })")
+    c = calls('reply')
+    check(tag, '새 글이 없으면 바로 나감 · 답 앞의 목록 부름은 한 번', ok and n_of('김하늘', '15번까지 답이에요') == 1 and c == ['list', 'reply'], (ok, c))
+    # 다른 대화에 온 새 글은 막지 않음
+    pick(pg, '한겨울')
+    time.sleep(0.4)
+    fam('박구름', '다른 집의 새 글')
+    pg.fill('.vdet textarea', '한겨울에게 답')
+    pg.click('.vdet .vsend')
+    ok = wait_js(pg, "() => !document.querySelector('.vfail') && !document.querySelector('.vm.r.pend') && Array.prototype.some.call(document.querySelectorAll('.vm.r .vbb'), function (b) { return b.textContent === '한겨울에게 답'; })")
+    check(tag, '다른 집에 온 새 글은 이 답을 막지 않음', ok and n_of('한겨울', '한겨울에게 답') == 1, pg.evaluate(VO)[-300:])
+    # 목록을 못 받으면 하던 대로
+    start()
+    pick(pg, '김하늘')
+    time.sleep(0.4)
+    pg.evaluate("() => { window.__listBad = true; }")
+    pg.fill('.vdet textarea', '목록이 안 와도 나가는 답')
+    pg.click('.vdet .vsend')
+    a = wait_js(pg, "() => !document.querySelector('.vfail') && !document.querySelector('.vm.r.pend')")
+    time.sleep(0.4)
+    b = n_of('김하늘', '목록이 안 와도 나가는 답')
+    pg.evaluate("() => { window.__listBad = false; }")
+    start()
+    pick(pg, '이바다')
+    time.sleep(0.4)
+    pg.evaluate("() => { window.__listBad = true; }")
+    pg.click('.vdh [data-act=voOk]')
+    time.sleep(0.9)
+    c = row_of(pg, '이바다')['st']
+    pg.evaluate("() => { window.__listBad = false; }")
+    check(tag, '목록을 못 받으면 하던 대로: 답이 나감 · 확인도 됨', a and b == 1 and c == 'ok', (a, b, c))
+    # 1분 지나 창이 앞에 온 것처럼 = 새로 받기
+    AGAIN = "() => { const g = Date.prototype.getTime; Date.prototype.getTime = function () { return g.call(this) + 61000; }; document.dispatchEvent(new Event('visibilitychange')); Date.prototype.getTime = g; }"
+    # 마. 새로 받는 중: 목록은 바뀌었는데 화면은 아직 옛것
+    start()
+    pick(pg, '이바다')
+    time.sleep(0.4)
+    pg.evaluate("() => { const s = LecMock.staff, f = s.qna; s.qna = function () { const a = arguments; return new Promise(r => setTimeout(r, 2500)).then(() => f.apply(s, a)); }; }")
+    fam('이바다', '화면에 아직 없는 글')
+    calls('')
+    pg.evaluate(AGAIN)
+    time.sleep(0.6)
+    c = calls('')
+    a = pg.evaluate(texts)
+    pg.click('.vdh [data-act=voOk]')
+    b = wait_js(pg, "() => Array.prototype.some.call(document.querySelectorAll('.vdet .vbb'), function (x) { return x.textContent === '화면에 아직 없는 글'; })", timeout=1500)
+    d = said(TOAST)
+    time.sleep(0.3)
+    c2 = calls('mark:ok')
+    check(tag, '새로 받는 중(목록만 먼저 바뀌고 화면은 옛것) 확인했어요 → 하지 않고 새 글을 보여 줌', 'list' in c and '화면에 아직 없는 글' not in a and b and d and 'mark:ok' not in c2 and row_of(pg, '이바다')['st'] == 'sent', (c, a, b, d, c2, row_of(pg, '이바다')['st']))
+    # 바. 새로 받기가 다른 자료 때문에 실패 → 화면은 옛것
+    start()
+    pick(pg, '이바다')
+    time.sleep(0.4)
+    pg.evaluate("() => { LecMock.staff.qna = () => Promise.reject(new Error('x')); }")
+    fam('이바다', '받기가 깨진 사이의 글')
+    calls('')
+    pg.evaluate(AGAIN)
+    time.sleep(0.9)
+    c = calls('')
+    a = pg.evaluate(texts)
+    pg.fill('.vdet textarea', '옛 화면에서 쓴 답')
+    pg.click('.vdet .vsend')
+    b = wait_js(pg, "(t) => { var e = document.querySelector('.vfail'); return !!e && e.textContent.indexOf(t) === 0; }", HOLD)
+    check(tag, '새로 받기가 깨져 화면이 옛것일 때 답 → «그사이 새 글이 와서 아직 보내지 않았어요» · 서버에 답 0', 'list' in c and '받기가 깨진 사이의 글' not in a and b and n_of('이바다', '옛 화면에서 쓴 답') == 0, (c, a, b, pg.evaluate(VO)[-300:]))
+    # 사. 보내고 바로 다른 대화로
+    start()
+    pick(pg, '이바다')
+    time.sleep(0.4)
+    pg.evaluate("() => { window.__slow = { lec_voice_list: 700 }; }")
+    fam('이바다', '다른 데 간 사이의 글')
+    pg.fill('.vdet textarea', '보내고 나간 답')
+    pg.click('.vdet .vsend')
+    pick(pg, '김하늘')
+    pg.fill('.vdet textarea', '하늘이에게 쓰는 중')
+    a = said('이바다 대화의 답을 아직 보내지 않았어요 · 그사이 새 글이 왔어요')
+    b = pg.input_value('.vdet textarea')
+    pg.evaluate("() => { window.__slow = {}; }")
+    pick(pg, '이바다')
+    btn = pg.evaluate("() => Array.prototype.map.call(document.querySelectorAll('.vfail button'), function (b) { return b.textContent; })")
+    n0 = n_of('이바다', '보내고 나간 답')
+    check(tag, '답을 보내고 바로 다른 대화로 감 + 새 글 → 누구 답인지 알려 줌 · 쓰던 글은 그대로 · 돌아가면 «이대로 보내기»', a and b == '하늘이에게 쓰는 중' and btn == ['이대로 보내기', '고쳐 쓰기'] and n0 == 0, (a, b, btn, n0))
+    pg.click('[data-act=voRetry]')
+    ok = wait_js(pg, "() => !document.querySelector('.vfail') && !document.querySelector('.vm.r.pend')")
+    check(tag, '돌아와 «이대로 보내기» → 서버에 한 줄', ok and n_of('이바다', '보내고 나간 답') == 1, ok)
+    # 아. 목록 답이 아예 안 옴
+    start()
+    pick(pg, '이바다')
+    time.sleep(0.4)
+    pg.evaluate("() => { window.__slow = { lec_voice_list: 'hang' }; }")
+    pg.fill('.vdet textarea', '목록이 멈춘 때의 답')
+    pg.click('.vdet .vsend')
+    time.sleep(5)
+    a = n_of('이바다', '목록이 멈춘 때의 답')
+    time.sleep(4.2)
+    b = n_of('이바다', '목록이 멈춘 때의 답')
+    pg.evaluate("() => { window.__slow = {}; }")
+    check(tag, '목록 답이 아예 안 옴 → 5초에는 기다림 · 8초 뒤 답이 그대로 나감 · 못 보냄 표시 0', a == 0 and b == 1 and pg.locator('.vfail').count() == 0, (a, b, pg.evaluate(VO)[-300:]))
+    # 자. 확인을 누르고 다른 대화에 갔다 온 뒤 처리가 실패
+    start()
+    pick(pg, '이바다')
+    time.sleep(0.4)
+    pg.evaluate("() => { window.__slow = { lec_voice_list: 1500, 'lec_voice_mark:ok': 'err' }; }")
+    pg.click('.vdh [data-act=voOk]')
+    pick(pg, '김하늘')
+    pick(pg, '이바다')
+    time.sleep(2.6)
+    a = pg.evaluate("() => { var b = document.querySelector('.vdh [data-act=voOk]'); return b ? b.disabled : null; }")
+    b = row_of(pg, '이바다')['st']
+    pg.evaluate("() => { window.__slow = {}; }")
+    if a is False:
+        pg.click('.vdh [data-act=voOk]')
+    ok = wait_js(pg, "() => !document.querySelector('.vdh [data-act=voOk]')")
+    check(tag, '확인을 누르고 다녀온 뒤 처리가 실패 → 단추가 다시 눌림 · 누르면 확인됨', a is False and b == 'sent' and ok and row_of(pg, '이바다')['st'] == 'ok', (a, b, ok))
+    check(tag, '자바스크립트 오류 0(그사이)', not errs, errs)
+
+
 # ───────────────────────────────────────────── 히즈북스 «오늘» 알약(index.html · 가짜 supabase)
 
 REF = 'vcfhttzbzgtszpuahibe'
@@ -475,6 +677,11 @@ def main():
             br = pw.chromium.launch()
             pg = br.new_page(viewport={'width': 1280, 'height': 900})
             suite_admin(pg, 'c1280')
+            br.close()
+        if '그사이' in ONLY:
+            br = pw.chromium.launch()
+            pg = br.new_page(viewport={'width': 1280, 'height': 900})
+            suite_between(pg, '그사이')
             br.close()
         if 'wk' in ONLY:
             br = pw.webkit.launch()

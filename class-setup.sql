@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 41/41 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 42/42 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -36408,10 +36408,350 @@ begin
 end
 $$;
 
+-- ===== HT1(12-30 원장님 «만들기») 히즈톡: 답을 기다리지 않고 이어 쓰기 =====
+--   앞 절은 그대로 두고 맨 끝에 더함 · 함수 둘만 다시 정함(앞 글 그대로 + 바뀐 줄에 «-- HT1») · 표 · 칸 · 권한 · 이름과 인자 · 오류 이름은 그대로
+--   이어 쓰기: 마지막 줄이 가정 글이어도 됨(마무리 · 숨김 · 14일 지남 · 다른 기기 = chain 그대로) · 글자 1~500 · 같은 글 10초 ·
+--     새 대화 하루 10 · 기다리는 대화 10(마지막 줄이 14일 안인 것만 셈) · 이어 쓴 글 하루 100 · 학원 전체 한 시간 300
+--   학생 화면: 대화마다 who(s 학생 · p 보호자) · 줄은 가장 늦은 200개 · left = 오늘 남은 새 대화(10에서)
+
+-- 가) 다시 정하는 둘
+-- 학생 화면(이 기기에서 쓴 대화 20개)
+create or replace function public.lec__voice_me(k public.lec_key, p_main jsonb, p_seen boolean)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  cf      public.lec_voice_cfg;
+  v_day   date := (now() at time zone 'Asia/Seoul')::date;
+  v_n     integer;
+  v_tn    jsonb;
+  v_items jsonb;
+begin
+  select * into cf from public.lec_voice_cfg where id = 1;
+  if not found or not public.lec__voice_on(k.sname) then
+    return jsonb_build_object('ok', true, 'on', false);
+  end if;
+  if coalesce(p_seen, false) then
+    update public.lec_voice c set stu_seen = true
+      from public.lec_voice r
+     where r.id = c.parent and r.parent is null and r.kh = k.kh and c.by_staff and not c.stu_seen;
+  end if;
+  select count(*) into v_n from public.lec_voice x
+   where x.sid = k.sid and x.parent is null and (x.created_at at time zone 'Asia/Seoul')::date = v_day;
+  select coalesce(to_jsonb(array_agg(distinct c.owner order by c.owner)), '[]'::jsonb) into v_tn
+    from public.lec__ros(coalesce(p_main, '{}'::jsonb)) ro
+    join public.lec__cls(coalesce(p_main, '{}'::jsonb)) c on c.id = any (ro.cls)
+   where ro.skey = k.sid and c.owner not in ('', 'Benjamin', '관리자');
+  select coalesce(jsonb_agg(it.o order by it.la desc, it.id), '[]'::jsonb) into v_items
+    from (select r.id, r.last_at as la,
+                 jsonb_build_object('id', r.id, 'cat', r.cat, 'whn', r.whn, 'at', r.created_at, 'last_at', r.last_at, 'st', r.st,
+                                    'closed', r.closed_at is not null or r.last_at < now() - interval '14 days',
+                                    'can_more', not r.hidden and r.closed_at is null and r.last_at >= now() - interval '14 days',   -- HT1
+                                    'who', r.who, 'rows', t.rows) as o   -- HT1
+            from public.lec_voice r
+           cross join lateral (
+             select jsonb_agg(case when y.by_staff
+                                   then jsonb_build_object('id', y.id, 'staff', true, 'body', y.body, 'at', y.created_at, 'by', coalesce(y.teacher, ''))
+                                   else jsonb_build_object('id', y.id, 'staff', false, 'body', y.body, 'at', y.created_at) end
+                              order by y.created_at, y.id) as rows   -- HT1
+               from (select z.* from public.lec_voice z where z.id = r.id or z.parent = r.id   -- HT1
+                      order by z.created_at desc, z.id desc limit 200) y) t   -- HT1
+           where r.parent is null and r.kh = k.kh and not r.deleted
+           order by r.last_at desc, r.id
+           limit 20) it;
+  return jsonb_build_object('ok', true, 'on', true, 'tel', cf.tel, 'left', greatest(0, 10 - v_n), 'tn', v_tn,   -- HT1
+                            'mute_until', public.lec__voice_mu(k.sid, now()), 'items', v_items);
+end
+$$;
+
+-- 학생: 글 보내기 · 차례 = 열쇠 → 보냄 번호 되풀이 → 꺼짐 → 동의 → 말 막기 → 값 → 글자 → 학원 전체 한 시간 → 이어 쓸 수 있나 → 같은 글 10초 → 하루 · 기다리는 대화
+create or replace function public.lec_voice_put(p_key text, p_cat text, p_body text, p_who text,
+                                                p_whn text default '', p_parent uuid default null, p_cid text default null)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k       public.lec_key;
+  r       public.lec_voice;
+  x       public.lec_voice;
+  v_body  text := public.lec__voice_clean(p_body);
+  v_cat   text := coalesce(p_cat, '');
+  v_who   text := coalesce(p_who, '');
+  v_whn   text := coalesce(p_whn, '');
+  v_cid   text := case when p_cid ~ '^[A-Za-z0-9_-]{8,64}$' then p_cid end;
+  v_day   date := (now() at time zone 'Asia/Seoul')::date;
+  v_n     integer;
+  v_at    timestamptz;
+  v_id    uuid;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then
+    return jsonb_build_object('ok', false, 'err', 'key');
+  end if;
+  perform pg_advisory_xact_lock(hashtext('lec_voice|' || k.sid));
+  if v_cid is not null then
+    select * into x from public.lec_voice y where y.cid = v_cid;
+    if found then
+      if x.by_staff or x.kh is distinct from k.kh then
+        return jsonb_build_object('ok', false, 'err', 'dup');
+      end if;
+      select count(*) into v_n from public.lec_voice y
+       where y.sid = k.sid and y.parent is null and (y.created_at at time zone 'Asia/Seoul')::date = v_day;
+      return jsonb_build_object('ok', true, 'id', x.id, 'left', greatest(0, 10 - v_n), 'again', true);   -- HT1
+    end if;
+  end if;
+  if not public.lec__voice_on(k.sname) then
+    return jsonb_build_object('ok', false, 'err', 'off');
+  end if;
+  if not public.lec__agreed(k.sid) then
+    return jsonb_build_object('ok', false, 'err', 'agree');
+  end if;
+  if public.lec__voice_mu(k.sid, now()) is not null then
+    return jsonb_build_object('ok', false, 'err', 'mute');
+  end if;
+  if p_parent is null then
+    if v_cat not in ('ask', 'idea', 'thx', 'talk') or v_who not in ('s', 'p') or v_whn not in ('', 'am', 'pm', 'eve', 'any') then
+      return jsonb_build_object('ok', false, 'err', 'input');
+    end if;
+    if v_cat <> 'talk' then
+      v_whn := '';
+    end if;
+  end if;
+  if char_length(v_body) < 1 or char_length(v_body) > 500 then   -- HT1
+    return jsonb_build_object('ok', false, 'err', 'len');
+  end if;
+  select count(*) into v_n from public.lec_voice y where not y.by_staff and y.created_at > now() - interval '1 hour';
+  if v_n >= 300 then   -- HT1
+    return jsonb_build_object('ok', false, 'err', 'busy');
+  end if;
+  if p_parent is not null then
+    select y.* into r from public.lec_voice y where y.id = p_parent and y.parent is null for update;
+    if not found or r.kh is distinct from k.kh or r.deleted or r.hidden or r.closed_at is not null
+       or r.last_at < now() - interval '14 days' then   -- HT1
+      return jsonb_build_object('ok', false, 'err', 'chain');
+    end if;
+  end if;
+  if exists (select 1 from public.lec_voice y
+              where y.sid = k.sid and not y.by_staff and not y.deleted and y.body = v_body
+                and y.created_at > now() - interval '10 seconds') then   -- HT1
+    return jsonb_build_object('ok', false, 'err', 'dup');
+  end if;
+  if p_parent is null then
+    select count(*) into v_n from public.lec_voice y
+     where y.sid = k.sid and y.parent is null and (y.created_at at time zone 'Asia/Seoul')::date = v_day;
+    if v_n >= 10 then   -- HT1
+      return jsonb_build_object('ok', false, 'err', 'day');
+    end if;
+    select count(*) into v_n from public.lec_voice y
+     where y.sid = k.sid and y.parent is null and y.st = 'sent' and y.closed_at is null and not y.deleted and not y.hidden
+       and y.last_at >= now() - interval '14 days';   -- HT1
+    if v_n >= 10 then   -- HT1
+      return jsonb_build_object('ok', false, 'err', 'open');
+    end if;
+  else
+    select count(*) into v_n from public.lec_voice y
+     where y.sid = r.sid and y.parent is not null and not y.by_staff and (y.created_at at time zone 'Asia/Seoul')::date = v_day;
+    if v_n >= 100 then   -- HT1
+      return jsonb_build_object('ok', false, 'err', 'day');
+    end if;
+  end if;
+  begin
+    if p_parent is null then
+      v_at := clock_timestamp();
+      insert into public.lec_voice (sid, sname, kh, dev, who, cat, tgt, whn, body, cid, st, created_at, last_at)
+      values (k.sid, k.sname, k.kh, k.dev, v_who, v_cat, case when v_cat = 'ask' then 't' else 'b' end, v_whn, v_body, v_cid, 'sent', v_at, v_at)
+      returning id into v_id;
+    else
+      v_at := greatest(clock_timestamp(), r.last_at + interval '1 microsecond');
+      insert into public.lec_voice (parent, sid, sname, kh, dev, who, cat, tgt, whn, body, cid, st, created_at, last_at)
+      values (r.id, r.sid, k.sname, k.kh, k.dev, r.who, r.cat, r.tgt, '', v_body, v_cid, '', v_at, v_at)
+      returning id into v_id;
+      update public.lec_voice set st = 'sent', last_at = v_at, seen_at = null, seen_by = null where id = r.id;
+    end if;
+  exception when unique_violation then
+    -- 같은 cid 가 그 사이 들어옴(다른 학생 · 다른 기기) = dup · 이 기기 줄이면 처음 답 그대로
+    select * into x from public.lec_voice y where y.cid = v_cid;
+    if not found or x.by_staff or x.kh is distinct from k.kh then
+      return jsonb_build_object('ok', false, 'err', 'dup');
+    end if;
+    v_id := x.id;
+  end;
+  select count(*) into v_n from public.lec_voice y
+   where y.sid = k.sid and y.parent is null and (y.created_at at time zone 'Asia/Seoul')::date = v_day;
+  return jsonb_build_object('ok', true, 'id', v_id, 'left', greatest(0, 10 - v_n));   -- HT1
+end
+$$;
+
+-- 나) 권한: 앞과 똑같이 다시(속 함수 = 아무도 · 학생 함수 = 누구나 · 열쇠로만)
+revoke all on function public.lec__voice_me(public.lec_key, jsonb, boolean) from public, anon, authenticated;
+revoke all on function public.lec_voice_put(text, text, text, text, text, uuid, text) from public;
+grant execute on function public.lec_voice_put(text, text, text, text, text, uuid, text) to anon, authenticated;
+
+-- 다) 스스로 점검(HT1): 글자 1~500 · 잇달아 이어 쓰기(물려받는 칸 · 줄 차례) · 다른 기기 · 마무리 · 숨김 · 14일 · 확인한 대화에 이어 쓰기 · 같은 글 10초 ·
+--   줄 200개 · 이어 쓰기 하루 100 · 새 대화 하루 10 · 기다리는 대화 10(14일 안만) · 학원 전체 한 시간 300 · 원장님만 보는 대화 · 권한 · 끝에 모두 되돌림
+do $$
+declare
+  r      jsonb;
+  x      jsonb;
+  y      public.lec_voice;
+  v_sfx  text := substr(replace(gen_random_uuid()::text, '-', ''), 1, 10);
+  v_sa   text;
+  v_sb   text;
+  v_ka   text;
+  v_ka2  text;
+  v_kb   text;
+  v_t    uuid;
+  v_b    uuid;
+  v_n    integer;
+begin
+  begin
+    v_sa := 'selftest-ht1a-' || v_sfx || '|시험가'; v_sb := 'selftest-ht1b-' || v_sfx || '|시험나';
+    v_ka := 'selftest-ht1-ka-' || v_sfx; v_ka2 := 'selftest-ht1-kd-' || v_sfx; v_kb := 'selftest-ht1-kb-' || v_sfx;
+    update public.lec_voice_cfg set on_all = true, on_names = '{}', mute = '{}'::jsonb where id = 1;
+    insert into public.lec_key (kh, sid, rid, sname, cls, dev) values
+      (public.lec__kh(v_ka),  v_sa, split_part(v_sa, '|', 1), '시험가', '{}', 'iPhone'),
+      (public.lec__kh(v_ka2), v_sa, split_part(v_sa, '|', 1), '시험가', '{}', 'Galaxy'),
+      (public.lec__kh(v_kb),  v_sb, split_part(v_sb, '|', 1), '시험나', '{}', 'PC');
+    insert into public.lec_consent (sid, choice, ver) values (v_sa, 'agree', public.lec__consent_ver()), (v_sb, 'agree', public.lec__consent_ver());
+
+    -- 1) 글자 수: 처음 글 1~500
+    if public.lec_voice_put(v_ka, 'talk', chr(10) || ' ' || chr(13) || chr(10), 'p') ->> 'err' is distinct from 'len'
+       or public.lec_voice_put(v_ka, 'talk', repeat('가', 501), 'p') ->> 'err' is distinct from 'len' then
+      raise exception '점검 실패(HT1 · 글자)';
+    end if;
+    r := public.lec_voice_put(v_ka, 'talk', '네', 'p', 'eve');
+    v_t := (r ->> 'id')::uuid;
+    if r ->> 'ok' is distinct from 'true' or r ->> 'left' is distinct from '9' then
+      raise exception '점검 실패(HT1 · 처음 글) %', r;
+    end if;
+
+    -- 2) 잇달아 이어 쓰기: 보낸 종류와 사람은 안 보고 첫 글 것을 물려받음 · 줄 차례 · 1~500자
+    for v_n in 1..4 loop
+      r := public.lec_voice_put(v_ka, 'ask', case v_n when 4 then repeat('나', 500) else v_n::text end, 's', '', v_t);
+      if r ->> 'ok' is distinct from 'true' or r ->> 'left' is distinct from '9' then
+        raise exception '점검 실패(HT1 · 잇달아 %) %', v_n, r;
+      end if;
+    end loop;
+    if (select count(*) from public.lec_voice v where v.parent = v_t and v.who = 'p' and v.cat = 'talk' and v.tgt = 'b' and v.whn = '' and v.st = '' and not v.by_staff) <> 4
+       or public.lec_voice_put(v_ka, 'talk', repeat('다', 501), 'p', '', v_t) ->> 'err' is distinct from 'len'
+       or public.lec_voice_put(v_ka, 'talk', '  ', 'p', '', v_t) ->> 'err' is distinct from 'len'
+       or public.lec_voice_put(v_ka2, 'talk', '다른 기기', 'p', '', v_t) ->> 'err' is distinct from 'chain'
+       or public.lec_voice_put(v_ka, 'talk', '없는 대화', 'p', '', gen_random_uuid()) ->> 'err' is distinct from 'chain' then
+      raise exception '점검 실패(HT1 · 이어 쓰기)';
+    end if;
+    x := public.lec_voice_me(v_ka) #> '{items,0}';
+    if x ->> 'who' is distinct from 'p' or x ->> 'can_more' is distinct from 'true' or x ->> 'st' is distinct from 'sent' or jsonb_array_length(x -> 'rows') <> 5
+       or (select string_agg(left(t.e ->> 'body', 1), '' order by t.o) from jsonb_array_elements(x -> 'rows') with ordinality as t(e, o)) is distinct from '네123나'
+       or public.lec_voice_me(v_ka) ->> 'left' is distinct from '9' then
+      raise exception '점검 실패(HT1 · 학생 화면) %', left(x::text, 200);
+    end if;
+
+    -- 3) 원장님만 보는 대화: 이어 써도 다른 선생님께 안 보임 · «확인했어요» 뒤에 이어 쓰면 다시 기다림 · 답한 뒤에도
+    if public.lec__voice_rows(array[v_sa], false, '{}'::jsonb, now()) ->> 'wait' is distinct from '0'
+       or jsonb_array_length(public.lec__voice_rows(array[v_sa], false, '{}'::jsonb, now()) -> 'rows') <> 0
+       or public.lec__voice_todo(array[v_sa], false, now()) ->> 'count' is distinct from '0'
+       or public.lec__voice_mk(jsonb_build_object('op', 'ok', 'id', v_t), 'Joey', false, array[v_sa]) ->> 'err' is distinct from 'none'
+       or public.lec__voice_mk(jsonb_build_object('op', 'ok', 'id', v_t), 'Benjamin', true, array['*']) ->> 'ok' is distinct from 'true'
+       or public.lec_voice_put(v_ka, 'talk', '확인 뒤 이어서', 'p', '', v_t) ->> 'ok' is distinct from 'true'
+       or (select v.st || coalesce(v.seen_at::text, '-') from public.lec_voice v where v.id = v_t) is distinct from 'sent-'
+       or public.lec__voice_ans(v_t, '답', null, 'Benjamin', true, array['*']) ->> 'ok' is distinct from 'true'
+       or public.lec_voice_put(v_ka, 'talk', '답 뒤 이어서', 'p', '', v_t) ->> 'ok' is distinct from 'true' then
+      raise exception '점검 실패(HT1 · 선생님 쪽)';
+    end if;
+
+    -- 4) 마무리 · 숨김 · 14일 = chain 그대로
+    select * into y from public.lec_voice v where v.id = v_t;
+    update public.lec_voice set closed_at = now() where id = v_t;
+    if public.lec_voice_put(v_ka, 'talk', '마무리 뒤', 'p', '', v_t) ->> 'err' is distinct from 'chain' or public.lec_voice_me(v_ka) #>> '{items,0,can_more}' is distinct from 'false' then
+      raise exception '점검 실패(HT1 · 마무리)';
+    end if;
+    update public.lec_voice set closed_at = null, hidden = true where id = v_t;
+    if public.lec_voice_put(v_ka, 'talk', '숨긴 뒤', 'p', '', v_t) ->> 'err' is distinct from 'chain' or public.lec_voice_me(v_ka) #>> '{items,0,can_more}' is distinct from 'false' then
+      raise exception '점검 실패(HT1 · 숨김)';
+    end if;
+    update public.lec_voice set hidden = false, last_at = now() - interval '14 days 1 second' where id = v_t;
+    if public.lec_voice_put(v_ka, 'talk', '14일 지난 뒤', 'p', '', v_t) ->> 'err' is distinct from 'chain' or public.lec_voice_me(v_ka) #>> '{items,0,can_more}' is distinct from 'false' then
+      raise exception '점검 실패(HT1 · 14일 지남)';
+    end if;
+    update public.lec_voice set last_at = now() - interval '14 days' + interval '1 minute' where id = v_t;
+    if public.lec_voice_me(v_ka) #>> '{items,0,can_more}' is distinct from 'true' or public.lec_voice_put(v_ka, 'talk', '14일 안', 'p', '', v_t) ->> 'ok' is distinct from 'true' then
+      raise exception '점검 실패(HT1 · 14일 안)';
+    end if;
+    update public.lec_voice set last_at = greatest(last_at, y.last_at) where id = v_t;
+
+    -- 5) 같은 글 10초
+    if public.lec_voice_put(v_ka, 'talk', ' 14일 안 ', 'p', '', v_t) ->> 'err' is distinct from 'dup' then
+      raise exception '점검 실패(HT1 · 같은 글)';
+    end if;
+    update public.lec_voice set created_at = now() - interval '11 seconds' where parent = v_t and body = '14일 안';
+    if public.lec_voice_put(v_ka, 'talk', '14일 안', 'p', '', v_t) ->> 'ok' is distinct from 'true' then
+      raise exception '점검 실패(HT1 · 같은 글 10초 뒤)';
+    end if;
+
+    -- 6) 이어 쓰기 하루 100 · 학생 화면은 가장 늦은 200줄
+    select count(*) into v_n from public.lec_voice v where v.parent = v_t and not v.by_staff;
+    insert into public.lec_voice (parent, sid, sname, kh, who, cat, tgt, body, st)
+    select v_t, v_sa, '시험가', y.kh, 'p', 'talk', 'b', '채움 ' || g, '' from generate_series(1, 99 - v_n) g;
+    if public.lec_voice_put(v_ka, 'talk', '백째', 'p', '', v_t) ->> 'ok' is distinct from 'true'
+       or public.lec_voice_put(v_ka, 'talk', '백한째', 'p', '', v_t) ->> 'err' is distinct from 'day' then
+      raise exception '점검 실패(HT1 · 이어 쓰기 하루)';
+    end if;
+    insert into public.lec_voice (parent, sid, sname, kh, who, cat, tgt, body, st, created_at)
+    select v_t, v_sa, '시험가', y.kh, 'p', 'talk', 'b', '옛 줄 ' || g, '', now() - interval '3 days' + make_interval(secs => g) from generate_series(1, 150) g;
+    x := public.lec_voice_me(v_ka) #> '{items,0,rows}';
+    if jsonb_array_length(x) <> 200 or x #>> '{199,body}' is distinct from '백째'
+       or exists (select 1 from jsonb_array_elements(x) with ordinality as t(e, o) join jsonb_array_elements(x) with ordinality as u(f, p) on u.p = t.o + 1
+                   where (t.e ->> 'at')::timestamptz > (u.f ->> 'at')::timestamptz) then
+      raise exception '점검 실패(HT1 · 줄 200개)';
+    end if;
+
+    -- 7) 새 대화 하루 10 · 기다리는 대화 10(마지막 줄이 14일 안인 것만)
+    for v_n in 1..10 loop
+      r := public.lec_voice_put(v_kb, 'ask', '새 대화 ' || v_n, 's');
+      if r ->> 'ok' is distinct from 'true' or r ->> 'left' is distinct from (10 - v_n)::text then
+        raise exception '점검 실패(HT1 · 새 대화 %) %', v_n, r;
+      end if;
+    end loop;
+    if public.lec_voice_put(v_kb, 'ask', '열한째', 's') ->> 'err' is distinct from 'day' then
+      raise exception '점검 실패(HT1 · 하루)';
+    end if;
+    update public.lec_voice set created_at = created_at - interval '2 days', last_at = last_at - interval '2 days' where sid = v_sb;
+    if public.lec_voice_put(v_kb, 'ask', '열한째', 's') ->> 'err' is distinct from 'open' then
+      raise exception '점검 실패(HT1 · 기다리는 대화)';
+    end if;
+    select v.id into v_b from public.lec_voice v where v.sid = v_sb and v.body = '새 대화 1';
+    update public.lec_voice set last_at = now() - interval '14 days 1 second' where id = v_b;
+    if public.lec_voice_put(v_kb, 'ask', '열한째', 's') ->> 'ok' is distinct from 'true' then
+      raise exception '점검 실패(HT1 · 옛 대화는 안 셈)';
+    end if;
+
+    -- 8) 학원 전체 한 시간 300
+    select count(*) into v_n from public.lec_voice v where not v.by_staff and v.created_at > now() - interval '1 hour';
+    insert into public.lec_voice (sid, sname, cat, tgt, body, st)
+    select 'selftest-ht1z-' || v_sfx || '|채움', '채움', 'idea', 'b', '한 시간 채움 ' || g, 'ok' from generate_series(1, greatest(0, 300 - v_n)) g;
+    if public.lec_voice_put(v_kb, 'ask', '바쁜 시간', 's', '', (select v.id from public.lec_voice v where v.sid = v_sb and v.body = '열한째')) ->> 'err' is distinct from 'busy' then
+      raise exception '점검 실패(HT1 · 학원 전체)';
+    end if;
+    delete from public.lec_voice where id = (select v.id from public.lec_voice v where v.sid = 'selftest-ht1z-' || v_sfx || '|채움' limit 1);
+    if v_n < 300 and public.lec_voice_put(v_kb, 'ask', '바쁜 시간', 's', '', (select v.id from public.lec_voice v where v.sid = v_sb and v.body = '열한째')) ->> 'ok' is distinct from 'true' then
+      raise exception '점검 실패(HT1 · 학원 전체 299)';
+    end if;
+
+    -- 9) 권한
+    if has_function_privilege('anon', 'public.lec__voice_me(public.lec_key, jsonb, boolean)', 'execute') or has_function_privilege('authenticated', 'public.lec__voice_me(public.lec_key, jsonb, boolean)', 'execute')
+       or not has_function_privilege('anon', 'public.lec_voice_put(text, text, text, text, text, uuid, text)', 'execute')
+       or not has_function_privilege('authenticated', 'public.lec_voice_put(text, text, text, text, text, uuid, text)', 'execute') then
+      raise exception '점검 실패(HT1 · 권한)';
+    end if;
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 41/41 통과' as "점검",
+       '점검 42/42 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",

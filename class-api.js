@@ -4359,7 +4359,7 @@
    - voiceDel(key, id) → {ok:true} · {ok:false, err}
    - 거절하지 않고 값으로: 서버에 함수 없음(404 · 401 · 403 · PGRST202 · 42883) = {ok:false, err:'old'}(이 쪽이 열려 있는 동안 다시 부르지 않음) · 그 밖 = {ok:false, err:'net'}
    - p_cid 를 모르는 옛 서버(인자 404) = 한 번만 p_cid 없이 다시 부르고 그 뒤로는 안 붙임
-   - voiceErr(err, more) = 오류 값 → 학생 화면 글(답 기한 약속 글 없음 · 모르는 값 = '' → 화면이 netTx) */
+   - voiceErr(err) = 오류 값 → 학생 화면 글(답 기한 약속 글 없음 · 모르는 값 = '' → 화면이 netTx) */
 (function (w) {
   'use strict';
 
@@ -4427,19 +4427,17 @@
     old: '지금은 히즈톡을 쓸 수 없어요.',
     agree: '히즈톡을 쓰려면 기록에 동의해 주세요.',
     no_consent: '히즈톡을 쓰려면 기록에 동의해 주세요.',
-    len: '두 글자 이상, 500자까지 쓸 수 있어요.',
-    day: '새 대화는 하루 세 번까지 시작할 수 있어요. 내일 다시 써 주세요.',
-    open: '답을 기다리는 대화가 세 개 있어요. 답이 온 뒤에 새로 써 주세요.',
+    len: '500자까지 쓸 수 있어요.',
+    day: '오늘은 더 보낼 수 없어요. 내일 다시 써 주세요.',
+    open: '답을 기다리는 이야기가 많아요. 답이 온 뒤에 다시 써 주세요.',
     dup: '같은 글을 방금 보냈어요.',
     busy: '지금은 보내는 분이 많아요. 조금 뒤에 다시 보내 주세요.',
     mute: '지금은 히즈톡을 쓸 수 없어요. 급한 일은 전화 주세요.',
-    chain: '마무리된 대화예요. 새로 써 주세요.',
-    input: '어떤 이야기인지 · 쓰는 사람을 다시 골라 주세요.',   /* 12-10 서버: cat · who · whn 값이 틀림 */
+    chain: '마무리된 이야기예요. 다시 보내 주세요.',
+    input: '쓰는 사람을 다시 골라 주세요.',   /* 12-10 서버: cat · who · whn 값이 틀림 */
     key: '다시 들어와 주세요.'
   };
-  function voiceErr(e, more) {
-    if (more && e === 'len') return '두 글자 이상, 300자까지 쓸 수 있어요.';
-    if (more && e === 'day') return '오늘은 더 이어 쓸 수 없어요. 내일 다시 써 주세요.';
+  function voiceErr(e) {
     return typeof e === 'string' && Object.prototype.hasOwnProperty.call(VOICE_ERR, e) ? VOICE_ERR[e] : '';
   }
 

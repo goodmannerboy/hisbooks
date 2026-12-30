@@ -7683,8 +7683,9 @@
      답 꼴 = voice_build_brief.md «서버 ↔ 앱 약속(VC1)» + 12-10 p_cid(같은 열쇠 + 같은 보냄 번호 = 같은 답 · 줄은 하나)
      스위치: (없음) 꺼짐(feed 에 vo 칸 없음 · me = {on:false} · put = 'off') · ?vo=1 켬(담당 선생님 = 반 owner) · ?vo=2 켬 + 담당 없음(tn [])
      손잡이: LecMock.vo(m) · voReply(id, body, by) · voOk(id) · voClose(id) · voSeen(id) · voCfg({tel, mute, tn}) · voFail(err | null) · voNoCid(on) · voRows() · voCalls(clear) · voReset()
+     12-30 HT1: 답을 기다리지 않고 이어 쓰기 · 글 1~500자 · 새 대화 하루 10 · 기다리는 대화 10(14일 안) · 이어 쓴 글 하루 100 · 같은 글 10초 · 한 시간 300 · 대화마다 who · 줄은 새것 200 — LecMock.voOld(true) = HT1 앞의 서버(VC1 규칙 · who 없음) · voReset 이 되돌림
      줄 = d.voice[{id, sid, kh, cat, tgt, who, whn, body, parent, staff, by, at, cid, st, closed, seen_at, stu_seen}] · 글은 모두 지어낸 것 */
-  var VOM = 0, VOCFG = { tel: '054-231-2302', mute: {}, tn: null }, VOFAIL = '', VOCALLS = [];
+  var VOM = 0, VOCFG = { tel: '054-231-2302', mute: {}, tn: null }, VOFAIL = '', VOCALLS = [], VOOLD = false;
   try { VOM = +((/[?&]vo=([12])(&|$)/.exec(w.location.search) || [])[1]) || 0; } catch (e) { VOM = 0; }
   var VO_KINDS = { ask: 't', idea: 'b', thx: 'b', talk: 'b' }, VO_WH = { '': 1, am: 1, pm: 1, eve: 1, any: 1 }, VO_D14 = 14 * 86400000;
   function voUuid() {
@@ -7696,14 +7697,21 @@
   function voRoots(d, kh0) { return voArr(d).filter(function (x) { return !x.parent && x.kh === kh0 && !x.gone; }); }
   function voKids(d, id) { return voArr(d).filter(function (x) { return x.parent === id && !x.gone; }); }
   function voThread(d, r) { return [r].concat(voKids(d, r.id)).sort(function (a, b) { return tms(a.at) - tms(b.at); }); }
+  function voLastAt(d, r) { var t = voThread(d, r); return tms(t[t.length - 1].at); }
+  /* 이어 쓸 수 있나 = 숨김 · 마무리 아님 · 마지막 줄이 14일 안(예전 서버는 마지막 줄이 학원 글이어야) */
   function voMore(d, r) {
     var t = voThread(d, r), l = t[t.length - 1];
-    return !!l.staff && !r.closed && nowMs() - tms(l.at) <= VO_D14;
+    return (!VOOLD || !!l.staff) && !r.hidden && !r.closed && nowMs() - tms(l.at) <= VO_D14;
   }
+  /* 서버가 글을 다듬는 꼴(lec__voice_clean) · 글자 수는 이모지 하나 = 하나 */
+  function voClean(s) {
+    return str(s).replace(/\r\n?/g, '\n').replace(/\t/g, ' ').replace(/[\u0001-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200d\u2028\u2029\ufeff]/g, '').replace(/^[ \n\u3000]+|[ \n\u3000]+$/g, '');
+  }
+  function voLen(s) { return s.replace(/[\ud800-\udbff][\udc00-\udfff]/g, '.').length; }
   function voDayOf(ms) { return L().isoDay(ms); }
   function voOff(d, k) { return !VOM; }
   function lec_voice_put(d, a) {
-    var k = findKey(d, a.p_key), body = trimWs(a.p_body), cat = str(a.p_cat), now = nowMs(), i, x, r, n, rows, par = a.p_parent, row, t;
+    var k = findKey(d, a.p_key), body = voClean(a.p_body), cat = str(a.p_cat), now = nowMs(), i, x, r = null, n, rows, par = a.p_parent, row, t;
     VOCALLS.push({ fn: 'put', cid: a.p_cid, parent: par || null, cat: cat, who: a.p_who, whn: a.p_whn });
     if (OLD) throw httpErr(404, 'PGRST202', 'Could not find the function public.lec_voice_put');
     if (!k) return { ok: false, err: 'key' };
@@ -7711,36 +7719,39 @@
     rows = voArr(d);
     /* 12-10 서버 차례: key → 같은 cid 다시 = 처음 답 + again(꺼짐 · 하루 수가 찼어도) · 다른 기기의 같은 cid = dup → off → agree → mute → input → len → … */
     if (a.p_cid && !/^[A-Za-z0-9_-]{8,64}$/.test(str(a.p_cid))) a.p_cid = null;
-    if (a.p_cid) { for (i = 0; i < rows.length; i += 1) { x = rows[i]; if (x.cid === a.p_cid) return x.kh === k.kh ? { ok: true, id: x.parent || x.id, left: voLeft(d, k, now), again: true } : { ok: false, err: 'dup' }; } }
+    if (a.p_cid) { for (i = 0; i < rows.length; i += 1) { x = rows[i]; if (x.cid === a.p_cid) return x.kh === k.kh && !x.staff ? { ok: true, id: x.id, left: voLeft(d, k, now), again: true } : { ok: false, err: 'dup' }; } }
     if (voOff(d, k)) return { ok: false, err: 'off' };
     if (VOFAIL) return { ok: false, err: VOFAIL };
     if (!agreed(d, k.sid)) return { ok: false, err: 'agree' };
     t = VOCFG.mute[k.sid];
     if (t && tms(t) > now) return { ok: false, err: 'mute' };
-    if (!has(VO_KINDS, cat) || (a.p_who !== 's' && a.p_who !== 'p') || !has(VO_WH, str(a.p_whn))) return { ok: false, err: 'input' };
+    /* 여기부터 서버 차례 그대로: 값(처음 글만) → 글자 → 한 시간 → 이어 쓸 수 있나 → 같은 글 → 하루 · 기다리는 대화 */
+    if (!par && (!has(VO_KINDS, cat) || (a.p_who !== 's' && a.p_who !== 'p') || !has(VO_WH, str(a.p_whn)))) return { ok: false, err: 'input' };
+    n = voLen(body);
+    if (n < (VOOLD ? 2 : 1) || n > (VOOLD && par ? 300 : 500)) return { ok: false, err: 'len' };
+    if (rows.filter(function (y) { return !y.staff && now - tms(y.at) < 3600000; }).length >= (VOOLD ? 60 : 300)) return { ok: false, err: 'busy' };
     if (par) {
-      r = null;
       for (i = 0; i < rows.length; i += 1) { if (rows[i].id === par && !rows[i].parent && rows[i].kh === k.kh && !rows[i].gone) r = rows[i]; }
       if (!r || !voMore(d, r)) return { ok: false, err: 'chain' };
-      if (body.length < 2 || body.length > 300) return { ok: false, err: 'len' };
+    }
+    for (i = 0; i < rows.length; i += 1) { x = rows[i]; if (x.sid === k.sid && !x.staff && !x.gone && x.body === body && now - tms(x.at) < (VOOLD ? 600000 : 10000)) return { ok: false, err: 'dup' }; }
+    if (par) {
       n = rows.filter(function (y) { return y.parent && !y.staff && y.sid === k.sid && voDayOf(tms(y.at)) === voDayOf(now); }).length;
-      if (n >= 20) return { ok: false, err: 'day' };
-      row = { id: voUuid(), sid: k.sid, kh: k.kh, cat: r.cat, tgt: r.tgt, who: a.p_who, whn: '', body: body, parent: r.id, staff: false, by: '', at: pgts(now), cid: a.p_cid || null };
+      if (n >= (VOOLD ? 20 : 100)) return { ok: false, err: 'day' };
+      row = { id: voUuid(), sid: k.sid, kh: k.kh, cat: r.cat, tgt: r.tgt, who: r.who, whn: '', body: body, parent: r.id, staff: false, by: '', at: pgts(Math.max(now, voLastAt(d, r))), cid: a.p_cid || null };   /* 종류 · 쓴 사람은 첫 글 것 */
       rows.push(row);
       r.st = 'sent'; r.seen_at = null;   /* 12-10 서버: 이어 쓰기 = 선생님 목록에 다시 «새 글» */
-      return { ok: true, id: r.id, left: voLeft(d, k, now) };
+      return { ok: true, id: row.id, left: voLeft(d, k, now) };
     }
-    if (body.length < 2 || body.length > 500) return { ok: false, err: 'len' };
     n = rows.filter(function (y) { return !y.parent && y.sid === k.sid && voDayOf(tms(y.at)) === voDayOf(now); }).length;
-    if (n >= 3) return { ok: false, err: 'day' };
-    n = rows.filter(function (y) { if (y.parent || y.sid !== k.sid || y.gone || y.closed || y.st === 'ok') return false; var th = voThread(d, y); return !th[th.length - 1].staff; }).length;
-    if (n >= 3) return { ok: false, err: 'open' };
-    for (i = 0; i < rows.length; i += 1) { x = rows[i]; if (x.sid === k.sid && !x.staff && x.body === body && now - tms(x.at) < 600000) return { ok: false, err: 'dup' }; }
+    if (n >= (VOOLD ? 3 : 10)) return { ok: false, err: 'day' };
+    n = rows.filter(function (y) { return !y.parent && y.sid === k.sid && y.st === 'sent' && !y.closed && !y.gone && !y.hidden && (VOOLD || now - voLastAt(d, y) <= VO_D14); }).length;
+    if (n >= (VOOLD ? 3 : 10)) return { ok: false, err: 'open' };
     row = { id: voUuid(), sid: k.sid, kh: k.kh, cat: cat, tgt: VO_KINDS[cat], who: a.p_who, whn: cat === 'talk' ? str(a.p_whn) : '', body: body, parent: null, staff: false, by: '', at: pgts(now), cid: a.p_cid || null, st: 'sent', closed: false, seen_at: null };
     rows.push(row);
     return { ok: true, id: row.id, left: voLeft(d, k, now) };
   }
-  function voLeft(d, k, now) { return Math.max(0, 3 - voArr(d).filter(function (y) { return !y.parent && y.sid === k.sid && voDayOf(tms(y.at)) === voDayOf(now); }).length); }
+  function voLeft(d, k, now) { return Math.max(0, (VOOLD ? 3 : 10) - voArr(d).filter(function (y) { return !y.parent && y.sid === k.sid && voDayOf(tms(y.at)) === voDayOf(now); }).length); }
   function voTn(d, k) {
     var o = [], i, c;
     if (VOCFG.tn) return VOCFG.tn.slice(0);
@@ -7749,7 +7760,7 @@
     return o;
   }
   function lec_voice_me(d, a) {
-    var k = findKey(d, a.p_key), rs, out = [], i, th, r, mu;
+    var k = findKey(d, a.p_key), rs, out = [], i, th, r, mu, it;
     VOCALLS.push({ fn: 'me', seen: !!a.p_seen });
     if (OLD) throw httpErr(404, 'PGRST202', 'Could not find the function public.lec_voice_me');
     if (!k) return { ok: false, on: false, err: 'key' };
@@ -7760,8 +7771,10 @@
     for (i = 0; i < rs.length && out.length < 20; i += 1) {
       r = rs[i].r; th = rs[i].th;
       if (a.p_seen) th.forEach(function (y) { if (y.staff) y.stu_seen = true; });
-      out.push({ id: r.id, cat: r.cat, whn: r.whn || '', at: r.at, last_at: th[th.length - 1].at, st: r.st || 'sent', closed: !!r.closed, can_more: voMore(d, r),
-        rows: th.map(function (y) { return y.staff ? { id: y.id, staff: true, body: y.body, at: y.at, by: y.by } : { id: y.id, staff: false, body: y.body, at: y.at }; }) });
+      it = { id: r.id, cat: r.cat, whn: r.whn || '', at: r.at, last_at: th[th.length - 1].at, st: r.st || 'sent', closed: !!r.closed || nowMs() - rs[i].last > VO_D14, can_more: voMore(d, r),
+        rows: (VOOLD ? th : th.slice(-200)).map(function (y) { return y.staff ? { id: y.id, staff: true, body: y.body, at: y.at, by: y.by } : { id: y.id, staff: false, body: y.body, at: y.at }; }) };
+      if (!VOOLD) it.who = r.who;
+      out.push(it);
     }
     mu = VOCFG.mute[k.sid];
     return { on: true, tel: VOCFG.tel, left: voLeft(d, k, nowMs()), tn: voTn(d, k), mute_until: mu && tms(mu) > nowMs() ? mu : null, items: out };
@@ -7771,11 +7784,10 @@
     VOCALLS.push({ fn: 'del', id: a.p_id });
     if (OLD) throw httpErr(404, 'PGRST202', 'Could not find the function public.lec_voice_del');
     if (!k) return { ok: false, err: 'key' };
-    if (voOff(d, k)) return { ok: false, err: 'off' };
     rows = voArr(d);
     for (i = 0; i < rows.length; i += 1) { if (rows[i].id === a.p_id && !rows[i].parent && rows[i].kh === k.kh && !rows[i].gone) r = rows[i]; }
     if (!r) return { ok: false, err: 'none' };
-    if (r.seen_at || voKids(d, r.id).length) return { ok: false, err: 'seen' };
+    if (r.seen_at || (r.st && r.st !== 'sent') || voKids(d, r.id).length) return { ok: false, err: 'seen' };
     r.gone = true;
     return { ok: true };
   }
@@ -7816,7 +7828,9 @@
   w.LecMock.voNoCid = function (on) { if (on) delete SIG.lec_voice_put.p_cid; else SIG.lec_voice_put.p_cid = 'text?'; return !has(SIG.lec_voice_put, 'p_cid'); };
   w.LecMock.voRows = function () { return clone(voArr(load())); };
   w.LecMock.voCalls = function (clear) { var o = clone(VOCALLS); if (clear) VOCALLS = []; return o; };
-  w.LecMock.voReset = function () { var d = load(); d.voice = []; save(d); VOCALLS = []; VOFAIL = ''; VOCFG = { tel: '054-231-2302', mute: {}, tn: null }; return true; };
+  /* 예전 서버(HT1 앞 · VC1 규칙) 흉내 */
+  w.LecMock.voOld = function (on) { if (on !== undefined) VOOLD = !!on; return VOOLD; };
+  w.LecMock.voReset = function () { var d = load(); d.voice = []; save(d); VOCALLS = []; VOFAIL = ''; VOOLD = false; VOCFG = { tel: '054-231-2302', mute: {}, tn: null }; return true; };
 
   // DH1 장면 담기
   /* ======================================================= DH1 장면 담기(12-13) 학생 쪽 흉내 — lec_mark_me · lec_mark_set(class-setup.sql DH1 절과 같은 규칙)

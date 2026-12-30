@@ -1196,7 +1196,7 @@
     var PVO = null;
     function pvoAt(dd, hh, mi) { var d = new Date(L0.now() - dd * 86400000); d.setHours(hh, mi, 0, 0); return d.toISOString(); }
     if (!SV) {
-      PVO = { un: 1, sq: 0, items: [{ id: 'pv-vo-1', cat: 'ask', whn: '', at: pvoAt(2, 19, 40), st: 'sent', can_more: false, closed: false, last_at: pvoAt(1, 21, 5), rows: [
+      PVO = { un: 1, sq: 0, items: [{ id: 'pv-vo-1', cat: 'ask', who: 'p', whn: '', at: pvoAt(2, 19, 40), st: 'sent', can_more: true, closed: false, last_at: pvoAt(1, 21, 5), rows: [
         { id: 'pv-vo-1a', staff: false, body: PJ_NM + '이 엄마예요. 요즘 ' + PJ_NM + '이가 to부정사를 어려워하는데, 집에서는 어떻게 복습하면 좋을까요?', at: pvoAt(2, 19, 40), by: '' },
         { id: 'pv-vo-1b', staff: true, body: '안녕하세요, 어머니. 이번 주 수업에서 to부정사의 세 가지 쓰임을 다시 짚었어요. 숙제로 낸 문장 다섯 개를 소리 내어 읽어 보게 해 주세요. 다음 수업 때 한 번 더 확인할게요.', at: pvoAt(1, 14, 10), by: 'Joey' },
         { id: 'pv-vo-1c', staff: false, body: '감사합니다. 오늘부터 숙제 문장 같이 읽어 볼게요.', at: pvoAt(1, 21, 5), by: '' }
@@ -1211,11 +1211,11 @@
       if (par) {
         it = pvoItem(par);
         if (!it) return ok({ ok: false, err: 'chain' });
-        it.rows.push({ id: 'pv-vo-r' + PVO.sq, staff: false, body: str(body), at: at, by: '' }); it.st = 'sent'; it.can_more = false; it.last_at = at;
+        it.rows.push({ id: 'pv-vo-r' + PVO.sq, staff: false, body: str(body), at: at, by: '' }); it.st = 'sent'; it.last_at = at;
         return ok({ ok: true, id: it.id, left: 3 });
       }
       id = 'pv-vo-' + (PVO.sq + 1);
-      PVO.items.unshift({ id: id, cat: str(cat), whn: str(whn), at: at, st: 'sent', can_more: false, closed: false, last_at: at, rows: [{ id: id + 'a', staff: false, body: str(body), at: at, by: '' }] });
+      PVO.items.unshift({ id: id, cat: str(cat), who: str(who), whn: str(whn), at: at, st: 'sent', can_more: true, closed: false, last_at: at, rows: [{ id: id + 'a', staff: false, body: str(body), at: at, by: '' }] });
       return ok({ ok: true, id: id, left: 2 });
     };
     A.voiceDel = function (key, id) {

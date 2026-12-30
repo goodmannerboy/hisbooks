@@ -4573,7 +4573,7 @@ window.__lecAdminStart = function () {
     if (r.cls) mt.push(str(r.cls));
     if (voWhoTxt(r)) mt.push(voWhoTxt(r) + '라고 고름');
     if (r.dev) mt.push(str(r.dev));
-    h = '<article class="th vth' + (r.hidden ? ' vh' : '') + '" data-vo="' + eid + '" aria-label="' + esc(nm + ' 히즈톡') + '"><div class="vdh"><span class="vnm">' + esc(nm) + '</span>' +
+    h = '<article class="th vth' + (r.hidden ? ' vh' : '') + '" data-vo="' + eid + '" data-far="' + voFar(id) + '" aria-label="' + esc(nm + ' 히즈톡') + '"><div class="vdh"><span class="vnm">' + esc(nm) + '</span>' +
       (mt.length ? '<span class="vmeta">' + esc(mt.join(' · ')) + '</span>' : '') + '<span class="sp"></span>';
     busy = S.busy['vok' + id] || S.busy['vcl' + id];
     if (r.st === 'sent' && open) h += '<button type="button" class="vob" data-act="voOk" data-q="' + eid + '"' + (busy ? ' disabled' : '') + ' title="답 없이 확인만 해요 · 가정에는 «확인했어요»로 보여요">확인했어요</button>';
@@ -4595,7 +4595,7 @@ window.__lecAdminStart = function () {
     for (i = 0; i < pd.length; i += 1) {
       x = pd[i];
       h += '<div class="vm r' + (x.st === 'go' ? ' pend' : (x.st === 'fail' ? ' fail' : '')) + '" role="listitem" data-cid="' + esc(x.cid) + '"><div class="vbb">' + esc(x.body) + '</div>' +
-        (x.st === 'fail' ? '<p class="vfail" role="alert">보내지 못했어요' + (x.why ? ' · ' + esc(x.why) : '') + '<button type="button" data-act="voRetry" data-q="' + eid + '" data-v="' + esc(x.cid) + '">다시 보내기</button><button type="button" data-act="voEdit" data-q="' + eid + '" data-v="' + esc(x.cid) + '">고쳐 쓰기</button></p>' :
+        (x.st === 'fail' ? '<p class="vfail" role="alert">' + (x.hold ? '그사이 새 글이 와서 아직 보내지 않았어요' : '보내지 못했어요' + (x.why ? ' · ' + esc(x.why) : '')) + '<button type="button" data-act="voRetry" data-q="' + eid + '" data-v="' + esc(x.cid) + '">' + (x.hold ? '이대로 보내기' : '다시 보내기') + '</button><button type="button" data-act="voEdit" data-q="' + eid + '" data-v="' + esc(x.cid) + '">고쳐 쓰기</button></p>' :
           '<p class="vsig">' + (x.st === 'go' ? '보내는 중' : esc((S.me.admin ? '원장 선생님' : S.me.name + ' 선생님') + ' · ' + L.fmtWhen(x.at))) + '</p>') + '</div>';
     }
     h += '</div>';
@@ -4646,9 +4646,35 @@ window.__lecAdminStart = function () {
     try { t.focus({ preventScroll: true }); } catch (e) { try { t.focus(); } catch (e2) { /* 없음 */ } }
     try { t.setSelectionRange(t.value.length, t.value.length); } catch (e3) { /* 없음 */ }
   }
+  /* HT1(12-30): 가정이 답을 기다리지 않고 이어 쓸 수 있음 → 답 · 확인했어요 · 마무리 바로 앞에 목록을 한 번 더 받음(8초까지만 기다림) ·
+     화면에 그려지지 않은 가정 글이 와 있으면 하지 않고 그 글부터 보여 줌(못 읽은 글이 «확인함»으로 넘어가지 않게) · 목록을 못 받으면 하던 대로 함
+     견주는 기준 = 누른 때 화면에 그려져 있던 마지막 가정 글(data-far) — 목록만 먼저 바뀌고 화면은 아직 옛것일 때가 있음 */
+  function voFar(id) { var r = voRow(id), a = r ? voLines(r) : [], i, t = 0; for (i = 0; i < a.length; i += 1) { if (!a[i].staff) t = Math.max(t, voT(a[i].at)); } return t; }
+  function voDrawn(id) { var e = app.querySelector('.vdet [data-vo]'); return e && e.getAttribute('data-vo') === id ? +e.getAttribute('data-far') || 0 : voFar(id); }
+  function voNew(id, t) {
+    function far() { return voFar(id) > t; }
+    return Promise.race([Promise.resolve().then(loadVoice), new Promise(function (ok) { setTimeout(ok, 8000); })]).then(far, far);
+  }
+  function voHere(id) { return curTab() === 'qna' && S.qv === 'v' && S.voSel === id; }
+  function voNm(id) { var r = voRow(id); return (r && str(r.sname)) || '학생'; }
+  function voDone(key, el, id, op, ok) {
+    if (S.busy[key]) return;
+    S.busy[key] = 1;
+    if (el) el.disabled = true;
+    voNew(id, voDrawn(id)).then(function (nw) {
+      S.busy[key] = 0;
+      if (nw) { render(); toast((voHere(id) ? '그사이' : voNm(id) + ' 대화에') + ' 새 글이 왔어요 · 읽고 다시 눌러 주세요', true); return; }
+      voMark(key, el, { op: op, id: id }, ok, render);
+    });
+  }
+  /* 못 보낸 답 = 그 말풍선에 남김 · 그사이 다른 곳으로 갔으면 알려 줌 */
+  function voBad(id, p) {
+    p.st = 'fail'; render();
+    if (!voHere(id)) toast(voNm(id) + ' 대화의 답을 ' + (p.hold ? '아직 보내지 않았어요 · 그사이 새 글이 왔어요' : '보내지 못했어요'), true);
+  }
   /* 보내기: 말풍선이 그 자리에 바로(흐리게) · 칸은 비움 · 실패면 글을 남기고 «다시 보내기»(같은 cid) */
   function voSend(id) {
-    var ta = $('vans-' + id), body = trim(ta ? ta.value : S.inputs['vans:' + id]), p;
+    var ta = $('vans-' + id), body = trim(ta ? ta.value : S.inputs['vans:' + id]), t = voDrawn(id), p;
     if (!voRow(id)) return;
     if (!body) { toast('답을 적어 주세요', true); voFocus(id); return; }
     p = { cid: voCid(), body: body, at: new Date().toISOString(), st: 'go' };
@@ -4658,17 +4684,20 @@ window.__lecAdminStart = function () {
     if (ta) ta.value = '';
     render();
     voFocus(id);
-    voPost(id, p);
+    voPost(id, p, t);
   }
-  function voPost(id, p) {
-    p.st = 'go'; p.why = '';
-    Promise.resolve().then(function () { return DA.rpc('lec_voice_reply', { p_id: id, p_body: p.body, p_cid: p.cid }); }).then(function (r) {
-      if (r && r.ok === false) { p.st = 'fail'; p.why = voErr(r); render(); return; }
-      p.st = 'ok'; render(); refresh();
-    }, function (e) { p.st = 'fail'; p.why = errText(e); render(); });
+  function voPost(id, p, t) {   /* t = 누른 때 화면에 있던 마지막 가정 글(다시 그리기 앞에서 잰 값) */
+    p.st = 'go'; p.why = ''; p.hold = false;
+    voNew(id, t).then(function (nw) {
+      if (nw) { p.hold = true; voBad(id, p); return null; }
+      return DA.rpc('lec_voice_reply', { p_id: id, p_body: p.body, p_cid: p.cid }).then(function (r) {
+        if (r && r.ok === false) { p.why = voErr(r); voBad(id, p); return; }
+        p.st = 'ok'; render(); refresh();
+      });
+    }).then(null, function (e) { p.why = errText(e); voBad(id, p); });
   }
   function voPendGet(id, cid) { var a = S.voPend[id] || [], i; for (i = 0; i < a.length; i += 1) { if (a[i].cid === cid) return a[i]; } return null; }
-  function voRetry(id, cid) { var p = voPendGet(id, cid); if (!p || p.st !== 'fail') return; render(); voPost(id, p); render(); }
+  function voRetry(id, cid) { var p = voPendGet(id, cid), t = voDrawn(id); if (!p || p.st !== 'fail') return; render(); voPost(id, p, t); render(); }
   /* 고쳐 쓰기: 못 보낸 말풍선을 빼고 글을 칸으로(칸에 쓰던 글이 있으면 그 뒤에 이어 붙임) */
   function voEdit(id, cid) {
     var p = voPendGet(id, cid), cur, ta;
@@ -4697,7 +4726,7 @@ window.__lecAdminStart = function () {
     for (i = 0; i < a.length; i += 1) { if (a[i].st === 'sent' && !a[i].hidden) { S.voSel = str(a[i].id); return; } }
     S.voSel = a.length ? str(a[0].id) : '';
   }
-  function voMark(key, el, p, ok) { act(key, el, DA.rpc('lec_voice_mark', { p: p }), ok); }
+  function voMark(key, el, p, ok, fail) { act(key, el, DA.rpc('lec_voice_mark', { p: p }), ok, null, fail); }
   /* 쓰던 글 남기기(§8-220)에 함께: 보내는 중 · 못 보낸 답 → 다시 열면 «못 보낸 답»으로(같은 cid 라 다시 보내도 한 줄) */
   function voPendSave() {
     var out = [], k, i, a;
@@ -12635,8 +12664,8 @@ window.__lecAdminStart = function () {
       case 'voReply': voSend(q); break;
       case 'voRetry': voRetry(q, v); break;
       case 'voEdit': voEdit(q, v); break;
-      case 'voOk': voMark('vok' + q, el, { op: 'ok', id: q }, '확인했어요 · 가정에 «확인했어요»로 보여요'); break;
-      case 'voClose': voMark('vcl' + q, el, { op: 'close', id: q }, '대화를 마무리했어요'); break;
+      case 'voOk': voDone('vok' + q, el, q, 'ok', '확인했어요 · 가정에 «확인했어요»로 보여요'); break;
+      case 'voClose': voDone('vcl' + q, el, q, 'close', '대화를 마무리했어요'); break;
       case 'voHide': voMark('vhd' + q, el, { op: 'hide', id: q }, '숨겼어요 · 글은 남아 있어요'); break;
       case 'voUnhide': voMark('vhd' + q, el, { op: 'hide', id: q, on: false }, '숨김을 풀었어요'); break;
       case 'voMute': voMark('vmu' + s, el, { op: 'mute', sid: s, days: 7 }, '7일 동안 이 학생은 히즈톡을 쓸 수 없어요'); break;
