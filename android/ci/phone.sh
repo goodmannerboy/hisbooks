@@ -379,8 +379,14 @@ if page 'omr=1' 40; then
   look eval 'omr=1' "document.documentElement.className+' | '+document.querySelector('meta[name=theme-color]').content+' | '+!!document.querySelector('[data-act=me]')+' | '+innerWidth+'x'+innerHeight" >> "$OUT/home.txt" 2>&1
   shot 4-dark-home
   sh_ cmd uimode night no
-  sleep 3
-  shot 10-home
+  # 폰의 밝기를 바꾸면 크롬이 화면을 새로 그림(안드로이드 16 에서는 3초 뒤에도 아직 흰 화면) → 다 그려질 때까지 봄
+  at=$SECONDS
+  for i in 1 2 3 4 5 6 7 8; do
+    sleep 3
+    shot 10-home
+    green 10-home && break
+  done
+  echo "밝게 바꾸고 $((SECONDS - at))초 뒤 · $(val 10-home top)" >> "$OUT/home-night.txt"
   no_bar '첫 화면' 10-home
   if tail -1 "$OUT/home.txt" | grep -q 'nfh.*#1A6646 | true'; then ok "첫 화면: 새 모양으로 열림 ($(tail -1 "$OUT/home.txt"))"; else bad "첫 화면: 새 모양이 아님 ($(tail -1 "$OUT/home.txt"))"; fi
   if bright 4-dark-home && bright 10-home; then ok '첫 화면: 어두운 폰에서도 밝음'; else bad '첫 화면: 어두움 (4-dark-home.png · 10-home.png)'; fi
