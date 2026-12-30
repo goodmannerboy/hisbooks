@@ -24,7 +24,7 @@ INFO         |      Ok: Hardware GPU compatibility checks are not required
 INFO         |   Checking: hasSufficientSystem
 INFO         |      Ok: System requirements to run avd: `phone` are met
 WARNING      | Feature QuickbootFileBacked is disabled due to stability issues, if you really want that, the environment variable ANDROID_EMU_FORCE_QUICKBOOT_FILE_BACKED need to set to 1
-INFO         | Storing crashdata in: /tmp/android-runner/emu-crash-37.3.10.db, detection is enabled for process: 2301
+INFO         | Storing crashdata in: /tmp/android-runner/emu-crash-37.3.10.db, detection is enabled for process: 2519
 INFO         | Initializing gfxstream backend
 INFO         | startOpenglesRendererImpl: gpu info
 INFO         | 
@@ -131,7 +131,7 @@ INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0
 INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
 INFO         | Graphics Device Extensions N/A
 INFO         | Disabling sparse binding feature support
-INFO         | Sending adb public key [QAAAAIms9QpHdiY8xbM32nDz/elXCXAeTm3O5Qf8v25cObPtewZpTfOy9mnJIdkkMsMt9FfJ6Jo5OBJFZgWyKANR9noBxf/uCpgKuqZOFyJY3TZgUrMf/Kvz4pRSEajxLOqO0/TFfrFogEXL1o5GmUCETwGRiiobwCiiVzygR+wYsUIBjzYuSugqhgbs7DvskJ9vFctK7tBXTt9/CP9fMpSMKYfsE6hnf20vA/ljlkgZRIB5iCbWYYWvEGiac0E/SScc24nuheYztQ/Awd2UqoCYXKv0wdVFySAdErJSFeKoJta8lH8IZWFBzSPI15IpvrLnooTrNWAlU2OITd35huEniFML1ObTz69gji2X7owfIsJI6FYN+NYMHiQ7N5IVVN630RpvkD6cUXURJGMntjxNVsIayQaKoqGHyZ2QSVb95SlCMRCUiNhyu5xSlQAUZL2sN2xZVXkO0u85MoRNbAN1vx9WcSExChMHIx85KhEyjKhwPFXrkCSJXK/ELISsVYRpnuqy1PXy4oz6vCtL6RKpkMXeuxj+TbXqi4871a2pQX9HGRPxMfcJpscAlzKhtQT12z7svmAoAaII1UXJnYqoDYUiaVDA3QBVa8pKL4T6QoFdL/m+tK31bu0GPTVdKLAeBcXsvfsw48kPh8NStUGivNclrbpMLEUKqy5DoOe5PWC6882FgAEAAQA= runner@unknown]
+INFO         | Sending adb public key [QAAAAINDeibVnLbUM09PVkwozu5lSwHnzfmnKGn7zPzkZQPaFDU242CrY2nuU7FKDEqhT8Vv5Lm9plEDyrtjh87YNFW+IRz5lKIzaZLrWX8pNQJyB6QjlW+0kjUP3xd+y/QEcIreIWqKcSBy2K0LxzkhxWDSIranD/Gnf1aHrbVjkqHBAc4cOD6weORJlev6niwNDHLCh3T0kGR1ncgxyGQQxhaI/e1gYOs99ppO6qZU8WBVrqqvhpqkWWzqsL3QKDCTno9vfMKvrSA8fX3Os6TBvFkVE4SXT7XjU6yhST2s7rjJF6Y+dAKOQlPtOdSvb7uH6EpbMvt96KANgNLsv/3pPGqcgozAjljoI7OIFRdtANnhO0HH+zhvzzKhE7aSUhcnkjPA23fmrQF/Fsxc5LQA+RtVRYnagbF7ymKQMxVEXYUjDG7pIg5s/l7KUS3UmFLAMUzHtmYwXKJwdoBaPAqnKzxCJ3P1suoPT+evd3m0OQtFZPid1ckFQE36uLhTvwlffJgZWfmwqX6LinAgsIliQOe5Ob+Vc6egndgg+CFuvuq6FjrKyxOxytyZl0ynrYvgvRIDEzS4AgC911QsUVdOrNUFkGBGZhdfwzZr9E7tKTtUrJwB6UUg57/1OK1divggGqcWSuPVrRj0dOZl52W0c8lDXlP/8DPGKRQeiIjDfJYKij+QqQEAAQA= runner@unknown]
 INFO         | Userspace boot properties:
 INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
 INFO         |   androidboot.dalvik.vm.heapsize=576m
@@ -143,7 +143,7 @@ INFO         |   androidboot.hardware.vulkan=ranchu
 INFO         |   androidboot.logcat=*:V
 INFO         |   androidboot.opengles.version=196608
 INFO         |   androidboot.qemu=1
-INFO         |   androidboot.qemu.adb.pubkey=QAAAAIms9QpHdiY8xbM32nDz/elXCXAeTm3O5Qf8v25cObPtewZpTfOy9mnJIdkkMsMt9FfJ6Jo5OBJFZgWyKANR9noBxf/uCpgKuqZOFyJY3TZgUrMf/Kvz4pRSEajxLOqO0/TFfrFogEXL1o5GmUCETwGRiiobwCiiVzygR+wYsUIBjzYuSugqhgbs7DvskJ9vFctK7tBXTt9/CP9fMpSMKYfsE6hnf20vA/ljlkgZRIB5iCbWYYWvEGiac0E/SScc24nuheYztQ/Awd2UqoCYXKv0wdVFySAdErJSFeKoJta8lH8IZWFBzSPI15IpvrLnooTrNWAlU2OITd35huEniFML1ObTz69gji2X7owfIsJI6FYN+NYMHiQ7N5IVVN630RpvkD6cUXURJGMntjxNVsIayQaKoqGHyZ2QSVb95SlCMRCUiNhyu5xSlQAUZL2sN2xZVXkO0u85MoRNbAN1vx9WcSExChMHIx85KhEyjKhwPFXrkCSJXK/ELISsVYRpnuqy1PXy4oz6vCtL6RKpkMXeuxj+TbXqi4871a2pQX9HGRPxMfcJpscAlzKhtQT12z7svmAoAaII1UXJnYqoDYUiaVDA3QBVa8pKL4T6QoFdL/m+tK31bu0GPTVdKLAeBcXsvfsw48kPh8NStUGivNclrbpMLEUKqy5DoOe5PWC6882FgAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAINDeibVnLbUM09PVkwozu5lSwHnzfmnKGn7zPzkZQPaFDU242CrY2nuU7FKDEqhT8Vv5Lm9plEDyrtjh87YNFW+IRz5lKIzaZLrWX8pNQJyB6QjlW+0kjUP3xd+y/QEcIreIWqKcSBy2K0LxzkhxWDSIranD/Gnf1aHrbVjkqHBAc4cOD6weORJlev6niwNDHLCh3T0kGR1ncgxyGQQxhaI/e1gYOs99ppO6qZU8WBVrqqvhpqkWWzqsL3QKDCTno9vfMKvrSA8fX3Os6TBvFkVE4SXT7XjU6yhST2s7rjJF6Y+dAKOQlPtOdSvb7uH6EpbMvt96KANgNLsv/3pPGqcgozAjljoI7OIFRdtANnhO0HH+zhvzzKhE7aSUhcnkjPA23fmrQF/Fsxc5LQA+RtVRYnagbF7ymKQMxVEXYUjDG7pIg5s/l7KUS3UmFLAMUzHtmYwXKJwdoBaPAqnKzxCJ3P1suoPT+evd3m0OQtFZPid1ckFQE36uLhTvwlffJgZWfmwqX6LinAgsIliQOe5Ob+Vc6egndgg+CFuvuq6FjrKyxOxytyZl0ynrYvgvRIDEzS4AgC911QsUVdOrNUFkGBGZhdfwzZr9E7tKTtUrJwB6UUg57/1OK1divggGqcWSuPVrRj0dOZl52W0c8lDXlP/8DPGKRQeiIjDfJYKij+QqQEAAQA= runner@unknown
 INFO         |   androidboot.qemu.avd_name=phone
 INFO         |   androidboot.qemu.camera_hq_edge_processing=0
 INFO         |   androidboot.qemu.camera_protocol_ver=1
@@ -162,15 +162,15 @@ INFO         |   androidboot.vbmeta.digest=cc2acf6c582b63336b71fe51ed136e1a7a577
 INFO         |   androidboot.vbmeta.hash_alg=sha256
 INFO         |   androidboot.vbmeta.size=6592
 INFO         |   androidboot.veritymode=enforcing
-WARNING: cannnot unmap ptr 0x7f01a0a01000 as it is in the protected range from 0x7f00a0a00000 to 0x7f01a0c00000
+WARNING: cannnot unmap ptr 0x7f64e5e01000 as it is in the protected range from 0x7f63e5e00000 to 0x7f64e6000000
 pc_memory_init: above 4g size: 40000000
 INFO         | Monitoring duration of emulator setup.
 WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
 INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
-INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/2301/jwks/416656cc-d65f-4646-93df-75fd5231c858/active.jwk
-INFO         | Scanning /run/user/1001/avd/running/2301/jwks/416656cc-d65f-4646-93df-75fd5231c858 for jwk keys.
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/2519/jwks/881ad881-16f8-4d88-b2e5-317d506dec49/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/2519/jwks/881ad881-16f8-4d88-b2e5-317d506dec49 for jwk keys.
 INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
-INFO         | Advertising in: /run/user/1001/avd/running/pid_2301.ini
+INFO         | Advertising in: /run/user/1001/avd/running/pid_2519.ini
 INFO         | Activated packet streamer for bluetooth emulation
 INFO         | Successfully initialized netsim WiFi
 INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
@@ -179,76 +179,78 @@ INFO         | emulatorSetupEnvironment: Environment scene is not required
 USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
-INFO         | Boot completed in 36824 ms
+INFO         | Boot completed in 47230 ms
 INFO         | Increasing screen off timeout, logcat buffer size to 2M.
-INFO         | Created VkInstance:0x560fb5eaa000 for application:'Chromium' engine:''.
-INFO         | Created VkDevice:0x560fb5e5c010 for application:'Chromium' instance:0x560fb5eaa000. ASTC emulation:on CPU decoding:off. Protected memory:off
-INFO         | Destroyed VkDevice:0x560fb5e5c010
-INFO         | Destroyed VkInstance:0x560fb5eaa000 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x560f9e020800 for application:'Chromium' engine:''.
-INFO         | Created VkDevice:0x560fa2dc6010 for application:'Chromium' instance:0x560f9e020800. ASTC emulation:on CPU decoding:off. Protected memory:off
-INFO         | Destroyed VkDevice:0x560fa2dc6010
-INFO         | Destroyed VkInstance:0x560f9e020800 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x560f8fa6f000 for application:'Chromium' engine:''.
-INFO         | Created VkDevice:0x560fb6e52010 for application:'Chromium' instance:0x560f8fa6f000. ASTC emulation:on CPU decoding:off. Protected memory:off
-INFO         | Destroyed VkDevice:0x560fb6e52010
-INFO         | Destroyed VkInstance:0x560f8fa6f000 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x560f8d9a8800 for application:'Chromium' engine:''.
-INFO         | Created VkDevice:0x560fa2e18010 for application:'Chromium' instance:0x560f8d9a8800. ASTC emulation:on CPU decoding:off. Protected memory:off
-INFO         | Destroyed VkDevice:0x560fa2e18010
-INFO         | Destroyed VkInstance:0x560f8d9a8800 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x560f8d9a4000 for application:'Chromium' engine:''.
-INFO         | Created VkDevice:0x560fa2e18010 for application:'Chromium' instance:0x560f8d9a4000. ASTC emulation:on CPU decoding:off. Protected memory:off
-INFO         | Destroyed VkDevice:0x560fa2e18010
-INFO         | Destroyed VkInstance:0x560f8d9a4000 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x560f8ffcf000 for application:'Chromium' engine:''.
-INFO         | Created VkDevice:0x560fb6e52010 for application:'Chromium' instance:0x560f8ffcf000. ASTC emulation:on CPU decoding:off. Protected memory:off
-INFO         | Destroyed VkDevice:0x560fb6e52010
-INFO         | Destroyed VkInstance:0x560f8ffcf000 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x560fc291b000 for application:'Chromium' engine:''.
-INFO         | Created VkDevice:0x560fb4840010 for application:'Chromium' instance:0x560fc291b000. ASTC emulation:on CPU decoding:off. Protected memory:off
-INFO         | Destroyed VkDevice:0x560fb4840010
-INFO         | Destroyed VkInstance:0x560fc291b000 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x560f97195000 for application:'Chromium' engine:''.
-INFO         | Created VkDevice:0x560fb4840010 for application:'Chromium' instance:0x560f97195000. ASTC emulation:on CPU decoding:off. Protected memory:off
-INFO         | Destroyed VkDevice:0x560fb4840010
-INFO         | Destroyed VkInstance:0x560f97195000 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x560fca4c7800 for application:'Chromium' engine:''.
-INFO         | Created VkDevice:0x560fb4840010 for application:'Chromium' instance:0x560fca4c7800. ASTC emulation:on CPU decoding:off. Protected memory:off
-INFO         | Destroyed VkDevice:0x560fb4840010
-INFO         | Destroyed VkInstance:0x560fca4c7800 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x560f86cad000 for application:'Chromium' engine:''.
-INFO         | Created VkDevice:0x560fb4840010 for application:'Chromium' instance:0x560f86cad000. ASTC emulation:on CPU decoding:off. Protected memory:off
-INFO         | Destroyed VkDevice:0x560fb4840010
-INFO         | Destroyed VkInstance:0x560f86cad000 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x560fca4ca800 for application:'Chromium' engine:''.
-INFO         | Created VkDevice:0x560fb7138010 for application:'Chromium' instance:0x560fca4ca800. ASTC emulation:on CPU decoding:off. Protected memory:off
-INFO         | Destroyed VkDevice:0x560fb7138010
-INFO         | Destroyed VkInstance:0x560fca4ca800 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x560fca4ca800 for application:'Chromium' engine:''.
-INFO         | Created VkDevice:0x560fa2e12010 for application:'Chromium' instance:0x560fca4ca800. ASTC emulation:on CPU decoding:off. Protected memory:off
-INFO         | Destroyed VkDevice:0x560fa2e12010
-INFO         | Destroyed VkInstance:0x560fca4ca800 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x560f8f69b800 for application:'Chromium' engine:''.
-INFO         | Created VkDevice:0x560fa3a80010 for application:'Chromium' instance:0x560f8f69b800. ASTC emulation:on CPU decoding:off. Protected memory:off
-INFO         | Destroyed VkDevice:0x560fa3a80010
-INFO         | Destroyed VkInstance:0x560f8f69b800 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x560fb3b74000 for application:'Chromium' engine:''.
-INFO         | Created VkDevice:0x560fbcc82010 for application:'Chromium' instance:0x560fb3b74000. ASTC emulation:on CPU decoding:off. Protected memory:off
-INFO         | Destroyed VkDevice:0x560fbcc82010
-INFO         | Destroyed VkInstance:0x560fb3b74000 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x560f8f69b800 for application:'Chromium' engine:''.
-INFO         | Created VkDevice:0x560f9cae4010 for application:'Chromium' instance:0x560f8f69b800. ASTC emulation:on CPU decoding:off. Protected memory:off
-INFO         | Destroyed VkDevice:0x560f9cae4010
-INFO         | Destroyed VkInstance:0x560f8f69b800 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x560fc2919800 for application:'Chromium' engine:''.
-INFO         | Created VkDevice:0x560fb09c2010 for application:'Chromium' instance:0x560fc2919800. ASTC emulation:on CPU decoding:off. Protected memory:off
-INFO         | Destroyed VkDevice:0x560fb09c2010
-INFO         | Destroyed VkInstance:0x560fc2919800 for application:'Chromium' engine:''.
-INFO         | Wait for emulator (pid 2301) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+INFO         | Created VkInstance:0x55df2fdd8800 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55df4401e010 for application:'Chromium' instance:0x55df2fdd8800. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55df4401e010
+INFO         | Destroyed VkInstance:0x55df2fdd8800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55df4c328000 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55df56aca010 for application:'Chromium' instance:0x55df4c328000. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55df56aca010
+INFO         | Destroyed VkInstance:0x55df4c328000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55df2faf7000 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55df560b6010 for application:'Chromium' instance:0x55df2faf7000. ASTC emulation:on CPU decoding:off. Protected memory:off
+WARNING      | Process=null is exitting. Skip processing seqno=1359 on thread=0xb6b7a6c0.
+ERROR        | flushColorBufferFromVk: Failed to find ColorBuffer:313
+INFO         | Destroyed VkDevice:0x55df560b6010
+INFO         | Destroyed VkInstance:0x55df2faf7000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55df2faf4000 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55df4c076010 for application:'Chromium' instance:0x55df2faf4000. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55df4c076010
+INFO         | Destroyed VkInstance:0x55df2faf4000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55df51194800 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55df56a50010 for application:'Chromium' instance:0x55df51194800. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55df56a50010
+INFO         | Destroyed VkInstance:0x55df51194800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55df407f2000 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55df517ec010 for application:'Chromium' instance:0x55df407f2000. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55df517ec010
+INFO         | Destroyed VkInstance:0x55df407f2000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55df54adf800 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55df517ec010 for application:'Chromium' instance:0x55df54adf800. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55df517ec010
+INFO         | Destroyed VkInstance:0x55df54adf800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55df42108800 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55df517ec010 for application:'Chromium' instance:0x55df42108800. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55df517ec010
+INFO         | Destroyed VkInstance:0x55df42108800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55df3dc04800 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55df517ec010 for application:'Chromium' instance:0x55df3dc04800. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55df517ec010
+INFO         | Destroyed VkInstance:0x55df3dc04800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55df2fe41800 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55df517ec010 for application:'Chromium' instance:0x55df2fe41800. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55df517ec010
+INFO         | Destroyed VkInstance:0x55df2fe41800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55df6b27c800 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55df3ffd2010 for application:'Chromium' instance:0x55df6b27c800. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55df3ffd2010
+INFO         | Destroyed VkInstance:0x55df6b27c800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55df2fe43000 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55df549ac010 for application:'Chromium' instance:0x55df2fe43000. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55df549ac010
+INFO         | Destroyed VkInstance:0x55df2fe43000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55df79552000 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55df4267e010 for application:'Chromium' instance:0x55df79552000. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55df4267e010
+INFO         | Destroyed VkInstance:0x55df79552000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55df267a5000 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55df51f8a010 for application:'Chromium' instance:0x55df267a5000. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55df51f8a010
+INFO         | Destroyed VkInstance:0x55df267a5000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55df267a5000 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55df705de010 for application:'Chromium' instance:0x55df267a5000. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55df705de010
+INFO         | Destroyed VkInstance:0x55df267a5000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55df6b279800 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55df54230010 for application:'Chromium' instance:0x55df6b279800. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55df54230010
+INFO         | Destroyed VkInstance:0x55df6b279800 for application:'Chromium' engine:''.
+INFO         | Wait for emulator (pid 2519) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
 
 USER_INFO    | Snapshots have been disabled by the user, save request is ignored.
 INFO         | Saving snapshot 'default_boot' took 0 ms
 INFO         | removeAll
-WARNING      | Netsim Wifi dns:///localhost:37049 is gone due to Stream removed (CANCELLED)
-INFO         | ipv6:%5B::1%5D:37049: Got goaway [2] err=UNAVAILABLE:GOAWAY received; Error code: 2; Debug Text: Cancelling all calls {http2_error:2}
+WARNING      | Netsim Wifi dns:///localhost:36477 is gone due to Stream removed (CANCELLED)
+INFO         | ipv6:%5B::1%5D:36477: Got goaway [2] err=UNAVAILABLE:GOAWAY received; Error code: 2; Debug Text: Cancelling all calls {http2_error:2}

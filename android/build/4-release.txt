@@ -4,8 +4,8 @@
 > Task :app:generateReleaseAssets UP-TO-DATE
 > Task :app:mergeReleaseAssets
 > Task :app:generateReleaseResources UP-TO-DATE
-> Task :app:checkReleaseDuplicateClasses
 > Task :app:packageReleaseResources UP-TO-DATE
+> Task :app:checkReleaseDuplicateClasses
 > Task :app:processReleaseNavigationResources UP-TO-DATE
 > Task :app:parseReleaseLocalResources UP-TO-DATE
 > Task :app:generateReleaseRFile UP-TO-DATE
@@ -21,6 +21,7 @@
 > Task :app:processReleaseManifest
 > Task :app:extractProguardFiles UP-TO-DATE
 > Task :app:compressReleaseJavaRes NO-SOURCE
+> Task :app:processReleaseManifestForPackage
 > Task :app:mergeReleaseStartupProfile
 > Task :app:mergeReleaseJavaResource
 > Task :app:mergeReleaseJniLibFolders
@@ -31,12 +32,11 @@
 > Task :app:configureReleaseDependencies
 > Task :app:extractReleaseNativeSymbolTables NO-SOURCE
 > Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
-> Task :app:processReleaseManifestForPackage
 > Task :app:parseReleaseIntegrityConfig
 > Task :app:compressReleaseAssets
 > Task :app:sdkReleaseDependencyData
-> Task :app:writeReleaseSigningConfigVersions
 > Task :app:mergeReleaseResources
+> Task :app:writeReleaseSigningConfigVersions
 > Task :app:processReleaseResources
 > Task :app:mergeReleaseGeneratedProguardFiles
 > Task :app:expandReleaseArtProfileWildcards
