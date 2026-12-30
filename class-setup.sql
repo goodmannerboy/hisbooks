@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 42/42 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 43/43 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -82,6 +82,8 @@
 --        보관함은 예문을 ex 칸으로 갈라 둠(lec__box_split · lec__box_join) · lec_see_try(학생으로 보기에서 시험까지 해 보기 · 쓴 것은 모두 되돌리고 답 속의 상태만 남음) · lec_see_ok(그 반 선생님에게 해설 x 도 늘 엶)
 --   (FD1) 보관함 폴더에 볼 사람: lec_fold(폴더 · 볼 반 · 고른 학생 sids = 번호|이름 · 시험 방식) · 폴더 세트 = lec_set 의 fold · box_id(보관함 세트 하나에 한 줄 · lec__fold_sync 가 맞춤) ·
 --        lec_fold_put · lec_fold_del · lec_set_board(한 반의 결과 칸) · 여는 규칙은 세 칸짜리 lec__set_open(세트, 반, 학생) · 학생 목록의 차례와 한 장만 = lec__set_order
+--   (OM1) OMR 채점: lec_omr_key(답안지) · lec_omr_q(지문 카드) · lec_omr(반에 낸 과제) · lec_omr_try(학생 답) · lec_omr_chk(확인 시험) · lec_omr_made(새 지문 시험지 · 틀린 어휘 세트) · 학생 lec_omr_open · lec_omr_save · lec_omr_chk_open · lec_omr_chk_save ·
+--        lec_more 에 omr · chk · 선생님 lec_omr_box · key_get · key_put · key_del · put · del · list · staff · stu · sheet · redo · new · vset · 프로그램 lec_omr_have · lec_omr_box_put
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -36748,10 +36750,2350 @@ begin
 end
 $$;
 
+-- ══ (OM1) OMR 채점(2026-12-30) ══
+--   학생이 종이에 풀면서 답을 누르고, 채점한 뒤 틀린 문항을 모두 다시 풀고, 이레 뒤 같은 유형의 새 지문으로 확인 시험을 봄
+--   lec_omr_key  답안지(모의고사 mock · 문제집 book · 학원 자료 own) · 정답 한 칸 = '3' | '2,4'(어느 것이나) | '*'(모두 맞음) | '-'(주관식 = 뺌) | ''(모름 = 뺌)
+--   lec_omr_q    지문 카드(문항 하나의 자료 j · e 와 f 는 답을 알 수 있는 칸)
+--   lec_omr      반에 낸 과제 · lec_omr_try 학생 답 · lec_omr_chk 확인 시험 · lec_omr_made 학생 한 명에게 만들어 준 것
+--   학생 함수(기기 열쇠) lec_omr_open · lec_omr_save · lec_omr_chk_open · lec_omr_chk_save · 목록은 lec_more 의 omr · chk
+--   선생님 함수 lec_omr_box · key_get · key_put · key_del · put · del · list · staff · stu · sheet · new · redo(다른 선생님은 맡은 반만) · vset(원장님만)
+--   프로그램 함수 lec_omr_have · lec_omr_box_put(듣기 보관함과 같은 열쇠)
+--   점수는 어디에도 적어 두지 않고 볼 때마다 셈(정답을 고치면 결과도 저절로 바뀜)
+-- 끄개: 학생 첫 화면에서 모두 감춤 = update public.lec_omr set hidden = true;
+
+create table if not exists public.lec_omr_key (
+  id          uuid primary key default gen_random_uuid(),
+  kd          text not null check (kd in ('mock', 'book', 'own')),
+  rk          text check (rk ~ '^[a-z0-9_]{3,40}$'),
+  grade       text check (grade in ('중1', '중2', '중3', '고1', '고2', '고3')),
+  yy          integer check (yy between 2000 and 2100),
+  mm          integer check (mm between 1 and 12),
+  title       text not null check (char_length(title) between 1 and 60),
+  no1         integer not null default 1 check (no1 between 1 and 9999),
+  n           integer not null check (n between 1 and 100),
+  ans         text[] not null,
+  ty          text[] not null,
+  p3          integer[] not null default '{}',
+  mins        integer check (mins between 5 and 180),
+  created_by  text not null default '',
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now(),
+  constraint lec_omr_key_len check (cardinality(ans) = n and cardinality(ty) = n),
+  constraint lec_omr_key_mock check ((kd = 'mock') = (rk is not null))
+);
+create unique index if not exists lec_omr_key_one on public.lec_omr_key (rk) where rk is not null;
+
+create table if not exists public.lec_omr_q (
+  rk          text not null check (rk ~ '^[a-z0-9_]{3,40}$'),
+  no          integer not null check (no between 1 and 9999),
+  ty          text not null default '',
+  j           jsonb not null check (jsonb_typeof(j) = 'object'),
+  updated_at  timestamptz not null default now(),
+  primary key (rk, no)
+);
+create index if not exists lec_omr_q_ty on public.lec_omr_q (ty);
+
+create table if not exists public.lec_omr (
+  id          uuid primary key default gen_random_uuid(),
+  key         uuid not null references public.lec_omr_key(id),
+  title       text not null check (char_length(title) between 1 and 60),
+  nos         integer[] not null check (cardinality(nos) between 1 and 100),
+  mins        integer check (mins between 5 and 180),
+  class_ids   text[] not null,
+  posted_on   date not null,
+  due_on      date,
+  hidden      boolean not null default false,
+  created_by  text not null default '',
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists lec_omr_by_key on public.lec_omr (key);
+create index if not exists lec_omr_by_cls on public.lec_omr using gin (class_ids);
+
+-- 넷(pick · flag · at · lp)은 nos 와 같은 차례 · 비거나 짧으면 읽을 때 채움(pick · flag 0 · at · lp -1)
+create table if not exists public.lec_omr_try (
+  omr         uuid not null references public.lec_omr(id) on delete cascade,
+  sid         text not null,
+  pick        integer[] default '{}',
+  flag        integer[] default '{}',
+  at          integer[] default '{}',
+  lp          integer[] default '{}',
+  clk         boolean default false,
+  used        integer default 0,
+  run_at      timestamptz,
+  pz          integer default 0,
+  fix         jsonb default '{}'::jsonb,
+  first_at    timestamptz default now(),
+  last_at     timestamptz default now(),
+  graded_at   timestamptz,
+  done_at     timestamptz,
+  primary key (omr, sid)
+);
+create index if not exists lec_omr_try_sid on public.lec_omr_try (sid);
+
+create table if not exists public.lec_omr_chk (
+  omr         uuid not null references public.lec_omr(id) on delete cascade,
+  sid         text not null,
+  open_on     date,
+  it          jsonb default '[]'::jsonb,
+  vo          jsonb,
+  pick        integer[] default '{}',
+  vp          integer[] default '{}',
+  first_at    timestamptz,
+  last_at     timestamptz,
+  graded_at   timestamptz,
+  printed_at  timestamptz,
+  primary key (omr, sid)
+);
+create index if not exists lec_omr_chk_sid on public.lec_omr_chk (sid);
+
+-- 학생 한 명에게 만들어 준 것: 새 지문 시험지(g = 묶음 · it [[rk, 번호] …] · 하루에 묶음마다 하나) · 틀린 어휘 세트(g = 'v' · it [자리 …] · set_id 만든 세트)
+create table if not exists public.lec_omr_made (
+  id          uuid primary key default gen_random_uuid(),
+  sid         text not null,
+  g           text not null check (g in ('i', 'f', 'g', 'c', 'd', 'v')),
+  day         date not null,
+  it          jsonb not null check (jsonb_typeof(it) = 'array'),
+  set_id      uuid,
+  created_at  timestamptz not null default now()
+);
+create unique index if not exists lec_omr_made_day on public.lec_omr_made (sid, g, day) where g <> 'v';
+create index if not exists lec_omr_made_sid on public.lec_omr_made (sid);
+
+revoke all on public.lec_omr_key, public.lec_omr_q, public.lec_omr, public.lec_omr_try, public.lec_omr_chk, public.lec_omr_made from public, anon, authenticated;
+alter table public.lec_omr_key enable row level security;
+alter table public.lec_omr_q   enable row level security;
+alter table public.lec_omr     enable row level security;
+alter table public.lec_omr_try enable row level security;
+alter table public.lec_omr_chk enable row level security;
+alter table public.lec_omr_made enable row level security;
+
+-- 올림 알림 줄의 종류에 omr 을 더함
+alter table public.lec_more_al drop constraint if exists lec_more_al_kind_check;
+alter table public.lec_more_al add constraint lec_more_al_kind_check check (kind in ('lis', 'doc', 'omr'));
+
+-- 가) 작은 셈
+create or replace function public.lec__omr_on(p jsonb) returns boolean
+language sql immutable set search_path = public as $$
+  select coalesce((p #>> '{}') in ('1', 'true'), false)
+$$;
+
+create or replace function public.lec__omr_int(p jsonb, p_lo integer, p_hi integer) returns integer
+language sql immutable set search_path = public as $$
+  select case when (p #>> '{}') ~ '^-?[0-9]{1,6}$' then case when (p #>> '{}')::integer between p_lo and p_hi then (p #>> '{}')::integer end end
+$$;
+
+-- 번호 묶음 → 오름차순 · 겹침 없음(하나라도 틀리거나 묶음이 아니면 null)
+create or replace function public.lec__omr_ints(p jsonb, p_lo integer, p_hi integer) returns integer[]
+language sql immutable set search_path = public as $$
+  select case when jsonb_typeof(p) = 'array' then case when jsonb_array_length(p) <= 200 then (
+           select case when count(*) = count(public.lec__omr_int(e.v, p_lo, p_hi)) then coalesce(array_agg(distinct public.lec__omr_int(e.v, p_lo, p_hi)), '{}'::integer[]) end
+             from jsonb_array_elements(p) as e(v)) end end
+$$;
+
+-- 글 한 줄(글자가 아니면 null · 띄어쓰기와 줄 바꿈은 하나로)
+create or replace function public.lec__omr_txt(p jsonb) returns text
+language sql immutable set search_path = public as $$
+  select case when jsonb_typeof(p) = 'string' then btrim(regexp_replace(p #>> '{}', '[[:space:][:cntrl:]]+', ' ', 'g')) end
+$$;
+
+-- 정답 묶음 다듬기: 틀린 칸이 하나라도 있으면 null
+create or replace function public.lec__omr_ans(p jsonb) returns text[]
+language sql immutable set search_path = public as $$
+  select case when jsonb_typeof(p) = 'array' then case when jsonb_array_length(p) between 1 and 100 then (
+           select case when bool_and(z.a is not null) then array_agg(z.a order by z.o) end
+             from (select e.o, case when u.t in ('', '-', '*') then u.t
+                                    when u.t ~ '^[1-5](,[1-5]){0,4}$' then (select string_agg(distinct w.x, ',' order by w.x) from unnest(string_to_array(u.t, ',')) as w(x)) end as a
+                     from jsonb_array_elements_text(p) with ordinality as e(v, o)
+                    cross join lateral (select regexp_replace(coalesce(e.v, ''), '\s', '', 'g') as t) u) z) end end
+$$;
+
+-- 유형 묶음: 배열이거나 글자 하나(모두 같은 유형) · 틀린 코드가 있으면 null
+create or replace function public.lec__omr_tys(p jsonb, p_n integer) returns text[]
+language sql immutable set search_path = public as $$
+  select case when p is null or jsonb_typeof(p) = 'null' then array_fill(''::text, array[p_n])
+              when jsonb_typeof(p) = 'string' then case when p #>> '{}' ~ '^(L(0[1-9]|1[0-7])|R(0[1-9]|1[0-9]|2[0-4]))?$' then array_fill(p #>> '{}', array[p_n]) end
+              when jsonb_typeof(p) = 'array' then case when jsonb_array_length(p) = p_n then (
+                select case when bool_and(coalesce(e.v, '') ~ '^(L(0[1-9]|1[0-7])|R(0[1-9]|1[0-9]|2[0-4]))?$') then array_agg(coalesce(e.v, '') order by e.o) end
+                  from jsonb_array_elements_text(p) with ordinality as e(v, o)) end end
+$$;
+
+-- 번호 글: 이어진 셋 이상 «18~45» · 둘 «5, 6»
+create or replace function public.lec__omr_no(p_nos integer[]) returns text
+language sql immutable set search_path = public as $$
+  select coalesce(string_agg(case when z.c = 1 then z.a::text when z.c = 2 then z.a || ', ' || z.b else z.a || '~' || z.b end, ', ' order by z.a), '')
+    from (select min(y.n) as a, max(y.n) as b, count(*) as c
+            from (select x.n, x.n - row_number() over (order by x.n) as g from unnest(p_nos) as x(n)) y group by y.g) z
+$$;
+
+create or replace function public.lec__omr_arr(p integer[], p_n integer, p_def integer) returns integer[]
+language sql immutable set search_path = public as $$
+  select array(select coalesce(p[g.i], p_def) from generate_series(1, p_n) as g(i) order by g.i)
+$$;
+
+-- 보낸 것 {번호: 값} 을 얹음 · 모르는 번호와 범위 밖 값은 버림 · 안 보낸 번호는 그대로
+create or replace function public.lec__omr_set(p integer[], p_nos integer[], p_map jsonb, p_lo integer, p_hi integer) returns integer[]
+language sql immutable set search_path = public as $$
+  select case when jsonb_typeof(p_map) = 'object' then array(
+           select coalesce(public.lec__omr_int(p_map -> (x.no::text), p_lo, p_hi), p[x.i]) from unnest(p_nos) with ordinality as x(no, i) order by x.i) else p end
+$$;
+
+-- 걸음 결과 [1, 0, 1](1~6칸 · 0 과 1 만) · 아니면 null
+create or replace function public.lec__omr_step(p jsonb) returns jsonb
+language sql immutable set search_path = public as $$
+  select case when jsonb_typeof(p) = 'array' then case when jsonb_array_length(p) between 1 and 6 then (
+           select case when count(*) = count(public.lec__omr_int(e.v, 0, 1)) then jsonb_agg(public.lec__omr_int(e.v, 0, 1) order by e.o) end from jsonb_array_elements(p) with ordinality as e(v, o)) end end
+$$;
+
+-- 고른 번호들의 정답
+create or replace function public.lec__omr_ak(k public.lec_omr_key, p_nos integer[]) returns text[]
+language sql immutable set search_path = public as $$
+  select array(select coalesce(k.ans[x.no - k.no1 + 1], '') from unnest(p_nos) with ordinality as x(no, i) order by x.i)
+$$;
+
+-- 고른 번호들의 유형(답안지에 적힌 것이 먼저 · 없으면 카드의 것)
+create or replace function public.lec__omr_ty(k public.lec_omr_key, p_nos integer[]) returns text[]
+language sql stable set search_path = public as $$
+  select array(select coalesce(nullif(k.ty[x.no - k.no1 + 1], ''), q.ty, '') from unnest(p_nos) with ordinality as x(no, i)
+                 left join public.lec_omr_q q on q.rk = k.rk and q.no = x.no order by x.i)
+$$;
+
+-- 틀린 번호(비운 것도 틀림 · 채점에서 빼는 칸과 모두 맞음은 빠짐)
+create or replace function public.lec__omr_bad(p_nos integer[], p_ak text[], p_pick integer[]) returns integer[]
+language sql immutable set search_path = public as $$
+  select coalesce(array_agg(x.no order by x.i) filter (where p_ak[x.i] not in ('', '-', '*') and strpos(p_ak[x.i], coalesce(p_pick[x.i], 0)::text) = 0), '{}'::integer[])
+    from unnest(p_nos) with ordinality as x(no, i)
+$$;
+
+-- 아직 다시 안 고른 번호
+create or replace function public.lec__omr_left(p_bad integer[], p_fix jsonb) returns integer[]
+language sql immutable set search_path = public as $$
+  select coalesce(array_agg(x.no order by x.i) filter (where not coalesce(p_fix ? x.no::text, false)), '{}'::integer[]) from unnest(p_bad) with ordinality as x(no, i)
+$$;
+
+-- 정답 글 → [2,4]
+create or replace function public.lec__omr_al(p text) returns jsonb
+language sql immutable set search_path = public as $$
+  select case when p = '*' then '[1, 2, 3, 4, 5]'::jsonb when p in ('', '-') then '[]'::jsonb else to_jsonb(string_to_array(p, ',')::integer[]) end
+$$;
+
+-- 지금까지 흐른 초(멈춰 있으면 굳은 값)
+create or replace function public.lec__omr_sec(p_used integer, p_run timestamptz) returns integer
+language sql stable set search_path = public as $$
+  select least(14400, greatest(0, coalesce(p_used, 0)) + case when p_run is null then 0 else greatest(0, least(14400, floor(extract(epoch from now() - p_run))))::integer end)
+$$;
+
+create or replace function public.lec__omr_src(k public.lec_omr_key) returns text
+language sql immutable set search_path = public as $$
+  select case when k.kd = 'mock' and k.yy is not null and k.mm is not null and k.grade is not null then k.yy || '년 ' || k.mm || '월 ' || k.grade else '' end
+$$;
+
+-- 같은 회차의 듣기 소리(고른 번호에 듣기 문항이 있을 때만 · 없으면 빈 줄)
+create or replace function public.lec__omr_aud(k public.lec_omr_key, p_nos integer[]) returns public.lec_aud
+language sql stable set search_path = public as $$
+  select a.* from public.lec_aud a
+   where k.kd = 'mock' and a.st = 'ok' and a.grade = k.grade and a.yy = k.yy and a.mm = k.mm
+     and exists (select 1 from unnest(p_nos) as x(no) where x.no between 1 and cardinality(a.ans) and coalesce(k.ty[x.no - k.no1 + 1], '') !~ '^R')
+   limit 1
+$$;
+
+-- 채점 결과(채점 전 = null): 맞은 수 · 점수 · 등급 · 제한 시간 안의 맞은 수와 점수 · 걸린 초 · 늦음 · 틀린 번호 · 남은 번호
+-- 제한 시간이 됐을 때의 답(번호 차례) · 제한 시간을 안 넘겼거나 잰 것이 없으면 null · lok 와 막힌 곳 «시간»이 함께 씀
+create or replace function public.lec__omr_in(o public.lec_omr, t public.lec_omr_try) returns integer[]
+language plpgsql stable set search_path = public as $$
+declare
+  v_n     integer := cardinality(o.nos);
+  v_lim   integer := o.mins * 60;
+  v_pick  integer[];
+  v_at    integer[];
+  v_lp    integer[];
+begin
+  if t.graded_at is null or not coalesce(t.clk, false) or v_lim is null or coalesce(t.used, 0) <= v_lim then return null; end if;
+  v_pick := public.lec__omr_arr(t.pick, v_n, 0);
+  v_at := public.lec__omr_arr(t.at, v_n, -1);
+  v_lp := public.lec__omr_arr(t.lp, v_n, -1);
+  if not exists (select 1 from unnest(v_at) as x(s) where x.s >= 0) then return null; end if;
+  return array(select case when v_lp[g.i] >= 0 then v_lp[g.i] when v_at[g.i] between 0 and v_lim then v_pick[g.i] else 0 end from generate_series(1, v_n) as g(i) order by g.i);
+end
+$$;
+
+create or replace function public.lec__omr_res(o public.lec_omr, k public.lec_omr_key, t public.lec_omr_try) returns jsonb
+language plpgsql stable set search_path = public as $$
+declare
+  v_n     integer := cardinality(o.nos);
+  v_ak    text[];
+  v_pick  integer[];
+  v_in    integer[];
+  v_bad   integer[];
+  v_bad2  integer[];
+  v_g     integer;
+  v_pt    integer;
+  v_lpt   integer;
+  v_lok   integer;
+  v_tot   integer;
+begin
+  if t.graded_at is null then return null; end if;
+  v_ak := public.lec__omr_ak(k, o.nos);
+  v_pick := public.lec__omr_arr(t.pick, v_n, 0);
+  v_bad := public.lec__omr_bad(o.nos, v_ak, v_pick);
+  select count(*) into v_g from unnest(v_ak) as x(a) where x.a not in ('', '-');
+  v_in := public.lec__omr_in(o, t);
+  if v_in is not null then
+    v_bad2 := public.lec__omr_bad(o.nos, v_ak, v_in);
+    v_lok := v_g - cardinality(v_bad2);
+  end if;
+  if v_g = 45 and o.nos = array(select g.i from generate_series(1, 45) as g(i)) and cardinality(k.p3) > 0 then
+    select sum(2 + (x.no = any (k.p3))::integer), sum(2 + (x.no = any (k.p3))::integer) filter (where x.no <> all (v_bad)), sum(2 + (x.no = any (k.p3))::integer) filter (where x.no <> all (v_bad2))
+      into v_tot, v_pt, v_lpt from unnest(o.nos) as x(no);
+    if v_tot <> 100 then v_pt := null; v_lpt := null;
+    else v_pt := coalesce(v_pt, 0); v_lpt := case when v_lok is not null then coalesce(v_lpt, 0) end; end if;
+  end if;
+  return jsonb_build_object('ok', v_g - cardinality(v_bad), 'n', v_g, 'pt', v_pt, 'gr', case when v_pt >= 90 then 1 when v_pt >= 20 then 10 - v_pt / 10 when v_pt is not null then 9 end,
+                            'lok', v_lok, 'lpt', v_lpt, 'used', coalesce(t.used, 0),
+                            'late', coalesce((t.graded_at at time zone 'Asia/Seoul')::date > o.due_on, false),
+                            'bad', to_jsonb(v_bad), 'left', to_jsonb(public.lec__omr_left(v_bad, t.fix)));
+end
+$$;
+
+-- s 0 시작 전 · 1 푸는 중 · 2 채점함(다시 풀 것이 남음) · 3 다 함
+create or replace function public.lec__omr_s(t public.lec_omr_try, p_res jsonb) returns integer
+language sql immutable set search_path = public as $$
+  select case when t.sid is null then 0 when t.graded_at is null then 1 when jsonb_array_length(p_res -> 'left') > 0 then 2 else 3 end
+$$;
+
+-- 다시 고른 것 {번호: {p, a, r, e, v}} · 지금 틀린 번호만 · p_only 가 있으면 그 번호만
+create or replace function public.lec__omr_fx(k public.lec_omr_key, p_bad integer[], p_fix jsonb, p_only integer[]) returns jsonb
+language sql immutable set search_path = public as $$
+  select coalesce(jsonb_object_agg(x.no::text, jsonb_build_object('p', z.f -> 'p', 'a', public.lec__omr_al(z.a), 'r', (strpos(z.a, z.f ->> 'p') > 0)::integer,
+                                                                  'e', coalesce(z.f -> 'e', 'null'::jsonb), 'v', coalesce(z.f -> 'v', 'null'::jsonb))
+                                                 || jsonb_strip_nulls(jsonb_build_object('k', z.f -> 'k', 'g', z.f -> 'g'))), '{}'::jsonb)
+    from unnest(p_bad) as x(no)
+   cross join lateral (select p_fix -> x.no::text as f, coalesce(k.ans[x.no - k.no1 + 1], '') as a) z
+   where z.f is not null and (p_only is null or x.no = any (p_only))
+$$;
+
+-- 나) 확인 시험
+-- 확인 시험 문항들의 정답(it 차례)
+create or replace function public.lec__omr_chk_ak(p_it jsonb) returns text[]
+language sql stable set search_path = public as $$
+  select array(select coalesce(k.ans[(e.v ->> 'no')::integer - k.no1 + 1], '') from jsonb_array_elements(coalesce(p_it, '[]'::jsonb)) with ordinality as e(v, o)
+                 left join public.lec_omr_key k on k.rk = e.v ->> 'rk' order by e.o)
+$$;
+
+create or replace function public.lec__omr_chk_ok(c public.lec_omr_chk) returns integer
+language sql stable set search_path = public as $$
+  select case when c.graded_at is not null then x.n - cardinality(public.lec__omr_bad(array(select g.i from generate_series(1, x.n) as g(i) order by g.i), public.lec__omr_chk_ak(c.it), c.pick)) end
+    from (select jsonb_array_length(coalesce(c.it, '[]'::jsonb)) as n) x
+$$;
+
+create or replace function public.lec__omr_ready(c public.lec_omr_chk) returns boolean
+language sql stable set search_path = public as $$
+  select coalesce(c.open_on <= public.lec__set_today(), false) or c.printed_at is not null
+$$;
+
+create or replace function public.lec__omr_chk_js(c public.lec_omr_chk) returns jsonb
+language sql stable set search_path = public as $$
+  select case when c.sid is null then null else jsonb_build_object('on', c.open_on, 'n', jsonb_array_length(coalesce(c.it, '[]'::jsonb)),
+           's', case when c.graded_at is not null then 2 when c.first_at is not null then 1 else 0 end, 'ok', public.lec__omr_chk_ok(c), 'ready', public.lec__omr_ready(c)) end
+$$;
+
+-- 세 걸음에서 틀린 어휘 → [[낱말, [뜻 셋 섞음], 바른 자리]] · 같은 낱말은 한 번 · 스무 개까지 · 처음 열거나 처음 뽑을 때 한 번 셈해 줄에 적어 둠(그 뒤로는 앱도 종이도 적어 둔 것만 읽음)
+create or replace function public.lec__omr_vo(k public.lec_omr_key, p_sid text, p_fix jsonb) returns jsonb
+language sql stable set search_path = public as $$
+  with f as (
+    select z.key::integer as no, z.value -> 'v' as v from jsonb_each(case when jsonb_typeof(p_fix) = 'object' then p_fix else '{}'::jsonb end) as z
+     where z.key ~ '^[0-9]{1,4}$' and jsonb_typeof(z.value -> 'v') = 'array'
+  ), w as (
+    select f.no, i.o, q.j -> 'v' -> (i.o::integer - 1) as x
+      from f join public.lec_omr_q q on q.rk = k.rk and q.no = f.no and coalesce(nullif(k.ty[f.no - k.no1 + 1], ''), q.ty) <> 'R11'
+     cross join lateral jsonb_array_elements_text(f.v) with ordinality as i(v, o)
+     where i.v = '0'
+  ), u as (
+    select distinct on (lower(w.x ->> 0)) w.no, w.o, w.x from w
+     where case when jsonb_typeof(w.x) = 'array' then jsonb_array_length(w.x) = 4 and coalesce(w.x ->> 0, '') <> '' else false end
+     order by lower(w.x ->> 0), w.no, w.o
+  ), p as (
+    select u.no, u.o, u.x, (select array_agg(g.i order by md5(p_sid || '|' || (u.x ->> 0) || '|' || g.i)) from generate_series(1, 3) as g(i)) as d from u order by u.no, u.o limit 20
+  )
+  select coalesce(jsonb_agg(jsonb_build_array(p.x -> 0, jsonb_build_array(p.x -> p.d[1], p.x -> p.d[2], p.x -> p.d[3]), array_position(p.d, 1)) order by p.no, p.o), '[]'::jsonb) from p
+$$;
+
+-- 적어 둔 어휘 → 앱과 종이가 함께 보는 [[낱말, [뜻 셋]]] · 바른 자리 [1~3] · 정답을 맨 앞에 둔 [[낱말, 뜻, 틀린 뜻, 틀린 뜻]]
+create or replace function public.lec__omr_vs(p_vo jsonb) returns jsonb
+language sql immutable set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_array(e.v -> 0, e.v -> 1) order by e.o), '[]'::jsonb) from jsonb_array_elements(coalesce(p_vo, '[]'::jsonb)) with ordinality as e(v, o)
+$$;
+create or replace function public.lec__omr_va(p_vo jsonb) returns jsonb
+language sql immutable set search_path = public as $$
+  select coalesce(jsonb_agg(e.v -> 2 order by e.o), '[]'::jsonb) from jsonb_array_elements(coalesce(p_vo, '[]'::jsonb)) with ordinality as e(v, o)
+$$;
+create or replace function public.lec__omr_vo4(p_vo jsonb) returns jsonb
+language sql immutable set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_array(e.v -> 0, e.v -> 1 -> ((e.v ->> 2)::integer - 1)) || ((e.v -> 1) - ((e.v ->> 2)::integer - 1)) order by e.o), '[]'::jsonb)
+    from jsonb_array_elements(coalesce(p_vo, '[]'::jsonb)) with ordinality as e(v, o)
+$$;
+
+-- 확인 시험 만들기: 틀린 번호마다(번호 차례 · 스무 개까지) 같은 유형 · 같은 학년 · 다른 회차의 카드 하나 · 이미 있으면 그대로 · 하나도 없으면 안 만듦
+--   이 학생 반에 나간 적 있는 문항 · 이 학생이 푼 과제의 문항 · 다른 확인 시험에 나온 문항 · 새 지문 시험지에 나온 문항은 뺌(그러면 하나도 없을 때만 넣음)
+--   무엇이 틀려도 채점은 막지 않음(줄이 없으면 선생님이 뽑을 때 다시 만들어 봄)
+create or replace function public.lec__omr_mk(o public.lec_omr, k public.lec_omr_key, p_sid text, p_cls text[], p_bad integer[], p_day date) returns void
+language plpgsql volatile set search_path = public as $$
+declare
+  v_ty   text[];
+  v_out  jsonb;
+  v_no   jsonb;
+  v_it   jsonb := '[]'::jsonb;
+  v_mine text[] := '{}'::text[];
+  r      record;
+begin
+  if k.grade is null or cardinality(p_bad) = 0 or exists (select 1 from public.lec_omr_chk c where c.omr = o.id and c.sid = p_sid) then return; end if;
+  v_ty := public.lec__omr_ty(k, p_bad);
+  select coalesce(jsonb_object_agg(z.q, 1), '{}'::jsonb) into v_out from (
+    select k2.rk || ':' || x.no as q
+      from public.lec_omr o2 join public.lec_omr_key k2 on k2.id = o2.key and k2.rk is not null cross join lateral unnest(o2.nos) as x(no)
+     where o2.class_ids && p_cls or exists (select 1 from public.lec_omr_try y where y.omr = o2.id and y.sid = p_sid)
+    union
+    select (e.v ->> 'rk') || ':' || (e.v ->> 'no')
+      from public.lec_omr_chk c cross join lateral jsonb_array_elements(coalesce(c.it, '[]'::jsonb)) as e(v)
+     where c.sid = p_sid and c.omr <> o.id
+    union
+    select (e.v ->> 0) || ':' || (e.v ->> 1)
+      from public.lec_omr_made m cross join lateral jsonb_array_elements(m.it) as e(v)
+     where m.sid = p_sid and m.g <> 'v') z;
+  select coalesce(jsonb_object_agg(z.q, 1), '{}'::jsonb) into v_no from (   -- 이 학생 반에 나갔는데(앞날 · 감춘 것도) 아직 채점하지 않은 과제의 문항 = 언제나 뺌
+    select distinct k2.rk || ':' || x.no as q
+      from public.lec_omr o2 join public.lec_omr_key k2 on k2.id = o2.key and k2.rk is not null cross join lateral unnest(o2.nos) as x(no)
+     where o2.class_ids && p_cls and not exists (select 1 from public.lec_omr_try y where y.omr = o2.id and y.sid = p_sid and y.graded_at is not null)) z;
+  for i in 1 .. cardinality(p_bad) loop
+    exit when jsonb_array_length(v_it) >= 20;
+    continue when v_ty[i] = '';
+    select q.rk, q.no into r
+      from public.lec_omr_q q join public.lec_omr_key k2 on k2.rk = q.rk
+     where q.ty = any (case when v_ty[i] in ('R13', 'R14') then array['R13', 'R14'] else array[v_ty[i]] end)
+       and k2.grade = k.grade and q.rk is distinct from k.rk and coalesce(k2.ans[q.no - k2.no1 + 1], '') not in ('', '-', '*')
+       and (q.rk || ':' || q.no) <> all (v_mine) and not v_no ? (q.rk || ':' || q.no)
+     order by v_out ? (q.rk || ':' || q.no), q.no <> p_bad[i], md5(p_sid || q.rk || q.no) limit 1;
+    if found then
+      v_it := v_it || jsonb_build_array(jsonb_build_object('rk', r.rk, 'no', r.no, 'f', p_bad[i]));
+      v_mine := v_mine || (r.rk || ':' || r.no);
+    end if;
+  end loop;
+  if jsonb_array_length(v_it) = 0 then return; end if;
+  insert into public.lec_omr_chk (omr, sid, open_on, it) values (o.id, p_sid, p_day + 7, v_it) on conflict (omr, sid) do nothing;
+exception
+  when lock_not_available or deadlock_detected then raise;
+  when others then raise warning 'lec__omr_mk: % %', sqlstate, sqlerrm;
+end
+$$;
+
+-- 다) 학생
+-- 과제 하나 전부(정답은 다시 고른 번호에만 · 카드의 e · f 도 다시 고른 번호에만)
+create or replace function public.lec__omr_one(o public.lec_omr, k public.lec_omr_key, p_sid text) returns jsonb
+language plpgsql stable set search_path = public as $$
+declare
+  t       public.lec_omr_try;
+  c       public.lec_omr_chk;
+  a       public.lec_aud;
+  v_n     integer := cardinality(o.nos);
+  v_ak    text[] := public.lec__omr_ak(k, o.nos);
+  v_res   jsonb;
+  v_bad   integer[] := '{}'::integer[];
+  v_left  integer[] := '{}'::integer[];
+  v_q     jsonb;
+  v_aud   jsonb;
+begin
+  select * into t from public.lec_omr_try x where x.omr = o.id and x.sid = p_sid;
+  select * into c from public.lec_omr_chk x where x.omr = o.id and x.sid = p_sid;
+  v_res := public.lec__omr_res(o, k, t);
+  if v_res is not null then
+    v_bad := array(select e.v::integer from jsonb_array_elements_text(v_res -> 'bad') with ordinality as e(v, i) order by e.i);
+    v_left := array(select e.v::integer from jsonb_array_elements_text(v_res -> 'left') with ordinality as e(v, i) order by e.i);
+  end if;
+  select coalesce(jsonb_object_agg(q.no::text, case when q.no = any (v_left) then q.j - '{e,f}'::text[] else q.j end), '{}'::jsonb) into v_q
+    from public.lec_omr_q q where q.rk = k.rk and q.no = any (v_bad);
+  a := public.lec__omr_aud(k, o.nos);
+  if a.id is not null then
+    v_aud := jsonb_build_object('id', a.id, 'n', cardinality(a.ans), 'dur', a.dur, 'at', to_jsonb(a.at), 'q', a.q);
+    if v_res is not null then   -- 해설 그림: 고른 번호만 · 틀렸는데 아직 다시 안 고른 번호는 null
+      v_aud := v_aud || jsonb_build_object('x', (select coalesce(jsonb_agg(case when e.i = any (o.nos) and e.i <> all (v_left) then e.v end order by e.i), '[]'::jsonb) from jsonb_array_elements(a.x) with ordinality as e(v, i)));
+    end if;
+  end if;
+  return jsonb_build_object(
+    'ok', true, 'now', floor(extract(epoch from now()))::bigint, 'id', o.id, 'title', o.title, 'kd', k.kd, 'src', public.lec__omr_src(k),
+    'nos', to_jsonb(o.nos), 'ty', to_jsonb(public.lec__omr_ty(k, o.nos)),
+    'sk', (select coalesce(jsonb_agg(x.no order by x.i) filter (where v_ak[x.i] in ('', '-')), '[]'::jsonb) from unnest(o.nos) with ordinality as x(no, i)),
+    'n', (select count(*) from unnest(v_ak) as x(v) where x.v not in ('', '-')), 'no', public.lec__omr_no(o.nos),
+    'mins', o.mins, 'lim', o.mins * 60, 'due', o.due_on, 'late', coalesce(public.lec__set_today() > o.due_on, false),
+    'full', o.nos = array(select g.i from generate_series(1, 45) as g(i)),
+    'aud', v_aud,
+    'me', jsonb_build_object('s', public.lec__omr_s(t, v_res), 'clk', coalesce(t.clk, false), 'used', public.lec__omr_sec(t.used, t.run_at), 'run', t.run_at is not null, 'pz', coalesce(t.pz, 0),
+                             'fa', floor(extract(epoch from t.first_at))::bigint, 'la', floor(extract(epoch from t.last_at))::bigint,   -- 이 풀이를 시작한 때 · 마지막 저장(기기에 남은 답이 더 옛것인지 앱이 가림)
+                             'pick', to_jsonb(public.lec__omr_arr(t.pick, v_n, 0)), 'flag', to_jsonb(public.lec__omr_arr(t.flag, v_n, 0)),
+                             'at', to_jsonb(public.lec__omr_arr(t.at, v_n, -1)), 'lp', to_jsonb(public.lec__omr_arr(t.lp, v_n, -1))),
+    'res', v_res, 'q', v_q, 'fx', public.lec__omr_fx(k, v_bad, t.fix, null), 'chk', public.lec__omr_chk_js(c));
+end
+$$;
+
+-- 이 학생에게 보이는 과제: 지금 반에 열린 것 · 이미 채점한 것은 반을 옮겨도 계속 보임(숨긴 것과 공개 전은 빼고)
+create or replace function public.lec__omr_see(o public.lec_omr, p_sid text, p_cls text[]) returns boolean
+language sql stable set search_path = public as $$
+  select public.lec__more_open(o.hidden, o.posted_on, o.class_ids, p_cls)
+      or not o.hidden and o.posted_on <= public.lec__set_today() and exists (select 1 from public.lec_omr_try t where t.omr = o.id and t.sid = p_sid and t.graded_at is not null)
+$$;
+
+-- 첫 화면에 더할 두 묶음(무엇이 틀려도 빈 묶음 = 듣기와 자료는 그대로 나옴)
+create or replace function public.lec__omr_home(p_sid text, p_cls text[]) returns jsonb
+language plpgsql stable set search_path = public as $$
+declare
+  v_omr  jsonb;
+  v_chk  jsonb;
+begin
+  if not exists (select 1 from public.lec_omr x where public.lec__omr_see(x, p_sid, p_cls)) then return '{"omr": [], "chk": []}'::jsonb; end if;   -- 볼 과제가 없으면 바로 끝
+  select coalesce(jsonb_agg(jsonb_build_object('id', (z.o).id, 'title', (z.o).title, 'kd', z.kd, 'n', z.n, 'no', public.lec__omr_no((z.o).nos), 'mins', (z.o).mins, 'on', (z.o).posted_on, 'due', (z.o).due_on,
+                                               's', public.lec__omr_s(z.t, z.res), 'p', z.p, 'ok', z.res -> 'ok', 'left', jsonb_array_length(z.res -> 'left'))
+                            order by (z.o).posted_on desc, (z.o).created_at desc, (z.o).id), '[]'::jsonb) into v_omr
+    from (select g.o, k.kd, y as t, public.lec__omr_res(g.o, k, y) as res, w.n, w.p
+            from (select x as o from public.lec_omr x where public.lec__omr_see(x, p_sid, p_cls) order by x.posted_on desc, x.created_at desc, x.id limit 60) g
+            join public.lec_omr_key k on k.id = (g.o).key
+            left join public.lec_omr_try y on y.omr = (g.o).id and y.sid = p_sid
+           cross join lateral (select count(*) as n, count(*) filter (where coalesce(y.pick[u.i], 0) > 0) as p from unnest(public.lec__omr_ak(k, (g.o).nos)) with ordinality as u(a, i) where u.a not in ('', '-')) w
+          offset 0) z;   -- offset 0 = 채점 셈을 과제마다 한 번만
+  select coalesce(jsonb_agg(jsonb_build_object('id', o.id, 'title', o.title, 'n', jsonb_array_length(c.it), 'on', c.open_on, 's', (c.first_at is not null)::integer) order by c.open_on, o.created_at, o.id), '[]'::jsonb) into v_chk
+    from public.lec_omr_chk c join public.lec_omr o on o.id = c.omr
+   where c.sid = p_sid and c.graded_at is null and public.lec__omr_ready(c) and public.lec__omr_see(o, p_sid, p_cls);
+  return jsonb_build_object('omr', v_omr, 'chk', v_chk);
+exception when others then
+  raise warning 'lec__omr_home: % %', sqlstate, sqlerrm;
+  return '{"omr": [], "chk": []}'::jsonb;
+end
+$$;
+
+create or replace function public.lec_omr_open(p_key text, p_id uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  k   public.lec_key;
+  o   public.lec_omr;
+  ky  public.lec_omr_key;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  if not public.lec__agreed(k.sid) then return jsonb_build_object('ok', false, 'err', 'consent'); end if;
+  select * into o from public.lec_omr x where x.id = p_id and public.lec__omr_see(x, k.sid, k.cls);
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  select * into ky from public.lec_omr_key x where x.id = o.key;
+  return public.lec__omr_one(o, ky, k.sid);
+end
+$$;
+
+-- 저장 · 채점 · 다시 고르기: p_d 에 있는 것만 바꿈 · 차례 = 시작 → 답 → 시계 → 채점 → 다시 고르기 → 어법 두 걸음
+--   {start: 1, clk: 0|1} · {pick, flag, at, lp: {번호: 값}, used, run: 0|1, pz} · {end: 1} · {fix: {번호: {p, e, v}}} · {stp: {번호: {v}}}
+--   같은 요청이 두 번 와도 같은 결과 · 모르는 번호와 범위 밖 값은 말없이 버림 · 채점한 뒤에는 답과 시계가 안 바뀜
+create or replace function public.lec_omr_save(p_key text, p_id uuid, p_d jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k       public.lec_key;
+  o       public.lec_omr;
+  ky      public.lec_omr_key;
+  t       public.lec_omr_try;
+  t0      public.lec_omr_try;
+  c       public.lec_omr_chk;
+  a       public.lec_aud;
+  v_n     integer;
+  v_sec   integer;
+  v_u     integer;
+  v_no    integer;
+  v_bad   integer[];
+  v_ty    text[];
+  v_did   integer[] := '{}'::integer[];
+  v_f     jsonb;
+  v_v     jsonb;
+  v_res   jsonb;
+  v_me    jsonb;
+  v_now   bigint := floor(extract(epoch from now()))::bigint;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  if not public.lec__agreed(k.sid) then return jsonb_build_object('ok', false, 'err', 'consent'); end if;
+  select * into o from public.lec_omr x where x.id = p_id and public.lec__omr_see(x, k.sid, k.cls) for key share;
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  if jsonb_typeof(p_d) is distinct from 'object' or octet_length(p_d::text) > 200000 then return jsonb_build_object('ok', false, 'err', 'input'); end if;
+  select * into ky from public.lec_omr_key x where x.id = o.key;
+  v_n := cardinality(o.nos);
+  select * into t from public.lec_omr_try x where x.omr = o.id and x.sid = k.sid for update;
+  if not found then
+    if public.lec__omr_on(p_d -> 'start') then   -- 줄은 «시작»으로만 생김(푸는 중에 선생님이 다시 풀게 하면 s 0 으로 알림)
+      insert into public.lec_omr_try (omr, sid, pick, flag, at, lp, clk, run_at)
+      select o.id, k.sid, array_fill(0, array[v_n]), array_fill(0, array[v_n]), array_fill(-1, array[v_n]), array_fill(-1, array[v_n]), z.c, case when z.c then now() end
+        from (select public.lec__omr_on(p_d -> 'clk') and o.mins is not null as c) z
+      on conflict (omr, sid) do nothing;
+      select * into t from public.lec_omr_try x where x.omr = o.id and x.sid = k.sid for update;
+    elsif public.lec__omr_on(p_d -> 'end') then
+      return jsonb_build_object('ok', false, 'err', 'start');
+    else
+      return jsonb_build_object('ok', true, 'now', v_now, 'me', jsonb_build_object('s', 0, 'used', 0, 'run', false));
+    end if;
+  end if;
+  t0 := t;
+  if t.graded_at is null then
+    t.pick := public.lec__omr_set(public.lec__omr_arr(t.pick, v_n, 0), o.nos, p_d -> 'pick', 0, 5);
+    t.flag := public.lec__omr_set(public.lec__omr_arr(t.flag, v_n, 0), o.nos, p_d -> 'flag', 0, 1);
+    t.at := public.lec__omr_set(public.lec__omr_arr(t.at, v_n, -1), o.nos, p_d -> 'at', -1, 14400);
+    t.lp := public.lec__omr_set(public.lec__omr_arr(t.lp, v_n, -1), o.nos, p_d -> 'lp', -1, 5);
+    if t.clk then
+      v_sec := public.lec__omr_sec(t.used, t.run_at);
+      v_u := public.lec__omr_int(p_d -> 'used', 0, 999999);
+      if v_u > v_sec or (v_u < v_sec and t.run_at is not null and public.lec__omr_int(p_d -> 'run', 0, 1) is not null) then   -- 줄여 보낸 것은 멈춤 · 이어서와 함께 온 것만(끊긴 채 멈춰 둔 시간을 뺌) · 지난번에 적어 둔 초 아래로는 안 줄임
+        v_sec := least(14400, greatest(t.used, v_u));
+        t.used := v_sec;
+        if t.run_at is not null then t.run_at := now(); end if;
+      end if;
+      if public.lec__omr_int(p_d -> 'run', 0, 1) = 0 and t.run_at is not null then
+        t.used := v_sec; t.run_at := null; t.pz := coalesce(t.pz, 0) + 1;
+      elsif public.lec__omr_int(p_d -> 'run', 0, 1) = 1 and t.run_at is null then
+        t.run_at := now();
+      end if;
+      t.pz := greatest(coalesce(t.pz, 0), public.lec__omr_int(p_d -> 'pz', 0, 999));
+    end if;
+    if public.lec__omr_on(p_d -> 'end') then
+      t.used := public.lec__omr_sec(t.used, t.run_at); t.run_at := null; t.graded_at := now();
+    end if;
+  end if;
+  if t.graded_at is not null then
+    v_bad := public.lec__omr_bad(o.nos, public.lec__omr_ak(ky, o.nos), t.pick);
+    if jsonb_typeof(t.fix) is distinct from 'object' then t.fix := '{}'::jsonb; end if;
+    if jsonb_typeof(p_d -> 'fix') = 'object' or jsonb_typeof(p_d -> 'stp') = 'object' then
+      v_ty := public.lec__omr_ty(ky, v_bad);
+      for i in 1 .. cardinality(v_bad) loop
+        v_no := v_bad[i];
+        v_f := p_d -> 'fix' -> v_no::text;
+        if jsonb_typeof(v_f) = 'object' and (t.fix ? v_no::text or public.lec__omr_int(v_f -> 'p', 0, 5) is not null) then
+          v_did := v_did || v_no;
+          if not t.fix ? v_no::text then   -- 번호마다 처음 한 번
+            t.fix := t.fix || jsonb_build_object(v_no::text, jsonb_build_object('p', public.lec__omr_int(v_f -> 'p', 0, 5), 'e', public.lec__omr_int(v_f -> 'e', 0, 1), 'v', public.lec__omr_step(v_f -> 'v'))
+              || jsonb_strip_nulls(jsonb_build_object('k', public.lec__omr_int(v_f -> 'k', 0, 99),   -- 맞게 누른 문장 번호 · 쓴 근거(«모르겠어요» = 빈 글자) · 없으면 칸 없음
+                   'g', case when v_ty[i] in ('R03', 'R04', 'R05', 'R06', 'R07', 'R13', 'R14', 'R18', 'R19') then left(public.lec__omr_txt(v_f -> 'g'), 100) end)));
+          end if;
+        end if;
+        v_f := p_d -> 'stp' -> v_no::text;
+        if jsonb_typeof(v_f) = 'object' and v_ty[i] = 'R11' and t.fix ? v_no::text then
+          if v_no <> all (v_did) then v_did := v_did || v_no; end if;
+          v_v := public.lec__omr_step(v_f -> 'v');
+          if v_v is not null and coalesce(jsonb_typeof(t.fix -> v_no::text -> 'v'), 'null') = 'null' then t.fix := jsonb_set(t.fix, array[v_no::text, 'v'], v_v); end if;
+        end if;
+      end loop;
+    end if;
+    if t.done_at is null and cardinality(public.lec__omr_left(v_bad, t.fix)) = 0 then t.done_at := now(); end if;
+  end if;
+  if t is distinct from t0 then
+    t.last_at := now();
+    update public.lec_omr_try x set pick = t.pick, flag = t.flag, at = t.at, lp = t.lp, used = t.used, run_at = t.run_at, pz = t.pz, fix = t.fix, last_at = t.last_at, graded_at = t.graded_at, done_at = t.done_at
+     where x.omr = o.id and x.sid = k.sid;
+  end if;
+  if t0.graded_at is null and t.graded_at is not null then
+    perform public.lec__omr_mk(o, ky, k.sid, k.cls, v_bad, (t.graded_at at time zone 'Asia/Seoul')::date);
+  end if;
+  if public.lec__omr_on(p_d -> 'end') then return public.lec__omr_one(o, ky, k.sid); end if;
+  v_res := public.lec__omr_res(o, ky, t);
+  v_me := jsonb_build_object('s', public.lec__omr_s(t, v_res), 'used', public.lec__omr_sec(t.used, t.run_at), 'run', t.run_at is not null);
+  if t.graded_at is null or not (p_d ? 'fix' or p_d ? 'stp') then return jsonb_build_object('ok', true, 'now', v_now, 'me', v_me); end if;
+  select * into c from public.lec_omr_chk x where x.omr = o.id and x.sid = k.sid;
+  a := public.lec__omr_aud(ky, o.nos);
+  return jsonb_build_object('ok', true, 'now', v_now, 'me', v_me, 'res', v_res, 'fx', public.lec__omr_fx(ky, v_bad, t.fix, v_did),
+    'q', (select coalesce(jsonb_object_agg(q.no::text, jsonb_strip_nulls(jsonb_build_object('e', q.j -> 'e', 'f', q.j -> 'f'))), '{}'::jsonb) from public.lec_omr_q q where q.rk = ky.rk and q.no = any (v_did)),
+    'x', (select coalesce(jsonb_object_agg(x.no::text, a.x -> (x.no - 1)), '{}'::jsonb) from unnest(v_did) as x(no) where a.id is not null and x.no <= cardinality(a.ans) and jsonb_typeof(a.x -> (x.no - 1)) = 'array'),
+    'chk', public.lec__omr_chk_js(c));
+end
+$$;
+
+-- 확인 시험 하나 전부 · 채점 전에는 답을 알 수 있는 칸(e f k w b1 cl cw r v)을 모두 뺌
+create or replace function public.lec__omr_chk_one(o public.lec_omr, c public.lec_omr_chk) returns jsonb
+language plpgsql stable set search_path = public as $$
+declare
+  v_rd   boolean := public.lec__omr_ready(c);
+  v_g    boolean := c.graded_at is not null;
+  v_n    integer := jsonb_array_length(coalesce(c.it, '[]'::jsonb));
+  v_vn   integer := jsonb_array_length(coalesce(c.vo, '[]'::jsonb));
+  v_it   jsonb;
+  v_ex   jsonb;
+  v_vp   integer[];
+begin
+  v_vp := public.lec__omr_arr(c.vp, v_vn, 0);
+  if v_rd then
+    select jsonb_agg(jsonb_build_object('ty', coalesce(q.ty, ''), 'src', case when public.lec__omr_src(k) <> '' then public.lec__omr_src(k) || ' ' || (e.v ->> 'no') || '번' else '' end,
+                                        'f', e.v -> 'f', 'q', coalesce(q.j, '{}'::jsonb) - '{e,f,k,w,kw,b1,cl,cw,r,v}'::text[]) order by e.i),
+           jsonb_agg((select coalesce(jsonb_object_agg(z.key, z.value), '{}'::jsonb) from jsonb_each(coalesce(q.j, '{}'::jsonb)) as z where z.key = any ('{k,w,kw,e,f,b1,cl,cw}'::text[])) order by e.i)
+      into v_it, v_ex
+      from jsonb_array_elements(coalesce(c.it, '[]'::jsonb)) with ordinality as e(v, i)
+      left join public.lec_omr_q q on q.rk = e.v ->> 'rk' and q.no = (e.v ->> 'no')::integer
+      left join public.lec_omr_key k on k.rk = e.v ->> 'rk';
+  end if;
+  return jsonb_build_object('ok', true, 'now', floor(extract(epoch from now()))::bigint, 'id', o.id, 'title', o.title, 'on', c.open_on, 'ready', v_rd, 'n', v_n, 'it', coalesce(v_it, '[]'::jsonb),
+    'vo', case when v_rd then public.lec__omr_vs(c.vo) else '[]'::jsonb end,
+    'me', jsonb_build_object('s', case when v_g then 2 when c.first_at is not null then 1 else 0 end, 'pick', to_jsonb(public.lec__omr_arr(c.pick, v_n, 0)), 'vp', to_jsonb(v_vp), 'la', floor(extract(epoch from c.last_at))::bigint),
+    'res', case when v_g then jsonb_build_object('ok', public.lec__omr_chk_ok(c), 'n', v_n, 'vn', v_vn,
+             'vok', (select count(*) from jsonb_array_elements(coalesce(c.vo, '[]'::jsonb)) with ordinality as e(v, i) where (e.v ->> 2)::integer = v_vp[e.i])) end,
+    'a', case when v_g then (select coalesce(jsonb_agg(public.lec__omr_al(x.a) order by x.i), '[]'::jsonb) from unnest(public.lec__omr_chk_ak(c.it)) with ordinality as x(a, i)) end,
+    'ex', case when v_g then coalesce(v_ex, '[]'::jsonb) end,
+    'va', case when v_g then public.lec__omr_va(c.vo) end);
+end
+$$;
+
+create or replace function public.lec_omr_chk_open(p_key text, p_id uuid) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k   public.lec_key;
+  o   public.lec_omr;
+  ky  public.lec_omr_key;
+  t   public.lec_omr_try;
+  c   public.lec_omr_chk;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  if not public.lec__agreed(k.sid) then return jsonb_build_object('ok', false, 'err', 'consent'); end if;
+  select * into o from public.lec_omr x where x.id = p_id and public.lec__omr_see(x, k.sid, k.cls);
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  select * into c from public.lec_omr_chk x where x.omr = o.id and x.sid = k.sid;
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  if public.lec__omr_ready(c) and c.vo is null then   -- 어휘: 다시 고를 문항이 하나도 안 남았을 때만 적어 둠 · 남았으면 그때그때 셈한 것만 돌려줌
+    select * into ky from public.lec_omr_key x where x.id = o.key;
+    select * into t from public.lec_omr_try x where x.omr = o.id and x.sid = k.sid;
+    if cardinality(public.lec__omr_left(public.lec__omr_bad(o.nos, public.lec__omr_ak(ky, o.nos), t.pick), t.fix)) = 0 then
+      update public.lec_omr_chk x set vo = public.lec__omr_vo(ky, k.sid, t.fix) where x.omr = o.id and x.sid = k.sid and x.vo is null;
+      select * into c from public.lec_omr_chk x where x.omr = o.id and x.sid = k.sid;
+    else
+      c.vo := public.lec__omr_vo(ky, k.sid, t.fix);
+    end if;
+  end if;
+  return public.lec__omr_chk_one(o, c);
+end
+$$;
+
+-- {pick: {"0": 3}, vp: {"0": 1}, end: 1} · 자리는 0부터 · 채점은 한 번 · 채점한 뒤에는 안 바뀜
+create or replace function public.lec_omr_chk_save(p_key text, p_id uuid, p_d jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k     public.lec_key;
+  o     public.lec_omr;
+  ky    public.lec_omr_key;
+  t     public.lec_omr_try;
+  c     public.lec_omr_chk;
+  c0    public.lec_omr_chk;
+  v_n   integer;
+  v_vn  integer;
+  v_fz  boolean := true;   -- 어휘를 적어 둬도 되는지
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  if not public.lec__agreed(k.sid) then return jsonb_build_object('ok', false, 'err', 'consent'); end if;
+  select * into o from public.lec_omr x where x.id = p_id and public.lec__omr_see(x, k.sid, k.cls);
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  if jsonb_typeof(p_d) is distinct from 'object' or octet_length(p_d::text) > 50000 then return jsonb_build_object('ok', false, 'err', 'input'); end if;
+  select * into c from public.lec_omr_chk x where x.omr = o.id and x.sid = k.sid for update;
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  if not public.lec__omr_ready(c) then return jsonb_build_object('ok', false, 'err', 'early'); end if;
+  c0 := c;
+  if c.graded_at is null then
+    if c.vo is null then
+      select * into ky from public.lec_omr_key x where x.id = o.key;
+      select * into t from public.lec_omr_try x where x.omr = o.id and x.sid = k.sid;
+      c.vo := public.lec__omr_vo(ky, k.sid, t.fix);
+      v_fz := cardinality(public.lec__omr_left(public.lec__omr_bad(o.nos, public.lec__omr_ak(ky, o.nos), t.pick), t.fix)) = 0;
+    end if;
+    v_n := jsonb_array_length(coalesce(c.it, '[]'::jsonb)); v_vn := jsonb_array_length(c.vo);
+    c.pick := public.lec__omr_set(public.lec__omr_arr(c.pick, v_n, 0), array(select g.i from generate_series(0, v_n - 1) as g(i) order by g.i), p_d -> 'pick', 0, 5);
+    c.vp := public.lec__omr_set(public.lec__omr_arr(c.vp, v_vn, 0), array(select g.i from generate_series(0, v_vn - 1) as g(i) order by g.i), p_d -> 'vp', 0, 3);
+    if public.lec__omr_on(p_d -> 'end') then c.graded_at := now(); end if;
+    if c.first_at is null and (c.graded_at is not null or exists (select 1 from unnest(c.pick || c.vp) as x(v) where x.v > 0)) then c.first_at := now(); end if;
+    if c is distinct from c0 and (v_fz or c.first_at is not null) then   -- 다시 고를 문항이 남았으면 첫 답이 올 때 적음(빈 저장으로는 안 적음)
+      c.last_at := now();
+      update public.lec_omr_chk x set vo = c.vo, pick = c.pick, vp = c.vp, first_at = c.first_at, last_at = c.last_at, graded_at = c.graded_at where x.omr = o.id and x.sid = k.sid;
+    end if;
+  end if;
+  if public.lec__omr_on(p_d -> 'end') then return public.lec__omr_chk_one(o, c); end if;
+  return jsonb_build_object('ok', true, 'now', floor(extract(epoch from now()))::bigint);
+end
+$$;
+
+-- 이름 바뀐 학생의 기록 옮기기 · 지움(lec__set_move · lec__set_gone 이 부름) · 새 이름에 이미 답이 있는 과제는 새 이름의 것을 둠
+create or replace function public.lec__omr_move(p_old text, p_new text) returns void
+language plpgsql volatile security definer set search_path = public as $$
+begin
+  if coalesce(p_new, '') <> '' then
+    delete from public.lec_omr_chk c where c.sid = p_old
+       and (exists (select 1 from public.lec_omr_chk y where y.omr = c.omr and y.sid = p_new) or exists (select 1 from public.lec_omr_try y where y.omr = c.omr and y.sid = p_new));
+    delete from public.lec_omr_try t where t.sid = p_old and exists (select 1 from public.lec_omr_try y where y.omr = t.omr and y.sid = p_new);
+    update public.lec_omr_chk c set sid = p_new where c.sid = p_old;
+    update public.lec_omr_try t set sid = p_new where t.sid = p_old;
+    delete from public.lec_omr_made m where m.sid = p_old and m.g <> 'v' and exists (select 1 from public.lec_omr_made y where y.sid = p_new and y.g = m.g and y.day = m.day);
+    update public.lec_omr_made m set sid = p_new where m.sid = p_old;
+  else
+    delete from public.lec_omr_chk c where c.sid = p_old;
+    delete from public.lec_omr_try t where t.sid = p_old;
+    delete from public.lec_set s using public.lec_omr_made m   -- 이 학생에게만 만든 «틀린 어휘» 세트(반을 골라 보통 세트로 바꾼 것은 남음)
+     where m.sid = p_old and m.g = 'v' and s.id = m.set_id and s.box_id is null and cardinality(s.class_ids) = 0 and s.sids <@ array[p_old];
+    delete from public.lec_omr_made m where m.sid = p_old;
+  end if;
+end
+$$;
+
+-- 라) 선생님(원장님 = 모두 · 다른 선생님 = 맡은 반)
+-- 고를 수 있는 답안지 모두(정답은 없음) · mine = 고칠 수 있음 · au = 듣기 소리 있음
+create or replace function public.lec_omr_box() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_me   text;
+  v_adm  boolean;
+begin
+  select s.name, s.admin into v_me, v_adm from public.lec__lis_who() s;
+  if not found then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  return jsonb_build_object('ok', true, 'rows', (
+    select coalesce(jsonb_agg(jsonb_build_object('id', k.id, 'kd', k.kd, 'rk', k.rk, 'g', k.grade, 'y', k.yy, 'm', k.mm, 'title', k.title, 'n', k.n, 'no1', k.no1, 'mins', k.mins,
+                                                 'q', coalesce(c.q, 0), 'qn', coalesce(c.qn, '[]'::jsonb), 'by', k.created_by, 'mine', v_adm or k.kd <> 'mock' and k.created_by = v_me,
+                                                 'au', k.kd = 'mock' and exists (select 1 from public.lec_aud a where a.st = 'ok' and a.grade = k.grade and a.yy = k.yy and a.mm = k.mm))
+                              order by k.kd <> 'mock', k.grade, k.yy desc, k.mm desc, k.created_at desc, k.id), '[]'::jsonb)
+      from public.lec_omr_key k
+      left join (select q.rk, count(*) as q, jsonb_agg(q.no order by q.no) as qn from public.lec_omr_q q group by q.rk) c on c.rk = k.rk));
+end
+$$;
+
+create or replace function public.lec_omr_key_get(p_id uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_me   text;
+  v_adm  boolean;
+  k      public.lec_omr_key;
+begin
+  select s.name, s.admin into v_me, v_adm from public.lec__lis_who() s;
+  if not found then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  select * into k from public.lec_omr_key x where x.id = p_id;
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  return jsonb_build_object('ok', true, 'id', k.id, 'kd', k.kd, 'title', k.title, 'g', k.grade, 'no1', k.no1, 'n', k.n, 'ans', to_jsonb(k.ans), 'ty', to_jsonb(k.ty), 'p3', to_jsonb(k.p3), 'mins', k.mins,
+                            'used', (select count(*) from public.lec_omr o where o.key = k.id), 'mine', v_adm or k.kd <> 'mock' and k.created_by = v_me);
+end
+$$;
+
+-- 답안지 넣기 · 고치기: {id?, kd, title, g, no1, ans, ty, p3, mins} · 고칠 때는 보낸 칸만 · 넣은 값이 틀리면 err 'input' 과 어느 칸인지 f
+create or replace function public.lec_omr_key_put(p_d jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_me   text;
+  v_adm  boolean;
+  v_id   uuid := case when coalesce(p_d ->> 'id', '') ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then (p_d ->> 'id')::uuid end;
+  v_g    jsonb := case when p_d ? 'g' then p_d -> 'g' else p_d -> 'grade' end;
+  k      public.lec_omr_key;
+  k0     public.lec_omr_key;
+begin
+  select s.name, s.admin into v_me, v_adm from public.lec__lis_who() s;
+  if not found then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if jsonb_typeof(p_d) is distinct from 'object' then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'd'); end if;
+  if v_id is null and coalesce(p_d ->> 'id', '') <> '' then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  if v_id is not null then
+    select * into k from public.lec_omr_key x where x.id = v_id for update;
+    if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+    if not (v_adm or k.kd <> 'mock' and k.created_by = v_me) then return jsonb_build_object('ok', false, 'err', 'owner'); end if;
+  else
+    k.no1 := 1; k.p3 := '{}'::integer[];
+  end if;
+  k0 := k;
+  if v_id is null or p_d ? 'kd' and p_d ->> 'kd' is distinct from k.kd then
+    if coalesce(p_d ->> 'kd', '') not in ('book', 'own') or coalesce(k.kd, '') = 'mock' then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'kd'); end if;
+    k.kd := p_d ->> 'kd';
+  end if;
+  if v_id is null or p_d ? 'title' then
+    k.title := public.lec__omr_txt(p_d -> 'title');
+    if (char_length(k.title) between 1 and 60) is not true then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'title'); end if;
+  end if;
+  if v_g is not null and k.kd <> 'mock' then
+    if jsonb_typeof(v_g) = 'null' or v_g = '""'::jsonb then k.grade := null;
+    elsif jsonb_typeof(v_g) = 'string' and v_g #>> '{}' in ('중1', '중2', '중3', '고1', '고2', '고3') then k.grade := v_g #>> '{}';
+    else return jsonb_build_object('ok', false, 'err', 'input', 'f', 'g'); end if;
+  end if;
+  if p_d ? 'no1' then
+    k.no1 := public.lec__omr_int(p_d -> 'no1', 1, 9999);
+    if k.no1 is null then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'no1'); end if;
+  end if;
+  if v_id is null or p_d ? 'ans' then
+    k.ans := public.lec__omr_ans(p_d -> 'ans');
+    if k.ans is null then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'ans'); end if;
+    k.n := cardinality(k.ans);
+  end if;
+  if p_d ? 'n' and public.lec__omr_int(p_d -> 'n', 1, 100) is distinct from k.n then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'n'); end if;
+  if v_id is null or p_d ? 'ty' then
+    k.ty := public.lec__omr_tys(p_d -> 'ty', k.n);
+    if k.ty is null then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'ty'); end if;
+  elsif cardinality(k.ty) <> k.n then
+    k.ty := array(select coalesce(k0.ty[g.i], '') from generate_series(1, k.n) as g(i) order by g.i);
+  end if;
+  if p_d ? 'p3' then
+    k.p3 := case when jsonb_typeof(p_d -> 'p3') = 'null' then '{}'::integer[] else public.lec__omr_ints(p_d -> 'p3', k.no1, k.no1 + k.n - 1) end;
+    if k.p3 is null then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'p3'); end if;
+  else
+    k.p3 := array(select x.v from unnest(k.p3) as x(v) where x.v between k.no1 and k.no1 + k.n - 1 order by x.v);
+  end if;
+  if p_d ? 'mins' then
+    k.mins := public.lec__omr_int(p_d -> 'mins', 5, 180);
+    if k.mins is null and jsonb_typeof(p_d -> 'mins') <> 'null' then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'mins'); end if;
+  end if;
+  if v_id is null then
+    insert into public.lec_omr_key (kd, grade, title, no1, n, ans, ty, p3, mins, created_by) values (k.kd, k.grade, k.title, k.no1, k.n, k.ans, k.ty, k.p3, k.mins, v_me) returning id into v_id;
+  else
+    if (k.n <> k0.n or k.no1 <> k0.no1) and exists (select 1 from public.lec_omr o where o.key = v_id) then return jsonb_build_object('ok', false, 'err', 'used'); end if;
+    update public.lec_omr_key x set kd = k.kd, grade = k.grade, title = k.title, no1 = k.no1, n = k.n, ans = k.ans, ty = k.ty, p3 = k.p3, mins = k.mins, updated_at = now() where x.id = v_id;
+  end if;
+  return jsonb_build_object('ok', true, 'id', v_id);
+end
+$$;
+
+create or replace function public.lec_omr_key_del(p_id uuid) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_me   text;
+  v_adm  boolean;
+  k      public.lec_omr_key;
+begin
+  select s.name, s.admin into v_me, v_adm from public.lec__lis_who() s;
+  if not found then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  select * into k from public.lec_omr_key x where x.id = p_id for update;
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  if k.kd = 'mock' then return jsonb_build_object('ok', false, 'err', 'mock'); end if;
+  if not (v_adm or k.created_by = v_me) then return jsonb_build_object('ok', false, 'err', 'owner'); end if;
+  if exists (select 1 from public.lec_omr o where o.key = p_id) then return jsonb_build_object('ok', false, 'err', 'used'); end if;
+  delete from public.lec_omr_key where id = p_id;
+  return jsonb_build_object('ok', true);
+end
+$$;
+
+-- 과제 내기 · 고치기: {id?, key, title, nos, mins, cls, on, due, hidden} · 고칠 때는 보낸 칸만 · 이미 시작한 학생이 있으면 답안지와 번호는 못 바꿈('tried')
+create or replace function public.lec_omr_put(p_d jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_me   text;
+  v_adm  boolean;
+  v_my   text[];
+  v_id   uuid := case when coalesce(p_d ->> 'id', '') ~ '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' then (p_d ->> 'id')::uuid end;
+  o      public.lec_omr;
+  o0     public.lec_omr;
+  k      public.lec_omr_key;
+begin
+  select s.name, s.admin into v_me, v_adm from public.lec__lis_who() s;
+  if not found then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if jsonb_typeof(p_d) is distinct from 'object' then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'd'); end if;
+  if v_id is null and coalesce(p_d ->> 'id', '') <> '' then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  if not v_adm then v_my := public.lec__my_cls(); end if;
+  if v_id is not null then
+    select * into o from public.lec_omr x where x.id = v_id for update;
+    if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+    if not (v_adm or o.created_by = v_me) then return jsonb_build_object('ok', false, 'err', 'owner'); end if;
+  else
+    o.posted_on := public.lec__set_today(); o.hidden := false;
+  end if;
+  o0 := o;
+  -- 답안지
+  select * into k from public.lec_omr_key x where x.id::text = case when p_d ? 'key' then p_d ->> 'key' else o.key::text end for key share;
+  if not found then return jsonb_build_object('ok', false, 'err', 'none', 'f', 'key'); end if;
+  o.key := k.id;
+  if coalesce(jsonb_typeof(p_d -> 'nos'), 'null') <> 'null' then
+    o.nos := public.lec__omr_ints(p_d -> 'nos', k.no1, k.no1 + k.n - 1);
+    if o.nos is null or cardinality(o.nos) = 0 then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'nos'); end if;
+  elsif v_id is null then
+    o.nos := array(select g.i from generate_series(k.no1, k.no1 + k.n - 1) as g(i) order by g.i);
+  elsif exists (select 1 from unnest(o.nos) as x(no) where x.no not between k.no1 and k.no1 + k.n - 1) then
+    return jsonb_build_object('ok', false, 'err', 'input', 'f', 'nos');
+  end if;
+  if v_id is null and coalesce(p_d -> 'title', 'null'::jsonb) in ('null'::jsonb, '""'::jsonb) then o.title := k.title;
+  elsif p_d ? 'title' then
+    o.title := public.lec__omr_txt(p_d -> 'title');
+    if (char_length(o.title) between 1 and 60) is not true then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'title'); end if;
+  end if;
+  if p_d ? 'mins' then
+    o.mins := public.lec__omr_int(p_d -> 'mins', 5, 180);
+    if o.mins is null and jsonb_typeof(p_d -> 'mins') <> 'null' then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'mins'); end if;
+  end if;
+  if v_id is null or p_d ? 'cls' then
+    o.class_ids := public.lec__more_cls(p_d -> 'cls');
+    if o.class_ids is null then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'cls'); end if;
+    if not v_adm and not o.class_ids <@ (v_my || coalesce(o0.class_ids, '{}'::text[])) then return jsonb_build_object('ok', false, 'err', 'cls'); end if;   -- 이미 들어 있던 반은 그대로 둘 수 있음
+  end if;
+  if coalesce(p_d ->> 'on', '') <> '' and p_d ->> 'on' is distinct from o0.posted_on::text then
+    o.posted_on := public.lec__more_day(p_d -> 'on');
+    if o.posted_on is null then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'on'); end if;
+  end if;
+  if p_d ? 'due' and p_d ->> 'due' is distinct from o0.due_on::text then
+    o.due_on := public.lec__more_day(p_d -> 'due');
+    if o.due_on is null and coalesce(p_d ->> 'due', '') <> '' then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'due'); end if;
+  end if;
+  if o.due_on < o.posted_on then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'due'); end if;
+  if p_d ? 'hidden' then o.hidden := public.lec__omr_on(p_d -> 'hidden'); end if;
+  if v_id is null then
+    insert into public.lec_omr (key, title, nos, mins, class_ids, posted_on, due_on, hidden, created_by)
+    values (o.key, o.title, o.nos, o.mins, o.class_ids, o.posted_on, o.due_on, o.hidden, v_me) returning id into v_id;
+  else
+    if (o.key <> o0.key or o.nos <> o0.nos) and exists (select 1 from public.lec_omr_try t where t.omr = v_id) then return jsonb_build_object('ok', false, 'err', 'tried'); end if;
+    update public.lec_omr x set key = o.key, title = o.title, nos = o.nos, mins = o.mins, class_ids = o.class_ids, posted_on = o.posted_on, due_on = o.due_on, hidden = o.hidden, updated_at = now() where x.id = v_id;
+  end if;
+  perform public.lec__more_mark('omr', v_id, o.class_ids, o.posted_on, o.hidden);
+  return jsonb_build_object('ok', true, 'id', v_id);
+end
+$$;
+
+create or replace function public.lec_omr_del(p_id uuid) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_me   text;
+  v_adm  boolean;
+  v_by   text;
+begin
+  select s.name, s.admin into v_me, v_adm from public.lec__lis_who() s;
+  if not found then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  select x.created_by into v_by from public.lec_omr x where x.id = p_id for update;
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  if not (v_adm or v_by = v_me) then return jsonb_build_object('ok', false, 'err', 'owner'); end if;
+  delete from public.lec_more_al where id = p_id;
+  delete from public.lec_more_log where id = p_id;
+  delete from public.lec_omr where id = p_id;
+  return jsonb_build_object('ok', true);
+end
+$$;
+
+-- 낸 과제 목록: t 시작한 · d 채점한 · all 그 반의 지금 학생(선생님 = 내 반 학생만)
+create or replace function public.lec_omr_list() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_me   text;
+  v_adm  boolean;
+  v_my   text[];
+begin
+  select s.name, s.admin into v_me, v_adm from public.lec__lis_who() s;
+  if not found then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if not v_adm then v_my := public.lec__my_cls(); end if;
+  return jsonb_build_object('ok', true, 'today', to_char(public.lec__set_today(), 'YYYY-MM-DD'), 'rows', (
+    with r as materialized (select z.skey, z.cls from public.lec__roster() z)
+    select coalesce(jsonb_agg(jsonb_build_object('id', o.id, 'key', o.key, 'title', o.title, 'kd', k.kd, 'n', w.n, 'no', public.lec__omr_no(o.nos), 'nos', to_jsonb(o.nos), 'mins', o.mins, 'cls', to_jsonb(o.class_ids),
+                                                 'on', o.posted_on, 'due', o.due_on, 'hidden', o.hidden, 't', c.t, 'd', c.d, 'all', c.a, 'by', o.created_by, 'mine', v_adm or o.created_by = v_me)
+                              order by o.posted_on desc, o.created_at desc, o.id), '[]'::jsonb)
+      from public.lec_omr o
+      join public.lec_omr_key k on k.id = o.key
+     cross join lateral (select count(*) as n from unnest(public.lec__omr_ak(k, o.nos)) as u(a) where u.a not in ('', '-')) w
+     cross join lateral (select case when v_adm then o.class_ids else array(select u.c from unnest(o.class_ids) as u(c) where u.c = any (v_my)) end as cls) s
+     cross join lateral (select count(*) as a, count(y.sid) as t, count(y.graded_at) as d from r left join public.lec_omr_try y on y.omr = o.id and y.sid = r.skey where r.cls && s.cls) c
+     where v_adm or o.created_by = v_me or cardinality(s.cls) > 0));
+end
+$$;
+
+-- 틀리고 다시 고른 문항이 어디서 막혔는지 하나씩: t 시간 · v 어휘 · e 근거 · o 선택지 · s 다시 보니 맞힘 · t 에는 제한 시간 뒤에 맞힌 수도 더함
+-- 지문 자료가 없는 문항(듣기 · 문제집 · 2021년까지의 모의고사)은 «시간» 말고는 까닭을 말하지 않음
+create or replace function public.lec__omr_cz(o public.lec_omr, k public.lec_omr_key, t public.lec_omr_try, p_res jsonb) returns jsonb
+language sql stable set search_path = public as $$
+  with b as (
+    select x.no, coalesce(t.pick[x.i], 0) as pk, t.fix -> x.no::text as f, coalesce(k.ans[x.no - k.no1 + 1], '') as a, q.no is not null as c, coalesce(nullif(k.ty[x.no - k.no1 + 1], ''), q.ty, '') as ty
+      from (select e.v::integer as no, array_position(o.nos, e.v::integer) as i from jsonb_array_elements_text(p_res -> 'bad') as e(v) where t.fix ? e.v) x left join public.lec_omr_q q on q.rk = k.rk and q.no = x.no
+  ), d as (
+    select b.*, strpos(b.a, b.f ->> 'p') > 0 as r, (select count(*) from jsonb_array_elements_text(case when jsonb_typeof(b.f -> 'v') = 'array' then b.f -> 'v' else '[]'::jsonb end) as e(v) where e.v = '0') as v0 from b
+  ), g as (
+    select case when d.pk = 0 then 't'
+                when not d.c then null
+                when d.ty = 'R11' then case when d.r and d.v0 = 0 then 's' else 'o' end
+                when d.v0 >= 2 then 'v'
+                when d.f ->> 'e' = '0' then 'e'
+                when not d.r then 'o'
+                else 's' end as z from d
+  )
+  select jsonb_build_object('t', count(*) filter (where g.z = 't')
+                              + case when p_res ->> 'lok' is null then 0 else (select count(*) from unnest(public.lec__omr_bad(o.nos, public.lec__omr_ak(k, o.nos), public.lec__omr_in(o, t))) as y(no) where not p_res -> 'bad' @> to_jsonb(y.no)) end,   -- 끝에는 맞고 제한 시간 안의 답으로는 틀린 문항
+                            'v', count(*) filter (where g.z = 'v'),
+                            'e', count(*) filter (where g.z = 'e'), 'o', count(*) filter (where g.z = 'o'), 's', count(*) filter (where g.z = 's')) from g
+$$;
+
+-- 이 과제에서 볼 수 있는 학생(지금 명단) · cn 반 이름 · cid 반 id
+create or replace function public.lec__omr_kids(p_cls text[]) returns table (sid text, name text, cn text, cid text[], cls text[])
+language sql stable set search_path = public as $$
+  select r.skey, r.sname, coalesce((select string_agg(c.name, ' · ' order by c.i) from jsonb_array_elements(case when jsonb_typeof(m.d -> 'classes') = 'array' then m.d -> 'classes' else '[]'::jsonb end) with ordinality as e(v, i)
+                                     cross join lateral (select e.v ->> 'id' as id, coalesce(e.v ->> 'name', '') as name, e.i) c where c.id = any (r.cls) and c.id = any (p_cls)), ''),
+         array(select u.c from unnest(r.cls) as u(c) where u.c = any (p_cls) order by u.c), r.cls
+    from public.lec__roster() r cross join (select (select a.data from public.app_state a where a.id = 'main') as d) m
+   where r.cls && p_cls
+$$;
+
+-- 과제 하나의 결과: 학생마다 한 줄(시작 안 한 학생도) · dist 문항마다 고른 수 [비움, ①~⑤] · cards 많이 틀린 다섯 문항의 카드
+create or replace function public.lec_omr_staff(p_id uuid) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_me    text;
+  v_adm   boolean;
+  v_cls   text[];
+  o       public.lec_omr;
+  k       public.lec_omr_key;
+  v_ak    text[];
+  v_rows  jsonb;
+  v_dist  jsonb;
+  v_cards jsonb;
+  v_fix   jsonb;
+  v_wr    jsonb;
+begin
+  select s.name, s.admin into v_me, v_adm from public.lec__lis_who() s;
+  if not found then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  select * into o from public.lec_omr x where x.id = p_id;
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  v_cls := case when v_adm then o.class_ids else array(select u.c from unnest(o.class_ids) as u(c) where u.c = any (public.lec__my_cls())) end;
+  if not v_adm and o.created_by <> v_me and cardinality(v_cls) = 0 then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  select * into k from public.lec_omr_key x where x.id = o.key;
+  v_ak := public.lec__omr_ak(k, o.nos);
+  select coalesce(jsonb_agg(jsonb_build_object('sid', z.sid, 'name', z.name, 'cls', z.cn, 'cid', to_jsonb(z.cid), 's', public.lec__omr_s(z.t, z.res), 'clk', coalesce((z.t).clk, false),
+             'used', public.lec__omr_sec((z.t).used, (z.t).run_at), 'pz', coalesce((z.t).pz, 0), 'late', z.res -> 'late', 'at', (z.t).graded_at, 'ok', z.res -> 'ok', 'n', z.n, 'p', z.p,
+             'lok', z.res -> 'lok', 'lpt', z.res -> 'lpt', 'pt', z.res -> 'pt', 'gr', z.res -> 'gr', 'bad', coalesce(z.res -> 'bad', '[]'::jsonb), 'left', coalesce(z.res -> 'left', '[]'::jsonb),
+             'cz', case when z.res is not null then public.lec__omr_cz(o, k, z.t, z.res) end,
+             'chk', case when (z.c).sid is not null then public.lec__omr_chk_js(z.c) || jsonb_build_object('pr', (z.c).printed_at is not null) end) order by z.cn collate "C", z.name collate "C", z.sid collate "C"), '[]'::jsonb),
+         jsonb_agg(to_jsonb(public.lec__omr_arr((z.t).pick, cardinality(o.nos), 0))) filter (where (z.t).graded_at is not null),
+         jsonb_object_agg(z.sid, (z.t).fix) filter (where (z.t).graded_at is not null and jsonb_typeof((z.t).fix) = 'object')
+    into v_rows, v_dist, v_fix
+    from (select r.sid, r.name, r.cn, r.cid, t, c, public.lec__omr_res(o, k, t) as res,
+                 (select count(*) from unnest(v_ak) as u(a) where u.a not in ('', '-')) as n,
+                 (select count(*) from unnest(v_ak) with ordinality as u(a, i) where u.a not in ('', '-') and coalesce(t.pick[u.i], 0) > 0) as p
+            from public.lec__omr_kids(v_cls) r
+            left join public.lec_omr_try t on t.omr = o.id and t.sid = r.sid
+            left join public.lec_omr_chk c on c.omr = o.id and c.sid = r.sid
+          offset 0) z;   -- offset 0 = 채점 셈을 학생마다 한 번만
+  select jsonb_object_agg(x.no::text, (select jsonb_agg((select count(*) from jsonb_array_elements(coalesce(v_dist, '[]'::jsonb)) as e(v) where (e.v ->> (x.i::integer - 1))::integer = g.p) order by g.p) from generate_series(0, 5) as g(p)))
+    into v_dist from unnest(o.nos) with ordinality as x(no, i);
+  select coalesce(jsonb_object_agg(q.no::text, q.j), '{}'::jsonb) into v_cards   -- 많이 틀린 다섯 가운데 카드가 있는 것
+    from (select (b.v)::integer as no, count(*) as c from jsonb_array_elements(v_rows) as e(r) cross join lateral jsonb_array_elements_text(e.r -> 'bad') as b(v) group by 1 order by 2 desc, 1 limit 5) w
+    join public.lec_omr_q q on q.rk = k.rk and q.no = w.no;
+  select coalesce(jsonb_object_agg(z.no, z.a), '{}'::jsonb) into v_wr   -- 그 문항에 학생이 쓴 근거 [학생, 누른 문장 번호, 글] · rows 의 학생만, rows 의 차례
+    from (select n.no, jsonb_agg(jsonb_build_array(e.r -> 'sid', coalesce(f.x -> 'k', 'null'::jsonb), f.x -> 'g') order by e.i) as a
+            from jsonb_array_elements(v_rows) with ordinality as e(r, i) cross join lateral jsonb_object_keys(v_cards) as n(no)
+           cross join lateral (select v_fix -> (e.r ->> 'sid') -> n.no as x) f
+           where jsonb_typeof(f.x -> 'g') = 'string' and e.r -> 'bad' @> n.no::jsonb group by n.no) z;
+  return jsonb_build_object('ok', true, 'today', to_char(public.lec__set_today(), 'YYYY-MM-DD'), 'id', o.id, 'key', o.key, 'title', o.title, 'kd', k.kd, 'src', public.lec__omr_src(k), 'nos', to_jsonb(o.nos),
+    'no', public.lec__omr_no(o.nos), 'ty', to_jsonb(public.lec__omr_ty(k, o.nos)),
+    'sk', (select coalesce(jsonb_agg(x.no order by x.i) filter (where v_ak[x.i] in ('', '-')), '[]'::jsonb) from unnest(o.nos) with ordinality as x(no, i)),
+    'ans', to_jsonb(v_ak), 'mins', o.mins, 'due', o.due_on, 'on', o.posted_on, 'cls', to_jsonb(o.class_ids), 'hidden', o.hidden, 'by', o.created_by, 'mine', v_adm or o.created_by = v_me,
+    'cards', v_cards, 'wr', v_wr, 'dist', v_dist, 'rows', v_rows);
+end
+$$;
+
+-- 학생 한 명 ─ 약점 분석(12-30)
+-- 유형 → 묶음: l 듣기 · c 주제 · i 빈칸과 함축 의미 · f 순서와 문장 넣기 · g 어법과 어휘 · d 내용 일치
+create or replace function public.lec__omr_g(p text) returns text
+language sql immutable set search_path = public as $$
+  select case when p like 'L%' then 'l' when p in ('R01', 'R03', 'R05', 'R06', 'R07', 'R18', 'R19') then 'c' when p in ('R02', 'R04', 'R13', 'R14', 'R22', 'R24') then 'i'
+              when p in ('R15', 'R16', 'R17', 'R21') then 'f' when p in ('R11', 'R12', 'R20') then 'g' when coalesce(p, '') <> '' then 'd' end
+$$;
+
+-- 이 학생을 볼 수 있는 선생님인가 · 학생 이름과 반 이름(부르는 사람이 볼 수 있는 반만) · err = forbidden | none
+create or replace function public.lec__omr_who(p_sid text) returns table (name text, cn text, cls text[], err text)
+language plpgsql stable set search_path = public as $$
+declare
+  v_my  text[];
+  v_c   text[];
+begin
+  if not exists (select 1 from public.lec__lis_who()) then err := 'forbidden'; return next; return; end if;
+  v_my := public.lec__my_sids();
+  if not coalesce('*' = any (v_my) or p_sid = any (v_my), false) then err := 'forbidden'; return next; return; end if;
+  select r.sname, r.cls into name, cls from public.lec__roster() r where r.skey = p_sid limit 1;
+  if not found then err := 'none'; return next; return; end if;
+  v_c := public.lec__my_cls();
+  select coalesce(string_agg(coalesce(e.v ->> 'name', ''), ' · ' order by e.i), '') into cn
+    from public.app_state a cross join lateral jsonb_array_elements(case when jsonb_typeof(a.data -> 'classes') = 'array' then a.data -> 'classes' else '[]'::jsonb end) with ordinality as e(v, i)
+   where a.id = 'main' and e.v ->> 'id' = any (cls) and ('*' = any (v_c) or e.v ->> 'id' = any (v_c));
+  return next;
+end
+$$;
+
+-- 유난히 약한 묶음 {wk, ex, z}: 같은 답안지를 푼 다른 학생이 다섯 이상인 문항만 · 회차마다 이 학생의 전체 점수에 맞춘 뒤(t) 묶음마다 더 틀린 만큼을 견줌
+--   sh = (틀린 수 + 2W) / (다른 학생 수 + 2) · b = 1.15 ln(sh / (1 - sh)) · Σ σ(b + t) = 이 학생이 틀린 수(뉴턴 8번 · 한 번에 ±1 까지)
+--   z = Σ(틀림 - p) / √den · d = Σ(틀림 - p) / (den + 4) · z ≥ 2 이고 d ≥ 0.6 인 것 가운데 z 가 가장 큰 묶음 하나 · 답이 모두 맞음(*)인 문항은 견주지 않음
+create or replace function public.lec__omr_wk(p_sid text) returns jsonb
+language plpgsql stable set search_path = public as $$
+declare
+  v_x    integer[];
+  v_g    text[];
+  v_y    integer[];
+  v_n    double precision[];
+  v_s    double precision[];
+  v_b    double precision[];
+  v_o    double precision[];
+  v_t    double precision[];
+  v_q    double precision[];
+  v_all  jsonb;
+  v_r    jsonb;
+begin
+  with mine as materialized (
+    select row_number() over (order by t.omr) as x, o.key, o.nos, t.pick, k.rk, k.no1, k.ans, k.ty
+      from public.lec_omr_try t join public.lec_omr o on o.id = t.omr join public.lec_omr_key k on k.id = o.key where t.sid = p_sid and t.graded_at is not null
+  ), oth as materialized (
+    select t.sid, o.key, o.nos, t.pick, t.graded_at, t.omr, row_number() over (partition by o.key, t.sid, o.nos order by t.graded_at desc, t.omr) as rn   -- 문항이 같은 과제끼리는 마지막 것만 봄
+      from public.lec_omr_try t join public.lec_omr o on o.id = t.omr where o.key in (select m.key from mine m) and t.sid <> p_sid and t.graded_at is not null
+  ), ra as (   -- 한 학생이 같은 문항을 두 번 했으면 마지막 것
+    select w.key, w.no, w.pk, count(*) as c
+      from (select distinct on (h.key, h.sid, u.no) h.key, u.no, coalesce(u.pk, 0) as pk from oth h cross join lateral unnest(h.nos, h.pick) as u(no, pk)
+             where h.rn = 1 and u.no is not null order by h.key, h.sid, u.no, h.graded_at desc, h.omr) w group by 1, 2, 3
+  ), st as materialized (
+    select ra.key, ra.no, sum(ra.c) as n, coalesce(sum(ra.c) filter (where strpos(k.ans[ra.no - k.no1 + 1], ra.pk::text) = 0), 0) as w
+      from ra join public.lec_omr_key k on k.id = ra.key group by 1, 2
+  ), it as materialized (
+    select m.x, u.no, public.lec__omr_g(coalesce(nullif(m.ty[u.no - m.no1 + 1], ''), q.ty, '')) as g, m.ans[u.no - m.no1 + 1] as a, coalesce(u.pk, 0) as pk, m.key
+      from mine m cross join lateral unnest(m.nos, m.pick) as u(no, pk) left join public.lec_omr_q q on q.rk = m.rk and q.no = u.no where u.no is not null
+  ), c as (
+    select i.x, i.no, i.g, (strpos(i.a, i.pk::text) = 0)::integer as y, s.n::double precision as n,
+           (s.w + 2 * w.w)::double precision / (s.n + 2) as sh
+      from it i join st s on s.key = i.key and s.no = i.no join (values ('l', .14), ('c', .28), ('i', .50), ('f', .45), ('g', .45), ('d', .14)) as w(g, w) on w.g = i.g
+     where i.a not in ('', '-', '*') and s.n >= 5
+  ), e as (   -- 회차를 1부터 다시 매김
+    select c.*, (dense_rank() over (order by c.x))::integer as e from c
+  )
+  select array_agg(e.e order by e.e, e.no), array_agg(e.g order by e.e, e.no), array_agg(e.y order by e.e, e.no), array_agg(e.n order by e.e, e.no), array_agg(e.sh order by e.e, e.no),
+         array_agg(1.15 * ln(e.sh / (1 - e.sh)) order by e.e, e.no),
+         (select jsonb_object_agg(z.g, z.n) from (select i.g, count(*) as n from it i where i.g is not null and i.a not in ('', '-') group by i.g) z)
+    into v_x, v_g, v_y, v_n, v_s, v_b, v_all from e;
+  if v_x is null then return '{"wk": null, "ex": {}, "z": {}}'::jsonb; end if;
+  select array_agg(least(greatest(z.o, .5), z.j - .5) order by z.x), array_agg(0::double precision) into v_o, v_t
+    from (select u.x, sum(u.y)::double precision as o, count(*) as j from unnest(v_x, v_y) as u(x, y) group by u.x) z;
+  for i in 1 .. 8 loop
+    v_q := v_t;
+    select array_agg(v_q[z.x] + greatest(-1, least(1, (v_o[z.x] - z.p) / z.v)) order by z.x) into v_t
+      from (select w.x, sum(w.p) as p, sum(w.p * (1 - w.p)) as v from (select u.x, 1 / (1 + exp(-(u.b + v_q[u.x]))) as p from unnest(v_x, v_b) as u(x, b) offset 0) w group by w.x) z;
+    exit when (select max(abs(a.n - a.p)) from unnest(v_t, v_q) as a(n, p)) < 1e-9;   -- 다 맞았으면 더 돌아도 같은 값
+  end loop;
+  with p as materialized (
+    select w.*, w.p * (1 - w.p) as v from (select u.x, u.g, u.y, u.n, u.s, 1 / (1 + exp(-(u.b + v_t[u.x]))) as p from unnest(v_x, v_g, v_y, v_n, v_s, v_b) as u(x, g, y, n, s, b) offset 0) w
+  ), t as (
+    select p.x, sum(p.v) as v from p group by p.x
+  ), a as (
+    select p.x, p.g, count(*) as c, sum(p.y - p.p) as num, sum(p.p) as p, sum(p.v) as v, sum(p.v * p.v / (p.n * p.s * (1 - p.s))) as r from p group by p.x, p.g
+  ), s as (
+    select a.g, sum(a.c) as c, sum(a.p) as p, sum(a.num) as num, sum(a.v - a.v * a.v / t.v + a.r) as den from a join t on t.x = a.x group by a.g
+  ), z as (
+    select s.*, s.num / sqrt(s.den) as z, s.num / (s.den + 4) as d from s where s.den > 0
+  )
+  select jsonb_build_object('wk', (select z.g from z where z.z >= 2 and z.d >= .6 order by z.z desc, z.g limit 1),
+                            'ex', (select coalesce(jsonb_object_agg(s.g, round((100 * s.p / s.c)::numeric)::integer) filter (where s.c * 2 >= (v_all ->> s.g)::integer), '{}'::jsonb) from s),
+                            'z', (select coalesce(jsonb_object_agg(z.g, jsonb_build_array(round(z.z::numeric, 6), round(z.d::numeric, 6), z.c)), '{}'::jsonb) from z)) into v_r;
+  return v_r;
+end
+$$;
+
+-- 지문에서 그 낱말이 든 문장 하나(없으면 빈 글) · 빈칸이 뚫린 문장, [맞는 말 / 틀린 말]이 든 문장과 어휘 문항의 틀린 낱말이 든 문장(41 · 42번은 같은 지문)은 뺌
+create or replace function public.lec__omr_ex(p_rk text, p_no integer, p_w text) returns text
+language sql stable set search_path = public as $$
+  select coalesce((
+    select e.v from public.lec_omr_q q
+     cross join lateral (
+       select s.v, s.i, 0 as o from jsonb_array_elements_text(case when jsonb_typeof(q.j -> 's') = 'array' then q.j -> 's' else '[]'::jsonb end) with ordinality as s(v, i)
+       union all
+       select s.v, s.i, 1 from jsonb_array_elements_text(case when jsonb_typeof(q.j -> 'gv') = 'array' then q.j -> 'gv' else '[]'::jsonb end) with ordinality as s(v, i)) e
+     where q.rk = p_rk and q.no = p_no and char_length(e.v) between 1 and 600 and strpos(e.v, '__') = 0 and strpos(e.v, '[') = 0
+       and strpos(' ' || regexp_replace(lower(e.v), '[^a-z0-9]+', ' ', 'g') || ' ', ' ' || btrim(regexp_replace(lower(p_w), '[^a-z0-9]+', ' ', 'g')) || ' ') > 0
+       and not (e.o = 0 and exists (
+         select 1 from public.lec_omr_q q2 join public.lec_omr_key k on k.rk = q2.rk
+          where q2.rk = q.rk and (q2.no = q.no and q.ty in ('R12', 'R20') or q.ty = 'R19' and q2.ty = 'R20') and k.ans[q2.no - k.no1 + 1] ~ '^[1-5]$'
+            and q2.j -> 'm' -> (k.ans[q2.no - k.no1 + 1]::integer - 1) ->> 0 = (e.i - 1)::text))
+     order by e.o, e.i limit 1), '')
+$$;
+
+-- 다시 풀 때 뜻을 틀린 어휘 [[낱말, 뜻, 지문 번호(rk), 문항, [자리 …]]] · 같은 낱말은 한 번 · 새것부터 · 백 개까지
+--   자리 = 과제|문항|시작한 때|낱말 · 만든 어휘 세트에 든 자리는 뺌(그 세트를 지우면 돌아옴 · 다른 자리에서 또 틀리면 다시 들어옴)
+create or replace function public.lec__omr_vow(p_sid text) returns jsonb
+language sql stable set search_path = public as $$
+  with f as (
+    select t.omr, t.graded_at, floor(extract(epoch from t.first_at))::bigint as ep, k.rk, z.key::integer as no, i.o, coalesce(k.ty[z.key::integer - k.no1 + 1], '') as ty
+      from public.lec_omr_try t join public.lec_omr o on o.id = t.omr join public.lec_omr_key k on k.id = o.key and k.rk is not null
+     cross join lateral jsonb_each(case when jsonb_typeof(t.fix) = 'object' then t.fix else '{}'::jsonb end) as z
+     cross join lateral jsonb_array_elements_text(case when jsonb_typeof(z.value -> 'v') = 'array' then z.value -> 'v' else '[]'::jsonb end) with ordinality as i(v, o)
+     where t.sid = p_sid and t.graded_at is not null and z.key ~ '^[0-9]{1,4}$' and i.v = '0'
+  ), w as (
+    select f.*, q.j -> 'v' -> (f.o::integer - 1) as x from f join public.lec_omr_q q on q.rk = f.rk and q.no = f.no where coalesce(nullif(f.ty, ''), q.ty) <> 'R11'
+  ), u as (
+    select w.*, lower(btrim(w.x ->> 0)) as lw, w.omr || '|' || w.no || '|' || w.ep || '|' || lower(btrim(w.x ->> 0)) as at from w
+     where case when jsonb_typeof(w.x) = 'array' then char_length(btrim(coalesce(w.x ->> 0, ''))) between 1 and 100 and char_length(btrim(coalesce(w.x ->> 1, ''))) between 1 and 200 else false end
+  ), n as (
+    select u.*, row_number() over (partition by u.lw order by u.graded_at desc, u.no, u.o, u.omr) as rn from u
+     where u.at not in (select a.v from public.lec_omr_made m cross join lateral jsonb_array_elements_text(m.it) as a(v)
+                         where m.sid = p_sid and m.g = 'v' and a.v is not null and exists (select 1 from public.lec_set s where s.id = m.set_id))
+  ), p as (
+    select n.lw, max(n.graded_at) as at0, min(n.no) filter (where n.rn = 1) as no, min(n.o) filter (where n.rn = 1) as o, min(n.rk) filter (where n.rn = 1) as rk,
+           (jsonb_agg(n.x order by n.rn) -> 0) as x, jsonb_agg(n.at order by n.at) as at from n group by n.lw order by 2 desc, 3, 4, 1 limit 100
+  )
+  select coalesce(jsonb_agg(jsonb_build_array(btrim(p.x ->> 0), btrim(p.x ->> 1), p.rk, p.no, p.at) order by p.at0 desc, p.no, p.o, p.lw), '[]'::jsonb) from p
+$$;
+
+-- 새 지문 시험지의 문항 [[rk, 번호] …](적지 않고 고르기만) · 오늘 이미 뽑았으면 그것 · 유형을 번갈아 고르고 차례는 유형 · 번호
+--   학년 = 가장 최근에 채점한 모의고사 · 뺌 = 이 학생 반에 낸 과제(앞날 · 감춘 것도) · 푼 과제 · 확인 시험 · 전에 뽑은 것(새것이 하나도 없으면 뽑은 지 오래된 것부터)
+create or replace function public.lec__omr_pool(p_sid text, p_cls text[], p_g text, p_n integer) returns jsonb
+language plpgsql stable set search_path = public as $$
+declare
+  v_ty  text[] := case p_g when 'i' then array['R04', 'R13', 'R14'] when 'f' then array['R16', 'R17', 'R15'] when 'g' then array['R11', 'R12']
+                           when 'c' then array['R03', 'R05', 'R06', 'R07', 'R18'] when 'd' then array['R08', 'R09', 'R10'] end;
+  v_gr  text;
+  v_it  jsonb;
+begin
+  if v_ty is null then return '[]'::jsonb; end if;
+  select m.it into v_it from public.lec_omr_made m where m.sid = p_sid and m.g = p_g and m.day = public.lec__set_today();
+  if found then return v_it; end if;
+  select k.grade into v_gr from public.lec_omr_try t join public.lec_omr o on o.id = t.omr join public.lec_omr_key k on k.id = o.key
+   where t.sid = p_sid and t.graded_at is not null and k.kd = 'mock' order by t.graded_at desc, t.omr limit 1;
+  if v_gr is null then return '[]'::jsonb; end if;
+  with ck as materialized (
+    select e.v ->> 'rk' as rk, (e.v ->> 'no')::integer as no from public.lec_omr_chk c cross join lateral jsonb_array_elements(coalesce(c.it, '[]'::jsonb)) as e(v) where c.sid = p_sid
+  ), md as materialized (
+    select e.v ->> 0 as rk, (e.v ->> 1)::integer as no, max(m.day) as day from public.lec_omr_made m cross join lateral jsonb_array_elements(m.it) as e(v) where m.sid = p_sid and m.g <> 'v' group by 1, 2
+  ), c as materialized (
+    select q.rk, q.no, q.ty, md.day
+      from public.lec_omr_q q join public.lec_omr_key k on k.rk = q.rk left join md on md.rk = q.rk and md.no = q.no
+     where q.ty = any (v_ty) and k.grade = v_gr and coalesce(k.ans[q.no - k.no1 + 1], '') not in ('', '-', '*')
+       and not exists (select 1 from ck where ck.rk = q.rk and ck.no = q.no)
+       and not exists (select 1 from public.lec_omr o where o.key = k.id and q.no = any (o.nos)
+                          and (o.class_ids && p_cls or exists (select 1 from public.lec_omr_try t where t.omr = o.id and t.sid = p_sid)))
+  ), r as (
+    select c.*, row_number() over (partition by c.ty order by c.day, md5(p_sid || c.rk || c.no)) as i from c where c.day is null or not exists (select 1 from c c2 where c2.day is null)
+  ), s as (
+    select r.* from r order by r.day, r.i, array_position(v_ty, r.ty) limit p_n
+  )
+  select coalesce(jsonb_agg(jsonb_build_array(s.rk, s.no) order by s.ty, s.no, s.rk), '[]'::jsonb) into v_it from s;
+  return v_it;
+end
+$$;
+
+-- 학생 한 명: 묶음과 유형마다 푼 수와 틀린 수(첫 답 기준 · 유형을 아는 문항만) + 반 · 까닭 · 유난히 약한 묶음 · 틀린 어휘 · 새 지문 시험지로 뽑을 것
+create or replace function public.lec_omr_stu(p_sid text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  w       record;
+  v_x     jsonb;
+  v_n     integer;
+  v_it    integer;
+  v_list  jsonb;
+  v_cz    jsonb;
+  v_g     jsonb;
+  v_ty    jsonb;
+  v_wk    jsonb;
+  v_vo    jsonb;
+  v_nw    jsonb;
+  g       text;
+begin
+  select * into w from public.lec__omr_who(p_sid);
+  if w.err is not null then return jsonb_build_object('ok', false, 'err', w.err); end if;
+  select count(*), coalesce(sum((z.res ->> 'n')::integer), 0),
+         coalesce(jsonb_agg(jsonb_build_object('id', z.id, 'title', z.title, 'ok', z.res -> 'ok', 'n', z.res -> 'n', 'used', z.res -> 'used', 'at', z.graded_at,
+                                               'w', jsonb_array_length(z.res -> 'bad'), 'cz', z.cz, 'm', z.mm, 'f', z.f) order by z.graded_at desc, z.id), '[]'::jsonb),
+         coalesce(jsonb_agg(z.w), '[]'::jsonb),
+         jsonb_build_object('t', coalesce(sum((z.cz ->> 't')::integer), 0), 'v', coalesce(sum((z.cz ->> 'v')::integer), 0), 'e', coalesce(sum((z.cz ->> 'e')::integer), 0),
+                            'o', coalesce(sum((z.cz ->> 'o')::integer), 0), 's', coalesce(sum((z.cz ->> 's')::integer), 0))
+    into v_n, v_it, v_list, v_x, v_cz
+    from (select o.id, o.title, t.graded_at, u.res, public.lec__omr_cz(o, k, t, u.res) as cz, case when k.kd = 'mock' then k.mm end as mm,
+                 k.kd = 'mock' and o.nos = array(select y.i from generate_series(1, 45) as y(i)) as f,
+                 (select jsonb_object_agg(y.ty, jsonb_build_array(y.n, y.w)) from (
+                    select x.ty, count(*) as n, count(*) filter (where o.nos[x.i] = any (b.bad)) as w
+                      from unnest(u.ty) with ordinality as x(ty, i) where x.ty <> '' and u.ak[x.i] not in ('', '-') group by x.ty) y) as w
+            from public.lec_omr_try t join public.lec_omr o on o.id = t.omr join public.lec_omr_key k on k.id = o.key
+           cross join lateral (select public.lec__omr_res(o, k, t) as res, public.lec__omr_ak(k, o.nos) as ak, public.lec__omr_ty(k, o.nos) as ty offset 0) u   -- offset 0 = 과제마다 한 번만
+           cross join lateral (select array(select e.v::integer from jsonb_array_elements_text(u.res -> 'bad') as e(v)) as bad offset 0) b
+           where t.sid = p_sid and t.graded_at is not null
+          offset 0) z;
+  with s as (
+    select e.key as ty, sum((e.value ->> 0)::integer) as n, sum((e.value ->> 1)::integer) as w, public.lec__omr_g(e.key) as g
+      from jsonb_array_elements(v_x) as x(v) cross join lateral jsonb_each(case when jsonb_typeof(x.v) = 'object' then x.v else '{}'::jsonb end) as e group by e.key)
+  select (select coalesce(jsonb_agg(jsonb_build_object('g', y.g, 'n', y.n, 'w', y.w) order by strpos('lcifgd', y.g)), '[]'::jsonb) from (select s.g, sum(s.n) as n, sum(s.w) as w from s group by s.g) y),
+         (select coalesce(jsonb_agg(jsonb_build_object('ty', s.ty, 'n', s.n, 'w', s.w) order by s.ty), '[]'::jsonb) from s) into v_g, v_ty;
+  v_wk := public.lec__omr_wk(p_sid);
+  select coalesce(jsonb_agg(jsonb_build_array(e.v -> 0, e.v -> 1, public.lec__omr_ex(e.v ->> 2, (e.v ->> 3)::integer, e.v ->> 0)) order by e.i), '[]'::jsonb) into v_vo
+    from jsonb_array_elements(public.lec__omr_vow(p_sid)) with ordinality as e(v, i);
+  for g in select y.g from (select v_wk ->> 'wk' as g, 0 as o, 0 as w, 0 as i union all   -- 유난히 약한 묶음 먼저 · 그다음 많이 틀린 묶음 차례로 · 뽑을 것이 있는 첫 묶음
+                            select e.v ->> 'g', 1, (e.v ->> 'w')::integer, e.i::integer from jsonb_array_elements(v_g) with ordinality as e(v, i) where (e.v ->> 'w')::integer > 0) y
+            where y.g in ('c', 'i', 'f', 'g', 'd') order by y.o, y.w desc, y.i loop
+    v_nw := public.lec__omr_pool(p_sid, w.cls, g, 10);
+    if jsonb_array_length(v_nw) > 0 then v_nw := jsonb_build_object('g', g, 'n', jsonb_array_length(v_nw)); exit; end if;
+    v_nw := null;
+  end loop;
+  return jsonb_build_object('ok', true, 'name', w.name, 'cls', w.cn, 'n', v_n, 'it', v_it, 'g', v_g, 'ty', v_ty, 'list', v_list, 'cz', v_cz, 'wk', v_wk -> 'wk', 'ex', v_wk -> 'ex',
+                            'vo', v_vo, 'vs', public.lec_set_is_admin(), 'nw', v_nw);
+end
+$$;
+
+-- 새 지문 시험지: 묶음 하나(i f g c d)에서 이 학생이 안 본 문항 p_n 개 · 뽑은 것을 적어 둠 · 같은 날 같은 묶음은 같은 시험지
+create or replace function public.lec_omr_new(p_sid text, p_g text, p_n integer default 10) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  w     record;
+  v_it  jsonb;
+begin
+  select * into w from public.lec__omr_who(p_sid);
+  if w.err is not null then return jsonb_build_object('ok', false, 'err', w.err); end if;
+  if coalesce(p_g, '') not in ('i', 'f', 'g', 'c', 'd') then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'g'); end if;
+  if (p_n between 1 and 20) is not true then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'n'); end if;
+  perform pg_advisory_xact_lock(hashtext('lec_omr_made:' || p_sid));
+  v_it := public.lec__omr_pool(p_sid, w.cls, p_g, p_n);
+  if jsonb_array_length(v_it) = 0 then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  insert into public.lec_omr_made (sid, g, day, it) values (p_sid, p_g, public.lec__set_today(), v_it) on conflict do nothing;
+  select coalesce(jsonb_agg(jsonb_build_object('ty', q.ty, 'src', public.lec__omr_src(k), 'no', q.no, 'f', q.no, 'a', public.lec__omr_al(coalesce(k.ans[q.no - k.no1 + 1], '')), 'q', q.j) order by e.i), '[]'::jsonb) into v_it
+    from jsonb_array_elements(v_it) with ordinality as e(v, i) join public.lec_omr_q q on q.rk = e.v ->> 0 and q.no = (e.v ->> 1)::integer join public.lec_omr_key k on k.rk = q.rk;
+  return jsonb_build_object('ok', true, 'g', p_g, 'st', jsonb_build_array(jsonb_build_object('sid', p_sid, 'name', w.name, 'cls', w.cn, 'it', v_it, 'n', jsonb_array_length(v_it))));
+end
+$$;
+
+-- 틀린 어휘 세트(원장님만): 틀린 어휘를 어휘 세트 한 줄로 · 볼 반 없음 · 고른 학생 = 이 학생 하나 · 새 세트 창의 처음 값(시험은 전부 · 90점 · 답 시간 보통 · 말하기 없음) · 공개 오늘 · 알림 없음
+create or replace function public.lec_omr_vset(p_sid text) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  w        record;
+  v_vo     jsonb;
+  v_chk    jsonb;
+  v_items  jsonb;
+  v_n      integer;
+  v_id     uuid;
+  v_title  text;
+begin
+  select * into w from public.lec__omr_who(p_sid);
+  if w.err is null and not public.lec_set_is_admin() then w.err := 'forbidden'; end if;
+  if w.err is not null then return jsonb_build_object('ok', false, 'err', w.err); end if;
+  perform pg_advisory_xact_lock(hashtext('lec_omr_made:' || p_sid));
+  v_vo := public.lec__omr_vow(p_sid);
+  v_n := jsonb_array_length(v_vo);
+  if v_n = 0 then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  select public.lec__set_check('voc', jsonb_agg(jsonb_build_object('n', e.i::text, 'w', e.v -> 0, 'm', e.v -> 1, 'ex', public.lec__omr_ex(e.v ->> 2, (e.v ->> 3)::integer, e.v ->> 0)) order by e.i)) into v_chk
+    from jsonb_array_elements(v_vo) with ordinality as e(v, i);
+  if (v_chk ->> 'ok')::boolean is not true then return v_chk; end if;
+  v_items := public.lec__set_keys('voc', '[]'::jsonb, v_chk -> 'items', 0);
+  v_title := '틀린 어휘 ' || v_n || '개';
+  insert into public.lec_set (kind, title, class_ids, sids, fold, items, n, made_by, k_hi, ans_t, posted_on)
+  values ('voc', v_title, '{}'::text[], array[p_sid], true, v_items, v_n, 'Benjamin', (select max(substr(u.e ->> 'k', 2)::integer) from jsonb_array_elements(v_items) as u(e)), 2, public.lec__set_today())
+  returning id into v_id;
+  insert into public.lec_omr_made (sid, g, day, it, set_id)
+  values (p_sid, 'v', public.lec__set_today(), (select jsonb_agg(a.v) from jsonb_array_elements(v_vo) as e(v) cross join lateral jsonb_array_elements(e.v -> 4) as a(v)), v_id);
+  return jsonb_build_object('ok', true, 'id', v_id, 'n', v_n, 'title', v_title);
+end
+$$;
+
+-- 종이로 뽑을 것: kind 'chk' = 확인 시험지(새 지문 · 부르면 뽑은 때를 적음 → 학생도 바로 열 수 있음) · 'err' = 오답 시험지(틀린 문항 그대로)
+--   chk 의 it 차례 · vs(낱말과 뜻 셋) · va(바른 자리)는 lec_omr_chk_open 의 it · vo · va 와 같음(줄에 적어 둔 것을 함께 읽음 = 종이 번호가 앱 자리)
+create or replace function public.lec_omr_sheet(p_id uuid, p_sids text[], p_kind text default 'chk') returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_me     text;
+  v_adm    boolean;
+  v_cls    text[];
+  o        public.lec_omr;
+  k        public.lec_omr_key;
+  t        public.lec_omr_try;
+  c        public.lec_omr_chk;
+  r        record;
+  v_bad    integer[];
+  v_it     jsonb;
+  v_rest   jsonb;
+  v_more   jsonb;
+  v_items  jsonb := '[]'::jsonb;
+begin
+  select s.name, s.admin into v_me, v_adm from public.lec__lis_who() s;
+  if not found then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if coalesce(p_kind, '') not in ('chk', 'err') then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'kind'); end if;
+  if coalesce(cardinality(p_sids), 0) not between 1 and 300 then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'sids'); end if;
+  select * into o from public.lec_omr x where x.id = p_id;
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  v_cls := case when v_adm then o.class_ids else array(select u.c from unnest(o.class_ids) as u(c) where u.c = any (public.lec__my_cls())) end;
+  if not v_adm and o.created_by <> v_me and cardinality(v_cls) = 0 then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  select * into k from public.lec_omr_key x where x.id = o.key;
+  for r in select d.sid, d.name, d.cn, d.cls from public.lec__omr_kids(v_cls) d
+             join (select u.s, min(u.i) as i from unnest(p_sids) with ordinality as u(s, i) group by u.s) p on p.s = d.sid order by p.i loop
+    select * into t from public.lec_omr_try x where x.omr = o.id and x.sid = r.sid and x.graded_at is not null;
+    continue when not found;
+    v_bad := public.lec__omr_bad(o.nos, public.lec__omr_ak(k, o.nos), t.pick);
+    if p_kind = 'chk' then
+      perform public.lec__omr_mk(o, k, r.sid, r.cls, v_bad, (t.graded_at at time zone 'Asia/Seoul')::date);
+      update public.lec_omr_chk x set printed_at = coalesce(x.printed_at, now()),
+             vo = case when x.vo is null and cardinality(public.lec__omr_left(v_bad, t.fix)) = 0 then public.lec__omr_vo(k, r.sid, t.fix) else x.vo end where x.omr = o.id and x.sid = r.sid;
+      select * into c from public.lec_omr_chk x where x.omr = o.id and x.sid = r.sid;
+      if found and c.vo is null then c.vo := public.lec__omr_vo(k, r.sid, t.fix); end if;   -- 다시 고를 문항이 남음 = 적지 않고 셈한 것만
+      select coalesce(jsonb_agg(jsonb_build_object('ty', coalesce(q.ty, ''), 'src', coalesce(public.lec__omr_src(k2), ''), 'no', e.v -> 'no', 'f', e.v -> 'f',
+                                                   'a', public.lec__omr_al(coalesce(k2.ans[(e.v ->> 'no')::integer - k2.no1 + 1], '')), 'q', coalesce(q.j, '{}'::jsonb)) order by e.i), '[]'::jsonb) into v_it
+        from jsonb_array_elements(coalesce(c.it, '[]'::jsonb)) with ordinality as e(v, i)
+        left join public.lec_omr_q q on q.rk = e.v ->> 'rk' and q.no = (e.v ->> 'no')::integer
+        left join public.lec_omr_key k2 on k2.rk = e.v ->> 'rk';
+      v_more := jsonb_build_object('vo', public.lec__omr_vo4(c.vo), 'vs', public.lec__omr_vs(c.vo), 'va', public.lec__omr_va(c.vo));
+    else
+      select coalesce(jsonb_agg(jsonb_build_object('ty', coalesce(nullif(k.ty[q.no - k.no1 + 1], ''), q.ty), 'src', public.lec__omr_src(k), 'no', q.no, 'f', q.no, 'a', public.lec__omr_al(coalesce(k.ans[q.no - k.no1 + 1], '')), 'q', q.j) order by q.no), '[]'::jsonb) into v_it
+        from public.lec_omr_q q where q.rk = k.rk and q.no = any (v_bad);
+      v_more := jsonb_build_object('vo', public.lec__omr_vo4(public.lec__omr_vo(k, r.sid, t.fix)));
+    end if;
+    select coalesce(jsonb_agg(x.no order by x.no), '[]'::jsonb) into v_rest from unnest(v_bad) as x(no) where not exists (select 1 from jsonb_array_elements(v_it) as e(v) where (e.v ->> 'f')::integer = x.no);
+    v_items := v_items || jsonb_build_array(jsonb_build_object('sid', r.sid, 'name', r.name, 'cls', r.cn, 'it', v_it, 'rest', v_rest) || v_more);
+  end loop;
+  return jsonb_build_object('ok', true, 'title', o.title, 'kind', p_kind, 'items', v_items);
+end
+$$;
+
+-- 그 학생을 처음부터 다시(답 · 시간 · 다시 풀기 · 확인 시험을 지움)
+create or replace function public.lec_omr_redo(p_id uuid, p_sid text) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_me   text;
+  v_adm  boolean;
+  v_cls  text[];
+  o      public.lec_omr;
+begin
+  select s.name, s.admin into v_me, v_adm from public.lec__lis_who() s;
+  if not found then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  select * into o from public.lec_omr x where x.id = p_id;
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  if not v_adm then
+    v_cls := array(select u.c from unnest(o.class_ids) as u(c) where u.c = any (public.lec__my_cls()));
+    if not exists (select 1 from public.lec__roster() r where r.skey = p_sid and r.cls && v_cls) then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  end if;
+  delete from public.lec_omr_try t where t.omr = p_id and t.sid = p_sid;
+  if not found then return jsonb_build_object('ok', false, 'err', 'none'); end if;
+  delete from public.lec_omr_chk c where c.omr = p_id and c.sid = p_sid;
+  return jsonb_build_object('ok', true);
+end
+$$;
+
+-- 마) 보관함에 넣는 프로그램(학원 컴퓨터 · 듣기 보관함과 같은 열쇠)
+create or replace function public.lec_omr_have(p_key text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.lec__aud_key(p_key) then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  return jsonb_build_object('ok', true, 'rows', (
+    select coalesce(jsonb_agg(jsonb_build_object('rk', k.rk, 'n', k.n, 'q', coalesce(c.q, 0)) order by k.rk), '[]'::jsonb)
+      from public.lec_omr_key k left join (select q.rk, count(*) as q from public.lec_omr_q q group by q.rk) c on c.rk = k.rk where k.kd = 'mock'));
+end
+$$;
+
+--   {rk, grade, yy, mm, title, no1, ans, ty, p3, mins, q: {"31": {ty, j}}} · 있으면 보낸 칸만 고침 · q 는 보낸 번호만 고침 · 하나라도 틀리면 아무것도 안 씀
+--   카드 j 는 묶음인지와 크기만 봄(칸은 유형마다 달라 빠져 있을 수 있음)
+create or replace function public.lec_omr_box_put(p_key text, p_d jsonb) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  k    public.lec_omr_key;
+  k0   public.lec_omr_key;
+  v_f  text;
+begin
+  if not public.lec__aud_key(p_key) then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  if jsonb_typeof(p_d) is distinct from 'object' then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'd'); end if;
+  if coalesce(p_d ->> 'rk', '') !~ '^[a-z0-9_]{3,40}$' then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'rk'); end if;
+  perform pg_advisory_xact_lock(hashtext('lec_omr_box:' || (p_d ->> 'rk')));
+  select * into k from public.lec_omr_key x where x.rk = p_d ->> 'rk' for update;
+  if not found then k.no1 := 1; k.p3 := '{}'::integer[]; end if;
+  k0 := k;
+  if k0.id is null or p_d ? 'grade' then k.grade := case when p_d ->> 'grade' in ('중1', '중2', '중3', '고1', '고2', '고3') then p_d ->> 'grade' end; end if;
+  if k0.id is null or p_d ? 'yy' then k.yy := public.lec__omr_int(p_d -> 'yy', 2000, 2100); end if;
+  if k0.id is null or p_d ? 'mm' then k.mm := public.lec__omr_int(p_d -> 'mm', 1, 12); end if;
+  v_f := case when k.grade is null then 'grade' when k.yy is null then 'yy' when k.mm is null then 'mm' end;
+  if v_f is not null then return jsonb_build_object('ok', false, 'err', 'input', 'f', v_f); end if;
+  if coalesce(jsonb_typeof(p_d -> 'title'), 'null') <> 'null' then k.title := public.lec__omr_txt(p_d -> 'title');
+  elsif k0.id is null then k.title := k.yy || '년 ' || k.mm || '월 ' || k.grade || ' 모의고사'; end if;
+  if (char_length(k.title) between 1 and 60) is not true then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'title'); end if;
+  if p_d ? 'no1' then k.no1 := public.lec__omr_int(p_d -> 'no1', 1, 9999); end if;
+  if k.no1 is null then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'no1'); end if;
+  if k0.id is null or p_d ? 'ans' then k.ans := public.lec__omr_ans(p_d -> 'ans'); end if;
+  if k.ans is null then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'ans'); end if;
+  k.n := cardinality(k.ans);
+  if k0.id is null or p_d ? 'ty' then k.ty := public.lec__omr_tys(p_d -> 'ty', k.n);
+  elsif cardinality(k.ty) <> k.n then k.ty := null; end if;
+  if k.ty is null then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'ty'); end if;
+  if p_d ? 'p3' then k.p3 := case when jsonb_typeof(p_d -> 'p3') = 'null' then '{}'::integer[] else public.lec__omr_ints(p_d -> 'p3', k.no1, k.no1 + k.n - 1) end; end if;
+  if k.p3 is null then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'p3'); end if;
+  if p_d ? 'mins' then
+    k.mins := public.lec__omr_int(p_d -> 'mins', 5, 180);
+    if k.mins is null and jsonb_typeof(p_d -> 'mins') <> 'null' then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'mins'); end if;
+  end if;
+  if coalesce(jsonb_typeof(p_d -> 'q'), 'null') not in ('null', 'object') then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'q'); end if;
+  if jsonb_typeof(p_d -> 'q') = 'object' then
+    select z.key into v_f from jsonb_each(p_d -> 'q') as z
+     where public.lec__omr_int(to_jsonb(z.key), k.no1, k.no1 + k.n - 1) is null or z.key <> public.lec__omr_int(to_jsonb(z.key), k.no1, k.no1 + k.n - 1)::text
+        or jsonb_typeof(z.value) <> 'object' or jsonb_typeof(z.value -> 'j') is distinct from 'object' or octet_length((z.value -> 'j')::text) > 60000
+        or coalesce(z.value ->> 'ty', '') !~ '^(L(0[1-9]|1[0-7])|R(0[1-9]|1[0-9]|2[0-4]))?$' order by z.key limit 1;
+    if found then return jsonb_build_object('ok', false, 'err', 'input', 'f', 'q' || left(v_f, 20)); end if;
+  end if;
+  if k0.id is null then
+    insert into public.lec_omr_key (kd, rk, grade, yy, mm, title, no1, n, ans, ty, p3, mins) values ('mock', p_d ->> 'rk', k.grade, k.yy, k.mm, k.title, k.no1, k.n, k.ans, k.ty, k.p3, k.mins) returning * into k;
+  else
+    if (k.n <> k0.n or k.no1 <> k0.no1) and exists (select 1 from public.lec_omr o where o.key = k0.id) then return jsonb_build_object('ok', false, 'err', 'used'); end if;
+    update public.lec_omr_key x set grade = k.grade, yy = k.yy, mm = k.mm, title = k.title, no1 = k.no1, n = k.n, ans = k.ans, ty = k.ty, p3 = k.p3, mins = k.mins, updated_at = now() where x.id = k0.id;
+  end if;
+  if jsonb_typeof(p_d -> 'q') = 'object' then
+    insert into public.lec_omr_q as x (rk, no, ty, j)
+    select k.rk, z.key::integer, coalesce(nullif(z.value ->> 'ty', ''), k.ty[z.key::integer - k.no1 + 1], ''), z.value -> 'j' from jsonb_each(p_d -> 'q') as z
+    on conflict (rk, no) do update set ty = excluded.ty, j = excluded.j, updated_at = now();
+  end if;
+  return jsonb_build_object('ok', true, 'id', k.id, 'rk', k.rk, 'n', k.n, 'q', (select count(*) from public.lec_omr_q q where q.rk = k.rk));
+end
+$$;
+
+-- 바) 이어 붙인 곳(앞 정의에서 표시한 줄만 바꿈)
+-- (OM1) lec__more_mk — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec__more_mk(p_kind text, p_id uuid) returns text
+language sql immutable set search_path = public as $$
+  select case p_kind when 'lis' then '00000000-0007-' when 'omr' then '00000000-000b-' else '00000000-0008-' end || substr(p_id::text, 15)
+$$;
+
+-- (OM1) lec__more_items — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec__more_items(p_main jsonb, p_now timestamptz) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  cf       public.lec_push_cfg;
+  q        record;
+  v_names  text[];
+  v_t      time := (p_now at time zone 'Asia/Seoul')::time;
+  v_day    date := (p_now at time zone 'Asia/Seoul')::date;
+  v_cls    text[];
+  v_one    jsonb;
+  v_all    jsonb := '[]'::jsonb;
+  v_out    jsonb;
+begin
+  select * into cf from public.lec_push_cfg where id = 1;
+  if not found or cf.mode = 'off' or cf.vapid_pub is null then return '[]'::jsonb; end if;
+  v_names := case when cf.mode = 'test' then public.lec__push_names(cf.test_names) end;
+  update public.lec_more_al set st = 'late', due_at = null where st = 'wait' and due_at < p_now - interval '12 hours';
+  for q in
+    select a.id, a.kind, a.done_cls, coalesce(l.title || ' 듣기', d.title, m.title) as title, coalesce(l.class_ids, d.class_ids, m.class_ids) as cls,   -- OM1
+           coalesce(l.posted_on, d.posted_on, m.posted_on) as pon, coalesce(l.hidden, d.hidden, m.hidden) as hid, coalesce(d.st, 'ok') as dst   -- OM1
+      from public.lec_more_al a
+      left join public.lec_lis l on a.kind = 'lis' and l.id = a.id
+      left join public.lec_doc d on a.kind = 'doc' and d.id = a.id
+      left join public.lec_omr m on a.kind = 'omr' and m.id = a.id   -- OM1
+     where a.st = 'wait' and a.due_at <= p_now
+       and (v_t < cf.night_from or v_t >= cf.morning_at or a.due_at >= p_now - interval '5 minutes')
+     order by a.due_at, a.id
+     for update of a skip locked
+  loop
+    if q.cls is null or q.hid or q.dst <> 'ok' then
+      delete from public.lec_more_al where id = q.id;
+      continue;
+    end if;
+    if q.pon > v_day then continue; end if;
+    v_cls := public.lec__push_minus(public.lec__push_cls(q.cls), q.done_cls);
+    with ins as (
+      insert into public.lec_more_log (id, sub_id)
+      select distinct q.id, s.id
+        from public.lec_push_sub s
+        join public.lec_key k on k.kh = s.kh
+        join public.lec__ros(p_main) r on r.skey = k.sid
+       where r.cls && v_cls
+         and public.lec__agreed(k.sid)
+         and (v_names is null or public.lec__norm(r.sname) = any (v_names))
+         and not exists (select 1 from public.lec_lis_try t where t.lis = q.id and t.sid = k.sid)
+         and not exists (select 1 from public.lec_doc_seen e where e.doc = q.id and e.sid = k.sid)
+         and not exists (select 1 from public.lec_omr_try y where y.omr = q.id and y.sid = k.sid and y.graded_at is not null)   -- OM1
+      on conflict (id, sub_id) do nothing
+      returning sub_id)
+    select coalesce(jsonb_agg(jsonb_build_object('sub', ins.sub_id, 'id', public.lec__more_mk(q.kind, q.id), 'k', q.kind, 't', q.title, 'o', jsonb_array_length(v_all))), '[]'::jsonb)
+      into v_one from ins;
+    v_all := v_all || v_one;
+    update public.lec_more_al set st = 'sent', due_at = null, sent_at = p_now, done_cls = public.lec__push_union(done_cls, v_cls) where id = q.id;
+  end loop;
+  select coalesce(jsonb_agg(b.o order by b.sid), '[]'::jsonb) into v_out
+    from (select s.id as sid,
+                 jsonb_build_object('sub', s.id, 'endpoint', s.endpoint, 'p256dh', s.p256dh, 'auth', s.auth,
+                   'ids', to_jsonb((array_agg(g.id order by g.o))[1:10]),
+                   't', left((array_agg(g.t order by g.o))[1], 80) || case when count(*) > 1 then ' 외 ' || (count(*) - 1)::text || '개' else '' end,
+                   'b', case when bool_and(g.k = 'lis') then case when count(*) = 1 then '새 듣기가 올라왔어요' else '새 듣기 ' || count(*)::text || '개가 올라왔어요' end
+                             when bool_and(g.k = 'doc') then case when count(*) = 1 then '새 수업 자료가 올라왔어요' else '새 수업 자료 ' || count(*)::text || '개가 올라왔어요' end
+                             when bool_and(g.k = 'omr') then case when count(*) = 1 then '새 OMR 과제가 올라왔어요' else '새 OMR 과제 ' || count(*)::text || '개가 올라왔어요' end   -- OM1
+                             when not bool_or(g.k = 'omr') then '새 듣기와 수업 자료가 올라왔어요'   -- OM1
+                             when not bool_or(g.k = 'doc') then '새 듣기와 OMR 과제가 올라왔어요'   -- OM1
+                             when not bool_or(g.k = 'lis') then '새 OMR 과제와 수업 자료가 올라왔어요'   -- OM1
+                             else '새 듣기, OMR 과제, 수업 자료가 올라왔어요' end) as o   -- OM1
+            from jsonb_to_recordset(v_all) as g(sub bigint, id text, k text, t text, o integer)
+            join public.lec_push_sub s on s.id = g.sub
+           group by s.id, s.endpoint, s.p256dh, s.auth) b;
+  return v_out;
+exception when others then
+  raise warning 'lec__more_items: % %', sqlstate, sqlerrm;
+  return '[]'::jsonb;
+end
+$$;
+
+-- (OM1) lec_more — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_more(p_key text) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  k      public.lec_key;
+  v_lis  jsonb;
+  v_doc  jsonb;
+begin
+  select * into k from public.lec_key where kh = public.lec__kh(p_key);
+  if not found then return jsonb_build_object('ok', false, 'err', 'key'); end if;
+  if not public.lec__agreed(k.sid) then return jsonb_build_object('ok', false, 'err', 'consent'); end if;
+  select coalesce(jsonb_agg(z.o order by z.posted_on desc, z.created_at desc), '[]'::jsonb) into v_lis
+    from (select l.posted_on, l.created_at,
+                 jsonb_build_object('id', l.id, 'title', l.title, 'on', l.posted_on, 'n', cardinality(a.ans), 'me', public.lec__lis_me(a.ans, t)) as o
+            from public.lec_lis l
+            join public.lec_aud a on a.id = l.aud
+            left join public.lec_lis_try t on t.lis = l.id and t.sid = k.sid
+           where public.lec__more_open(l.hidden, l.posted_on, l.class_ids, k.cls)
+           order by l.posted_on desc, l.created_at desc limit 60) z;
+  select coalesce(jsonb_agg(z.o order by z.posted_on desc, z.created_at desc), '[]'::jsonb) into v_doc
+    from (select d.posted_on, d.created_at,
+                 jsonb_build_object('id', d.id, 'title', d.title, 'k', d.kind, 'on', d.posted_on, 'n', jsonb_array_length(d.pg),
+                                    'seen', exists (select 1 from public.lec_doc_seen e where e.doc = d.id and e.sid = k.sid)) as o
+            from public.lec_doc d
+           where d.st = 'ok' and public.lec__more_open(d.hidden, d.posted_on, d.class_ids, k.cls)
+           order by d.posted_on desc, d.created_at desc limit 60) z;
+  return jsonb_build_object('ok', true, 'today', to_char(public.lec__set_today(), 'YYYY-MM-DD'), 'lis', v_lis, 'doc', v_doc) || public.lec__omr_home(k.sid, k.cls);   -- OM1
+end
+$$;
+
+-- (OM1) lec_file_ok — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_file_ok(p_bucket text, p_name text) returns boolean
+language plpgsql stable security definer set search_path = public as $$
+declare
+  k    public.lec_key;
+  m    text[] := regexp_match(coalesce(p_name, ''), '^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/(?:(a|f)|([pqx])[0-9]{2,3})\.[a-z0-9]{3,4}$');
+  v_c  text;
+begin
+  if m is null then return false; end if;
+  v_c := coalesce(m[2], m[3]);
+  if p_bucket = 'lec-aud' and public.lec__aud_key(public.lec__hdr('x-lec-put')) then return true; end if;
+  if public.lec__hdr('x-lec-key') = '' then return false; end if;
+  select * into k from public.lec_key where kh = public.lec__kh(public.lec__hdr('x-lec-key'));
+  if not found or not public.lec__agreed(k.sid) then return false; end if;
+  if p_bucket = 'lec-aud' then
+    return v_c in ('a', 'q', 'x') and (exists (   -- OM1
+      select 1 from public.lec_lis l
+       where l.aud = m[1]::uuid and public.lec__more_open(l.hidden, l.posted_on, l.class_ids, k.cls)
+         and (v_c <> 'x' or exists (select 1 from public.lec_lis_try t where t.lis = l.id and t.sid = k.sid and t.graded_at is not null)))
+      or exists (   -- OM1: 같은 회차의 OMR 과제
+      select 1 from public.lec_aud a
+        join public.lec_omr_key y on y.kd = 'mock' and y.grade = a.grade and y.yy = a.yy and y.mm = a.mm
+        join public.lec_omr o on o.key = y.id
+        left join public.lec_omr_try t on t.omr = o.id and t.sid = k.sid
+       where a.id = m[1]::uuid and a.st <> 'wait' and public.lec__omr_see(o, k.sid, k.cls)
+         and exists (select 1 from unnest(o.nos) as x(no) where x.no between 1 and cardinality(a.ans) and coalesce(y.ty[x.no - y.no1 + 1], '') !~ '^R')
+         and (v_c <> 'x' or t.graded_at is not null and substring(p_name from '/x([0-9]{2,3})[.]')::integer = any (o.nos)
+                            and substring(p_name from '/x([0-9]{2,3})[.]')::integer <> all (public.lec__omr_left(public.lec__omr_bad(o.nos, public.lec__omr_ak(y, o.nos), t.pick), t.fix)))));
+  elsif p_bucket = 'lec-doc' then
+    return v_c in ('p', 'f') and exists (
+      select 1 from public.lec_doc d
+       where d.id = m[1]::uuid and d.st = 'ok' and public.lec__more_open(d.hidden, d.posted_on, d.class_ids, k.cls) and (v_c = 'p' or d.save_on));
+  end if;
+  return false;
+end
+$$;
+
+-- (OM1) lec_see_ok — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_see_ok() returns text[]
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_hex text := public.lec__hdr('x-lec-see');
+  v_sid text;
+  v_my  text[];
+  v_cls text[];
+begin
+  if v_hex !~ '^([0-9a-f]{2}){3,200}$' or not public.lec__is_staff() then return '{}'::text[]; end if;
+  begin
+    v_sid := convert_from(decode(v_hex, 'hex'), 'UTF8');
+  exception when others then
+    return '{}'::text[];
+  end;
+  v_my := public.lec__my_sids();
+  if not coalesce('*' = any (v_my) or v_sid = any (v_my), false) or not public.lec__agreed(v_sid) then return '{}'::text[]; end if;
+  select t.cls into v_cls from public.lec__roster() t where t.skey = v_sid limit 1;
+  if not found then return '{}'::text[]; end if;
+  return coalesce((
+    select array_agg(distinct l.aud::text || '/' || z.c)
+      from (select l1.aud from public.lec_lis l1 where public.lec__more_open(l1.hidden, l1.posted_on, l1.class_ids, v_cls)   -- OM1
+            union   -- OM1: 같은 회차의 OMR 과제
+            select (public.lec__omr_aud(y, o.nos)).id from public.lec_omr o join public.lec_omr_key y on y.id = o.key and y.kd = 'mock' where public.lec__omr_see(o, v_sid, v_cls)) l   -- OM1
+     cross join (values ('a'), ('q'), ('x')) as z(c)
+     where l.aud is not null), '{}'::text[]);   -- SP1: 해설 x 도 늘(해 보기에서 채점하면 바로 봄 · 묻는 사람은 그 반 선생님뿐)
+end
+$$;
+
+-- (OM1) lec__set_move — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec__set_move(p_old text, p_new text) returns void
+language plpgsql volatile security definer set search_path = public as $$
+begin
+  if p_old is null or p_new is null or p_old = p_new or p_old = '' or p_new = '' then
+    return;
+  end if;
+  perform public.lec__fold_move(p_old, p_new);   -- FD1
+  delete from public.lec_set_prog xp
+   where xp.sid = p_old and exists (select 1 from public.lec_set_prog y where y.sid = p_new and y.set_id = xp.set_id);
+  update public.lec_set_prog xp set sid = p_new where xp.sid = p_old;
+  update public.lec_set_try xt set sid = p_new where xt.sid = p_old;
+  update public.lec_set_rec xr set sid = p_new where xr.sid = p_old;
+  if exists (select 1 from public.lec_rec_ok xo where xo.sid = p_new) then
+    delete from public.lec_rec_ok xo where xo.sid = p_old;
+  else
+    update public.lec_rec_ok xo set sid = p_new where xo.sid = p_old;
+  end if;
+  perform public.lec__lis_move(p_old, p_new);   -- LI1
+  perform public.lec__omr_move(p_old, p_new);   -- OM1
+end
+$$;
+
+-- (OM1) lec__set_gone — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec__set_gone() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.lec_set_prog xp where xp.sid = old.sid;
+  delete from public.lec_set_try xt where xt.sid = old.sid;
+  delete from public.lec_set_rec xr where xr.sid = old.sid and xr.st = 'gone';
+  update public.lec_set_rec xr set st = case when xr.st in ('wait', 'done') then 'old' else xr.st end, sid = ''
+   where xr.sid = old.sid;
+  delete from public.lec_rec_ok xo where xo.sid = old.sid;
+  perform public.lec__lis_move(old.sid, null);   -- LI1
+  perform public.lec__omr_move(old.sid, null);   -- OM1
+  return null;
+end
+$$;
+
+-- (OM1) lec_see — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_see(p_sid text, p_fn text, p_args jsonb default '{}'::jsonb)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_name text;
+  v_my   text[];
+  r      record;
+  a      jsonb := case when jsonb_typeof(p_args) = 'object' then p_args else '{}'::jsonb end;
+  v_key  text := replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');
+  v_r    jsonb;
+begin
+  select s.name into v_name from public.lec__staff() s;
+  if v_name is null then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if coalesce(p_fn, '') <> all (array['lec_home', 'lec_att', 'lec_mark_me', 'lec_views_me', 'lec_hk_me', 'lec_paper', 'lec_pdf', 'lec_qna_peek', 'lec_qna_list', 'lec_family',
+                                      'lec_range_me', 'lec_feed_me', 'lec_more', 'lec_lis_open', 'lec_doc_open', 'lec_set_home', 'lec_set_home_v2', 'lec_set_items', 'lec_set_more', 'lec_set_open_v2',
+                                      'lec_omr_open', 'lec_omr_chk_open']) then   -- OM1
+    return jsonb_build_object('ok', false, 'err', 'fn');
+  end if;
+  v_my := public.lec__my_sids();
+  if not coalesce('*' = any (v_my) or p_sid = any (v_my), false) then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  select t.skey, t.rid, t.sname, t.cls into r from public.lec__roster() t where t.skey = p_sid limit 1;
+  if not found then return jsonb_build_object('ok', false, 'err', 'nomatch'); end if;
+  begin
+    insert into public.lec_key (kh, sid, rid, pin, sname, cls, sch, dev, made_by)
+    values (public.lec__kh(v_key), r.skey, r.rid, '', r.sname, coalesce(r.cls, '{}'), public.lec__sch_of(r.skey), '학생으로 보기', v_name);
+    case p_fn
+      when 'lec_home'        then v_r := public.lec_home(v_key);
+      when 'lec_att'         then v_r := public.lec_att(v_key);
+      when 'lec_mark_me'     then v_r := public.lec_mark_me(v_key);
+      when 'lec_views_me'    then v_r := public.lec_views_me(v_key, (a ->> 'p_lecture')::uuid);
+      when 'lec_hk_me'       then v_r := public.lec_hk_me(v_key);
+      when 'lec_paper'       then v_r := public.lec_paper(v_key);
+      when 'lec_pdf'         then v_r := public.lec_pdf(v_key);
+      when 'lec_qna_peek'    then v_r := public.lec_qna_peek(v_key, (a ->> 'p_lecture')::uuid);
+      when 'lec_qna_list'    then v_r := public.lec_qna_list(v_key, (a ->> 'p_lecture')::uuid);
+      when 'lec_family'      then v_r := public.lec_family(v_key, coalesce(a ->> 'p_who', 's'));
+      when 'lec_range_me'    then v_r := public.lec_range_me(v_key);
+      when 'lec_feed_me'     then v_r := public.lec_feed_me(v_key, (a ->> 'p_after')::timestamptz, coalesce((a ->> 'p_n')::integer, 6), nullif(a -> 'p_pick', 'null'::jsonb));
+      when 'lec_more'        then v_r := public.lec_more(v_key);
+      when 'lec_lis_open'    then v_r := public.lec_lis_open(v_key, (a ->> 'p_id')::uuid);
+      when 'lec_doc_open'    then v_r := public.lec_doc_open(v_key, (a ->> 'p_id')::uuid);
+      when 'lec_omr_open'    then v_r := public.lec_omr_open(v_key, (a ->> 'p_id')::uuid);   -- OM1
+      when 'lec_omr_chk_open' then v_r := public.lec_omr_chk_open(v_key, (a ->> 'p_id')::uuid);   -- OM1
+      when 'lec_set_home'    then v_r := public.lec_set_home(v_key);
+      when 'lec_set_home_v2' then v_r := public.lec_set_home_v2(v_key, null);
+      when 'lec_set_items'   then v_r := public.lec_set_items(v_key, (a ->> 'p_set')::uuid);
+      when 'lec_set_more'    then v_r := public.lec_set_more(v_key, (a ->> 'p_from')::integer);
+      when 'lec_set_open_v2' then v_r := public.lec_set_open_v2(v_key, (a ->> 'p_set')::uuid, a ->> 'p_md');
+    end case;
+    raise exception using errcode = 'LSEE0', message = 'LEC_SEE_UNDO';   -- 여기까지 쓴 것을 통째로 되돌림(답 v_r 만 남음)
+  exception when sqlstate 'LSEE0' then null;
+  end;
+  return jsonb_build_object('ok', true, 'r', v_r);
+end
+$$;
+
+-- (OM1) lec_see_try — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_see_try(p_sid text, p_fn text, p_args jsonb, p_st jsonb)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_name text;
+  v_my   text[];
+  r      record;
+  rr     public.lec_set_rec;
+  a      jsonb := case when jsonb_typeof(p_args) = 'object' then p_args else '{}'::jsonb end;
+  z      jsonb := case when p_st is null or jsonb_typeof(p_st) = 'null' then '{}'::jsonb else p_st end;
+  v_key  text := replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');
+  v_kh   text;
+  v_nn   text;
+  v_day  date := public.lec__set_today();
+  v_set  uuid;
+  v_sh   uuid[] := '{}'::uuid[];   -- 날을 하루 물린 판(오늘 본 횟수를 세지 않게)
+  v_in   uuid[] := '{}'::uuid[];   -- 보낸 것에 들어 있던 판
+  v_r    jsonb;
+  v_o    jsonb := '{}'::jsonb;
+  j      jsonb;
+  v_err  text;
+begin
+  select s.name into v_name from public.lec__staff() s;
+  if v_name is null then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  if coalesce(p_fn, '') <> all (array['lec_home', 'lec_att', 'lec_mark_me', 'lec_views_me', 'lec_hk_me', 'lec_paper', 'lec_pdf', 'lec_qna_peek', 'lec_qna_list', 'lec_family',
+                                      'lec_range_me', 'lec_feed_me', 'lec_more', 'lec_lis_open', 'lec_doc_open', 'lec_set_home', 'lec_set_home_v2', 'lec_set_items', 'lec_set_more', 'lec_set_open_v2',
+                                      'lec_set_card', 'lec_set_test', 'lec_set_ans', 'lec_set_due', 'lec_lis_save', 'lec_rec_begin', 'lec_rx_begin', 'lec_rec_done',
+                                      'lec_mark_set', 'lec_hk_tap', 'lec_ask', 'lec_qdel', 'lec_voice_put', 'lec_voice_me', 'lec_voice_del', 'lec_cheer_put',
+                                      'lec_omr_open', 'lec_omr_chk_open', 'lec_omr_save', 'lec_omr_chk_save']) then   -- OM1
+    return jsonb_build_object('ok', false, 'err', 'fn');
+  end if;
+  v_my := public.lec__my_sids();
+  if not coalesce('*' = any (v_my) or p_sid = any (v_my), false) then return jsonb_build_object('ok', false, 'err', 'forbidden'); end if;
+  select t.skey, t.rid, t.sname, t.cls into r from public.lec__roster() t where t.skey = p_sid limit 1;
+  if not found then return jsonb_build_object('ok', false, 'err', 'nomatch'); end if;
+  if jsonb_typeof(z) <> 'object' then return jsonb_build_object('ok', false, 'err', 'state'); end if;
+  if octet_length(z::text) > 1500000
+     or exists (select 1 from jsonb_each(z) as q(k, v)
+                 where q.k <> all (array['prog', 'try', 'lis', 'rec', 'qna', 'voice', 'cheer', 'mark', 'hk', 'omr', 'chk']) or jsonb_typeof(q.v) <> 'array') then
+    return jsonb_build_object('ok', false, 'err', 'state');
+  end if;
+  v_kh := public.lec__kh(v_key);
+  v_nn := substr(r.skey, length(r.rid) + 2);
+  begin
+    -- 그 학생이 지금 쓰고 있으면 0.7초만 기다림(서로 막히면 늘 이쪽이 물러남)
+    perform set_config('lock_timeout', '700ms', true);
+    insert into public.lec_key (kh, sid, rid, pin, sname, cls, sch, dev, made_by)
+    values (v_kh, r.skey, r.rid, '', r.sname, coalesce(r.cls, '{}'), public.lec__sch_of(r.skey), '학생으로 보기', v_name);
+
+    -- 1) 지금까지 해 본 것을 이 학생 줄 위에 얹음(학생 · 기기 칸은 늘 여기서 넣음 · 지금 열려 있지 않은 세트와 없어진 듣기 · 강의의 줄은 말없이 뺌)
+    begin
+      if z ? 'prog' then
+        delete from public.lec_set_prog x using jsonb_array_elements(z -> 'prog') as t(e) where x.sid = r.skey and x.set_id = (t.e ->> 'set_id')::uuid;
+        insert into public.lec_set_prog
+        select p.* from jsonb_array_elements(z -> 'prog') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_set_prog, t.e || jsonb_build_object('sid', r.skey)) as p
+         where exists (select 1 from public.lec_set q where q.id = p.set_id and public.lec__set_open(q, r.cls, r.skey));
+      end if;
+      if z ? 'try' then
+        -- 지우지 않고 덮음(그 판에 딸린 고침 줄이 함께 지워지지 않게)
+        select coalesce(array_agg((t.e ->> 'id')::uuid), '{}'::uuid[]) into v_in from jsonb_array_elements(z -> 'try') as t(e);
+        insert into public.lec_set_try as x
+        select p.* from jsonb_array_elements(z -> 'try') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_set_try, t.e || jsonb_build_object('sid', r.skey)) as p
+         where p.set_id is null or exists (select 1 from public.lec_set q where q.id = p.set_id and public.lec__set_open(q, r.cls, r.skey))
+        on conflict (id) do update set day = excluded.day, n = excluded.n, qs = excluded.qs, ans = excluded.ans, got = excluded.got, sc = excluded.sc,
+                                       done_at = excluded.done_at, drawn = excluded.drawn
+         where x.sid = excluded.sid;
+      end if;
+      if z ? 'lis' then
+        delete from public.lec_lis_try x using jsonb_array_elements(z -> 'lis') as t(e) where x.sid = r.skey and x.lis = (t.e ->> 'lis')::uuid;
+        insert into public.lec_lis_try
+        select p.* from jsonb_array_elements(z -> 'lis') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_lis_try, t.e || jsonb_build_object('sid', r.skey)) as p
+         where exists (select 1 from public.lec_lis q where q.id = p.lis);
+      end if;
+      if z ? 'omr' then   -- OM1
+        delete from public.lec_omr_try x using jsonb_array_elements(z -> 'omr') as t(e) where x.sid = r.skey and x.omr = (t.e ->> 'omr')::uuid;
+        insert into public.lec_omr_try
+        select p.* from jsonb_array_elements(z -> 'omr') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_omr_try, t.e || jsonb_build_object('sid', r.skey)) as p
+         where exists (select 1 from public.lec_omr q where q.id = p.omr);
+      end if;
+      if z ? 'chk' then   -- OM1
+        delete from public.lec_omr_chk x using jsonb_array_elements(z -> 'chk') as t(e) where x.sid = r.skey and x.omr = (t.e ->> 'omr')::uuid;
+        insert into public.lec_omr_chk
+        select p.* from jsonb_array_elements(z -> 'chk') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_omr_chk, t.e || jsonb_build_object('sid', r.skey)) as p
+         where exists (select 1 from public.lec_omr q where q.id = p.omr);
+      end if;
+      if z ? 'rec' then
+        delete from public.lec_set_rec x using jsonb_array_elements(z -> 'rec') as t(e) where x.sid = r.skey and x.id = (t.e ->> 'id')::uuid;
+        insert into public.lec_set_rec
+        select p.* from jsonb_array_elements(z -> 'rec') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_set_rec, t.e || jsonb_build_object('sid', r.skey)) as p
+         where exists (select 1 from public.lec_set q where q.id = p.set_id and public.lec__set_open(q, r.cls, r.skey));
+      end if;
+      if z ? 'qna' then
+        -- 지우지 않고 덮음(내 질문에 달린 선생님 답이 함께 지워지지 않게) · 선생님 글은 못 끼움
+        insert into public.lec_qna as x
+        select p.* from jsonb_array_elements(z -> 'qna') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_qna, t.e || jsonb_build_object('sid', r.skey, 'sname', r.sname, 'teacher', null)) as p
+         where exists (select 1 from public.lec_lecture q where q.id = p.lecture_id)
+         order by (p.parent is not null)
+        on conflict (id) do update set body = excluded.body, stu_seen = excluded.stu_seen, deleted = excluded.deleted
+         where x.sid = excluded.sid;
+      end if;
+      if z ? 'voice' then
+        insert into public.lec_voice
+        select p.* from jsonb_array_elements(z -> 'voice') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_voice, t.e || jsonb_build_object('sid', r.skey, 'sname', r.sname, 'kh', v_kh, 'by_staff', false, 'teacher', null)) as p
+         order by (p.parent is not null);
+      end if;
+      if z ? 'cheer' then
+        delete from public.lec_cheer x using jsonb_array_elements(z -> 'cheer') as t(e) where x.sid = r.skey and x.day = (t.e ->> 'day')::date;
+        insert into public.lec_cheer
+        select p.* from jsonb_array_elements(z -> 'cheer') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_cheer, t.e || jsonb_build_object('sid', r.skey)) as p;
+      end if;
+      if z ? 'mark' then   -- 꺼서 지운 표시도 있어 통째로 바꿈
+        delete from public.lec_mark x where x.sid = r.skey;
+        insert into public.lec_mark
+        select p.* from jsonb_array_elements(z -> 'mark') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_mark, t.e || jsonb_build_object('sid', r.skey)) as p
+         where exists (select 1 from public.lec_lecture q where q.id = p.lecture_id);
+      end if;
+      if z ? 'hk' then
+        delete from public.lec_hk x where x.rid = r.rid and x.nn = v_nn;
+        insert into public.lec_hk
+        select p.* from jsonb_array_elements(z -> 'hk') as t(e)
+         cross join lateral jsonb_populate_record(null::public.lec_hk, t.e || jsonb_build_object('rid', r.rid, 'nn', v_nn)) as p;
+      end if;
+    exception
+      when lock_not_available or deadlock_detected then v_err := 'busy';
+      when others then v_err := 'state';
+    end;
+
+    if v_err is null then
+      -- 2) 다른 점: 오늘 끝낸 판은 어제 본 것으로(하루 횟수 · 문법 «내일») · 통과한 세트의 시험은 처음부터
+      if p_fn in ('lec_set_home', 'lec_set_home_v2', 'lec_set_more', 'lec_set_card', 'lec_set_test', 'lec_set_ans', 'lec_set_due') then
+        with u as (update public.lec_set_try x set day = v_day - 1 where x.sid = r.skey and x.day = v_day and x.done_at is not null returning x.id)
+        select coalesce(array_agg(u.id), '{}'::uuid[]) into v_sh from u;
+      end if;
+      if p_fn = 'lec_set_test' then
+        v_set := (a ->> 'p_set')::uuid;
+        update public.lec_set_prog x set pass_at = null, kn = '{}'::text[], tn = 0, f1 = null, last_sc = null, best = 0
+         where x.sid = r.skey and x.set_id = v_set
+           and not exists (select 1 from public.lec_set_try t where t.sid = r.skey and t.set_id = v_set and t.done_at is null)
+           and (x.pass_at is not null
+                or exists (select 1 from public.lec_set q
+                            where q.id = v_set and q.kind = 'voc' and public.lec__set_tq(q.n, q.test_n) is null and x.tn > 0
+                              and (select count(*) from unnest(x.kn) as y(kk)
+                                    where y.kk in (select u.e ->> 'k' from jsonb_array_elements(q.items) as u(e))) >= public.lec__set_needp(q.n, q.pass_pc)));
+      end if;
+
+      -- 3) 실제 학생 함수를 그대로 부름
+      case p_fn
+        when 'lec_home'        then v_r := public.lec_home(v_key);
+        when 'lec_att'         then v_r := public.lec_att(v_key);
+        when 'lec_mark_me'     then v_r := public.lec_mark_me(v_key);
+        when 'lec_views_me'    then v_r := public.lec_views_me(v_key, (a ->> 'p_lecture')::uuid);
+        when 'lec_hk_me'       then v_r := public.lec_hk_me(v_key);
+        when 'lec_paper'       then v_r := public.lec_paper(v_key);
+        when 'lec_pdf'         then v_r := public.lec_pdf(v_key);
+        when 'lec_qna_peek'    then v_r := public.lec_qna_peek(v_key, (a ->> 'p_lecture')::uuid);
+        when 'lec_qna_list'    then v_r := public.lec_qna_list(v_key, (a ->> 'p_lecture')::uuid);
+        when 'lec_family'      then v_r := public.lec_family(v_key, coalesce(a ->> 'p_who', 's'));
+        when 'lec_range_me'    then v_r := public.lec_range_me(v_key);
+        when 'lec_feed_me'     then v_r := public.lec_feed_me(v_key, (a ->> 'p_after')::timestamptz, coalesce((a ->> 'p_n')::integer, 6), nullif(a -> 'p_pick', 'null'::jsonb));
+        when 'lec_more'        then v_r := public.lec_more(v_key);
+        when 'lec_lis_open'    then v_r := public.lec_lis_open(v_key, (a ->> 'p_id')::uuid);
+        when 'lec_doc_open'    then v_r := public.lec_doc_open(v_key, (a ->> 'p_id')::uuid);
+        when 'lec_set_home'    then v_r := public.lec_set_home(v_key);
+        when 'lec_set_home_v2' then v_r := public.lec_set_home_v2(v_key, null);
+        when 'lec_set_items'   then v_r := public.lec_set_items(v_key, (a ->> 'p_set')::uuid);
+        when 'lec_set_more'    then v_r := public.lec_set_more(v_key, (a ->> 'p_from')::integer);
+        when 'lec_set_open_v2' then v_r := public.lec_set_open_v2(v_key, (a ->> 'p_set')::uuid, a ->> 'p_md');
+        when 'lec_set_card'    then v_r := public.lec_set_card(v_key, (a ->> 'p_set')::uuid, a -> 'p_marks');
+        when 'lec_set_test'    then v_r := public.lec_set_test(v_key, v_set);
+        when 'lec_set_ans'     then v_r := public.lec_set_ans(v_key, (a ->> 'p_try')::uuid, (a ->> 'p_i')::integer, a ->> 'p_v');
+        when 'lec_set_due'     then v_r := public.lec_set_due(v_key);
+        when 'lec_lis_save'    then v_r := public.lec_lis_save(v_key, (a ->> 'p_id')::uuid, a -> 'p_d');
+        when 'lec_omr_open'    then v_r := public.lec_omr_open(v_key, (a ->> 'p_id')::uuid);   -- OM1
+        when 'lec_omr_chk_open' then v_r := public.lec_omr_chk_open(v_key, (a ->> 'p_id')::uuid);   -- OM1
+        when 'lec_omr_save'    then v_r := public.lec_omr_save(v_key, (a ->> 'p_id')::uuid, a -> 'p_d');   -- OM1
+        when 'lec_omr_chk_save' then v_r := public.lec_omr_chk_save(v_key, (a ->> 'p_id')::uuid, a -> 'p_d');   -- OM1
+        when 'lec_rec_begin'   then v_r := public.lec_rec_begin(v_key, (a ->> 'p_set')::uuid, a ->> 'p_k', a ->> 'p_mime', (a ->> 'p_bytes')::integer, (a ->> 'p_ms')::integer);
+        when 'lec_rx_begin'    then v_r := public.lec_rx_begin(v_key, (a ->> 'p_set')::uuid, a ->> 'p_kind', a ->> 'p_k', a ->> 'p_mime', (a ->> 'p_bytes')::integer, (a ->> 'p_ms')::integer,
+                                                               a ->> 'p_wv', nullif(a -> 'p_seg', 'null'::jsonb));
+        when 'lec_rec_done'    then   -- 실제 함수와 같은 차례 · 올린 파일이 있는지만 안 봄(파일은 이 화면 밖으로 나가지 않음)
+          select * into rr from public.lec_set_rec x where x.id = (a ->> 'p_id')::uuid and x.sid = r.skey;
+          if not found or rr.st <> 'wait' then
+            v_r := jsonb_build_object('ok', false, 'err', 'none');
+          elsif now() > rr.exp_at + interval '5 minutes' then
+            v_r := jsonb_build_object('ok', false, 'err', 'late');
+          else
+            update public.lec_set_rec x set st = 'old' where x.sid = rr.sid and x.set_id = rr.set_id and x.k = rr.k and x.st = 'done' and x.id <> rr.id;
+            update public.lec_set_rec x set st = 'done', done_at = now(), mark = '', why = 0, heard_by = '', heard_at = null where x.id = rr.id;
+            v_r := jsonb_build_object('ok', true, 'st', 'sent');
+          end if;
+        when 'lec_mark_set'    then v_r := public.lec_mark_set(v_key, (a ->> 'p_lecture')::uuid, (a ->> 'p_at')::integer, (a ->> 'p_on')::boolean);
+        when 'lec_hk_tap'      then v_r := public.lec_hk_tap(v_key, a ->> 'p_cls', a ->> 'p_dk', a ->> 'p_t', (a ->> 'p_v')::integer);
+        when 'lec_ask'         then v_r := public.lec_ask(v_key, (a ->> 'p_lecture')::uuid, a ->> 'p_body', (a ->> 'p_at')::integer, coalesce((a ->> 'p_private')::boolean, true),
+                                                          (a ->> 'p_parent')::uuid, coalesce(a ->> 'p_kind', 'content'));
+        when 'lec_qdel'        then   -- 해 본 질문만 지움
+          if exists (select 1 from jsonb_array_elements(coalesce(z -> 'qna', '[]'::jsonb)) as t(e) where t.e ->> 'id' = a ->> 'p_id') then v_r := public.lec_qdel(v_key, (a ->> 'p_id')::uuid);
+          else v_r := jsonb_build_object('ok', false, 'err', 'preview'); end if;
+        when 'lec_voice_put'   then v_r := public.lec_voice_put(v_key, a ->> 'p_cat', a ->> 'p_body', a ->> 'p_who', coalesce(a ->> 'p_whn', ''), (a ->> 'p_parent')::uuid, a ->> 'p_cid');
+        when 'lec_voice_me'    then v_r := public.lec_voice_me(v_key, coalesce((a ->> 'p_seen')::boolean, false));
+        when 'lec_voice_del'   then
+          if exists (select 1 from jsonb_array_elements(coalesce(z -> 'voice', '[]'::jsonb)) as t(e) where t.e ->> 'id' = a ->> 'p_id') then v_r := public.lec_voice_del(v_key, (a ->> 'p_id')::uuid);
+          else v_r := jsonb_build_object('ok', false, 'err', 'preview'); end if;
+        when 'lec_cheer_put'   then v_r := public.lec_cheer_put(v_key, (a ->> 'p_w')::integer);
+      end case;
+
+      -- 4) 이번에 새로 쓴 줄만 모음(얹은 것 + 방금 바뀐 것 · 이 부름이 쓴 줄은 xmin 이 이 부름 번호와 같거나 큼) · 날을 물린 판은 제 날로 돌리고, 보낸 것에 없던 판이면 뺌
+      update public.lec_set_try x set day = v_day where x.id = any (v_sh);
+      select jsonb_agg(to_jsonb(x) - 'sid') into j from public.lec_set_prog x where x.sid = r.skey and age(x.xmin) <= 0;
+      if j is not null then v_o := v_o || jsonb_build_object('prog', j); end if;
+      select jsonb_agg(to_jsonb(x) - 'sid' order by x.created_at, x.id) into j from public.lec_set_try x
+       where x.sid = r.skey and age(x.xmin) <= 0 and (x.id <> all (v_sh) or x.id = any (v_in));
+      if j is not null then v_o := v_o || jsonb_build_object('try', j); end if;
+      select jsonb_agg(to_jsonb(x) - 'sid') into j from public.lec_lis_try x where x.sid = r.skey and age(x.xmin) <= 0;
+      if j is not null then v_o := v_o || jsonb_build_object('lis', j); end if;
+      select jsonb_agg(to_jsonb(x) - 'sid') into j from public.lec_omr_try x where x.sid = r.skey and age(x.xmin) <= 0;   -- OM1
+      if j is not null then v_o := v_o || jsonb_build_object('omr', j); end if;   -- OM1
+      select jsonb_agg(to_jsonb(x) - 'sid') into j from public.lec_omr_chk x where x.sid = r.skey and age(x.xmin) <= 0;   -- OM1
+      if j is not null then v_o := v_o || jsonb_build_object('chk', j); end if;   -- OM1
+      select jsonb_agg(to_jsonb(x) - 'sid' order by x.at, x.id) into j from public.lec_set_rec x where x.sid = r.skey and age(x.xmin) <= 0;
+      if j is not null then v_o := v_o || jsonb_build_object('rec', j); end if;
+      select jsonb_agg(to_jsonb(x) - 'sid' - 'sname' order by x.created_at, x.id) into j from public.lec_qna x where x.sid = r.skey and x.teacher is null and age(x.xmin) <= 0;
+      if j is not null then v_o := v_o || jsonb_build_object('qna', j); end if;
+      select jsonb_agg(to_jsonb(x) - 'sid' - 'sname' - 'kh' order by x.created_at, x.id) into j from public.lec_voice x where x.kh = v_kh;
+      if j is not null then v_o := v_o || jsonb_build_object('voice', j); end if;
+      select jsonb_agg(to_jsonb(x) - 'sid') into j from public.lec_cheer x where x.sid = r.skey and age(x.xmin) <= 0;
+      if j is not null then v_o := v_o || jsonb_build_object('cheer', j); end if;
+      if z ? 'mark' or p_fn = 'lec_mark_set' then
+        select coalesce(jsonb_agg(to_jsonb(x) - 'sid'), '[]'::jsonb) into j from public.lec_mark x where x.sid = r.skey;
+        v_o := v_o || jsonb_build_object('mark', j);
+      end if;
+      if z ? 'hk' or p_fn = 'lec_hk_tap' then
+        select coalesce(jsonb_agg(to_jsonb(x) - 'rid' - 'nn'), '[]'::jsonb) into j from public.lec_hk x where x.rid = r.rid and x.nn = v_nn;
+        v_o := v_o || jsonb_build_object('hk', j);
+      end if;
+    end if;
+    raise exception using errcode = 'LSEE0', message = 'LEC_SEE_UNDO';   -- 열쇠 · 얹은 것 · 방금 쓴 것을 통째로 되돌림(답 v_r · v_o · v_err 만 남음)
+  exception
+    when sqlstate 'LSEE0' then null;
+    when lock_not_available or deadlock_detected then v_err := 'busy';
+  end;
+  if v_err is not null then return jsonb_build_object('ok', false, 'err', v_err); end if;
+  return jsonb_build_object('ok', true, 'r', v_r, 'st', v_o);
+end
+$$;
+
+-- (OM1) lec_set_put — 앞 정의에서 표시한 줄만 바꿈
+create or replace function public.lec_set_put(p_id uuid, p_kind text, p_title text, p_cls text[], p_on date, p_items jsonb, p_pick integer[])
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  s       public.lec_set;
+  v_title text := btrim(coalesce(p_title, ''));
+  v_cls   text[];
+  v_chk   jsonb;
+  v_items jsonb;
+  v_n     integer;
+  v_pick  text[] := '{}';
+  v_id    uuid;
+  v_hi    integer := 0;
+  v_sp    jsonb;
+begin
+  if not public.lec_set_is_admin() then
+    return jsonb_build_object('ok', false, 'err', 'forbidden');
+  end if;
+  if p_id is not null then
+    perform pg_advisory_xact_lock(hashtext('lec_box'));   -- FD1: 보관함과 같은 자물쇠(폴더 세트면 보관함 세트도 고침)
+    select * into s from public.lec_set xs where xs.id = p_id for update;
+    if not found then
+      return jsonb_build_object('ok', false, 'err', 'none');
+    end if;
+    if s.kind is distinct from p_kind then
+      return jsonb_build_object('ok', false, 'err', 'kind');
+    end if;
+  end if;
+  if p_kind is null or p_kind not in ('voc', 'gu', 'gram') then
+    return jsonb_build_object('ok', false, 'err', 'kind');
+  end if;
+  if char_length(v_title) not between 1 and 60 then
+    return jsonb_build_object('ok', false, 'err', 'title');
+  end if;
+  select coalesce(array_agg(w.c order by w.o), '{}'::text[]) into v_cls
+    from (select btrim(u.c) as c, min(u.o) as o
+            from unnest(coalesce(p_cls, '{}'::text[])) with ordinality as u(c, o)
+           where btrim(coalesce(u.c, '')) not in ('', '*')
+           group by btrim(u.c)) w;
+  if s.box_id is null and (array_position(coalesce(p_cls, '{}'::text[]), '*') is not null or cardinality(v_cls) not between (case when s.fold and cardinality(s.class_ids) = 0 and cardinality(s.sids) > 0 then 0 else 1 end) and 30) then   -- OM1
+    return jsonb_build_object('ok', false, 'err', 'cls');
+  end if;
+  if jsonb_typeof(p_items) is distinct from 'array' or octet_length(p_items::text) > 1048576 then
+    return jsonb_build_object('ok', false, 'err', 'input');
+  end if;
+  v_n := jsonb_array_length(p_items);
+  if v_n = 0 then
+    return jsonb_build_object('ok', false, 'err', 'items');
+  end if;
+  if p_kind <> 'gu' and v_n > (case p_kind when 'voc' then 300 else 50 end) then
+    return jsonb_build_object('ok', false, 'err', 'limit');
+  end if;
+  v_chk := public.lec__set_check(p_kind, p_items);
+  if not coalesce((v_chk ->> 'ok')::boolean, false) then
+    return v_chk;
+  end if;
+  -- FD1: 폴더 세트 = 보관함 세트를 고치고 맞춤에 맡김(볼 사람 · 공개일은 폴더에서만)
+  if s.box_id is not null then
+    v_title := public.lec__box_nm(p_title);
+    if char_length(v_title) not between 1 and 60 then
+      return jsonb_build_object('ok', false, 'err', 'title');
+    end if;
+    if exists (select 1 from public.lec_box x join public.lec_box y on y.folder = x.folder and y.id <> x.id where x.id = s.box_id and y.title = v_title) then
+      return jsonb_build_object('ok', false, 'err', 'dup');
+    end if;
+    v_sp := case when p_kind = 'voc' then public.lec__box_split(v_chk -> 'items') else jsonb_build_object('items', v_chk -> 'items') end;
+    update public.lec_box x set title = v_title, items = v_sp -> 'items', ex = nullif(v_sp -> 'ex', 'null'::jsonb), n = v_n, updated_at = now()
+     where x.id = s.box_id and (x.title, x.items, coalesce(x.ex, 'null'::jsonb)) is distinct from (v_title, v_sp -> 'items', coalesce(v_sp -> 'ex', 'null'::jsonb));
+    perform public.lec__fold_sync(array[s.box_id], false);
+    select * into s from public.lec_set xs where xs.id = p_id;
+    return jsonb_build_object('ok', true, 'id', s.id, 'n', s.n, 'pick', to_jsonb(public.lec__set_rk(s.id, s.kind, s.items, s.rec_n)), 'items', s.items);
+  end if;
+  -- 열쇠 상한(11-23 §8-246): 한 세트에서 한 번 쓴 열쇠는 다시 안 씀 · 고칠 때 k_hi 가 비었으면 처음 한 번만 문항 · 학생 기록에서 채움
+  if p_id is not null then
+    v_hi := coalesce(s.k_hi, public.lec__set_khi(s.id, s.items));
+  end if;
+  v_items := public.lec__set_keys(p_kind, case when p_id is null then '[]'::jsonb else s.items end, v_chk -> 'items', v_hi);
+  select greatest(v_hi, coalesce(max(substr(u.e ->> 'k', 2)::integer), 0)) into v_hi
+    from jsonb_array_elements(v_items) as u(e)
+   where coalesce(u.e ->> 'k', '') ~ '^k[0-9]{1,6}$';
+  -- (11-30 §8-252 · 원장님 «스피킹 녹음제출은 선생님이 구문을 올리는거 다 하도록») 녹음 문장 = 고른 문장(lec__set_rk) ·
+  --   p_pick(옛 관리 화면이 보내는 ★)은 받되 안 봄('pick' 오류 없음) · pick 칸은 늘 '{}'(칸 · 제약 그대로) · 돌려주는 'pick' = 녹음 문장 열쇠 ·
+  --   rec_n(스피킹 문장 수 · lec_set_recn)은 안 건드림 = 고쳐도 그대로 · 새 세트는 비어(null) 전부
+  if p_id is null then
+    insert into public.lec_set (kind, title, class_ids, posted_on, items, n, pick, made_by, k_hi)
+    values (p_kind, v_title, v_cls, coalesce(p_on, public.lec__set_today()), v_items, v_n, v_pick, 'Benjamin', v_hi)
+    returning id into v_id;
+  else
+    update public.lec_set xs
+       set title = v_title, class_ids = v_cls, posted_on = coalesce(p_on, xs.posted_on), items = v_items, n = v_n,
+           pick = v_pick, updated_at = now(), k_hi = v_hi, fold = cardinality(v_cls) = 0, sids = case when cardinality(v_cls) = 0 then xs.sids else '{}'::text[] end   -- FD1: 보관함에서 떨어진 옛 폴더 세트를 고치면 보통 세트 · OM1: 고른 학생만 있는 세트는 그대로
+     where xs.id = p_id;
+    v_id := p_id;
+  end if;
+  return jsonb_build_object('ok', true, 'id', v_id, 'n', v_n, 'pick', to_jsonb(public.lec__set_rk(v_id, p_kind, v_items, case when p_id is null then null else s.rec_n end)), 'items', v_items);
+end
+$$;
+
+-- 사) 권한
+revoke all on function public.lec__omr_on(jsonb), public.lec__omr_int(jsonb, integer, integer), public.lec__omr_ints(jsonb, integer, integer), public.lec__omr_txt(jsonb), public.lec__omr_ans(jsonb),
+  public.lec__omr_tys(jsonb, integer), public.lec__omr_no(integer[]), public.lec__omr_arr(integer[], integer, integer), public.lec__omr_set(integer[], integer[], jsonb, integer, integer), public.lec__omr_step(jsonb),
+  public.lec__omr_ak(public.lec_omr_key, integer[]), public.lec__omr_ty(public.lec_omr_key, integer[]), public.lec__omr_bad(integer[], text[], integer[]), public.lec__omr_left(integer[], jsonb),
+  public.lec__omr_al(text), public.lec__omr_sec(integer, timestamptz), public.lec__omr_in(public.lec_omr, public.lec_omr_try), public.lec__omr_src(public.lec_omr_key), public.lec__omr_aud(public.lec_omr_key, integer[]),
+  public.lec__omr_res(public.lec_omr, public.lec_omr_key, public.lec_omr_try), public.lec__omr_s(public.lec_omr_try, jsonb), public.lec__omr_fx(public.lec_omr_key, integer[], jsonb, integer[]),
+  public.lec__omr_chk_ak(jsonb), public.lec__omr_chk_ok(public.lec_omr_chk), public.lec__omr_ready(public.lec_omr_chk), public.lec__omr_chk_js(public.lec_omr_chk),
+  public.lec__omr_vo(public.lec_omr_key, text, jsonb), public.lec__omr_vs(jsonb), public.lec__omr_va(jsonb), public.lec__omr_vo4(jsonb), public.lec__omr_mk(public.lec_omr, public.lec_omr_key, text, text[], integer[], date),
+  public.lec__omr_one(public.lec_omr, public.lec_omr_key, text), public.lec__omr_see(public.lec_omr, text, text[]), public.lec__omr_home(text, text[]), public.lec__omr_chk_one(public.lec_omr, public.lec_omr_chk),
+  public.lec__omr_move(text, text), public.lec__omr_cz(public.lec_omr, public.lec_omr_key, public.lec_omr_try, jsonb), public.lec__omr_kids(text[]),
+  public.lec__omr_g(text), public.lec__omr_who(text), public.lec__omr_wk(text), public.lec__omr_ex(text, integer, text), public.lec__omr_vow(text), public.lec__omr_pool(text, text[], text, integer) from public, anon, authenticated;
+revoke all on function public.lec_omr_box(), public.lec_omr_key_get(uuid), public.lec_omr_key_put(jsonb), public.lec_omr_key_del(uuid), public.lec_omr_put(jsonb), public.lec_omr_del(uuid),
+  public.lec_omr_list(), public.lec_omr_staff(uuid), public.lec_omr_stu(text), public.lec_omr_sheet(uuid, text[], text), public.lec_omr_redo(uuid, text),
+  public.lec_omr_new(text, text, integer), public.lec_omr_vset(text) from public, anon;
+grant execute on function public.lec_omr_box(), public.lec_omr_key_get(uuid), public.lec_omr_key_put(jsonb), public.lec_omr_key_del(uuid), public.lec_omr_put(jsonb), public.lec_omr_del(uuid),
+  public.lec_omr_list(), public.lec_omr_staff(uuid), public.lec_omr_stu(text), public.lec_omr_sheet(uuid, text[], text), public.lec_omr_redo(uuid, text),
+  public.lec_omr_new(text, text, integer), public.lec_omr_vset(text) to authenticated;
+revoke all on function public.lec_omr_open(text, uuid), public.lec_omr_save(text, uuid, jsonb), public.lec_omr_chk_open(text, uuid), public.lec_omr_chk_save(text, uuid, jsonb),
+  public.lec_omr_have(text), public.lec_omr_box_put(text, jsonb) from public;
+grant execute on function public.lec_omr_open(text, uuid), public.lec_omr_save(text, uuid, jsonb), public.lec_omr_chk_open(text, uuid), public.lec_omr_chk_save(text, uuid, jsonb),
+  public.lec_omr_have(text), public.lec_omr_box_put(text, jsonb) to anon, authenticated;
+
+-- 아) 마흔두째 스스로 점검(가짜 답안지 · 가짜 반 · 학생 둘 · 이름은 찍지 않음 · 끝에 통째로 되돌림 · 밖으로 나가는 것 없음)
+do $$
+declare
+  v_x    text := 'selftest-om1-' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 12);
+  v_r    text := 'zz' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 12);
+  v_ka   text := replace(gen_random_uuid()::text, '-', '');
+  v_kb   text := replace(gen_random_uuid()::text, '-', '');
+  v_sa   text;
+  v_sb   text;
+  v_s    text;
+  v_k1   uuid;
+  v_aud  uuid;
+  v_o    uuid;
+  v_d    date := public.lec__set_today();
+  v_j    jsonb := '{"s": ["A small tree grew.", "It gave shade."], "st": "물음", "o": ["a", "b", "c", "d", "e"], "k": [1], "w": "W글", "v": [["shade", "그늘", "바위", "구름"], ["tree", "나무", "돌", "물"], ["grew", "자랐다", "잤다", "갔다"]], "e": "E글"}';
+  r      jsonb;
+  f      text;
+begin
+  begin
+    -- 권한 · 표
+    select string_agg(p.proname, ' · ') into f from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname like 'lec\_\_omr\_%'
+       and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'));
+    if f is not null then raise exception '점검 실패(OM1 · 권한) %', f; end if;
+    foreach f in array array['public.lec_omr_box()', 'public.lec_omr_key_get(uuid)', 'public.lec_omr_key_put(jsonb)', 'public.lec_omr_key_del(uuid)', 'public.lec_omr_put(jsonb)', 'public.lec_omr_del(uuid)', 'public.lec_omr_list()',
+                             'public.lec_omr_staff(uuid)', 'public.lec_omr_stu(text)', 'public.lec_omr_sheet(uuid, text[], text)', 'public.lec_omr_redo(uuid, text)', 'public.lec_omr_new(text, text, integer)', 'public.lec_omr_vset(text)'] loop
+      if has_function_privilege('anon', f, 'execute') or not has_function_privilege('authenticated', f, 'execute') then raise exception '점검 실패(OM1 · 화면 함수 권한) %', f; end if;
+    end loop;
+    foreach f in array array['lec_omr_key', 'lec_omr_q', 'lec_omr', 'lec_omr_try', 'lec_omr_chk', 'lec_omr_made'] loop
+      if has_table_privilege('anon', 'public.' || f, 'select, insert, update, delete') or has_table_privilege('authenticated', 'public.' || f, 'select, insert, update, delete')
+         or not (select c.relrowsecurity from pg_class c where c.oid = ('public.' || f)::regclass) then raise exception '점검 실패(OM1 · 표 권한) %', f; end if;
+    end loop;
+    -- 로그인 없이 · 틀린 열쇠
+    perform set_config('request.jwt.claims', '', true);
+    if public.lec_omr_box() ->> 'err' <> 'forbidden' or public.lec_omr_put('{}') ->> 'err' <> 'forbidden' or public.lec_omr_list() ->> 'err' <> 'forbidden' or public.lec_omr_stu('x') ->> 'err' <> 'forbidden' or public.lec_omr_new('x', 'i') ->> 'err' <> 'forbidden' or public.lec_omr_vset('x') ->> 'err' <> 'forbidden'
+       or public.lec_omr_open('x', gen_random_uuid()) ->> 'err' <> 'key' or public.lec_omr_save('x', gen_random_uuid(), '{}') ->> 'err' <> 'key' or public.lec_omr_chk_open('x', gen_random_uuid()) ->> 'err' <> 'key'
+       or public.lec_omr_have('x') ->> 'err' <> 'key' or public.lec_omr_box_put('x', '{}') ->> 'err' <> 'key' then raise exception '점검 실패(OM1 · 열쇠 없이)'; end if;
+    v_sa := v_x || 's1|하늘'; v_sb := v_x || 's2|바다';
+    insert into public.lec_key (kh, sid, sname, cls) values (public.lec__kh(v_ka), v_sa, '하늘', array[v_x || 'A']), (public.lec__kh(v_kb), v_sb, '바다', array[v_x || 'B']);
+    insert into public.lec_consent (sid, choice, ver) values (v_sa, 'agree', public.lec__consent_ver());
+    -- 답안지 둘(회차 둘 · 같은 유형)
+    insert into public.lec_omr_key (kd, rk, grade, yy, mm, title, n, ans, ty) values ('mock', v_r || '_a', '고1', 2099, 3, '점검 답안지', 5, '{3,"2,4",*,"",1}', '{L01,R05,R05,R05,R05}') returning id into v_k1;
+    insert into public.lec_omr_key (kd, rk, grade, yy, mm, title, n, ans, ty) values ('mock', v_r || '_b', '고1', 2099, 6, '점검 답안지 2', 5, '{1,2,3,4,5}', '{L01,R05,R05,R05,R05}');
+    insert into public.lec_omr_q (rk, no, ty, j) values (v_r || '_a', 2, 'R05', v_j), (v_r || '_a', 5, 'R05', v_j), (v_r || '_b', 5, 'R05', v_j);
+    insert into public.lec_aud (grade, yy, mm, title, dur, at, ans, x, st) values ('고1', 2099, 3, '점검', 60, '{1}', '{3}', '[[10, 10]]', 'ok') returning id into v_aud;
+    -- 과제: 거르기 → 내기
+    perform set_config('request.jwt.claims', '{"role": "authenticated", "email": "benjamin@his.kr"}', true);
+    if public.lec_omr_put(jsonb_build_object('key', gen_random_uuid(), 'cls', jsonb_build_array(v_x || 'A'))) ->> 'err' <> 'none' or public.lec_omr_put(jsonb_build_object('key', v_k1, 'cls', '[]'::jsonb)) ->> 'f' <> 'cls'
+       or public.lec_omr_put(jsonb_build_object('key', v_k1, 'cls', jsonb_build_array(v_x || 'A'), 'nos', '[6]'::jsonb)) ->> 'f' <> 'nos' then raise exception '점검 실패(OM1 · 과제 거르기)'; end if;
+    r := public.lec_omr_put(jsonb_build_object('key', v_k1, 'cls', jsonb_build_array(v_x || 'A'), 'mins', 5));
+    v_o := (r ->> 'id')::uuid;
+    if v_o is null then raise exception '점검 실패(OM1 · 과제 내기) %', r; end if;
+    perform set_config('request.jwt.claims', '', true);
+    -- 학생: 목록 · 다른 반 · 열기에 정답 없음
+    r := public.lec_more(v_ka);
+    if jsonb_array_length(r -> 'omr') <> 1 or r #>> '{omr,0,n}' <> '4' or r #>> '{omr,0,no}' <> '1~5' or r #>> '{omr,0,s}' <> '0' or r -> 'chk' <> '[]'::jsonb then raise exception '점검 실패(OM1 · 목록) %', r; end if;
+    if public.lec_omr_open(v_kb, v_o) ->> 'err' <> 'consent' then raise exception '점검 실패(OM1 · 동의)'; end if;
+    insert into public.lec_consent (sid, choice, ver) values (v_sb, 'agree', public.lec__consent_ver());
+    if public.lec_omr_open(v_kb, v_o) ->> 'err' <> 'none' then raise exception '점검 실패(OM1 · 다른 반)'; end if;
+    if public.lec_omr_save(v_ka, v_o, '{"end": 1}') ->> 'err' <> 'start' then raise exception '점검 실패(OM1 · 시작 전 채점)'; end if;
+    r := public.lec_omr_save(v_ka, v_o, '{"start": 1, "clk": 1, "pick": {"1": 1, "2": 4, "5": 2, "9": 3, "3": 7}}');
+    if r #>> '{me,s}' <> '1' or r #>> '{me,run}' <> 'true' then raise exception '점검 실패(OM1 · 시작) %', r; end if;
+    r := public.lec_omr_open(v_ka, v_o);
+    if r #> '{me,pick}' <> '[1, 4, 0, 0, 2]'::jsonb or r -> 'sk' <> '[4]'::jsonb or r -> 'res' <> 'null'::jsonb or r -> 'q' <> '{}'::jsonb or r::text ~ 'E글|W글|"a": \[' or r #>> '{aud,id}' <> v_aud::text or r -> 'aud' ? 'x' then
+      raise exception '점검 실패(OM1 · 열기) %', r; end if;
+    perform set_config('request.headers', jsonb_build_object('x-lec-key', v_ka)::text, true);
+    if not public.lec_file_ok('lec-aud', v_aud || '/a.m4a') or public.lec_file_ok('lec-aud', v_aud || '/x01.webp') then raise exception '점검 실패(OM1 · 파일 허락)'; end if;
+    if public.lec_omr_save(v_ka, v_o, '{"fix": {"1": {"p": 3}}}') ? 'fx' then raise exception '점검 실패(OM1 · 채점 전 다시 고르기)'; end if;
+    -- 채점: 1 틀림 · 2 는 둘 다 정답 · 3 은 모두 맞음 · 4 는 뺌 · 5 틀림
+    r := public.lec_omr_save(v_ka, v_o, '{"end": 1}');
+    if r #>> '{res,ok}' <> '2' or r #>> '{res,n}' <> '4' or r #> '{res,bad}' <> '[1, 5]'::jsonb or r #>> '{me,s}' <> '2' or not r -> 'q' ? '5' or r::text ~ 'E글' or r -> 'fx' <> '{}'::jsonb or r #>> '{chk,n}' is distinct from '1' or r #>> '{chk,ready}' <> 'false' then
+      raise exception '점검 실패(OM1 · 채점) %', r; end if;
+    if public.lec_file_ok('lec-aud', v_aud || '/x01.webp') then raise exception '점검 실패(OM1 · 다시 고르기 전 해설)'; end if;
+    if public.lec_omr_save(v_ka, v_o, '{"pick": {"1": 3}, "end": 1}') #>> '{me,pick,0}' <> '1' then raise exception '점검 실패(OM1 · 채점 뒤 답 바꾸기)'; end if;
+    r := public.lec_omr_save(v_ka, v_o, '{"fix": {"1": {"p": 3}, "2": {"p": 1}, "5": {"p": 4, "e": 0, "v": [1, 0, 1], "k": 1, "g": " 쓴\n근거 "}}}');
+    if r #>> '{fx,1,r}' <> '1' or r #>> '{fx,5,r}' <> '0' or r #> '{fx,5,a}' <> '[1]'::jsonb or r #>> '{fx,5,g}' is distinct from '쓴 근거' or r #>> '{fx,5,k}' is distinct from '1' or r #> '{fx,1}' ? 'g' or r -> 'fx' ? '2' or r #>> '{q,5,e}' <> 'E글' or r #>> '{me,s}' <> '3' or jsonb_array_length(r #> '{res,left}') <> 0 then
+      raise exception '점검 실패(OM1 · 다시 고르기) %', r; end if;
+    if public.lec_omr_save(v_ka, v_o, '{"fix": {"5": {"p": 1}}}') #>> '{fx,5,p}' <> '4' then raise exception '점검 실패(OM1 · 두 번 고르기)'; end if;
+    if not public.lec_file_ok('lec-aud', v_aud || '/x01.webp') then raise exception '점검 실패(OM1 · 다시 고른 뒤 해설)'; end if;
+    -- 확인 시험: 이레 전 = 빈 것 · 뒤 = 답을 알 수 있는 칸 없음 · 채점
+    if public.lec_omr_chk_open(v_ka, v_o) -> 'it' <> '[]'::jsonb or public.lec_omr_chk_save(v_ka, v_o, '{"end": 1}') ->> 'err' <> 'early' then raise exception '점검 실패(OM1 · 이레 전)'; end if;
+    update public.lec_omr_chk set open_on = v_d where omr = v_o and sid = v_sa;
+    r := public.lec_omr_chk_open(v_ka, v_o);
+    if jsonb_array_length(r -> 'it') <> 1 or r #>> '{it,0,f}' <> '5' or r #>> '{it,0,src}' <> '2099년 6월 고1 5번' or jsonb_array_length(r -> 'vo') <> 1 or r #>> '{vo,0,0}' <> 'tree' or r::text ~ 'E글|W글' or r #> '{it,0,q}' ? 'k'
+       or r -> 'a' <> 'null'::jsonb or r -> 'va' <> 'null'::jsonb then raise exception '점검 실패(OM1 · 확인 시험) %', r; end if;
+    r := public.lec_omr_chk_save(v_ka, v_o, '{"pick": {"0": 5}, "end": 1}');
+    if r #>> '{res,ok}' <> '1' or r #>> '{ex,0,e}' <> 'E글' or r #>> '{me,s}' <> '2' then raise exception '점검 실패(OM1 · 확인 시험 채점) %', r; end if;
+    -- 선생님: 학생 한 명 → 새 지문 시험지(같은 날 = 같은 것) → 틀린 어휘 세트(명단의 학생 하나를 빌림 · 끝에 되돌림 · 이름은 찍지 않음)
+    select z.skey into v_s from public.lec__roster() z order by z.skey collate "C" limit 1;
+    if v_s is not null then
+      perform set_config('request.jwt.claims', '{"role": "authenticated", "email": "benjamin@his.kr"}', true);
+      insert into public.lec_omr_try (omr, sid, pick, fix, graded_at) values (v_o, v_s, '{1,4,0,0,2}', '{"5": {"p": 4, "e": 0, "v": [1, 0, 1]}}', now());
+      r := public.lec_omr_stu(v_s);
+      if r ->> 'ok' is distinct from 'true' or r #>> '{list,0,id}' <> v_o::text or r #>> '{list,0,w}' <> '2' or r #>> '{list,0,cz,e}' <> '1' or not r -> 'vo' @> '[["tree", "나무", "A small tree grew."]]'::jsonb or r -> 'nw' = 'null'::jsonb then raise exception '점검 실패(OM1 · 학생 한 명)'; end if;
+      r := public.lec_omr_new(v_s, 'c');
+      if r ->> 'ok' is distinct from 'true' or jsonb_array_length(r #> '{st,0,it}') not between 1 and 10 or public.lec_omr_new(v_s, 'c') is distinct from r then raise exception '점검 실패(OM1 · 새 지문 시험지)'; end if;
+      r := public.lec_omr_vset(v_s);
+      if r ->> 'ok' is distinct from 'true' or (select x.sids from public.lec_set x where x.id = (r ->> 'id')::uuid) is distinct from array[v_s] or public.lec_omr_vset(v_s) ->> 'err' is distinct from 'none' then raise exception '점검 실패(OM1 · 틀린 어휘 세트)'; end if;
+      perform set_config('request.jwt.claims', '', true);
+    end if;
+    -- 반을 옮김 = 채점한 과제는 그대로 보임 · 숨기면 안 보임
+    update public.lec_key set cls = array[v_x || 'B'] where sid = v_sa;
+    if public.lec_more(v_ka) #>> '{omr,0,id}' is distinct from v_o::text or public.lec_omr_open(v_ka, v_o) ->> 'ok' is distinct from 'true' or not public.lec_file_ok('lec-aud', v_aud || '/a.m4a') then raise exception '점검 실패(OM1 · 반 옮김)'; end if;
+    update public.lec_omr set hidden = true where id = v_o;
+    if public.lec_more(v_ka) -> 'omr' <> '[]'::jsonb or public.lec_omr_open(v_ka, v_o) ->> 'err' is distinct from 'none' then raise exception '점검 실패(OM1 · 반 옮김 · 숨김)'; end if;
+    update public.lec_omr set hidden = false where id = v_o;
+    -- 이름 바뀜 = 기록 옮김 · 지움 = 기록 지움
+    update public.lec_consent set sid = v_x || 's1|하늘이' where sid = v_sa;
+    if (select count(*) from public.lec_omr_try t join public.lec_omr_chk c on c.omr = t.omr and c.sid = t.sid where t.sid = v_x || 's1|하늘이') <> 1 or exists (select 1 from public.lec_omr_try where sid = v_sa) then raise exception '점검 실패(OM1 · 이름 바뀜)'; end if;
+    delete from public.lec_consent where sid = v_x || 's1|하늘이';
+    if exists (select 1 from public.lec_omr_try where omr = v_o and sid <> coalesce(v_s, '')) or exists (select 1 from public.lec_omr_chk where omr = v_o and sid <> coalesce(v_s, '')) then raise exception '점검 실패(OM1 · 지움)'; end if;
+    perform set_config('request.jwt.claims', '{"role": "authenticated", "email": "benjamin@his.kr"}', true);
+    r := public.lec_omr_del(v_o);   -- 지우는 문장과 보는 문장을 나눔: 한 문장 안에서는 지우기 전 줄이 보임(알림이 켜진 서버에서만 드러남)
+    if r ->> 'ok' is distinct from 'true' or exists (select 1 from public.lec_omr where id = v_o) or exists (select 1 from public.lec_omr_try where omr = v_o) or exists (select 1 from public.lec_omr_chk where omr = v_o) or exists (select 1 from public.lec_more_al where id = v_o) then
+      raise exception '점검 실패(OM1 · 과제 지움)'; end if;
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 42/42 통과' as "점검",
+       '점검 43/43 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",

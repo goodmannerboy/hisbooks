@@ -206,6 +206,7 @@
     if (rxEnsure(d)) save(d);   /* RX1: 말하기 무대 시연 자료(아래 RX1 절) · ?rx=0 = 넣었던 것을 걷어 냄 */
     if (fdEnsure(d)) save(d);   /* FD1: 볼 사람을 정한 폴더(아래 FD1 절) · ?fold=1 일 때만 */
     if (liEnsure(d)) save(d);   /* LI1: 듣기 · 수업 자료 연습 자료(아래 LI1 절) · ?lis=1 */
+    if (omEnsure(d)) save(d);   /* OM1: OMR 채점 연습 자료(파일 끝 OM1 절) · ?omr=1 일 때만 */
     if (cdlEnsure(d)) save(d);  /* CDL: 목표 표 · 본 횟수(아래 CDL 절) */
     if (cdlGoal(d)) save(d);    /* CDL: ?goal=1 = 목표 · 여러 번 본 연습 자료 · 아니면 넣었던 것을 걷어 냄 */
     return d;
@@ -1785,6 +1786,7 @@
     if ((OLD || NOSET || NORX) && /^lec_rx_/.test(fn)) sig = null;   /* RX1 을 아직 안 넣은 서버(아래 RX1 절 · ?rx=0) */
     if ((OLD || NOSET || LIQ === 0) && /^lec_(more$|lis_|doc_|aud_)/.test(fn)) sig = null;   /* LI1 을 아직 안 넣은 서버(아래 LI1 절 · ?lis=0) */
     if ((OLD || NOINV) && /^lec_inv_/.test(fn)) sig = null;   /* IV1 을 아직 안 넣은 서버(아래 IV1 절 · ?inv=0) */
+    if (OLD && /^lec_omr_/.test(fn)) sig = null;   /* OM1 을 아직 안 넣은 서버(?omr=1 이 없으면 함수 이름부터 없음 · 파일 끝 OM1 절) */
     if (!sig) throw httpErr(404, 'PGRST202', 'Could not find the function public.' + fn);
     args = args && typeof args === 'object' && !isArr(args) ? args : {};
     for (k in args) {
@@ -4613,7 +4615,7 @@
       if (c === '' || c === '*' || cls.indexOf(c) >= 0) continue;
       cls.push(c);
     }
-    if (!(s && s.box_id != null) && (raw.indexOf('*') >= 0 || cls.length < 1 || cls.length > 30)) return { ok: false, err: 'cls' };   /* 폴더 세트는 반을 안 봄(FD1) */
+    if (!(s && s.box_id != null) && (raw.indexOf('*') >= 0 || cls.length < (s && s.fold && !(s.class_ids || []).length && (s.sids || []).length ? 0 : 1) || cls.length > 30)) return { ok: false, err: 'cls' };   /* 폴더 세트는 반을 안 봄(FD1) */
     if (!isArr(items) || octets(pgText(items)) > 1048576) return { ok: false, err: 'input' };
     n = items.length;
     if (n === 0) return { ok: false, err: 'items' };
@@ -4635,7 +4637,7 @@
     } else {
       id = s.id;
       s.title = title; s.class_ids = cls; s.posted_on = on == null ? s.posted_on : on; s.items = keyed; s.n = n; s.pick = [];
-      s.updated_at = now; s.k_hi = hi; s.fold = false; s.sids = [];
+      s.updated_at = now; s.k_hi = hi; s.fold = !cls.length; if (!s.fold) s.sids = [];   /* 고른 학생만 있는 세트(OMR «틀린 어휘»)는 그대로 */
     }
     return { ok: true, id: id, n: n, pick: sRk(s), items: keyed };
   }
@@ -9130,11 +9132,11 @@
       r = liOf(d.li.aud, id);
       if (!r) return null;
       i = +f.slice(1, 3) - 1;
-      ok = staffOn || d.li.lis.some(function (x) { return x.aud === id && liVis(x, cls); });
+      ok = staffOn || d.li.lis.some(function (x) { return x.aud === id && liVis(x, cls); }) || (OM && OM.audOk(d, id, cls, sid, false));   /* OM1: 열린 OMR 과제의 회차도 */
       if (!ok) return null;
       if (f === 'a.m4a') return (LI_F[p] = liWav(r.dur, r.at));
       if (f.charAt(0) === 'q') return r.q[i] ? (LI_F[p] = liQ(i, r.q[i])) : null;
-      t = staffOn || xOpen || d.li.lis.some(function (x) { return x.aud === id && d.li.tr[x.id + '|' + sid] && d.li.tr[x.id + '|' + sid].graded_at; });   /* 해설 = 채점한 뒤에만(xOpen = 해 보기 서버의 선생님은 그 전에도) */
+      t = staffOn || xOpen || d.li.lis.some(function (x) { return x.aud === id && d.li.tr[x.id + '|' + sid] && d.li.tr[x.id + '|' + sid].graded_at; }) || (OM && OM.audOk(d, id, cls, sid, i + 1));   /* 해설 = 채점한 뒤에만(xOpen = 해 보기 서버의 선생님은 그 전에도) */
       return t && r.x[i] ? liX(i, r.x[i], r.ans[i]) : null;
     }
     r = liOf(d.li.doc, id);
@@ -9224,7 +9226,7 @@
   }
   /* 상태 줄을 저장소에 겹침 → 꼴이 이상하거나 남의 줄이면 false */
   function tryPut(d, who, st, h) {
-    var sid = who.skey, k, i, a, x, y, t, s, KEYS = ['prog', 'try', 'lis', 'rec', 'qna', 'voice', 'cheer', 'mark', 'hk'];
+    var sid = who.skey, k, i, a, x, y, t, s, KEYS = ['prog', 'try', 'lis', 'rec', 'qna', 'voice', 'cheer', 'mark', 'hk'].concat(OM ? OM.stKeys : []);
     function at(arr, f) { var j; for (j = 0; j < arr.length; j += 1) { if (f(arr[j])) return j; } return -1; }
     function mine(id, arr) { var j = at(arr, function (z) { return z.id === id; }); return j >= 0 && arr[j].sid === sid && !arr[j].parent; }
     for (k in st) {
@@ -9265,6 +9267,7 @@
       x = clone(a[i]); delete x.lis;
       d.li.tr[a[i].lis + '|' + sid] = x;
     }
+    if (OM) OM.tryPut(d, who, st);
     a = st.cheer || [];
     for (i = 0; i < a.length; i += 1) {
       x = clone(a[i]); x.sid = sid;
@@ -9299,6 +9302,7 @@
       m = clone(d.li.tr[k]); m.lis = k.slice(0, k.indexOf('|')); a.push(m);
     }
     put('lis', a);
+    if (OM) OM.tryGet(d, d0, sid, put);
     ['mark', 'hk'].forEach(function (c) {
       function my(q) { return q[c].filter(function (x) { return x.sid === sid; }).map(function (x) { return noSid(x); }); }
       if (all[c]) o[c] = my(d);
@@ -9541,4 +9545,51 @@
     list: function () { var d = load(), r = lec_inv_list(d); save(d); return clone(r); },
     age: function (days) { var d = load(); ivDb(d); d.inv.forEach(function (x) { x.exp_at = pgts(tms(x.exp_at) - days * DAY); }); save(d); }
   };
+
+  /* ================================================================ OM1 (12-30) OMR 채점 연습 서버 — 주소에 ?omr=1 이 있을 때만
+     함수 · 자료 · 지문 카드 = class-mock-omr.js(여기서 바로 읽어 옴 · 화면은 이 파일 하나만 읽으면 됨) · 없으면 함수가 없는 서버(404) · lec_more 에 omr · chk 칸 없음 · 넣었던 자료는 걷어 냄 */
+  var OM = omLoad();
+  function omLoad() {
+    var q = '', x, s;
+    try { q = w.location.search; } catch (e) { q = ''; }
+    if (!/[?&]omr=1(?:&|$)/.test(q)) return null;
+    if (!w.LecMockOmr) {
+      try {
+        x = new w.XMLHttpRequest();
+        x.open('GET', 'class-mock-omr.js' + (w.__hcV ? '?v=' + w.__hcV : ''), false);
+        x.send();
+        if (x.status !== 200) return null;
+        s = w.document.createElement('script');
+        s.text = x.responseText;
+        w.document.head.appendChild(s);
+      } catch (e2) { if (w.console) w.console.error(e2); }
+    }
+    return w.LecMockOmr ? w.LecMockOmr({
+      isArr: isArr, isObj: isObj, has: has, clone: clone, str: str, utf8: utf8, trimWs: trimWs, uuid: function () { return L().uuid(); }, L: L,
+      nowMs: nowMs, today: today, dayStr: dayStr, pgts: pgts, tms: tms, load: load, save: save, me: function () { return ME; }, sAdmin: sAdmin, sStart: sStart,
+      roster: roster, classRows: classRows, mySids: mySids, liOf: liOf, liVis: liVis, liOrd: liOrd, liIn: liIn, liCls: liCls, liDay: liDay, liMy: liMy, liKeep: liKeep, liSee: liSee
+    }) : null;
+  }
+  function omEnsure(d) {
+    if (OM === undefined) return false;
+    if (OM) return OM.ensure(d);
+    if (!d.om) return false;
+    delete d.om;
+    return true;
+  }
+  if (OM) (function () {
+    var k, more0 = IMPL.lec_more;
+    for (k in OM.sig) if (has(OM.sig, k)) SIG[k] = OM.sig[k];
+    for (k in OM.stu) if (has(OM.stu, k)) IMPL[k] = OM.stu[k];
+    for (k in OM.staff) if (has(OM.staff, k)) STAFF[k] = OM.staff[k];
+    IMPL.lec_more = function (d, a) {
+      var r = more0(d, a), st;
+      if (!r.ok) return r;
+      st = sStart(d, a.p_key);
+      return OM.more(d, st.k.sid, st.k.cls, r);
+    };
+    SEE_FN.lec_omr_open = SEE_FN.lec_omr_chk_open = 1;
+    TRY_FN.lec_omr_save = TRY_FN.lec_omr_chk_save = 1;
+    w.LecMock.omr = OM.api;
+  }());
 })(window);

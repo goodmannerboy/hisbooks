@@ -373,10 +373,37 @@
     if (x.nth == null) x.nth = 0;
     H.memDraw(tap);
   }
-  function exHTML(ex) {
+  /* 어휘가 문장에서 바뀐 꼴인지: studied(study) · stopped(stop) · making(make) · leaves(leaf) */
+  function sameW(a, t) {
+    var i = 0, x, y;
+    a = a.toLowerCase(); t = t.toLowerCase();
+    if (a === t) return true;
+    while (i < a.length && a.charAt(i) === t.charAt(i)) i += 1;
+    x = a.slice(i); y = t.slice(i);
+    if (i < 2) return false;
+    if (!x) return /^(?:s|es|d|ed|ing|r|er|st|est|n|en|ly)$/.test(y) || (y.charAt(0) === a.charAt(a.length - 1) && /^.(?:ed|ing|er|est)$/.test(y));
+    return x === 'y' ? /^(?:ies|ied|ier|iest|ily)$/.test(y) : x === 'e' ? y === 'ing' : x === 'f' || x === 'fe' ? y === 'ves' : x === 'ie' && y === 'ying';
+  }
+  /* { } 가 없는 예문: 그 어휘(바뀐 꼴도)를 찾아 { } 를 붙임. 못 찾으면 그대로 */
+  function exMark(e, ww) {
+    var re = /[A-Za-z][A-Za-z'’\-]*/g, a = String(ww || '').match(re) || [], t = [], m, i, j, k, f, ok;
+    if (!a.length || a.length > 6) return e;
+    while ((m = re.exec(e))) t.push([m[0], m.index]);
+    for (k = 0; k < 2; k += 1) {
+      f = k ? sameW : function (x, y) { return x.toLowerCase() === y.toLowerCase(); };
+      for (i = 0; i + a.length <= t.length; i += 1) {
+        for (ok = true, j = 0; ok && j < a.length; j += 1) ok = f(a[j], t[i + j][0]);
+        if (ok) { m = t[i + a.length - 1]; m = m[1] + m[0].length; return e.slice(0, t[i][1]) + '{' + e.slice(t[i][1], m) + '}' + e.slice(m); }
+      }
+    }
+    return e;
+  }
+  function exHTML(ex, ww) {
     var p, e, i, h = '', m;
     if (!ex) return '';
-    p = String(ex).split('\n'); e = p[0]; m = e.split(/\{([^{}]*)\}/);   /* 짝이 맞는 { } 만 굵게 */
+    p = String(ex).split('\n'); e = p[0];
+    if (!/[{}]/.test(e)) e = exMark(e, ww);
+    m = e.split(/\{([^{}]*)\}/);   /* 짝이 맞는 { } 만 굵게 */
     for (i = 0; i < m.length; i += 1) h += i % 2 ? '<b>' + esc(m[i]) + '</b>' : esc(m[i].replace(/[{}]/g, ''));
     p = p.slice(1).join(' ').replace(/^\s+|\s+$/g, '');
     return '<span class="zex"><span lang="en">' + h + '</span>' + (p ? '<small>' + esc(p) + '</small>' : '') + '</span>';
@@ -389,7 +416,7 @@
       '<div class="vcard' + (x.flip ? ' on' : '') + '" id="vCard" data-act="s1flip" role="button" tabindex="0" aria-pressed="' + (x.flip ? 'true' : 'false') + '" aria-label="' + esc(x.flip ? ww + ' ' + m : ww) + '">' +
       '<button class="vsay" id="vSay" type="button" data-act="s1say" aria-label="발음 듣기"' + (no ? ' hidden' : '') + '>' + H.icon('vol', 22) + '</button>' + H.memAuto(no) +
       '<span class="vf' + fs + '" aria-hidden="true"><span class="vw">' + esc(ww) + '</span>' + (x.nth < 3 ? '<span class="vhint">눌러서 뜻 보기</span>' + (H.noMo() || !w.PointerEvent ? '' : '<span class="vswh">옆으로 밀어도 돼요</span>') : '') + '</span>' +
-      '<span class="vb" aria-hidden="true"><span class="ve">' + esc(ww) + '</span><span class="vm">' + esc(m) + '</span>' + exHTML(it.ex) + '</span></div>' +
+      '<span class="vb" aria-hidden="true"><span class="ve">' + esc(ww) + '</span><span class="vm">' + esc(m) + '</span>' + exHTML(it.ex, ww) + '</span></div>' +
       '<div class="vbtns"><button class="btn-line" type="button" data-act="s1no">다시</button><button class="btn-fill" type="button" data-act="s1yes">알아요</button></div>', 'zq');
     if (e) { b = document.createElement('span'); b.id = 'zExA'; b.className = 'sr'; b.textContent = e; i = $('vCard'); if (i) { i.parentNode.insertBefore(b, i.nextSibling); i.setAttribute('aria-describedby', 'zExA'); } }
   }

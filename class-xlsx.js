@@ -253,6 +253,11 @@
     return next();
   }
 
+  /* 예문: 짝이 맞는 { }(굵게 할 어휘)는 남기고, 짝이 안 맞거나 길이에서 잘려 깨지면 모두 뺌 */
+  function exOf(s) {
+    s = left(String(s).trim(), EX_MAX);
+    return /^[^{}]*(?:\{[^{}\n]+\}[^{}]*)*$/.test(s) ? s : s.replace(/[{}]/g, '').trim();
+  }
   /* 글자 덩이(si · is): 서식으로 나뉜 r/t 는 잇고 발음 표시 rPh 는 뺌 */
   function rich(el) {
     var s = '', c, t;
@@ -389,7 +394,7 @@
       }
       if (at(r, col.w) === '단어' && at(r, col.m) === '뜻') continue;
       j = col.x >= 0 && r.x && r.x[col.x] ? r.x[col.x] : at(r, col.x);
-      add(cur, r, numOf(at(r, col.n)), at(r, col.w), at(r, col.m), left(j.replace(/[{}]/g, '').trim(), EX_MAX), drop);
+      add(cur, r, numOf(at(r, col.n)), at(r, col.w), at(r, col.m), exOf(j), drop);
     }
     return out.length ? out : null;
   }

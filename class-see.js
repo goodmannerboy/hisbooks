@@ -4,7 +4,7 @@
    2) 우리 학생(stu-<표>): 선생님 화면이 방금 적어 둔 이름표(his-class-see:<표>)의 학생 · 서버에 lec_see_try 가 있으면 «해 보기»(아래 3) · 없으면(404) 지금부터 적는 «보기만»
       - 바깥: 선생님 세션(@his.kr) 확인 → 서버 lec_see 로 그 학생의 첫 화면을 먼저 읽어 봄(남의 반 · 없는 학생이면 여기서 끝) → 안쪽을 엶 ·
         안쪽이 묻는 것을 선생님 세션으로 대신 물음(__lecSeeB · 글자로만 주고받음)
-      - 안쪽: 학생 화면 코드 그대로 · 나가는 길(fetch)만 바꿈 = 읽는 함수 스무 가지는 바깥으로 · 나머지는 {ok:false, err:'preview'}(서버로 안 감)
+      - 안쪽: 학생 화면 코드 그대로 · 나가는 길(fetch)만 바꿈 = 읽는 함수(READ)는 바깥으로 · 나머지는 {ok:false, err:'preview'}(서버로 안 감)
       - 푸는 일 · 쓰는 일 · 녹음 · 알림은 누르면 한 줄(NOTX · 동의 · 대화 · 나가기는 저마다 까닭) · 서버(lec_see)도 읽는 함수만 받고 부를 때마다 통째로 되돌림 = 두 겹
    3) 우리 학생 «해 보기»(12-29): 시험 · 외우기 · 녹음 · 질문까지 그대로 해 봄 · 그 학생 기록에는 아무것도 안 남음
       - 서버 lec_see_try 가 학생 함수를 부른 뒤 통째로 되돌리고 «연습 상태»만 답에 실어 줌 → 바깥 창 변수 하나(st)에 두었다가 다음 부름에 그대로 넣음 ·
@@ -41,29 +41,31 @@
   function str(v) { return v === null || v === undefined ? '' : String(v); }
   function now() { return new Date().getTime(); }
 
-  /* 서버 lec_see 가 받는 함수와 같은 스무 가지(읽는 것만) */
+  /* 서버 lec_see 가 받는 함수와 같은 스물두 가지(읽는 것만 · 12-30 OM1 둘 더함) */
   var READ = set('lec_home lec_att lec_mark_me lec_views_me lec_hk_me lec_paper lec_pdf lec_qna_peek lec_qna_list lec_family lec_range_me lec_feed_me ' +
-    'lec_more lec_lis_open lec_doc_open lec_set_home lec_set_home_v2 lec_set_items lec_set_more lec_set_open_v2');
+    'lec_more lec_lis_open lec_doc_open lec_set_home lec_set_home_v2 lec_set_items lec_set_more lec_set_open_v2 lec_omr_open lec_omr_chk_open');
   /* 화면이 스스로 부르는 쓰기 = 말없이 넘김(누른 것이 아님) */
-  var QUIET = set('lec_beat lec_beat2 lec_feed_seen lec_voice_me lec_push_on lec_push_save lec_push_off lec_lis_save lec_set_log_v2 lec_set_save_v2 lec_set_card lec_logout lec_rec_done');
+  var QUIET = set('lec_beat lec_beat2 lec_feed_seen lec_voice_me lec_push_on lec_push_save lec_push_off lec_lis_save lec_set_log_v2 lec_set_save_v2 lec_set_card lec_logout lec_rec_done lec_omr_save lec_omr_chk_save');
   /* 우리 학생: 누르면 풀거나 · 쓰거나 · 적히거나 · 시험이 시작되는 단추(data-act). 여기 없는 것은 열고 넘겨 보는 단추 */
   var NOACT = set('agree logout kidout out kid kidadd famc meal alon alstep mark mkundo mkdel hkc hkg hkx hky vonew vosend vosend2 voc voretry voedit vodel post rpost delyes ' +
     'pwa mepwa pwainstall pwakakao s1test s1retake s1due s1aq s1Lspell s1Lguw s1Lgram s1Lgo s1Lsaym s1spk s1mic s1rec s1send s1recn s1torec s1opt s1chk s1kb');
-  /* 해 보기(12-29): 서버 lec_see_try 가 읽기 스무 가지에 더해 받는 함수 */
+  /* 해 보기(12-29): 서버 lec_see_try 가 읽기(READ)에 더해 받는 함수 */
   var DOFN = set('lec_set_card lec_set_test lec_set_ans lec_set_due lec_lis_save lec_rec_begin lec_rx_begin lec_rec_done lec_mark_set lec_hk_tap lec_ask lec_qdel ' +
-    'lec_voice_put lec_voice_me lec_voice_del lec_cheer_put');
-  var NEED = set('lec_set_ans lec_rec_done lec_qdel lec_voice_del');   /* 앞 부름이 만든 것을 이어서 쓰는 부름 = 상태가 깨졌으면 비우고 다시 보내지 않고 까닭(STTX)을 알림 */
+    'lec_voice_put lec_voice_me lec_voice_del lec_cheer_put lec_omr_save lec_omr_chk_save');
+  var NEED = set('lec_set_ans lec_rec_done lec_qdel lec_voice_del lec_omr_save lec_omr_chk_save');   /* 앞 부름이 만든 것을 이어서 쓰는 부름 = 상태가 깨졌으면 비우고 다시 보내지 않고 까닭(STTX)을 알림 */
   /* 해 보기에서 막는 단추 = 이것뿐(여기 없으면 새 이름도 통함): 동의 · 들고 나기 · 자녀 · 알림 · 설치 */
   var NODO = set('agree logout kidout out kid kidadd meal alon alstep alhow pwa mepwa pwainstall pwakakao ivgo ivre ivlog ivend dreset dfill dgone');
   var WHY = { say: VOTX, agree: AGTX, logout: OUTX, kidout: OUTX, out: OUTX };   /* 까닭이 따로 있는 단추 */
   var NOLIS = set('p1 p2 p3 p4 p5 end');      /* 듣기(class-lis.js data-l): 답 고르기 · 채점 */
+  /* OMR(class-omr.js data-o · 12-30): 시작 · 멈춤 · 답과 깃발 · 다시 고르기 · 확인 시험의 답과 어휘(w0_1 …) · 채점 */
+  var NOOMR = set('s1 s0 run fl d0 d1 d2 d3 d4 d5 r0 r1 r2 r3 r4 r5 o1 o2 o3 o4 o5 end endy');
   var NOREC = set('go one redo yes');         /* 말하기 무대(class-rec.js data-a): 녹음 · 보내기 */
   var NOTRY = set('logout kidout out kid kidadd pwa mepwa pwainstall pwakakao meal alon alstep dreset dfill dgone');   /* 체험: 들고 나는 · 설치 · 알림 단추만 */
 
   /* ================================================================ 바깥 */
   function keep() { return (K.flag('fake') ? '&fake=1' : '') + (K.flag('t') ? '&t=1' : ''); }   /* 시험용 꼬리만 이어 줌 */
   /* 체험 학생에 켜 두는 연습 자료: 듣기 · 수업 자료 · 성장일지 · 과제 · 목표 횟수 · 히즈톡(지어낸 값) + 공지 셋(날짜를 적지 않아 언제 열어도 맞음) */
-  var TRYQ = '&lis=1&jn=1&hk=1&goal=1&vo=1';
+  var TRYQ = '&lis=1&jn=1&hk=1&goal=1&vo=1&omr=1';
   var TRYNT = [
     { k: 'must', t: '토요일 보강 안내', b: '이번 주 토요일에 보강이 있어요. 시간은 표를 보세요.', r: [['시간', '오후 2시 ~ 4시'], ['준비물', '교재 · 필기구']], ago: 7200000 },
     { k: 'info', t: '수업 시간 안내', b: '다음 주 수요일은 한 시간 늦게 시작해요.', ago: 90000000 },
@@ -218,6 +220,7 @@
         } else if (fn === 'lec_set_card') did(SETS[id1] && SETS[id1].k === 'gu' ? '따라 말하기' : '외우기');
         else if (fn === 'lec_rec_done') { DID.rec += 1; did('녹음'); }
         else if (fn === 'lec_lis_save') did('듣기');
+        else if (fn === 'lec_omr_save' || fn === 'lec_omr_chk_save') { t = a && a.p_d || {}; if (t.start || t.pick || t.vp || t.fix || t.end) did(fn === 'lec_omr_save' ? 'OMR 채점' : '확인 시험'); }   /* 빈 저장(시각 맞추기)은 안 적음 */
         else if (fn === 'lec_mark_set') did('장면 담기');
         else if (fn === 'lec_hk_tap') did('과제');
         else if (fn === 'lec_ask') did('질문');
@@ -446,9 +449,9 @@
   /* 누르기 문지기: 가장 가까운 단추 이름을 보고 no(이름표, 이름) 이 글을 돌려주면 그 글만 띄우고 멈춤(학생 화면 코드까지 가지 않음) */
   function gate(no) {
     w.addEventListener('click', function (e) {
-      var n = e.target, i, v, t, A = ['data-act', 'data-l', 'data-a'];
+      var n = e.target, i, v, t, A = ['data-act', 'data-l', 'data-a', 'data-o'];
       while (n && n !== d) {
-        for (i = 0; n.getAttribute && i < 3; i += 1) {
+        for (i = 0; n.getAttribute && i < A.length; i += 1) {
           v = n.getAttribute(A[i]);
           if (!v) continue;
           t = no(A[i], v);
@@ -531,10 +534,11 @@
     guard(false);
     gate(function (a, v) {
       if (a === 'data-act') return has(WHY, v) ? WHY[v] : (has(NOACT, v) ? NOTX : '');
+      if (a === 'data-o') return has(NOOMR, v) || /^w\d+_\d$/.test(v) ? NOTX : '';
       return has(a === 'data-l' ? NOLIS : NOREC, v) ? NOTX : '';
     });
-    w.addEventListener('keydown', function (e) {   /* 듣기: 숫자 1~5 = 답 고르기 */
-      if (!/^[1-5]$/.test(str(e.key)) || !d.querySelector('[data-l]')) return;
+    w.addEventListener('keydown', function (e) {   /* 듣기 · OMR: 숫자 = 답 고르기(0 = OMR 비움) */
+      if (!/^[0-5]$/.test(str(e.key)) || !d.querySelector('[data-l],[data-o]')) return;
       e.preventDefault(); e.stopImmediatePropagation(); toast(NOTX);
     }, true);
     w.addEventListener('submit', function (e) { e.preventDefault(); e.stopImmediatePropagation(); }, true);

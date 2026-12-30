@@ -13,7 +13,7 @@ import class_see_e2e as B
 from class_see_e2e import Run, Real, ck, inner, band, body, toast, keys, tok, SU, CORS, READ
 from class_rx_stu import SAY, wav
 SHOT = B.SHOT; bad = B.bad
-DO = set('lec_set_card lec_set_test lec_set_ans lec_set_due lec_lis_save lec_rec_begin lec_rx_begin lec_rec_done lec_mark_set lec_hk_tap lec_ask lec_qdel lec_voice_put lec_voice_me lec_voice_del lec_cheer_put'.split())
+DO = set('lec_set_card lec_set_test lec_set_ans lec_set_due lec_lis_save lec_rec_begin lec_rx_begin lec_rec_done lec_mark_set lec_hk_tap lec_ask lec_qdel lec_voice_put lec_voice_me lec_voice_del lec_cheer_put lec_omr_save lec_omr_chk_save'.split())
 Q = '&lis=1&jn=1&hk=1&goal=1&vo=1'; S = 's1002|이바다'; SUB = '무엇이든 해 보세요 · 이 학생 기록에 남지 않아요'; BLK = '이 단추는 학생 휴대폰에서만 돼요.'
 
 # 연습 서버 LecMock.seeTry 가 약속대로인지(저장본을 부를 때마다 견줌) = 선생님 화면 창 안에서 한 번에

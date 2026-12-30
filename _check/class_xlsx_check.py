@@ -131,7 +131,9 @@ def main():
         r = rd(book([('단어장', cc(('하늘 1과', [[1, 'sky', '하늘', ex], [2, 'sea', '바다']]), ('구름 2과', [[1, 'cloud', '구름']])))]), '중학교 - 2학년 - 단어세트.xlsx')
         ok('from · 폴더 이름 · 개수', (r['ok'], r['from'], r['folder'], r['n'], r['name']) == (True, 'cc', '중학교 - 2학년', 3, '중학교 - 2학년 - 단어세트.xlsx'), r)
         ok('세트 이름 · 문항', [s['title'] for s in r['sets']] == ['하늘 1과', '구름 2과'] and its(r) == [['1', 'sky', '하늘'], ['2', 'sea', '바다']], r)
-        ok('예문은 { } 만 빼고 줄바꿈 그대로 · 없으면 null', r['sets'][0]['ex'] == ['A cat sat here.\n고양이가 앉았다.', ''] and r['sets'][1]['ex'] is None, r['sets'])
+        ok('예문은 { } 표시와 줄바꿈 그대로 · 없으면 null', r['sets'][0]['ex'] == ['A cat {sat} here.\n고양이가 {앉았다}.', ''] and r['sets'][1]['ex'] is None, r['sets'])
+        z = rd(book([('단어장', cc(('하늘 1과', [[1, 'sky', '하늘', 'The {sky is blue.'], [2, 'sea', '바다', 'x' * 598 + '{sea}'], [3, 'sun', '해', 'a }sun{ b'], [4, 'air', '공기', 'no mark']])))]))
+        ok('짝이 안 맞거나 잘려 깨진 { } 는 모두 뺌', z['sets'][0]['ex'] == ['The sky is blue.', 'x' * 598 + 's', 'a sun b', 'no mark'], [x[-12:] for x in z['sets'][0]['ex']])
         ok('안 나눈 세트 = part 0 · of 0 · total 개수 · cut 거짓', [r['sets'][0][k] for k in ('part', 'of', 'total', 'base')] == [0, 0, 2, '하늘 1과'] and not r['sets'][0]['cut'], r['sets'][0])
         ok('문항 칸은 모두 글자', all(isinstance(v, str) for s in r['sets'] for x in s['items'] for v in x.values()))
         for fn, want in (('A (1).xlsx', 'A'), ('B - 단어세트 (2).XLSX', 'B'), ('여름 어휘.xlsx', '여름 어휘'), ('.xlsx', None), ('가' * 90 + '.xlsx', '가' * 60)):
