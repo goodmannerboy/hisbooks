@@ -1,75 +1,75 @@
 [home-1 · 3초]
 앞 화면 = 우리 일감 안의 크롬
 page https://goodmannerboy.github.io/hisbooks/class.html?demo=1&hk=1&jn=1&lis=1&omr=1&vo=1&app=1
- 0.0 149M zygote64
- 0.0 8.6M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
- 0.0 5.7M wificond
- 0.0  73M webview_zygote
- 0.0 6.3M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
- 0.0 5.0M ueventd
- 0.0 2.6M traced_probes
- 0.0 3.0M traced
- 5.8 4.8M top -b -q -n 1 -m 7 -o %CPU,RES,ARGS
- 0.0 1.7M tombstoned
- 2.9 316M system_server
- 8.8  24M surfaceflinger
+ 0.0 158M zygote64
+ 0.0 8.5M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
+ 0.0 6.7M wificond
+ 0.0  79M webview_zygote
+ 0.0 6.5M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
+ 0.0 5.1M ueventd
+ 0.0 3.3M traced_probes
+ 0.0 3.4M traced
+ 3.4 4.9M top -b -q -n 1 -m 7 -o %CPU,RES,ARGS
+ 0.0 1.8M tombstoned
+ 3.4 344M system_server
+ 3.4  33M surfaceflinger
 [home-2 · 5초]
 앞 화면 = 우리 일감 안의 크롬
 page https://goodmannerboy.github.io/hisbooks/class.html?demo=1&hk=1&jn=1&lis=1&omr=1&vo=1&app=1
- 0.0 149M zygote64
- 0.0 8.6M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
- 0.0 5.7M wificond
- 0.0  73M webview_zygote
- 0.0 6.3M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
- 0.0 5.0M ueventd
- 0.0 2.6M traced_probes
- 0.0 3.0M traced
- 3.5 4.9M top -b -q -n 1 -m 7 -o %CPU,RES,ARGS
- 0.0 1.7M tombstoned
- 3.5 317M system_server
- 3.5  24M surfaceflinger
+ 0.0 158M zygote64
+ 0.0 8.5M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
+ 0.0 6.7M wificond
+ 0.0  79M webview_zygote
+ 0.0 6.5M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
+ 0.0 5.1M ueventd
+ 0.0 3.3M traced_probes
+ 0.0 3.4M traced
+ 3.8 4.8M top -b -q -n 1 -m 7 -o %CPU,RES,ARGS
+ 0.0 1.8M tombstoned
+ 0.0 345M system_server
+ 3.8  33M surfaceflinger
 [home-3 · 7초]
 앞 화면 = 우리 일감 안의 크롬
 page https://goodmannerboy.github.io/hisbooks/class.html?demo=1&hk=1&jn=1&lis=1&omr=1&vo=1&app=1
- 0.0 146M zygote64
- 0.0 8.6M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
- 0.0 5.7M wificond
- 0.0  71M webview_zygote
- 0.0 6.3M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
- 0.0 5.0M ueventd
- 0.0 2.6M traced_probes
- 0.0 3.0M traced
- 7.1 4.7M top -b -q -n 1 -m 7 -o %CPU,RES,ARGS
- 0.0 1.7M tombstoned
- 7.1 315M system_server
-10.7  24M surfaceflinger
-[home-4 · 10초]
-앞 화면 = 우리 일감 안의 크롬
-page https://goodmannerboy.github.io/hisbooks/class.html?demo=1&hk=1&jn=1&lis=1&omr=1&vo=1&app=1
- 0.0 146M zygote64
- 0.0 8.6M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
- 0.0 5.7M wificond
- 0.0  71M webview_zygote
- 0.0 6.3M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
- 0.0 5.0M ueventd
- 0.0 2.6M traced_probes
- 0.0 3.0M traced
+ 0.0 158M zygote64
+ 0.0 8.5M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
+ 0.0 6.7M wificond
+ 0.0  79M webview_zygote
+ 0.0 6.5M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
+ 0.0 5.1M ueventd
+ 0.0 3.3M traced_probes
+ 0.0 3.4M traced
  7.6 4.8M top -b -q -n 1 -m 7 -o %CPU,RES,ARGS
- 0.0 1.7M tombstoned
- 0.0 316M system_server
- 0.0  24M surfaceflinger
-[home-5 · 11초]
+ 0.0 1.8M tombstoned
+ 0.0 345M system_server
+ 0.0  33M surfaceflinger
+[home-4 · 8초]
 앞 화면 = 우리 일감 안의 크롬
 page https://goodmannerboy.github.io/hisbooks/class.html?demo=1&hk=1&jn=1&lis=1&omr=1&vo=1&app=1
- 0.0 146M zygote64
- 0.0 8.6M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
- 0.0 5.7M wificond
- 0.0  71M webview_zygote
- 0.0 6.3M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
- 0.0 5.0M ueventd
- 0.0 2.6M traced_probes
- 0.0 3.0M traced
- 3.8 4.9M top -b -q -n 1 -m 7 -o %CPU,RES,ARGS
- 0.0 1.7M tombstoned
- 0.0 316M system_server
- 0.0  24M surfaceflinger
+ 0.0 158M zygote64
+ 0.0 8.5M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
+ 0.0 6.7M wificond
+ 0.0  79M webview_zygote
+ 0.0 6.5M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
+ 0.0 5.1M ueventd
+ 0.0 3.3M traced_probes
+ 0.0 3.4M traced
+ 7.6 4.7M top -b -q -n 1 -m 7 -o %CPU,RES,ARGS
+ 0.0 1.8M tombstoned
+ 0.0 345M system_server
+26.9  33M surfaceflinger
+[home-5 · 10초]
+앞 화면 = 우리 일감 안의 크롬
+page https://goodmannerboy.github.io/hisbooks/class.html?demo=1&hk=1&jn=1&lis=1&omr=1&vo=1&app=1
+ 0.0 158M zygote64
+ 0.0 8.5M wpa_supplicant -Dnl80211 -iwlan0 -c/vendor/etc/wifi/wpa_supplicant.conf -g@android:wpa_wlan0
+ 0.0 6.7M wificond
+ 0.0  79M webview_zygote
+ 0.0 6.5M vold --blkid_context=u:r:blkid:s0 --blkid_untrusted_context=u:r:blkid_untrusted:s0 --fsck_context=u:r:fsck:s0 
+ 0.0 5.1M ueventd
+ 0.0 3.3M traced_probes
+ 0.0 3.4M traced
+ 3.8 4.7M top -b -q -n 1 -m 7 -o %CPU,RES,ARGS
+ 0.0 1.8M tombstoned
+ 0.0 346M system_server
+ 0.0  33M surfaceflinger
