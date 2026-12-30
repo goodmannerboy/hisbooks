@@ -358,3 +358,6 @@
 "GET /hisbooks/assets/lg/pid_2.webp HTTP/1.1" 200 -
 "GET /hisbooks/assets/pretendard-600.woff2 HTTP/1.1" 200 -
 "POST /__host/shot/scheme-web.txt HTTP/1.1" 200 -
+"POST /__host/web HTTP/1.1" 200 -
+"GET /hisbooks/class.html HTTP/1.1" 302 -
+"GET /hisbooks/class.html?demo=1&push=on&hk=1&jn=1&lis=1&omr=1&vo=1 HTTP/1.0" 200 -
