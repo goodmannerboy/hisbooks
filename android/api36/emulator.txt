@@ -16,7 +16,7 @@ INFO         | Guest usage of host flag 'VulkanVirtualQueue' will be ignored.
 ##  data is being collected by emulator as part of usage statistics.        ##
 ##############################################################################
 INFO         | Guest GLES Driver: Auto (ext controls)
-INFO         | emuglConfig_init: vulkan_mode_selected:swiftshader gles_mode_selected:swiftshader
+INFO         | emuglConfig_init: vulkan_mode_selected:lavapipe gles_mode_selected:swangle
 INFO         | Checking system compatibility:
 INFO         |   Checking: hasSufficientDiskSpace
 INFO         |      Ok: Disk space requirements to run avd: `phone` are met
@@ -25,94 +25,33 @@ INFO         |      Ok: Hardware GPU compatibility checks are not required
 INFO         |   Checking: hasSufficientSystem
 INFO         |      Ok: System requirements to run avd: `phone` are met
 WARNING      | Feature QuickbootFileBacked is disabled due to stability issues, if you really want that, the environment variable ANDROID_EMU_FORCE_QUICKBOOT_FILE_BACKED need to set to 1
-INFO         | Storing crashdata in: /tmp/android-runner/emu-crash-37.3.10.db, detection is enabled for process: 3022
+INFO         | Storing crashdata in: /tmp/android-runner/emu-crash-37.3.10.db, detection is enabled for process: 2518
 INFO         | Initializing gfxstream backend
 INFO         | startOpenglesRendererImpl: gpu info
 INFO         | 
-INFO         | initIcdPaths: ICD set to 'swiftshader', using Swiftshader ICD
-INFO         | Setting ICD filenames for the loader = /usr/local/lib/android/sdk/emulator/lib64/vulkan/vk_swiftshader_icd.json
+INFO         | initIcdPaths: ICD set to 'lavapipe', using Lavapipe ICD
+INFO         | Setting ICD filenames for the loader = /usr/local/lib/android/sdk/emulator/lib64/vulkan/lvp_icd.json
 INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/lib64/vulkan/libvulkan.so]
 INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/lib64/vulkan/libvulkan.so.1]
 INFO         | SharedLibrary::open for [/usr/local/lib/android/sdk/emulator/lib64/vulkan/libvulkan.so]
 INFO         | Added library: /usr/local/lib/android/sdk/emulator/lib64/vulkan/libvulkan.so
-INFO         | Selecting Vulkan device: SwiftShader Device (Subzero), Version: 1.3.0
+INFO         | Selecting Vulkan device: llvmpipe (LLVM 21.1.8, 256 bits), Version: 1.4.363
 INFO         | Using Vulkan externalMemoryMode: OpaqueFd for VkEmulation
-INFO         | Format VK_FORMAT_G10X6_B10X6R10X6_2PLANE_422_UNORM_3PACK16 does not support YCbCr sampler conversion
 INFO         | SharedLibrary::open for [libX11]
 WARNING      | Could not open libX11.so, try libX11.so.6
 INFO         | SharedLibrary::open for [libX11.so.6]
 INFO         | SharedLibrary::open for [libX11-xcb]
 WARNING      | Could not open libX11-xcb.so, try libX11-xcb.so.1
 INFO         | SharedLibrary::open for [libX11-xcb.so.1]
-INFO         | queryConfigs: Host EGL config 0x10 was not added
-INFO         | queryConfigs: Host EGL config 0x11 was not added
-INFO         | queryConfigs: Host EGL config 0x12 was not added
-INFO         | queryConfigs: Host EGL config 0x13 was not added
-INFO         | queryConfigs: Host EGL config 0x14 was not added
-INFO         | queryConfigs: Host EGL config 0x15 was not added
-INFO         | queryConfigs: Host EGL config 0x17 was not added
-INFO         | queryConfigs: Host EGL config 0x18 was not added
-INFO         | queryConfigs: Host EGL config 0x19 was not added
-INFO         | queryConfigs: Host EGL config 0x1a was not added
-INFO         | queryConfigs: Host EGL config 0x1b was not added
-INFO         | queryConfigs: Host EGL config 0x1c was not added
-INFO         | queryConfigs: Host EGL config 0x1d was not added
-INFO         | queryConfigs: Host EGL config 0x1e was not added
-INFO         | queryConfigs: Host EGL config 0x1f was not added
-INFO         | queryConfigs: Host EGL config 0x21 was not added
-INFO         | queryConfigs: Host EGL config 0x22 was not added
-INFO         | queryConfigs: Host EGL config 0x23 was not added
-INFO         | queryConfigs: Host EGL config 0x24 was not added
-INFO         | queryConfigs: Host EGL config 0x25 was not added
-INFO         | queryConfigs: Host EGL config 0x26 was not added
-INFO         | queryConfigs: Host EGL config 0x27 was not added
-INFO         | queryConfigs: Host EGL config 0x28 was not added
-INFO         | queryConfigs: Host EGL config 0x29 was not added
-INFO         | queryConfigs: Host EGL config 0x2a was not added
-INFO         | queryConfigs: Host EGL config 0x2b was not added
-INFO         | queryConfigs: Host EGL config 0x2c was not added
-INFO         | queryConfigs: Host EGL config 0x2d was not added
-INFO         | queryConfigs: Host EGL config 0x2e was not added
-INFO         | queryConfigs: Host EGL config 0x2f was not added
-INFO         | queryConfigs: Host EGL config 0x30 was not added
-INFO         | queryConfigs: Host EGL config 0x31 was not added
-INFO         | queryConfigs: Host EGL config 0x32 was not added
-INFO         | queryConfigs: Host EGL config 0x33 was not added
-INFO         | queryConfigs: Host EGL config 0x35 was not added
-INFO         | queryConfigs: Host EGL config 0x36 was not added
-INFO         | queryConfigs: Host EGL config 0x37 was not added
-INFO         | queryConfigs: Host EGL config 0x38 was not added
-INFO         | queryConfigs: Host EGL config 0x39 was not added
-INFO         | queryConfigs: Host EGL config 0x3a was not added
-INFO         | queryConfigs: Host EGL config 0x3b was not added
-INFO         | queryConfigs: Host EGL config 0x3c was not added
-INFO         | queryConfigs: Host EGL config 0x3d was not added
-INFO         | queryConfigs: Host EGL config 0x3f was not added
-INFO         | queryConfigs: Host EGL config 0x40 was not added
-INFO         | queryConfigs: Host EGL config 0x41 was not added
-INFO         | queryConfigs: Host EGL config 0x42 was not added
-INFO         | queryConfigs: Host EGL config 0x43 was not added
-INFO         | queryConfigs: Host EGL config 0x44 was not added
-INFO         | queryConfigs: Host EGL config 0x45 was not added
-INFO         | queryConfigs: Host EGL config 0x46 was not added
-INFO         | queryConfigs: Host EGL config 0x47 was not added
-INFO         | queryConfigs: Host EGL config 0x48 was not added
-INFO         | queryConfigs: Host EGL config 0x49 was not added
-INFO         | queryConfigs: Host EGL config 0x4a was not added
-INFO         | queryConfigs: Host EGL config 0x4b was not added
-INFO         | queryConfigs: Host EGL config 0x1 was not added
-INFO         | queryConfigs: Host EGL config 0x2 was not added
-INFO         | queryConfigs: Host EGL config 0x3 was not added
-INFO         | queryConfigs: Host EGL config 0x5 was not added
-INFO         | queryConfigs: Host EGL config 0x6 was not added
-INFO         | queryConfigs: Host EGL config 0x7 was not added
-INFO         | queryConfigs: Host EGL config 0x8 was not added
-INFO         | queryConfigs: Host EGL config 0xa was not added
-INFO         | queryConfigs: Host EGL config 0xb was not added
-INFO         | queryConfigs: Host EGL config 0xc was not added
-INFO         | queryConfigs: Host EGL config 0xd was not added
-INFO         | queryConfigs: Host EGL config 0xe was not added
-INFO         | queryConfigs: Host EGL config 0xf was not added
+INFO         | queryConfigs: Host EGL config 0x55ac161a61c0 was not added
+INFO         | queryConfigs: Host EGL config 0x55ac161a7200 was not added
+INFO         | queryConfigs: Host EGL config 0x55ac161a7060 was not added
+INFO         | queryConfigs: Host EGL config 0x55ac161a6ec0 was not added
+INFO         | queryConfigs: Host EGL config 0x55ac161a6020 was not added
+INFO         | queryConfigs: Host EGL config 0x55ac161a72d0 was not added
+INFO         | queryConfigs: Host EGL config 0x55ac161a7130 was not added
+INFO         | queryConfigs: Host EGL config 0x55ac161a6f90 was not added
+INFO         | queryConfigs: Host EGL config 0x55ac161a6df0 was not added
 INFO         | Initializing VkEmulation features:
 INFO         |     glInteropSupported: false
 INFO         |     useDeferredCommands: true
@@ -126,13 +65,15 @@ INFO         |     useDedicatedAllocations: false
 INFO         |     guestVulkanMaxApiVersion: 1.3.0
 INFO         |     enableProtectedMemoryEmulation: false
 INFO         |     VulkanDisableShaderFloatControls2: disabled ((vk_util::extensionSupported(mDeviceInfo.extensions, VK_KHR_SHADER_FLOAT_CONTROLS_2_EXTENSION_NAME) || mDeviceInfo.physdevProps.apiVersion >= VK_API_VERSION_1_4) && mDeviceInfo.physdevProps.vendorID == 0x1010)
-INFO         | Graphics Adapter Vendor Google (Google Inc.)
-INFO         | Graphics Adapter Android Emulator OpenGL ES Translator (Google SwiftShader)
-INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)
-INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 
+INFO         | Graphics Adapter Vendor Google (Google Inc. (Google))
+INFO         | Graphics Adapter Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+INFO         | Graphics API Version OpenGL ES 3.0 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))
+INFO         | Graphics API Extensions GL_OES_EGL_sync GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_depth24 GL_OES_depth32 GL_OES_element_index_uint GL_OES_texture_float GL_OES_texture_float_linear GL_OES_compressed_paletted_texture GL_OES_compressed_ETC1_RGB8_texture GL_OES_depth_texture GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_packed_depth_stencil GL_OES_vertex_half_float GL_OES_standard_derivatives GL_OES_texture_npot GL_OES_rgb8_rgba8 GL_OVR_multiview2 GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_texture_format_BGRA8888 GL_APPLE_texture_format_BGRA8888 GL_EXT_draw_buffers_indexed GL_EXT_clip_cull_distance 
 INFO         | Graphics Device Extensions N/A
 INFO         | Disabling sparse binding feature support
-INFO         | Sending adb public key [QAAAAFs6mDktmtliPJooJ9Fe7Th72NNROzvLvDSPMeJ3o2N7X0w3BJLLHydZXk5LYcFPO7dhA1uD0pK7K7E2GlAhHPJJOHxxVZZ8huRjhlntC+LJcp4YkhD9ywBT6VwD3od/cscqK3np1skuNvUAyR5/li0Yp+2qlHy2eV/MEIo+qaMNYDjd4CTPoQH9rSRD/0V9bMjXA90yZAJveg7tACJg4w1sYm1jNGV13pKKEqiuNTPlNfsakKxp5k5HV8+nbVeSJnh3W8inS0WAkHF46SAx/nWzSzJMQpGK39PaBDrJj6Avs1FtKiaXIR7nqH2fKhKNC4SiYYgjPJaoil0F0BQ6gacQNuy2BeJcG+jkUBi9EAOqpN5GrV/GJr8QkycpjFCnwTVpPuQJOO4s0HYamAcCPQZswBIZKKrtyNed1WM1DQpFNL01N26d6E38h6xibTRZ58FPrH/vr63Dx3jF99IwA0qL2+X6ruzY+w3ofQr2dQ2yrzxPVG0G/w/b1XZTyA2HxJNAuCsC+XE4ekqnuux2bOqEQwzuh6nEi2YXEVeSbkOd6S8IBEBc1Nrekf/6KOUk0QX89UWdKArwpWk8rYy/FDZ2hwZHsnuts1exMOtHcErQGp+lvfKY6Sw1pwzx9ENUnl//FbVlwGL0wQVOI8ici5WwMf/0sTL82st6qx5Zz2GWIIbOGgEAAQA= runner@unknown]
+ERROR        | Setting read-only feature 'GLAsyncSwap' to '0'
+INFO         | Feature 'GLAsyncSwap' (50) is overridden to 'disabled'
+INFO         | Sending adb public key [QAAAALtFL+aNSG6CorO+3nmlpaNiUiTEeJcpVYVHFLJ9ci4jBI9DcrB8MXfYfv6x90CGTTF45aZmFieOvjsCnmU6ci+h1f+LipVHcsos8c0Mzl7dhP+UVHRHmOMoZl+tB63AJ5Gg06ldaOsW02r+qUfFXWSxwtKA82/IOMP1b51YjRw4+UonRuRHquPqfqMlRh7OG1F08N+CE0MEsdc1DSPoIabIPF84jPqiClvJZtPyoWv3dN1qZ0eSYuhNHu+xagNvBPWF48nzo9qJZc9sHagLdPknPCWlP0SZispV/T/pGhMnKQmp47JnwYSTqdaaW9W1URBWu9/NS1FvS5mHTWneZd44OnLFb82vky2DyrItLy6b/bMkyUCY/Gi1E1VY+fhWa1iiYfPy1/uhlYqL74yuUCp/1iLw8qMr0TQMdCzVINeCC60ZTPPLHkG4PSgDGDnL9/nW4p4TmsjD7cH80lb9PuZQylXdLAkVAEy8MM0UtT9G0/fxcSsreqdp0Qk6GZdc2yo4KjDd5Ut4U++tO0gBRmjo8nJxXIlr2Cabeh76R2zJ2eYsZUBwLy0q90JO0rZgfbq3TH34EYXiveqyVXbRTX1Dfp2Vyv0HSSC5MFguySa2rY5SpG9ZyoDDDgvoIBtPXXAKMgRdrbn969BxZJO/GZ7JL89MZf9rsNO2lMZALHg72RykeAEAAQA= runner@unknown]
 INFO         | Userspace boot properties:
 INFO         |   androidboot.boot_devices=pci0000:00/0000:00:03.0 pci0000:00/0000:00:06.0
 INFO         |   androidboot.dalvik.vm.heapsize=576m
@@ -142,9 +83,9 @@ INFO         |   androidboot.hardware=ranchu
 INFO         |   androidboot.hardware.gltransport=pipe
 INFO         |   androidboot.hardware.vulkan=ranchu
 INFO         |   androidboot.logcat=*:V
-INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.opengles.version=196609
 INFO         |   androidboot.qemu=1
-INFO         |   androidboot.qemu.adb.pubkey=QAAAAFs6mDktmtliPJooJ9Fe7Th72NNROzvLvDSPMeJ3o2N7X0w3BJLLHydZXk5LYcFPO7dhA1uD0pK7K7E2GlAhHPJJOHxxVZZ8huRjhlntC+LJcp4YkhD9ywBT6VwD3od/cscqK3np1skuNvUAyR5/li0Yp+2qlHy2eV/MEIo+qaMNYDjd4CTPoQH9rSRD/0V9bMjXA90yZAJveg7tACJg4w1sYm1jNGV13pKKEqiuNTPlNfsakKxp5k5HV8+nbVeSJnh3W8inS0WAkHF46SAx/nWzSzJMQpGK39PaBDrJj6Avs1FtKiaXIR7nqH2fKhKNC4SiYYgjPJaoil0F0BQ6gacQNuy2BeJcG+jkUBi9EAOqpN5GrV/GJr8QkycpjFCnwTVpPuQJOO4s0HYamAcCPQZswBIZKKrtyNed1WM1DQpFNL01N26d6E38h6xibTRZ58FPrH/vr63Dx3jF99IwA0qL2+X6ruzY+w3ofQr2dQ2yrzxPVG0G/w/b1XZTyA2HxJNAuCsC+XE4ekqnuux2bOqEQwzuh6nEi2YXEVeSbkOd6S8IBEBc1Nrekf/6KOUk0QX89UWdKArwpWk8rYy/FDZ2hwZHsnuts1exMOtHcErQGp+lvfKY6Sw1pwzx9ENUnl//FbVlwGL0wQVOI8ici5WwMf/0sTL82st6qx5Zz2GWIIbOGgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.adb.pubkey=QAAAALtFL+aNSG6CorO+3nmlpaNiUiTEeJcpVYVHFLJ9ci4jBI9DcrB8MXfYfv6x90CGTTF45aZmFieOvjsCnmU6ci+h1f+LipVHcsos8c0Mzl7dhP+UVHRHmOMoZl+tB63AJ5Gg06ldaOsW02r+qUfFXWSxwtKA82/IOMP1b51YjRw4+UonRuRHquPqfqMlRh7OG1F08N+CE0MEsdc1DSPoIabIPF84jPqiClvJZtPyoWv3dN1qZ0eSYuhNHu+xagNvBPWF48nzo9qJZc9sHagLdPknPCWlP0SZispV/T/pGhMnKQmp47JnwYSTqdaaW9W1URBWu9/NS1FvS5mHTWneZd44OnLFb82vky2DyrItLy6b/bMkyUCY/Gi1E1VY+fhWa1iiYfPy1/uhlYqL74yuUCp/1iLw8qMr0TQMdCzVINeCC60ZTPPLHkG4PSgDGDnL9/nW4p4TmsjD7cH80lb9PuZQylXdLAkVAEy8MM0UtT9G0/fxcSsreqdp0Qk6GZdc2yo4KjDd5Ut4U++tO0gBRmjo8nJxXIlr2Cabeh76R2zJ2eYsZUBwLy0q90JO0rZgfbq3TH34EYXiveqyVXbRTX1Dfp2Vyv0HSSC5MFguySa2rY5SpG9ZyoDDDgvoIBtPXXAKMgRdrbn969BxZJO/GZ7JL89MZf9rsNO2lMZALHg72RykeAEAAQA= runner@unknown
 INFO         |   androidboot.qemu.avd_name=phone
 INFO         |   androidboot.qemu.camera_hq_edge_processing=0
 INFO         |   androidboot.qemu.camera_protocol_ver=1
@@ -163,124 +104,103 @@ INFO         |   androidboot.vbmeta.digest=7466b5c28e6a3e1427b22ed2c317c6c706629
 INFO         |   androidboot.vbmeta.hash_alg=sha256
 INFO         |   androidboot.vbmeta.size=6848
 INFO         |   androidboot.veritymode=enforcing
-WARNING: cannnot unmap ptr 0x7ff321201000 as it is in the protected range from 0x7ff221200000 to 0x7ff321400000
+WARNING: cannnot unmap ptr 0x7fa20e201000 as it is in the protected range from 0x7fa10e200000 to 0x7fa20e400000
 pc_memory_init: above 4g size: 40000000
 INFO         | Monitoring duration of emulator setup.
 WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
 INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
-INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/3022/jwks/a6265e8b-5f5b-47be-b8fe-d65e48667560/active.jwk
-INFO         | Scanning /run/user/1001/avd/running/3022/jwks/a6265e8b-5f5b-47be-b8fe-d65e48667560 for jwk keys.
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/2518/jwks/c1cc2598-4a4e-4e4c-8030-a9e44eb45fa4/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/2518/jwks/c1cc2598-4a4e-4e4c-8030-a9e44eb45fa4 for jwk keys.
 INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
-INFO         | Advertising in: /run/user/1001/avd/running/pid_3022.ini
-INFO         | Activated packet streamer for uwb emulation
-INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Advertising in: /run/user/1001/avd/running/pid_2518.ini
 INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Activated packet streamer for uwb emulation
 INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
 INFO         | setDisplayActiveConfig: id:0, 1080x2400
 INFO         | emulatorSetupEnvironment: Environment scene is not required
 USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
 WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
-INFO         | Boot completed in 47540 ms
+INFO         | Boot completed in 42365 ms
 INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: ''
 WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: 'adb: device 'emulator-5554' not found'
-WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: 'adb: device 'emulator-5554' not found'
-INFO         | Created VkInstance:0x56435d230000 for application:'' engine:''.
-INFO         | Destroyed VkInstance:0x56435d230000 for application:'' engine:''.
-INFO         | Created VkInstance:0x56435d230000 for application:'Chromium' engine:''.
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x56435d230000 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x564368ee4000 for application:'' engine:''.
-INFO         | Destroyed VkInstance:0x564368ee4000 for application:'' engine:''.
-INFO         | Created VkInstance:0x564368ee4000 for application:'Chromium' engine:''.
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x564368ee4000 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x56435bdbc800 for application:'' engine:''.
-INFO         | Destroyed VkInstance:0x56435bdbc800 for application:'' engine:''.
-INFO         | Created VkInstance:0x56435bdbc800 for application:'Chromium' engine:''.
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x56435bdbc800 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x564369119800 for application:'' engine:''.
-INFO         | Destroyed VkInstance:0x564369119800 for application:'' engine:''.
-INFO         | Created VkInstance:0x564362841800 for application:'' engine:''.
-INFO         | Destroyed VkInstance:0x564362841800 for application:'' engine:''.
-INFO         | Created VkInstance:0x564362841800 for application:'Chromium' engine:''.
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x564362841800 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x56435bdbb000 for application:'' engine:''.
-INFO         | Destroyed VkInstance:0x56435bdbb000 for application:'' engine:''.
-INFO         | Created VkInstance:0x56435bdbb000 for application:'Chromium' engine:''.
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x56435bdbb000 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x56435ce8b000 for application:'' engine:''.
-INFO         | Destroyed VkInstance:0x56435ce8b000 for application:'' engine:''.
-INFO         | Created VkInstance:0x56435ce8b000 for application:'Chromium' engine:''.
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x56435ce8b000 for application:'Chromium' engine:''.
-ERROR        | bad color buffer handle 716
-INFO         | Created VkInstance:0x56436911c800 for application:'' engine:''.
-INFO         | Destroyed VkInstance:0x56436911c800 for application:'' engine:''.
-INFO         | Created VkInstance:0x56436911c800 for application:'Chromium' engine:''.
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x56436911c800 for application:'Chromium' engine:''.
-INFO         | Created VkInstance:0x56436ed7f800 for application:'' engine:''.
-INFO         | Destroyed VkInstance:0x56436ed7f800 for application:'' engine:''.
-INFO         | Created VkInstance:0x56436ed7f800 for application:'Chromium' engine:''.
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000338000
-../../third_party/SwiftShader/src/Vulkan/VkPhysicalDevice.cpp:649 WARNING: UNSUPPORTED: curExtension->sType: 1000437000
-INFO         | Destroyed VkInstance:0x56436ed7f800 for application:'Chromium' engine:''.
+ERROR        | adb protocol fault (couldn't read status length)
+INFO         | Created VkInstance:0x55ac31cb5000 for application:'' engine:''.
+INFO         | Destroyed VkInstance:0x55ac31cb5000 for application:'' engine:''.
+INFO         | Created VkInstance:0x55ac31cb5000 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55ac2eda1000 for application:'Chromium' instance:0x55ac31cb5000. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55ac2eda1000
+INFO         | Destroyed VkInstance:0x55ac31cb5000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55ac2177a800 for application:'' engine:''.
+INFO         | Destroyed VkInstance:0x55ac2177a800 for application:'' engine:''.
+INFO         | Created VkInstance:0x55ac2177a800 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55ac2374b000 for application:'Chromium' instance:0x55ac2177a800. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Created VkInstance:0x55ac38b06000 for application:'' engine:''.
+INFO         | Destroyed VkInstance:0x55ac38b06000 for application:'' engine:''.
+INFO         | Destroyed VkDevice:0x55ac2374b000
+INFO         | Destroyed VkInstance:0x55ac2177a800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55ac3de05000 for application:'' engine:''.
+INFO         | Destroyed VkInstance:0x55ac3de05000 for application:'' engine:''.
+INFO         | Created VkInstance:0x55ac41c24800 for application:'' engine:''.
+INFO         | Destroyed VkInstance:0x55ac41c24800 for application:'' engine:''.
+INFO         | Created VkInstance:0x55ac41c24800 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55ac2374b000 for application:'Chromium' instance:0x55ac41c24800. ASTC emulation:on CPU decoding:off. Protected memory:off
+ERROR        | bad color buffer handle 685
+INFO         | Destroyed VkDevice:0x55ac2374b000
+INFO         | Destroyed VkInstance:0x55ac41c24800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55ac2da69800 for application:'' engine:''.
+INFO         | Destroyed VkInstance:0x55ac2da69800 for application:'' engine:''.
+INFO         | Created VkInstance:0x55ac2da69800 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55ac399dd000 for application:'Chromium' instance:0x55ac2da69800. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55ac399dd000
+INFO         | Destroyed VkInstance:0x55ac2da69800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55ac2da6b000 for application:'' engine:''.
+INFO         | Destroyed VkInstance:0x55ac2da6b000 for application:'' engine:''.
+INFO         | Created VkInstance:0x55ac2da6b000 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55ac2a80b000 for application:'Chromium' instance:0x55ac2da6b000. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55ac2a80b000
+INFO         | Destroyed VkInstance:0x55ac2da6b000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55ac3c242800 for application:'' engine:''.
+INFO         | Destroyed VkInstance:0x55ac3c242800 for application:'' engine:''.
+INFO         | Created VkInstance:0x55ac3c242800 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55ac2b4d0000 for application:'Chromium' instance:0x55ac3c242800. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55ac2b4d0000
+INFO         | Destroyed VkInstance:0x55ac3c242800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55ac2177a800 for application:'' engine:''.
+INFO         | Destroyed VkInstance:0x55ac2177a800 for application:'' engine:''.
+INFO         | Created VkInstance:0x55ac2177a800 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55ac2b344000 for application:'Chromium' instance:0x55ac2177a800. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55ac2b344000
+INFO         | Destroyed VkInstance:0x55ac2177a800 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55ac3e73a000 for application:'' engine:''.
+INFO         | Destroyed VkInstance:0x55ac3e73a000 for application:'' engine:''.
+INFO         | Created VkInstance:0x55ac3e73a000 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55ac32e52000 for application:'Chromium' instance:0x55ac3e73a000. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55ac32e52000
+INFO         | Destroyed VkInstance:0x55ac3e73a000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55ac21305000 for application:'' engine:''.
+INFO         | Destroyed VkInstance:0x55ac21305000 for application:'' engine:''.
+INFO         | Created VkInstance:0x55ac21305000 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55ac3009c000 for application:'Chromium' instance:0x55ac21305000. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55ac3009c000
+INFO         | Destroyed VkInstance:0x55ac21305000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55ac3aa4d000 for application:'' engine:''.
+INFO         | Destroyed VkInstance:0x55ac3aa4d000 for application:'' engine:''.
+INFO         | Created VkInstance:0x55ac3aa4d000 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55ac2a806000 for application:'Chromium' instance:0x55ac3aa4d000. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55ac2a806000
+INFO         | Destroyed VkInstance:0x55ac3aa4d000 for application:'Chromium' engine:''.
+INFO         | Created VkInstance:0x55ac38b09000 for application:'' engine:''.
+INFO         | Destroyed VkInstance:0x55ac38b09000 for application:'' engine:''.
+INFO         | Created VkInstance:0x55ac38b09000 for application:'Chromium' engine:''.
+INFO         | Created VkDevice:0x55ac2e74a000 for application:'Chromium' instance:0x55ac38b09000. ASTC emulation:on CPU decoding:off. Protected memory:off
+INFO         | Destroyed VkDevice:0x55ac2e74a000
+INFO         | Destroyed VkInstance:0x55ac38b09000 for application:'Chromium' engine:''.
+INFO         | Wait for emulator (pid 2518) 20 seconds to shutdown gracefully before kill;you can set environment variable ANDROID_EMULATOR_WAIT_TIME_BEFORE_KILL(in seconds) to change the default value (20 seconds)
+
+USER_INFO    | Snapshots have been disabled by the user, save request is ignored.
+INFO         | Saving snapshot 'default_boot' took 0 ms
+INFO         | removeAll
+WARNING      | Netsim Wifi dns:///localhost:39235 is gone due to Stream removed (CANCELLED)

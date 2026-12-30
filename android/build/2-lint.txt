@@ -4,8 +4,8 @@
 > Task :app:packageReleaseResources
 > Task :app:processReleaseNavigationResources
 > Task :app:javaPreCompileRelease
-> Task :app:extractProguardFiles
 > Task :app:parseReleaseLocalResources
+> Task :app:extractProguardFiles
 > Task :app:extractDeepLinksRelease
 > Task :app:generateReleaseRFile
 > Task :app:processReleaseMainManifest

@@ -1,0 +1,69 @@
+D/nativeloader(10457): Configuring clns-9 for other apk /data/app/~~PwlIF0AQyfrU4wCVWDAMkQ==/io.github.goodmannerboy.hisclass-FBlj-JJXXohv-n_v1NR2ew==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~PwlIF0AQyfrU4wCVWDAMkQ==/io.github.goodmannerboy.hisclass-FBlj-JJXXohv-n_v1NR2ew==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment(10457): io.github.goodmannerboy.hisclass is not listed in per-application setting
+V/GraphicsEnvironment(10457): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
+I/ActivityTaskManager(  668): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +3s346ms
+D/AndroidRuntime(10482): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10482): Using default boot image
+I/AndroidRuntime(10482): Leaving lock profiling enabled
+D/AndroidRuntime(10482): Calling main entry com.android.commands.uiautomator.Launcher
+I/ImeTracker(  668): io.github.goodmannerboy.hisclass:50817dd: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/ImeTracker(10457): io.github.goodmannerboy.hisclass:50817dd: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+I/GoogleInputMethodService( 1603): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+D/AndroidRuntime(10482): Shutting down VM
+D/ProfileInstaller(10457): Installing profile for io.github.goodmannerboy.hisclass
+I/HisClass(10457): open kind=missed waited=5693 chrome=new
+D/TwaLauncher(10457): Storing delegation token for established TWA session (provider=com.android.chrome).
+D/TwaLauncher(10457): Launching Trusted Web Activity.
+I/ContentCaptureHelper(10419): Setting logging level to DEBUG
+I/ContentCaptureHelper(10419): Setting logging level to DEBUG
+D/AndroidRuntime(10588): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10588): Using default boot image
+I/AndroidRuntime(10588): Leaving lock profiling enabled
+D/AndroidRuntime(10588): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10588): Shutting down VM
+I/ImeTracker(  668): io.github.goodmannerboy.hisclass:922e0a3e: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/ImeTracker(10457): io.github.goodmannerboy.hisclass:922e0a3e: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+I/GoogleInputMethodService( 1603): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+D/AndroidRuntime(10638): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10638): Using default boot image
+I/AndroidRuntime(10638): Leaving lock profiling enabled
+D/AndroidRuntime(10638): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10638): Shutting down VM
+I/GoogleInputMethodService( 1603): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+W/InputDispatcher(  668): channel '4fbac26 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity' ~ Consumer closed input channel or an error occurred.  events=0x9
+E/InputDispatcher(  668): channel '4fbac26 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity' ~ Channel is unrecoverably broken and will be disposed!
+I/ImeTracker(  668): io.github.goodmannerboy.hisclass:f147003e: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+I/ImeTracker(  668): io.github.goodmannerboy.hisclass:f147003e: onCancelled at PHASE_SERVER_SHOULD_HIDE
+D/CarrierSvcBindHelper( 1260): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+D/nativeloader(10673): Configuring clns-9 for other apk /data/app/~~PwlIF0AQyfrU4wCVWDAMkQ==/io.github.goodmannerboy.hisclass-FBlj-JJXXohv-n_v1NR2ew==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~PwlIF0AQyfrU4wCVWDAMkQ==/io.github.goodmannerboy.hisclass-FBlj-JJXXohv-n_v1NR2ew==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment(10673): io.github.goodmannerboy.hisclass is not listed in per-application setting
+V/GraphicsEnvironment(10673): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
+I/ActivityTaskManager(  668): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s794ms
+I/ImeTracker(  668): io.github.goodmannerboy.hisclass:97bd41b9: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/ImeTracker(10673): io.github.goodmannerboy.hisclass:97bd41b9: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+I/GoogleInputMethodService( 1603): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+D/ProfileInstaller(10673): Installing profile for io.github.goodmannerboy.hisclass
+D/AndroidRuntime(10707): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10707): Using default boot image
+I/AndroidRuntime(10707): Leaving lock profiling enabled
+D/AndroidRuntime(10707): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10707): Shutting down VM
+I/GoogleInputMethodService( 1603): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+I/ImeTracker(  668): io.github.goodmannerboy.hisclass:e8c08e7a: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+I/ImeTracker(  668): io.github.goodmannerboy.hisclass:e8c08e7a: onCancelled at PHASE_SERVER_SHOULD_HIDE
+I/GoogleInputMethodService( 1603): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+D/CarrierSvcBindHelper( 1260): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+D/nativeloader(10744): Configuring clns-9 for other apk /data/app/~~PwlIF0AQyfrU4wCVWDAMkQ==/io.github.goodmannerboy.hisclass-FBlj-JJXXohv-n_v1NR2ew==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~PwlIF0AQyfrU4wCVWDAMkQ==/io.github.goodmannerboy.hisclass-FBlj-JJXXohv-n_v1NR2ew==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment(10744): io.github.goodmannerboy.hisclass is not listed in per-application setting
+V/GraphicsEnvironment(10744): io.github.goodmannerboy.hisclass is not listed in ANGLE allowlist or settings, returning default
+I/ActivityTaskManager(  668): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +3s158ms
+I/ImeTracker(  668): io.github.goodmannerboy.hisclass:363541fc: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/GoogleInputMethodService( 1603): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+I/ImeTracker(10744): io.github.goodmannerboy.hisclass:363541fc: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+D/ProfileInstaller(10744): Installing profile for io.github.goodmannerboy.hisclass
+D/AndroidRuntime(10781): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10781): Using default boot image
+I/AndroidRuntime(10781): Leaving lock profiling enabled
+D/AndroidRuntime(10781): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10781): Shutting down VM
+I/GoogleInputMethodService( 1603): GoogleInputMethodService.onStartInput():1293 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)

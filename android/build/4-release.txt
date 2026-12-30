@@ -23,8 +23,8 @@
 > Task :app:compressReleaseJavaRes NO-SOURCE
 > Task :app:processReleaseManifestForPackage
 > Task :app:mergeReleaseStartupProfile
-> Task :app:mergeReleaseJavaResource
 > Task :app:mergeReleaseJniLibFolders
+> Task :app:mergeReleaseJavaResource
 > Task :app:mergeReleaseNativeLibs NO-SOURCE
 > Task :app:stripReleaseDebugSymbols NO-SOURCE
 > Task :app:writeReleaseAppMetadata
@@ -32,19 +32,19 @@
 > Task :app:configureReleaseDependencies
 > Task :app:extractReleaseNativeSymbolTables NO-SOURCE
 > Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
-> Task :app:parseReleaseIntegrityConfig
 > Task :app:compressReleaseAssets
+> Task :app:parseReleaseIntegrityConfig
 > Task :app:sdkReleaseDependencyData
-> Task :app:mergeReleaseResources
 > Task :app:writeReleaseSigningConfigVersions
+> Task :app:mergeReleaseResources
 > Task :app:processReleaseResources
 > Task :app:mergeReleaseGeneratedProguardFiles
 > Task :app:expandReleaseArtProfileWildcards
 > Task :app:minifyReleaseWithR8
 > Task :app:buildReleasePreBundle
 > Task :app:convertShrunkResourcesToBinaryRelease
-> Task :app:optimizeReleaseResources
 > Task :app:compileReleaseArtProfile
+> Task :app:optimizeReleaseResources
 > Task :app:packageRelease
 > Task :app:createReleaseApkListingFileRedirect
 > Task :app:assembleRelease
