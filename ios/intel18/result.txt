@@ -34,3 +34,19 @@ Test Case '-[HisClassTests.RouteTests testPlaces]' passed (0.003 seconds).
 	 Executed 29 tests, wit2026-12-30 16:28:07.080438+0000 HisClass[20839:61627] [connection] [C1 ::1.52876 tcp, local: ::1.52875, definite, attribution: developer, server, prohibit joining] is already cancelled, ignoring cancel
 통과 unit
 통과 웹 덧입히기
+Test Case '-[HisClassUITests.FlowTests test1First]' passed (34.002 seconds).
+Test Case '-[HisClassUITests.FlowTests test2PasteToLecture]' passed (105.690 seconds).
+Test Case '-[HisClassUITests.FlowTests test3Offline]' passed (16.910 seconds).
+Test Case '-[HisClassUITests.FlowTests test4Dark]' passed (24.898 seconds).
+Test Case '-[HisClassUITests.FlowTests test5OpenLink]' passed (24.461 seconds).
+Test Case '-[HisClassUITests.FlowTests test6Broken]' passed (34.588 seconds).
+Test Case '-[HisClassUITests.FlowTests test7Ask]' passed (53.933 seconds).
+Test Case '-[HisClassUITests.FlowTests test8Link]' passed (16.813 seconds).
+	 Executed 8 tests, with 0 failures (0 unexpected) in 311.296 (311.328) seconds
+통과 iphone
+통과 · 첫 화면: 로그인 칸이 생긴 뒤 0.4초에 그려진 것을 봄
+통과 · 붙여넣기 단추 → 초대 화면
+통과 · 들어간 뒤 클립보드를 비움
+통과 · 어두운 폰에서도 밝음: 덮개 0.95 · 붙여넣기 0.95 · 웹 0.95 · {"web":"dark","app":"dark dark","cls":"k3 lgw","scheme":null}
+확인 · 앱 안 웹의 webkitSpeechRecognition: 있음
+통과 폰이 어두운 모드여도 웹은 밝게 열림
