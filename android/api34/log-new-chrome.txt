@@ -1,184 +1,220 @@
-D/nativeloader(11332): Configuring clns-6 for other apk /data/app/~~B0boMigivVDElkX7hrXfVw==/io.github.goodmannerboy.hisclass-ZdmwplDJq_BP-rdaq63mDA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~B0boMigivVDElkX7hrXfVw==/io.github.goodmannerboy.hisclass-ZdmwplDJq_BP-rdaq63mDA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-V/GraphicsEnvironment(11332): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
-V/GraphicsEnvironment(11332): io.github.goodmannerboy.hisclass is not listed in per-application setting
-I/ActivityTaskManager(  548): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s280ms
-I/ImeTracker(  548): io.github.goodmannerboy.hisclass:37e93e66: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
-I/ImeTracker(  548): io.github.goodmannerboy.hisclass:37e93e66: onCancelled at PHASE_SERVER_SHOULD_HIDE
+D/nativeloader(11208): Configuring clns-6 for other apk /data/app/~~A2fK9sPgrxAqL9xWsJQwqA==/io.github.goodmannerboy.hisclass-f8sfqZkK1KOH4U9tvm4sIw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~A2fK9sPgrxAqL9xWsJQwqA==/io.github.goodmannerboy.hisclass-f8sfqZkK1KOH4U9tvm4sIw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment(11208): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
+V/GraphicsEnvironment(11208): io.github.goodmannerboy.hisclass is not listed in per-application setting
+I/ActivityTaskManager(  550): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s53ms
+I/ImeTracker(  550): io.github.goodmannerboy.hisclass:69cb5b87: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+I/ImeTracker(  550): io.github.goodmannerboy.hisclass:69cb5b87: onCancelled at PHASE_SERVER_SHOULD_HIDE
 I/GoogleInputMethodService( 1675): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, false)
-W/InputManager-JNI(  548): Input channel object '19124ca Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
-D/AndroidRuntime(11372): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(11372): Using default boot image
-I/AndroidRuntime(11372): Leaving lock profiling enabled
-D/AndroidRuntime(11372): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(11372): Shutting down VM
-D/ProfileInstaller(11332): Installing profile for io.github.goodmannerboy.hisclass
-I/HisClass(11332): open kind=link waited=0 chrome=new
-W/AppSearchIcing(  548): icing-search-engine.cc:283: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/namespace_mapper/key_mapper_dir/key_mapper.
-D/TwaLauncher(11332): Storing delegation token for established TWA session (provider=com.android.chrome).
-D/TwaLauncher(11332): Launching Trusted Web Activity.
-I/ContentCaptureHelper(11274): Setting logging level to DEBUG
-I/ContentCaptureHelper(11274): Setting logging level to DEBUG
-I/ContentCaptureHelper(11274): Setting logging level to DEBUG
-D/AndroidRuntime(11527): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(11527): Using default boot image
-I/AndroidRuntime(11527): Leaving lock profiling enabled
-D/AndroidRuntime(11527): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(11527): Shutting down VM
-I/ImeTracker(  548): io.github.goodmannerboy.hisclass:fd38c6b2: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
-I/ImeTracker(  548): io.github.goodmannerboy.hisclass:fd38c6b2: onCancelled at PHASE_SERVER_SHOULD_HIDE
+W/InputManager-JNI(  550): Input channel object 'c97870d Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
+D/AndroidRuntime(11248): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(11248): Using default boot image
+I/AndroidRuntime(11248): Leaving lock profiling enabled
+D/AndroidRuntime(11248): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(11248): Shutting down VM
+D/ProfileInstaller(11208): Installing profile for io.github.goodmannerboy.hisclass
+I/HisClass(11208): open kind=link waited=0 chrome=new
+W/AppSearchIcing(  550): icing-search-engine.cc:283: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/namespace_mapper/key_mapper_dir/key_mapper.
+D/TwaLauncher(11208): Storing delegation token for established TWA session (provider=com.android.chrome).
+D/TwaLauncher(11208): Launching Trusted Web Activity.
+I/ContentCaptureHelper(11152): Setting logging level to DEBUG
+I/ContentCaptureHelper(11152): Setting logging level to DEBUG
+I/ContentCaptureHelper(11152): Setting logging level to DEBUG
+D/AndroidRuntime(11392): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(11392): Using default boot image
+I/AndroidRuntime(11392): Leaving lock profiling enabled
+D/AndroidRuntime(11392): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(11392): Shutting down VM
+I/ImeTracker(  550): io.github.goodmannerboy.hisclass:f900066b: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+I/ImeTracker(  550): io.github.goodmannerboy.hisclass:f900066b: onCancelled at PHASE_SERVER_SHOULD_HIDE
 I/GoogleInputMethodService( 1675): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, false)
-D/AndroidRuntime(11595): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(11595): Using default boot image
-I/AndroidRuntime(11595): Leaving lock profiling enabled
-D/AndroidRuntime(11595): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(11595): Shutting down VM
-I/HisClass(11332): open kind=link waited=0 chrome=new
-W/AppSearchIcing(  548): icing-search-engine.cc:283: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/namespace_mapper/key_mapper_dir/key_mapper.
-D/TwaLauncher(11332): Storing delegation token for established TWA session (provider=com.android.chrome).
-D/TwaLauncher(11332): Launching Trusted Web Activity.
-I/ContentCaptureHelper(11559): Setting logging level to DEBUG
-I/ContentCaptureHelper(11559): Setting logging level to DEBUG
-I/ContentCaptureHelper(11559): Setting logging level to DEBUG
-D/AndroidRuntime(11731): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(11731): Using default boot image
-I/AndroidRuntime(11731): Leaving lock profiling enabled
-D/AndroidRuntime(11731): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(11731): Shutting down VM
-I/ContentCaptureHelper(11559): Setting logging level to DEBUG
-I/HisClass(11332): open kind=link waited=0
-W/AppSearchIcing(  548): icing-search-engine.cc:283: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/namespace_mapper/key_mapper_dir/key_mapper.
-D/TwaLauncher(11332): Storing delegation token for established TWA session (provider=com.android.chrome).
-D/TwaLauncher(11332): Launching Trusted Web Activity.
-I/ContentCaptureHelper(11559): Setting logging level to DEBUG
-W/TWAConnectionPool(11559): No TWA candidates for https://goodmannerboy.github.io/hisbooks/class-app.html?c=0123456789abcdef0123456789abcdef&w=s&app=1 have been registered.
-W/cr_TWAClient(11559): Failed to connect to TWA to execute command
-W/cr_TWAClient(11559): java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: No service exists for scope
-W/cr_TWAClient(11559): 	at M0.c(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:21)
-W/cr_TWAClient(11559): 	at M0.get(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:115)
-W/cr_TWAClient(11559): 	at Ky3.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:9)
-W/cr_TWAClient(11559): 	at android.os.MessageQueue.nativePollOnce(Native Method)
-W/cr_TWAClient(11559): 	at android.os.MessageQueue.next(MessageQueue.java:335)
-W/cr_TWAClient(11559): 	at android.os.Looper.loopOnce(Looper.java:162)
-W/cr_TWAClient(11559): 	at android.os.Looper.loop(Looper.java:294)
-W/cr_TWAClient(11559): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
-W/cr_TWAClient(11559): 	at java.lang.reflect.Method.invoke(Native Method)
-W/cr_TWAClient(11559): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-W/cr_TWAClient(11559): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-W/cr_TWAClient(11559): Caused by: java.lang.IllegalArgumentException: No service exists for scope
-W/cr_TWAClient(11559): 	at Iy3.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:67)
-W/cr_TWAClient(11559): 	at ud1.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:320)
-W/cr_TWAClient(11559): 	at Ny3.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:28)
-W/cr_TWAClient(11559): 	at N50.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:29)
-W/cr_TWAClient(11559): 	at N50.b(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:33)
-W/cr_TWAClient(11559): 	at N50.C(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:7)
-W/cr_TWAClient(11559): 	at pi.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:98)
-W/cr_TWAClient(11559): 	at org.chromium.chrome.browser.app.ChromeActivity.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:121)
-W/cr_TWAClient(11559): 	at Pq.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:27)
-W/cr_TWAClient(11559): 	at org.chromium.chrome.browser.customtabs.CustomTabActivity.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:45)
-W/cr_TWAClient(11559): 	at my.o0(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:1)
-W/cr_TWAClient(11559): 	at GH.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:38)
-W/cr_TWAClient(11559): 	at fE.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:52)
-W/cr_TWAClient(11559): 	... 8 more
-I/ContentCaptureHelper(11559): Setting logging level to DEBUG
-W/InputManager-JNI(  548): Input channel object 'fc82088 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
-W/TWAConnectionPool(11559): No TWA candidates for https://goodmannerboy.github.io/hisbooks/class-app.html?c=0123456789abcdef0123456789abcdef&w=s&app=1 have been registered.
-W/cr_TWAClient(11559): Failed to connect to TWA to execute command
-W/cr_TWAClient(11559): java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: No service exists for scope
-W/cr_TWAClient(11559): 	at M0.c(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:21)
-W/cr_TWAClient(11559): 	at M0.get(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:115)
-W/cr_TWAClient(11559): 	at Ky3.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:9)
-W/cr_TWAClient(11559): 	at android.os.MessageQueue.nativePollOnce(Native Method)
-W/cr_TWAClient(11559): 	at android.os.MessageQueue.next(MessageQueue.java:335)
-W/cr_TWAClient(11559): 	at android.os.Looper.loopOnce(Looper.java:162)
-W/cr_TWAClient(11559): 	at android.os.Looper.loop(Looper.java:294)
-W/cr_TWAClient(11559): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
-W/cr_TWAClient(11559): 	at java.lang.reflect.Method.invoke(Native Method)
-W/cr_TWAClient(11559): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-W/cr_TWAClient(11559): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-W/cr_TWAClient(11559): Caused by: java.lang.IllegalArgumentException: No service exists for scope
-W/cr_TWAClient(11559): 	at Iy3.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:67)
-W/cr_TWAClient(11559): 	at ud1.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:320)
-W/cr_TWAClient(11559): 	at Ny3.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:28)
-W/cr_TWAClient(11559): 	at N50.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:29)
-W/cr_TWAClient(11559): 	at N50.b(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:33)
-W/cr_TWAClient(11559): 	at N50.C(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:7)
-W/cr_TWAClient(11559): 	at pi.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:98)
-W/cr_TWAClient(11559): 	at org.chromium.chrome.browser.app.ChromeActivity.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:121)
-W/cr_TWAClient(11559): 	at Pq.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:27)
-W/cr_TWAClient(11559): 	at org.chromium.chrome.browser.customtabs.CustomTabActivity.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:45)
-W/cr_TWAClient(11559): 	at my.o0(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:1)
-W/cr_TWAClient(11559): 	at GH.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:38)
-W/cr_TWAClient(11559): 	at fE.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:52)
-W/cr_TWAClient(11559): 	... 8 more
-I/ContentCaptureHelper(11559): Setting logging level to DEBUG
-I/ContentCaptureHelper(11559): Setting logging level to DEBUG
-I/ContentCaptureHelper( 1199): Setting logging level to DEBUG
-D/AndroidRuntime(11853): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(11853): Using default boot image
-I/AndroidRuntime(11853): Leaving lock profiling enabled
-D/AndroidRuntime(11853): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(11853): Shutting down VM
-D/AndroidRuntime(12037): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(12037): Using default boot image
-I/AndroidRuntime(12037): Leaving lock profiling enabled
-D/AndroidRuntime(12037): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(12037): Shutting down VM
-D/AndroidRuntime(12063): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(12063): Using default boot image
-I/AndroidRuntime(12063): Leaving lock profiling enabled
-D/AndroidRuntime(12063): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(12063): Shutting down VM
+I/AndroidRuntime(11330): VM exiting with result code 0, cleanup skipped.
+D/AndroidRuntime(11461): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(11461): Using default boot image
+I/AndroidRuntime(11461): Leaving lock profiling enabled
+D/AndroidRuntime(11461): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(11461): Shutting down VM
+I/HisClass(11208): open kind=link waited=0 chrome=new
+W/AppSearchIcing(  550): icing-search-engine.cc:283: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/namespace_mapper/key_mapper_dir/key_mapper.
+D/TwaLauncher(11208): Storing delegation token for established TWA session (provider=com.android.chrome).
+D/TwaLauncher(11208): Launching Trusted Web Activity.
+I/ContentCaptureHelper(11426): Setting logging level to DEBUG
+I/ContentCaptureHelper(11426): Setting logging level to DEBUG
+I/ContentCaptureHelper(11426): Setting logging level to DEBUG
+D/AndroidRuntime(11599): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(11599): Using default boot image
+I/AndroidRuntime(11599): Leaving lock profiling enabled
+D/AndroidRuntime(11599): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(11599): Shutting down VM
+I/ContentCaptureHelper(11426): Setting logging level to DEBUG
+I/HisClass(11208): open kind=link waited=0
+W/AppSearchIcing(  550): icing-search-engine.cc:283: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/namespace_mapper/key_mapper_dir/key_mapper.
+D/TwaLauncher(11208): Storing delegation token for established TWA session (provider=com.android.chrome).
+D/TwaLauncher(11208): Launching Trusted Web Activity.
+I/ContentCaptureHelper(11426): Setting logging level to DEBUG
+W/TWAConnectionPool(11426): No TWA candidates for https://goodmannerboy.github.io/hisbooks/class-app.html?c=0123456789abcdef0123456789abcdef&w=s&app=1 have been registered.
+W/cr_TWAClient(11426): Failed to connect to TWA to execute command
+W/cr_TWAClient(11426): java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: No service exists for scope
+W/cr_TWAClient(11426): 	at M0.c(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:21)
+W/cr_TWAClient(11426): 	at M0.get(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:115)
+W/cr_TWAClient(11426): 	at Ky3.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:9)
+W/cr_TWAClient(11426): 	at android.os.MessageQueue.nativePollOnce(Native Method)
+W/cr_TWAClient(11426): 	at android.os.MessageQueue.next(MessageQueue.java:335)
+W/cr_TWAClient(11426): 	at android.os.Looper.loopOnce(Looper.java:162)
+W/cr_TWAClient(11426): 	at android.os.Looper.loop(Looper.java:294)
+W/cr_TWAClient(11426): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+W/cr_TWAClient(11426): 	at java.lang.reflect.Method.invoke(Native Method)
+W/cr_TWAClient(11426): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+W/cr_TWAClient(11426): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+W/cr_TWAClient(11426): Caused by: java.lang.IllegalArgumentException: No service exists for scope
+W/cr_TWAClient(11426): 	at Iy3.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:67)
+W/cr_TWAClient(11426): 	at ud1.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:320)
+W/cr_TWAClient(11426): 	at Ny3.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:28)
+W/cr_TWAClient(11426): 	at N50.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:29)
+W/cr_TWAClient(11426): 	at N50.b(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:33)
+W/cr_TWAClient(11426): 	at N50.C(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:7)
+W/cr_TWAClient(11426): 	at pi.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:98)
+W/cr_TWAClient(11426): 	at org.chromium.chrome.browser.app.ChromeActivity.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:121)
+W/cr_TWAClient(11426): 	at Pq.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:27)
+W/cr_TWAClient(11426): 	at org.chromium.chrome.browser.customtabs.CustomTabActivity.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:45)
+W/cr_TWAClient(11426): 	at my.o0(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:1)
+W/cr_TWAClient(11426): 	at GH.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:38)
+W/cr_TWAClient(11426): 	at fE.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:52)
+W/cr_TWAClient(11426): 	... 8 more
+I/ContentCaptureHelper(11426): Setting logging level to DEBUG
+W/TWAConnectionPool(11426): No TWA candidates for https://goodmannerboy.github.io/hisbooks/class-app.html?c=0123456789abcdef0123456789abcdef&w=s&app=1 have been registered.
+W/cr_TWAClient(11426): Failed to connect to TWA to execute command
+W/cr_TWAClient(11426): java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: No service exists for scope
+W/cr_TWAClient(11426): 	at M0.c(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:21)
+W/cr_TWAClient(11426): 	at M0.get(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:115)
+W/cr_TWAClient(11426): 	at Ky3.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:9)
+W/cr_TWAClient(11426): 	at android.os.MessageQueue.nativePollOnce(Native Method)
+W/cr_TWAClient(11426): 	at android.os.MessageQueue.next(MessageQueue.java:335)
+W/cr_TWAClient(11426): 	at android.os.Looper.loopOnce(Looper.java:162)
+W/cr_TWAClient(11426): 	at android.os.Looper.loop(Looper.java:294)
+W/cr_TWAClient(11426): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+W/cr_TWAClient(11426): 	at java.lang.reflect.Method.invoke(Native Method)
+W/cr_TWAClient(11426): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+W/cr_TWAClient(11426): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+W/cr_TWAClient(11426): Caused by: java.lang.IllegalArgumentException: No service exists for scope
+W/cr_TWAClient(11426): 	at Iy3.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:67)
+W/cr_TWAClient(11426): 	at ud1.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:320)
+W/cr_TWAClient(11426): 	at Ny3.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:28)
+W/cr_TWAClient(11426): 	at N50.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:29)
+W/cr_TWAClient(11426): 	at N50.b(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:33)
+W/cr_TWAClient(11426): 	at N50.C(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:7)
+W/cr_TWAClient(11426): 	at pi.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:98)
+W/cr_TWAClient(11426): 	at org.chromium.chrome.browser.app.ChromeActivity.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:121)
+W/cr_TWAClient(11426): 	at Pq.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:27)
+W/cr_TWAClient(11426): 	at org.chromium.chrome.browser.customtabs.CustomTabActivity.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:45)
+W/cr_TWAClient(11426): 	at my.o0(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:1)
+W/cr_TWAClient(11426): 	at GH.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:38)
+W/cr_TWAClient(11426): 	at fE.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:52)
+W/cr_TWAClient(11426): 	... 8 more
+W/InputManager-JNI(  550): Input channel object '6d8a17 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
+I/ContentCaptureHelper(11426): Setting logging level to DEBUG
+I/ContentCaptureHelper(11426): Setting logging level to DEBUG
+D/AndroidRuntime(11798): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(11798): Using default boot image
+I/AndroidRuntime(11798): Leaving lock profiling enabled
+D/AndroidRuntime(11798): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(11798): Shutting down VM
+E/AndroidRuntime(11798): FATAL EXCEPTION: UiAutomation
+E/AndroidRuntime(11798): PID: 11798
+E/AndroidRuntime(11798): java.lang.RuntimeException: Bad file descriptor
+E/AndroidRuntime(11798): 	at android.os.BinderProxy.transactNative(Native Method)
+E/AndroidRuntime(11798): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+E/AndroidRuntime(11798): 	at android.accessibilityservice.IAccessibilityServiceConnection$Stub$Proxy.findAccessibilityNodeInfoByAccessibilityId(IAccessibilityServiceConnection.java:1161)
+E/AndroidRuntime(11798): 	at android.view.accessibility.AccessibilityInteractionClient.findAccessibilityNodeInfoByAccessibilityId(AccessibilityInteractionClient.java:665)
+E/AndroidRuntime(11798): 	at android.view.accessibility.AccessibilityNodeInfo.refresh(AccessibilityNodeInfo.java:1120)
+E/AndroidRuntime(11798): 	at android.view.accessibility.AccessibilityCache$AccessibilityNodeRefresher.refreshNode(AccessibilityCache.java:888)
+E/AndroidRuntime(11798): 	at android.view.accessibility.AccessibilityCache.onAccessibilityEvent(AccessibilityCache.java:294)
+E/AndroidRuntime(11798): 	at android.view.accessibility.AccessibilityInteractionClient.onAccessibilityEvent(AccessibilityInteractionClient.java:1158)
+E/AndroidRuntime(11798): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper.lambda$onAccessibilityEvent$2(AccessibilityService.java:2925)
+E/AndroidRuntime(11798): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper.$r8$lambda$09cnCCQeC7txVafv5NeCrjYkmcY(Unknown Source:0)
+E/AndroidRuntime(11798): 	at android.accessibilityservice.AccessibilityService$IAccessibilityServiceClientWrapper$$ExternalSyntheticLambda8.run(Unknown Source:6)
+E/AndroidRuntime(11798): 	at android.os.Handler.handleCallback(Handler.java:958)
+E/AndroidRuntime(11798): 	at android.os.Handler.dispatchMessage(Handler.java:99)
+E/AndroidRuntime(11798): 	at android.os.Looper.loopOnce(Looper.java:205)
+E/AndroidRuntime(11798): 	at android.os.Looper.loop(Looper.java:294)
+E/AndroidRuntime(11798): 	at android.os.HandlerThread.run(HandlerThread.java:67)
+E/AndroidRuntime(11798): Error reporting crash
+E/AndroidRuntime(11798): java.lang.RuntimeException: Bad file descriptor
+E/AndroidRuntime(11798): 	at android.os.BinderProxy.transactNative(Native Method)
+E/AndroidRuntime(11798): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+E/AndroidRuntime(11798): 	at android.os.IServiceManager$Stub$Proxy.checkService(IServiceManager.java:443)
+E/AndroidRuntime(11798): 	at android.os.ServiceManagerProxy.getService(ServiceManagerNative.java:63)
+E/AndroidRuntime(11798): 	at android.os.ServiceManager.rawGetService(ServiceManager.java:378)
+E/AndroidRuntime(11798): 	at android.os.ServiceManager.getService(ServiceManager.java:147)
+E/AndroidRuntime(11798): 	at android.app.ActivityManager$3.create(ActivityManager.java:5214)
+E/AndroidRuntime(11798): 	at android.app.ActivityManager$3.create(ActivityManager.java:5211)
+E/AndroidRuntime(11798): 	at android.util.Singleton.get(Singleton.java:43)
+E/AndroidRuntime(11798): 	at android.app.ActivityManager.getService(ActivityManager.java:5202)
+E/AndroidRuntime(11798): 	at com.android.internal.os.RuntimeInit$KillApplicationHandler.uncaughtException(RuntimeInit.java:160)
+E/AndroidRuntime(11798): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1071)
+E/AndroidRuntime(11798): 	at java.lang.ThreadGroup.uncaughtException(ThreadGroup.java:1066)
+E/AndroidRuntime(11798): 	at java.lang.Thread.dispatchUncaughtException(Thread.java:2306)
+D/AndroidRuntime(11876): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(11876): Using default boot image
+I/AndroidRuntime(11876): Leaving lock profiling enabled
+D/AndroidRuntime(11876): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(11876): Shutting down VM
+D/AndroidRuntime(11903): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(11903): Using default boot image
+I/AndroidRuntime(11903): Leaving lock profiling enabled
+D/AndroidRuntime(11903): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(11903): Shutting down VM
 D/CarrierSvcBindHelper( 1150): onHandleForceStop: [io.github.goodmannerboy.hisclass]
-I/AndroidRuntime(11781): VM exiting with result code 0, cleanup skipped.
-I/ContentCaptureHelper( 3944): Setting logging level to DEBUG
-D/nativeloader(12108): Configuring clns-6 for other apk /data/app/~~B0boMigivVDElkX7hrXfVw==/io.github.goodmannerboy.hisclass-ZdmwplDJq_BP-rdaq63mDA==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~B0boMigivVDElkX7hrXfVw==/io.github.goodmannerboy.hisclass-ZdmwplDJq_BP-rdaq63mDA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-V/GraphicsEnvironment(12108): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
-V/GraphicsEnvironment(12108): io.github.goodmannerboy.hisclass is not listed in per-application setting
-I/ActivityTaskManager(  548): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s9ms
-I/HisClass(12108): open kind=missed waited=700
-W/AppSearchIcing(  548): icing-search-engine.cc:283: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/namespace_mapper/key_mapper_dir/key_mapper.
-I/ImeTracker(  548): io.github.goodmannerboy.hisclass:282a996f: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
-I/ImeTracker(  548): io.github.goodmannerboy.hisclass:282a996f: onCancelled at PHASE_SERVER_SHOULD_HIDE
+I/AndroidRuntime(11539): VM exiting with result code 0, cleanup skipped.
+I/AndroidRuntime(11650): VM exiting with result code 0, cleanup skipped.
+D/SearchTargetUtil( 1195): layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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
+D/nativeloader(11947): Configuring clns-6 for other apk /data/app/~~A2fK9sPgrxAqL9xWsJQwqA==/io.github.goodmannerboy.hisclass-f8sfqZkK1KOH4U9tvm4sIw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~A2fK9sPgrxAqL9xWsJQwqA==/io.github.goodmannerboy.hisclass-f8sfqZkK1KOH4U9tvm4sIw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+V/GraphicsEnvironment(11947): ANGLE GameManagerService for io.github.goodmannerboy.hisclass: false
+V/GraphicsEnvironment(11947): io.github.goodmannerboy.hisclass is not listed in per-application setting
+I/HisClass(11947): open kind=missed waited=599
+I/ActivityTaskManager(  550): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +857ms
+W/AppSearchIcing(  550): icing-search-engine.cc:283: Error: 5, Message: Failed to delete Document. namespace: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, uri: android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Failed to find DocumentId by key: android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass, android.support.customtabs.action.SITE_SETTINGS_SHORTCUT;Key not found android$io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass in DynamicTrieKeyMapper /data/system_ce/0/appsearch/icing/document_dir/namespace_mapper/key_mapper_dir/key_mapper.
+I/ImeTracker(  550): io.github.goodmannerboy.hisclass:f8c5f543: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+I/ImeTracker(  550): io.github.goodmannerboy.hisclass:f8c5f543: onCancelled at PHASE_SERVER_SHOULD_HIDE
 I/GoogleInputMethodService( 1675): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.goodmannerboy.hisclass fieldId=0 fieldName=null extras=null}, false)
-D/TwaLauncher(12108): Storing delegation token for established TWA session (provider=com.android.chrome).
-D/TwaLauncher(12108): Launching Trusted Web Activity.
-W/InputManager-JNI(  548): Input channel object 'dc6076e Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
-I/ContentCaptureHelper(12138): Setting logging level to DEBUG
-W/InputManager-JNI(  548): Input channel object '766cf5d io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
-I/ContentCaptureHelper(12138): Setting logging level to DEBUG
-W/TWAConnectionPool(12138): No TWA candidates for https://goodmannerboy.github.io/hisbooks/class.html?app=1 have been registered.
-W/cr_TWAClient(12138): Failed to connect to TWA to execute command
-W/cr_TWAClient(12138): java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: No service exists for scope
-W/cr_TWAClient(12138): 	at M0.c(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:21)
-W/cr_TWAClient(12138): 	at M0.get(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:115)
-W/cr_TWAClient(12138): 	at Ky3.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:9)
-W/cr_TWAClient(12138): 	at android.os.MessageQueue.nativePollOnce(Native Method)
-W/cr_TWAClient(12138): 	at android.os.MessageQueue.next(MessageQueue.java:335)
-W/cr_TWAClient(12138): 	at android.os.Looper.loopOnce(Looper.java:162)
-W/cr_TWAClient(12138): 	at android.os.Looper.loop(Looper.java:294)
-W/cr_TWAClient(12138): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
-W/cr_TWAClient(12138): 	at java.lang.reflect.Method.invoke(Native Method)
-W/cr_TWAClient(12138): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
-W/cr_TWAClient(12138): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
-W/cr_TWAClient(12138): Caused by: java.lang.IllegalArgumentException: No service exists for scope
-W/cr_TWAClient(12138): 	at Iy3.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:67)
-W/cr_TWAClient(12138): 	at ud1.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:320)
-W/cr_TWAClient(12138): 	at Ny3.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:28)
-W/cr_TWAClient(12138): 	at N50.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:29)
-W/cr_TWAClient(12138): 	at N50.b(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:33)
-W/cr_TWAClient(12138): 	at N50.C(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:7)
-W/cr_TWAClient(12138): 	at pi.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:98)
-W/cr_TWAClient(12138): 	at org.chromium.chrome.browser.app.ChromeActivity.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:121)
-W/cr_TWAClient(12138): 	at Pq.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:27)
-W/cr_TWAClient(12138): 	at org.chromium.chrome.browser.customtabs.CustomTabActivity.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:45)
-W/cr_TWAClient(12138): 	at my.o0(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:1)
-W/cr_TWAClient(12138): 	at GH.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:38)
-W/cr_TWAClient(12138): 	at fE.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:52)
-W/cr_TWAClient(12138): 	... 8 more
-I/ContentCaptureHelper(12138): Setting logging level to DEBUG
-D/ProfileInstaller(12108): Skipping profile installation for io.github.goodmannerboy.hisclass
-D/AndroidRuntime(12296): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(12296): Using default boot image
-I/AndroidRuntime(12296): Leaving lock profiling enabled
-D/AndroidRuntime(12296): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(12296): Shutting down VM
+D/TwaLauncher(11947): Storing delegation token for established TWA session (provider=com.android.chrome).
+D/TwaLauncher(11947): Launching Trusted Web Activity.
+W/InputManager-JNI(  550): Input channel object 'b71a1f0 Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
+I/ContentCaptureHelper(11976): Setting logging level to DEBUG
+W/InputManager-JNI(  550): Input channel object 'b99c3b4 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
+I/ContentCaptureHelper(11976): Setting logging level to DEBUG
+W/TWAConnectionPool(11976): No TWA candidates for https://goodmannerboy.github.io/hisbooks/class.html?app=1 have been registered.
+W/cr_TWAClient(11976): Failed to connect to TWA to execute command
+W/cr_TWAClient(11976): java.util.concurrent.ExecutionException: java.lang.IllegalArgumentException: No service exists for scope
+W/cr_TWAClient(11976): 	at M0.c(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:21)
+W/cr_TWAClient(11976): 	at M0.get(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:115)
+W/cr_TWAClient(11976): 	at Ky3.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:9)
+W/cr_TWAClient(11976): 	at android.os.MessageQueue.nativePollOnce(Native Method)
+W/cr_TWAClient(11976): 	at android.os.MessageQueue.next(MessageQueue.java:335)
+W/cr_TWAClient(11976): 	at android.os.Looper.loopOnce(Looper.java:162)
+W/cr_TWAClient(11976): 	at android.os.Looper.loop(Looper.java:294)
+W/cr_TWAClient(11976): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+W/cr_TWAClient(11976): 	at java.lang.reflect.Method.invoke(Native Method)
+W/cr_TWAClient(11976): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+W/cr_TWAClient(11976): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+W/cr_TWAClient(11976): Caused by: java.lang.IllegalArgumentException: No service exists for scope
+W/cr_TWAClient(11976): 	at Iy3.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:67)
+W/cr_TWAClient(11976): 	at ud1.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:320)
+W/cr_TWAClient(11976): 	at Ny3.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:28)
+W/cr_TWAClient(11976): 	at N50.a(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:29)
+W/cr_TWAClient(11976): 	at N50.b(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:33)
+W/cr_TWAClient(11976): 	at N50.C(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:7)
+W/cr_TWAClient(11976): 	at pi.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:98)
+W/cr_TWAClient(11976): 	at org.chromium.chrome.browser.app.ChromeActivity.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:121)
+W/cr_TWAClient(11976): 	at Pq.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:27)
+W/cr_TWAClient(11976): 	at org.chromium.chrome.browser.customtabs.CustomTabActivity.I(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:45)
+W/cr_TWAClient(11976): 	at my.o0(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:1)
+W/cr_TWAClient(11976): 	at GH.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:38)
+W/cr_TWAClient(11976): 	at fE.run(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:52)
+W/cr_TWAClient(11976): 	... 8 more
+I/ContentCaptureHelper(11976): Setting logging level to DEBUG
+D/ProfileInstaller(11947): Skipping profile installation for io.github.goodmannerboy.hisclass
+D/AndroidRuntime(12127): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(12127): Using default boot image
+I/AndroidRuntime(12127): Leaving lock profiling enabled
+D/AndroidRuntime(12127): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(12127): Shutting down VM

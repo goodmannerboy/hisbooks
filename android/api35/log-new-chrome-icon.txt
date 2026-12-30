@@ -1,76 +1,78 @@
-I/TopTaskTracker( 1227): onTaskMovedToFront: (moved taskInfo to front) taskId=28, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=io.github.goodmannerboy.hisclass/.StartActivity }
-D/nativeloader(10124): Configuring clns-7 for other apk /data/app/~~1xprEA2fQatdtmUXMOSGNw==/io.github.goodmannerboy.hisclass-tD8h883ZGFN-RNDo_Wj-gQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~1xprEA2fQatdtmUXMOSGNw==/io.github.goodmannerboy.hisclass-tD8h883ZGFN-RNDo_Wj-gQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-I/Icing   ( 1538): doRemovePackageData io.github.goodmannerboy.hisclass
-I/ActivityTaskManager(  578): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s336ms
-W/InputManager-JNI(  578): Input channel object '5714cee Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
-I/ImeTracker(  578): io.github.goodmannerboy.hisclass:f151619a: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
-I/ImeTracker(  578): io.github.goodmannerboy.hisclass:f151619a: onCancelled at PHASE_SERVER_SHOULD_HIDE
-I/GoogleInputMethodService( 1397): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
-D/ShortcutService(  578): getShortcutsInnerLocked() returned empty results because io.github.goodmannerboy.hisclass isn't loaded
-D/ShortcutService(  578): getShortcutsInnerLocked() returned empty results because io.github.goodmannerboy.hisclass isn't loaded
-D/AndroidRuntime(10152): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(10152): Using default boot image
-I/AndroidRuntime(10152): Leaving lock profiling enabled
-D/AndroidRuntime(10152): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(10152): Shutting down VM
-D/ProfileInstaller(10124): Installing profile for io.github.goodmannerboy.hisclass
-I/HisClass(10124): open kind=missed waited=5183 chrome=new
-D/TwaLauncher(10124): Storing delegation token for established TWA session (provider=com.android.chrome).
-D/TwaLauncher(10124): Launching Trusted Web Activity.
-I/ContentCaptureHelper(10089): Setting logging level to DEBUG
-W/ndroid.systemui(  986): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~1xprEA2fQatdtmUXMOSGNw==/io.github.goodmannerboy.hisclass-tD8h883ZGFN-RNDo_Wj-gQ==/base.apk' with 2 weak references
-I/ContentCaptureHelper(10089): Setting logging level to DEBUG
-I/ContentCaptureHelper(10089): Setting logging level to DEBUG
-D/AndroidRuntime(10278): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(10278): Using default boot image
-I/AndroidRuntime(10278): Leaving lock profiling enabled
-D/AndroidRuntime(10278): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(10278): Shutting down VM
-I/TopTaskTracker( 1227): onTaskMovedToFront: (moved taskInfo to front) taskId=28, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=io.github.goodmannerboy.hisclass/.StartActivity }
-I/ImeTracker(  578): io.github.goodmannerboy.hisclass:6799b62c: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
-I/ImeTracker(  578): io.github.goodmannerboy.hisclass:6799b62c: onCancelled at PHASE_SERVER_SHOULD_HIDE
-I/GoogleInputMethodService( 1397): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
-W/gle.android.gms( 1538): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~1xprEA2fQatdtmUXMOSGNw==/io.github.goodmannerboy.hisclass-tD8h883ZGFN-RNDo_Wj-gQ==/base.apk' with 1 weak references
-D/AndroidRuntime(10331): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(10331): Using default boot image
-I/AndroidRuntime(10331): Leaving lock profiling enabled
-D/AndroidRuntime(10331): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(10331): Shutting down VM
-I/GoogleInputMethodService( 1397): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
-I/ImeTracker(  578): io.github.goodmannerboy.hisclass:1f447073: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
-I/ImeTracker(  578): io.github.goodmannerboy.hisclass:1f447073: onCancelled at PHASE_SERVER_SHOULD_HIDE
-W/InputManager-JNI(  578): Input channel object '5144e90 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
-D/CarrierSvcBindHelper( 1157): onHandleForceStop: [io.github.goodmannerboy.hisclass]
-D/nativeloader(10371): Configuring clns-7 for other apk /data/app/~~1xprEA2fQatdtmUXMOSGNw==/io.github.goodmannerboy.hisclass-tD8h883ZGFN-RNDo_Wj-gQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~1xprEA2fQatdtmUXMOSGNw==/io.github.goodmannerboy.hisclass-tD8h883ZGFN-RNDo_Wj-gQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-I/TopTaskTracker( 1227): onTaskMovedToFront: (moved taskInfo to front) taskId=30, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=io.github.goodmannerboy.hisclass/.StartActivity }
-I/ActivityTaskManager(  578): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s7ms
-I/ImeTracker(  578): io.github.goodmannerboy.hisclass:c71333bd: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
-I/ImeTracker(  578): io.github.goodmannerboy.hisclass:c71333bd: onCancelled at PHASE_SERVER_SHOULD_HIDE
-I/GoogleInputMethodService( 1397): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
-W/InputManager-JNI(  578): Input channel object '81df191 Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
-D/ProfileInstaller(10371): Installing profile for io.github.goodmannerboy.hisclass
-D/AndroidRuntime(10400): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(10400): Using default boot image
-I/AndroidRuntime(10400): Leaving lock profiling enabled
-D/AndroidRuntime(10400): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(10400): Shutting down VM
-I/GoogleInputMethodService( 1397): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
-I/GoogleInputMethodService( 1397): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
-D/CarrierSvcBindHelper( 1157): onHandleForceStop: [io.github.goodmannerboy.hisclass]
-I/ImeTracker(  578): io.github.goodmannerboy.hisclass:886b4fc4: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
-W/InputManager-JNI(  578): Input channel object '5c55f89 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
-I/ImeTracker(  578): io.github.goodmannerboy.hisclass:886b4fc4: onCancelled at PHASE_SERVER_SHOULD_HIDE
-W/s.nexuslauncher( 1227): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~1xprEA2fQatdtmUXMOSGNw==/io.github.goodmannerboy.hisclass-tD8h883ZGFN-RNDo_Wj-gQ==/base.apk' with 1 weak references
-D/nativeloader(10437): Configuring clns-7 for other apk /data/app/~~1xprEA2fQatdtmUXMOSGNw==/io.github.goodmannerboy.hisclass-tD8h883ZGFN-RNDo_Wj-gQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~1xprEA2fQatdtmUXMOSGNw==/io.github.goodmannerboy.hisclass-tD8h883ZGFN-RNDo_Wj-gQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
-I/TopTaskTracker( 1227): onTaskMovedToFront: (moved taskInfo to front) taskId=31, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=io.github.goodmannerboy.hisclass/.StartActivity }
-I/ActivityTaskManager(  578): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s266ms
-W/InputManager-JNI(  578): Input channel object '6c8a13c Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
-I/ImeTracker(  578): io.github.goodmannerboy.hisclass:2153502d: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
-I/ImeTracker(  578): io.github.goodmannerboy.hisclass:2153502d: onCancelled at PHASE_SERVER_SHOULD_HIDE
-I/GoogleInputMethodService( 1397): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
-D/ProfileInstaller(10437): Installing profile for io.github.goodmannerboy.hisclass
-D/AndroidRuntime(10482): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-I/AndroidRuntime(10482): Using default boot image
-I/AndroidRuntime(10482): Leaving lock profiling enabled
-D/AndroidRuntime(10482): Calling main entry com.android.commands.uiautomator.Launcher
-D/AndroidRuntime(10482): Shutting down VM
+D/ShortcutService(  577): getShortcutsInnerLocked() returned empty results because io.github.goodmannerboy.hisclass isn't loaded
+D/ShortcutService(  577): getShortcutsInnerLocked() returned empty results because io.github.goodmannerboy.hisclass isn't loaded
+D/ShortcutService(  577): getShortcutsInnerLocked() returned empty results because io.github.goodmannerboy.hisclass isn't loaded
+I/TopTaskTracker( 1244): onTaskMovedToFront: (moved taskInfo to front) taskId=28, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=io.github.goodmannerboy.hisclass/.StartActivity }
+D/nativeloader( 9940): Configuring clns-7 for other apk /data/app/~~eLegc8x4xZSjAmItWjStJQ==/io.github.goodmannerboy.hisclass-NtXVwcs1e021gERdBCTNRQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~eLegc8x4xZSjAmItWjStJQ==/io.github.goodmannerboy.hisclass-NtXVwcs1e021gERdBCTNRQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+I/Icing   ( 1418): doRemovePackageData io.github.goodmannerboy.hisclass
+I/ActivityTaskManager(  577): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s484ms
+W/InputManager-JNI(  577): Input channel object '20274ec Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
+I/ImeTracker(  577): io.github.goodmannerboy.hisclass:32fe2282: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/ImeTracker(  577): io.github.goodmannerboy.hisclass:32fe2282: onCancelled at PHASE_SERVER_SHOULD_HIDE
+I/GoogleInputMethodService( 1507): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+D/ShortcutService(  577): getShortcutsInnerLocked() returned empty results because io.github.goodmannerboy.hisclass isn't loaded
+D/ShortcutService(  577): getShortcutsInnerLocked() returned empty results because io.github.goodmannerboy.hisclass isn't loaded
+D/AndroidRuntime( 9969): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime( 9969): Using default boot image
+I/AndroidRuntime( 9969): Leaving lock profiling enabled
+D/AndroidRuntime( 9969): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime( 9969): Shutting down VM
+D/ProfileInstaller( 9940): Installing profile for io.github.goodmannerboy.hisclass
+I/HisClass( 9940): open kind=missed waited=5396 chrome=new
+D/TwaLauncher( 9940): Storing delegation token for established TWA session (provider=com.android.chrome).
+D/TwaLauncher( 9940): Launching Trusted Web Activity.
+I/ContentCaptureHelper( 9894): Setting logging level to DEBUG
+W/ndroid.systemui(  985): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~eLegc8x4xZSjAmItWjStJQ==/io.github.goodmannerboy.hisclass-NtXVwcs1e021gERdBCTNRQ==/base.apk' with 2 weak references
+I/ContentCaptureHelper( 9894): Setting logging level to DEBUG
+I/ContentCaptureHelper( 9894): Setting logging level to DEBUG
+D/AndroidRuntime(10094): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10094): Using default boot image
+I/AndroidRuntime(10094): Leaving lock profiling enabled
+D/AndroidRuntime(10094): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10094): Shutting down VM
+I/TopTaskTracker( 1244): onTaskMovedToFront: (moved taskInfo to front) taskId=28, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=io.github.goodmannerboy.hisclass/.StartActivity }
+I/ImeTracker(  577): io.github.goodmannerboy.hisclass:388ce697: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/ImeTracker(  577): io.github.goodmannerboy.hisclass:388ce697: onCancelled at PHASE_SERVER_SHOULD_HIDE
+I/GoogleInputMethodService( 1507): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+D/AndroidRuntime(10147): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10147): Using default boot image
+I/AndroidRuntime(10147): Leaving lock profiling enabled
+D/AndroidRuntime(10147): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10147): Shutting down VM
+I/GoogleInputMethodService( 1507): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+I/ImeTracker(  577): io.github.goodmannerboy.hisclass:1c61b329: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+W/InputManager-JNI(  577): Input channel object '5f48f54 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
+I/ImeTracker(  577): io.github.goodmannerboy.hisclass:1c61b329: onCancelled at PHASE_SERVER_SHOULD_HIDE
+D/CarrierSvcBindHelper( 1174): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+D/nativeloader(10189): Configuring clns-7 for other apk /data/app/~~eLegc8x4xZSjAmItWjStJQ==/io.github.goodmannerboy.hisclass-NtXVwcs1e021gERdBCTNRQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~eLegc8x4xZSjAmItWjStJQ==/io.github.goodmannerboy.hisclass-NtXVwcs1e021gERdBCTNRQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+I/TopTaskTracker( 1244): onTaskMovedToFront: (moved taskInfo to front) taskId=30, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=io.github.goodmannerboy.hisclass/.StartActivity }
+I/ActivityTaskManager(  577): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s143ms
+I/ImeTracker(  577): io.github.goodmannerboy.hisclass:a55e74dc: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/ImeTracker(  577): io.github.goodmannerboy.hisclass:a55e74dc: onCancelled at PHASE_SERVER_SHOULD_HIDE
+I/GoogleInputMethodService( 1507): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+W/InputManager-JNI(  577): Input channel object '44da588 Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
+D/ProfileInstaller(10189): Installing profile for io.github.goodmannerboy.hisclass
+D/AndroidRuntime(10218): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10218): Using default boot image
+I/AndroidRuntime(10218): Leaving lock profiling enabled
+D/AndroidRuntime(10218): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10218): Shutting down VM
+I/GoogleInputMethodService( 1507): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+I/GoogleInputMethodService( 1507): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+I/ImeTracker(  577): io.github.goodmannerboy.hisclass:84360ac: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+W/InputManager-JNI(  577): Input channel object '8450fd7 io.github.goodmannerboy.hisclass/io.github.goodmannerboy.hisclass.StartActivity (client)' was disposed without first being removed with the input manager!
+I/ImeTracker(  577): io.github.goodmannerboy.hisclass:84360ac: onCancelled at PHASE_SERVER_SHOULD_HIDE
+D/CarrierSvcBindHelper( 1174): onHandleForceStop: [io.github.goodmannerboy.hisclass]
+D/nativeloader(10256): Configuring clns-7 for other apk /data/app/~~eLegc8x4xZSjAmItWjStJQ==/io.github.goodmannerboy.hisclass-NtXVwcs1e021gERdBCTNRQ==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~eLegc8x4xZSjAmItWjStJQ==/io.github.goodmannerboy.hisclass-NtXVwcs1e021gERdBCTNRQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.goodmannerboy.hisclass
+W/s.nexuslauncher( 1244): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~eLegc8x4xZSjAmItWjStJQ==/io.github.goodmannerboy.hisclass-NtXVwcs1e021gERdBCTNRQ==/base.apk' with 1 weak references
+I/TopTaskTracker( 1244): onTaskMovedToFront: (moved taskInfo to front) taskId=31, baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=io.github.goodmannerboy.hisclass/.StartActivity }
+I/ActivityTaskManager(  577): Displayed io.github.goodmannerboy.hisclass/.StartActivity for user 0: +1s680ms
+I/ImeTracker(  577): io.github.goodmannerboy.hisclass:37598f4: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+I/ImeTracker(  577): io.github.goodmannerboy.hisclass:37598f4: onCancelled at PHASE_SERVER_SHOULD_HIDE
+I/GoogleInputMethodService( 1507): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=io.github.goodmannerboy.hisclass, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+W/InputManager-JNI(  577): Input channel object 'a7b75ba Splash Screen io.github.goodmannerboy.hisclass (client)' was disposed without first being removed with the input manager!
+D/ProfileInstaller(10256): Installing profile for io.github.goodmannerboy.hisclass
+D/AndroidRuntime(10300): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+I/AndroidRuntime(10300): Using default boot image
+I/AndroidRuntime(10300): Leaving lock profiling enabled
+D/AndroidRuntime(10300): Calling main entry com.android.commands.uiautomator.Launcher
+D/AndroidRuntime(10300): Shutting down VM
