@@ -44,25 +44,26 @@
                 android:name="android.support.customtabs.trusted.LAUNCH_HANDLER_CLIENT_MODE"
                 android:value="navigate-existing" />
 
+            <!-- 웹이 늘 밝게 열리므로 폰이 어두운 모드일 때(DARK)도 같은 색. 웹이 뜬 뒤의 위 줄은 웹의 theme-color 를 따름 -->
             <meta-data
                 android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR"
-                android:resource="@color/bar_light" />
+                android:resource="@color/bg" />
             <meta-data
                 android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR_DARK"
-                android:resource="@color/bar_dark" />
+                android:resource="@color/bg" />
             <meta-data
                 android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR"
-                android:resource="@color/bar_light" />
+                android:resource="@color/bg" />
             <meta-data
                 android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR_DARK"
-                android:resource="@color/bar_dark" />
-            <!-- androix 는 라이브러리 2.8.0 이 읽는 이름 그대로임. 어두움 줄을 비우면 밝은 줄이 그어짐 -->
+                android:resource="@color/bg" />
+            <!-- androix 는 라이브러리 2.8.0 이 읽는 이름 그대로임 -->
             <meta-data
                 android:name="androix.browser.trusted.NAVIGATION_BAR_DIVIDER_COLOR"
-                android:resource="@color/bar_light" />
+                android:resource="@color/bg" />
             <meta-data
                 android:name="androix.browser.trusted.NAVIGATION_BAR_DIVIDER_COLOR_DARK"
-                android:resource="@color/bar_dark" />
+                android:resource="@color/bg" />
 
             <meta-data
                 android:name="android.support.customtabs.trusted.SPLASH_IMAGE_DRAWABLE"

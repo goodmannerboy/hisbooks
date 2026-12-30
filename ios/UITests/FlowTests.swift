@@ -102,23 +102,21 @@ final class FlowTests: XCTestCase {
         pause(2.5)
     }
 
-    /// 지금 화면을 32×32 로 줄인 밝기들(0 검정 · 1 하양)
-    private func shades() -> [Double] {
+    /// 지금 화면을 32×32 로 줄인 점들(0~255 · 왼쪽 위부터)
+    private func dots() -> [(r: Double, g: Double, b: Double)] {
         guard let image = XCUIScreen.main.screenshot().image.cgImage else { return [] }
         let n = 32
-        var dots = [UInt8](repeating: 0, count: n * n * 4)
-        dots.withUnsafeMutableBytes { p in
+        var raw = [UInt8](repeating: 0, count: n * n * 4)
+        raw.withUnsafeMutableBytes { p in
             let c = CGContext(data: p.baseAddress, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4,
                               space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
             c?.draw(image, in: CGRect(x: 0, y: 0, width: n, height: n))
         }
-        var all: [Double] = []
-        for i in stride(from: 0, to: dots.count, by: 4) {
-            let r = Double(dots[i]), g = Double(dots[i + 1]), b = Double(dots[i + 2])
-            all.append((0.299 * r + 0.587 * g + 0.114 * b) / 255)
-        }
-        return all
+        return stride(from: 0, to: raw.count, by: 4).map { (r: Double(raw[$0]), g: Double(raw[$0 + 1]), b: Double(raw[$0 + 2])) }
     }
+
+    /// 그 점들의 밝기(0 검정 · 1 하양)
+    private func shades() -> [Double] { dots().map { (0.299 * $0.r + 0.587 * $0.g + 0.114 * $0.b) / 255 } }
 
     /// 바탕의 밝기 = 가운데 값(글자가 아니라 바탕)
     private func brightness() -> Double {
@@ -137,15 +135,18 @@ final class FlowTests: XCTestCase {
         return false
     }
 
-    /// 바탕 #0E1311 = 0.07(아직 안 그려진 까만 화면은 0)
-    private func isDark(_ b: Double) -> Bool { b > 0.04 && b < 0.2 }
-
-    /// 어두워질 때까지 기다린 밝기
-    private func shade() -> Double {
+    /// 밝아질 때까지 기다린 밝기(바탕 #F8F4E5 = 0.95 · 아직 안 그려진 까만 화면은 0)
+    private func light() -> Double {
         let end = Date().addingTimeInterval(8)
         var b = brightness()
-        while !isDark(b) && Date() < end { pause(0.5); b = brightness() }
+        while b < 0.6 && Date() < end { pause(0.5); b = brightness() }
         return b
+    }
+
+    /// 시계 줄이 새 첫 화면의 머리와 같은 초록(#1A6646 둘레)인가 = 글자가 없는 왼쪽 위 구석
+    private func greenBar() -> Bool {
+        guard let d = dots().first else { return false }
+        return d.r < 60 && d.g > 80 && d.g < 125 && d.b < 95
     }
 
     private func launch(_ base: String? = nil, reset: Bool = true, more: [String] = []) -> XCUIApplication {
@@ -297,6 +298,7 @@ final class FlowTests: XCTestCase {
         }
         pause(3)
         shoot("05-list")
+        if !greenBar() { missed.append("시계 줄이 첫 화면의 머리와 다른 색") }
 
         // 앱을 보고 있을 때도 배너
         push([lecture])
@@ -359,8 +361,8 @@ final class FlowTests: XCTestCase {
         XCTAssertTrue(b.isEnabled, "못 열면 다시 누를 수 있음")
     }
 
-    /// 어두운 모습(시험 판의 -hcStyle dark): 덮개 · 붙여넣기 화면 · 웹.
-    /// 이 도구로 켠 앱에는 기기를 어둡게 해도 밝음이 전해져(developer.apple.com/forums/thread/812656) 기기를 따르는지는 ci/run.sh 의 night 가 따로 켜서 봄
+    /// 폰이 어두운 모드여도(시험 판의 -hcStyle dark) 덮개 · 붙여넣기 화면 · 웹이 모두 밝음.
+    /// 이 도구로 켠 앱에는 기기를 어둡게 해도 밝음이 전해져(developer.apple.com/forums/thread/812656) 진짜 어두운 기기는 ci/run.sh 의 night 가 따로 켜서 봄
     func test4Dark() throws {
         try XCTSkipIf(pad)
         clean()
@@ -369,7 +371,7 @@ final class FlowTests: XCTestCase {
         // 웹이 늦게 오게 해 두고 덮개를 찍음(지우고 켜면 그동안 창이 없어 까맘)
         host("web", Data("slow".utf8))
         let slow = launch(reset: false, more: dark)
-        let cover = shade()
+        let cover = light()
         shoot("10-dark-cover")
         slow.terminate()
         host("web", Data("ok".utf8))
@@ -377,16 +379,16 @@ final class FlowTests: XCTestCase {
         host("paste", Data(link.utf8))
         let app = launch(more: dark)
         see(ask(app), "10-dark-ask", "붙여넣기 화면", within: 25, app)
-        let paper = shade()
+        let paper = light()
         shoot("10-dark-ask")
         other(app).tap()
         see(login(app), "10-dark", "로그인 칸", within: 40, app)
         pause(3)
-        let web = shade()
+        let web = light()
         shoot("10-dark")
         let seen = answer("read/scheme-web.txt")
-        let right = [cover, paper, web].allSatisfy { isDark($0) } && seen.contains("\"web\":\"dark\"")
-        let line = (right ? "통과" : "실패") + String(format: " · 어두운 모습: 덮개 %.2f · 붙여넣기 %.2f · 웹 %.2f · ", cover, paper, web) + seen
+        let right = [cover, paper, web].allSatisfy { $0 > 0.6 } && seen.contains("\"web\":\"dark\"")
+        let line = (right ? "통과" : "실패") + String(format: " · 어두운 폰에서도 밝음: 덮개 %.2f · 붙여넣기 %.2f · 웹 %.2f · ", cover, paper, web) + seen
         host("shot/result-dark.txt", Data(line.utf8))
         XCTAssertTrue(right, line)
     }

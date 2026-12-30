@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- bg · ink · green 만 밝음 · 어두움에 따라 바뀜 -->
+    <!-- 폰이 어두운 모드여도 이 색 하나(웹이 늘 밝게 열리므로 켜지는 화면도 같게) -->
     <color name="bg">#F8F4E5</color>
     <color name="ink">#1A1A18</color>
     <color name="green">#0C4631</color>
     <color name="on_green">#FFFFFF</color>
-    <color name="bar_light">#F8F4E5</color>
-    <color name="bar_dark">#0E1311</color>
-    <bool name="dark_marks">true</bool>
 </resources>

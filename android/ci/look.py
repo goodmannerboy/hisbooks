@@ -1,6 +1,6 @@
 """가상 폰을 들여다보는 도구(파이썬 기본 것만 씀).
 
-  look.py shot 그림.png          화면을 찍고 «white=… top=… mid=…» 한 줄
+  look.py shot 그림.png          화면을 찍고 «white=… top=… mid=… light=…» 한 줄(light = 점들의 가운데 밝기 0~1)
   look.py task 앱번호            dumpsys activity activities 를 받아 우리 일감 안의 화면들을 한 줄씩
   look.py bar                    화면 글(uiautomator)을 받아 크롬 주소 줄이 보이면 yes
   look.py find 이름표식          화면 글에서 그 표식(정규식)이 붙은 칸의 가운데 «x y»
@@ -53,7 +53,8 @@ def shot(path):
     dots = [at(x, y) for y in range(0, h, 24) for x in range(0, w, 24)]
     white = sum(1 for d in dots if min(d) >= 252) / len(dots)
     most = max(set(dots), key=dots.count)
-    print('white=%.2f top=#%02X%02X%02X mid=#%02X%02X%02X' % ((white,) + at(4, 4) + most))
+    lights = sorted((0.299 * d[0] + 0.587 * d[1] + 0.114 * d[2]) / 255 for d in dots)
+    print('white=%.2f top=#%02X%02X%02X mid=#%02X%02X%02X light=%.2f' % ((white,) + at(4, 4) + most + (lights[len(lights) // 2],)))
 
 
 def task(pkg):

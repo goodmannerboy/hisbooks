@@ -5,7 +5,7 @@
   python3 serve.py <웹 폴더> <내놓을 폴더> [문 번호]
 
 파일은 고치지 않고 내보낼 때만 바꿈:
-  · class.html 은 늘 연습 자료(demo=1)로 염
+  · class.html 은 늘 연습 자료(demo=1 · 과제 · 성장일지 · 듣기 · OMR 채점 · 히즈톡까지)로 염
   · 서버 주소는 이 기계 안의 빈 자리로 바꿈
   · class.html 이 열리면 음성 인식 이름이 있는지(speech-web.txt) · 밝기를 어떻게 보는지(scheme-web.txt) 적어 둠
   · 연습 자료에 정해진 설치 코드 한 줄을 넣음(김하늘)
@@ -83,7 +83,7 @@ def make(site, out, port):
             if mood['v'] == 'slow':
                 time.sleep(40)
             if name == 'class.html' and not re.search(r'(^|&)demo=1(&|$)', u.query):
-                q = (u.query + '&' if u.query else '') + 'demo=1&push=on'
+                q = (u.query + '&' if u.query else '') + 'demo=1&push=on&hk=1&jn=1&lis=1&omr=1&vo=1'
                 return self.put(302, extra={'Location': '/hisbooks/class.html?' + q})
             p = os.path.realpath(os.path.join(site, name))
             if not p.startswith(site + os.sep) or not os.path.isfile(p):

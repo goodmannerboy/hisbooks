@@ -25,7 +25,6 @@ import com.google.androidbrowserhelper.trusted.SharedPreferencesTokenStore;
 import com.google.androidbrowserhelper.trusted.TwaLauncher;
 import com.google.androidbrowserhelper.trusted.splashscreens.SplashScreenStrategy;
 
-import java.io.File;
 import java.util.Collections;
 
 /** 앱을 켜면 히즈클래스를 크롬 전체 화면으로 엶. 처음 켤 때만 스토어가 넘겨 준 글을 기다림. */
@@ -220,7 +219,6 @@ public class StartActivity extends LauncherActivity {
                 : mAsked == ANSWERED ? "none" : mAsked == MISSED ? "missed" : "plain")
                 + " waited=" + (mWaitFrom == 0 ? 0 : SystemClock.elapsedRealtime() - mWaitFrom)
                 + (mChromeNew ? " chrome=new" : ""));
-        dropOldSplash();
         super.launchTwa();
         removeEnglishShortcut();
     }
@@ -270,12 +268,6 @@ public class StartActivity extends LauncherActivity {
         if (mAsked == ANSWERED && mInvite == null) mMemory.done();
         else if (mAsked != NOT_ASKED && !mChromeNew) mMemory.missed();
         mAsked = NOT_ASKED;
-    }
-
-    /** 라이브러리는 시작 그림을 앱이 갱신될 때만 다시 씀. 밝은 · 어두운 화면이 바뀌면 옛 그림이 남으므로 늘 새로 쓰게 함. */
-    private void dropOldSplash() {
-        File old = new File(getFilesDir(), "twa_splash/splash_image.png");
-        if (old.exists() && !old.delete()) Log.w(TAG, "splash");
     }
 
     @Override

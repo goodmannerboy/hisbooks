@@ -515,7 +515,12 @@ def 다크(br, port):
     p.page.emulate_media(color_scheme='dark')
     p.go()
     p.page.wait_for_selector('#lgName')
-    eq(p.js("() => document.querySelector('meta[name=theme-color]:not([media])').content"), '#0E1311', '상태 줄 색')
+    top = "() => document.querySelector('meta[name=theme-color]:not([media])').content"
+    eq(p.js(top), '#F8F4E5', '어두운 폰이어도 밝게')
+    p.js("() => localStorage.setItem('lec-scheme', '\"dark\"')")
+    p.page.reload()
+    p.page.wait_for_selector('#lgName')
+    eq(p.js(top), '#0E1311', '«어둡게»를 고른 폰')
     return p
 
 

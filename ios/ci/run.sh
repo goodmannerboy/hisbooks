@@ -230,7 +230,7 @@ iphone() {
   return $rc
 }
 
-# 폰을 어둡게 쓰면 앱과 웹도 어두운지: 시험 도구를 거치지 않고 바로 켜서 봄(까닭은 FlowTests 의 test4Dark)
+# 폰이 어두운 모드여도 웹이 밝게 열리는지(html 에 dk 가 안 붙음): 시험 도구를 거치지 않고 바로 켜서 봄(까닭은 FlowTests 의 test4Dark)
 night() {
   local id="$1" app=io.github.goodmannerboy.hisclass seen
   xcrun simctl terminate "$id" $app 2>/dev/null
@@ -245,8 +245,8 @@ night() {
   xcrun simctl io "$id" screenshot "$OUT/iphone-16-night.png" > /dev/null 2>&1
   xcrun simctl ui "$id" appearance light
   seen=$(cat "$OUT/scheme-web.txt" 2>/dev/null)
-  if [[ "$seen" == '{"web":"dark","app":"dark dark"'* ]]; then say '통과 폰을 어둡게 쓰면 앱과 웹도 어두움'; return 0; fi
-  say "실패 폰을 어둡게 썼을 때: ${seen:-웹이 안 열림}"
+  if [[ "$seen" == '{"web":"dark","app":"dark dark"'* && "$seen" != *'"cls":"dk'* && "$seen" != *' dk'* ]]; then say '통과 폰이 어두운 모드여도 웹은 밝게 열림'; return 0; fi
+  say "실패 어두운 폰에서 켰을 때: ${seen:-웹이 안 열림}"
   return 1
 }
 

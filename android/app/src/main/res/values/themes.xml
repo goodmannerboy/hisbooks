@@ -6,8 +6,8 @@
         <item name="android:colorBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
-        <item name="android:windowLightStatusBar">@bool/dark_marks</item>
-        <item name="android:windowLightNavigationBar" tools:targetApi="27">@bool/dark_marks</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
     </style>
 
     <style name="Theme.HisClass.Start" parent="Theme.HisClass.Base" />

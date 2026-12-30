@@ -18,6 +18,15 @@ sh_() { timeout 60 adb shell "$@" < /dev/null; }
 look() { timeout 90 python3 "$HERE/look.py" "$@"; }
 
 shot() { echo "$1 $(look shot "$OUT/$1.png" 2>&1 | tail -1)" | tee -a "$OUT/shots.txt"; }
+# 찍은 그림의 값 하나(white · top · mid · light)
+val() { grep "^$1 " "$OUT/shots.txt" | tail -1 | grep -oE "$2=[^ ]+" | cut -d= -f2; }
+bright() { awk -v v="$(val "$1" light)" 'BEGIN { exit !(v > 0.6) }'; }
+# 시계 줄이 새 첫 화면의 머리와 같은 초록(#1A6646 둘레)인가
+green() {
+  local h
+  h=$(val "$1" top); h=${h#\#}
+  [ ${#h} = 6 ] && [ $((16#${h:0:2})) -lt 60 ] && [ $((16#${h:2:2})) -gt 80 ] && [ $((16#${h:2:2})) -lt 125 ] && [ $((16#${h:4:2})) -lt 95 ]
+}
 screen() { sh_ 'uiautomator dump /sdcard/u.xml > /dev/null 2>&1 && cat /sdcard/u.xml'; }
 ours() { sh_ dumpsys activity activities | look task "$PKG"; }
 tasks() { sh_ dumpsys activity activities | tr -d '\r' | grep -E '\* Task\{' | grep -E "A=([0-9]+:)?$PKG( |\}|\$)" | grep -oE '#[0-9]+' | sort -u | grep -c .; }
@@ -216,10 +225,14 @@ in_our_task '밝은 화면'
 no_bar '밝은 화면' 2-light
 m=$(look eval 'demo=1' "matchMedia('(display-mode: standalone)').matches" 2>&1 | tail -1)
 if [ "$m" = true ]; then ok '웹이 앱으로 열린 줄 앎(standalone)'; else bad "웹이 앱으로 열린 줄 모름 ($m)"; fi
-m=$(look eval 'demo=1' 'document.referrer' 2>&1 | tail -1)
-if [[ "$m" == *"android-app://$PKG"* ]]; then ok "웹이 우리 앱에서 열린 줄 앎 ($m)"; else bad "웹이 어느 앱에서 열렸는지 모름 ($m)"; fi
+# 웹이 앱 안인 줄 아는 길은 둘 = 앱이 붙인 app=1(으뜸) · 처음 연 쪽(덤 · 크롬이 비워 보낼 때가 있음 · 12-29 안드로이드 14)
+r=$(look eval 'demo=1' 'document.referrer' 2>&1 | tail -1)
 m="$(look urls 2> /dev/null | grep 'demo=1') $(look eval 'demo=1' "performance.getEntriesByType('navigation')[0].name" 2>&1 | tail -1)"
-if [[ "$m" == *app=1* ]]; then ok '앱이 연 주소에 app=1 이 있음'; else see "app=1 을 못 봄(웹이 먼저 지웠을 수 있음) ($m)"; fi
+[[ "$r" == *"android-app://$PKG"* ]] && r2=1 || r2=0
+if [[ "$m" == *app=1* ]]; then ok '앱이 연 주소에 app=1 이 있음'
+elif [ $r2 = 1 ]; then see "app=1 을 못 봄 · 처음 연 쪽으로는 앎 ($m)"
+else bad "웹이 앱에서 열린 줄 모름 (app=1 없음 · 처음 연 쪽 $r) ($m)"; fi
+if [ $r2 = 1 ]; then ok "처음 연 쪽도 우리 앱 ($r)"; else see "처음 연 쪽은 비어 있음(덤으로 보는 표시) ($r)"; fi
 
 # 떠 있을 때 둘째 링크 = 우리 일감을 비우고 그 주소로 새로 엶
 link "$DEMO&t=2"
@@ -316,15 +329,32 @@ else
   ok '엉뚱한 주소는 버리고 보통처럼 엶'
 fi
 
-# ---------------------------------------------------------------- 어두운 화면
+# ---------------------------------------------------------------- 폰이 어두운 모드여도 밝게(웹이 늘 밝게 열림) · 들어간 뒤의 첫 화면
 stop
 sh_ cmd uimode night yes
 sleep 2
 link "$DEMO"
 for i in 1 2 3; do shot "4-dark-first-$i"; done
-if page 'demo=1(#.*)?$' 60; then ok '어두운 화면: 체험 쪽이 열림'; else bad '어두운 화면: 체험 쪽이 안 열림'; fi
+if page 'demo=1(#.*)?$' 60; then ok '어두운 폰: 체험 쪽이 열림'; else bad '어두운 폰: 체험 쪽이 안 열림'; fi
 shot 4-dark
-no_bar '어두운 화면' 4-dark
+no_bar '어두운 폰' 4-dark
+if bright 4-dark-first-1 && bright 4-dark-first-2 && bright 4-dark-first-3 && bright 4-dark; then ok '어두운 폰: 켜지는 화면과 로그인 화면이 밝음'; else bad '어두운 폰: 어두운 화면이 있음 (4-dark*.png)'; fi
+# 연습 자료의 학생으로 들어가 첫 화면까지(화면을 누르지 않고 연습 서버에 바로 로그인)
+look eval 'demo=1' "(()=>{const r=LecMock.rpc('lec_login',{p_name:'이바다',p_pin:'2345',p_dev:'시험'});LecMock.rpc('lec_consent',{p_key:r.key,p_choice:'agree',p_ver:Lec.CONSENT_VER});localStorage.setItem(Lec.LS.key,JSON.stringify(r.key));location.replace('class.html?demo=1&hk=1&jn=1&lis=1&omr=1&vo=1');return 1})()" > "$OUT/home.txt" 2>&1
+if page 'omr=1' 40; then
+  sleep 4
+  look eval 'omr=1' "document.documentElement.className+' | '+document.querySelector('meta[name=theme-color]').content+' | '+!!document.querySelector('[data-act=me]')+' | '+innerWidth+'x'+innerHeight" >> "$OUT/home.txt" 2>&1
+  shot 4-dark-home
+  sh_ cmd uimode night no
+  sleep 3
+  shot 10-home
+  no_bar '첫 화면' 10-home
+  if tail -1 "$OUT/home.txt" | grep -q 'nfh.*#1A6646 | true'; then ok "첫 화면: 새 모양으로 열림 ($(tail -1 "$OUT/home.txt"))"; else bad "첫 화면: 새 모양이 아님 ($(tail -1 "$OUT/home.txt"))"; fi
+  if bright 4-dark-home && bright 10-home; then ok '첫 화면: 어두운 폰에서도 밝음'; else bad '첫 화면: 어두움 (4-dark-home.png · 10-home.png)'; fi
+  if green 4-dark-home && green 10-home; then ok '첫 화면: 시계 줄이 머리와 같은 초록'; else bad "첫 화면: 시계 줄 색이 다름 (어두운 폰 $(val 4-dark-home top) · 밝은 폰 $(val 10-home top))"; fi
+else
+  bad '첫 화면: 연습 자료로 들어가지 못함 (home.txt)'
+fi
 sh_ cmd uimode night no
 
 # ---------------------------------------------------------------- 홈 화면 아이콘
@@ -490,10 +520,13 @@ new_chrome_icon() {
   done
   echo "지나온 길:$road" | tee -a "$log"
   if echo "$road" | grep -qE '안내 (\? )*크롬 (\? )*안내$'; then ok "처음 쓰는 크롬 · 아이콘: 안내 → 크롬 첫 화면 → 뒤로 → 안내 ($road )"; else bad "처음 쓰는 크롬 · 아이콘: 뒤로 뒤에 안내가 안 나옴 ($road )"; fi
-  # 안내의 어두운 모습 · 글자를 가장 크게 한 모습(크롬은 아직 «처음»이라 다시 켜면 또 안내)
+  # 어두운 폰에서의 안내(밝은 그대로여야 함) · 글자를 가장 크게 한 모습(크롬은 아직 «처음»이라 다시 켜면 또 안내)
   sh_ cmd uimode night yes
   sh_ "am force-stop $PKG"; icon; sleep 7
-  if screen | grep -q '크롬(Chrome) 화면이'; then shot 9-new-icon-dark; else see '처음 쓰는 크롬 · 아이콘: 어두운 모습을 못 찍음'; fi
+  if screen | grep -q '크롬(Chrome) 화면이'; then
+    shot 9-new-icon-dark
+    if bright 9-new-icon-dark; then ok '처음 쓰는 크롬 · 아이콘: 어두운 폰에서도 안내가 밝음'; else bad '처음 쓰는 크롬 · 아이콘: 안내가 어두움 (9-new-icon-dark.png)'; fi
+  else see '처음 쓰는 크롬 · 아이콘: 어두운 폰의 안내를 못 찍음'; fi
   sh_ cmd uimode night no
   sh_ settings put system font_scale 2.0
   sh_ "am force-stop $PKG"; icon; sleep 7
