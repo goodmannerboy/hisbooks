@@ -1,0 +1,152 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/runner/work/hisbooks/hisbooks/ios/../dd/Build/Products/HisClass_iphonesimulator26.5-arm64.xctestrun -destination id=2842ADE0-EA39-4B18-B79F-3874B9EB5ECE -resultBundlePath /Users/runner/work/hisbooks/hisbooks/ios/../dd/unit-2910.xcresult -parallel-testing-enabled NO "-only-testing:HisClassTests"
+
+2026-12-30 16:31:01.059 xcodebuild[23299:67357] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+Writing result bundle at path:
+	/Users/runner/work/hisbooks/hisbooks/dd/unit-2910.xcresult
+
+2026-12-30 16:31:01.124 xcodebuild[23299:67357] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:2842ADE0-EA39-4B18-B79F-3874B9EB5ECE, OS:26.5, name:iPhone 17 }
+{ platform:iOS Simulator, arch:x86_64, id:2842ADE0-EA39-4B18-B79F-3874B9EB5ECE, OS:26.5, name:iPhone 17 }
+2026-12-30 16:31:08.886 xcodebuild[23299:67357] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+2026-12-30 16:31:29.505346+0000 HisClass[24749:71467] [default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 7C1AE4C6-63F2-4143-90D1-140DF96C0929])
+2026-12-30 16:31:30.524889+0000 HisClass[24749:70880] [Process] Networking process (0x11215c190) took 1.063862 seconds to launch
+2026-12-30 16:31:32.541194+0000 HisClass[24749:70880] [ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-30 16:31:32.541412+0000 HisClass[24749:70880] [ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-30 16:31:32.541501+0000 HisClass[24749:70880] [ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+Test Suite 'All tests' started at 2026-12-30 16:31:32.604.
+Test Suite 'HisClassTests.xctest' started at 2026-12-30 16:31:32.605.
+Test Suite 'PartsTests' started at 2026-12-30 16:31:32.605.
+Test Case '-[HisClassTests.PartsTests testAgentLooksLikeSafari]' started.
+Test Case '-[HisClassTests.PartsTests testAgentLooksLikeSafari]' passed (0.005 seconds).
+Test Case '-[HisClassTests.PartsTests testAskViewWithBigText]' started.
+Test Case '-[HisClassTests.PartsTests testAskViewWithBigText]' passed (0.888 seconds).
+Test Case '-[HisClassTests.PartsTests testAskView]' started.
+2026-12-30 16:31:33.584726+0000 HisClass[24749:70880] [ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+Test Case '-[HisClassTests.PartsTests testAskView]' passed (0.109 seconds).
+Test Case '-[HisClassTests.PartsTests testBridgeAnswersOurPage]' started.
+2026-12-30 16:31:35.645245+0000 HisClass[24749:71813] [ResourceLoadStatistics] WebContent[24978] Unable to hide query parameters from script (missing data)
+2026-12-30 16:31:35.645916+0000 HisClass[24749:71813] [ResourceLoadStatistics] WebContent[25074] Unable to hide query parameters from script (missing data)
+2026-12-30 16:31:35.671276+0000 HisClass[24749:70880] [ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-30 16:31:35.794654+0000 HisClass[24749:70880] [ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-30 16:31:36.210207+0000 HisClass[24749:71813] [ProcessSuspension] WebContent[25074] 0x11105c100 - [sessionID=9223372036854775810] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+Test Case '-[HisClassTests.PartsTests testBridgeAnswersOurPage]' passed (2.599 seconds).
+Test Case '-[HisClassTests.PartsTests testBridgeRefusesOthers]' started.
+2026-12-30 16:31:36.220329+0000 HisClass[24749:71552] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 25074 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 25074 does not exist}>
+2026-12-30 16:31:36.221095+0000 HisClass[24749:71552] [ProcessSuspension] 0x112158540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=25074, error: (null)
+2026-12-30 16:31:37.001519+0000 HisClass[24749:71813] [ResourceLoadStatistics] WebContent[25121] Unable to hide query parameters from script (missing data)
+2026-12-30 16:31:37.062723+0000 HisClass[24749:71813] [ProcessSuspension] WebContent[25121] 0x11105c100 - [sessionID=9223372036854775811] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+Test Case '-[HisClassTests.PartsTests testBridgeRefusesOthers]' passed (0.851 seconds).
+Test Case '-[HisClassTests.PartsTests testBundle]' started.
+Test Case '-[HisClassTests.PartsTests testBundle]' passed (0.040 seconds).
+Test Case '-[HisClassTests.PartsTests testClipAsksWithoutReading]' started.
+2026-12-30 16:31:37.133691+0000 HisClass[24749:71549] [assertion] Error acquiring assertion: <Error Domain=RBSServiceErrorDomain Code=1 "((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))" UserInfo={NSLocalizedFailureReason=((target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.rendering AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.networking AND target is not running or doesn't have entitlement com.apple.developer.web-browser-engine.webcontent))}>
+2026-12-30 16:31:37.134385+0000 HisClass[24749:71549] [ProcessSuspension] 0x112158540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=25121, error: (null)
+2026-12-30 16:31:37.228748+0000 HisClass[24749:71549] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 25121 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 25121 does not exist}>
+2026-12-30 16:31:37.228914+0000 HisClass[24749:71549] [ProcessSuspension] 0x112158600 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=25121, error: (null)
+Test Case '-[HisClassTests.PartsTests testClipAsksWithoutReading]' passed (0.204 seconds).
+Test Case '-[HisClassTests.PartsTests testClipLeavesOthersAlone]' started.
+Test Case '-[HisClassTests.PartsTests testClipLeavesOthersAlone]' passed (0.115 seconds).
+Test Case '-[HisClassTests.PartsTests testClipLooksOnlyWhenWorth]' started.
+Test Case '-[HisClassTests.PartsTests testClipLooksOnlyWhenWorth]' passed (0.003 seconds).
+Test Case '-[HisClassTests.PartsTests testClipReadsOnOldSystem]' started.
+Test Case '-[HisClassTests.PartsTests testClipReadsOnOldSystem]' passed (0.121 seconds).
+Test Case '-[HisClassTests.PartsTests testClipStopsAfterTwoMisses]' started.
+Test Case '-[HisClassTests.PartsTests testClipStopsAfterTwoMisses]' passed (0.081 seconds).
+Test Case '-[HisClassTests.PartsTests testClipTakesPastedText]' started.
+Test Case '-[HisClassTests.PartsTests testClipTakesPastedText]' passed (0.059 seconds).
+Test Case '-[HisClassTests.PartsTests testClipTellsOursFromSelection]' started.
+2026-12-30 16:31:39.006811+0000 HisClass[24749:71467] [Query] Error for queryMetaDataSync: 2
+2026-12-30 16:31:40.438046+0000 HisClass[24749:71541]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "파일이 존재하지 않기 때문에 ‘hapticpatternlibrary.plist’ 파일을 열 수 없습니다." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x164668510 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-12-30 16:31:40.440375+0000 HisClass[24749:71541] [UIKBFeedbackGenerator] <_UIKBFeedbackGenerator: 0x13f299f80>: Error creating CHHapticPattern: Error Domain=NSCocoaErrorDomain Code=260 "파일이 존재하지 않기 때문에 ‘hapticpatternlibrary.plist’ 파일을 열 수 없습니다." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x164668510 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-12-30 16:31:40.706495+0000 HisClass[24749:71541]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "파일이 존재하지 않기 때문에 ‘hapticpatternlibrary.plist’ 파일을 열 수 없습니다." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x16476a610 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-12-30 16:31:40.706928+0000 HisClass[24749:71541] [UIKBFeedbackGenerator] <_UIKBFeedbackGenerator: 0x13f299f80>: Error creating CHHapticPattern: Error Domain=NSCocoaErrorDomain Code=260 "파일이 존재하지 않기 때문에 ‘hapticpatternlibrary.plist’ 파일을 \3542026-12-30 16:31:41.251101+0000 HisClass[24749:70880] [RTILog] -[RTIInputSystemClient remoteTextInputSessionWithID:performInputOperation:]  Can only perform input operation for an active session. sessionID = 78BB6EFC-31E4-4D51-BC9B-79A348244129
+\227\264 수 없습니다." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x16476a610 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-12-30 16:31:42.075120+0000 HisClass[24749:71541]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "파일이 존재하지 않기 때문에 ‘hapticpatternlibrary.plist’ 파일을 열 수 없습니다." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x1641baf10 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-12-30 16:31:42.595866+0000 HisClass[24749:71541] [UIKBFeedbackGenerator] <_UIKBFeedbackGenerator: 0x13f299f80>: Error creating CHHapticPattern: Error Domain=NSCocoaErrorDomain Code=260 "파일이 존재하지 않기 때문에 ‘hapticpatternlibrary.plist’ 파일을 열 수 없습니다." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x1641baf10 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-12-30 16:31:42.597721+0000 HisClass[24749:71541]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "파일이 존재하지 않기 때문에 ‘hapticpatternlibrary.plist’ 파일을 열 수 없습니다." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x13f0aabe0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-12-30 16:31:42.587199+0000 HisClass[24749:72395] [CandidateGeneration] Result accumulator timeout: 0.250000, exceeded.
+2026-12-30 16:31:42.672468+0000 HisClass[24749:71541] [UIKBFeedbackGenerator] <_UIKBFeedbackGenerator: 0x13f299f80>: Error creating CHHapticPattern: Error Domain=NSCocoaErrorDomain Code=260 "파일이 존재하지 않기 때문에 ‘hapticpatternlibrary.plist’ 파일을 열 수 없습니다." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x13f0aabe0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-12-30 16:31:42.674105+0000 HisClass[24749:71541]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "파일이 존재하지 않기 때문에 ‘hapticpatternlibrary.plist’ 파일을 열 수 없습니다." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x1650d65e0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+Test Case '-[HisClassTests.PartsTests testClipTellsOursFromSelection]' passed (5.086 seconds).
+2026-12-30 16:31:43.030876+0000 HisClass[24749:71541] [UIKBFeedbackGenerator] <_UIKBFeedbackGenerator: 0x13f299f80>: Error creating CHHapticPattern: Error Domain=NSCocoaErrorDomain Code=260 "파일이 존재하지 않기 때문에 ‘hapticpatternlibrary.plist’ 파일을 열 수 없습니다." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist,Test Case '-[HisClassTests.PartsTests testDelegatesAreWired]' started.
+ NSUnderlyingError=0x1650d65e0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+Test Case '-[HisClassTests.PartsTests testDelegatesAreWired]' passed (0.047 seconds).
+2026-12-30 16:31:43.078015+0000 HisClass[24749:71541]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "파일이 존재하지 않기 때문에 ‘hapticpatternlibrary.plist’ 파일을 열 수 없습니다." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x1650d7ba0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+Test Case '-[HisClassTests.PartsTests testFailures]' started.
+2026-12-30 16:31:43.079106+0000 HisClass[24749:71541] [UIKBFeedbackGenerator] <_UIKBFeedbackGenerator: 0x13f299f80>: Error creating CHHapticPattern: Error Domain=NSCocoaErrorDomain Code=260 "파일이 존재하지 않기 때문에 ‘hapticpatternlibrary.plist’ 파일을 열 수 없습니다." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x1650d7ba0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+Test Case '-[HisClassTests.PartsTests testFailures]' passed (0.001 seconds).
+2026-12-30 16:31:43.092104+0000 HisClass[24749:71541]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "파일이 존재하지 않기 때문에 ‘hapticpatternlibrary.plist’ 파일을 열 수 없습니다." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibraTest Case '-[HisClassTests.PartsTests testKeeper]' started.
+ry.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x1650d7ba0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-12-30 16:31:43.103822+0000 HisClass[24749:71541] [UIKBFeedbackGenerator] <_UIKBFeedbackGenerator: 0x13f299f80>: Error creating CHHapticPattern: Error Domain=NSCocoaErrorDomain Code=260 "파일이 존재하지 않기 때문에 ‘hapticpatternlibrary.plist’ 파일을 열 수 없습니다." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x1650d7ba0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-12-30 16:31:43.104379+0000 HisClass[24749:71541]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Er2026-12-30 16:31:43.167733+0000 HisClass[24749:71470] [CandidateGeneration] Attempted to update accumulator from source type: 0, after completion has already been called for token:[62136D34]. This is an error and will be ignored.
+Test Case '-[HisClassTests.PartsTests testKeeper]' passed (0.018 seconds).
+ror Domain=NSCocoaErrorDomain Code=260 "파일이 존재하지 않기 때문에 ‘hapticpatternlibrary.plist’ 파일을 열 수 없습니다." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x1650d5200 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-12-30 16:31:43.452653+0000 HisClass[24749:71541] [UIKBFeedbackGenerator] <_UIKBFeedbackGenerator: 0x13f299f80>: Error creating CHHapticPattern: Error Domain=NSCocoaErrorDomain Code=260 "파일이 존재하지 않기 때문에 ‘hapticpatternlibrary.plist’ 파일을 열 수 없습니다." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x1650d5200 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+Test Case '-[HisClassTests.PartsTests testLinkWhileRetryIsUp]' started.
+2026-12-30 16:31:43.458778+0000 HisClass[24749:71541]        CHHapticPattern.mm:487   +[CHHapticPattern patternForKey:error:]: Failed to read pattern library data: Error Domain=NSCocoaErrorDomain Code=260 "파일이 존재하지 않기 때문에 ‘hapticpatternlibrary.plist’ 파일을 열 수 없습니다." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x1650d5e90 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-12-30 16:31:43.459350+0000 HisClass[24749:71541] [UIKBFeedbackGenerator] <_UIKBFeedbackGenerator: 0x13f299f80>: Error creating CHHapticPattern: Error Domain=NSCocoaErrorDomain Code=260 "파일이 존재하지 않기 때문에 ‘hapticpatternlibrary.plist’ 파일을 열 수 없습니다." UserInfo={NSFilePath=/Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSURL=file:///Library/Audio/Tunings/Generic/Haptics/Library/hapticpatternlibrary.plist, NSUnderlyingError=0x1650d5e90 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}
+2026-12-30 16:31:43.483342+0000 HisClass[24749:71550] [] nw_listener_socket_inbox_create_socket setsockopt SO_NECP_LISTENUUID failed [2: No such file or directory]
+2026-12-30 16:31:45.266095+0000 HisClass[24749:70880] [Loading] 0x107303118 - [pageProxyID=65, webPageID=66, PID=25267] WebPageProxy::didFailLoadForFrame: frameID=4294967301, isMainFrame=1, domain=NSURLErrorDomain, code=-1005
+2026-12-30 16:31:45.421677+0000 HisClass[24749:70880] [Process] 0x107303118 - [pageProxyID=65, webPageID=66, PID=25267] WebPageProxy::didFailProvisionalLoadForFrame: frameID=4294967301, isMainFrame=1, domain=WebKitErrorDomain, code=102, isMainFrame=1, willInternallyHandleFailure=0
+2026-12-30 16:31:55.670570+0000 HisClass[24749:70880] [Process] 0x107303118 - [pageProxyID=65, webPageID=66, PID=25267] WebPageProxy::didFailProvisionalLoadForFrame: frameID=4294967301, isMainFrame=1, domain=NSURLErrorDomain, code=-999, isMainFrame=1, willInternallyHandleFailure=0
+2026-12-30 16:32:06.223790+0000 HisClass[24749:70880] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x1645b7b10 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-30 16:32:07.109404+0000 HisClass[24749:70880] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x1645b4c60 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-30 16:32:13.468359+0000 HisClass[24749:70880] [general] Failed to terminate process: Error Domain=com.apple.extensionKit.errorDomain Code=18 "(null)" UserInfo={NSUnderlyingError=0x1645b4ae0 {Error Domain=RBSRequestErrorDomain Code=3 "No such process found" UserInfo={NSLocalizedFailureReason=No such process found}}}
+2026-12-30 16:32:16.886997+0000 HisClass[24749:70880] [Process] 0x107303118 - [pageProxyID=65, webPageID=66, PID=25267] WebPageProxy::didFailProvisionalLoadForFrame: frameID=4294967301, isMainFrame=1, domain=NSURLErrorDomain, code=-999, isMainFrame=1, willInternallyHandleFailure=0
+2026-12-30 16:32:20.855650+0000 HisClass[24749:71552] [connection] nw_socket_handle_socket_event [C5:1] Socket SO_ERROR [54: Connection reset by peer]
+2026-12-30 16:32:20.856112+0000 HisClass[24749:71552] [connection] nw_protocol_socket_reset_linger [C5:1] setsockopt SO_LINGER failed [22: Invalid argument]
+2026-12-30 16:32:23.020633+0000 HisClass[24749:71552] [connection] [C1 ::1.56105 tcp, local: ::1.56103, definite, attribution: developer, server, prohibit joining protocols] is already cancelled, ignoring cancel
+2026-12-30 16:32:23.021151+0000 HisClass[24749:71552] [connection] [C2 ::1.56113 tcp, local: ::1.56103, definite, attribution: developer, server, prohibit joining protocols] is already cancelled, ignoring cancel
+2026-12-30 16:32:23.021302+0000 HisClass[24749:71552] [connection] [C3 ::1.56114 tcp, local: ::1.56103, definite, attribution: developer, server, prohibit joining protocols] is already cancelled, ignoring cancel
+2026-12-30 16:32:23.021973+0000 HisClass[24749:71552] [connection] [C5 ::1.56178 tcp, local: ::1.56103, definite, attribution: developer, server, prohibit joining protocols] is already cancelled, ignoring cancel
+Test Case '-[HisClassTests.PartsTests testLinkWhileRetryIsUp]' passed (39.571 seconds).
+Test Case '-[HisClassTests.PartsTests testPrivacyManifest]' started.
+Test Case '-[HisClassTests.PartsTests testPrivacyManifest]' passed (0.004 seconds).
+Test Case '-[HisClassTests.PartsTests testPushWords]' started.
+2026-12-30 16:32:23.029873+0000 HisClass[24749:71813] [ProcessSuspension] WebContent[25267] 0x11105c100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+Test Case '-[HisClassTests.PartsTests testPushWords]' passed (0.003 seconds).
+Test Case '-[HisClassTests.PartsTests testRetryShowsItIsTrying]' started.
+Test Case '-[HisClassTests.PartsTests testRetryShowsItIsTrying]' passed (0.005 seconds).
+Test Case '-[HisClassTests.PartsTests testSamePage]' started.
+Test Case '-[HisClassTests.PartsTests testSamePage]' passed (0.001 seconds).
+Test Case '-[HisClassTests.PartsTests testScriptEscapes]' started.
+Test Case '-[HisClassTests.PartsTests testScriptEscapes]' passed (0.001 seconds).
+Test Suite 'PartsTests' passed at 2026-12-30 16:32:23.040.
+	 Executed 22 tests, with 0 failures (0 unexpected) in 49.814 (50.435) seconds
+Test Suite 'RouteTests' started at 2026-12-30 16:32:23.041.
+Test Case '-[HisClassTests.RouteTests testAddresses]' started.
+Test Case '-[HisClassTests.RouteTests testAddresses]' passed (0.003 seconds).
+Test Case '-[HisClassTests.RouteTests testIds]' started.
+Test Case '-[HisClassTests.RouteTests testIds]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testInviteFromScheme]' started.
+Test Case '-[HisClassTests.RouteTests testInviteFromScheme]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testInviteFromText]' started.
+Test Case '-[HisClassTests.RouteTests testInviteFromText]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testLinks]' started.
+Test Case '-[HisClassTests.RouteTests testLinks]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testMayTalk]' started.
+Test Case '-[HisClassTests.RouteTests testMayTalk]' passed (0.001 seconds).
+Test Case '-[HisClassTests.RouteTests testPlaces]' started.
+Test Case '-[HisClassTests.RouteTests testPlaces]' passed (0.011 seconds).
+Test Suite 'RouteTests' passed at 2026-12-30 16:32:23.061.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.018 (0.020) seconds
+Test Suite 'HisClassTests.xctest' passed at 2026-12-30 16:32:23.061.
+	 Executed 29 tests, with 0 failures (0 unexpected) in 49.832 (50.456) seconds
+Test Suite 'All tests' passed at 2026-12-30 16:32:23.062.
+	 Executed 29 tests, with 0 failures (0 unexpected) in 49.832 (50.457) seconds
+2026-12-30 16:32:23.083135+0000 HisClass[24749:72372] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 25267 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 25267 does not exist}>
+2026-12-30 16:32:23.083803+0000 HisClass[24749:72372] [ProcessSuspension] 0x112158480 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=25267, error: (null)
+2026-12-30 16:32:23.166957+0000 HisClass[24749:72372] [assertion] Error acquiring assertion: <Error Domain=RBSAssertionErrorDomain Code=2 "Specified target process 25267 does not exist" UserInfo={NSLocalizedFailureReason=Specified target process 25267 does not exist}>
+2026-12-30 16:32:23.167141+0000 HisClass[24749:72372] [ProcessSuspension] 0x112158540 - ProcessAssertion::acquireSync Failed to acquire RBS assertion 'WebProcess NearSuspended Assertion' for process with PID=25267, error: (null)
+2026-12-30 16:32:24.023 xcodebuild[23299:67357] [MT] IDETestOperationsObserverDebug: 75.118 elapsed -- Testing started completed.
+2026-12-30 16:32:24.023 xcodebuild[23299:67357] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-30 16:32:24.023 xcodebuild[23299:67357] [MT] IDETestOperationsObserverDebug: 75.118 sec, +75.118 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/hisbooks/hisbooks/dd/unit-2910.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started
