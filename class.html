@@ -10572,8 +10572,8 @@ window.__lecStart = function () {
   }
   /* ------- OM1(12-30) OMR 채점 --------------------------------------------------------------------------
      목록 = lec_more 의 omr · chk 두 배열(없는 서버 = 아무것도 안 나옴) · 화면 = class-omr.js(바탕 class-omr-d.js 를 먼저 읽음) · 주소 #o=<과제 id>(틀린 문항 ~f) · #c=<과제 id> 확인 시험 · #o=all 목록
-     OMR_CEL = 모두 맞힘 · 다시 모두 맞힘에 물고기 장면(있는 전구 장면)을 쓰는지 · 원장님께 여쭌 뒤 켬 */
-  var OMR_CEL = false;
+     OMR_CEL = 모두 맞힌 날의 물고기 장면(있는 전구 장면 · 원장님 12-30 «바꿔 올리기») · 채점한 그 순간, 하루 처음 한 번 · 틀린 것을 다시 풀어 모두 맞힌 때('re')는 여쭌 뒤에 */
+  var OMR_CEL = true;
   var OMJ = { s: 0, cb: [] };
   function omrGet(cb) {
     if (OMJ.s === 2) { cb(true); return; }
@@ -10685,7 +10685,7 @@ window.__lecStart = function () {
       if (!ok) { app.innerHTML = '<div class="wrap"><div class="sw"><div class="shd"><button class="backb" type="button" data-act="s1mback"><span class="ar" aria-hidden="true">‹</span>목록</button></div><div class="sres"><p class="sr2">' + esc(netTx()) + '</p><button class="btn-fill" type="button" data-act="s1mre">다시 해 보기</button></div></div></div>'; return; }
       r = moFind(c, id);
       (om ? window.LecOmr : window.LecLis).open({
-        kind: c, id: id, key: k, title: r ? r.title : (om ? (c === 'chk' ? '확인 시험' : 'OMR 채점') : c === 'lis' ? '듣기' : '수업 자료'), api: L, app: app, esc: esc, net: netTx, sess: audPlayback, drawn: e1Run, cel: om && !OMR_CEL ? null : { ok: celOk, pre: celPre, html: celHTML, run: celRun, lis: celLis, once: celOmr },
+        kind: c, id: id, key: k, title: r ? r.title : (om ? (c === 'chk' ? '확인 시험' : 'OMR 채점') : c === 'lis' ? '듣기' : '수업 자료'), api: L, app: app, esc: esc, net: netTx, sess: audPlayback, drawn: e1Run, cel: om && !OMR_CEL ? null : { ok: celOk, pre: celPre, html: celHTML, run: celRun, lis: celLis, once: function (x, y) { return y === 'all' && celOmr(x); } },
         stage: stage, hold: function (n) { FR.n += n; },   /* 보내는 동안 새로 읽지 않음(§8-255) */
         ios: function () { return pwaOs() === 'ios' && !/KAKAOTALK/i.test(String(navigator.userAgent || '')); },
         note: function () { return L.pdfNote(pwaOs(), /KAKAOTALK/i.test(String(navigator.userAgent || ''))); },
@@ -13544,7 +13544,7 @@ window.__lecStart = function () {
     if (!s.l) celSet('l', id);
     return true;
   }
-  function celOmr(id) {   /* OM1: OMR 채점 = 오늘 처음 모두 맞힌(다시 모두 맞힌) 과제 하나에만 · 표시 칸 o */
+  function celOmr(id) {   /* OM1: OMR 채점 = 오늘 처음 모두 맞힌 과제 하나에만 · 표시 칸 o */
     var s = celMk();
     id = String(id);
     if (s.o && s.o !== id) return false;
@@ -13585,7 +13585,7 @@ window.__lecStart = function () {
     for (i = 0; i < r.a.length; i += 1) { try { r.a[i].cancel(); } catch (e) { /* 없음 */ } }
     for (i = 0; i < r.x.length; i += 1) rmEl(r.x[i]);
   }
-  function celRun(k, d0) {
+  function celRun(k, d0, g0) {   /* g0 = 듣기 · OMR 장면의 전구만 더 늦게 켬(ms) */
     var c = document.querySelector('.cel-' + k), u, R, end = 0, b, i, n, q, z, UP = 'cubic-bezier(.22,1,.36,1)';
     celEnd();
     if (!c || noMo() || typeof c.animate !== 'function') return;
@@ -13655,7 +13655,7 @@ window.__lecStart = function () {
     } else {   /* 듣기: 전구에 불이 켜짐 · 틀린 것이 있으면 헤드폰을 낀 모습만 작게 */
       up(u, 140);
       b = c.querySelector('.celg');
-      if (b) an(b, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.06)', offset: 0.55 }, { opacity: 0.72, transform: 'scale(1)' }], 620, 760, 'ease-out');
+      if (b) an(b, [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1.06)', offset: 0.55 }, { opacity: 0.72, transform: 'scale(1)' }], 620, 760 + (g0 || 0), 'ease-out');
     }
     R.t = setTimeout(celEnd, end + 120);
   }

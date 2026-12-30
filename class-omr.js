@@ -52,6 +52,11 @@
     '.omw .orw,.omw .orq{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin:0;padding:6px 0;border:0;box-shadow:inset 0 1px 0 var(--om-ln);background:none;color:var(--om-i);font-size:17px;line-height:23px;text-align:left}.omw .orw .a,.omw .orq .a{min-width:46px;font-weight:600;font-variant-numeric:tabular-nums}.omw .orw .b,.omw .orq .b{flex:1 1 0;min-width:0}.omw .orw .c{flex:none;font-size:15px;color:var(--om-q)}.omw .orw .c.g:after{content:" \\2713"}.omw .orw:active{opacity:.6}',
     '.omw .orw:after{content:"";flex:none;width:14px;height:14px;background:var(--om-q);-webkit-mask:var(--u-cr) 50%/contain no-repeat;mask:var(--u-cr) 50%/contain no-repeat}.omw .orw[aria-expanded]:after{-webkit-mask-image:var(--u-cb);mask-image:var(--u-cb)}.omw .orw[aria-expanded=true]:after{transform:rotate(180deg)}.omw .orw.fx:after{content:none}.omw .orw .b small{display:block;font-size:14px;line-height:19px;color:var(--om-q)}.omw .orw.n1{box-shadow:none}',
     '.omw .bd.ro .ce{height:40px}.omw .bd.ro .ce.x .v{box-shadow:inset 0 0 0 1.5px var(--om-r);color:var(--om-r);text-decoration:line-through}.omw .lgd{margin-top:8px!important;font-size:14px;line-height:20px;color:var(--om-q)}',
+    /* 모두 맞힌 날(원장님 12-30): 점수판 = 짙은 초록 · 금색 숫자(그림 한 장 class-k3/gd.webp · 못 받으면 글자 그대로) · 내 답이 금색으로 참 */
+    '.omw .pfc{position:relative;z-index:1;padding:20px 22px 26px;border-radius:26px;background:radial-gradient(110% 95% at 24% 0,rgba(66,134,101,.34),rgba(66,134,101,0) 62%),linear-gradient(120deg,#1A5A40,#164D36 46%,#123D2A) #154B34;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 0 0 1px #C2A266,0 12px 26px -10px rgba(16,44,30,.5);color:#FFFBEE;text-align:center}.omw .pfc .pfn{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:5px;margin:8px 0 2px;font-variant-numeric:tabular-nums}.omw .pfc .pfn small{padding-bottom:12px;font-size:24px;line-height:30px;font-weight:600;color:rgba(255,251,238,.88)}.omw .pfc h1{margin:0;font-size:26px;line-height:34px;font-weight:600;letter-spacing:-.02em;color:#FFFBEE;text-shadow:0 1px 1.5px rgba(0,24,14,.5)}.omw .pfc .rl,.omw .pfc .sl{color:rgba(255,251,238,.84)}.omw .pfc .sl{margin-top:6px!important;line-height:20px}.omw .pfc .bt{max-width:320px;margin-left:auto;margin-right:auto}',
+    '.omw .dg{display:flex;font-size:118px;font-weight:600;letter-spacing:0;filter:drop-shadow(0 2px 1px rgba(0,22,13,.42)) drop-shadow(0 9px 12px rgba(0,22,13,.34))}@media(max-width:371px){.omw .dg{font-size:104px}}.omw .dg i{display:block;height:.984em;margin:0 -.022em;font-style:normal;line-height:.984em;text-align:center;color:#EBCF93}.omw .dg.im i{-webkit-text-fill-color:transparent;background:url(class-k3/gd.webp) 0 0/8.7em .984em no-repeat}.omw .dg i.j0{width:.639em;background-position:-.24em 0}.omw .dg i.j1{width:.459em;background-position:-1.119em 0}.omw .dg i.j2{width:.603em;background-position:-1.818em 0}.omw .dg i.j3{width:.632em;background-position:-2.661em 0}.omw .dg i.j4{width:.646em;background-position:-3.533em 0}.omw .dg i.j5{width:.617em;background-position:-4.419em 0}.omw .dg i.j6{width:.633em;background-position:-5.276em 0}.omw .dg i.j7{width:.567em;background-position:-6.149em 0}.omw .dg i.j8{width:.631em;background-position:-6.956em 0}.omw .dg i.j9{width:.633em;background-position:-7.827em 0}',
+    '.omw .bd.gd .ce{height:42px}.omw .bd.gd .ce:not(.sk) .v{width:24px;height:32px;border-radius:12px;background:linear-gradient(168deg,#F8ECCB,#E2C68D 42%,#C29A52 92%) 50% 100%/100% 100% no-repeat;box-shadow:inset 0 1px 0 rgba(255,252,240,.95),inset 0 -1px 1.5px rgba(116,80,22,.42),0 1px 2.5px rgba(92,66,20,.38);color:#2A2110}.omw .bd.gd .ce.fl:after{content:none}.omw .bd.gd .ce.fl .v{background:none;box-shadow:inset 0 0 0 1.5px #C9A361;color:var(--om-i)}',
+    '@media(prefers-reduced-motion:no-preference){.omw .bd.wv .ce:not(.sk) .v{animation:omwv .46s cubic-bezier(.22,1,.36,1) both}}@keyframes omwv{from{background-size:100% 0;box-shadow:inset 0 0 0 1px var(--om-ln),inset 0 0 0 rgba(116,80,22,0),0 0 0 rgba(92,66,20,0);color:var(--om-i)}}',
     /* 오답 한 문항 */
     '.omw .stp{display:flex;gap:6px;margin:0 0 14px;padding:0;list-style:none}.omw .stp li{flex:1 1 0;min-width:0;padding-top:7px;border-top:3px solid var(--om-tr);font-size:14px;line-height:19px;color:var(--om-q);white-space:nowrap}.omw .stp li.dn{border-color:#C9A361}.omw .stp li.on{border-color:#C9A361;color:var(--om-i);font-weight:600}',
     '.omw .tx1{margin:0 0 12px!important;font-size:17px;line-height:25px;font-weight:600}.omw .ntc{margin:-6px 0 12px!important;font-size:15px;line-height:22px;color:var(--om-q)}.omw .od [role=button]{cursor:pointer;border-radius:4px;-webkit-tap-highlight-color:rgba(176,138,72,.2)}.omw .od .od-s.no,.omw .od .od-w.no{text-decoration:underline;text-decoration-color:var(--om-r);text-decoration-thickness:2px;text-underline-offset:.24em}.omw .od .od-w[role=button]{padding:3px 1px}',
@@ -451,7 +456,7 @@
       }
       if (l.st) for (k in l.st) if (own(l.st, k) && l.st[k] && l.st[k].l && r.res && (r.res.left.indexOf(+k) >= 0 || mid(k))) X.st[k] = l.st[k];
     }
-    if (X.o.cel && X.s < 3) X.o.cel.pre('lis');
+    if (X.o.cel && X.s < 2) X.o.cel.pre('lis');
     if (X.pk && X.s >= 2 && X.pk.some(function (v, j) { return v > 0 && v !== X.pick[j]; })) X.nw = 1;
     if (X.nw === 2) X.cur = null;   /* 새 풀이 = 1번부터 */
     X.pk = null;
@@ -485,7 +490,7 @@
     } else if (me.v === 'res') drawRes();
   }
   function cel(why2) { var c = X.o.cel; if (c && c.ok('lis') && c.once(X.id, why2)) { X.ce = 'lis'; X.cg = true; } }
-  function celGo() { if (X.cg) { X.cg = false; X.o.cel.run(X.ce); } }
+  function celGo() { if (X.cg) { X.cg = false; X.o.cel.run(X.ce, 0, 500); } }   /* 500 = 마지막 번호가 금색으로 찰 때 전구가 켜짐 */
 
   /* ------------------------------------------------------------ 시작 전 */
   function meta() { var r = X.r, a = [r.no + '번']; if (r.mins) a.push(r.mins + '분'); if (r.due) a.push(day(r.due) + '까지'); return a.join(' · '); }
@@ -609,7 +614,7 @@
     var n, h, q;
     if (isC() && X.v === 'pap' && X.r.vo.length) { X.i = X.it.length; drawC(); top0(); return; }
     n = holes(); if (isC()) n += X.vp.length - cnt(X.vp);
-    X.ask = true;
+    X.ask = true; if (!isC()) gold();
     h = '<div class="ask"><p id="omH2" tabindex="-1">' + (n ? '비운 문항이 ' + n + '개 있어요.' : '채점할까요?') + '</p><small id="omE" role="status">채점하면 답을 바꿀 수 없어요.</small><div class="two">' + bt(0, 'endn', '더 풀기') + bt(1, 'endy', '채점하기', 'id="omY"') + '</div></div>';
     q = $('omQ'); q.innerHTML = h; hold(350); focus('omH2');   /* «채점하기»를 두 번 눌러도 확인 없이 채점되지 않음 */
   }
@@ -633,7 +638,7 @@
         me.dt = {}; me.ask = false; pause(); wake(); lput();
         if (isC()) { if (!r.res) { load(); return; } takeC(r); top0(); return; }
         if (!r.res) { load(); return; }
-        if (r.res.ok === r.res.n && r.res.n) cel('all');
+        if (allOk(r.res)) { cel('all'); X.wv = 1; }   /* 채점한 그 순간에만: 장면 · 내 답이 차례로 참 */
         me.pk = me.pick.slice(); take(r); top0(); celGo(); return;
       }
       if (me.o.on.gone(r)) return;
@@ -646,12 +651,25 @@
 
   /* ------------------------------------------------------------ 결과 */
   function nm(no) { return Q.nm(X.r.ty[X.ix[no]]); }
+  var GD = null;   /* 금색 숫자 그림 {ok: 받음} · 채점하기를 누를 때 미리 받음 · 늦게 오면 글자 숫자를 보이다 바꿈 */
+  function gold() {
+    if (GD) return;
+    GD = new Image();
+    GD.onload = function () { var e = $('omR'); GD.ok = 1; e = e && e.querySelector('.dg'); if (e) e.className = 'dg im'; };
+    GD.onerror = function () { GD = null; };
+    GD.src = 'class-k3/gd.webp';
+  }
+  function allOk(s) { return s.n > 0 && s.ok === s.n && (s.lok == null || s.lok === s.n); }   /* 제한 시간 안에 모두 맞힘 */
   function drawRes() {
-    var r = X.r, s = r.res, h, a = [], i, no, f, c = r.chk, two = s.lok != null, l = lim(), left = s.left.filter(function (x) { return !pend(x); }).length, t, g = [], pt, p1, p2, dot = false;
-    X.v = 'res';
+    var r = X.r, s = r.res, h, a = [], i, no, f, c = r.chk, two = s.lok != null, l = lim(), left = s.left.filter(function (x) { return !pend(x); }).length, t, g = [], pt, p1, p2, dot = false, pf = allOk(s), wv = pf && X.wv, hg = '';
+    X.v = 'res'; X.wv = 0;
     /* 주인공 = 제한 시간 안의 점수 하나(점수가 없는 과제 = 맞은 수) */
     pt = s.pt != null; p1 = pt ? (two && s.lpt != null ? s.lpt : s.pt) : two ? s.lok : s.ok; p2 = pt ? s.pt : s.ok;
-    h = band(r.title) + '<div class="in">' + (two || !pt ? '<p class="rl">' + (two ? Math.round(l / 60) + '분 안에' : '맞은 문항') + '</p>' : '') +
+    if (pf) {
+      gold();
+      h = '<p class="rl">' + esc(r.title) + '</p><p class="pfn"><span class="vh">' + (pt ? p1 + '점' : s.n + '문항 중 ' + s.ok + '문항 맞음') + '</span><b class="dg' + (GD && GD.ok ? ' im' : '') + '" aria-hidden="true">' + String(p1).replace(/\d/g, '<i class="j$&">$&</i>') + '</b><small aria-hidden="true">' + (pt ? '점' : '/ ' + s.n) + '</small></p><h1 id="omH" tabindex="-1">모두 맞았어요</h1>';
+      if (pt) a.push(Q.grade(p1) + '등급');
+    } else h = band(r.title) + '<div class="in">' + (two || !pt ? '<p class="rl">' + (two ? Math.round(l / 60) + '분 안에' : '맞은 문항') + '</p>' : '') +
       '<div class="rv"><b>' + p1 + '<small>' + (pt ? '점' : '/ ' + s.n) + '</small></b>' + (pt ? '<span>' + Q.grade(p1) + '등급</span>' : '') + '</div>' +
       '<div class="bar" aria-hidden="true">' + (p2 > p1 ? '<i class="f2" style="width:' + pc1(p2, pt ? 100 : s.n) + '"></i>' : '') + '<i style="width:' + pc1(p1, pt ? 100 : s.n) + '"></i></div>';
     if (two && s.ok > s.lok) h += '<p class="rm">' + (pt ? '끝까지 푼 점수' : '끝까지 맞은 수') + ' <b>' + (pt ? s.pt + '점 · ' + Q.grade(s.pt) + '등급' : s.ok + ' / ' + s.n) + '</b></p><p class="sl">시간이 모자라 놓친 문항 ' + (s.ok - s.lok) + '개</p>';
@@ -659,14 +677,14 @@
     if (s.late) a.push('늦게 냄');
     if (a.length) h += '<p class="sl">' + a.join(' · ') + '</p>';
     if (X.nw === 1) h += '<p class="sl">벌써 채점이 끝나서, 방금 고친 답은 들어가지 않았어요.</p>';
-    if (!s.bad.length) h += '<p class="sl"><b>모두 맞았어요.</b></p>';
+    if (!s.bad.length) h += pf ? '' : '<p class="sl"><b>모두 맞았어요.</b></p>';
     else if (!s.left.length) h += '<p class="sl"><b>틀린 문항을 모두 다시 풀었어요.</b></p>';
     if (c && c.ok == null && !c.ready && c.on) h += '<p class="sl">' + day(c.on) + '에 확인 시험이 나와요. 같은 유형의 새 지문입니다.</p>';
     h += '<div class="bt c">';
     if (left) h += bt(1, 'fix', (left === s.bad.length ? '틀린 ' : '남은 ') + left + '문항 다시 풀기');
-    if (c && c.ok == null && c.ready) h += bt(!left, 'chk', '확인 시험 보기');
+    if (c && c.ok == null && c.ready) h += bt(!left && !pf, 'chk', '확인 시험 보기');
     if (c && c.ok != null) h += bt(0, 'chk', '확인 시험 ' + c.ok + ' / ' + c.n);
-    h = head('목록') + (X.ce && X.o.cel ? X.o.cel.html(X.ce) : '') + sec(h + '</div></div>', '', 'omR');
+    h = head('목록') + (X.ce && X.o.cel ? X.o.cel.html(X.ce) : '') + (pf ? '<section class="omc pfc" id="omR">' + h + '</div></section>' : sec(h + '</div></div>', '', 'omR'));
     for (i = 0; i < X.n; i += 1) if (X.flag[i] && !X.sk[i]) { dot = true; if (X.pick[i] && s.bad.indexOf(X.nos[i]) < 0) g.push(X.nos[i]); }
     if (s.bad.length) {
       t = '<div class="in"><h2 class="ttl">틀린 문항</h2>';
@@ -677,14 +695,15 @@
       }
       h += sec(t + '</div>');
     }
-    if (g.length) h += sec('<div class="in"><h2 class="ttl">맞혔지만 헷갈린 문항</h2>' + g.map(function (x, j) { return '<div class="orq"' + (j ? '' : ' style="box-shadow:none"') + '><span class="a">' + x + '번</span><span class="b">' + esc(nm(x)) + '</span></div>'; }).join('') + '</div>', '', 'omG');
-    t = '<div class="in"><h2 class="ttl">내 답<span>' + s.ok + ' / ' + s.n + ' 맞음</span></h2><div class="bd ro">';
+    if (g.length) hg = sec('<div class="in"><h2 class="ttl">맞혔지만 헷갈린 문항</h2>' + g.map(function (x, j) { return '<div class="orq"' + (j ? '' : ' style="box-shadow:none"') + '><span class="a">' + x + '번</span><span class="b">' + esc(nm(x)) + '</span></div>'; }).join('') + '</div>', '', 'omG');
+    if (!pf) h += hg;
+    t = '<div class="in"><h2 class="ttl">내 답' + (pf ? '' : '<span>' + s.ok + ' / ' + s.n + ' 맞음</span>') + '</h2><div class="bd ro' + (pf ? ' gd' : '') + (wv ? ' wv' : '') + '">';
     for (i = 0; i < X.n; i += 1) {
       no = X.nos[i]; f = s.bad.indexOf(no) >= 0;
-      t += '<div class="ce' + (X.sk[i] ? ' sk' : f ? ' x' : '') + (X.flag[i] && !X.sk[i] ? ' fl' : '') + '"><span class="n">' + no + '</span><span class="v">' + (X.sk[i] ? '–' : X.pick[i] || '') + '</span><span class="vh">' + (X.sk[i] ? '채점하지 않음' : (X.pick[i] ? '' : '비움 ') + (f ? '틀림' : '맞음') + (X.flag[i] ? ', 헷갈림' : '')) + '</span></div>';
+      t += '<div class="ce' + (X.sk[i] ? ' sk' : f ? ' x' : '') + (X.flag[i] && !X.sk[i] ? ' fl' : '') + '"><span class="n">' + no + '</span><span class="v"' + (wv ? ' style="animation-delay:' + Math.round(300 + i * Math.min(45, 1000 / X.n)) + 'ms"' : '') + '>' + (X.sk[i] ? '–' : X.pick[i] || '') + '</span><span class="vh">' + (X.sk[i] ? '채점하지 않음' : (X.pick[i] ? '' : '비움 ') + (f ? '틀림' : '맞음') + (X.flag[i] ? ', 헷갈림' : '')) + '</span></div>';
     }
-    a = []; if (s.bad.length) a.push('줄을 그은 답 = 틀린 문항'); if (dot) a.push('금색 점 = 헷갈린 문항');
-    draw(h + sec(t + '</div>' + (a.length ? '<p class="lgd">' + a.join(' · ') + '</p>' : '') + '</div>'));
+    a = []; if (s.bad.length) a.push('줄을 그은 답 = 틀린 문항'); if (dot) a.push(pf ? '테두리만 금색 = 헷갈린 문항' : '금색 점 = 헷갈린 문항');
+    draw(h + sec(t + '</div>' + (a.length ? '<p class="lgd">' + a.join(' · ') + '</p>' : '') + '</div>') + (pf ? hg : ''));
   }
   function pc1(a, b) { return b ? Math.max(0, Math.min(100, a * 100 / b)).toFixed(1) + '%' : '0'; }
 

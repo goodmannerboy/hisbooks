@@ -2,7 +2,7 @@
 """히즈클래스 «OMR 채점» 학생 화면(OM1) 시험 · 연습 서버(?demo=1&t=1&omr=1&lis=1 · class-mock-omr.js)
 python _check/class_omr_e2e.py            (전부 · 갈래마다 따로 켬)
 python _check/class_omr_e2e.py 풀기 오답   (이름이 든 것만)
-- 이름: 첫줄 · 칸 · 시작 · 풀기 · 시계 · 닫았다 · 끊김 · 채점 · 엇갈림 · 결과 · 헷갈림 · 오답 · 걸음 · 어휘누르기 · 막힌곳 · 막힌곳둘 · 칠한문장 · 쓰기 · 쓰기둘 · 자판 · 두번 · 양쪽 · 늦은답 · 늦은답둘 · 옛다시풀기 · 어법 · 카드없음 · 이어서 · 다함 · 확인 · 종이 · 주소 · 알림 · 옛서버 · 장면 · 꼴 · 꼴어둠 · 폭 · 웹킷
+- 이름: 첫줄 · 칸 · 시작 · 풀기 · 시계 · 닫았다 · 끊김 · 채점 · 엇갈림 · 결과 · 헷갈림 · 오답 · 걸음 · 어휘누르기 · 막힌곳 · 막힌곳둘 · 칠한문장 · 쓰기 · 쓰기둘 · 자판 · 두번 · 양쪽 · 늦은답 · 늦은답둘 · 옛다시풀기 · 어법 · 카드없음 · 이어서 · 다함 · 확인 · 종이 · 주소 · 알림 · 옛서버 · 장면 · 금색 · 꼴 · 꼴어둠 · 폭 · 웹킷
 - 지문 · 보기 · 정답은 연습 서버가 지어낸 것뿐 · 바깥 요청은 모두 막음 · HIS_OMR_SHOTS=폴더 면 그림을 남김 · HIS_OMR_ENG=webkit 이면 모두 웹킷으로
 """
 import sys, os, re, subprocess
@@ -720,22 +720,50 @@ def t_old():
             ck('학습 세트는 그대로', p.evaluate("() => document.querySelector('#setGrp').outerHTML.length") == h); ck('화면 오류 없음', not p._er, p._er); c.close()
 
 
+# 모두 맞게: P(과제 이름) = 그 과제의 답을 모두 정답으로(처음이면 푸는 중으로 만듦) → 시도
+PF = "const P = i => { const q = d.om.omr.find(x => x.id === o.ids[i]), k = d.om.key.find(k => k.id === q.key), f = v => q.nos.map(() => v); let t = T(i); if (!t) { t = d.om.tr[q.id + '|" + HN + "'] = JSON.parse(JSON.stringify(T('O2'))); t.flag = f(0); t.at = f(60); t.lp = f(-1); } t.pick = q.nos.map(x => +k.ans[x - k.no1][0] || 1); return t; }; "
+GO = """() => { const e = [...document.querySelectorAll('.bd.gd .ce:not(.sk) .v')], a = e.map(x => x.getAnimations()[0]).filter(Boolean).map(x => x.effect.getComputedTiming()), g = document.querySelector('.celg'), h = g && g.getAnimations()[0], f = e.map(x => getComputedStyle(x).backgroundImage !== 'none');
+ return { n: e.length, fill: f.filter(Boolean).length, line: document.querySelectorAll('.bd.gd .ce.fl .v').length, a: a.length, up: a.every((x, i) => !i || x.delay >= a[i - 1].delay), end: a.length ? Math.max(...a.map(x => x.delay + x.duration)) : 0, bulb: h ? h.effect.getComputedTiming().delay : -1 }; }"""
+
+
+def fin(p, i):   # 채점하기까지
+    goto(p, 'o' + i); free(p); p.click('[data-o=end]'); p.wait_for_selector('[data-o=endy]'); free(p); p.click('[data-o=endy]'); p.wait_for_selector('#omR')
+
+
 def t_cel():
-    """물고기 장면: 꺼짐(처음 값) · 켜면 모두 맞혔을 때와 다시 모두 맞혔을 때만"""
-    html = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'class.html'), encoding='utf-8').read()
-    ck('처음 값 = 꺼짐', html.count('var OMR_CEL = false;') == 1)
-    pick = "const t = T('O2'), k = d.om.key.find(k => k.id === d.om.omr.find(x => x.id === o.ids.O2).key), n = d.om.omr.find(x => x.id === o.ids.O2).nos; t.pick = n.map(x => +k.ans[x - k.no1][0] || 1)"
+    """모두 맞힌 그 순간: 점수판 · 차례로 차는 금색 · 물고기 장면은 하루 처음 한 번 · 다시 열면 멈춘 그림 · 다시 풀어 다 맞힌 때와 시간을 넘긴 때는 없음"""
+    html = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'class.html'), encoding='utf-8').read(); ck('장면을 켬', html.count('var OMR_CEL = true;') == 1)
     with Run() as R:
-        for on in (False, True):
-            c, p = R.page(390, 844, q='&omr=1&lis=1')
-            if on: c.route('**/class.html*', lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=html.replace('var OMR_CEL = false;', 'var OMR_CEL = true;')))
-            R.login(p); p.evaluate("() => { const o = LecMock.omr, d = LecMock.db(), T = i => d.om.tr[o.ids[i] + '|" + HN + "']; " + pick + "; T('O3').fix = Object.fromEntries([8,21,24,29,31,33,35,36,38].map(n => [n, { p: +d.om.key.find(k => k.id === d.om.omr.find(x => x.id === o.ids.O3).key).ans[n - 1][0], e: 1, v: n === 29 ? [1, 1] : [1, 1, 1] }])); LecMock.save(d); }"); p.reload(); p.wait_for_selector('.s1om'); p.wait_for_timeout(900)
-            goto(p, 'oO2'); p.wait_for_timeout(600); p.click('[data-o=end]'); p.click('[data-o=endy]'); p.wait_for_selector('#omR'); ck('모두 맞음', '모두 맞았어요' in txt(p, '#omR'), txt(p, '#omR')); ck('장면 ' + ('있음' if on else '없음'), p.locator('.omw .cel-lis').count() == (1 if on else 0)); shot(p, '30 장면 켬' if on else '30 모두 맞음'); p.wait_for_timeout(2600)
-            if on: shot(p, '30b 장면 끝'); x = p.evaluate(AUD); ck('장면과 함께 판면', x['ov'] == 0 and not x['lo'], x); ck('제목 · 점수 글자와 뒤로 단추를 안 가림', p.evaluate("() => { const a = document.querySelector('.cel-lis .celf img').getBoundingClientRect(); return [...document.querySelectorAll('#omH, .rv, .omh .backb')].length == 3 && [...document.querySelectorAll('#omH, .rv, .omh .backb')].every(e => { const b = e.getBoundingClientRect(); return b.top >= a.bottom - 2 || b.bottom <= a.top + 2 || b.left >= a.right || b.right <= a.left; }); }"))
-            p.go_back(); p.wait_for_selector('.s1om'); goto(p, 'oO3'); js(p, '[data-o=f40]'); p.wait_for_timeout(300); walk(p, 40); p.click('[data-o=res]'); p.wait_for_selector('#omR'); ck('하루 한 번 = 둘째 과제에는 없음', p.locator('.omw .cel-lis').count() == 0); clean(p); c.close()
-        # 다시 모두 맞힘
-        c, p = R.page(390, 844, q='&omr=1&lis=1'); c.route('**/class.html*', lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=html.replace('var OMR_CEL = false;', 'var OMR_CEL = true;'))); R.login(p)
-        p.evaluate("() => { const o = LecMock.omr, d = LecMock.db(), T = i => d.om.tr[o.ids[i] + '|" + HN + "']; T('O3').fix = Object.fromEntries([8,21,24,29,31,33,35,36,38].map(n => [n, { p: +d.om.key.find(k => k.id === d.om.omr.find(x => x.id === o.ids.O3).key).ans[n - 1][0], e: 1, v: n === 29 ? [1, 1] : [1, 1, 1] }])); LecMock.save(d); }"); p.reload(); p.wait_for_selector('.s1om'); p.wait_for_timeout(900); goto(p, 'oO3'); p.wait_for_timeout(500); js(p, '[data-o=f40]'); p.wait_for_timeout(300); walk(p, 40); p.click('[data-o=res]'); p.wait_for_selector('#omR'); ck('다시 풀어 모두 맞힘 = 장면', p.locator('.omw .cel-lis').count() == 1); p.wait_for_timeout(2500); shot(p, '30c 다시 모두 맞힘'); clean(p); c.close()
+        c, p = start(R, db=PF + "P('O2'); P('O1'); T('O3').fix = Object.fromEntries([8,21,24,29,31,33,35,36,38].map(n => [n, { p: +d.om.key.find(k => k.id === d.om.omr.find(x => x.id === o.ids.O3).key).ans[n - 1][0], e: 1, v: n === 29 ? [1, 1] : [1, 1, 1] }]))"); im = []; p.on('request', lambda r: im.append(r.url) if 'gd.webp' in r.url else None)
+        goto(p, 'oO2'); free(p); ck('푸는 동안에는 숫자 그림을 안 받음', not im, im); p.click('[data-o=end]'); p.wait_for_selector('[data-o=endy]'); p.wait_for_timeout(500); ck('채점하기를 물을 때 한 번 받아 둠', len(im) == 1, im); free(p); p.click('[data-o=endy]'); p.wait_for_selector('#omR'); g = p.evaluate(GO); y0 = p.evaluate("() => document.querySelector('#omR').getBoundingClientRect().top"); t = txt(p, '#omR')
+        ck('점수판 = 시험 이름 · 숫자 · 한마디 · 걸린 시간', t == '2026년 9월 고1 모의고사 독해 | 28문항 중 28문항 맞음 | 2 | 8 | / 28 | 모두 맞았어요 | 13분 걸렸어요', t); ck('제목은 하나 = 모두 맞았어요', p.evaluate("() => [...document.querySelectorAll('.omw h1')].map(e => e.textContent)") == ['모두 맞았어요']); ck('금색 막대 · 되풀이한 점수 없음', p.locator('.omw .bar').count() == 0 and '28 / 28 맞음' not in txt(p), txt(p)[:300])
+        ck('번호가 차례로 참 · 1.8초 안', g['a'] == g['n'] == 28 and g['up'] and g['end'] <= 1800, g); ck('헷갈린 문항만 테두리', g['fill'] == 26 and g['line'] == 2 and '테두리만 금색 = 헷갈린 문항' in txt(p), g); ck('마지막 번호가 찰 때 전구가 켜짐', p.locator('.omw .cel-lis').count() == 1 and g['bulb'] == 1260, g); ck('숫자 = 그림', p.locator('.dg.im i').count() == 2)
+        ck('차례 = 점수판 · 내 답 · 맞혔지만 헷갈린 문항', p.evaluate("() => [...document.querySelectorAll('.omw h1, .omw h2')].map(e => e.textContent)") == ['모두 맞았어요', '내 답', '맞혔지만 헷갈린 문항']); p.wait_for_timeout(2200); shot(p, '30 모두 맞음', True); x = p.evaluate(AUD); ck('장면과 함께 판면', x['ov'] == 0 and not x['small'] and not x['lo'], x); ck('장면이 와도 카드가 안 움직임', abs(p.evaluate("() => document.querySelector('#omR').getBoundingClientRect().top") - y0) < 1)
+        ck('점수판 글자와 뒤로 단추를 안 가림', p.evaluate("() => { const a = document.querySelector('.cel-lis .celf img').getBoundingClientRect(); return [...document.querySelectorAll('#omR .rl, #omR h1, .omw .backb')].every(e => { const b = e.getBoundingClientRect(); return a.right <= b.left + 1 || a.left >= b.right - 1 || a.bottom <= b.top + 1 || a.top >= b.bottom - 1; }); }"))
+        p.go_back(); p.wait_for_selector('.s1om'); goto(p, 'oO2'); g = p.evaluate(GO); ck('다시 열면 초록과 금색 그대로 · 장면과 움직임은 없음', p.locator('#omR.pfc .dg.im').count() == 1 and g['a'] == 0 and g['fill'] == 26 and p.locator('.omw .cel').count() == 0, g); shot(p, '31 다시 엶')
+        p.go_back(); p.wait_for_selector('.s1om'); fin(p, 'O1'); g = p.evaluate(GO); t = txt(p, '#omR'); ck('같은 날 둘째 = 금색은 차고 장면은 없음', g['a'] == 45 and g['end'] <= 1800 and p.locator('.omw .cel').count() == 0, g); ck('점수가 있는 시험 = 100점 · 1등급', re.search(r'100점 \| 1 \| 0 \| 0 \| 점 \| 모두 맞았어요 \| 1등급', t), t); shot(p, '32 100점', True)
+        p.go_back(); p.wait_for_selector('.s1om'); goto(p, 'oO3'); js(p, '[data-o=f40]'); p.wait_for_timeout(300); walk(p, 40); p.click('[data-o=res]'); p.wait_for_selector('#omR'); ck('틀린 것을 다시 풀어 다 맞힌 때 = 보통 점수판 · 장면 없음', p.locator('#omR.pfc, .omw .cel, .bd.gd').count() == 0, txt(p, '#omR')); clean(p); c.close()
+        # 처음인 날에도 다시 풀어 다 맞힌 때는 장면 없음 · 제한 시간을 넘겨 다 맞힘 = 보통 점수판
+        c, p = start(R, db="T('O3').fix = Object.fromEntries([8,21,24,29,31,33,35,36,38].map(n => [n, { p: +d.om.key.find(k => k.id === d.om.omr.find(x => x.id === o.ids.O3).key).ans[n - 1][0], e: 1, v: n === 29 ? [1, 1] : [1, 1, 1] }])); " + PF + "const t = P('O2'); t.used = 3000; t.at[27] = 2950", go='oO3')
+        js(p, '[data-o=f40]'); p.wait_for_timeout(300); walk(p, 40); p.click('[data-o=res]'); p.wait_for_selector('#omR'); ck('그날 처음이어도 다시 풀기에는 장면 없음', p.locator('.omw .cel').count() == 0); p.go_back(); p.wait_for_selector('.s1om'); fin(p, 'O2'); t = txt(p, '#omR'); ck('시간을 넘겨 다 맞힘 = 두 숫자 그대로 · 장면과 금색 없음', p.locator('#omR.pfc, .omw .cel, .bd.gd').count() == 0 and re.search(r'48분 안에 \| 27 ?/ 28', t), t); clean(p); c.close()
+
+
+def t_gold():
+    """금색 점수판: 크기 · 어둡게 · 숫자 그림을 못 받은 때 · 움직임 줄이기 · 채점하지 않은 문항"""
+    f = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'class-k3', 'gd.webp'); b = open(f, 'rb').read(); ck('숫자 그림 = 120KB 안 · 뒤가 비침', len(b) < 120000 and b[:4] == b'RIFF' and b[8:12] == b'WEBP' and (b[12:16] == b'VP8X' and b[20] & 16 or b[12:16] == b'VP8L'), len(b))
+    IN = "() => { const q = s => document.querySelector(s).getBoundingClientRect(), a = q('#omR'), d = q('.dg'), n = q('.pfn small'), z = q('.dg i'); return { l: d.left - a.left, r: a.right - n.right, c: Math.abs((d.left + n.right) / 2 - (a.left + a.right) / 2), h: Math.round(z.height) }; }"
+    with Run() as R:
+        c, p = start(R, db=PF + "P('O2'); P('O1')"); fin(p, 'O1'); p.go_back(); p.wait_for_selector('.s1om'); fin(p, 'O2')
+        for k in ('O2', 'O1'):
+            if k == 'O1': p.go_back(); p.wait_for_selector('.s1om'); goto(p, 'oO1')
+            for w, h in ((320, 568), (360, 740), (375, 667), (430, 932), (768, 1024), (844, 390), (1280, 800)):
+                p.set_viewport_size({'width': w, 'height': h}); p.wait_for_timeout(180); x = p.evaluate(AUD); y = p.evaluate(IN); ck('%s %dx%d 넘침 없음 · 가운데' % ({'O2': '28문항', 'O1': '100점'}[k], w, h), x['ov'] == 0 and not x['small'] and not x['lo'] and y['l'] > 14 and y['r'] > 14 and y['c'] < 4, (x, y)); shot(p, '33 %s %dx%d' % (k, w, h))
+            p.set_viewport_size({'width': 390, 'height': 844})
+        clean(p); c.close()
+        c, p = start(R, dark=True, db=PF + "P('O2')"); fin(p, 'O2'); p.wait_for_timeout(2200); x = p.evaluate(AUD); ck('어둡게 = 넘침 없음 · 글자 또렷', x['ov'] == 0 and not x['lo'], x); shot(p, '34 어둡게', True); clean(p); c.close()
+        c, p = start(R, db=PF + "P('O2')"); c.route('**/gd.webp*', lambda r: r.abort()); p.emulate_media(reduced_motion='reduce'); fin(p, 'O2'); p.wait_for_timeout(400); g = p.evaluate(GO); x = p.evaluate(AUD); y = p.evaluate(IN)
+        ck('숫자 그림을 못 받음 = 금색 글자 숫자로 같은 자리', p.locator('.dg').count() == 1 and p.locator('.dg.im').count() == 0 and txt(p, '.dg') == '2 | 8' and not x['lo'] and 100 < y['h'] < 124, (txt(p, '.dg'), x, y)); ck('움직임 줄이기 = 처음부터 다 찬 멈춘 그림', g['a'] == 0 and g['fill'] == 26 and g['bulb'] == -1 and p.locator('.omw .cel-lis').count() == 1, g); shot(p, '35 그림 없이'); ck('화면 오류 없음', not p._er, p._er); c.close()
+        c, p = start(R, db=PF + "const t = P('O2'), k = d.om.key.find(k => k.id === d.om.omr.find(x => x.id === o.ids.O2).key); k.ans[30 - k.no1] = null"); fin(p, 'O2'); n = p.evaluate("() => { const e = document.querySelectorAll('.bd.gd .ce.sk .v'); return [e.length, e.length && e[0].textContent, e.length && getComputedStyle(e[0]).backgroundImage]; }"); ck('채점하지 않은 문항은 금색이 아님', n[0] == 1 and n[1] == '–' and n[2] == 'none' and '27문항 중 27문항 맞음' in txt(p, '#omR'), (n, txt(p, '#omR'))); clean(p); c.close()
 
 
 STATES = [('시작 전', 'oO1', None), ('푸는 중', 'oO2', None), ('멈춤', 'oO2', '#omP'), ('비운 문항', 'oO2', '[data-o=end]'), ('결과', 'oO3', None), ('다시 고르기', 'oO3', 24), ('빈칸', 'oO3', 31), ('순서', 'oO3', 36), ('넣기', 'oO3', 38), ('어법', 'oO3', 29), ('무관', 'oO3', 35),
@@ -784,7 +812,7 @@ def t_webkit():
         c, p = start(R, go='oO1'); p.click('[data-o=s1]'); p.wait_for_selector('#omT'); a = p.evaluate("() => { const b = document.querySelector('#omB'); return b.scrollHeight - b.clientHeight; }"); ck('웹킷 = 한 화면', a <= 0, a); [dig(p, v) for v in (3, 1, 4)]; p.wait_for_timeout(1700); ck('웹킷 = 누르기 · 저장', tr(p)['pick'][:3] == [3, 1, 4], tr(p)['pick'][:4]); p.go_back(); p.wait_for_selector('.s1om'); goto(p, 'oO3'); openf(p, 24); s, a = walk(p, 24, 'x', False); ck('웹킷 = 오답 한 문항(근거 쓰기까지)', s[-2:] == ['y', 'end'] and fixed(p, 24) == a, (s, fixed(p, 24))); clean(p, '웹킷'); c.close()
 
 
-ALL = {'첫줄': t_first, '칸': t_tile, '헷갈림': t_flag, '쓰기': t_write, '쓰기둘': t_write2, '자판': t_kbd, '두번': t_dbl, '양쪽': t_even, '시작': t_start, '풀기': t_go, '시계': t_clock, '닫았다': t_reopen, '끊김': t_off, '채점': t_grade, '엇갈림': t_cross, '결과': t_res, '오답': t_fix, '걸음': t_deep, '어휘누르기': t_tap, '막힌곳': t_why, '막힌곳둘': t_why2, '칠한문장': t_vis, '늦은답': t_late, '늦은답둘': t_late2, '옛다시풀기': t_oldsv, '어법': t_gram, '카드없음': t_nocard, '이어서': t_resume, '다함': t_done, '확인': t_chk, '종이': t_paper, '주소': t_addr, '알림': t_alert, '옛서버': t_old, '장면': t_cel, '꼴': t_look, '꼴어둠': t_dark, '폭': t_wide, '웹킷': t_webkit}
+ALL = {'첫줄': t_first, '칸': t_tile, '헷갈림': t_flag, '쓰기': t_write, '쓰기둘': t_write2, '자판': t_kbd, '두번': t_dbl, '양쪽': t_even, '시작': t_start, '풀기': t_go, '시계': t_clock, '닫았다': t_reopen, '끊김': t_off, '채점': t_grade, '엇갈림': t_cross, '결과': t_res, '오답': t_fix, '걸음': t_deep, '어휘누르기': t_tap, '막힌곳': t_why, '막힌곳둘': t_why2, '칠한문장': t_vis, '늦은답': t_late, '늦은답둘': t_late2, '옛다시풀기': t_oldsv, '어법': t_gram, '카드없음': t_nocard, '이어서': t_resume, '다함': t_done, '확인': t_chk, '종이': t_paper, '주소': t_addr, '알림': t_alert, '옛서버': t_old, '장면': t_cel, '금색': t_gold, '꼴': t_look, '꼴어둠': t_dark, '폭': t_wide, '웹킷': t_webkit}
 
 if __name__ == '__main__':
     want = [a for a in sys.argv[1:] if a in ALL]
