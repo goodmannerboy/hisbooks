@@ -211,6 +211,8 @@ jobs:
         run: |
           set +e
           grep -q '끝까지 돌았음' out/result.txt || { mkdir -p out; echo '실패 · 가상 폰 시험이 끝까지 못 감' >> out/result.txt; }
+          # 가상 폰이 도중에 꺼졌으면 까닭(메모리 · 죽음)을 남김
+          { pgrep -fa qemu-system | cut -c1-160 || echo '가상 폰이 꺼져 있음'; free -m; sudo dmesg | grep -iE 'oom|killed|segfault|trap' | tail -8; } > out/machine-end.txt 2>&1
           timeout 20 adb logcat -d -b crash > out/crash.txt 2>&1
           timeout 20 adb emu kill
           cat out/result.txt

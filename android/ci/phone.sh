@@ -338,9 +338,42 @@ for i in 1 2 3; do shot "4-dark-first-$i"; done
 if page 'demo=1(#.*)?$' 60; then ok '어두운 폰: 체험 쪽이 열림'; else bad '어두운 폰: 체험 쪽이 안 열림'; fi
 shot 4-dark
 no_bar '어두운 폰' 4-dark
-if bright 4-dark-first-1 && bright 4-dark-first-2 && bright 4-dark-first-3 && bright 4-dark; then ok '어두운 폰: 켜지는 화면과 로그인 화면이 밝음'; else bad '어두운 폰: 어두운 화면이 있음 (4-dark*.png)'; fi
-# 연습 자료의 학생으로 들어가 첫 화면까지(화면을 누르지 않고 연습 서버에 바로 로그인)
-look eval 'demo=1' "(()=>{const r=LecMock.rpc('lec_login',{p_name:'이바다',p_pin:'2345',p_dev:'시험'});LecMock.rpc('lec_consent',{p_key:r.key,p_choice:'agree',p_ver:Lec.CONSENT_VER});localStorage.setItem(Lec.LS.key,JSON.stringify(r.key));location.replace('class.html?demo=1&hk=1&jn=1&lis=1&omr=1&vo=1');return 1})()" > "$OUT/home.txt" 2>&1
+# 첫 장은 폰의 어두운 바탕 위로 앱이 열리는 중일 때가 많아 재지 않음. 나머지 두 장은 크롬이 겹쳐 어둑할 수 있어 0.3 까지(어두운 덮개였다면 0.1 아래)
+some_light() { awk -v v="$(val "$1" light)" 'BEGIN { exit !(v > 0.3) }'; }
+if some_light 4-dark-first-2 && some_light 4-dark-first-3 && bright 4-dark; then ok '어두운 폰: 켜지는 화면과 로그인 화면이 밝음'; else bad '어두운 폰: 어두운 화면이 있음 (4-dark*.png)'; fi
+
+# 연습 자료의 학생으로 들어가 첫 화면까지. 연습 서버에 바로 로그인하고(화면을 안 누름), 그 주소를 앱으로 다시 부름 = 알림을 누른 것과 같은 길
+HOMEPAGE="${DEMO}&hk=1&jn=1&lis=1&omr=1&vo=1"
+# 열리는 동안의 모습과 폰이 무엇으로 바쁜지. 첫 값 = 그림 이름 · 둘째 값 = 몇 번
+watch_home() {
+  local i t0=$SECONDS
+  for i in $(seq 1 "$2"); do
+    shot "$1-$i"
+    {
+      echo "[$1-$i · $((SECONDS - t0))초]"
+      where
+      raw_list | cut -c1-220 | head -4
+      sh_ 'top -b -q -n 1 -m 7 -o %CPU,RES,ARGS' | tr -d '\r' | cut -c1-120
+    } >> "$OUT/home-why.txt" 2>&1
+  done
+}
+look eval 'demo=1' "(()=>{const r=LecMock.rpc('lec_login',{p_name:'이바다',p_pin:'2345',p_dev:'시험'});LecMock.rpc('lec_consent',{p_key:r.key,p_choice:'agree',p_ver:Lec.CONSENT_VER});localStorage.setItem(Lec.LS.key,JSON.stringify(r.key));return 1})()" > "$OUT/home.txt" 2>&1
+since=$(sh_ "date '+%m-%d %H:%M:%S.000'" | tr -d '\r')
+link "$HOMEPAGE"
+watch_home home 5
+if ! page 'omr=1' 40; then
+  bad '첫 화면: 연습 자료로 들어가지 못함 (home-why.txt)'
+  sh_ "logcat -d -v time -T '$since'" | tr -d '\r' | tail -500 > "$OUT/log-home.txt"
+  {
+    sh_ 'cat /proc/meminfo' | head -5
+    sh_ dumpsys activity processes | grep -iE 'anr|not responding' | head -8
+    sh_ dumpsys meminfo com.android.chrome | head -40
+  } >> "$OUT/home-why.txt" 2>&1
+  # 껐다가 아는 채로 처음부터 켜 봄
+  stop
+  link "$HOMEPAGE"
+  watch_home home-again 5
+fi
 if page 'omr=1' 40; then
   sleep 4
   look eval 'omr=1' "document.documentElement.className+' | '+document.querySelector('meta[name=theme-color]').content+' | '+!!document.querySelector('[data-act=me]')+' | '+innerWidth+'x'+innerHeight" >> "$OUT/home.txt" 2>&1
@@ -353,7 +386,7 @@ if page 'omr=1' 40; then
   if bright 4-dark-home && bright 10-home; then ok '첫 화면: 어두운 폰에서도 밝음'; else bad '첫 화면: 어두움 (4-dark-home.png · 10-home.png)'; fi
   if green 4-dark-home && green 10-home; then ok '첫 화면: 시계 줄이 머리와 같은 초록'; else bad "첫 화면: 시계 줄 색이 다름 (어두운 폰 $(val 4-dark-home top) · 밝은 폰 $(val 10-home top))"; fi
 else
-  bad '첫 화면: 연습 자료로 들어가지 못함 (home.txt)'
+  bad '첫 화면: 다시 켜도 들어가지 못함 (home-why.txt)'
 fi
 sh_ cmd uimode night no
 
