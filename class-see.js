@@ -10,7 +10,7 @@
       - 서버 lec_see_try 가 학생 함수를 부른 뒤 통째로 되돌리고 «연습 상태»만 답에 실어 줌 → 바깥 창 변수 하나(st)에 두었다가 다음 부름에 그대로 넣음 ·
         부름은 한 번에 하나씩 차례로(해 본 것이 아직 없을 때의 읽기만 겹쳐 물음 · busy = 0.8초 뒤 한 번 더 · state = 상태를 비우고 한 번 더) · «처음부터» = 상태를 비우고 안쪽을 처음 화면으로 · 닫으면 사라짐
       - 안쪽은 체험 학생처럼 학생 화면 그대로(__lecPvTry) · 막는 것은 NODO 목록(동의 · 나가기 · 자녀 · 알림 · 설치)뿐 = 새 단추 이름(세트 새 화면의 s1Z… 도)은 저절로 통함 · 녹음 파일은 올리지 않고 받은 것으로 답함
-      - 바깥 옆 칸 두 장(좁으면 띠 아래 한 줄): 이 창에서 해 본 것 · 학생의 실제 기록(보기 전용 lec_see 로 따로 읽은 값만 · 해 보기의 목록은 횟수 · 진도가 해 본 것과 섞임)
+      - 바깥 = 띠 하나뿐(12-31 원장님 «빼고 올리기»): 해 본 것 · 실제 기록을 적던 옆 칸 두 장과 기기 크기 글은 뺌 · 남긴 한 줄 = «이 학생 기록에 남지 않아요»
    안쪽 창의 저장 곳 셋(localStorage · sessionStorage · indexedDB)은 class.html 이 다른 파일보다 먼저 메모리로 바꿈(seeMem · __lecSeeMem) = 이 기기에 남은 학생 · 선생님 자료를 안 건드림.
    주소 · 창 제목 · 방문 기록에 학생 이름과 열쇠말을 적지 않음. */
 (function (w) {
@@ -29,13 +29,12 @@
   var NETTX = '지금 서버에 닿지 않아요. 잠시 뒤 다시 해 주세요.';
   var NO_JSON = '{"ok":false,"err":"preview"}';
   /* 해 보기 */
-  var TSUB = '무엇이든 해 보세요 · 이 학생 기록에 남지 않아요';
+  var TSUB = '이 학생 기록에 남지 않아요';
   var BLKTX = '이 단추는 학생 휴대폰에서만 돼요.';
   var OWNTX = '학생이 직접 쓴 글은 지울 수 없어요.';
   var LOGTX = '선생님 로그인이 풀렸어요. 선생님 화면에서 다시 들어와 주세요.';
   var STTX = '해 본 것을 이어 갈 수 없어요. 맨 위 ‘처음부터’를 눌러 주세요.';
   var BUSYTX = '잠시 뒤 다시 눌러 주세요.', BUSY_MS = 800;   /* 그 학생이 지금 앱을 쓰고 있어 서버가 자리를 못 냄 */
-  var SIDE_W = 264, WIDE = 900;   /* 옆 칸 폭 · 이보다 좁으면 띠 아래 한 줄 */
   function set(s) { var o = {}, a = s.split(' '), i; for (i = 0; i < a.length; i += 1) o[a[i]] = 1; return o; }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function str(v) { return v === null || v === undefined ? '' : String(v); }
@@ -73,7 +72,7 @@
   ];
   function shellTry(id) {
     K.shell(id, K.flag('demo'), function (cb) { cb({ ok: true, id: id }); }, null, null,
-      { t: '체험 학생 앱', sub: '무엇이든 눌러 보세요 · 기록은 남지 않아요', mic: 1, src: 'class.html?preview=' + id + '&in=1&demo=1' + TRYQ + keep() });
+      { t: '체험 학생 앱', sub: '기록은 남지 않아요', mic: 1, src: 'class.html?preview=' + id + '&in=1&demo=1' + TRYQ + keep() });
   }
   /* 이름표: 새 탭 = localStorage(읽자마자 지우고 이 탭 사본으로) · 같은 창(폰)과 새로 고침 = sessionStorage */
   function labRead(get, k) {
@@ -130,7 +129,7 @@
         if (live && !live()) return;
         if (v && v.ok === true) {
           if (!keep) st = v.st === undefined ? null : v.st;
-          if (v.r && typeof v.r === 'object') { if (v.r.v2) v.r.v2 = null; note(fn, a, v.r); }   /* v2 = 새 평가 길의 스위치(연습 서버가 안 받는 함수를 부름) → 지금 길로 */
+          if (v.r && typeof v.r === 'object' && v.r.v2) v.r.v2 = null;   /* v2 = 새 평가 길의 스위치(연습 서버가 안 받는 함수를 부름) → 지금 길로 */
           cb(200, JSON.stringify(v.r === undefined ? null : v.r), v.r && v.r.err === 'preview' ? 'own' : '');
         } else if (v && v.err === 'fn') cb(200, NO_JSON, 'fn');
         else cb(503, '', str(v && v.err) || 'http');
@@ -155,7 +154,7 @@
       function go() {
         one(fn, a, function (s, tx, er) {
           if (er === 'busy' && !b && !demo) { b = 1; setTimeout(function () { if (!live || live()) go(); }, BUSY_MS); return; }
-          if (er === 'state' && !z && !keep && !has(NEED, fn)) { z = 1; st = null; zero(); side(); go(); return; }
+          if (er === 'state' && !z && !keep && !has(NEED, fn)) { z = 1; st = null; go(); return; }
           cb(s, tx, er);
         }, live, keep);
       }
@@ -195,111 +194,23 @@
       }
       twice(fn, a, fin, function () { return !!t && g === gen; }, true);
     }
-    /* ---- 옆 칸: 이 창에서 해 본 것 · 학생의 실제 기록 */
-    var SETS = {}, REAL = {}, RS = 0, RB = false, TRYS = {}, cur = '', DID = null;   /* RS 실제 기록 0 아직 · 1 읽음 · -1 못 읽음 | RB 읽는 중 */
-    function zero() { TRYS = {}; DID = { n: 0, on: false, pc: 0, ok: false, rec: 0, l: [] }; }
-    function did(t) { if (DID.l.indexOf(t) < 0) DID.l.push(t); }
-    function note(fn, a, r) {
-      var i, x, t, e, id1 = str(a && a.p_set);
-      if (r.sets) {
-        for (i = 0; i < r.sets.length; i += 1) { x = r.sets[i]; if (x && x.id) SETS[x.id] = { k: x.kind, t: str(x.title) }; }
-        real(fn === 'lec_set_more' ? fn : 'lec_set_home', fn === 'lec_set_more' ? a : {});
-      }
-      if (r.ok === true) {
-        if (fn === 'lec_set_test' && r['try']) { cur = id1; TRYS[r['try']] = r.kind || 'test'; DID.on = true; }
-        else if (fn === 'lec_set_due' && r['try']) TRYS[r['try']] = 'due';
-        else if (fn === 'lec_set_items') at(id1);
-        else if (fn === 'lec_set_ans') {
-          t = TRYS[str(a.p_try)]; e = r.end;
-          if (t === 'due') did('쌓인 오답');
-          else if (t && t !== 'end' && e) {   /* 결과 화면과 같은 셈: 전체를 보는 어휘 시험 = 맞힌 어휘 / 전체 · 그 밖 = 이 판 첫 답 */
-            i = t === 'test' && !e.draw ? [+e.kn || 0, +e.total || 0] : [+e.sc || 0, +e.n || 0];
-            DID.n += 1; DID.on = false; DID.pc = i[1] ? Math.floor(i[0] * 100 / i[1]) : 0; DID.ok = !!e.pass;
-            TRYS[str(a.p_try)] = 'end';
-          }
-        } else if (fn === 'lec_set_card') did(SETS[id1] && SETS[id1].k === 'gu' ? '따라 말하기' : '외우기');
-        else if (fn === 'lec_rec_done') { DID.rec += 1; did('녹음'); }
-        else if (fn === 'lec_lis_save') did('듣기');
-        else if (fn === 'lec_omr_save' || fn === 'lec_omr_chk_save') { t = a && a.p_d || {}; if (t.start || t.pick || t.vp || t.fix || t.end) did(fn === 'lec_omr_save' ? 'OMR 채점' : '확인 시험'); }   /* 빈 저장(시각 맞추기)은 안 적음 */
-        else if (fn === 'lec_mark_set') did('장면 담기');
-        else if (fn === 'lec_hk_tap') did('과제');
-        else if (fn === 'lec_ask') did('질문');
-        else if (fn === 'lec_voice_put') did('히즈톡');
-        else if (fn === 'lec_cheer_put') did('한마디');
-      }
-      side();
-    }
-    /* 실제 기록 = 화면이 목록을 새로 받을 때마다 lec_see 로 한 번 더 읽음(연습 상태를 싣지 않음) */
-    function real(fn, a) {
-      var g = gen;
-      if (RB) return;
-      RB = true;
-      ask(fn, a || {}, function (s, tx) {
-        var r = null, i, x, m;
-        if (g !== gen) return;
-        RB = false;
-        try { r = s === 200 ? JSON.parse(tx) : null; } catch (e) { r = null; }
-        if (r && r.ok === true && r.sets) {
-          RS = 1;
-          for (i = 0; i < r.sets.length; i += 1) {
-            x = r.sets[i]; m = x && x.me;
-            if (!m || !x.id || (x.kind !== 'voc' && x.kind !== 'gram')) continue;
-            SETS[x.id] = { k: x.kind, t: str(x.title) };
-            REAL[x.id] = { tn: +m.tn || 0, best: +m.best || 0, test: str(m.test) };
-            if (!cur && REAL[x.id].tn > 0) cur = x.id;
-          }
-        } else if (!RS) RS = -1;
-        side();
-      });
-    }
-    function at(x) { x = str(x); if (x !== cur && has(SETS, x) && SETS[x].k !== 'gu') { cur = x; side(); } }   /* 지금 연 세트(어휘 · 문법만 · 구문에는 시험이 없음) */
-    function brief(e, l) {   /* 좁은 화면(한 줄)에 안 들어가면 앞의 것과 «외 몇 가지» */
-      var c = d.createElement('canvas').getContext('2d'), f = w.getComputedStyle(e), i = l.length, t = l.join(' · ');
-      if (!c || f.whiteSpace !== 'nowrap') return t;
-      c.font = f.fontWeight + ' ' + f.fontSize + ' ' + f.fontFamily;
-      while (i > 1 && c.measureText(t).width > e.clientWidth - 1) { i -= 1; t = l.slice(0, i).join(' · ') + ' 외 ' + (l.length - i) + '가지'; }
-      return t;
-    }
-    function side() {
-      var b = d.getElementById('pvHere'), m = REAL[cur], t = '', o = '', l;
-      function put(k, v) { var e = d.getElementById(k); if (e && e.textContent !== v) e.textContent = v; if (e && k !== 'pvHere') e.hidden = !v; }
-      if (!b) return;
-      if (DID.on) t = '시험 보는 중';
-      else if (DID.n) t = '시험 ' + DID.n + '번 · ' + DID.pc + '점' + (DID.ok ? ' 통과' : '');
-      l = DID.l.map(function (x) { return x === '녹음' ? '녹음 ' + DID.rec + '번' : x; });
-      o = l.join(' · ');
-      put('pvHere', t || brief(b, l) || '아직 없음');
-      put('pvHere2', t ? o : '');
-      put('pvReal', !RS ? '불러오는 중' : (RS < 0 ? '지금 읽지 못했어요' : (!m || !(m.tn > 0) ? '아직 시험 기록 없음' : (m.test === 'open' && !m.best ? '시험 보는 중' : '시험 ' + m.best + '점' + (m.test === 'pass' ? ' 통과' : '') + ' · ' + m.tn + '번'))));
-      put('pvRealT', m && m.tn > 0 && SETS[cur] ? SETS[cur].t : '');
-    }
-    /* 해 보기로 정해짐: 띠에 «처음부터» · 옆 칸 두 장 */
+    /* 해 보기로 정해짐: 띠에 «처음부터» */
     function dress() {
-      var b = d.querySelector('.pvb'), x = b && b.querySelector('.pvx'), r, e;
+      var b = d.querySelector('.pvb'), x = b && b.querySelector('.pvx'), r;
       sub(TSUB);
       see.mic = 1;
-      see.side = function () { return (w.innerWidth || d.documentElement.clientWidth) >= WIDE ? SIDE_W : 0; };
-      if (!b || d.getElementById('pvSide')) return;
+      if (!b || d.getElementById('pvRe')) return;
       K.css('pvtry-css', TRY_CSS);
       d.documentElement.className += ' pvtry';
       r = d.createElement('button');
       r.type = 'button'; r.className = 'pvre'; r.id = 'pvRe'; r.textContent = '처음부터';
       r.addEventListener('click', again);
       b.insertBefore(r, x);
-      e = d.createElement('aside');
-      e.className = 'pvside'; e.id = 'pvSide';
-      e.setAttribute('aria-label', '해 본 것과 실제 기록');
-      e.innerHTML = '<div class="pvc1"><p class="l">이 창에서 해 본 것</p><p class="v" id="pvHere" aria-live="polite" aria-atomic="true"></p><p class="m" id="pvHere2" hidden></p><p class="f">닫으면 사라져요</p></div>' +
-        '<div class="pvc1"><p class="l">학생의 실제 기록</p><p class="v" id="pvReal"></p><p class="m" id="pvRealT" hidden></p><p class="f">그대로예요</p></div>';
-      d.body.appendChild(e);
-      w.addEventListener('resize', side);
-      side();
     }
     /* «처음부터» = 해 본 것을 모두 비우고 안쪽을 처음 화면으로(기록 없이 바꿔치기) */
     function again() {
       var f = d.querySelector('iframe.pvf');
-      gen += 1; st = null; q = []; run = null; first = null; cur = ''; RB = false; RS = 0;
-      zero(); side();
+      gen += 1; st = null; q = []; run = null; first = null;
       bridge();
       if (!f) return;
       try { f.contentWindow.location.replace(see.src); } catch (e) { f.src = see.src; }
@@ -342,7 +253,6 @@
       var g = gen;   /* «처음부터» 뒤에 앞 안쪽 창이 떠나며 묻는 것은 버림 */
       w.__lecSeeB = {
         go: way === 'try' ? 1 : 0,
-        at: function (x) { if (way === 'try' && g === gen) at(x); },
         call: function (fn, js, cb) { if (g !== gen) { cb(200, NO_JSON); return; } call(fn, js, cb); },
         /* 듣기 소리 · 해설 · 수업 자료의 잠깐 주소 = 선생님 세션 + 누구를 보는지(x-lec-see) · 저장 곳의 문(정책 lec_aud_see)이 그 학생에게 열린 것만 내줌 */
         sign: function (bucket, js, cb) {
@@ -361,7 +271,6 @@
         urls: function (bucket, js) { var o = null; if (demo) { try { o = w.LecMock.seeUrls(lab.s, str(bucket), JSON.parse(str(js))); } catch (e) { o = null; } } return o ? JSON.stringify(o) : ''; }
       };
     }
-    zero();
     if (!L) { bye(); return; }
     if (!lab) { show(function (cb) { cb({ ok: false, retry: false, msg: '선생님 화면의 ‘학생으로 보기’에서 다시 골라 주세요.' }); }); return; }
     if (demo) {
@@ -386,13 +295,6 @@
     'html.pvtry,html.pvtry body,html.pvtry .pvst{background:#EFE8D8}html.pvtry .pvb{background:#0C4631;color:#F8F4E5}html.pvtry .pvs2{color:#DCE5DC}' +
     'html.pvtry .pvg{background:#0A3A29}html.pvtry .pvr{box-shadow:inset 0 0 0 1px #8FA898}html.pvtry .pvx:hover,html.pvtry .pvr:hover,.pvre:hover{background:#0A3A29!important}' +
     '.pvb .pvre{flex:0 0 auto;height:32px;padding:0 12px;border-radius:8px;background:transparent;color:#F8F4E5;font-size:13px;box-shadow:inset 0 0 0 1px #8FA898}.pvb .pvre:after{top:-6px;bottom:-6px}' +
-    '.pvside{position:fixed;z-index:9;box-sizing:border-box;color:#1A1A18}.pvside p{margin:0;font-size:13px;line-height:19px}' +
-    '.pvside .v{font-size:16px;line-height:23px;font-weight:600}' +
-    '@media (min-width:900px){html.pvtry .pvst{right:264px}.pvside{top:44px;right:0;bottom:0;width:264px;padding:20px 20px 20px 4px;overflow:auto;background:#EFE8D8}' +
-    '.pvc1{padding:14px 16px;margin-bottom:12px;border:1px solid #D8CFBA;border-radius:12px;background:#FFFDF8}.pvc1 .v{margin-top:4px}.pvc1 .m{margin-top:2px}.pvc1 .f{margin-top:6px}}' +
-    '@media (max-width:899px){html.pvtry .pvst{top:96px}.pvside{top:44px;left:0;right:0;height:52px;display:flex;background:#FFFDF8;border-bottom:1px solid #D8CFBA}' +
-    '.pvc1{flex:1 1 0;min-width:0;padding:6px 12px}.pvc1+.pvc1{border-left:1px solid #E2DAC7}.pvc1 p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-    '.pvc1 .l{font-size:12px;line-height:17px}.pvc1 .v{font-size:14px;line-height:21px}.pvside .m,.pvside .f{display:none}}' +
     '@media (max-width:479px){html.pvtry .pvb{padding-left:12px}.pvb .pvre{padding:0 9px}}@media (max-width:374px){.pvb .pvre{padding:0 6px}}';
 
   /* ================================================================ 안쪽 */
@@ -602,11 +504,6 @@
       };
     }
     guard(true);
-    w.addEventListener('click', function (e) {   /* 어느 세트를 여는지(옆 칸의 실제 기록) = 번호가 붙은 단추면 이름과 상관없이 알림 */
-      var n = e.target;
-      while (n && n !== d && !(n.getAttribute && n.getAttribute('data-id'))) n = n.parentNode;
-      if (n && n !== d) { try { B.at(n.getAttribute('data-id')); } catch (e3) { /* 없음 */ } }
-    }, true);
     gate(function (a, v) { return a === 'data-act' && has(NODO, v) ? (has(WHY, v) ? WHY[v] : BLKTX) : ''; });
     begin();
   }

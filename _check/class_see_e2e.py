@@ -204,7 +204,7 @@ def t_pick():
 def t_try():
     with Run() as R:
         c = R.ctx(430, 932, pre=tok('benjamin')); p = R.page(c); p.goto(R.url + 'class.html?preview=stu-try'); p.wait_for_selector('iframe'); f = inner(p); f.wait_for_selector('[data-act=s1more]'); p.wait_for_timeout(600); k0 = keys(p)
-        ck('체험 띠', band(p) == '체험 학생 앱 | 무엇이든 눌러 보세요 · 기록은 남지 않아요', band(p)); t = body(f); shot(p, 'try')
+        ck('체험 띠', band(p) == '체험 학생 앱 | 기록은 남지 않아요', band(p)); t = body(f); shot(p, 'try')
         ck('체험에 다 보임: 성장일지 · 과제 · 마일리지 · 공지 · 듣기 · 자료 · 히즈톡', all(x in t for x in ('성장일지', '과제', '장학마일리지', '토요일 보강 안내', '듣기', '수업 자료')) and f.locator('[data-act=say]').count() == 1, t[:300])
         ck('저장 곳 = 이 창 메모리', f.evaluate("() => { localStorage.setItem('t-x', '1'); return window.__lecSeeMem === 1 && localStorage.getItem('t-x') === '1' && window.top.localStorage.getItem('t-x') === null; }"))
         f.locator('[data-act=s1lis]').first.click(); f.wait_for_selector('[data-l=p1]')

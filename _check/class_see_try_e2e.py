@@ -14,7 +14,7 @@ from class_see_e2e import Run, Real, ck, inner, band, body, toast, keys, tok, SU
 from class_rx_stu import SAY, wav
 SHOT = B.SHOT; bad = B.bad
 DO = set('lec_set_card lec_set_test lec_set_ans lec_set_due lec_lis_save lec_rec_begin lec_rx_begin lec_rec_done lec_mark_set lec_hk_tap lec_ask lec_qdel lec_voice_put lec_voice_me lec_voice_del lec_cheer_put lec_omr_save lec_omr_chk_save'.split())
-Q = '&lis=1&jn=1&hk=1&goal=1&vo=1'; S = 's1002|이바다'; SUB = '무엇이든 해 보세요 · 이 학생 기록에 남지 않아요'; BLK = '이 단추는 학생 휴대폰에서만 돼요.'
+Q = '&lis=1&jn=1&hk=1&goal=1&vo=1'; S = 's1002|이바다'; SUB = '이 학생 기록에 남지 않아요'; BLK = '이 단추는 학생 휴대폰에서만 돼요.'
 
 # 연습 서버 LecMock.seeTry 가 약속대로인지(저장본을 부를 때마다 견줌) = 선생님 화면 창 안에서 한 번에
 PACT = r"""
@@ -138,19 +138,26 @@ class Try(Real):
     def go(self, **k): p = self.open(**k); f = inner(p); f.wait_for_selector('[data-act=s1more]'); return p, f
 
 
-def side(p): return p.evaluate("() => ['pvHere', 'pvHere2', 'pvReal', 'pvRealT'].map(k => { const e = document.getElementById(k); return e && !e.hidden ? e.textContent : ''; })")
+def tr(X): return (X.st or {}).get('try', [])          # 이 창에서 연 시험판(서버가 준 상태)
+def ps(X): return [x for x in (X.st or {}).get('prog', []) if x.get('pass_at')]   # 이 창에서 통과한 세트
+def none(X): return not (X.st or {})                   # 해 본 것 없음
+def old(p): return p.evaluate("() => [...document.querySelectorAll('#pvSide, .pvside, .pvc1, #pvHere, #pvReal')].length + (/해 본 것|실제 기록|무엇이든|아직 없음|아직 시험|줄여 보임|실제 크기/.test(document.body.innerText) ? 100 : 0)")   # 12-31 뺀 옆 칸과 문구
+def till(p, ok, ms=20000):
+    for _ in range(ms // 100):
+        if ok(): return True
+        p.wait_for_timeout(100)
+    return False
 def wait(p, js, ms=20000):
     try: p.wait_for_function(js, timeout=ms); return True
     except Exception: return False
 def first(p):
     """«처음부터» → 새 안쪽 창"""
-    f0 = inner(p); f0.evaluate("() => { window.__old = 1; }"); t = p.evaluate("() => { document.getElementById('pvRe').click(); return document.getElementById('pvReal').textContent; }")
-    if t != '불러오는 중': ck('처음부터 직후 = 실제 기록 칸은 «불러오는 중»', False, t)
+    f0 = inner(p); f0.evaluate("() => { window.__old = 1; }"); p.evaluate("() => document.getElementById('pvRe').click()")
     for _ in range(120):
         p.wait_for_timeout(100)
         try:
             f = inner(p)
-            if f.evaluate("() => !window.__old && !!document.querySelector('[data-act=s1more]')"): wait(p, "() => document.getElementById('pvReal').textContent !== '불러오는 중'"); p.wait_for_timeout(500); return f
+            if f.evaluate("() => !window.__old && !!document.querySelector('[data-act=s1more]')"): p.wait_for_timeout(700); return f
         except Exception: pass
     raise RuntimeError('처음 화면이 안 열림')
 def voc(p, f):
@@ -218,13 +225,13 @@ def t_pact():
 def t_voc():
     with Run() as R:
         X = Try(R); p, f = X.go(ls={'lec-key': 'MINE'}); k0 = keys(p)
-        ck('띠 = 이름 + 해 보기 한 줄', band(p) == '이바다 학생 앱 | ' + SUB, band(p)); ck('«처음부터» 단추', p.inner_text('#pvRe') == '처음부터'); ck('옆 칸 처음 = 시험 기록이 있는 첫 세트와 그 이름', side(p) == ['아직 없음', '', '시험 83점 · 1번', '분사 · 수일치 드릴'], side(p)); shot(p, 'pc_first')
-        voc(p, f); f.locator('[data-act=s1test]').first.click(); f.wait_for_selector('.sopt, #sIn', state='attached'); p.wait_for_timeout(300); ck('시험이 열림 · 옆 칸 «시험 보는 중»', side(p)[0] == '시험 보는 중', side(p)); shot(p, 'pc_test')
-        n = play(X, p, f); res(p, f); s = side(p); ck('어휘 %d문항 다 맞힘 = 통과' % n, s[0] == '시험 1번 · 100점 통과' and '통과' in body(f), (s, body(f)[:200])); ck('실제 기록 칸은 그대로', s[2] == '시험 83점 · 2번' and '고1 11월' in s[3], s); shot(p, 'pc_pass'); X.same('어휘 통과')
-        z = X.zero; f = first(p); s = side(p); ck('처음부터 = 해 본 것이 비워짐 · 서버에도 빈 상태로', s[0] == '아직 없음' and s[2] == '시험 83점 · 1번' and X.zero == z + 1 and not (X.st or {}), (s, X.zero, X.st)); voc(p, f)
+        ck('띠 = 이름 + 해 보기 한 줄', band(p) == '이바다 학생 앱 | ' + SUB, band(p)); ck('«처음부터» 단추', p.inner_text('#pvRe') == '처음부터'); ck('옆 칸과 뺀 문구가 없음 · 해 본 것 없음', old(p) == 0 and none(X), (old(p), X.st)); shot(p, 'pc_first')
+        voc(p, f); f.locator('[data-act=s1test]').first.click(); f.wait_for_selector('.sopt, #sIn', state='attached'); p.wait_for_timeout(300); ck('시험이 열림', len(tr(X)) == 1 and tr(X)[0]['done_at'] is None and old(p) == 0, (len(tr(X)), old(p))); shot(p, 'pc_test')
+        n = play(X, p, f); res(p, f); ck('어휘 %d문항 다 맞힘 = 통과' % n, len(tr(X)) == 1 and tr(X)[0]['done_at'] and len(ps(X)) == 1 and '통과' in body(f), (len(tr(X)), ps(X), body(f)[:200])); ck('끝난 뒤에도 옆 칸 없음', old(p) == 0, old(p)); shot(p, 'pc_pass'); X.same('어휘 통과')
+        z = X.zero; f = first(p); ck('처음부터 = 해 본 것이 비워짐 · 서버에도 빈 상태로', X.zero == z + 1 and none(X), (X.zero, X.st)); voc(p, f)
         ck('처음부터 뒤 = 세트도 처음 그대로', '83점' in f.inner_text('.zst') and '통과까지' not in body(f), body(f)[:200]); ck('방문 기록이 안 늚(뒤로 한 번에 나감)', p.evaluate("() => history.length") <= 3, p.evaluate("() => history.length"))
-        f.locator('[data-act=s1test]').first.click(); play(X, p, f, wrong=14); res(p, f); s = side(p); ck('많이 틀림 = 통과 아님', re.match(r'^시험 1번 · \d+점$', s[0]), (s, body(f)[:160])); X.same('어휘 미통과'); ck('이 기기에 적힌 것 없음(앞뒤가 같음)', keys(p) == k0, list(keys(p)))
-        X.end(p); p.close(); X.st = None; p, f = X.go(); ck('닫았다 다시 열면 처음 상태', side(p)[0] == '아직 없음', side(p)); X.same('다시 열기')
+        f.locator('[data-act=s1test]').first.click(); play(X, p, f, wrong=14); res(p, f); ck('많이 틀림 = 통과 아님', len(tr(X)) == 1 and tr(X)[0]['done_at'] and not ps(X), (len(tr(X)), ps(X), body(f)[:160])); X.same('어휘 미통과'); ck('이 기기에 적힌 것 없음(앞뒤가 같음)', keys(p) == k0, list(keys(p)))
+        X.end(p); p.close(); X.st = None; p, f = X.go(); ck('닫았다 다시 열면 처음 상태', none(X), X.st); X.same('다시 열기')
 
 
 SEED_PASS = "const t = d.stry, p = d.sprog.filter(x => x.sid === 's1002|이바다' && d.set.some(s => s.id === x.set_id && s.kind === 'voc'))[0]; p.pass_at = new Date().toISOString(); p.best = 95; p.tn = 4; p.kn = Object.keys(p.cards);"
@@ -232,17 +239,17 @@ SEED_FIVE = """const p = d.sprog.filter(x => x.sid === 's1002|이바다' && d.se
   for (let i = 0; i < 5; i += 1) d.stry.push({ id: '00000000-0000-4000-8000-00000000000' + i, sid: p.sid, set_id: p.set_id, kind: 'test', day, n: 1, qs: [{ k: 'zz', f: 'w', p: '', o: null, a: 'x', x: '', pt: '' }], ans: [{ v: 'x', r: true, at: now }], got: 1, sc: 1, created_at: now, done_at: now, drawn: false });"""
 def t_again():
     with Run() as R:
-        X = Try(R, 390, 844, seed=SEED_PASS); p, f = X.go(); voc(p, f); ck('통과한 세트 = 실제 기록 «시험 95점 통과 · 4번»', side(p)[2] == '시험 95점 통과 · 4번', side(p)); ck('통과한 세트 = 글자 단추 «시험 다시 보기»', f.locator('.ztx[data-act=s1test]:has-text("시험 다시 보기")').count() == 1, body(f)[-200:]); shot(p, 'm_again'); f.locator('.ztx[data-act=s1test]').click()
-        f.wait_for_selector('.sopt, #sIn', state='attached'); t = X.st['try'][-1]; ck('통과한 세트도 시험이 처음부터 전체 문항(%d)' % t['n'], t['n'] == 42 and side(p)[0] == '시험 보는 중', (t['n'], side(p))); play(X, p, f, stop=3); X.same('통과한 세트'); X.end(p); X.c.close(); X.hp.context.close()
+        X = Try(R, 390, 844, seed=SEED_PASS); p, f = X.go(); voc(p, f); ck('통과한 세트 = 글자 단추 «시험 다시 보기»', f.locator('.ztx[data-act=s1test]:has-text("시험 다시 보기")').count() == 1, body(f)[-200:]); shot(p, 'm_again'); f.locator('.ztx[data-act=s1test]').click()
+        f.wait_for_selector('.sopt, #sIn', state='attached'); t = X.st['try'][-1]; ck('통과한 세트도 시험이 처음부터 전체 문항(%d)' % t['n'], t['n'] == 42 and t['done_at'] is None, (t['n'], t['done_at'])); play(X, p, f, stop=3); X.same('통과한 세트'); X.end(p); X.c.close(); X.hp.context.close()
         X = Try(R, 390, 844, seed=SEED_FIVE); p, f = X.go(); voc(p, f); f.locator('[data-act=s1test]').first.click(); ck('오늘 다섯 번 다 쓴 세트도 시험이 열림', wait(f, "() => document.querySelector('.sopt, #sIn')"), body(f)[:200]); play(X, p, f, stop=2); X.same('다섯 번 다 쓴 세트'); X.end(p)
 
 
 def t_gram():
     with Run() as R:
         X = Try(R, 390, 844); p, f = X.go(); G = '[data-act=s1open]:has-text("문법") >> nth=0'
-        f.locator(G).click(); play(X, p, f, wrong=5); res(p, f); s = side(p); shot(p, 'm_gram'); ck('문법 = 풀고 통과 아님', re.match(r'^시험 1번 · \d+점$', s[0]) and s[2] == '시험 83점 · 1번', (s, body(f)[:200])); X.same('문법')
-        f.locator('[data-act=s1back], [data-act=list]').first.click(); p.wait_for_timeout(900); f.locator(G).click(); play(X, p, f); res(p, f); s = side(p); ck('같은 날 바로 또 봄 = 통과', s[0] == '시험 2번 · 100점 통과', (s, body(f)[:200])); X.same('문법 두 번째')
-        f = first(p); f.locator('[data-act=s1due]').first.click(); n = play(X, p, f, wrong=1); s = side(p); ck('쌓인 오답 %d문항 끝까지' % n, s[0] == '쌓인 오답', (s, body(f)[:200])); X.same('쌓인 오답'); X.end(p)
+        f.locator(G).click(); play(X, p, f, wrong=5); res(p, f); shot(p, 'm_gram'); ck('문법 = 풀고 통과 아님', len(tr(X)) == 1 and tr(X)[0]['done_at'] and not ps(X), (len(tr(X)), ps(X), body(f)[:200])); X.same('문법')
+        f.locator('[data-act=s1back], [data-act=list]').first.click(); p.wait_for_timeout(900); f.locator(G).click(); play(X, p, f); res(p, f); ck('같은 날 바로 또 봄 = 통과', len(tr(X)) == 2 and all(x['done_at'] for x in tr(X)) and len(ps(X)) == 1, (len(tr(X)), ps(X), body(f)[:200])); X.same('문법 두 번째')
+        f = first(p); f.locator('[data-act=s1due]').first.click(); n = play(X, p, f, wrong=1); ck('쌓인 오답 %d문항 끝까지' % n, [x['kind'] for x in tr(X)] == ['due'] and tr(X)[0]['done_at'], ([(x['kind'], x['done_at']) for x in tr(X)], body(f)[:200])); X.same('쌓인 오답'); X.end(p)
 
 
 SEED_NEW = "const s = d.set.filter(s => s.kind === 'voc').map(s => s.id), p = d.sprog.filter(x => x.sid === 's1002|이바다' && s.includes(x.set_id))[0]; d.sprog = d.sprog.filter(x => x !== p); d.stry = d.stry.filter(x => x.set_id !== p.set_id || x.sid !== p.sid);"
@@ -250,9 +257,9 @@ def t_mem():
     with Run() as R:
         X = Try(R, 390, 844, seed=SEED_NEW); p, f = X.go(); k0 = keys(p); voc(p, f); sid = X.hp.evaluate("s => LecMock.see(s, 'lec_set_home', {}).r.sets.filter(x => x.kind === 'voc')[0].id", S); ck('처음 여는 세트 = 1–10 외우기', '1–10 외우기' in body(f), body(f)[-200:]); shot(p, 'm_home')
         c, n, w, t = learn(X, p, f, sid); ck('외우기 열 장 → 고르기 → 쓰기 → 첫 화면', 10 <= c <= 13 and n >= 11 and w >= 10 and '11–20 외우기' in body(f), (c, n, w, body(f)[-200:])); ck('외우기 · 고르기 · 쓰기에서 시험 부름 0', not t, t)
-        ck('옆 칸 «외우기» · 실제 기록은 그대로 없음', side(p)[0] == '외우기' and side(p)[2] != '시험 100점 통과 · 1번', side(p)); ck('막는 글이 안 뜸', not toast(f), toast(f)); X.same('외우기 한 묶음')
-        f.locator('[data-act=s1test]').last.click(); n = play(X, p, f); res(p, f); ck('바로 시험 %d문항 끝까지 = 통과' % n, n == 42 and side(p)[0] == '시험 1번 · 100점 통과', (n, side(p), body(f)[:160])); X.same('외운 뒤 시험')
-        f = first(p); voc(p, f); ck('처음부터 뒤 = 다시 1–10 외우기', '1–10 외우기' in body(f) and side(p)[0] == '아직 없음', (body(f)[-200:], side(p))); ck('이 기기에 적힌 것 없음(앞뒤가 같음)', keys(p) == k0, list(keys(p))); X.end(p)
+        ck('외운 것이 이 창의 상태에만', bool((X.st or {}).get('prog')) and not tr(X) and not ps(X), list(X.st or {})); ck('막는 글이 안 뜸', not toast(f), toast(f)); X.same('외우기 한 묶음')
+        f.locator('[data-act=s1test]').last.click(); n = play(X, p, f); res(p, f); ck('바로 시험 %d문항 끝까지 = 통과' % n, n == 42 and len(tr(X)) == 1 and len(ps(X)) == 1, (n, len(tr(X)), ps(X), body(f)[:160])); X.same('외운 뒤 시험')
+        f = first(p); voc(p, f); ck('처음부터 뒤 = 다시 1–10 외우기', '1–10 외우기' in body(f) and none(X), (body(f)[-200:], X.st)); ck('이 기기에 적힌 것 없음(앞뒤가 같음)', keys(p) == k0, list(keys(p))); X.end(p)
 
 
 SEED_TIME = "d.set.forEach(s => { if (s.kind === 'voc' || s.kind === 'gram') s.ans_t = 1; });"
@@ -269,14 +276,14 @@ def t_twice():
     with Run() as R:
         X = Try(R, 390, 844); X.slow = .3; p, f = X.go(); voc(p, f); n = X.seen.count('lec_set_test'); f.evaluate("() => { const b = [...document.querySelectorAll('[data-act=s1test]')][0]; b.click(); b.click(); }"); f.wait_for_selector('.sopt, #sIn', state='attached'); p.wait_for_timeout(700); ck('시험을 두 번 이어 누름 = 한 번만 엶', X.seen.count('lec_set_test') == n + 1 and len([x for x in X.st['try'] if not x['done_at']]) == 1, X.seen[-4:])
         f.evaluate("() => { const b = document.querySelector('.sopt'); if (b) { b.click(); b.click(); document.querySelectorAll('.sopt')[1].click(); } }"); p.wait_for_timeout(1200); ck('보기를 세 번 이어 누름 = 답 하나', X.seen.count('lec_set_ans') == 1 and X.st['try'][-1]['got'] == 1, X.seen[-4:]); ck('부름은 한 번에 하나씩', X.most <= 1, X.most)
-        f.evaluate("() => { const b = document.querySelector('[data-act=s1back]'); b.click(); b.click(); }"); p.wait_for_timeout(1200); ck('나가기를 두 번 누름 = 화면이 비지 않음', len(body(f)) > 30 and not p._er, (body(f)[:100], p._er)); p.evaluate("() => { const b = document.getElementById('pvRe'); b.click(); b.click(); }"); p.wait_for_timeout(2500); f = inner(p); ck('«처음부터»를 두 번 누름 = 처음 화면', wait(f, "() => !!document.querySelector('[data-act=s1more]')") and side(p)[0] == '아직 없음', side(p)); X.slow = 0; X.most = 0; X.end(p)
+        f.evaluate("() => { const b = document.querySelector('[data-act=s1back]'); b.click(); b.click(); }"); p.wait_for_timeout(1200); ck('나가기를 두 번 누름 = 화면이 비지 않음', len(body(f)) > 30 and not p._er, (body(f)[:100], p._er)); p.evaluate("() => { const b = document.getElementById('pvRe'); b.click(); b.click(); }"); p.wait_for_timeout(2500); f = inner(p); ck('«처음부터»를 두 번 누름 = 처음 화면', wait(f, "() => !!document.querySelector('[data-act=s1more]')") and none(X), X.st); X.slow = 0; X.most = 0; X.end(p)
 
 
 def t_lis():
     with Run() as R:
         X = Try(R, 390, 844); p, f = X.go(); f.locator('[data-act=s1more]').click(); f.locator('[data-act=s1lis]').nth(1).click(); f.wait_for_selector('[data-l=p1]', timeout=15000)
         for i in range(17): f.locator('#lsN button').nth(i).click(); f.locator('[data-l=p%d]' % (i % 5 + 1)).click(); p.wait_for_timeout(40)
-        f.locator('[data-l=end]').click(); ck('듣기 = 풀고 채점까지', wait(f, "() => /채점 끝/.test(document.body.innerText)"), body(f)[:200]); ck('듣기 소리 주소 = 지금 길 그대로', any(x.get('fn') == 'sign' for x in X.log)); ck('옆 칸 «듣기»', side(p)[0] == '듣기', side(p)); shot(p, 'm_lis'); X.same('듣기'); X.end(p)
+        f.locator('[data-l=end]').click(); ck('듣기 = 풀고 채점까지', wait(f, "() => /채점 끝/.test(document.body.innerText)"), body(f)[:200]); ck('듣기 소리 주소 = 지금 길 그대로', any(x.get('fn') == 'sign' for x in X.log)); ck('푼 것이 이 창의 상태에만', bool(X.st.get('lis')), list(X.st)); shot(p, 'm_lis'); X.same('듣기'); X.end(p)
 
 
 def t_rec(kind='gu'):
@@ -294,7 +301,7 @@ def t_rec(kind='gu'):
             f.evaluate("() => { const b = document.querySelector('.rx-ls [data-a=skip]'); if (b) b.click(); }"); p.wait_for_timeout(250)
         p.wait_for_timeout(600); shot(p, 'm_rec_' + kind); f.click('.rx-w > .rx-go'); p.wait_for_timeout(500)
         if f.locator('.rx-ask [data-a=yes]').count(): f.click('.rx-ask [data-a=yes]')
-        ck('보내기까지 됨(파일은 어디에도 안 올라감)', wait(p, "() => /녹음 \\d+번/.test(document.getElementById('pvHere').textContent)") and any(x['st'] == 'done' for x in X.st.get('rec', [])), (side(p), X.seen[-5:], body(f)[:200])); X.same('녹음'); X.end(p)
+        ck('보내기까지 됨(파일은 어디에도 안 올라감)', till(p, lambda: any(x['st'] == 'done' for x in (X.st or {}).get('rec', []))), (X.seen[-5:], body(f)[:200])); X.same('녹음'); X.end(p)
         ck('녹음 파일 올리기 0', not [u for u in X.c._out if 'lec-rec' in u], X.c._out[-3:])
 
 
@@ -304,20 +311,20 @@ def t_say(): t_rec('vo')
 def t_write():
     with Run() as R:
         X = Try(R, 390, 844); p, f = X.go(); f.locator('[data-act=say]').click(); ck('히즈톡이 열림', wait(f, "() => document.querySelector('[data-act=vowho]')"), body(f)[:200]); f.locator('[data-act=vowho]').first.click(); f.fill('textarea', '요즘 잘 지내요'); f.locator('[data-act=vosend]').click()
-        ck('히즈톡 = 보내기까지', wait(p, "() => document.getElementById('pvHere').textContent === '히즈톡'") and '요즘 잘 지내요' in body(f), (side(p), body(f)[:200])); X.same('히즈톡')
+        ck('히즈톡 = 보내기까지', till(p, lambda: (X.st or {}).get('voice')) and (p.wait_for_timeout(600) or '요즘 잘 지내요' in body(f)), (list(X.st or {}), body(f)[:200])); X.same('히즈톡')
         f.fill('textarea', '하나 더 쓸게요'); f.locator('[data-act=vosend]').click(); ck('히즈톡 = 답을 기다리지 않고 이어 쓰기까지(12-30 · 같은 이야기)', wait(f, "() => [...document.querySelectorAll('.vo-m .vo-r:not(.vo-p) .vo-b')].map(e => e.textContent).join('|') === '요즘 잘 지내요|하나 더 쓸게요'") and not f.locator('.vo-fx').count() and len(X.st.get('voice', [])) == 2 and X.st['voice'][1]['parent'] == X.st['voice'][0]['id'], (body(f)[:200], X.st.get('voice'))); X.same('히즈톡 이어 쓰기')
         f = first(p); f.locator('a[data-act=go][href^="#v="]').first.click(); f.wait_for_selector('[data-act=tab]:has-text("질문")'); p.wait_for_timeout(500); f.locator('[data-act=tab]:has-text("질문")').click(); f.fill('#qBody', '여기가 왜 분사예요'); f.locator('[data-act=post]').click()
-        ck('질문 = 올리기까지', wait(p, "() => document.getElementById('pvHere').textContent === '질문'"), (side(p), body(f)[-300:])); p.wait_for_timeout(900); ck('올린 질문이 보임', '여기가 왜 분사예요' in body(f), body(f)[-300:]); X.same('질문')
+        ck('질문 = 올리기까지', till(p, lambda: (X.st or {}).get('qna')), (list(X.st or {}), body(f)[-300:])); p.wait_for_timeout(900); ck('올린 질문이 보임', '여기가 왜 분사예요' in body(f), body(f)[-300:]); X.same('질문')
         f.locator('[data-act=del]').first.click(); f.locator('[data-act=delyes]').first.click(); p.wait_for_timeout(900); ck('내가 쓴 질문은 지워짐', '여기가 왜 분사예요' not in body(f) and not toast(f), (toast(f), body(f)[-300:]))
         X.end(p)
 
 
 def t_hw():
     with Run() as R:
-        X = Try(R, 390, 844); p, f = X.go(); f.locator('[data-act=jr]').click(); f.locator('[data-act=hkg]').first.click(); ck('과제 시작', wait(p, "() => document.getElementById('pvHere').textContent === '과제'") and '진행 중' in body(f), (side(p), body(f)[:200])); X.same('과제 시작')
+        X = Try(R, 390, 844); p, f = X.go(); f.locator('[data-act=jr]').click(); f.locator('[data-act=hkg]').first.click(); ck('과제 시작', till(p, lambda: (X.st or {}).get('hk')) and (p.wait_for_timeout(500) or '진행 중' in body(f)), (list(X.st or {}), body(f)[:200])); X.same('과제 시작')
         p.wait_for_timeout(700); b0 = f.evaluate("() => [...document.querySelectorAll('[data-act=hkg],[data-act=hkc]')].map(e => e.dataset.act + e.dataset.hk + e.innerText + (e.getAttribute('aria-label') || '')).join(' / ')"); f.locator('[data-act=hkg]').first.click(); p.wait_for_timeout(1200); ck('과제 완료', any(x.get('e') for x in X.st.get('hk', [])), (X.st.get('hk'), b0, X.seen[-3:], toast(f))); X.same('과제 완료')
         r = f.evaluate("async () => { const r = await window.Lec.cheerPut('0', 2).catch(e => String(e)); return JSON.stringify(r); }") if f.evaluate("() => typeof window.Lec.cheerPut === 'function'") else f.evaluate("""async u => { const r = await fetch(u + '/rest/v1/rpc/lec_cheer_put', { method: 'POST', body: JSON.stringify({ p_key: '0', p_w: 2 }) }); return await r.text(); }""", SU)
-        ck('한마디(보호자 화면의 부름)', '"ok":true' in r.replace(' ', '') and X.st.get('cheer') and '한마디' in ' '.join(side(p)), (r, side(p))); X.same('한마디'); X.end(p)
+        ck('한마디(보호자 화면의 부름)', '"ok":true' in r.replace(' ', '') and X.st.get('cheer'), (r, list(X.st))); X.same('한마디'); X.end(p)
 
 
 def t_block():
@@ -337,18 +344,18 @@ def t_block():
 
 def t_line():
     with Run() as R:
-        X = Try(R, 1280, 860); X.slow = .25; p, f = X.go(); p.wait_for_timeout(1500); ck('첫 화면의 읽기는 겹쳐 물음(하나씩 기다리지 않음)', X.pmost >= 4 and X.most <= 1 and side(p)[0] == '아직 없음', (X.pmost, X.most)); a = "u => { const q = (n, b) => fetch(u + '/rest/v1/rpc/' + n, { method: 'POST', body: JSON.stringify(Object.assign({ p_key: '0' }, b)) }).then(r => r.json()); return Promise.all([1, 2, 3].map(w => q('lec_cheer_put', { p_w: w })).concat([q('lec_set_home', {}), q('lec_family', { p_who: 'p' })])); }"
+        X = Try(R, 1280, 860); X.slow = .25; p, f = X.go(); p.wait_for_timeout(1500); ck('첫 화면의 읽기는 겹쳐 물음(하나씩 기다리지 않음)', X.pmost >= 4 and X.most <= 1 and none(X), (X.pmost, X.most)); a = "u => { const q = (n, b) => fetch(u + '/rest/v1/rpc/' + n, { method: 'POST', body: JSON.stringify(Object.assign({ p_key: '0' }, b)) }).then(r => r.json()); return Promise.all([1, 2, 3].map(w => q('lec_cheer_put', { p_w: w })).concat([q('lec_set_home', {}), q('lec_family', { p_who: 'p' })])); }"
         r = f.evaluate(a, SU); ck('한꺼번에 다섯을 물어도 차례대로 · 마지막 것이 남음', r[4]['cheer']['w'] == 3 and X.most <= 1, (r[4], X.most)); X.same('차례')
         X.slow = 1.2; f.evaluate("u => { window.__z = []; for (const w of [1, 2]) fetch(u + '/rest/v1/rpc/lec_cheer_put', { method: 'POST', body: JSON.stringify({ p_key: '0', p_w: w }) }).then(r => r.json()).then(r => window.__z.push(r), () => 0); }", SU); p.wait_for_timeout(150); p.click('#pvRe'); X.slow = 0; p.wait_for_timeout(3500); f = inner(p); f.wait_for_selector('[data-act=s1more]')
-        ck('묻는 중에 «처음부터» = 늦은 답이 새 상태를 안 덮음', side(p)[0] == '아직 없음' and f.evaluate("u => fetch(u + '/rest/v1/rpc/lec_family', { method: 'POST', body: JSON.stringify({ p_key: '0', p_who: 'p' }) }).then(r => r.json())", SU).get('cheer') is None, side(p)); X.most = 0
+        ck('묻는 중에 «처음부터» = 늦은 답이 새 상태를 안 덮음', none(X) and f.evaluate("u => fetch(u + '/rest/v1/rpc/lec_family', { method: 'POST', body: JSON.stringify({ p_key: '0', p_who: 'p' }) }).then(r => r.json())", SU).get('cheer') is None, X.st); X.most = 0
         voc(p, f); f.locator('[data-act=s1test]').first.click(); f.wait_for_selector('.sopt, #sIn', state='attached'); play(X, p, f, stop=1); st = json.dumps(X.st); X.lose = 'lec_set_card'; f.evaluate("u => fetch(u + '/rest/v1/rpc/lec_set_card', { method: 'POST', body: '{\"p_set\":\"x\"}' }).catch(() => 0)", SU); p.wait_for_timeout(400); ck('답을 잃어도 창의 상태는 그대로 · 이어서 됨', json.dumps(X.st) == st and f.evaluate("u => fetch(u + '/rest/v1/rpc/lec_set_home', { method: 'POST', body: '{}' }).then(r => r.json())", SU).get('ok'), X.bad[:2]); X.same('끊김')
         X.mode = 401; f.evaluate("u => fetch(u + '/rest/v1/rpc/lec_set_home', { method: 'POST', body: '{}' }).then(r => r.status)", SU); p.wait_for_timeout(200); ck('해 보는 중 로그인이 풀림 = 한 줄', '로그인이 풀렸어요' in toast(f), toast(f)); X.mode = None; X.bad = [x for x in X.bad if x.get('p') != '/rest/v1/rpc/lec_see_try']; ck('화면 오류 0', not p._er, p._er)
 
 
 SIZE = r"""() => { const o = [], W = innerWidth, r = e => e.getBoundingClientRect(); if (document.documentElement.scrollWidth > W) o.push('가로 넘침 ' + document.documentElement.scrollWidth);
-  document.querySelectorAll('.pvb b, .pvs2, .pvb button, .pvside p').forEach(e => { if (!e.offsetWidth) return; const c = getComputedStyle(e), t = e.innerText.trim(), q = r(e); if (parseFloat(c.fontSize) < 12) o.push('작은 글 ' + t); if (t && e.scrollWidth > e.clientWidth + 1 && c.overflow !== 'visible') o.push('잘림 ' + t + ' ' + e.scrollWidth + '>' + e.clientWidth); if (q.left < 0 || q.right > W + .5) o.push('밖 ' + t); });
+  document.querySelectorAll('.pvb b, .pvs2, .pvb button').forEach(e => { if (!e.offsetWidth) return; const c = getComputedStyle(e), t = e.innerText.trim(), q = r(e); if (parseFloat(c.fontSize) < 12) o.push('작은 글 ' + t); if (t && e.scrollWidth > e.clientWidth + 1 && c.overflow !== 'visible') o.push('잘림 ' + t + ' ' + e.scrollWidth + '>' + e.clientWidth); if (q.left < 0 || q.right > W + .5) o.push('밖 ' + t); });
   document.querySelectorAll('.pvb button').forEach(e => { if (!e.offsetWidth) return; const q = r(e), a = getComputedStyle(e, ':after'), h = q.height - (parseFloat(a.top) || 0) - (parseFloat(a.bottom) || 0); if (h < 43.5 || q.width < 43.5) o.push('작은 단추 ' + e.innerText + ' ' + q.width + 'x' + h); });
-  const s = document.getElementById('pvSide'), f = document.querySelector('iframe'); if (!s || !f) return ['칸 없음']; const a = r(s), b = r(f); if (a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5) o.push('옆 칸이 앱을 덮음 ' + JSON.stringify([a, b])); if (r(document.querySelector('.pvb')).bottom > a.top + .5) o.push('띠와 겹침'); return o; }"""
+  const f = document.querySelector('iframe'), b = f && r(f), t = r(document.querySelector('.pvb')).bottom; if (!b) return ['앱 창 없음']; if (b.top < t - .5) o.push('띠와 겹침'); if (Math.abs(b.left - (W - b.right)) > 1.5) o.push('가운데가 아님 ' + b.left + ' ' + (W - b.right)); if (b.bottom > innerHeight + .5) o.push('아래로 넘침'); if (W < 900 && b.width >= W - .5 && Math.abs(b.top - t) > 1) o.push('띠와 앱 사이가 빔 ' + (b.top - t)); if (document.querySelector('#pvSide, .pvc1')) o.push('옆 칸이 남음'); return o; }"""
 def t_busy():
     with Run() as R:
         C = "u => fetch(u + '/rest/v1/rpc/lec_cheer_put', { method: 'POST', body: JSON.stringify({ p_key: '0', p_w: 1 }) }).then(r => r.status)"
@@ -356,8 +363,8 @@ def t_busy():
         p.wait_for_timeout(2000); n = len(X.seen); X.busy = 1; t = time.time(); r = f.evaluate(C, SU); ck('해 보는 중 busy = 0.8초 뒤 저절로 한 번 더 · 됨', r == 200 and X.seen[n:] == ['lec_cheer_put'] * 2 and time.time() - t >= .75 and not toast(f), (r, X.seen[n:], toast(f)))
         st = json.dumps(X.st); n = len(X.seen); X.busy = 2; r = f.evaluate(C, SU); p.wait_for_timeout(150); ck('두 번 다 busy = 짧은 한 줄 · 상태는 그대로', r == 503 and toast(f) == '잠시 뒤 다시 눌러 주세요.' and len(X.seen) == n + 2 and json.dumps(X.st) == st, (r, toast(f), X.seen[n:]))
         X.busy = 2; f.locator('[data-act=s1due]').first.click(); p.wait_for_timeout(1700); p.wait_for_timeout(300); ck('화면의 «다시 시도» 길로 이어짐', f.locator('button:has-text("다시")').count() > 0 or f.locator('[data-act=s1due]').count() > 0, body(f)[:200]); shot(p, 'm_busy'); X.same('busy')
-        f = first(p); f.evaluate(C, SU); ck('옆 칸 «한마디»', side(p)[0] == '한마디', side(p)); z = X.zero; X.brk = 1; r = f.evaluate(C, SU); ck('state = 해 본 것을 비우고 같은 부름을 한 번 더 · 됨', r == 200 and X.zero == z + 1 and not toast(f) and side(p)[0] == '한마디', (r, X.zero - z, side(p))); n = len(X.seen); X.brk = 2; r = f.evaluate(C, SU); p.wait_for_timeout(150); ck('그래도 state = 오류 한 줄', r == 503 and '처음부터' in toast(f) and len(X.seen) == n + 2, (r, toast(f))); voc(p, f); f.locator('[data-act=s1test]').first.click(); play(X, p, f, stop=1); n = X.zero; k = len(X.seen); X.brk = 1; p.wait_for_timeout(500); f.evaluate(ONE); p.wait_for_timeout(700); ck('시험 도중 state = 비우고 다시 보내지 않음 · 까닭과 할 일을 한 줄로', X.zero == n and X.seen[k:k + 2].count('lec_set_ans') == 1 and '처음부터' in toast(f) and f.locator('button').count() > 0, (X.zero - n, X.seen[k:], side(p), toast(f), body(f)[:200])); shot(p, 'm_state'); f = first(p); ck('  «처음부터»로 이어 감', side(p)[0] == '아직 없음'); X.end(p); X.c.close()
-        X.c = R.ctx(390, 844, pre=tok('benjamin') + ';window.__lecNoTry = 0;', net=X.net); X.st = None; X.busy = 2; p = X.open(wait=False); p.wait_for_function("() => /다시 눌러 주세요/.test(document.body.innerText)", timeout=15000); ck('여는 때 두 번 다 busy = 한 줄과 «다시 시도»', band(p).endswith(SUB) and p.locator('button:has-text("다시 시도")').count() == 1, body(p)[:200]); p.locator('button:has-text("다시 시도")').click(); p.wait_for_selector('iframe'); ck('다시 시도 = 열림', wait(p, "() => !!document.getElementById('pvSide')"))
+        f = first(p); f.evaluate(C, SU); ck('한마디 = 이 창의 상태에만', bool(X.st.get('cheer')), list(X.st)); z = X.zero; X.brk = 1; r = f.evaluate(C, SU); ck('state = 해 본 것을 비우고 같은 부름을 한 번 더 · 됨', r == 200 and X.zero == z + 1 and not toast(f) and list(X.st) == ['cheer'], (r, X.zero - z, list(X.st or {}))); n = len(X.seen); X.brk = 2; r = f.evaluate(C, SU); p.wait_for_timeout(150); ck('그래도 state = 오류 한 줄', r == 503 and '처음부터' in toast(f) and len(X.seen) == n + 2, (r, toast(f))); voc(p, f); f.locator('[data-act=s1test]').first.click(); play(X, p, f, stop=1); n = X.zero; k = len(X.seen); X.brk = 1; p.wait_for_timeout(500); f.evaluate(ONE); p.wait_for_timeout(700); ck('시험 도중 state = 비우고 다시 보내지 않음 · 까닭과 할 일을 한 줄로', X.zero == n and X.seen[k:k + 2].count('lec_set_ans') == 1 and '처음부터' in toast(f) and f.locator('button').count() > 0, (X.zero - n, X.seen[k:], toast(f), body(f)[:200])); shot(p, 'm_state'); f = first(p); ck('  «처음부터»로 이어 감', none(X), X.st); X.end(p); X.c.close()
+        X.c = R.ctx(390, 844, pre=tok('benjamin') + ';window.__lecNoTry = 0;', net=X.net); X.st = None; X.busy = 2; p = X.open(wait=False); p.wait_for_function("() => /다시 눌러 주세요/.test(document.body.innerText)", timeout=15000); ck('여는 때 두 번 다 busy = 한 줄과 «다시 시도»', band(p).endswith(SUB) and p.locator('button:has-text("다시 시도")').count() == 1, body(p)[:200]); p.locator('button:has-text("다시 시도")').click(); p.wait_for_selector('iframe'); ck('다시 시도 = 열림', wait(p, "() => !!document.getElementById('pvRe')"))
 
 
 WD = [a for a in sys.argv[1:] if a.isdigit()]
@@ -365,11 +372,10 @@ def t_size():
     with Run() as R:
         for w, h in ((1280, 860), (900, 760), (899, 760), (820, 1180), (390, 844), (360, 740)):
             if WD and str(w) not in WD: continue
-            X = Try(R, w, h); p, f = X.go(); r = p.evaluate(SIZE); ck('%d 넘침 · 잘림 · 겹침 · 작은 단추 없음' % w, not r, r); g = p.evaluate("() => ['.pvst', '#pvSide', '.pvc1'].map(q => getComputedStyle(document.querySelector(q)).backgroundColor)"); ck('%d 띠 아래 바탕은 한 색 · 카드 #FFFDF8' % w, g == (['rgb(239, 232, 216)'] * 2 + ['rgb(255, 253, 248)'] if w >= 900 else ['rgb(239, 232, 216)', 'rgb(255, 253, 248)', 'rgba(0, 0, 0, 0)']), g); b = p.evaluate("() => { const s = document.getElementById('pvSide').getBoundingClientRect(); return [s.width, s.height, getComputedStyle(document.querySelector('.pvb')).backgroundColor]; }")
-            ck('%d 옆 칸 = %s · 띠는 초록' % (w, '오른쪽' if w >= 900 else '띠 아래 한 줄'), (b[0] < 300 if w >= 900 else b[0] == w and b[1] <= 60) and b[2] == 'rgb(12, 70, 49)', b); shot(p, 'w%d' % w)
-            voc(p, f); p.wait_for_timeout(700); shot(p, 'w%d_home' % w); f.locator('[data-act=s1test]').first.click(); play(X, p, f, stop=1); r = p.evaluate(SIZE); ck('%d 시험 보는 중에도' % w, not r and side(p)[0] == '시험 보는 중', (r, side(p))); shot(p, 'w%d_test' % w)
-            f = first(p); f.evaluate("async ([u, l]) => { const q = (n, b) => fetch(u + '/rest/v1/rpc/' + n, { method: 'POST', body: JSON.stringify(Object.assign({ p_key: '0' }, b)) }).then(r => r.json()), s = (await q('lec_set_home', {})).sets, k = x => s.filter(y => y.kind === x)[0].id; await q('lec_set_card', { p_set: k('gu'), p_marks: {} }); await q('lec_mark_set', { p_lecture: l, p_at: 5, p_on: true }); await q('lec_set_card', { p_set: k('voc'), p_marks: {} }); await q('lec_cheer_put', { p_w: 1 }); }", [SU, X.b0_lec()]); p.wait_for_timeout(300)
-            t = side(p)[0]; g = p.evaluate("() => { const e = document.getElementById('pvHere'); return e.scrollWidth - e.clientWidth; }"); ck('%d 해 본 것 네 가지 = %s' % (w, '모두' if w >= 900 else '한 줄에 다 들어감'), g <= 1 and (t == '따라 말하기 · 장면 담기 · 외우기 · 한마디' if w >= 820 else re.match(r'^따라 말하기( · 장면 담기)? 외 [23]가지$', t)), (t, g)); shot(p, 'w%d_many' % w); X.end(p); X.c.close(); X.hp.context.close()
+            X = Try(R, w, h); p, f = X.go(); r = p.evaluate(SIZE); ck('%d 넘침 · 잘림 · 겹침 · 작은 단추 없음' % w, not r, r); g = p.evaluate("() => ['.pvst', '.pvb'].map(q => getComputedStyle(document.querySelector(q)).backgroundColor)"); ck('%d 바탕은 한 색 · 띠는 초록 · 뺀 문구 없음' % w, g == ['rgb(239, 232, 216)', 'rgb(12, 70, 49)'] and old(p) == 0, (g, old(p)))
+            shot(p, 'w%d' % w)
+            voc(p, f); p.wait_for_timeout(700); shot(p, 'w%d_home' % w); f.locator('[data-act=s1test]').first.click(); play(X, p, f, stop=1); r = p.evaluate(SIZE); ck('%d 시험 보는 중에도' % w, not r and tr(X)[-1]['done_at'] is None and old(p) == 0, (r, old(p))); shot(p, 'w%d_test' % w)
+            X.end(p); X.c.close(); X.hp.context.close()
 
 
 def t_demo():
@@ -377,10 +383,10 @@ def t_demo():
         c = R.ctx(1280, 860, 'window.__lecNoTry = 0;'); p = R.page(c); p.goto(R.url + 'class-admin.html?demo=1' + Q); p.wait_for_selector('[data-act=seeOpen]'); p.wait_for_timeout(6500); p.click('[data-act=seeOpen]'); p.wait_for_timeout(300); B.pick(p); b0 = p.evaluate("() => localStorage.getItem('lec-demo-v1')")
         with c.expect_page() as pop: p.locator('.see-r:has-text("이바다")').click()
         q = pop.value; q.set_default_timeout(B.MS); er = []; q.on('pageerror', lambda e: er.append(str(e)[:200])); q.wait_for_selector('iframe'); f = inner(q); f.wait_for_selector('[data-act=s1more]'); q.wait_for_timeout(500); ck('연습 화면에서도 해 보기', band(q) == '이바다 학생 앱 | ' + SUB, band(q))
-        voc(q, f); f.locator('[data-act=s1test]').first.click(); f.wait_for_selector('.sopt, #sIn', state='attached'); ck('연습 화면 = 시험이 열림', side(q)[0] == '시험 보는 중', side(q)); f = first(q); ck('연습 화면 = 처음부터', side(q)[0] == '아직 없음', side(q)); ck('연습 저장본 그대로', q.evaluate("() => localStorage.getItem('lec-demo-v1')") == b0); ck('바깥으로 나간 것 0', not [u for u in c._out if 'supabase' in u], c._out[:3]); ck('화면 오류 0', not er, er)
+        voc(q, f); f.locator('[data-act=s1test]').first.click(); f.wait_for_selector('.sopt, #sIn', state='attached'); ck('연습 화면 = 시험이 열림 · 뺀 문구 없음', f.locator('.sopt, #sIn').count() > 0 and old(q) == 0, old(q)); f = first(q); ck('연습 화면 = 처음부터', not f.locator('.sopt, #sIn').count(), body(f)[:160]); ck('연습 저장본 그대로', q.evaluate("() => localStorage.getItem('lec-demo-v1')") == b0); ck('바깥으로 나간 것 0', not [u for u in c._out if 'supabase' in u], c._out[:3]); ck('화면 오류 0', not er, er)
         f = first(q); f.locator('a[data-act=go][href^="#v="]').first.click(); ok = wait(f, "() => { const b = document.getElementById('g3Mk'); return b && !b.hidden; }", 15000); ck('연습 화면: 강의에 장면 담기 단추', ok, body(f)[:200])
         r = f.evaluate("() => window.Lec.markSet('0', decodeURIComponent(location.hash).replace(/^#v=/, '').split('&')[0], 5, true).then(x => JSON.stringify(x).slice(0, 120))")   # 시험 환경은 영상이 안 열려 단추가 쉼(앱 규칙) → 단추가 부르는 함수를 그대로 부름
-        ck('장면 담기 = 옆 칸에', wait(q, "() => /장면 담기/.test(document.getElementById('pvHere').textContent)", 6000), (side(q), r)); ck('장면 담기 뒤에도 연습 저장본 그대로', q.evaluate("() => localStorage.getItem('lec-demo-v1')") == b0)
+        ck('장면 담기 = 됨', '"ok":true' in r.replace(' ', ''), r); ck('장면 담기 뒤에도 연습 저장본 그대로', q.evaluate("() => localStorage.getItem('lec-demo-v1')") == b0)
         q.goto(q.url + '&notry=1'); q.wait_for_selector('.pvb'); q.wait_for_timeout(1500); ck('?notry=1 = 지금까지의 «보기만»', band(q) == '이바다 학생 앱 | 보기만 해요 · 이 학생 기록에 남지 않아요' and not q.locator('#pvRe, #pvSide').count() and 'pvtry' not in (q.get_attribute('html', 'class') or ''), band(q))
         f = inner(q); f.wait_for_selector('[data-act=s1more]'); k0 = keys(q); voc(q, f); f.locator('[data-act=s1test]').first.click(); q.wait_for_timeout(500); ck('보기만: 시험은 안 열림 · 까닭 한 줄', not f.locator('.sopt, #sIn').count() and '보기만' in toast(f), (toast(f), body(f)[:160])); f.locator('.btn-fill').last.click(); q.wait_for_timeout(600); shot(q, 'notry'); ck('보기만: 이 기기 · 학생 자료 그대로', keys(q) == k0 and q.evaluate("() => localStorage.getItem('lec-demo-v1')") == b0 and not er, (list(keys(q)), er))
 

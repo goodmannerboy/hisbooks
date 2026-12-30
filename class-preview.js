@@ -863,7 +863,6 @@
     }
     function lay() {
       var W0 = w.innerWidth || d.documentElement.clientWidth, H = (w.innerHeight || d.documentElement.clientHeight) - BAND;
-      var W = W0 - (see && see.side ? see.side() : 0);   /* 학생으로 해 보기(class-see.js) = 오른쪽 칸을 뺀 폭의 가운데 */
       var nar = W0 < NARROW, dv = $('pvDev'), cap = $('pvCap'), fs;
       band.className = 'pvb' + (nar ? ' nar' : '');
       if (!fr) return;
@@ -874,10 +873,10 @@
         fs.transform = 'none'; fs.webkitTransform = 'none'; fs.borderRadius = '0';
         return;
       }
-      var g = DEVS[cur], ow = g.w + 2 * g.bz, oh = g.h + 2 * g.bz, PAD = 20, CAPH = 30;
-      var s = Math.min(1, (W - 2 * PAD) / ow, (H - 2 * PAD - CAPH) / oh);
+      var g = DEVS[cur], ow = g.w + 2 * g.bz, oh = g.h + 2 * g.bz, PAD = 20, CAPH = see ? 0 : 30;   /* 학생으로 보기 = 크기 글이 없음(12-31) */
+      var s = Math.min(1, (W0 - 2 * PAD) / ow, (H - 2 * PAD - CAPH) / oh);
       if (!(s > 0.15)) s = 0.15;
-      var vw = ow * s, vh = oh * s, x = Math.round((W - vw) / 2), y = Math.round(Math.max(PAD, (H - CAPH - vh) / 2)), pc;
+      var vw = ow * s, vh = oh * s, x = Math.round((W0 - vw) / 2), y = Math.round(Math.max(PAD, (H - CAPH - vh) / 2)), pc;
       var tr = 'scale(' + s + ')';
       dv.hidden = false;
       dv.style.left = x + 'px'; dv.style.top = y + 'px'; dv.style.width = ow + 'px'; dv.style.height = oh + 'px';
@@ -886,6 +885,7 @@
       fs.borderRadius = g.r + 'px'; fs.transform = tr; fs.webkitTransform = tr;
       pc = Math.round(s * 100);
       if (s < 1 && pc >= 100) pc = 99;
+      if (see) return;
       cap.hidden = false;
       cap.style.top = Math.round(y + vh + 10) + 'px';
       cap.textContent = g.w + ' × ' + g.h + ' · ' + (s >= 1 ? '실제 크기' : pc + '%로 줄여 보임');
