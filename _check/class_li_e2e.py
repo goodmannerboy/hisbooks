@@ -62,7 +62,7 @@ class Run:
         p.goto(self.url + p._q + h)
         p.wait_for_selector('#lgName')
         p.fill('#lgName', name); p.fill('#lgPin', pin); p.click('#lgBtn')
-        p.wait_for_function("() => document.querySelector('.cons [data-act=agree]') || document.querySelector('#setGrp .srow') || document.querySelector('.row') || document.querySelector('.lisw')")
+        p.wait_for_function("() => document.querySelector('.cons [data-act=agree]') || document.querySelector('#setGrp .srow') || document.querySelector('.row') || document.querySelector('.lisw') || document.querySelector('.nf-c')")
         if p.locator('.cons [data-act=agree]').count(): p.click('.cons [data-act=agree]')
         p.wait_for_timeout(1300)
 
