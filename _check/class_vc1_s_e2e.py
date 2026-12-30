@@ -41,6 +41,7 @@ def login(br, eng, url, w, who, mock, q, dark=False, clk='fix', agree=True):
         kw['user_agent'] = UA_IOS if eng == 'webkit' else D.UA_AND
         kw['is_mobile'] = eng != 'firefox'
     c = br.new_context(**kw)
+    if dark: c.add_init_script("try { localStorage.setItem('lec-scheme', '\"dark\"'); } catch (e) {}")   # 어둡게 = 앱에서 고른 폰만(12-30 · 기본은 늘 밝게)
     if clk == 'run':
         c.clock.install(time=D.FIXED)
     else:

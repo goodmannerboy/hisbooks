@@ -30,7 +30,7 @@
 /* 히즈클래스 설치 링크(IV1 · §8-320): 학생마다 다른 주소 class-app.html?c=코드 를 폰에서 열면 앱 설치까지 이어 줌 · 이름과 번호를 넣지 않음
    흐름 = 카톡 안이면 크롬 · 사파리로 저절로 넘김 → 학생 이름을 보여 주고 «누구 폰» 하나만 고름 → 갤럭시는 설치 창, 아이폰은 «홈 화면에 추가» 그림 → 앱이 코드를 받아 저절로 들어감(class.html «IV1»)
    manifest 는 폰에 따라 다름: 아이폰 · 아이패드 = 시작 주소가 없는 것(지금 주소가 그대로 앱의 시작 주소가 되어 코드가 앱까지 감) · 그 밖 = 원래 것(크롬 설치 조건)
-   다크 = class.html 과 같은 기억(lec-scheme) */
+   다크 = class.html 과 같은 기억(lec-scheme) · 고른 적이 없으면 폰이 다크 모드여도 밝게(12-30) */
 (function () {
   var r = document.documentElement, u = String(navigator.userAgent || ''), v = '', mq = false, ios, l;
   ios = /iPhone|iPad|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -40,7 +40,7 @@
   document.head.appendChild(l);
   try { v = String(window.localStorage.getItem('lec-scheme') || '').replace(/"/g, ''); } catch (e) { v = ''; }
   try { mq = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e2) { mq = false; }
-  if (v === 'dark' || (v !== 'light' && mq)) {
+  if (v === 'dark' || (v === 'auto' && mq)) {
     r.className = 'dk';
     document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0E1311');
   }
@@ -54,7 +54,7 @@
 @font-face{font-family:"Pretendard";font-style:normal;font-weight:400;font-display:swap;src:url(assets/pretendard-400.woff2) format("woff2"),url(assets/pretendard-400.woff) format("woff")}
 @font-face{font-family:"Pretendard";font-style:normal;font-weight:600;font-display:swap;src:url(assets/pretendard-600.woff2) format("woff2"),url(assets/pretendard-600.woff) format("woff")}
 @font-face{font-family:"Pretendard";font-style:normal;font-weight:700;font-display:swap;src:url(assets/pretendard-700.woff2) format("woff2"),url(assets/pretendard-700.woff) format("woff")}
-:root{color-scheme:light;--bg:#F8F4E5;--card:#FFFFFF;--edge:rgba(70,52,12,.10);--ink:#1A1A18;--ink2:#4F4B40;--acc:#0C4631;--accB:#E3EBDD;--fill:#EAE1C8;--pic:#F1EAD8;--err:#B3302A;--pill:#0C4631;--pillT:#FFFDF6;--chT:#0C4631;--dr-pic:#F1EAD8}
+:root{color-scheme:light;color-scheme:only light;--bg:#F8F4E5;--card:#FFFFFF;--edge:rgba(70,52,12,.10);--ink:#1A1A18;--ink2:#4F4B40;--acc:#0C4631;--accB:#E3EBDD;--fill:#EAE1C8;--pic:#F1EAD8;--err:#B3302A;--pill:#0C4631;--pillT:#FFFDF6;--chT:#0C4631;--dr-pic:#F1EAD8}
 html.dk{color-scheme:dark;--bg:#0E1311;--card:#161C19;--edge:rgba(242,236,223,.14);--ink:#F2ECDF;--ink2:#B9B3A5;--acc:#F2ECDF;--accB:rgba(242,236,223,.10);--fill:rgba(242,236,223,.10);--err:#F5CBD3;--pill:#1F6F4F;--pillT:#F2ECDF;--chT:#F2ECDF}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}

@@ -29,16 +29,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
 /* 다크 먹빛(12-09 · §8-264 · 원장님 «다크 모드 결론안» D2s): 첫 그림 전에 <html class="dk"> 를 붙임(크림이 번쩍이지 않게) · ES5 · 무엇이든 실패하면 밝게 그대로
-   고른 값 = localStorage lec-scheme 'light' | 'dark' | 'auto'(없으면 auto · class-api lsSet 이 JSON 으로 적어 따옴표째 읽힘) · auto = 폰 다크 모드를 따름(바뀌면 바로)
+   고른 값 = localStorage lec-scheme 'light' | 'dark' | 'auto'(class-api lsSet 이 JSON 으로 적어 따옴표째 읽힘) · auto = 폰 다크 모드를 따름(바뀌면 바로)
+   고른 적이 없으면 = 폰이 다크 모드여도 밝게(원장님 12-30 «늘 밝게를 기본 세팅값으로» · §8-343) · 삼성 인터넷도 같음(기본 상태에서는 다크 모드 폰도 «밝음»으로 알려 주면서 화면은 스스로 어둡게 바꿈 → 여기서 가려도 소용없음 · 설치 링크는 크롬으로 넘김)
    window.__hisDk = { get(), set(값 · 기기 기억은 앱 schemeSet 이), on(), cb } · cb = 앱이 맨 위 색(theme-color)을 다시 맞추는 고리(class.html showList 쪽 silkTheme) */
 (function () {
-  var K = 'lec-scheme', r = document.documentElement, mq = null, cur = 'auto', D;
+  var K = 'lec-scheme', r = document.documentElement, mq = null, cur = 'light', D;
   function ok(v) { return v === 'light' || v === 'dark' || v === 'auto'; }
   function rd() {
     var v = null;
     try { v = window.localStorage.getItem(K); } catch (e) { v = null; }
     v = v ? String(v).replace(/"/g, '') : '';
-    return ok(v) ? v : 'auto';
+    return ok(v) ? v : 'light';
   }
   function sys() { try { return !!(mq && mq.matches); } catch (e) { return false; } }
   function on() { return cur === 'dark' || (cur === 'auto' && sys()); }
@@ -518,7 +519,7 @@
 @font-face{font-family:"Pretendard";font-style:normal;font-weight:400;font-display:swap;src:url(assets/pretendard-400.woff2) format("woff2"),url(assets/pretendard-400.woff) format("woff")}
 @font-face{font-family:"Pretendard";font-style:normal;font-weight:600;font-display:swap;src:url(assets/pretendard-600.woff2) format("woff2"),url(assets/pretendard-600.woff) format("woff")}
 @font-face{font-family:"Pretendard";font-style:normal;font-weight:700;font-display:swap;src:url(assets/pretendard-700.woff2) format("woff2"),url(assets/pretendard-700.woff) format("woff")}
-/* 결론안 K(11-16) · 밝은 토큰 = 목록·들어오기 · 무대 토큰 = 보기 화면(html.stg) · 다크 모드 폰은 12-09 부터 먹빛(html.dk · 아래 «DK 다크 먹빛» 덩어리 · §8-264 · 11-16 «크림» 규칙을 갈음)
+/* 결론안 K(11-16) · 밝은 토큰 = 목록·들어오기 · 무대 토큰 = 보기 화면(html.stg) · «화면 · 어둡게»를 고른 폰은 먹빛(html.dk · 아래 «DK 다크 먹빛» 덩어리 · §8-264 · 12-30 부터 다크 모드 폰도 처음에는 밝게 · §8-343)
    2차(11-18): 바탕 크림 #FAF6EC(결론안 §9 «크림 연하게») · 카드 흰색 + 테 .10 · 글 #1A1A18 · 딥그린은 --acc(강조 · 단추 · 진도) */
 :root{color-scheme:light;color-scheme:only light;--bg:#FAF6EC;--card:#FFFFFF;--edge:rgba(70,52,12,.10);--line:rgba(70,52,12,.13);--dash:#CBBF9A;--ink:#1A1A18;--ink2:#57534A;--acc:#0C4631;--accB:#E3EBDD;--track:rgba(12,70,49,.15);--tile:#E9F0EC;--tileT:#0C4631;--done:#1B6A43;--focus:#0C4631;--rv:#8A8D80;--fillB:#0C4631;--fillT:#FFFFFF;--fill:#EAE1C8;--press:#F3EEE2;--inL:#E6DCBF;--sl:#CBBF9A;--gold:var(--brass);--cur:#F4EEDB;--seen:#0C4631;--gB:#DDF0E5;--gT:var(--done);--aB:#FBF0C9;--aT:var(--warn);--sB:#DFEAF8;--sT:var(--new);--nB:var(--mute-bg);--nT:var(--mute);--cB:#FBE9E3;--cT:var(--err);--art:#F7F2E4;--artT:#0B3D2E;--artL:rgba(70,52,12,.14);--e-out:cubic-bezier(.2,.8,.2,1);--e-soft:cubic-bezier(.3,.7,.2,1);--e-move:cubic-bezier(.4,0,.2,1);--t1:120ms;--t2:240ms;--t3:420ms;--t4:700ms;--bg-s:#FAF6EC;--bg-a:#FDFAF2;--side:#F4ECD7;--ink3:#6F6B62;--done-dot:#2E8B57;--warn:#98480A;--warn-dot:#C26A00;--new:#1B5499;--err:#B3302A;--mute-bg:#EFEDE5;--mute:#57534A;--brass:#7A5410;--gold-line:#C9A227;--dd-ring:#D9546D;--stg-bg:#0D241A;--stg-ink:#F3F1EA;--stg-ink2:#B9C2BB;--stg-ink3:#9DA9A0;--stg-hi:#E7D3A0}
 /* C1 · C2(11-19 · 결론안 J 값 그대로 · 두 앱 한 벌): 움직임 --e-out · --e-soft · --t1~--t4 · 색 = B §3 기준표 이름(관리와 같은 값) · 상태 색 옛 이름(--gT · --aT · --sT · --cT · --nB · --nT · --gold)은 새 이름을 가리킴(값 그대로 · 무대 html.stg 는 옛 이름을 따로 덮음) */
@@ -2366,7 +2367,7 @@ html.hv .vbtns .btn-fill{transition:transform 120ms}
 html.hv .vbtns .btn-fill.swy{transform:scale(1.04)}
 html.hv .vbtns .btn-line.swn{box-shadow:inset 0 0 0 1px var(--sl)}
 @media (prefers-reduced-motion:reduce){html.hv .vbtns .btn-fill{transition:none}}
-/* ── DK 다크 먹빛 «D2s»(2026-12-09 · §8-264 · 원장님 «다크 모드 결론안») ── 폰이 다크 모드(또는 «화면 · 어둡게»)면 머리 스크립트가 <html class="dk"> 를 붙임
+/* ── DK 다크 먹빛 «D2s»(2026-12-09 · §8-264 · 원장님 «다크 모드 결론안») ── «화면 · 어둡게»를 고른 폰(또는 «폰 따라»를 고른 다크 모드 폰)이면 머리 스크립트가 <html class="dk"> 를 붙임 · 처음에는 늘 밝게(12-30 · §8-343)
    모든 줄은 html.dk 아래(밝은 폰 = 한 줄도 안 먹음 · 픽셀 그대로) · 보기 화면(html.stg)은 :not(.stg) 로 빼서 그대로
    바탕 #0E1311 · 카드 #161C19(불투명) · 글 #F2ECDF · 보조 글 #B9B3A5 · 선 rgba(242,236,223,.10/.14)
    강조 = 샴페인 #E7D3A0 하나(진도 막대 · 새/안 읽음 점 · 고른 칩 테 · 성장일지 카드 테 · «… 보기 ›» 링크만) · 제목 = #F2ECDF · 채운 단추 #1F6F4F + 글 #F2ECDF
@@ -9103,7 +9104,7 @@ window.__lecStart = function () {
   window.addEventListener('scroll', cbarScr, { passive: true });
   /* 이름 시트(설치 판과 같은 틀 · kind 'me'): 이름 · 홈 화면에 앱으로 추가 · 새 영상 알림 켜는 법(그 단추가 목록에 있을 때만) · 기록 안내 · 나가기 */
   /* 다크 먹빛(12-09 · §8-264): 이름 판 맨 위 «화면» = 밝게 · 어둡게 · 폰 따라(머리 스크립트 window.__hisDk)
-     고르면 바로 바뀜 · 이 폰에 기억(lec-scheme · 배속 lec-rate 와 같은 «화면 취향» = 동의와 상관없이 기기에 · 나가기에도 남김 · 폰 따라 = 지움)
+     고르면 바로 바뀜 · 이 폰에 기억(lec-scheme · 배속 lec-rate 와 같은 «화면 취향» = 동의와 상관없이 기기에 · 나가기에도 남김 · 처음 값 = 밝게라서 «폰 따라»도 지우지 않고 적어 둠 · 12-30)
      미리 보기 = 이 실행의 메모리만(기기에 안 씀) */
   var SCHEME_K = 'lec-scheme', SCHEMES = [['light', '밝게'], ['dark', '어둡게'], ['auto', '폰 따라']];
   function schemeCur() { var D = window.__hisDk; return D && D.get ? D.get() : 'light'; }
@@ -9120,7 +9121,7 @@ window.__lecStart = function () {
     var D = window.__hisDk, bs, i;
     if (!D || (v !== 'light' && v !== 'dark' && v !== 'auto')) return;
     D.set(v);
-    if (!pvAny()) { if (v === 'auto') L.lsDel(SCHEME_K); else L.lsSet(SCHEME_K, v); }
+    if (!pvAny()) L.lsSet(SCHEME_K, v);
     bs = document.querySelectorAll('[data-act="mescm"]');
     for (i = 0; i < bs.length; i += 1) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-v') === v ? 'true' : 'false');
   }

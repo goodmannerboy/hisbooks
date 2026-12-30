@@ -51,6 +51,7 @@ class Run:
             else: r.abort()
         c.route('**/*', rt)
         c.add_init_script("try { if (!localStorage.getItem('hc-set-cls')) localStorage.setItem('hc-set-cls', '*'); } catch (e) {}")   # FD1 «모든 세트»에서 시작
+        if dark: c.add_init_script("try { localStorage.setItem('lec-scheme', '\"dark\"'); } catch (e) {}")   # 어둡게 = 앱에서 고른 폰만(12-30 · 기본은 늘 밝게)
         if pre: c.add_init_script(pre)
         p = c.new_page(); p.set_default_timeout(8000); p._er = []; p._con = []
         p.on('pageerror', lambda e: p._er.append(str(e)[:400]))

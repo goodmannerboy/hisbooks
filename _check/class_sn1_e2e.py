@@ -105,6 +105,7 @@ NOSR = "try { delete window.SpeechRecognition; delete window.webkitSpeechRecogni
 def ctx(br, w=390, h=844, dark=False, dsf=1, say=None, pre='', sr=False, files=False):   # files = 낱말 소리 파일(SF1)을 줌 · 아니면 폰 목소리 길만 봄(파일 길 = class_say_e2e)
     mob = w < 700
     c = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=dsf, has_touch=mob, is_mobile=mob, locale='ko-KR', color_scheme='dark' if dark else 'light', service_workers='block')
+    if dark: c.add_init_script("try { localStorage.setItem('lec-scheme', '\"dark\"'); } catch (e) {}")   # 어둡게 = 앱에서 고른 폰만(12-30 · 기본은 늘 밝게)
 
     def rt(r):
         if '/class-say/' in r.request.url and not files:

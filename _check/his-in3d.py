@@ -170,12 +170,12 @@ def student(b, port):
     seam(b, port)
     for w, h, dk in ((390, 844, False), (1280, 800, False), (390, 844, True)):
         c = b.new_context(viewport={'width': w, 'height': h}, service_workers='block', locale='ko-KR', timezone_id='Asia/Seoul', color_scheme='dark' if dk else 'light'); c.route(re.compile(r'https://[^/]*supabase\.co/.*'), lambda r: r.abort())
-        if dk: c.add_init_script("try{localStorage.setItem('lec-dk','dark');localStorage.setItem('hisclass-dk','dark')}catch(e){}")
+        if dk: c.add_init_script("try{localStorage.setItem('lec-scheme','dark')}catch(e){}")   # 어둡게 = 앱에서 고른 폰만(12-30)
         p = c.new_page(); er = []; p.on('pageerror', lambda e: er.append(str(e)[:160])); p.goto('http://127.0.0.1:%d/class.html?demo=1&fake=1&t=1&jn=1&hk=1&vo=1&nt=1&lis=1' % port); p.wait_for_selector('#lgName'); p.fill('#lgName', '김하늘'); p.fill('#lgPin', '1234'); p.click('#lgBtn')
         p.wait_for_timeout(700)
         for a in p.query_selector_all('[data-act="agree"]'): a.click()
         p.wait_for_selector('[data-act=jr]', timeout=20000); p.wait_for_timeout(900)
-        if dk and not p.evaluate("()=>/ dk /.test(' '+document.documentElement.className+' ')"): p.evaluate("()=>{window.__hisDk&&window.__hisDk.set('on')}"); p.wait_for_timeout(500)
+        if dk and not p.evaluate("()=>/ dk /.test(' '+document.documentElement.className+' ')"): p.evaluate("()=>{window.__hisDk&&window.__hisDk.set('dark')}"); p.wait_for_timeout(500)
         d = p.evaluate("()=>/ dk /.test(' '+document.documentElement.className+' ')"); x = p.evaluate(WL)
         if dk:
             ck('C 먹빛 화면에는 벽이 없음', d and x is None, (d, x))

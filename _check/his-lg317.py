@@ -104,6 +104,7 @@ def far(a, b):
 
 def opened(b, port, page, wait, w, h, d, m, block=None, dark=False):
     c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=d, has_touch=bool(m), is_mobile=bool(m), service_workers='block', color_scheme='dark' if dark else 'light', locale='ko-KR')
+    if dark: c.add_init_script("try { localStorage.setItem('lec-scheme', '\"dark\"'); } catch (e) {}")   # 어둡게 = 앱에서 고른 폰만(12-30 · 기본은 늘 밝게)
     p = c.new_page(); p.errs = []; p.lg = []
     p.on('pageerror', lambda e: p.errs.append(str(e)[:160]))
 

@@ -30,6 +30,7 @@ QS = 'class.html?demo=1&fake=1&t=1'
 
 def ctx(b, w=390, h=844, dark=False):
     c = b.new_context(viewport={'width': w, 'height': h}, locale='ko-KR', has_touch=w < 1000, is_mobile=w < 1000, color_scheme='dark' if dark else 'light', service_workers='block', device_scale_factor=2 if w < 700 else 1)
+    if dark: c.add_init_script("try { localStorage.setItem('lec-scheme', '\"dark\"'); } catch (e) {}")   # 어둡게 = 앱에서 고른 폰만(12-30 · 기본은 늘 밝게)
     def rt(r):
         u = r.request.url
         if u.startswith((U, 'data:', 'blob:')): r.continue_(); return

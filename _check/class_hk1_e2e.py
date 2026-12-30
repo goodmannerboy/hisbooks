@@ -54,6 +54,7 @@ def ctx(br, w=390, h=844, dark=False, reduce=False, mob=None, fonts=False, dsf=2
     mob = w < 700 if mob is None else mob
     c = br.new_context(viewport={'width': w, 'height': h}, device_scale_factor=dsf, has_touch=mob, is_mobile=mob, locale='ko-KR', timezone_id='America/New_York',
                        color_scheme='dark' if dark else 'light', reduced_motion='reduce' if reduce else 'no-preference', service_workers='block')
+    if dark: c.add_init_script("try { localStorage.setItem('lec-scheme', '\"dark\"'); } catch (e) {}")   # 어둡게 = 앱에서 고른 폰만(12-30 · 기본은 늘 밝게)
 
     def rt(r):
         u = r.request.url

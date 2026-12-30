@@ -52,6 +52,7 @@ def opn(br, base, w=390, h=844, dark=False, reduce=False, lid='L5', name='김하
                        color_scheme='dark' if dark else 'light', reduced_motion='reduce' if reduce else 'no-preference', service_workers='block')
     E.ORIGIN = base.rsplit('/', 1)[0]   # 바깥 막기가 이 주소만 지나가게(바탕 사본 = 다른 포트)
     c.add_init_script(E.CLOCK)
+    if dark: c.add_init_script("try { localStorage.setItem('lec-scheme', '\"dark\"'); } catch (e) {}")   # 어둡게 = 앱에서 고른 폰만(12-30 · 기본은 늘 밝게)
     E.guard_outside(c)
     p = c.new_page()
     p.set_default_timeout(12000)
