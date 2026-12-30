@@ -1,0 +1,74 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-30 16:47:16.728 E  HisClass[55855:2579f] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 4A8660EF-0C5F-4359-99E7-5DD8BBFEF641])
+2026-12-30 16:47:17.064 E  HisClass[55855:2579b] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-30 16:47:17.114 E  HisClass[55855:2579b] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-30 16:47:19.714 E  HisClass[55855:2582b] [com.apple.WebKit:ResourceLoadStatistics] WebContent[55974] Unable to filter tracking query parameters (missing data)
+2026-12-30 16:47:20.049 E  HisClass[55855:2582b] [com.apple.Accessibility:AXRuntimeCommon] WebContent[55974] Could not register system wide server: -25204
+2026-12-30 16:47:20.049 E  HisClass[55855:2582b] [com.apple.Accessibility:AXRuntimeCommon] WebContent[55974] _AXAddToElementCache was called even though the element was in the cache: <WKAccessibilityWebPageObject: 0x10124a5c0>
+2026-12-30 16:47:21.419 E  HisClass[55855:256a7] [com.apple.WebKit:ResourceLoadStatistics] Failed to request storage access quirks from WebPrivacy.
+2026-12-30 16:47:21.953 E  HisClass[55855:256a7] [com.apple.WebKit:ResourceLoadStatistics] Failed to request storage access user agent string quirks from WebPrivacy.
+2026-12-30 16:47:21.957 E  HisClass[55855:256a7] [com.apple.WebKit:ResourceLoadStatistics] Failed to request known fingerprinting scripts from WebPrivacy: Error Domain=WebPrivacyErrorDomain Code=1001 "List data not found" UserInfo={NSLocalizedDescription=List data not found}
+2026-12-30 16:47:21.957 E  HisClass[55855:256a7] [com.apple.WebKit:ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-30 16:47:22.001 E  HisClass[55855:2582b] [com.apple.WebKit:ResourceLoadStatistics] WebContent[55974] Unable to filter tracking query parameters (missing data)
+2026-12-30 16:47:22.169 E  HisClass[55855:256a7] [com.apple.WebKit:ResourceLoadStatistics] Failed to request query parameters from WebPrivacy.
+2026-12-30 16:47:22.176 E  HisClass[55855:2582b] [com.apple.WebKit:ResourceLoadStatistics] WebContent[55974] Unable to filter tracking query parameters (missing data)
+2026-12-30 16:47:22.450 E  HisClass[55855:2582b] [com.apple.WebKit:ResourceLoadStatistics] WebContent[55974] Unable to hide query parameters from script (missing data)
+2026-12-30 16:47:22.457 E  HisClass[55855:256a7] [com.apple.WebKit:ResourceLoadStatistics] Failed to request allowed query parameters from WebPrivacy.
+2026-12-30 16:47:23.637 E  HisClass[55855:2582b] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[55974] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:47:23.710 E  HisClass[55855:2582b] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[55974] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:47:23.711 E  HisClass[55855:2582b] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[55974] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:47:23.712 E  HisClass[55855:2582b] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[55974] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:47:23.759 E  HisClass[55855:2582b] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[55974] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:47:23.822 E  HisClass[55855:2582b] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[55974] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:47:23.867 E  HisClass[55855:2582b] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[55974] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:47:23.903 E  HisClass[55855:256a7] [com.apple.WebKit:ResourceLoadStatistics] Failed to request restricted opener domains from WebPrivacy
+2026-12-30 16:47:32.158 E  HisClass[56696:260d2] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: B448AF93-DF5F-475D-AEA0-6CA319FBC112])
+2026-12-30 16:47:34.038 F  HisClass[56696:25f63] [com.apple.WebKit:Process] GPU process (0x1131981e0) took 1.144068 seconds to launch
+2026-12-30 16:47:34.082 E  HisClass[56696:261c9] [com.apple.Accessibility:AXRuntimeCommon] WebContent[56903] Could not register system wide server: -25204
+2026-12-30 16:47:34.082 E  HisClass[56696:261c9] [com.apple.Accessibility:AXRuntimeCommon] WebContent[56903] _AXAddToElementCache was called even though the element was in the cache: <WKAccessibilityWebPageObject: 0x100c7e8d0>
+2026-12-30 16:47:34.158 E  HisClass[56696:261c9] [com.apple.WebKit:ResourceLoadStatistics] WebContent[56903] Unable to hide query parameters from script (missing data)
+2026-12-30 16:47:34.432 E  HisClass[56696:261c9] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[56903] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:47:34.536 E  HisClass[56696:261c9] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[56903] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:47:34.630 E  HisClass[56696:261c9] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[56903] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:47:34.643 E  HisClass[56696:261c9] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[56903] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:47:34.650 E  HisClass[56696:261c9] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[56903] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:47:34.663 E  HisClass[56696:261c9] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[56903] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:47:34.673 E  HisClass[56696:261c9] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[56903] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:47:38.829 E  HisClass[56696:261c9] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[56903] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:47:38.829 E  HisClass[56696:261c9] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[56903] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:47:38.831 E  HisClass[56696:261c9] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[56903] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:47:48.299 E  HisClass[57168:265fa] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 1B071768-A50F-4E36-A64A-D084AF743BDC])
+2026-12-30 16:47:49.308 F  HisClass[57168:26552] (WebKit) Networking process (0x113070190) took 1.013481 seconds to launch
+2026-12-30 16:47:50.783 F  HisClass[57168:26552] [com.apple.WebKit:Process] WebContent process (0x1131540c0) took 1.127132 seconds to launch
+2026-12-30 16:47:51.904 F  HisClass[57168:26552] [com.apple.WebKit:Process] GPU process (0x1131801e0) took 2.229437 seconds to launch
+2026-12-30 16:47:52.073 E  HisClass[57168:2668b] [com.apple.Accessibility:AXRuntimeCommon] WebContent[57206] Could not register system wide server: -25204
+2026-12-30 16:47:52.074 E  HisClass[57168:2668b] [com.apple.Accessibility:AXRuntimeCommon] WebContent[57206] _AXAddToElementCache was called even though the element was in the cache: <WKAccessibilityWebPageObject: 0x1018de240>
+2026-12-30 16:48:02.453 E  HisClass[57168:26552] [com.apple.Accessibility:AXRuntimeCommon] Unknown client: HisClass
+2026-12-30 16:48:09.219 E  HisClass[57391:269bb] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 67AA122A-D8DF-4804-9440-CE21D5FAAE3D])
+2026-12-30 16:48:11.704 E  HisClass[57391:26a58] [com.apple.Accessibility:AXRuntimeCommon] WebContent[57550] Could not register system wide server: -25204
+2026-12-30 16:48:11.759 E  HisClass[57391:26a58] [com.apple.Accessibility:AXRuntimeCommon] WebContent[57550] _AXAddToElementCache was called even though the element was in the cache: <WKAccessibilityWebPageObject: 0x105112590>
+2026-12-30 16:48:17.452 E  HisClass[57391:26a58] [com.apple.WebKit:ProcessSuspension] WebContent[57550] 0x11105c100 - [sessionID=1] WebProcess::updateFreezerStatus: isFreezable=1, error=-1
+2026-12-30 16:48:17.460 E  HisClass[57391:26a58] [com.apple.WebKit:ProcessSuspension] WebContent[57550] 0x11105c100 - [sessionID=1] WebProcess::markAllLayersVolatile: Failed to mark layers as volatile for webPageID=7
+2026-12-30 16:48:24.819 E  HisClass[57391:268ad] [com.apple.Accessibility:AXRuntimeCommon] Unknown client: HisClass
+2026-12-30 16:48:29.404 E  HisClass[57391:26a58] [com.apple.WebKit:ResourceLoadStatistics] WebContent[57550] Unable to filter tracking query parameters (missing data)
+2026-12-30 16:48:29.956 E  HisClass[57391:26a58] [com.apple.WebKit:ResourceLoadStatistics] WebContent[57550] Unable to hide query parameters from script (missing data)
+2026-12-30 16:48:31.562 E  HisClass[57391:26a58] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[57550] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:48:31.675 E  HisClass[57391:26a58] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[57550] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:48:31.753 E  HisClass[57391:26a58] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[57550] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:48:31.978 E  HisClass[57391:26a58] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[57550] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:48:31.991 E  HisClass[57391:26a58] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[57550] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:48:32.007 E  HisClass[57391:26a58] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[57550] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:48:32.112 E  HisClass[57391:26a58] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[57550] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:48:43.987 E  HisClass[57991:27144] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+2026-12-30 16:48:44.233 E  HisClass[57991:27149] [com.apple.app_launch_measurement:General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+2026-12-30 16:48:44.279 E  HisClass[57991:27149] [com.apple.extensionkit:default] Failed to resolve host network app id to config: bundleID: com.apple.WebKit.Networking instance ID: Optional([_EXExtensionInstanceIdentifier: 1C4EA0A6-0425-4CB9-B33D-FCC1CCE7FE4E])
+2026-12-30 16:48:45.455 E  HisClass[57991:271f5] [com.apple.Accessibility:AXRuntimeCommon] WebContent[58092] Could not register system wide server: -25204
+2026-12-30 16:48:45.462 E  HisClass[57991:271f5] [com.apple.Accessibility:AXRuntimeCommon] WebContent[58092] _AXAddToElementCache was called even though the element was in the cache: <WKAccessibilityWebPageObject: 0x1032bcc20>
+2026-12-30 16:48:45.589 E  HisClass[57991:271f5] [com.apple.WebKit:ResourceLoadStatistics] WebContent[58092] Unable to hide query parameters from script (missing data)
+2026-12-30 16:48:47.037 E  HisClass[57991:271f5] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[58092] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:48:47.168 E  HisClass[57991:271f5] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[58092] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:48:47.253 E  HisClass[57991:271f5] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[58092] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:48:47.268 E  HisClass[57991:271f5] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[58092] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:48:47.285 E  HisClass[57991:271f5] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[58092] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:48:47.297 E  HisClass[57991:271f5] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[58092] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
+2026-12-30 16:48:47.357 E  HisClass[57991:271f5] [com.apple.imageio:com.apple.WebKit.WebContent] WebContent[58092] makeImagePlus:3799: *** ERROR: 'WEBP'-_reader->initImage[0] failed err=-50
