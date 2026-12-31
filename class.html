@@ -4133,7 +4133,6 @@ a.nf-ex::before{content:"";position:absolute;left:-8px;right:-20px;top:-17px;hei
 .nf-en i{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .nf-en b{font-weight:400;flex:none}
 .nf-ep{flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:22px;min-width:40px;padding:0 9px;border-radius:11px;font:900 13px/22px "Noto Serif KR DD",Pretendard,serif;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:#FFF8EC;background:linear-gradient(180deg,#CB3A58,#A81E3A 62%,#981731);box-shadow:inset 0 1px 0 rgba(255,214,206,.55),inset 0 -1px 1px rgba(70,0,16,.35),0 0 0 .75px #7E1027,0 1.5px 3px rgba(80,20,24,.32);text-shadow:0 1px 1px rgba(70,0,16,.5)}
-.nf-ex.of .nf-ep{color:#A81E3A;background:#F8E6E8;box-shadow:none;text-shadow:none}
 a.nf-ex:active .nf-ep{transform:translateY(1px);box-shadow:inset 0 1px 2px rgba(70,0,16,.45),0 0 0 .75px #7E1027}
 .nf-fs{position:relative;display:flex;padding:3px 12px 0}
 .nf-fs::before{content:"";position:absolute;left:20px;right:20px;top:50px;height:6px;border-radius:0 0 3px 3px;background:linear-gradient(180deg,#FFFDF4 0,#F3E9CF 55%,#D9BF80 72%,#B9954E 100%);box-shadow:0 0 0 .4px rgba(140,108,50,.45),2px 3px 5px -1px rgba(72,60,28,.3)}
@@ -4259,7 +4258,7 @@ a.nf-ex:active .nf-ep{transform:translateY(1px);box-shadow:inset 0 1px 2px rgba(
 }
 /* 어두운 화면 = 그림 대신 얇은 테의 먹빛 카드 · 글자 그림 끔 */
 @media (max-width:719px){
-.dk .nf-ex{color:#C9C4B6}.dk .nf-ex.of .nf-ep{color:#F2B9C2;background:#3A2026}
+.dk .nf-ex{color:#C9C4B6}
 .dk .nf-l{color:#F2ECDF;letter-spacing:-.01em;word-spacing:0}
 .dk .nf-w.on{color:inherit}.dk .nf-w.on::after{content:none}
 .dk .wrap:not(#_)>.top.nf-top{background-color:#0F3827}
@@ -9380,7 +9379,7 @@ window.__lecStart = function () {
   }
   function nfSome(a) { var i; for (i = 0; a && i < a.length; i += 1) { if (a[i].n) return true; } return false; }
   /* 시험 D-day(원장님 12-30 «가 학습 폴더») = 폴더 제목 줄 오른쪽 «2학기 기말 1.8(금)» + 붉은 표시 · 자리를 새로 차지하지 않음
-     범위(또는 외운 어휘)가 있으면 누르는 곳(시험 범위 화면) · 날짜만 있으면 납작한 표시만 */
+     범위(또는 외운 어휘)가 있으면 누르는 곳(시험 범위 화면) · 날짜만 있으면 누르지 않는 표시(모양은 같음 · 원장님 2027-01-01 «바꿔 올리기») */
   function nfEx(ex, rec, bn) {
     var c, p, go, bs, t;
     if (!ex) return '';
