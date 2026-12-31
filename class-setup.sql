@@ -4,7 +4,7 @@
 -- 1) supabase.com 로그인 → 히즈북스 프로젝트 → 왼쪽 «SQL Editor»
 -- 2) «New query» → 이 파일 전체(Ctrl+A → Ctrl+C)를 붙여 넣고 «Run»
 --    (경고 창이 뜨면 «Run this query»)
--- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 45/45 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
+-- 3) 빨간 오류 없이 맨 아래 결과 칸에 «강의실 준비 끝 · 점검 46/46 통과 · 학생 수 · 강의 수 · PDF 저장 곳 · 새 영상 알림 · 녹음 저장 곳 · 30일 지난 녹음» 표가 나오면 통과입니다.
 --    (스스로 점검 열은 통과하면 아무것도 안 보이고, 하나라도 틀리면 그 자리에서 빨간 오류로 멈춥니다)
 --    빨간 오류가 나오면 아무것도 바뀌지 않은 것입니다(통째로 되돌려짐).
 --    «PDF 저장 곳» 칸이 «됨»이 아니면 강의 필기 PDF 저장 곳(Storage)만 못 만든 것입니다 · 강의실은 그대로 씁니다
@@ -88,6 +88,7 @@
 --        카드의 새 칸 gl · kn · km · kv · ol · fs · 선생님 결과의 wy · 학생 한 명의 ty[].c · lec__omr_cz 는 없앰
 --   (SF1) 과제가 없어도 스스로 풀기: 시험 열쇠마다 늘 열린 줄 하나(lec_omr.self · 반 없음 · 알림 없음 · 선생님 목록에 없음) · 학생의 급 = lec__omr_lv · 첫 화면의 다음 시험 = lec__omr_next(lec_more 의 self) · 시험 목록 = lec_omr_self ·
 --        능력평가(kd test · 종이 없이 풂) · 듣기 소리(lec_aud.rk · fin) · 유형 부호 V · G · L18 · L19
+--   (NS1) 미등원 알림: 수업 시작 1분 뒤 · 알림톡 + 히즈클래스 알림(lec_push_cfg.ns · lec__ns_due · lec__ns_go · lec__ns_put) · cron 일은 supabase/setup.sql
 -- 학생 구분 = 히즈북스 안의 학생 id + 띄어쓰기 뺀 이름.
 --   (같은 id 를 쓰는 다른 학생이 있을 수 있어 id 만으로 구분하지 않습니다)
 -- 학생은 로그인 계정이 없어서 표를 직접 못 읽습니다. 아래 lec_ 함수로 자기 것만 읽고 씁니다.
@@ -41581,10 +41582,245 @@ begin
 end
 $$;
 
+-- ===========================================================================
+-- NS1(12-31) 미등원 알림: 수업 시작 1분 뒤에 바로 · 알림톡과 히즈클래스 알림 둘 다(원장님 12-31 «둘 다 넣기»)
+--   누가 미등원인지는 알림 함수 noshow-alert 한 곳이 정함(앱 index.html 과 같은 규칙 · supabase/functions/noshow-alert).
+--   가) 끄개 칸 lec_push_cfg.ns(히즈클래스 쪽 미등원 알림만 끔 · 알림톡은 그대로)
+--   나) lec__ns_due(main, 때) = 지금 알림 함수를 부를 때인지 · 수업 시각과 등원 기록만 봄(매분 전체 기록을 밖으로 보내지 않으려고 DB 가 먼저 봄)
+--         수업마다 시작 1 ~ 3분 뒤 · 10 ~ 11분 뒤 · 수업 중에 학원 누구든 방금(2분 안) 등원 · 하원을 찍었을 때(미뤄 둔 반을 바로) · 수업 중 10분마다(끊겼던 것 다시)
+--         + 그 반에 등원도 표시(noshow_alerts)도 없는 학생이 있을 때만. 빼는 규칙(결석 예정 · 보강 등)은 여기서 다시 적지 않음 = 알림 함수가 뺌
+--   다) lec__ns_go() = cron 일 his-noshow-alert 가 매분 부름: 밀린 줄을 지우고, 부를 때면 45초 기다린 뒤 참
+--         (등하원 화면은 20초마다 모아 올리고, 한 번 못 올리면 20초쯤 뒤에 다시 올림 → 정각에 찍은 학생에게 가지 않게)
+--   라) lec__ns_put(학생 번호들) = 알림 함수가 부름: 알림 줄 'ns|학생 번호|날짜'(하루 한 번) «자민이 미등원 · 18:31» 을 넣음(보내기는 알림 함수가 lec-push 를 바로 부름 · 못 부르면 다음 정각의 lec_push_tick)
+--         거름은 등하원 알림(lec__ck_scan)과 같음: 명단에 없음 · 한 번호에 이름 둘 이상 · 그 사이 등원(그 번호는 came 으로 돌려줘 알림톡도 안 가게)
+--   cron 일의 글은 supabase/setup.sql(그 일은 이 파일이 만들지 않음)
+-- ===========================================================================
+alter table public.lec_push_cfg add column if not exists ns boolean not null default true;
+
+do $$
+begin
+  if to_regclass('public.noshow_alerts') is null then   -- 새 DB 에서만(운영에는 있음 = supabase/setup.sql)
+    create table public.noshow_alerts (alert_key text primary key, sent_at timestamptz default now());
+    alter table public.noshow_alerts enable row level security;
+    revoke all on public.noshow_alerts from public, anon, authenticated;
+  end if;
+end
+$$;
+
+drop function if exists public.lec__ns_go();
+drop function if exists public.lec__ns_put(text[], jsonb, timestamptz);
+drop function if exists public.lec__ns_due(jsonb, timestamptz);
+
+create or replace function public.lec__ns_due(p_main jsonb, p_now timestamptz)
+returns boolean
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_ts  timestamp := p_now at time zone 'Asia/Seoul';
+  v_dk  text := to_char(v_ts, 'YYYY.MM.DD');
+  v_m   integer := extract(hour from v_ts)::int * 60 + extract(minute from v_ts)::int;
+  v_w   integer := extract(dow from v_ts)::int;
+  v_cd  jsonb := p_main -> 'closedDays';
+  v_ck  jsonb := case when jsonb_typeof(p_main -> 'checkins') = 'object' then p_main -> 'checkins' else '{}'::jsonb end;
+  v_c   jsonb;
+  v_stu jsonb;
+  v_hm  text;
+  v_s   integer;
+  v_e   integer;
+  v_new boolean;
+begin
+  if (jsonb_typeof(v_cd) = 'array' and v_cd ? v_dk) or (jsonb_typeof(v_cd) = 'object' and v_cd #> array[v_dk, 'v'] = '1'::jsonb) then
+    return false;   -- 휴원일
+  end if;
+  v_new := exists (select 1 from jsonb_each(v_ck) as k(k, v)
+                     cross join lateral unnest(array[k.v ->> 'in', k.v ->> 'out']) as x(t)
+                     cross join lateral (select (extract(epoch from public.lec__ck_hm(x.t)::time) / 60)::int as i) t
+                    where right(k.k, 11) = '|' || v_dk and jsonb_typeof(k.v) = 'object' and t.i between v_m - 2 and v_m + 5);   -- + 5 = 시계가 조금 빠른 태블릿
+  for v_c in select c.v from jsonb_array_elements(case when jsonb_typeof(p_main -> 'classes') = 'array' then p_main -> 'classes' else '[]'::jsonb end) as c(v)
+              where jsonb_typeof(c.v) = 'object' and jsonb_typeof(c.v -> 'students') = 'array'
+  loop
+    v_hm := public.lec__ck_hm(btrim(public.lec__ctime(v_c, v_w, v_dk, p_main -> 'sessions', false)));
+    continue when v_hm is null;
+    v_s := (extract(epoch from v_hm::time) / 60)::int;
+    continue when v_m <= v_s or v_s < 480;   -- 08:00 앞 = 잘못 적은 시각(알림 함수도 안 봄)
+    v_hm := public.lec__ck_hm(btrim(public.lec__ctime(v_c, v_w, v_dk, p_main -> 'sessions', true)));
+    v_e := (extract(epoch from v_hm::time) / 60)::int;
+    if v_e is null or v_e <= v_s then v_e := v_s + 120; end if;
+    continue when v_m > v_e;
+    v_stu := v_c -> 'students';
+    continue when not (v_new or v_m - v_s <= 3 or v_m - v_s in (10, 11) or v_m % 10 = 0);
+    if exists (select 1 from jsonb_array_elements(v_stu) as s(v)
+                 cross join lateral (select v_ck -> ((s.v ->> 'id') || '|' || v_dk) as r) k
+                where jsonb_typeof(s.v) = 'object' and coalesce(s.v ->> 'id', '') <> ''
+                  and not public.lec__truthy(s.v -> 'withdrawn') and not public.lec__truthy(s.v -> 'pending')
+                  and not (coalesce(public.lec__truthy(k.r -> 'in'), false) and not coalesce(public.lec__truthy(k.r -> 'del'), false))
+                  and not exists (select 1 from public.noshow_alerts a where a.alert_key = (s.v ->> 'id') || '|' || v_dk)) then
+      return true;
+    end if;
+  end loop;
+  return false;
+end
+$$;
+
+create or replace function public.lec__ns_go()
+returns boolean
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  v_now  timestamptz := now();
+  v_m    integer := extract(minute from v_now)::int;
+  v_h    integer := extract(hour from v_now at time zone 'Asia/Seoul')::int;
+  v_main jsonb;
+  v_due  boolean;
+begin
+  begin
+    -- 5분 넘게 못 나간 줄은 보내지 않음(한참 늦은 «미등원 · 18:31»)
+    delete from public.lec_msg_queue x where x.kind = 'j' and x.status = 'wait' and x.ref like 'ns|%' and x.due_at < v_now - interval '5 minutes';
+    if v_m = 17 then
+      delete from public.lec_msg_queue x where x.kind = 'j' and x.ref like 'ns|%' and x.made_at < v_now - interval '3 days';
+      begin
+        execute 'delete from cron.job_run_details where jobid in (select jobid from cron.job where jobname = $1) '
+             || 'and end_time < now() - interval ''1 day''' using 'his-noshow-alert';
+      exception when others then
+        null;
+      end;
+    end if;
+  exception when others then
+    raise warning 'lec__ns_go: % %', sqlstate, sqlerrm;
+  end;
+  begin
+    select a.data into v_main from public.app_state a where a.id = 'main';
+    v_due := public.lec__ns_due(coalesce(v_main, '{}'::jsonb), v_now);
+  exception when others then
+    raise warning 'lec__ns_go due: % %', sqlstate, sqlerrm;
+    v_due := v_m % 10 = 0 and v_h between 13 and 22;   -- 못 읽으면 예전처럼 10분마다
+  end;
+  if v_due then
+    perform pg_sleep(45);
+  end if;
+  return v_due;
+end
+$$;
+
+create or replace function public.lec__ns_put(p_sids text[], p_main jsonb default null, p_now timestamptz default null)
+returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare
+  cf      public.lec_push_cfg;
+  r       record;
+  v_now   timestamptz := coalesce(p_now, now());
+  v_dk    text := to_char(v_now at time zone 'Asia/Seoul', 'YYYY.MM.DD');
+  v_hm    text := to_char(v_now at time zone 'Asia/Seoul', 'HH24:MI');
+  v_main  jsonb := p_main;
+  v_names text[];
+  v_ck    jsonb;
+  v_n     integer;
+  v_add   integer := 0;
+  v_skip  integer := 0;
+  v_came  jsonb := '[]'::jsonb;
+begin
+  if v_main is null then
+    select a.data into v_main from public.app_state a where a.id = 'main';
+  end if;
+  v_main := coalesce(v_main, '{}'::jsonb);
+  select coalesce(jsonb_agg(distinct x.s), '[]'::jsonb) into v_came
+    from unnest(p_sids) as x(s)
+   cross join lateral (select v_main #> array['checkins', x.s || '|' || v_dk] as r) k
+   where jsonb_typeof(k.r) = 'object' and public.lec__truthy(k.r -> 'in') and not coalesce(public.lec__truthy(k.r -> 'del'), false);
+  select * into cf from public.lec_push_cfg where id = 1;
+  if not found or cf.mode = 'off' or cf.vapid_pub is null or not coalesce(cf.news, false) or not coalesce(cf.ns, false) then
+    return jsonb_build_object('ok', true, 'did', 'off', 'add', 0, 'came', v_came);
+  end if;
+  v_names := public.lec__push_names(cf.ck_names);
+  if cardinality(v_names) = 0 then v_names := null; end if;
+  for r in
+    select ro.rid, count(*) as n, min(substr(ro.skey, char_length(ro.rid) + 2)) as nn, min(ro.sname) as sn, jsonb_agg(to_jsonb(ro.cls)) -> 0 as cls,
+           (select count(distinct public.lec__norm(s.v ->> 'name'))
+              from jsonb_array_elements(v_main -> 'classes') as c(v)
+             cross join lateral jsonb_array_elements(case when jsonb_typeof(c.v -> 'students') = 'array' then c.v -> 'students' else '[]'::jsonb end) as s(v)
+             where s.v ->> 'id' = ro.rid and public.lec__norm(s.v ->> 'name') <> '') as nm
+      from public.lec__ros(v_main) ro
+     where ro.rid = any (p_sids)
+     group by ro.rid
+     order by ro.rid
+  loop
+    v_ck := v_main #> array['checkins', r.rid || '|' || v_dk];
+    if r.n <> 1 or r.nm <> 1 or (v_names is not null and not (r.nn = any (v_names)))
+       or jsonb_typeof(v_ck) = 'object' and public.lec__truthy(v_ck -> 'in') and not coalesce(public.lec__truthy(v_ck -> 'del'), false) then
+      v_skip := v_skip + 1;
+      continue;
+    end if;
+    insert into public.lec_msg_queue (id, kind, ref, rid, nn, cls, t, b, due_at, made_at)
+    values (public.lec__msg_id(3), 'j', 'ns|' || r.rid || '|' || v_dk, r.rid, r.nn,
+            array(select jsonb_array_elements_text(case when jsonb_typeof(r.cls) = 'array' then r.cls else '[]'::jsonb end)),
+            public.lec__ck_call(r.sn) || ' 미등원 · ' || v_hm, '', v_now, v_now)
+    on conflict (kind, ref) do nothing;
+    get diagnostics v_n = row_count;
+    v_add := v_add + v_n;
+  end loop;
+  return jsonb_build_object('ok', true, 'did', 'put', 'add', v_add, 'skip', v_skip, 'came', v_came);
+end
+$$;
+
+revoke all on function public.lec__ns_due(jsonb, timestamptz), public.lec__ns_go(), public.lec__ns_put(text[], jsonb, timestamptz) from public, anon, authenticated;
+grant execute on function public.lec__ns_put(text[], jsonb, timestamptz) to service_role;
+
+-- 마) 마흔여섯째 스스로 점검(가짜 명단 · 끝에 통째로 되돌림 · 밖으로 나가는 것 없음 = 가짜 main 을 주면 보내는 함수를 안 부름)
+do $$
+declare
+  v_x  text := 'selftest-ns1-' || substr(md5(random()::text), 1, 8);
+  v_a  text := v_x || '-a';
+  v_b  text := v_x || '-b';
+  v_d  text := v_x || '-d';
+  m    jsonb;
+  r    jsonb;
+  f    text;
+  t    record;
+begin
+  begin
+    -- 2030-03-04(월) 18:30 ~ 20:00 · 학생 셋(d 는 한 번호에 이름 둘)
+    m := jsonb_build_object('classes', jsonb_build_array(jsonb_build_object('id', v_x, 'name', '점검', 'schedule', '{"days": ["월"], "times": {"월": {"start": "18:30", "end": "20:00"}}}'::jsonb,
+           'students', jsonb_build_array(jsonb_build_object('id', v_a, 'name', '김자민'), jsonb_build_object('id', v_b, 'name', '이안'), jsonb_build_object('id', v_d, 'name', '박민서'))),
+           jsonb_build_object('id', v_x || '2', 'name', '점검2', 'students', jsonb_build_array(jsonb_build_object('id', v_d, 'name', '최서아', 'withdrawn', true)))),
+         'checkins', jsonb_build_object(v_b || '|2030.03.04', '{"in": "18:36"}'::jsonb));
+    for t in select * from (values ('18:30', false), ('18:31', true), ('18:33', true), ('18:36', true), ('18:38', true), ('18:39', false), ('18:40', true), ('18:41', true), ('18:42', false),
+                                   ('19:55', false), ('20:00', true), ('20:01', false), ('20:10', false), ('09:00', false)) as x(hm, w) loop
+      if public.lec__ns_due(m, ('2030-03-04 ' || t.hm || ':00+09')::timestamptz) is distinct from t.w then raise exception '점검 실패(NS1 · 부를 때 %)', t.hm; end if;
+    end loop;
+    if public.lec__ns_due(m, '2030-03-05 18:31:00+09') or public.lec__ns_due(m || '{"closedDays": ["2030.03.04"]}', '2030-03-04 18:31:00+09')
+       or public.lec__ns_due(m || '{"closedDays": {"2030.03.04": {"v": 1}}}', '2030-03-04 18:31:00+09')
+       or public.lec__ns_due(m || jsonb_build_object('sessions', jsonb_build_object(v_x || '|2030.03.04', '{"off": 1}'::jsonb)), '2030-03-04 18:31:00+09')
+       or not public.lec__ns_due(m || jsonb_build_object('sessions', jsonb_build_object(v_x || '|2030.03.04', '{"start": "10:00", "end": "11:00"}'::jsonb)), '2030-03-04 10:01:00+09')
+       or public.lec__ns_due('{}', '2030-03-04 18:31:00+09') then raise exception '점검 실패(NS1 · 휴원 · 휴강 · 보강)'; end if;
+    insert into public.noshow_alerts (alert_key) values (v_a || '|2030.03.04');
+    if not public.lec__ns_due(m, '2030-03-04 18:31:00+09') then raise exception '점검 실패(NS1 · 한 명만 간 반)'; end if;
+    insert into public.noshow_alerts (alert_key) values (v_d || '|2030.03.04');
+    if public.lec__ns_due(m, '2030-03-04 18:31:00+09') or public.lec__ns_due(m, '2030-03-04 18:40:00+09') then raise exception '점검 실패(NS1 · 이미 모두 간 반)'; end if;
+    -- 알림 줄: a 만(b 는 등원 · d 는 한 번호에 이름 둘 · 없는 번호) · 하루 한 번 · 끄개
+    insert into public.lec_push_cfg (id) values (1) on conflict (id) do nothing;
+    update public.lec_push_cfg set mode = 'on', vapid_pub = coalesce(vapid_pub, '점검'), news = true, ns = true, ck_names = '{}' where id = 1;
+    r := public.lec__ns_put(array[v_a, v_b, v_d, v_x || '-z'], m, '2030-03-04 18:31:28+09');
+    if r is distinct from jsonb_build_object('ok', true, 'did', 'put', 'add', 1, 'skip', 2, 'came', jsonb_build_array(v_b))
+       or (select string_agg(q.ref || '/' || q.kind || '/' || q.t || '/' || q.b || '/' || q.status, ',') from public.lec_msg_queue q where q.ref like 'ns|' || v_x || '%')
+          is distinct from 'ns|' || v_a || '|2030.03.04/j/자민이 미등원 · 18:31//wait' then raise exception '점검 실패(NS1 · 알림 줄) %', r; end if;
+    r := public.lec__ns_put(array[v_a], m, '2030-03-04 18:32:28+09');
+    if r ->> 'add' is distinct from '0' then raise exception '점검 실패(NS1 · 하루 한 번)'; end if;
+    update public.lec_push_cfg set ns = false where id = 1;
+    r := public.lec__ns_put(array[v_a], m, '2030-03-11 18:31:28+09');
+    if r ->> 'did' is distinct from 'off' then raise exception '점검 실패(NS1 · 끄개)'; end if;
+    foreach f in array array['anon', 'authenticated'] loop
+      if has_function_privilege(f, 'public.lec__ns_due(jsonb, timestamptz)', 'execute') or has_function_privilege(f, 'public.lec__ns_go()', 'execute')
+         or has_function_privilege(f, 'public.lec__ns_put(text[], jsonb, timestamptz)', 'execute') then raise exception '점검 실패(NS1 · 권한 %)', f; end if;
+    end loop;
+    raise exception 'LEC_SELFTEST_OK';
+  exception when others then
+    if sqlerrm <> 'LEC_SELFTEST_OK' then raise; end if;
+  end;
+end
+$$;
+
 notify pgrst, 'reload schema';
 
 select '강의실 준비 끝' as "결과",
-       '점검 45/45 통과' as "점검",
+       '점검 46/46 통과' as "점검",
        (select count(*) from public.lec__roster()) as "학생 수",
        (select count(*) from public.lec_lecture) as "강의 수",
        public.lec__pdf_store() as "PDF 저장 곳",

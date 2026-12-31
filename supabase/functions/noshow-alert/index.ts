@@ -19,6 +19,12 @@ const phoneOf = (s: string) => {
 // 한 반에서 이만큼 넘게 안 왔는데 그 반 등원이 하나도 없으면, 안 온 것이 아니라 기록이 늦는 것으로 보고 이번 차례는 미룸
 // (키오스크 끊김 · 휴강이나 공휴일을 안 넣은 날). 한 명이라도 찍히면 다음 차례에 나머지에게 나감.
 const HOLD_MIN = 3;
+// 수업 시작 1분 뒤부터 봄(원장님 12-31). 40초는 등하원 화면의 기록이 서버에 닿는 시간 — 바깥에서 일찍 불러도 막 시작한 반엔 안 감
+const WAIT_MIN = 100 / 60;
+// 학원 전체에 QUIET_MIN 분 안의 등원 · 하원 기록이 하나도 없으면 태블릿이 꺼졌거나 끊긴 것일 수 있어, 시작 SLOW_MIN 분 뒤(예전 때)까지 기다림
+const QUIET_MIN = 15, SLOW_MIN = 10;
+// 이보다 이른 시작 시각은 잘못 적은 것으로 보고 그 반은 안 봄(오후 6:30 을 «6:30»으로 적은 칸)
+const EARLY_MIN = 8 * 60;
 
 // ════════════════════════════════════════════════════════════════
 //  발송 판정 규칙 — 앱(index.html)과 반드시 같아야 하는 부분
@@ -31,8 +37,8 @@ const HOLD_MIN = 3;
 // ════════════════════════════════════════════════════════════════
 
 const toMin = (hm: string) => {
-  const p = String(hm || "").split(":");
-  return p.length === 2 ? parseInt(p[0], 10) * 60 + parseInt(p[1], 10) : null;
+  const p = String(hm || "").trim().match(/^([01]?\d|2[0-3]):([0-5]\d)$/);   // «오후 6:30» · «18:» 처럼 못 알아보는 글은 없는 것으로
+  return p ? parseInt(p[1], 10) * 60 + parseInt(p[2], 10) : null;
 };
 
 // 날짜 표기 정규화 — 구분자(. - /) 통일 + 월·일 0 채움
@@ -126,41 +132,62 @@ function alertBlock(data: any, dateStr: string): { closed: boolean; sids: Record
 
 // 발송 대상 산출 — 순수 함수(테스트 가능)
 function pickTargets(data: any, dateStr: string, w: number, nowMin: number) {
-  if (closedOn(data, dateStr)) return { closed: true, targets: [] as any[], held: 0, noPhone: 0 };
+  if (closedOn(data, dateStr)) return { closed: true, targets: [] as any[], noPhone: [] as string[], held: 0 };
   const blk = alertBlock(data, dateStr);
-  if (blk.closed) return { closed: true, targets: [] as any[], held: 0, noPhone: 0 };
+  if (blk.closed) return { closed: true, targets: [] as any[], noPhone: [] as string[], held: 0 };
   const ck = data.checkins || {};
   const excused = data.noShowExcused || {};
   const targets: { sid: string; name: string; phone: string }[] = [];
-  let held = 0, noPhone = 0;
+  const noPhone: string[] = [];                 // 학부모 번호가 없는 학생 — 알림톡은 못 보내고 히즈클래스 알림만
+  let held = 0, wait = 0;
+  const nowM = Math.floor(nowMin);
+  let quiet = true;                             // 태블릿이 살아 있다는 표시(가까운 등원 · 하원 기록)가 없음
+  for (const k in ck) {
+    if (!k.endsWith("|" + dateStr) || !ck[k] || ck[k].del) continue;
+    const a = toMin(ck[k].in), b = toMin(ck[k].out);
+    if ((a != null && a >= nowM - QUIET_MIN) || (b != null && b >= nowM - QUIET_MIN)) { quiet = false; break; }
+  }
   for (const c of (data.classes || [])) {
     const start = classStart(data, c, w, dateStr);
     if (!start) continue;                       // 수업 없음 · 휴강
     const startM = toMin(start);
-    if (startM == null || nowMin < startM + 5) continue;  // 시작하고 5분은 기다림(바깥에서 일찍 불러도 막 시작한 반엔 안 감 · 예약 16:10 은 그대로)
+    if (startM == null || startM < EARLY_MIN || nowMin < startM + WAIT_MIN) continue;
     let endM = toMin(classEnd(data, c, w, dateStr));
     if (endM == null || endM <= startM) endM = startM + 120;
-    if (nowMin > endM) continue;
+    if (Math.floor(nowMin) > endM) continue;
     const mine: { sid: string; name: string; phone: string }[] = [];
+    const bare: string[] = [];
+    let first = 9999, last = -1;                // 이 반의 첫 등원 · 마지막 등원(분)
     let came = 0;
     for (const stu of (c.students || [])) {
       if (!stu || !stu.id) continue;
       const key = stu.id + "|" + dateStr;
       const r = ck[key];
-      if (r && r.in && !r.del) { came++; continue; }  // 이미 등원
+      if (r && r.in && !r.del) {                // 이미 등원
+        came++;
+        const a = toMin(r.in);
+        if (a != null) { first = Math.min(first, a); last = Math.max(last, a); }
+        continue;
+      }
       if (stu.withdrawn || stu.pending) continue;
       if (notStarted(stu, dateStr)) continue;
       if (blk.sids[stu.id]) continue;           // 앱이 미리 뺀 학생
       if (hasMakeup(data, stu.id, dateStr)) continue;  // 그날 개인 보강
       if (excused[key] && !excused[key].del) continue;  // 결석 예정
       const phone = phoneOf((stu.intake || {}).parentContact || "");
-      if (!phone) { noPhone++; continue; }
+      if (!phone) { bare.push(stu.id); continue; }
       mine.push({ sid: stu.id, name: stu.name, phone });
     }
     if (!came && mine.length >= HOLD_MIN) { held += mine.length; continue; }
+    const miss = mine.length + bare.length;
+    if (!miss) continue;
+    if (quiet && nowMin < startM + SLOW_MIN) { wait += miss; continue; }
+    // 정각 전에 아무도 안 찍힌 반에서 기록이 이어지는 중이면(줄 서서 찍거나 선생님이 한 명씩 누르는 중) 1분 넘게 새 기록이 없을 때까지 기다림 · 길어도 첫 기록 10분 뒤까지
+    if (came && first >= startM && came + miss >= HOLD_MIN && last >= nowM - 1 && last <= nowM + 5 && nowM < first + SLOW_MIN) { wait += miss; continue; }
     targets.push(...mine);
+    if (came || miss < HOLD_MIN) noPhone.push(...bare); else held += bare.length;
   }
-  return { closed: false, targets, held, noPhone };
+  return { closed: false, targets, held, wait, noPhone };
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -168,7 +195,7 @@ function pickTargets(data: any, dateStr: string, w: number, nowMin: number) {
 function kstNow() {
   const t = new Date(Date.now() + 9 * 3600 * 1000);
   const y = t.getUTCFullYear(), m = t.getUTCMonth() + 1, d = t.getUTCDate();
-  return { dateStr: `${y}.${String(m).padStart(2, "0")}.${String(d).padStart(2, "0")}`, w: t.getUTCDay(), nowMin: t.getUTCHours() * 60 + t.getUTCMinutes() };
+  return { dateStr: `${y}.${String(m).padStart(2, "0")}.${String(d).padStart(2, "0")}`, w: t.getUTCDay(), nowMin: t.getUTCHours() * 60 + t.getUTCMinutes() + t.getUTCSeconds() / 60 };
 }
 async function hmac(msg: string, secret: string) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -189,9 +216,11 @@ async function sendAlimtalk(to: string, studentName: string) {
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
 let lastRun = 0;
 
-// 예약 작업이 10분마다 부름. 답에는 숫자만 — 학생 표시나 번호는 넣지 않음.
+// 예약 작업(cron his-noshow-alert)이 매분 돌고, DB 의 lec__ns_go() 가 «지금 볼 때»라고 하면 그 분 45초쯤 부름
+//   (수업 시작 1 ~ 3분 뒤 · 10분 뒤 · 누가 방금 찍었을 때 · 수업 중 10분마다). 답에는 숫자만 — 학생 표시나 번호는 넣지 않음.
+// 미등원이면 둘 다 보냄: 학부모 알림톡(하루 한 번 = noshow_alerts) + 히즈클래스 알림(하루 한 번 = lec__ns_put 의 줄).
 Deno.serve(async () => {
-  if (Date.now() - lastRun < 60000) return json({ ok: true, again: true });  // 1분 안에 또 부르면 쉼
+  if (Date.now() - lastRun < 40000) return json({ ok: true, again: true });  // 40초 안에 또 부르면 쉼(예약은 1분 간격)
   lastRun = Date.now();
   if (!SOLAPI_KEY) return json({ ok: false, why: "send key" }, 500);
 
@@ -202,8 +231,25 @@ Deno.serve(async () => {
   const p = pickTargets(row.data || {}, dateStr, w, nowMin);
   if (p.closed) return json({ ok: true, date: dateStr, closed: true });
 
+  // 히즈클래스 알림 먼저(한 번에 · 이미 넣은 학생은 DB 가 거름) — 실패해도 알림톡은 그대로 보냄
+  const sids = [...new Set([...p.targets.map((t) => t.sid), ...p.noPhone])];
+  let app = 0, push: Promise<unknown> | null = null;
+  const here = new Set<string>();               // 그 사이 등원한 학생(DB 가 다시 봄) → 알림톡도 안 보냄
+  for (let n = 0; sids.length && n < 3; n++) {  // 못 넣으면 두 번 더(다음 차례엔 이 함수가 안 불릴 수 있음)
+    app = -1;
+    try {
+      const a = await sb.rpc("lec__ns_put", { p_sids: sids });
+      if (!a.error) { app = (a.data && a.data.add) || 0; for (const s of ((a.data && a.data.came) || [])) here.add(s); break; }
+      console.error("noshow: app fail", a.error.code);
+    } catch (_e) { console.error("noshow: app fail"); }
+    await new Promise((r) => setTimeout(r, 700));
+  }
+  // 바로 폰으로(알림톡이 다 나가기를 기다리지 않음 · 못 불러도 매분 도는 일이 다음 정각에 보냄)
+  if (app > 0) push = fetch(SB_URL + "/functions/v1/lec-push", { method: "POST", headers: { "Content-Type": "application/json", "x-region": "ap-northeast-2" }, body: "{}", signal: AbortSignal.timeout(20000) }).then((r) => r.text()).catch(() => null);
+
   let sent = 0, already = 0, failed = 0, unsure = 0;
   for (const t of p.targets) {
+    if (here.has(t.sid)) continue;
     const k = t.sid + "|" + dateStr;
     const ex = await sb.from("noshow_alerts").select("alert_key").eq("alert_key", k).limit(1);
     if (ex.error) { failed++; continue; }
@@ -214,10 +260,11 @@ Deno.serve(async () => {
     try { r = await sendAlimtalk(t.phone, t.name); } catch (_e) { r = null; }
     if (r && r.ok) { sent++; continue; }
     if (!r || [408, 502, 504].includes(r.status)) { unsure++; console.error("noshow: no answer"); continue; }  // 갔는지 모름 → 두 번 가지 않게 그대로 둠
-    failed++;                                                             // 확실히 안 감 → 표시를 지워 10분 뒤 다시
+    failed++;                                                             // 확실히 안 감 → 표시를 지워 다음 차례에 다시
     let code = ""; try { code = String(JSON.parse(r.text).errorCode || ""); } catch (_e) { /* 글이 아님 */ }
     console.error("noshow: send fail", r.status, code);
     for (let n = 0; n < 2; n++) { const del = await sb.from("noshow_alerts").delete().eq("alert_key", k); if (!del.error) break; console.error("noshow: unmark fail"); }
   }
-  return json({ ok: true, date: dateStr, checked: p.targets.length, sent, already, failed, unsure, held: p.held, noPhone: p.noPhone });
+  if (push) await push;
+  return json({ ok: true, date: dateStr, checked: p.targets.length, sent, already, failed, unsure, app, came: here.size, held: p.held, wait: p.wait, noPhone: p.noPhone.length });
 });

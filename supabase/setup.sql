@@ -12,14 +12,15 @@ create table if not exists public.noshow_alerts (
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 
--- 3) 10분마다 함수 호출 (운영시간대만: KST 13:00~22:59 = UTC 04~13시)
+-- 3) 매분 돌고, DB 가 «지금 볼 때»라고 할 때만 함수를 부름(수업 시작 1 ~ 3분 뒤 · 방금 등원 · 수업 중 10분마다 = lec__ns_go)
+--    ⚠️ class-setup.sql 을 먼저 실행해 두어야 합니다(lec__ns_go 가 그 파일에 있음).
 --    ⚠️ 아래 <SERVICE_ROLE_KEY> 만 실제 값으로 바꿔서 실행하세요.
 --    (service_role 키 = Supabase 대시보드 → Project Settings → API → service_role.
 --     이 SQL은 대시보드 SQL Editor에서만 실행하고, 실제 키는 저장소/채팅에 올리지 마세요.)
 --    프로젝트 주소(vcfhttzbzgtszpuahibe)는 이미 채워져 있습니다.
 select cron.schedule(
   'his-noshow-alert',
-  '*/10 4-13 * * *',
+  '* * * * *',
   $$
   select net.http_post(
     url     := 'https://vcfhttzbzgtszpuahibe.supabase.co/functions/v1/noshow-alert',
@@ -27,8 +28,7 @@ select cron.schedule(
                  'x-region',      'ap-northeast-2',
                  'Authorization', 'Bearer <SERVICE_ROLE_KEY>',
                  'Content-Type',  'application/json'),
-    body    := '{}'::jsonb
-  );
+    body    := '{}'::jsonb, timeout_milliseconds := 30000) where public.lec__ns_go();
   $$
 );
 
