@@ -78,6 +78,7 @@ ck('지금 웰컴 그림 = wel_c.webp(§8-349) · 앱 기능에 학습 폴더와
 # 4. 등록 확정 창
 ck('등록 확정 창은 하나 · <main> 밖', T.count('data-welw="1"') == 1 and T.index('data-welw="1" style') < T.index('<main class="scroll-y"'))
 ck('창의 단추: 그림 복사 · 안내 글 복사 · 방금 등록 취소 · 닫기', all(x in T for x in ('welcome.onCopy', 'welcome.onText', 'welcome.onRevert', 'welcome.onClose')) and 'class.html?i=1' in T)
+ck('등록한 학생의 웰컴 카드 다시 열기(§8-352): 단추 하나 · «방금 등록 취소»는 처음 확정한 때만', T.count('data-wel-re="1"') == 1 and T.count('openWelAgain()') == 2 and '<sc-if value="{{ welcome.fresh }}"' in T)
 # 4-2. 그림을 못 받거나 한 번 실패했을 때
 ck('한마디 판 넷에 딥그린 바탕색(일간 «복사»가 다시 찍을 때 배경 그림을 모두 지움) · 히즈클래스 셋도', all(re.search(r'data-k3p="n"[^>]*style="background:#0C4631 linear-gradient', C[k][0]) for k in J4) and jr.count('background:#0C4631 linear-gradient') >= 3)
 ck('마일리지 안내: 왕좌 · 알약 · 금줄 · 금화마다 못 받았을 때의 모양', len(re.findall(r'<img src="assets/k3/(?:throne|gpill|gband|gcoin)\.webp" data-k3f="[^"|]*\|[^"|]+"', C['mileageguide-cap'][0])) == 4 and '%%' not in C['mileageguide-cap'][0] and "getAttribute('data-k3f')" in T and re.search(r"emblem-' \+ '161514131211100908070605040302'", T) is not None)
