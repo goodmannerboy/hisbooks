@@ -4163,6 +4163,8 @@ a.nf-ex:active .nf-ep{transform:translateY(1px);box-shadow:inset 0 1px 2px rgba(
 .nf-om{position:relative;isolation:isolate;display:flex;align-items:center;gap:8px;height:84px;margin-top:11px;padding-right:14px;font:400 15px/1.4 Pretendard,"HIS UI",sans-serif}
 .nf-ob{position:absolute;left:0;right:0;top:0;bottom:0;z-index:-1;border:1px solid transparent;border-image:url(class-k3/nf-om.webp) 0 694 0 180 fill/0 231.33px 0 60px/24px stretch;pointer-events:none}
 .nf-om.w .nf-ob{border-image-source:url(class-k3/nf-omw.webp)}
+.nf-om.e0:not(#_) .nf-ob{border-image-source:url(class-k3/nf-om0.webp)}
+.nf-om.e0 .t2{margin-top:5px}
 .nf-oa{flex:1 1 0;min-width:0;height:84px;padding:0 0 0 24px;border:0;background:none;color:#1B1B18;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
 .nf-oa::after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;border-radius:12px}
 .nf-oa>.nf-l{margin:-4px 0 0}
@@ -5783,6 +5785,7 @@ window.__lecStart = function () {
           al: S.al ? (S.al.news === true ? { on: S.al.on, show: S.al.show, key: S.al.key ? 1 : 0, at: S.al.at, nw: 1 } : { on: S.al.on, show: S.al.show, key: S.al.key ? 1 : 0, at: S.al.at }) : null };   /* JN1: news 인 학생만 nw(카드 글) · 없는 학생은 적는 글이 그대로 */
     if (moOn() && (S.mo.lis.length || S.mo.doc.length)) d.m = { lis: S.mo.lis, doc: S.mo.doc };   /* LI1 · 열쇠는 안 적음 */
     if (omRaw()) { d.m = d.m || { lis: S.mo.lis, doc: S.mo.doc }; d.m.omr = moArr('omr'); d.m.chk = moArr('chk'); }   /* OM1 */
+    if (omSf()) { d.m = d.m || { lis: S.mo.lis, doc: S.mo.doc }; d.m.self = S.mo.self; }   /* SF1: 과제가 없어도 */
     try { s = JSON.stringify(d); } catch (e) { return; }
     if (s === SNAP_LAST) return;
     SNAP_LAST = s;
@@ -5799,6 +5802,7 @@ window.__lecStart = function () {
       S.name = typeof d.n === 'string' ? d.n : ''; S.lectures = d.l; S.consent = { ver: S.cver, choice: 'agree' };
       S.att = d.a || null; S.rng = d.r || null; S.set = d.s || null; S.al = d.al || null;
       S.mo = d.m && isArr(d.m.lis) && isArr(d.m.doc) ? { k: k, ok: true, lis: d.m.lis, doc: d.m.doc, omr: d.m.omr, chk: d.m.chk } : null;   /* LI1 · OM1 */
+      if (S.mo && d.m.self !== undefined) S.mo.self = d.m.self;   /* SF1 */
       /* 알림 단계를 띄울 자리(홈 화면 앱 · 아직 안 물음 · 이 학생 단계 전) = 먼저 그리지 않음(목록 → 단계로 바뀌지 않게) */
       if (S.alFresh && alCan() && alPerm() === 'default' && (ivMark() || !L.lsGet(alStepK(), 0))) ok = false;
       else { SNAPPING = true; hvSync(); showList(); }
@@ -6517,7 +6521,8 @@ window.__lecStart = function () {
     mo = /^([oc])=(all|[0-9a-f-]{36})(~[a-z]*)?$/i.exec(hs);   /* OM1(12-30) OMR 채점 #o=<과제> · 확인 시험 #c=<과제> · 여럿일 때 목록 #o=all */
     if (mo && typeof L.omrOpen === 'function' && !(mo[1] === 'c' && mo[2] === 'all')) { moShow(mo[2] === 'all' ? 'list' : mo[1] === 'o' ? 'omr' : 'chk', mo[2].toLowerCase(), !!mo[3]); return; }
     if (/^[ldoc]=/.test(hs)) { clearHash(); hs = ''; }
-    var nk = /^f=(voc|gu|gram|lis|doc|vid)$/.exec(hs);   /* NF: 첫 화면의 판 주소 */
+    var nk = /^f=(voc|gu|gram|lis|doc|vid|omr)$/.exec(hs);   /* NF: 첫 화면의 판 주소 */
+    if (nk && nk[1] === 'omr' && !omE()) nk = null;
     if (!PH || nk) S.nfK = nk && nfOn() ? nk[1] : '';
     if (/^f=/.test(hs)) { if (!S.nfK) clearHash(); hs = ''; }
     var m = hs.match(/^v=([^&]+)/);
@@ -9171,8 +9176,8 @@ window.__lecStart = function () {
      머리(초록 + 금선) · 성장일지 카드(일지 그림 + 한마디 + 과제 칸 + 장학마일리지) · 수업 영상 카드 · 학습 폴더 다섯 · OMR 답안지 한 장
      폴더와 «모두 보기» = 아래에서 올라오는 판(주소 #f=<갈래> · 기기 «뒤로» · 바깥 · 닫기 = 판만 닫음) · 지금 열린 판 = S.nfK 하나가 정함
      제목 글자 = 도드라진 초록 글자 그림(정해진 말은 모양 파일 안 · 학생 이름은 이 폰에서 한 번 그려 둠) · 못 그리면 같은 자리의 여느 글자 */
-  var NFT = { voc: '어휘', gu: '구문', gram: '문법', lis: '듣기', doc: '수업 자료', vid: '수업 영상' }, NFS = ['voc', 'gu', 'gram', 'lis', 'doc'],
-    NFR = /^#f=(voc|gu|gram|lis|doc|vid)$/, NFL0 = 'lec-nfl0',
+  var NFT = { voc: '어휘', gu: '구문', gram: '문법', lis: '듣기', doc: '수업 자료', vid: '수업 영상', omr: 'OMR 채점' }, NFS = ['voc', 'gu', 'gram', 'lis', 'doc'],
+    NFR = /^#f=(voc|gu|gram|lis|doc|vid|omr)$/, NFL0 = 'lec-nfl0',
     NFW = { '성장일지': 'w0', '수업 영상': 'w1', '학습 폴더': 'w2', 'OMR 채점': 'w3' },
     NF = { on: false, push: 0, pop: 0, q: null, y: 0, w: '', bz: '' };
   function nfOn() {
@@ -9353,6 +9358,7 @@ window.__lecStart = function () {
   /* ----- 학습 폴더 다섯(모든 반에 늘 · 빈 폴더 = «비어 있음») */
   function nfIt(k) {   /* 그 갈래의 모든 것 = [{r, d 끝, n 새것}] · 아직 못 받았으면 null */
     var t = L.isoDay(), o = [], a, i;
+    if (k === 'omr') return o;   /* SF1: 풀 시험이 없을 때만 여는 판 */
     if (k === 'doc' || k === 'lis') {
       if (!moOn()) return null;
       a = moArr(k);
@@ -9406,10 +9412,10 @@ window.__lecStart = function () {
 
   /* ----- OMR = 답안지 한 장(누르면 목록 · 초록 단추 = 적힌 그 시험) */
   function nfOm() {
-    var a = omRaw() ? omRows() : [], x = a[0], n, m, w, d = '';
-    if (!x) return '';
-    n = a.filter(function (y) { return !!y.d === !!x.d; }).length - 1;
-    m = omNm(x.t);
+    var a = omRows(), x = a[0], n, m, w, d = '';
+    if (!x) return omE() ? '<div class="nf-om nb e0"><i class="nf-ob" aria-hidden="true"></i><button class="nf-oa" type="button" data-act="nfo" data-g="omr" aria-haspopup="dialog" aria-label="OMR 채점, 비어 있음"><span class="nf-l o">' + nfW('OMR 채점') + '</span><span class="t2">비어 있음</span></button></div>' : '';
+    n = omMore(a);
+    m = omNm(x.t, x.sf);
     if (x.u) d = L.fmtDay(String(x.o).slice(0, 10)) + '까지';   /* 과제 날짜와 같은 꼴 «1.4(월)까지» */
     w = (x.w === x.u && d ? d : x.w) + (n ? ' · ' + n + '개 더' : x.p === 1 && d ? ' · ' + d : '');
     return '<div class="nf-om' + (m[1].length > 11 || w.length > 13 ? ' w' : '') + (x.b ? '' : ' nb') + '"><i class="nf-ob" aria-hidden="true"></i><button class="nf-oa" type="button" data-act="s1omr" aria-label="' + esc(['OMR 채점', x.t, w].join(', ')) + '"><span class="nf-l o">' + nfW('OMR 채점') + '</span><span class="t1">' + esc(m[1]) + '</span><span class="t2">' + esc(w) + '</span></button>' +
@@ -9463,7 +9469,7 @@ window.__lecStart = function () {
       if (a[i].d) { d += nfOneRow(k, a[i]); nd += 1; } else { h += nfOneRow(k, a[i]); un += 1; }
     }
     if (nd) h += nfFold(k + ':-', o0.hasOwnProperty(k + ':-') ? o0[k + ':-'] : !un && !(fd && g.length), (k === 'lis' ? '끝낸 듣기 ' : '끝낸 세트 ') + nd + '개', '', d);
-    if (!h) h = '<p class="nf-em">' + (k === 'doc' ? '아직 올라온 자료가 없어요.' : k === 'lis' ? '아직 올라온 듣기가 없어요.' : '아직 올라온 세트가 없어요.') + '</p>';
+    if (!h) h = '<p class="nf-em">' + (k === 'omr' ? '아직 올라온 시험이 없어요.' : k === 'doc' ? '아직 올라온 자료가 없어요.' : k === 'lis' ? '아직 올라온 듣기가 없어요.' : '아직 올라온 세트가 없어요.') + '</p>';
     if (k !== 'doc' && k !== 'lis' && s && +s.more > 0) h += '<button class="nf-rw nf-mr" type="button" data-act="s1old"><span class="k">지난 ' + (+s.more) + '개 더</span><i class="nf-cv" aria-hidden="true"></i></button>';
     return h;
   }
@@ -9472,7 +9478,7 @@ window.__lecStart = function () {
     if (!k || !NFT[k]) return '';
     if (k === 'vid') { arr = arr || listBase().reverse(); st = arr.length + '편'; body = arr.length ? '<div class="wrap hl nf-vw">' + grpHTML(arr, recMode() === 'agree', L.isoDay(), attMap()) + '</div>' : '<p class="nf-em">아직 올라온 강의가 없어요.</p>'; }
     else { st = nfIt(k); st = st && st.length ? nfSt(k, st) : ''; body = nfIn(k); }
-    return '<div class="nf-sh" id="nfSh"><div class="nf-bg" data-act="nfx"></div><div class="nf-pn" id="nfPn" role="dialog" aria-modal="true" aria-labelledby="nfShT" tabindex="-1"><i class="nf-gr" aria-hidden="true"></i><div class="nf-hd"><i class="nf-fp ' + (k === 'vid' ? 'f1-vid' : 'f' + (nfIt(k) && !nfIt(k).length ? '0-' : '1-') + k) + '" aria-hidden="true"></i><h2 id="nfShT">' + NFT[k] + '</h2>' +
+    return '<div class="nf-sh" id="nfSh"><div class="nf-bg" data-act="nfx"></div><div class="nf-pn" id="nfPn" role="dialog" aria-modal="true" aria-labelledby="nfShT" tabindex="-1"><i class="nf-gr" aria-hidden="true"></i><div class="nf-hd">' + (k === 'omr' ? '' : '<i class="nf-fp ' + (k === 'vid' ? 'f1-vid' : 'f' + (nfIt(k) && !nfIt(k).length ? '0-' : '1-') + k) + '" aria-hidden="true"></i>') + '<h2 id="nfShT">' + NFT[k] + '</h2>' +
       (st ? '<span class="nf-n">' + st + '</span>' : '') + '<button class="nf-x" type="button" data-act="nfx" aria-label="닫기">' + icon('x', 20) + '</button></div><div class="nf-ls" id="nfLs">' + body + '</div></div></div>';
   }
   /* 판을 여닫음(목록은 다시 그리지 않음) */
@@ -9578,6 +9584,7 @@ window.__lecStart = function () {
     if (td) h += '<div class="tdy nf-td">' + td + '</div>';
     h += nfVid(arr, o.rec, v, o.today) + alCardHTML() + nfSet(nfEx(ex, o.rec, o.bn)) + nfOm();
     for (i = 0, any = 0; i < NFS.length; i += 1) any += (nfIt(NFS[i]) || []).length;
+    any += omRows().length;
     if (!arr.length && !jrLatest() && !any) h += '<div class="rows"><div class="empty">아직 올라온 강의가 없어요.<br>수업 영상이 올라오면 여기에 보여요.</div></div>';
     return h + pcqHTML() + pwaBtnHTML('l') + '</div>' + nfShHTML(arr);
   }
@@ -9674,7 +9681,7 @@ window.__lecStart = function () {
     snapSave();
     if (fdOn() && !SX && !LSP) setTimeout(function () { if (S.view === 'list' && !SX && !LSP) lsGet(function () { /* FD1: «시험 보기»가 바로 열리게 미리 읽음 */ }); }, 800);
     if (moOn() && (S.mo.lis.length || S.mo.doc.length)) setTimeout(function () { if (S.view === 'list') lisGet(function () { /* LI1: 미리 읽음 */ }); }, 1500);
-    if (omRaw()) setTimeout(function () { if (S.view === 'list') omrGet(function () { /* OM1: 미리 읽음 */ }); }, 1500);
+    if (omRows().length) setTimeout(function () { if (S.view === 'list') omrGet(function () { /* OM1: 미리 읽음 */ }); }, 1500);
     if (S.key) { famSeen(); setTimeout(famAsk, 300); }   /* GM1 */
     if (S.key && !HKQ['k' + S.key]) setTimeout(hkAsk, 300);   /* D1: 첫 화면을 그린 뒤 과제 표시 한 번 */
     if (snapOn) setTimeout(snapTapGo, 0); /* P5 ③ 지난 목록에서 누른 것 */
@@ -11233,7 +11240,7 @@ window.__lecStart = function () {
       if (mine) S.moEr = !moOn();
       rel();
       if (cb) { if (k === S.key) cb(); return; }
-      if (mine && late && (NF.on || was || (moOn() && (S.mo.lis.length || S.mo.doc.length || omRaw())))) quietList();
+      if (mine && late && (NF.on || was || (moOn() && (S.mo.lis.length || S.mo.doc.length || omRows().length)))) quietList();
     });
   }
   function lisLeft(r) { var m = r.me; return m && m.g ? Math.max(0, (m.bad || []).length - (+m.fx || 0)) : -1; }   /* 채점 전 = -1 · 아직 다시 맞히지 못한 수 */
@@ -11317,10 +11324,12 @@ window.__lecStart = function () {
     one('class-omr-d.js', function () { one('class-omr.js', fin); });
   }
   function omRaw() { return moArr('omr').length + moArr('chk').length; }
+  function omSf() { return !!moOn() && S.mo.self !== undefined; }   /* SF1(12-31): 서버가 «스스로 풀기»를 주는지 · 옛 서버는 칸이 없음 = 예전 그대로 */
+  function omE() { return omSf() && !S.mo.self && !omRaw(); }   /* 풀 시험이 하나도 없음 */
   function omDay(v) { var m = /^\d{4}-(\d\d)-(\d\d)/.exec(String(v || '')); return m ? +m[1] + '월 ' + +m[2] + '일까지' : ''; }
   /* 급한 차례: 확인 시험 → 푸는 중 → 마감이 가까운 새 과제 → 남은 오답 → 다 함 · {c 주소 글자, id, t 이름, s 작은 글, g 오른쪽 말, d 다 함 · 첫 화면 칸: w 작은 글, b 단추 글} */
   function omRows() {
-    var a = [], b = moArr('omr'), c = moArr('chk'), i, r, u;
+    var a = [], b = moArr('omr'), c = moArr('chk'), i, r, u, f = omSf() && S.mo.self;   /* f = 다음에 스스로 풀 시험 하나 · 줄의 f 그것 · sf 스스로 풀기로 시작한 것 */
     for (i = 0; i < c.length; i += 1) a.push({ p: 0, o: c[i].on || '', c: 'c', id: c[i].id, t: c[i].title, s: '같은 유형의 새 지문 ' + (+c[i].n || 0) + '문항', g: '확인 시험', w: '확인 시험', b: '시작' });
     for (i = 0; i < b.length; i += 1) {
       r = b[i]; u = omDay(r.due);
@@ -11328,20 +11337,37 @@ window.__lecStart = function () {
       else if (+r.s === 2) a.push({ p: 3, o: r.on || '', c: 'o', id: r.id, t: r.title, s: (+r.ok || 0) + ' / ' + (+r.n || 0), g: '오답 ' + (+r.left || 0) + '개', w: '틀린 문항 ' + (+r.left || 0) + '개', b: '풀기' });
       else if (+r.s === 3) a.push({ p: 4, o: r.on || '', c: 'o', id: r.id, t: r.title, s: (+r.ok || 0) + ' / ' + (+r.n || 0), g: '다 했어요', d: true, w: '다 했어요', b: '' });
       else a.push({ p: 2, o: r.due || '9999', c: 'o', id: r.id, t: r.title, u: u, s: [(r.no || '') + '번'].concat(r.mins ? [r.mins + '분'] : [], u ? [u] : []).join(' · '), g: '시작', w: u || (r.mins ? r.mins + '분' : (+r.n || 0) + '문항'), b: '시작' });
+      a[a.length - 1].sf = !!r.self;
     }
+    if (f && !moFind('omr', f.id)) a.push({ p: 3.5, o: '', c: 'o', id: f.id, t: f.title, s: omLn(f), g: '시작', w: '스스로 풀기 · ' + (f.mins ? f.mins + '분' : (+f.n || 0) + '문항'), b: '시작', f: true, sf: true });
     return a.sort(function (x, y) { return x.p - y.p || (x.o === y.o ? 0 : (x.o < y.o) === (x.p < 3) ? -1 : 1); });
   }
+  function omLn(r) { return r.mins ? (r.no || '') + '번 · ' + r.mins + '분' : (+r.n || 0) + '문항'; }
+  function omMore(a) { var x = a[0]; return a.filter(function (y) { return y !== x && !!y.d === !!x.d && !y.sf; }).length; }   /* 안 끝난 것이 있으면 끝난 것은 세지 않음 · 스스로 풀기는 세지 않음 */
+  /* 목록의 «스스로 풀기» → cb({l: 줄들(y 해), er 못 받음}) · 서버에 없으면 cb() · hv = 위 묶음에 벌써 있는 것 */
+  function omSelf(k, cb) {
+    if (!omSf() || typeof L.omrSelf !== 'function') { cb(); return; }
+    function has(id) { var y = moFind('omr', id); return !!y && !y.self; }
+    L.omrSelf(k).then(function (r) {
+      if (!r || !r.ok || !isArr(r.rows)) { cb({ er: true, l: omRows().filter(function (x) { return x.sf; }) }); return; }
+      S.omT = {}; r.rows.forEach(function (x) { S.omT[x.id] = x.title; });
+      cb({ l: r.rows.filter(function (x) { return !has(x.id); }).map(function (x) {
+        var s = +x.s || 0;
+        return { c: 'o', id: x.id, t: x.title, y: x.yy || '', s: omLn(x), g: s === 1 ? '이어 풀기' : s === 2 ? '오답 ' + (+x.left || 0) + '개' : s === 3 ? '다 했어요' : '시작' };
+      }) });
+    });
+  }
   /* 칸에 적는 시험 이름: 올해 모의고사는 해를 뺌 · 모의고사가 아니면 적은 그대로 두 줄까지 */
-  function omNm(t) {
+  function omNm(t, y) {   /* y = 스스로 풀기: 여러 해의 것이 섞이므로 해를 늘 적음 */
     var m = /^(20\d\d)년 (\d{1,2}월 고[1-3] 모의고사)( .+)?$/.exec(String(t || '')), o = moOn();
     if (!m) return ['', String(t || '')];
-    return [m[3] ? '' : ' m', (m[1] === String((o && o.today) || L.isoDay()).slice(0, 4) ? '' : m[1] + '년 ') + m[2] + (m[3] || '')];
+    return [m[3] ? '' : ' m', (!y && m[1] === String((o && o.today) || L.isoDay()).slice(0, 4) ? '' : m[1] + '년 ') + m[2] + (m[3] || '')];
   }
   function omHTML() {   /* 첫 화면의 칸 = 가장 급한 것 하나 · 단추 글 = 바로 할 일 */
-    var a = omRaw() ? omRows() : [], x = a[0], n, m, w;
+    var a = omRows(), x = a[0], n, m, w;
     if (!x) return '';
-    n = a.filter(function (y) { return !!y.d === !!x.d; }).length - 1;   /* 안 끝난 것이 있으면 끝난 것은 세지 않음 */
-    m = omNm(x.t);
+    n = omMore(a);
+    m = omNm(x.t, x.sf);
     w = x.w + (n ? ' · ' + n + '개 더' : x.p === 1 && x.u ? ' · ' + x.u : '');
     return '<div class="ko omtl"><button class="s1om" type="button" data-act="s1omr" aria-label="' + esc(['OMR 채점', x.t, w].join(', ')) + '"><i class="ob o-omr" aria-hidden="true"></i><span class="tx"><b>OMR 채점</b><span class="t1' + m[0] + '">' + esc(m[1]) + '</span><span class="t2">' + esc(w) + '</span></span></button>' +
       (x.b ? '<button class="s1og" type="button" data-act="s1omg" aria-label="' + esc(x.t + ' ' + x.b) + '"><span>' + x.b + '</span></button>' : '') + '</div>';
@@ -11351,7 +11377,7 @@ window.__lecStart = function () {
     S.omP = (S.omP || []).concat([String(location.hash || '').split('~')[0]]);   /* 안에서 옮겨 감 = 한 겹 쌓음 */
     if (PH) location.replace('#' + c + '=' + id); else location.hash = '#' + c + '=' + id;
   }
-  function omTap(one) { var a = omRows(); if (S.view === 'list' && a.length) { if (one || a.length < 2) omGo(a[0].c, a[0].id); else omGo('o', 'all'); } }   /* one = 칸의 단추(적힌 그 시험) */
+  function omTap(one) { var a = omRows(); if (S.view === 'list' && a.length) { if (one || (a.length < 2 && !(omSf() && S.mo.self && +S.mo.self.cnt > 1))) omGo(a[0].c, a[0].id); else omGo('o', 'all'); } }   /* one = 칸의 단추(적힌 그 시험) */
   function omBack() {   /* «뒤로» = 목록이나 결과에서 왔으면 그리로 · 아니면 첫 화면 */
     var p = (S.omP || []).slice(-1)[0];
     if (!p) { moBack(); return; }
@@ -11413,11 +11439,39 @@ window.__lecStart = function () {
         ios: function () { return pwaOs() === 'ios' && !/KAKAOTALK/i.test(String(navigator.userAgent || '')); },
         note: function () { return L.pdfNote(pwaOs(), /KAKAOTALK/i.test(String(navigator.userAgent || ''))); },
         push: function (h) { if (PH) { location.replace(h); return; } location.hash = h; try { history.replaceState({ li: h.split('~')[1].length }, ''); } catch (e) { /* 없음 */ } }, pop: function (h) { if (PH) location.replace(h); else history.back(); }, swap: function (h) { location.replace(h); },
-        rows: function (cb) { if (moOn()) cb(omRows()); else moLoad(null, k, function () { cb(moOn() ? omRows() : null); }); },
+        rows: function (cb) {
+          function go() { if (!moOn()) { cb(null); return; } omSelf(k, function (s) { cb(omRows().filter(function (x) { return !s || !x.sf; }), s); }); }
+          if (moOn()) go(); else moLoad(null, k, go);
+        },
+        moved: function (t, no) {   /* SF1: 켜 둔 사이 과제로 나간 시험 = 첫 화면 자료를 한 번 새로 받고 그 과제로 */
+          var y = moFind('omr', id), f = moOn() && S.mo.self;
+          t = t || (y ? y.title : f && String(f.id) === String(id) ? f.title : (S.omT || {})[id]);
+          if (PVE || !t || (y && !y.self) || S.omMv === id || typeof L.omrSelf !== 'function') { no(); return; }
+          S.omMv = id;
+          moLoad(null, k, function () {
+            if (!moOn()) { S.omMv = ''; no(); return; }
+            L.omrSelf(k).then(function (r) {
+              var a = r && r.ok && isArr(r.rows) ? r.rows.filter(function (x) { return x.title === t && String(x.id) !== String(id); }) : [];
+              if (S.view !== 'omr' || k !== S.key || String(location.hash || '').split('~')[0] !== '#o=' + id) return;
+              if (a.length) location.replace('#o=' + a[0].id); else no();
+            });
+          });
+        },
+        self: function (cb) {   /* SF1: 스스로 푸는 시험인지 */
+          var y = moFind('omr', id);
+          if (moOn() || !cb) return y ? !!y.self : omSf();
+          moLoad(null, k, function () { if (moOn()) cb(); });
+          return false;
+        },
         on: {
           close: om ? omBack : moBack,
           go: omGo,
-          omr: function (x, me) { var y = PVE ? null : moFind('omr', x), i; if (y) { for (i in me) { if (Object.prototype.hasOwnProperty.call(me, i)) y[i] = me[i]; } } },
+          omr: function (x, me, r) {
+            var y = PVE ? null : moFind('omr', x), i, s0 = y ? +y.s || 0 : 0;
+            if (!y && !PVE && r && +me.s > 0 && omSf() && isArr(S.mo.omr)) { y = { id: x, title: r.title, kd: r.kd, n: r.n, no: r.no, mins: r.mins, on: L.isoDay(), due: null, self: true }; S.mo.omr.push(y); }   /* SF1: 스스로 풀기를 막 시작함 */
+            if (y) { for (i in me) { if (Object.prototype.hasOwnProperty.call(me, i)) y[i] = me[i]; } }
+            if (y && y.self && (+y.s || 0) !== s0) { if (S.mo.self && String(S.mo.self.id) === String(x)) S.mo.self = null; moLoad(null, k); }   /* 다음에 풀 시험은 서버가 정함 */
+          },
           chk: function (x, n) { var a = PVE ? [] : moArr('chk'), i; for (i = a.length - 1; i >= 0; i -= 1) { if (String(a[i].id) === String(x)) { if (n > 1) a.splice(i, 1); else a[i].s = n; } } },
           me: function (x, me) { var y = PVE ? null : moFind('lis', x); if (y && me) y.me = me; },
           seen: function (x) { var y = PVE ? null : moFind('doc', x); if (y) y.seen = true; },

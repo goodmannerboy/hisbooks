@@ -21,6 +21,9 @@
         o.nb  [단락 글자] 잘못 누른 단락     o.yb 맞게 누른 단락 글자
         o.a   정답 번호 하나(다시 고른 뒤): 빈칸은 채우고, 순서는 맞는 차례로, 넣기는 그 자리에, 어법은 바른 꼴로, 무관은 그 문장에 표시
         o.p   고른 번호(어법 · 어휘에서 틀리게 고른 밑줄 표시)
+        o.ty  종이 없는 시험의 유형: 빈칸이 답 자리인 유형에서만 빈칸을 채움(내용 일치의 지문에 든 빈칸은 그대로) · 장문은 문단을 나눠 보임
+        card.ko 우리말 줄 · card.tb {head:[…], rows:[[…]]} 표(head 가 비면 줄마다 첫 칸이 이름) 는 있으면 저절로 그림 · card.s 가 비어도 됨
+   LecOmrD.sc(card)          듣기 대본 [[화자, 글], …] 의 HTML · 없으면 ''
    LecOmrD.even(바탕)        바탕 안의 지문(.od)을 양쪽 정렬로 고르게(화면에 넣은 바로 뒤에 부름 · 폭이 바뀌면 스스로 다시 · 종이는 부르지 않음)
    LecOmrD.geu(ty, card)     고른 근거를 쓰는 문항인지(주장 · 함축 · 요지 · 주제 · 제목 · 빈칸 · 요약문 · 장문 제목 가운데 지문 카드가 있는 것)
    LecOmrD.see(card)         밑줄로 보여 줄 문장 번호: 으뜸 + 강한 다른 문장. card.k 의 나머지는 눌러도 맞지만 먼저 보여 주지 않음
@@ -68,9 +71,19 @@
     R21: ['장문 순서', 'f', 'b', CW, '첫 문장에서 앞의 글을 이어받는 말을 누르세요.'],
     R22: ['지칭', 'i', '', '가리키는 사람의 이름을 밑줄 위에 쓰시오.', '밑줄마다 누구인지 적어 보세요.'],
     R23: ['장문 내용 일치', 'd', 'k', DW, '보기와 다른 내용이 든 문장을 누르세요.'],
-    R24: ['이음말', 'i', 'k', '앞뒤 문장의 관계를 쓰시오.', '빈칸 앞뒤의 관계를 정해 주는 문장을 누르세요.']
+    R24: ['이음말', 'i', 'k', '앞뒤 문장의 관계를 쓰시오.', '빈칸 앞뒤의 관계를 정해 주는 문장을 누르세요.'],
+    /* 종이 없는 시험(영어능력평가)의 어휘와 문법 = 답만 다시 고름 */
+    V01: ['유의어', 'g', '', DW, DA],
+    V02: ['반의어', 'g', '', DW, DA],
+    V03: ['어휘 빈칸', 'g', '', DW, DA],
+    V04: ['영영 풀이', 'g', '', DW, DA],
+    G01: ['영작', 'g', '', DW, DA],
+    G02: ['문법 빈칸', 'g', '', DW, DA],
+    G03: ['어법', 'g', '', DW, DA],
+    G04: ['틀린 문장', 'g', '', DW, DA]
   };
-  var LN = ['목적', '의견', '요지', '그림', '할 일 · 부탁', '금액 · 시각', '이유', '언급', '내용 불일치', '표', '짧은 응답', '긴 응답', '상황에 맞는 말', '주제', '세부 내용', '관계 · 장소', '심정 · 의도'];
+  var TT = /^(?:[VG]|L1[89])/;   /* 종이 없는 시험에만 있는 유형 = 선생님이 유형을 고르는 자리에는 안 나옴 */
+  var LN = ['목적', '의견', '요지', '그림', '할 일 · 부탁', '금액 · 시각', '이유', '언급', '내용 불일치', '표', '짧은 응답', '긴 응답', '상황에 맞는 말', '주제', '세부 내용', '관계 · 장소', '심정 · 의도', '어색한 대화', '낱말 소리'];
   /* 근거 쓰기: 첫 걸음 이름 · 종이 지시문 · 앱의 물음. «그 근거»라고만 쓰면 글쓴이가 든 근거로 읽힐 수 있어 «그렇게 판단한 근거» */
   var YW = ' 밑줄을 긋고, 그렇게 판단한 근거를 쓰시오.';
   var YM = ['요지', '글의 요지에' + YW, '칠한 문장이 요지인 근거를 쓰세요.'];
@@ -189,9 +202,9 @@
     return a.length === 2 ? a : null;
   }
   function blanks(t, o, c, add) {
-    var re = /____+(?:\(([AB])\))?/g, m, a, x;
+    var re = /____+(?:\(([AB])\))?/g, m, a, x, y = !o.ty || /^(?:R1[348]|R24|V03|G0[12]|L)/.test(o.ty);
     while ((m = re.exec(t))) {
-      a = o.a && c.o && c.o[o.a - 1] ? c.o[o.a - 1] : '';
+      a = y && o.a && c.o && c.o[o.a - 1] ? c.o[o.a - 1] : '';
       x = '';
       if (a) x = m[1] ? (two(a) || [])[m[1] === 'A' ? 0 : 1] || '' : a;
       add(m.index, m.index + m[0].length,
@@ -280,10 +293,25 @@
     return null;
   }
   function bold(o, i) { return (o.vs || []).filter(function (x) { return x && x[0] === i; }).map(function (x) { return [x[1], x[2]]; }).sort(function (a, b) { return a[0] - b[0]; }); }
+  function hr(s) { return esc(s).replace(/(?:\d[\d:]* )?\b[ap]\.m\./g, '<span class="od-nb">$&</span>'); }   /* 사파리는 p.m. 의 점 뒤에서도 줄을 끊음 */
+  function table(b) {   /* 표: 머리 줄이 있으면 그대로 · 없으면 줄마다 첫 칸이 이름 */
+    var hd = b.head || [], n = Math.max(hd.length, (b.rows && b.rows[0] || []).length), h = '';
+    function td(g, x, s) { return '<' + g + (s ? ' scope="' + s + '"' : '') + '>' + hr(x) + '</' + g + '>'; }
+    if (hd.length) h = '<thead><tr>' + hd.map(function (x) { return x ? td('th', x, 'col') : '<td></td>'; }).join('') + '</tr></thead>';
+    return '<table class="od-tb' + (n > 3 ? ' n' : '') + '">' + h + '<tbody>' + (b.rows || []).map(function (r) { return '<tr>' + r.map(function (x, i) { return i ? td('td', x) : td('th', x, 'row'); }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+  }
+  function talk(c) {   /* 듣기 대본. « / » 는 한 화자 칸 안의 주고받는 말 = 줄을 나눔 */
+    if (!c || !c.sc || !c.sc.length) return '';
+    return '<div class="od od-sc" lang="en">' + c.sc.map(function (x) {
+      return '<p>' + (x[0] ? '<b>' + esc(x[0]) + '</b>' : '') + '<span>' + hr(x[1]).split(' / ').join('<br>') + '</span></p>';
+    }).join('') + '</div>';
+  }
   function pass(c, o) {
-    var h = '', i, k, a, x, p;
+    var h = '', i, k, a, x, p, ko;
     o = o || {};
     if (!c || !c.s) return '';
+    ko = c.ko ? '<p class="od-ko">' + esc(c.ko) + '</p>' : '';
+    if (!c.s.length && !c.tb && !c.sum && !(c.fn && c.fn.length)) return ko;
     o.vs = o.vw ? [].concat(o.vw).map(function (t) { return spot(c, t, o.vi); }) : null;
     if (c.gv && c.gv.length && !(c.pos && o.a)) h += '<div class="od-gv">' + given(c, o) + '</div>';
     if (c.blk) {
@@ -299,17 +327,19 @@
       for (i = 0; i < c.s.length; i += 1) {
         p.push(sent(c, i, o));
         if (c.pos) for (k = 0; k < c.pos.length; k += 1) if (c.pos[k] === i) p.push(hole(c, k, o));
+        if (o.ty && o.ty !== 'R01' && i < c.s.length - 1 && /\n\s*$/.test(String(c.s[i]))) { h += '<p class="od-p">' + p.join(' ').replace(/<br>$/, '') + '</p>'; p = []; }   /* 장문의 문단 */
       }
-      h += '<p class="od-p">' + p.join(' ') + '</p>';
+      if (p.length) h += '<p class="od-p' + (c.tb ? ' od-h' : '') + '">' + p.join(' ') + '</p>';
     }
+    if (c.tb) h += table(c.tb);
     if (c.sum) {
       a = [];
       blanks(String(c.sum), o, c, function (s, e, t) { a.push([s, e, t]); });
       x = weave(String(c.sum), a);
       h += '<div class="od-dn" aria-hidden="true">↓</div><div class="od-sum">' + (o.g ? gloss(x, c, o.g) : x) + '</div>';
     }
-    if (c.fn && c.fn.length) h += '<div class="od-fn">' + c.fn.map(function (t) { return esc(/^\*/.test(t) ? t : '* ' + t); }).join('&nbsp;&nbsp; ') + '</div>';
-    return '<div class="od" lang="en">' + h + '</div>';
+    if (c.fn && c.fn.length) h += '<div class="od-fn">' + c.fn.map(function (t) { t = esc(/^\*/.test(t) ? t : '* ' + t); return o.ty ? '<span>' + t + '</span>' : t; }).join(o.ty ? ' ' : '&nbsp;&nbsp; ') + '</div>';
+    return ko + '<div class="od" lang="en">' + h + '</div>';
   }
   function hole(c, k, o) {
     if (o.a === k + 1) return '<span class="od-in">' + given(c, { c: o.c, me: o.me }) + '</span>';
@@ -458,10 +488,10 @@
   var css = [
     '.od{font-family:var(--od-ff,"Times New Roman",Georgia,serif);color:var(--od-i,#1A1A18);font-size:var(--od-fs,17px);line-height:var(--od-lh,1.72);overflow-wrap:break-word;text-align:justify}',
     '.od .ev{white-space:nowrap;word-spacing:-.04em}.od .od-r{white-space:normal}@media print{.od .ev{white-space:normal;word-spacing:0}}',
-    '.od .od-p{margin:0}.od .od-gv{margin:0 0 12px;padding:11px 13px;border:1px solid var(--od-bd,#CDBF9C);border-radius:10px}',
-    '.od .od-b{margin:0 0 9px}.od .od-l{font-weight:600}.od .od-n{font-weight:600;white-space:nowrap}',
+    '.od .od-p{margin:0}.od .od-p+.od-p{margin-top:.6em}.od .od-h{font-weight:700;text-align:center}.od-ko{margin:0 0 10px;font-size:17px;line-height:26px}.od .od-gv{margin:0 0 12px;padding:11px 13px;border:1px solid var(--od-bd,#CDBF9C);border-radius:10px}',
+    '.od .od-b{margin:0 0 9px}.od .od-l{font-weight:600}.od .od-n{font-weight:600;white-space:nowrap}.od .od-nb{white-space:nowrap}',
     '.od .od-dn{margin:7px 0;text-align:center;line-height:1}.od .od-sum{padding:11px 13px;border:1px solid var(--od-bd,#CDBF9C);border-radius:10px}',
-    '.od .od-fn{margin-top:8px;font-size:.84em;color:var(--od-q,#5F5D53);text-align:right}',
+    '.od .od-fn{margin-top:8px;font-size:.84em;color:var(--od-q,#5F5D53);text-align:right}.od .od-fn span{display:inline-block;margin-left:.8em}',
     '.od u{text-decoration:underline;text-underline-offset:.16em;text-decoration-thickness:1px}',
     '.od .od-bl{display:inline-block;min-width:5.2em;border-bottom:1px solid currentColor;line-height:1.15}.od .od-bl.on{min-width:0;display:inline;border-bottom:0;font-weight:600;color:var(--od-g,#174730)}',
     '.od .od-v{font-weight:700}',
@@ -471,7 +501,10 @@
     '.od .od-s.me{background:var(--od-me,rgba(210,176,116,.27));-webkit-box-decoration-break:clone;box-decoration-break:clone}',
     '.od .od-s.x{text-decoration:line-through;text-decoration-color:var(--od-r,#A33A2A)}',
     '.od .od-in,.od .od-fx{font-weight:600;color:var(--od-g,#174730)}.od .od-m.no u,.od .od-m.on u{text-decoration-thickness:2px}',
-    '.od .od-m b{font-weight:600;margin-right:.1em}'
+    '.od .od-m b{font-weight:600;margin-right:.1em}',
+    '.od .od-tb{width:100%;border-collapse:collapse;font-size:16px;line-height:22px;text-align:left}.od .od-p+.od-tb{margin-top:9px}.od .od-tb th,.od .od-tb td{padding:8px 10px;border:1px solid var(--od-bd,#CDBF9C);vertical-align:middle;font-weight:400;overflow-wrap:anywhere}.od .od-tb th{font-weight:700}.od .od-tb tbody th{width:1%;min-width:4.6em}',
+    '.od .od-tb.n{font-size:15px;line-height:20px}.od .od-tb.n th,.od .od-tb.n td{padding:7px 4px;text-align:center}.od .od-tb.n tbody th{min-width:0}',
+    '.od.od-sc{font-size:16px;line-height:1.55;text-align:left}.od.od-sc p{display:flex;gap:9px;margin:0}.od.od-sc p+p{margin-top:6px}.od.od-sc b{flex:none;min-width:1.3em;font-weight:700}.od.od-sc span{flex:1 1 0;min-width:0}'
   ].join('\n');
 
   /* ── 양쪽 정렬(원장님 12-30) ── 폭이 좁으면 낱말 사이가 벌어지므로 문단 전체를 보고 줄 끊는 자리를 고름.
@@ -509,7 +542,7 @@
     r.selectNodeContents(q); x0 = r.getBoundingClientRect().left; open();
     while ((n = t.nextNode())) {
       if (n.nodeType === 1) { if (n.nodeName === 'BR') { shut(n); open(); } continue; }
-      nd += 1; d = n.data; st = st || n; fix = n.parentNode.closest('.od-n,.od-bl');
+      nd += 1; d = n.data; st = st || n; fix = n.parentNode.closest('.od-n,.od-bl:not(.on)');
       for (i = 0; i < d.length; i += 1) {
         sp = d.charAt(i) === ' ';
         if (!sp && (fix || !(d.charAt(i) === '\u2014' ? i || n.previousSibling : /[-\u2013]/.test(d.charAt(i)) && /[A-Za-z]{3}$/.test(d.slice(0, i)) && /^[A-Za-z]{3}/.test(d.slice(i + 1))))) continue;
@@ -583,8 +616,8 @@
     V: 1, N: N, G: G, GO: GO, css: css, esc: esc,
     nm: function (ty) { return row(ty)[0]; }, g: function (ty) { return row(ty)[1]; },
     tx: tx, geu: geu, see: see, why: why, nt: function (ty) { return ty === 'R19' ? '이 글에는 42번의 틀린 어휘가 하나 들어 있어요.' : ''; }, known: function (ty) { return !!TY[ty]; },
-    types: function () { return Object.keys(TY).sort(); },
-    steps: steps, sn: sn, pass: pass, even: even, opts: opts, hit: hit, gw: gw, gk: gk, kl: kl, wy: wy, wyx: wyx, WO: WO, ansTx: ansTx, order: order, two: two,
+    types: function () { return Object.keys(TY).filter(function (k) { return !TT.test(k); }).sort(); },
+    steps: steps, sn: sn, pass: pass, sc: talk, even: even, opts: opts, hit: hit, gw: gw, gk: gk, kl: kl, wy: wy, wyx: wyx, WO: WO, ansTx: ansTx, order: order, two: two,
     parse: parse, nosTx: nosTx, nosOf: nosOf, clock: clock, mins: mins, grade: grade
   };
 }(window));

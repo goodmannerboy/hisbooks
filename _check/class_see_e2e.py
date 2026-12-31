@@ -17,7 +17,7 @@ MS = int(os.environ.get('HIS_SEE_MS') or 9000)   # 한 가지를 기다리는 �
 UA = 'Mozilla/5.0 (Linux; Android 14; SM-S921N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36'
 SU = 'https://vcfhttzbzgtszpuahibe.supabase.co'
 READ = set(('lec_home lec_att lec_mark_me lec_views_me lec_hk_me lec_paper lec_pdf lec_qna_peek lec_qna_list lec_family lec_range_me lec_feed_me lec_more lec_lis_open lec_doc_open '
-            'lec_set_home lec_set_home_v2 lec_set_items lec_set_more lec_set_open_v2 lec_omr_open lec_omr_chk_open').split())
+            'lec_set_home lec_set_home_v2 lec_set_items lec_set_more lec_set_open_v2 lec_omr_open lec_omr_chk_open lec_omr_self').split())
 CORS = {'access-control-allow-origin': '*', 'access-control-expose-headers': '*'}
 NOTX = '보기만 하는 화면이에요.'
 OUTX = '닫으려면 맨 위 ×를 눌러 주세요.'

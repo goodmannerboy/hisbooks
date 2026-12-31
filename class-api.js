@@ -3621,6 +3621,7 @@
   /* OM1(12-30) OMR 채점 · 화면 = class-omr.js · 셈은 모두 서버 · d = {start, clk, pick, flag, at, lp, used, run, pz, end, fix, stp}(확인 시험 = {pick, vp, end}) · opt = {keepalive: true}(화면을 떠날 때) */
   function omrOpen(key, id) { return stuCall('lec_omr_open', { p_key: k0(key), p_id: id || null }); }
   function omrSave(key, id, d, opt) { return stuCall('lec_omr_save', { p_key: k0(key), p_id: id || null, p_d: d || {} }, opt); }
+  function omrSelf(key) { return stuCall('lec_omr_self', { p_key: k0(key) }); }   /* SF1(12-31) 스스로 푸는 시험의 목록 {lv, rows} · 없는 서버 = err 'old' */
   function omrChk(key, id) { return stuCall('lec_omr_chk_open', { p_key: k0(key), p_id: id || null }); }
   function omrChkSave(key, id, d, opt) { return stuCall('lec_omr_chk_save', { p_key: k0(key), p_id: id || null, p_d: d || {} }, opt); }
   function docOpen(key, id) { return stuCall('lec_doc_open', { p_key: k0(key), p_id: id || null }); }
@@ -4056,7 +4057,7 @@
     setPrint: setPrint, sayParts: sayParts, sayText: sayText, sayVoice: sayVoice,
     recMime: recMime, recBase: recBase,
     spkCan: spkCan, spkWords: spkWords, spkScore: spkScore, spkNeed: spkNeed, setDiff: setDiff, setOrder: setOrder,
-    more: more, lisOpen: lisOpen, lisSave: lisSave, docOpen: docOpen, omrOpen: omrOpen, omrSave: omrSave, omrChk: omrChk, omrChkSave: omrChkSave, fileUrls: fileUrls,
+    more: more, lisOpen: lisOpen, lisSave: lisSave, docOpen: docOpen, omrOpen: omrOpen, omrSave: omrSave, omrSelf: omrSelf, omrChk: omrChk, omrChkSave: omrChkSave, fileUrls: fileUrls,
     setHome: setHome, setItems: setItems, setCard: setCard, setTest: setTest, setDue: setDue, setAns: setAns,
     recBegin: recBegin, recDone: recDone, recPut: recPut, recSend: recSend,
     setListStaff: setListStaff, setGet: setGet, setPut: setPut, setHide: setHide, setTestN: setTestN, setRecN: setRecN, setPass: setPass, setDel: setDel,

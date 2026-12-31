@@ -53,8 +53,8 @@
     '.om-nm{display:inline-flex;align-items:center;gap:9px;max-width:100%;min-height:44px;padding:0 6px 0 0;border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--ink);text-align:left;cursor:pointer}' +
     '.om-nm>span:last-child{text-decoration:underline;text-decoration-color:var(--w3-fb);text-underline-offset:4px;text-decoration-thickness:1px}' +
     '.om-nm:hover>span:last-child{text-decoration-color:currentColor}.om-nm:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-radius:15px}' +
-    '.om-t .late{display:block;margin:-6px 0 4px 39px;color:#8A4B08}' +
-    ['@container (max-width:600px)', '@media (max-width:640px)'].map(function (q) { return q + '{.om-t.res .c2 small,.om-t.res .c4,.om-t.res .c6,.om-t.res .om-av{display:none}.om-t.res .c1{width:27%;padding-left:16px}.om-t.res .c2{width:19%}.om-t.res .c5{padding-right:14px}.om-t .late{margin-left:0}}'; }).join('') +   /* 뒤의 것 = @container 를 모르는 옛 폰 */
+    '.om-t .late,.om-t .sf{display:block;margin:-6px 0 4px 39px}.om-t .late{color:#8A4B08}' +
+    ['@container (max-width:600px)', '@media (max-width:640px)'].map(function (q) { return q + '{.om-t.res .c2 small,.om-t.res .c4,.om-t.res .c6,.om-t.res .om-av{display:none}.om-t.res .c1{width:27%;padding-left:16px}.om-t.res .c2{width:19%}.om-t.res .c5{padding-right:14px}.om-t .late,.om-t .sf{margin-left:0}}'; }).join('') +   /* 뒤의 것 = @container 를 모르는 옛 폰 */
     /* 학생 한 명 */
     '.om-who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.om-who .om-av{width:38px;height:38px;font-size:16px}.om-who h2{margin:0}.om-who .mut{font-size:14px;line-height:20px}.om-who .r{margin-left:auto;padding-right:6px}' +
     '.om-sd .om-big{margin:0;font-size:26px;line-height:35px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}.om-big+p,.om-wr p,.om-do p,.om-ex p{text-align:left}.om-big+p{margin:4px 0 0;font-size:15px;line-height:23px;color:var(--ink2)}' +
@@ -374,7 +374,7 @@
     function inT(r, m) { return r.lok == null && r.clk && num(r.used) && num(r.used) <= num(m) * 60 ? [r.ok, r.pt] : [r.lok, r.lpt]; }
     function rowHtml(r, lim) {
       var q = inT(r, lim);
-      return '<tr><td class="c1">' + nmBtn(r) + (r.late ? '<small class="late">늦게 냄</small>' : '') + '</td>' + (lim ? okTd(q[0], q[1], r) : '') + okTd(r.ok, r.pt, r) +
+      return '<tr><td class="c1">' + nmBtn(r) + (r.late ? '<small class="late">늦게 냄</small>' : '') + (r.sf ? '<small class="sf">이미 풀었음</small>' : '') + '</td>' + (lim ? okTd(q[0], q[1], r) : '') + okTd(r.ok, r.pt, r) +
         '<td class="c4">' + (r.clk && num(r.used) ? X.mins(r.used) + '분' : '–') + '</td><td class="c5">' + whyTx(r) + '</td><td class="c6">' + esc(chkSh(r)) + '</td></tr>';
     }
     function resHtml() {
@@ -398,7 +398,7 @@
         h += (wr.length ? topHtml(st) : '<p class="om-nt">틀린 문항이 없어서 뽑을 시험지가 없어요.</p>') +
           '<div class="om-cd om-tb"><table class="om-t res"><thead><tr><th scope="col" class="c1">학생</th>' + (lim ? '<th scope="col" class="c2">' + num(x.mins) + '분 안에</th>' : '') + '<th scope="col" class="c2">' + (lim ? '끝까지' : '맞은 수') + '</th><th scope="col" class="c4">걸린 시간</th><th scope="col" class="c5">왜 틀렸나</th><th scope="col" class="c6">확인 시험</th></tr></thead><tbody>' + ok.map(function (r) { return rowHtml(r, lim); }).join('') + '</tbody></table></div>';
       } else h += '<p class="om-nt">아직 낸 학생이 없어요. 학생이 채점하면 많이 틀린 문제와 시험지 뽑기가 여기에 나와요.</p>';
-      if (no.length) h += '<h3 class="om-h">안 낸 학생 ' + no.length + '명</h3><ul class="om-no">' + no.map(function (r) { return '<li>' + nmBtn(r) + (num(r.s) === 1 ? '푸는 중' : '시작 전') + '</li>'; }).join('') + '</ul>';
+      if (no.length) h += '<h3 class="om-h">안 낸 학생 ' + no.length + '명</h3><ul class="om-no">' + no.map(function (r) { return '<li>' + nmBtn(r) + (r.sf ? '이미 풀었음 · ' + num(r.sf.ok) + ' / ' + num(r.sf.n) : num(r.s) === 1 ? '푸는 중' : '시작 전') + '</li>'; }).join('') + '</ul>';
       return h;
     }
 
@@ -899,7 +899,7 @@
       a = whyCd(d); b = tyCd(d); t = trCd(d, top); two = a && b && t;   /* 셋이 다 있으면 셋째는 둘째 아래(왼쪽 칸이 길어 오른쪽이 비지 않게) */
       h += (a || b ? '<div class="om-two' + (two ? ' om-t3' : '') + '">' + a + b + (two ? t : '') + '</div>' : '') + (two ? '' : t) + exCd(sd);
       if (ls.length) {
-        h += fold(sd, 'ty', '유형별 문항 수', tyTb(d)) + fold(sd, 'ls', '푼 시험 ' + ls.length + '회', '<table class="om-t ty"><thead><tr><th scope="col">시험</th><th scope="col" class="r">맞은 수</th><th scope="col" class="r">시간</th></tr></thead><tbody>' + ls.map(function (y) { var b = czTx(cz(y.wy)); return '<tr><td>' + esc(y.title) + (b ? '<small>' + esc(b) + '</small>' : '') + '</td><td class="r">' + num(y.ok) + ' / ' + num(y.n) + '</td><td class="r">' + (num(y.used) ? X.mins(y.used) + '분' : '–') + '</td></tr>'; }).join('') + '</tbody></table>');
+        h += fold(sd, 'ty', '유형별 문항 수', tyTb(d)) + fold(sd, 'ls', '푼 시험 ' + ls.length + '회', '<table class="om-t ty"><thead><tr><th scope="col">시험</th><th scope="col" class="r">맞은 수</th><th scope="col" class="r">시간</th></tr></thead><tbody>' + ls.map(function (y) { var b = [y.self ? '스스로 풀기' : '', czTx(cz(y.wy))].filter(function (z) { return z; }).join(' · '); return '<tr><td>' + esc(y.title) + (b ? '<small>' + esc(b) + '</small>' : '') + '</td><td class="r">' + num(y.ok) + ' / ' + num(y.n) + '</td><td class="r">' + (num(y.used) ? X.mins(y.used) + '분' : '–') + '</td></tr>'; }).join('') + '</tbody></table>');
       }
       return h + '</div>';
     }

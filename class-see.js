@@ -40,9 +40,9 @@
   function str(v) { return v === null || v === undefined ? '' : String(v); }
   function now() { return new Date().getTime(); }
 
-  /* 서버 lec_see 가 받는 함수와 같은 스물두 가지(읽는 것만 · 12-30 OM1 둘 더함) */
+  /* 서버 lec_see 가 받는 함수와 같은 스물세 가지(읽는 것만 · 12-30 OM1 둘 · 12-31 SF1 하나 더함) */
   var READ = set('lec_home lec_att lec_mark_me lec_views_me lec_hk_me lec_paper lec_pdf lec_qna_peek lec_qna_list lec_family lec_range_me lec_feed_me ' +
-    'lec_more lec_lis_open lec_doc_open lec_set_home lec_set_home_v2 lec_set_items lec_set_more lec_set_open_v2 lec_omr_open lec_omr_chk_open');
+    'lec_more lec_lis_open lec_doc_open lec_set_home lec_set_home_v2 lec_set_items lec_set_more lec_set_open_v2 lec_omr_open lec_omr_chk_open lec_omr_self');
   /* 화면이 스스로 부르는 쓰기 = 말없이 넘김(누른 것이 아님) */
   var QUIET = set('lec_beat lec_beat2 lec_feed_seen lec_voice_me lec_push_on lec_push_save lec_push_off lec_lis_save lec_set_log_v2 lec_set_save_v2 lec_set_card lec_logout lec_rec_done lec_omr_save lec_omr_chk_save');
   /* 우리 학생: 누르면 풀거나 · 쓰거나 · 적히거나 · 시험이 시작되는 단추(data-act). 여기 없는 것은 열고 넘겨 보는 단추 */

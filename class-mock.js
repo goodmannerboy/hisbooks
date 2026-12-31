@@ -9129,7 +9129,7 @@
     var id = p.split('/')[0], f = p.split('/')[1] || '', r, i, t, ok;
     if (LI_F[p]) return LI_F[p];
     if (bk === 'lec-aud') {
-      r = liOf(d.li.aud, id);
+      r = liOf(d.li.aud, id) || (OM && OM.aud(d, id));   /* SF1: 종이 없는 시험의 소리 */
       if (!r) return null;
       i = +f.slice(1, 3) - 1;
       ok = staffOn || d.li.lis.some(function (x) { return x.aud === id && liVis(x, cls); }) || (OM && OM.audOk(d, id, cls, sid, false));   /* OM1: 열린 OMR 과제의 회차도 */
@@ -9589,6 +9589,7 @@
       return OM.more(d, st.k.sid, st.k.cls, r);
     };
     SEE_FN.lec_omr_open = SEE_FN.lec_omr_chk_open = 1;
+    if (OM.stu.lec_omr_self) SEE_FN.lec_omr_self = 1;   /* SF1 */
     TRY_FN.lec_omr_save = TRY_FN.lec_omr_chk_save = 1;
     w.LecMock.omr = OM.api;
   }());
